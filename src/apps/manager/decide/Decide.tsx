@@ -8,6 +8,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { askerOf, groupOf, type AskerGroup } from '../../../core/manager/queue.ts';
+import { rowTitle } from '../../../core/manager/today.ts';
 import type { WriteName } from '../../../core/manager/source.ts';
 import type { Ask } from '../../../core/manager/types.ts';
 import { firstWord } from '../../../core/names.ts';
@@ -150,5 +151,7 @@ function Strip(p: { last: Last; left: number | null; sending?: boolean }): JSX.E
 
 function nextWords(b: NonNullable<typeof books.value>, a: Ask): string {
   const p = askerOf(b, a);
-  return [p ? firstWord(p.name) : '', titleOf(a), a.orderId != null ? `#${String(a.orderId).padStart(4, '0')}` : ''].filter(Boolean).join(' · ');
+  // The row's own words ("Musa's check-in differs" already names the asker).
+  const t = rowTitle(a, b);
+  return [p && !t.startsWith(firstWord(p.name)) ? firstWord(p.name) : '', t, a.orderId != null ? `#${String(a.orderId).padStart(4, '0')}` : ''].filter(Boolean).join(' · ');
 }

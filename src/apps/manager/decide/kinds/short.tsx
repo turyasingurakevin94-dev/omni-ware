@@ -35,9 +35,10 @@ export const kind: Kind<ShortAsk> = (c) => {
             <div class="mg-card-h"><b class="mg-sh-name">{l.name}</b><span class="mg-mono mg-soft">{`${money(l.price || 0)} a ${l.unit}`}</span></div>
             <div class="mg-sh-big"><b class="mg-mono">{l.packed}</b><span>{`of ${l.qty} ${l.unit} packed`}</span><span class="mg-pill warn">{`${l.qty - (l.packed || 0)} short`}</span></div>
             <Grid l={l} />
-            <div class="mg-sh-row"><span>{ANSWER.billWent} <span class="mg-mono">{`${l.packed} × ${money(l.price || 0)}`}</span></span><b class="mg-mono">{money(went)}</b></div>
-            <i class="mg-sh-bar"><i style={{ width: `${Math.round((went / all) * 100)}%` }} /></i>
-            <div class="mg-sh-row soft"><span>{ANSWER.billAll} <span class="mg-mono">{`${l.qty} × ${money(l.price || 0)}`}</span></span><b class="mg-mono">{money(all)}</b></div>
+            {/* The line's own working (36 × 47,500 = 1,710,000); the bill's totals, with any charge, are on the dock. */}
+            <div class="mg-sh-row"><span>{ANSWER.billWent} <span class="mg-mono">{`${l.packed} × ${money(l.price || 0)}`}</span></span><b class="mg-mono">{money(Math.round((l.packed || 0) * (l.price || 0)))}</b></div>
+            <i class="mg-sh-bar"><i style={{ width: `${Math.round(((l.packed || 0) / l.qty) * 100)}%` }} /></i>
+            <div class="mg-sh-row soft"><span>{ANSWER.billAll} <span class="mg-mono">{`${l.qty} × ${money(l.price || 0)}`}</span></span><b class="mg-mono">{money(Math.round(l.qty * (l.price || 0)))}</b></div>
             <i class="mg-sh-bar grey"><i style={{ width: '100%' }} /></i>
           </div>
         ))}

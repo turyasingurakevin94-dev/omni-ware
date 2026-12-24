@@ -98,7 +98,7 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
     const rep = (key, name, qty) => ({ id: key, key, name, unit: 'pc', qty, why: 'damaged', note: '', photo: null, cost: 1, shelf: 9 });
     const two = { kind: 'loss', reports: [rep('p1', 'Cement 50 kg', 3), rep('p9', 'Padlock', 1)] };
     const one = { kind: 'loss', reports: [rep('p1', 'Cement 50 kg', 3), rep('p1', 'Cement 50 kg', 1)] };
-    t.check(/Damaged · 2 items/.test(TD.rowTitle(two, { orders: [] })) && TD.rowEvidence(two).length === 2, 'a loss of two items: "Damaged · 2 items", each item on its own', TD.rowTitle(two, { orders: [] }));
+    t.check(/Damaged · 2 items/.test(TD.rowTitle(two, { orders: [] })) && TD.rowEvidence(two).join() === '3 Cement +1', 'a loss of two items: "Damaged · 2 items", the first and how many more (the row keeps its age)', TD.rowTitle(two, { orders: [] }));
     t.check(/Damaged · 4 Cement/.test(TD.rowTitle(one, { orders: [] })), 'a loss of one item twice: added up', TD.rowTitle(one, { orders: [] }));
   }
 

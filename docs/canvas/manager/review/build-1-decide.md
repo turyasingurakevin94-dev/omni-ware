@@ -261,3 +261,102 @@ I rebuilt at `6e3b34e` (`node tools/build-app.js manager`; `2df535a` after it ch
 - **Gap 23:** D-4's item line reads `Walk-in · paying now · cash` but the head reads `#0570 Walk-in` (board `Walk-in · at the counter`); D-32's head lacks `limit now 2M`.
 - **Gap 24:** D-19's disabled knob is a lock (board: grey chevron), and the sheet opens with neither Refund nor Deposit picked.
 - **Gap 26:** D-10's icon is a tag (board: gift); the Orders tab icon is a box (board: clipboard).
+
+---
+
+# Round 4 (24 Dec 2026)
+
+I rebuilt at `5106d95` (`node tools/build-app.js manager`) and drove Today (p1–p4), every Decide page of every kind and the five state sets again on `?demo` at 360 × 780, the same way as round 3: by taps from Today where possible, otherwise `&push=x:<key>` with `&at=`, and real mouse drags for the slides. Every shot got the DOM check (targets under 44 px, clipped leaf text, past 360 px, text under 11 px, count of `#C93A30`). The screenshots are in the session scratchpad under `review4-decide/`. Decided differences (Q4, Q6, Q7, Q8, the §6 rules, "Not sent · Try again" with no code, 14 told) were not marked down.
+
+**Checks that pass everywhere:** one red on every screen (the + or the one slide knob, never both), no target under 44 px, no text under 11 px, nothing past 360 px. Queue order and every figure listed in round 1 still match. The one clipped text is on a two-item loss row, which only a patched demo shows (R4-2).
+
+## Fixed since round 3 (checked on screen)
+
+| Gap | Now |
+|---|---|
+| R3-1 | A clash on a sheet says it once. `&clash=price` on D-1, Approved, wait out the Undo: the sheet comes back with only the blue band `Someone else just did this · Refreshed`. There is no red card and no Try again, and the dock reads `Grace sees · Approved`. Checked on D-1, D-7 (`&clash=storeCredit`) and D-5 (`&clash=credit`). |
+| R3-2 | A failed slide shows its red card, and the dock says who decides. Checked on four slides: `&fail=creditNote` on D-18, `&fail=writeOff` on D-16, `&fail=voidBill` on D-19 (Deposit picked) and `&fail=countTaken` on D-17. Each sheet shows `Not sent · {asker} still sees {ask} · Ruth decides · Try again`, and its dock reads `… see · Ruth decides`. There is no bottom band. |
+
+## Test-shop fixes, where the demo shows them
+
+| Fix | On screen |
+|---|---|
+| F1 · Bill what went | The stock demo has no credit charge on #0550, so the figures read `Bill what went · 1,710,000` and `Bill it all · 1,900,000`, as on the board. I added a books total (`wentTotal 1,744,200`) in a scratch copy of the demo bundle, with no app change. The Today pill (`Bill what went · 1,744,200`), the dock and the sheet's total then all take the books' figure. The sheet's working line still reads `36 × 47,500` beside it (R4-1). |
+| F2 · the carton's Lasts | D-24 reads `Lasts ~14 months of selling · Oct 2026 → Dec 2027`, as on the board, and 199 ÷ 14.2 a month is right. With `perMonth 0` (a scratch patch) it reads `Lasts · None sold this month` and drops the bar. That is right. |
+| A loss with two items | This needs a scratch patch: I added a Padlock · 1 to sr-31. Today's row reads `Damaged · 2 items`, which is right, but the row's sub-line is clipped and the sheet still says `4 bags` (R4-2). Unit check `Damaged · 2 items` passes. |
+| `Peter asks: fewer` · `Musa's check-in differs` | Today's rows read `Peter asks: fewer` (`&at=1125`) and `Musa's check-in differs` (`&at=1015`), matching the sheet heads and the boards. The NEXT card on D-2 still says `Musa · check-in differs` (R4-4). |
+
+## Scores, round 4 (C · T · G · P · S)
+
+| Board · page | Reached by | Board | Built r4 | At or above? |
+|---|---|---|---|---|
+| Today 1 · Today 09:40 | `?demo` | 9 · 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 · 9 | yes |
+| Today 2 · Decide next 1 of 8 (D-7) | Today → + | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| Today 3 · Answered, next slides in (D-18) | + → On credit · load it | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| Today 4 · All decided 09:59 | `&at=0959` → + | 9 · 9 · 9 · 9 · 8 | 9 · 9 · 9 · **8** · 8 | **no** (R2-5, minor) |
+| Today · states | row taps; `&slow=1 &fail=price &clash=price &offline &state=empty` | (states) | as drawn (clash said twice, R4-3) | yes |
+| DecidePrice 1 · D-1 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecidePrice 2 · D-4 | `&at=1120&push=x:counter:570:0` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecidePrice 3 · D-3 | Today → row | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecidePrice 4 · D-2 | `&at=1015&push=x:price:553:0` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecidePrice · states (D-33, pressed, no cost, sending, success, error, offline, empty) | `&state=markup`, `&at=1015&state=nocost`, `&slow &fail=price &clash=price &offline`, `&state=empty` | (states) | as drawn | yes |
+| DecideOrders 1 · D-12 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideOrders 2 · D-20 | Today → row | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 3 · D-18 | Today → row / Today p3 | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 4 · D-19 | `&at=1420&push=x:void:ia-545` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideOrders 5 · D-10 | `&at=1610&push=x:given:563` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 6 · D-22 | `&at=1125&push=x:agent:560` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders · states (push, pressed, disabled D-19, sending, success, error, offline, empty) | `&slow` slide (`Sending…`), `&fail=creditNote`, `&fail=voidBill`, `&offline` (`Needs signal`), slide drags | (states) | as drawn | yes |
+| DecideStock 1 · D-16 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideStock 2 · D-24 | Today → row | 9 · 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 · 9 | yes |
+| DecideStock 3 · D-13 + D-14 | `&at=1015&push=x:checkin:trip-1009` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideStock 4 · D-15 | `&at=1020&push=x:extra:sa-9` | 9 · 9 · 9 · 8 · 8 | 9 · 9 · 9 · 8 · 8 | yes |
+| DecideStock · states (D-17, D-23, disabled, sending, success, error, offline, empty) | `&at=1620` D-17; switch off (`Pick what to write off`); `&fail=writeOff &fail=countTaken &offline` (`Write off needs signal`) | (states) | as drawn; success still unreachable | **not checked** (R2-7, demo reach) |
+| MoneyCredit 1 · D-5 | `&at=1220&push=x:credit:555` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 2 · D-6 | `&at=1310&push=x:credit:552` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 3 · D-7 | Today → + | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 4 · D-32 | `&at=1140&push=x:limit:cq-4` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| MoneyCredit · states (push, pressed, disabled, sending, success, error, offline, empty) | clear the 1.5M chip (`Pick a limit to load it`); `&fail=storeCredit &fail=credit &clash=credit &offline` | (states) | as drawn | yes |
+
+## Verdict
+
+- **Pages: 21 of 22 are at or above their board on every measure.** The one below is still Today p4: it scores Polish 8 against the board's 9, and the only cause is the minor gap R2-5.
+- **State sets: 4 of 5 meet their board:** Today, DecidePrice, DecideOrders and MoneyCredit. DecideStock meets every state I could reach. Its success state (R2-7) still cannot be reached in the demo. That is a gap in how the demo is set up, not a fault in the app.
+- **No blocking gaps are left.** R3-1 and R3-2 are fixed. What is left is minor: words and working lines on cases the boards do not draw (two items in one loss, a credit charge on a short bill), plus the old minors.
+
+## Gaps left
+
+### Blocking
+
+None.
+
+### Still not reachable in the demo
+
+- **R2-7:** DecideStock SUCCESS (D-14 closes, then `THEN 10:20 · Not on the list`). `&at=1020` still replaces the 10:15 cards.
+- Lock-screen pushes cannot be driven in a browser.
+- A two-item loss, a short bill with a credit charge, and a carton with no sales are not in the demo. I checked them by patching a scratch copy of `next/manager-demo.js` through Playwright routing (the repo is untouched). Worth adding to the demo as `&state=` cases.
+
+### Minor
+
+- **R4-1 (new; F1): the packed-short working line does not add up when there is a charge.** With a books total (`wentTotal 1,744,200` on #0550), the D-12 card reads `Bill what went 36 × 47,500 · 1,744,200`, but 36 × 47,500 is 1,710,000. `Bill it all 40 × 47,500` beside `o.total` has the same fault once the total includes the charge. The figure itself is the books' figure and is right; the working shown beside it is not. Either show the charge (`+ 2% credit 34,200`) or drop the `n × price` when there is one. Code: `src/apps/manager/decide/kinds/short.tsx:37-40`.
+- **R4-2 (new; F10): a loss with two items.**
+  - **Today's row:** the sub-line is clipped to `Musa · 3 Cement · 1 Padlock · 1…`, so the age is lost.
+  - **On the sheet:** the chip reads `Broken in the yard · 4 bags`, and the dock total reads `114,000 · 4 bags at cost`, though the loss is 3 bags plus 1 padlock (`loss.tsx:64` sums the quantities under the first item's unit).
+  - **More on the sheet:** the head says `Padlock · 1 pcs`, the padlock gets the cracked-bag picture, and the head title drops to the bare `Damaged`.
+  - The 114,000 is right.
+- **R4-3 (new): the clash word.**
+  - **Twice on Today:** a clash on Today's row is said in two places, the red row `Someone else just did this` and the band `Someone else just did this · Refreshed`. The board draws one.
+  - **On a last card:** after a clash on a last card (D-5 at 12:20, 1 of 1), the sheet shows `All decided · 0 waiting`, while the + reads 1 and Today still lists the ask as a live row. On D-1 (5 of 8) the sheet comes back to the ask instead. The demo's clash leaves the ask open after "Refreshed", so check that a live refresh drops it.
+  - **The band:** it never names the other answer. The MoneyCredit ERROR board draws `Someone else just did this · #0551 · On credit · load it · 09:40`.
+- **R4-4 (gap 20): two names for one ask.** D-2's NEXT card still reads `Musa · check-in differs` in lower case, while Today's row and the sheet head now say `Musa's check-in differs`, and the board says `Check-in differs`.
+- **R3-3 (open):** after a failed sheet answer, tap or slide, Today's row comes back plain. Checked with `&fail=price` on D-1 and `&fail=countTaken` on D-17. Today's own pill answer gets the red `Not sent` row.
+- **Error dock (open, as round 3):** after a failure, the dock keeps the live answer, or the live slide, beside the red card's Try again, so there are two ways to resend. The boards put Try again in the dock.
+- **R2-5 (open):** Today p4's rows are still 64–65 px, against about 42 px on the board, so 7 of the 10 answers show above Back to Today.
+- **R3-4 (open):** D-13's asked line wraps to `… Owino` / `Plumbing`. D-15 reads `Nakawa Cement Depot`, where the board has `Denis's trip · Nakawa`.
+- **Gap 25 (open):** the offline band floats over the NEXT card on the sheets and over the Watch tiles on Today. It also carries a Try again while there is no signal. A tap answer given offline shows the green strip with Undo rather than the board's `Waits`.
+- **Gaps 20, 22, 23, 24 and 26 (open, unchanged):**
+  - **Gap 20:** the NEXT cards are one line.
+  - **Gap 22:** D-20's stage track has 5 stops.
+  - **Gap 23:** D-4's head reads `#0570 Walk-in`, and D-32's head lacks `limit now 2M`.
+  - **Gap 24:** D-19's knob shows a lock, and no refund or deposit is picked when the sheet opens.
+  - **Gap 26:** the D-10 icon is a tag, and the Orders tab icon is a box.

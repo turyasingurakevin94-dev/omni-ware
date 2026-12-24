@@ -61,7 +61,8 @@ export const kind: Kind<LossAsk> = (c) => {
   const nothing = !ids.length;
   return {
     title: rs.length === 1 && first ? `${why} · ${first.name}` : why,
-    chip: first ? { text: `${first.note || why} · ${rs.reduce((s, r) => s + r.qty, 0)} ${units(first.qty, first.unit)}`, tone: 'amber' } : null,
+    // One item: its count in its unit; several items: how many items, never one unit over all of them.
+    chip: first ? { text: `${first.note || why} · ${rs.every((r) => r.key === first.key) ? `${rs.reduce((s, r) => s + r.qty, 0)} ${units(rs.reduce((s, r) => s + r.qty, 0), first.unit)}` : `${rs.length} items`}`, tone: 'amber' } : null,
     evidence: (
       <>
         {rs.map((r) => (

@@ -79,7 +79,8 @@ export function rowEvidence(a: Ask): string[] {
   if (a.kind === 'return') return [orderNo(a.orderId || 0), `−${money(a.amount)}`];
   if (a.kind === 'loss') {
     const r = a.reports[0];
-    if (r && a.reports.some((x) => x.key !== r.key)) return a.reports.map((x) => `${x.qty} ${shortItem(x.name)}`);
+    // Several items: the first and how many more, so the row keeps its age ("3 Cement +1").
+    if (r && a.reports.some((x) => x.key !== r.key)) return [`${r.qty} ${shortItem(r.name)} +${a.reports.length - 1}`];
     const n = a.reports.reduce((s, x) => s + x.qty, 0); return [`${n} ${plural(n, r ? r.unit : 'pc')}`];
   }
   if (a.kind === 'carton' || a.kind === 'extra') return [a.name];
