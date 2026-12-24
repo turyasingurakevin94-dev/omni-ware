@@ -195,7 +195,7 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: binding wire on the truck, not on the list', 'ok', $q$insert into store_asks(id, shop_id, kind, ref, payload, asked_by, asked_by_name) values ('dddddddd-0000-0000-0000-000000000001','11111111-1111-1111-1111-111111111111','extra','T7','{"name":"Binding wire","qty":1,"unit":"roll"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: Keep it, from the push', 'ok', $q$select answer_from_push(_ob('store.extra','dddddddd-0000-0000-0000-000000000001'), 'keep', 'cccccccc-0000-0000-0000-000000000011')$q$);
-select _try('check: kept; Musa told', 'ok', $q$select _is($c$(select status from store_asks where id = 'dddddddd-0000-0000-0000-000000000001') = 'accepted' and _to('store.ask.decided', 'Ruth: keep it') like '%0e%'$c$)$q$);
+select _try('check: kept; Musa told; a new item (no productId) moves nothing', 'ok', $q$select _is($c$(select status from store_asks where id = 'dddddddd-0000-0000-0000-000000000001') = 'accepted' and _to('store.ask.decided', 'Ruth: keep it') like '%0e%' and not (select payload ? 'shelved' from store_asks where id = 'dddddddd-0000-0000-0000-000000000001') and not exists (select 1 from stock_log where note like '%not on the list%')$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa sends a blind count', 'ok', $q$select store_count_replace('11111111-1111-1111-1111-111111111111',null,'Aisle C','[{"key":"P1","productId":"P1","name":"Cement 50 kg","counted":25,"system":26}]','[]','Musa')$q$);
 select _try('check: the count offers Count it again only (Count taken is a slide)', 'ok', $q$select _is($c$(select string_agg(a->>'id', ',') from push_outbox o, jsonb_array_elements(o.actions) a where o.kind = 'stock.count.sent') = 'again'$c$)$q$);
@@ -224,6 +224,68 @@ select _try('ruth nudges with no words', 'refused: 22023 Say what the nudge is a
 select _try('ruth nudges someone not in the shop', 'refused: 22023 That person is not in this shop.', $q$select nudge_person('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-000000000099',null,'Hello')$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 select _try('grace nudges Musa', 'refused: 42501', $q$select nudge_person('11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-00000000000e',null,'Hurry')$q$);
+
+-- ---------------- Keep it puts the goods on the shelf at the supplier's cost (Kevin, 24 Dec 2026)
+reset role;
+set session_replication_role = replica;
+insert into products(shop_id,id,name) values ('11111111-1111-1111-1111-111111111111','P5','Binding wire'),('11111111-1111-1111-1111-111111111111','P6','Nails 4 in');
+insert into prices(shop_id, product_id, supplier_id, retail, wholesale, unit, pack_unit, pack_qty) values
+ ('11111111-1111-1111-1111-111111111111','P6','S1',7000,6500,'kg','box',25);
+insert into collection_trips(id, shop_id, supplier_id, status, assigned_worker_id, lines) values
+ ('T8','11111111-1111-1111-1111-111111111111','S1','confirmed','W2','[{"orderId":"restock","lineId":"r8","productId":"P5","productName":"Binding wire","unit":"roll","qty":2,"gotQty":2,"gotPrice":9000}]');
+set session_replication_role = origin;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+select _try('musa: 3 rolls of binding wire on T8, not on the list', 'ok', $q$insert into store_asks(id, shop_id, kind, ref, payload, asked_by, asked_by_name) values ('dddddddd-0000-0000-0000-000000000005','11111111-1111-1111-1111-111111111111','extra','T8','{"tripId":"T8","supplierId":"S1","key":"P5","productId":"P5","variantIdx":null,"name":"Binding wire","qty":3,"unit":"roll","why":"extra"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
+select _try('musa keeps it himself', 'refused: 42501', $q$select answer_store_ask('dddddddd-0000-0000-0000-000000000005','accepted',null)$q$);
+select _try('check: nothing on the shelf yet', 'ok', $q$select _is($c$not exists (select 1 from stock where key = 'P5' and qty > 0) and not exists (select 1 from stock_lots where key = 'P5')$c$)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select _try('ruth: Keep it (in the app)', 'ok', $q$select answer_store_ask('dddddddd-0000-0000-0000-000000000005','accepted',null)$q$);
+select _try('check: 3 rolls on the shelf, one lot at the trip''s 9,000, one restock line from Kiseka Steel, kept by Ruth', 'ok', $q$select _is($c$(select qty from stock where key = 'P5') = 3 and (select count(*) = 1 and sum(qty) = 3 and min(cost) = 9000 from stock_lots where key = 'P5') and (select count(*) = 1 and sum(delta) = 3 and min(cost) = 9000 and min(supplier_id) = 'S1' and min(type) = 'restock' and min(note) = 'Received from Kiseka Steel for the shelf · not on the list, kept by Ruth' from stock_log where key = 'P5') and (select payload -> 'shelved' ->> 'from' = 'trip' and (payload -> 'shelved' ->> 'qty')::numeric = 3 from store_asks where id = 'dddddddd-0000-0000-0000-000000000005')$c$)$q$);
+select _try('ruth answers it again', 'ok', $q$select _is($c$(answer_store_ask('dddddddd-0000-0000-0000-000000000005','accepted',null) ->> 'already')::boolean$c$)$q$);
+select _try('ruth: Keep it from the push after', 'refused: 40001', $q$select answer_from_push(_ob('store.extra','dddddddd-0000-0000-0000-000000000005'), 'keep', 'cccccccc-0000-0000-0000-000000000021')$q$);
+select _try('check: still 3 on the shelf, one lot, one line: kept once', 'ok', $q$select _is($c$(select qty from stock where key = 'P5') = 3 and (select count(*) from stock_lots where key = 'P5') = 1 and (select count(*) from stock_log where key = 'P5') = 1$c$)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+select _try('musa: 10 kg of nails, not on T8''s list', 'ok', $q$insert into store_asks(id, shop_id, kind, ref, payload, asked_by, asked_by_name) values ('dddddddd-0000-0000-0000-000000000006','11111111-1111-1111-1111-111111111111','extra','T8','{"tripId":"T8","supplierId":"S1","key":"P6","productId":"P6","variantIdx":null,"name":"Nails 4 in","qty":10,"unit":"kg","why":"extra"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
+select _try('musa: a box of nails too', 'ok', $q$insert into store_asks(id, shop_id, kind, ref, payload, asked_by, asked_by_name) values ('dddddddd-0000-0000-0000-000000000007','11111111-1111-1111-1111-111111111111','extra','T8','{"tripId":"T8","supplierId":"S1","key":"P6","productId":"P6","variantIdx":null,"name":"Nails 4 in","qty":1,"unit":"box","why":"extra"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
+select _try('musa: 2 more rolls of wire', 'ok', $q$insert into store_asks(id, shop_id, kind, ref, payload, asked_by, asked_by_name) values ('dddddddd-0000-0000-0000-000000000008','11111111-1111-1111-1111-111111111111','extra','T8','{"tripId":"T8","supplierId":"S1","key":"P5","productId":"P5","variantIdx":null,"name":"Binding wire","qty":2,"unit":"roll","why":"extra"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select _try('ruth: Keep it on the 10 kg, from the push', 'ok', $q$select answer_from_push(_ob('store.extra','dddddddd-0000-0000-0000-000000000006'), 'keep', 'cccccccc-0000-0000-0000-000000000022')$q$);
+select _try('check: 10 kg at Kiseka''s list price, 7,000 a kg (under a box: retail)', 'ok', $q$select _is($c$(select qty from stock where key = 'P6') = 10 and (select cost from stock_lots where key = 'P6' order by id limit 1) = 7000 and (select payload -> 'shelved' ->> 'from' from store_asks where id = 'dddddddd-0000-0000-0000-000000000006') = 'list'$c$)$q$);
+select _try('ruth: Keep it on the box', 'ok', $q$select answer_store_ask('dddddddd-0000-0000-0000-000000000007','accepted',null)$q$);
+select _try('check: a box is 25 kg on the shelf, at the box price 6,500 a kg; 35 kg in all, the lots add up', 'ok', $q$select _is($c$(select qty from stock where key = 'P6') = 35 and (select qty = 25 and cost = 6500 from stock_lots where key = 'P6' order by id desc limit 1) and (select sum(qty) from stock_lots where key = 'P6') = 35$c$)$q$);
+select _try('ruth: It goes back, on the 2 rolls', 'ok', $q$select answer_store_ask('dddddddd-0000-0000-0000-000000000008','declined',null)$q$);
+select _try('check: sent back moves nothing (still 3 rolls)', 'ok', $q$select _is($c$(select qty from stock where key = 'P5') = 3 and (select count(*) from stock_log where key = 'P5') = 1 and not (select payload ? 'shelved' from store_asks where id = 'dddddddd-0000-0000-0000-000000000008')$c$)$q$);
+select _try('check: Accounts is told to pay for what was kept, not for what went back', 'ok', $q$select _is($c$exists (select 1 from push_outbox where dedupe = 'storeaskdone:dddddddd-0000-0000-0000-000000000005:accounts') and not exists (select 1 from push_outbox where dedupe = 'storeaskdone:dddddddd-0000-0000-0000-000000000008:accounts')$c$)$q$);
+
+-- ---------------- a credit limit asked of the Manager (P-12; was 0184b)
+reset role;
+create function _ask(p_customer text) returns uuid language sql security definer as $$
+  select id from customer_asks where customer_id = p_customer order by created_at desc limit 1
+$$;
+grant execute on function _ask to authenticated;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000012';
+select _try('esther (Accounts) asks 3,000,000 · 14 days for Ggaba Stores', 'ok', $q$select ask_credit_limit('11111111-1111-1111-1111-111111111111','C1',3000000,14,'pays on time')$q$);
+select _try('check: "Credit asked · Ggaba Stores" to Ruth, "Esther asks 3,000,000 · 14 days — pays on time", no action', 'ok', $q$select _is($c$_to('credit.limit.ask', 'Credit asked · Ggaba Stores') = '0b' and (select body from push_outbox where kind = 'credit.limit.ask') = 'Esther asks 3,000,000 · 14 days — pays on time' and (select actions is null from push_outbox where kind = 'credit.limit.ask')$c$)$q$);
+select _try('esther asks again for Ggaba while one waits', 'refused: 22023', $q$select ask_credit_limit('11111111-1111-1111-1111-111111111111','C1',2000000,14,null)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+select _try('musa (Store) asks for credit', 'refused: 42501', $q$select ask_credit_limit('11111111-1111-1111-1111-111111111111','C3',1000000,7,null)$q$);
+select _try('check: musa reads no credit asks', 'ok', $q$select 1 / (select case when count(*) = 0 then 1 else 0 end from customer_asks)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select _try('grace (Sales) answers Esther''s ask', 'refused: 42501', $q$select answer_credit_limit(_ask('C1'), true)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select _try('check: ruth reads the open ask', 'ok', $q$select _is($c$(select count(*) from customer_asks where status = 'sent' and customer_id = 'C1') = 1$c$)$q$);
+select _try('ruth: yes, 3,000,000 · 14 days', 'ok', $q$select answer_credit_limit(_ask('C1'), true)$q$);
+select _try('check: Ggaba''s limit 3,000,000, 14 days; Esther told "Ruth set Ggaba''s limit"; logged', 'ok', $q$select _is($c$(select credit_limit = 3000000 and terms_days = 14 from customers where id = 'C1') and _to('credit.limit.ask.decided', 'Ruth set Ggaba''s limit') = '12' and (select body from push_outbox where kind = 'credit.limit.ask.decided') = 'Limit 3,000,000 · 14 days.' and exists (select 1 from decision_log where task = 'credit.set' and ref->>'id' = 'C1')$c$)$q$);
+select _try('ruth answers it again', 'refused: 22023', $q$select answer_credit_limit(_ask('C1'), false)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select _try('grace asks 1,000,000 for Nansana Hardware', 'ok', $q$select ask_credit_limit('11111111-1111-1111-1111-111111111111','C3',1000000,7,'new site')$q$);
+select _try('grace takes it back', 'ok', $q$select withdraw_customer_ask(_ask('C3'))$q$);
+select _try('grace asks again, 1,000,000', 'ok', $q$select ask_credit_limit('11111111-1111-1111-1111-111111111111','C3',1000000,7,'new site')$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select _try('ruth: no, cash only', 'ok', $q$select answer_credit_limit(_ask('C3'), false, null, null, 'Cash until they have paid twice.')$q$);
+select _try('check: Nansana still no limit; Grace told "Ruth kept Nansana on cash" with Ruth''s words', 'ok', $q$select _is($c$(select credit_limit is null from customers where id = 'C3') and _to('credit.limit.ask.decided', 'Ruth kept Nansana on cash') = '0d' and (select body from push_outbox where dedupe like 'creditaskdone:%' and to_user = '00000000-0000-0000-0000-00000000000d') = 'Cash until they have paid twice.'$c$)$q$);
 
 -- ---------------- a goal, a new item, a promise
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';

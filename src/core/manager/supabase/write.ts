@@ -169,8 +169,8 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
     credit: (orderId: number, yes: boolean, limit: LimitPick | null) => creditAnswer(orderId, yes, limit, false),
     storeCredit: (orderId: number, yes: boolean, limit: LimitPick | null) => creditAnswer(orderId, yes, limit, true),
     async limitAsk(askId: string, yes: boolean, limit: LimitPick | null) {
-      // D-32 waits on 0184 (customer_asks, P-12): the function is called; until it exists, refused MG-0184.
-      await call0184(sb, 'answer_customer_ask', { p_id: askId, p_yes: yes, p_limit: limit ? limit.limit : null, p_days: limit ? limit.days : null });
+      // D-32 (0184 §12, customer_asks): yes writes the limit and terms (null: the asked ones), no keeps cash; it logs and tells the asker. Before 0184, refused MG-0184.
+      await call0184(sb, 'answer_credit_limit', { p_id: askId, p_yes: yes, p_amount: yes && limit ? limit.limit : null, p_days: yes && limit ? limit.days : null, p_note: null });
     },
     async setLimit(customerId: string, limit: LimitPick | null) {
       await writeLimit(customerId, limit);
@@ -226,7 +226,7 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       for (const id of ids) await ok(sb.from('buyer_handoffs').update({ status: 'done' }).eq('shop_id', s.shopId).eq('id', id));
     },
     async extra(askId: string, keep: boolean) {
-      // W17 (0157): the answer only; no stock moves (§5 Q4).
+      // W17 (0184 §13, Kevin 24 Dec 2026): Keep it also puts the goods on the shelf at the supplier's cost, in the same write, once (§5 Q4).
       await call(sb, 'answer_store_ask', { p_id: askId, p_status: keep ? 'accepted' : 'declined', p_note: null });
       // W44: answer_store_ask logs nothing, so the owner's line is written here (test-shop-1 F4).
       const a: Row = raw().storeAsks.find((r) => String(r.id) === askId) || {}, p: Row = a.payload || {};

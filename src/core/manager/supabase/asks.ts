@@ -7,15 +7,14 @@
  *
  * Where the books say nothing for a kind, it is named here and none is built:
  *   markup (D-33)  no ask exists until 0184's markup.wanted (data §3 P-11)
- *   limit  (D-32)  no customer_asks table until 0184 (P-12)
  *   twins  (D-21)  the app spots them from the orders (src/core/manager/watch.ts twins): not built twice
  */
 import { orderTotal, whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
 import { stockKey } from '../../supabase/rows.ts';
-import { fifoUnitCost } from '../../price.ts';
+import { fifoUnitCost, purchasePriceAtQty } from '../../price.ts';
 import type { Order } from '../../types.ts';
-import type { Ask, CheckinLine, LossReport, RestockLine } from '../types.ts';
+import type { Ask, CheckinLine, LimitAsk, LossReport, RestockLine } from '../types.ts';
 import { agentKey, agentOpen, costWas, creditAskOpen, freeOpen, heldCodeOf, isLive, kindOf, ms, priceNow, shortWaits, waitsPrice, type Q } from './lines.ts';
 import type { Ctx } from './rows.ts';
 
@@ -124,8 +123,11 @@ function extraAsks(x: Ctx): Ask[] {
     const p: Row = a.payload || {}, tripId = String(p.tripId || a.ref || ''), t = x.raw.trips.find((r) => String(r.id) === tripId);
     const line: Row | undefined = t && Array.isArray(t.lines) ? t.lines.find((l: Row) => String(l.productId || '') === String(p.productId || '') && vi(l.variantIdx) === vi(p.variantIdx)) : undefined;
     const sid = p.supplierId || (t && t.supplier_id), key = String(p.key || stockKey(String(p.productId || ''), vi(p.variantIdx)));
-    const row = (x.pb.rows.get(key) || []).find((r) => r.supplierId === String(sid || ''));
-    const cost = line && num(line.gotPrice || line.expectedPrice) > 0 ? whole(line.gotPrice || line.expectedPrice) : row ? whole(row.wholesale ?? row.retail ?? 0) || null : null;
+    const rows = x.pb.rows.get(key) || [], row = rows.find((r) => r.supplierId === String(sid || '')), lots = (x.pb.lots.get(key) || []).filter((l) => l.cost != null);
+    // What Keep it books (0184 §13 answer_store_ask): the trip's line, else the supplier's list at the qty, else the last known cost.
+    const listed = row ? purchasePriceAtQty(row, num(p.qty)) : null, lowest = Math.min(...rows.map((r) => num(r.wholesale ?? r.retail)).filter((v) => v > 0));
+    const known = lots.length ? num(lots[lots.length - 1].cost) : Number.isFinite(lowest) ? lowest : 0;
+    const cost = line && num(line.gotPrice || line.expectedPrice) > 0 ? whole(line.gotPrice || line.expectedPrice) : num(listed) > 0 ? whole(listed) : known > 0 ? whole(known) : null;
     return {
       ...base(`extra:${a.id}`, ms(a.created_at) || 0, x.staffOf(a.asked_by), null), kind: 'extra', askId: String(a.id), tripId,
       name: itemName(x, p.productId, p.name), unit: String(p.unit || ''), qty: num(p.qty), onList: line ? num(line.qty) : 0, cost, from: x.supplier(sid),
@@ -177,6 +179,20 @@ function cancelAsks(x: Ctx): Ask[] {
     .map((a): Ask => ({ ...base(`cancel:${a.id}`, ms(a.created_at) || 0, x.staffOf(a.asked_by), Number(a.quote_id)), kind: 'cancel', askId: String(a.id), why: String(a.why || ''), note: String(a.note || '') }));
 }
 
+/**
+ * D-32: Sales or Accounts ask for a customer's credit limit (customer_asks status 'sent', 0184 §12;
+ * the demo's 'limit:cq-4'). The days asked, else the customer's terms (answer_credit_limit's own order).
+ */
+function limitAsks(x: Ctx): Ask[] {
+  return x.raw.customerAsks.filter((a) => a.status === 'sent' && x.customers.has(String(a.customer_id))).map((a): LimitAsk => {
+    const c = x.raw.customers.find((r) => String(r.id) === String(a.customer_id)) as Row;
+    return {
+      ...base(`limit:${a.id}`, ms(a.created_at) || 0, x.staffOf(a.asked_by), null), kind: 'limit', askId: String(a.id), customerId: String(a.customer_id),
+      amount: whole(a.amount), days: a.days != null ? num(a.days) : num(c.terms_days), why: String(a.why || ''),
+    };
+  });
+}
+
 /** Weeks the shelf lasts at this month's selling (restockWeeks 5765), or null with no sales. */
 function weeksLeft(x: Ctx, pid: string, v: number | null, left: number): number | null {
   const days = Math.max(1, Number(x.today.slice(8, 10)));
@@ -209,7 +225,7 @@ export function asksOf(x: Ctx): Ask[] {
   const onOrders = x.qs.filter((q) => !q.qa).flatMap((q) => [
     ...priceAsks(x, q), ...givenAsk(q), ...billAsk(x, q), ...creditAsk(x, q), ...storeCreditAsk(x, q), ...shortAsk(q), ...agentAsk(q, agentOf.get(Number(q.id))),
   ]);
-  return [...onOrders, ...checkinAsks(x), ...extraAsks(x), ...lossAsks(x), ...countAsks(x), ...invoiceAsks(x), ...cancelAsks(x), ...cartonAsks(x)];
+  return [...onOrders, ...checkinAsks(x), ...extraAsks(x), ...lossAsks(x), ...countAsks(x), ...invoiceAsks(x), ...cancelAsks(x), ...cartonAsks(x), ...limitAsks(x)];
 }
 
 /** D-23: the Buyer's restock list (restock_buys planned or held), less the cartons that wait on an answer. */

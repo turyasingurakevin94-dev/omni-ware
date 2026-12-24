@@ -116,7 +116,8 @@ function seed() {
       { id: 'trip-1008', supplier_id: 's1', status: 'confirmed', voided: false, yard_checked_at: iso(NOW - 3 * H), difference_accepted_at: iso(NOW - 2 * H), lines: [{ productId: 'p1', qty: 5, gotQty: 5, yardQty: 4 }] },
     ],
     buyer_handoffs: [{ id: 'bh-12', kind: 'yard_note', for_role: 'manager', status: 'open', ref: 'trip-1009', payload: { tripId: 'trip-1009', words: '12 went on the truck at Owino.' }, created_by: 'u-denis', created_at: iso(NOW - 29 * MIN) }],
-    store_asks: [{ id: 'sa-9', kind: 'extra', status: 'sent', ref: 'trip-1009', asked_by: 'u-musa', asked_by_name: 'Musa', created_at: iso(NOW - 20 * MIN), payload: { tripId: 'trip-1009', supplierId: 's1', key: 'p1', productId: 'p1', variantIdx: null, name: 'Cement 50 kg', qty: 2, unit: 'bags', why: 'Extra on the truck' } }],
+    store_asks: [{ id: 'sa-9', kind: 'extra', status: 'sent', ref: 'trip-1009', asked_by: 'u-musa', asked_by_name: 'Musa', created_at: iso(NOW - 20 * MIN), payload: { tripId: 'trip-1009', supplierId: 's1', key: 'p1', productId: 'p1', variantIdx: null, name: 'Cement 50 kg', qty: 2, unit: 'bags', why: 'Extra on the truck' } },
+      { id: 'sa-10', kind: 'extra', status: 'sent', ref: 'trip-1009', asked_by: 'u-musa', created_at: iso(NOW - 19 * MIN), payload: { tripId: 'trip-1009', supplierId: 's1', key: 'p3', productId: 'p3', variantIdx: null, name: 'Wall plugs', qty: 4, unit: 'pack', why: 'Extra on the truck' } }],
     stock_reports: [
       { id: 'sr-31', key: 'p1', product_id: 'p1', variant_idx: null, name: 'Cement 50 kg', qty: 3, why: 'damaged', note: 'Broken', reported_by: 'u-musa', status: 'sent', created_at: '2026-10-17T05:10:12Z', photo_path: 'p/31.jpg' },
       { id: 'sr-32', key: 'p3', product_id: 'p3', variant_idx: null, name: 'Wall plugs', qty: 1, why: 'lost', note: '', reported_by: 'u-musa', status: 'sent', created_at: '2026-10-17T05:10:40Z' },
@@ -130,6 +131,13 @@ function seed() {
       { id: 'ia-547', quote_id: 547, customer_id: 'lubowa', kind: 'credit', lines: [{ idx: 0, qty: 5 }], amount: 212500, reason: 'Something else', note: '5 too many', asked_by: 'u-grace', status: 'sent', created_at: iso(NOW - 3 * H) },
       { id: 'ia-545', quote_id: 545, customer_id: 'kato', kind: 'void', lines: [], amount: 320000, reason: 'Entered twice', note: '', asked_by: 'u-esther', status: 'sent', created_at: iso(NOW - 2 * H) },
       { id: 'ia-999', quote_id: 9999, kind: 'void', status: 'sent', created_at: iso(NOW) },
+    ],
+    // D-32: Esther asks a limit for Ggaba (0184 §12); an answered one and one for a customer not in the books are not asks.
+    customer_asks: [
+      { id: 'cq-4', customer_id: 'ggaba', kind: 'limit', amount: 3000000, days: 14, why: 'Pays every 2 weeks', asked_by: 'u-esther', asked_by_name: 'Esther Auma', status: 'sent', created_at: iso(NOW - 70 * MIN) },
+      { id: 'cq-5', customer_id: 'kato', kind: 'limit', amount: 4000000, days: null, why: '', asked_by: 'u-grace', status: 'sent', created_at: iso(NOW - 60 * MIN) },
+      { id: 'cq-3', customer_id: 'lubowa', kind: 'limit', amount: 2000000, days: 21, asked_by: 'u-grace', status: 'accepted', created_at: iso(NOW - 24 * H) },
+      { id: 'cq-9', customer_id: 'nobody', kind: 'limit', amount: 1000000, days: 7, asked_by: 'u-grace', status: 'sent', created_at: iso(NOW - H) },
     ],
     cancel_asks: [{ id: 'ca-556', quote_id: 556, why: 'Changed their mind', note: 'changed their mind', amount: 127500, asked_by: 'u-grace', status: 'sent', created_at: iso(NOW - 50 * MIN) }],
     restock_buys: [
@@ -176,7 +184,7 @@ function seed() {
   const keys = b.asks.map((a) => a.key).sort();
 
   /* ---- reads ---- */
-  t.check(raw.quotes.length === 16 && raw.storeAsks.length === 1 && raw.invoiceAsks.length === 3, 'one snapshot reads the orders, the queues and R30 store_asks');
+  t.check(raw.quotes.length === 16 && raw.storeAsks.length === 2 && raw.invoiceAsks.length === 3, 'one snapshot reads the orders, the queues and R30 store_asks');
   t.check(raw.cash.length === 3 && b.inToday.cash === 100000 && b.inToday.momo === 50000 && b.inToday.bank === 0, 'money in today, by account, the test row left out');
   t.check(raw.counts.length === 2 && raw.reports.length === 3 && raw.restock.length === 3, 'counts (newest 40), reports sent, restock planned or held');
 
@@ -210,6 +218,19 @@ function seed() {
   t.check(!ask('checkin:trip-1008'), 'a difference accepted already waits no more');
   const ex = ask('extra:sa-9');
   t.check(ex && ex.tripId === 'trip-1009' && ex.qty === 2 && ex.onList === 20 && ex.cost === 34000 && ex.from === 'Owino' && ex.askerId === 'musa', 'D-15: store_asks extra → extra, 2 on 20 listed, at the trip\'s cost');
+  const lim = ask('limit:cq-4'), lim5 = ask('limit:cq-5');
+  t.check(raw.customerAsks.length === 3 && lim && lim.kind === 'limit' && lim.askId === 'cq-4' && lim.customerId === 'ggaba' && lim.amount === 3000000 && lim.days === 14
+    && lim.why === 'Pays every 2 weeks' && lim.askerId === 'user:u-esther' && lim.orderId === null && lim.at === NOW - 70 * MIN, 'D-32: customer_asks sent → limit, Esther asks 3,000,000 · 14 days for Ggaba');
+  t.check(lim5 && lim5.days === 14 && lim5.askerId === 'grace' && !ask('limit:cq-3') && !ask('limit:cq-9'), 'no days asked → the customer\'s terms; an answered ask and a customer not in the books are not asks');
+  {
+    const raw0 = JSON.parse(JSON.stringify(raw)); raw0.customerAsks = [];
+    t.check(!booksOf(raw0, S, NOW).asks.some((a) => a.kind === 'limit'), 'books before 0184 (no customer_asks) load, with no limit ask');
+    const db0 = seed().db; delete db0.tables.customer_asks;
+    const r0 = await readSnapshot(db0.client('ruth'), S, NOW).catch((e) => e);
+    t.check(r0 && Array.isArray(r0.customerAsks) && r0.customerAsks.length === 0 && r0.quotes.length === 16, 'a database without customer_asks still reads (an optional table)');
+  }
+  const ex10 = ask('extra:sa-10');
+  t.check(ex10 && ex10.cost === 1600 && ex10.onList === 0, 'D-15: not on the trip\'s list → the supplier\'s list price at the qty (4 packs: retail 1,600), what Keep it books (0184 §13)', ex10 && ex10.cost);
   const losses = b.asks.filter((a) => a.kind === 'loss');
   t.check(losses.length === 2 && losses.find((a) => a.key === 'loss:sr-31').reports.length === 2, 'D-16: reports grouped per reporter and minute (sr-31 + sr-32; sr-33 apart)');
   const r31 = losses.find((a) => a.key === 'loss:sr-31').reports[0];
@@ -294,8 +315,16 @@ function seed() {
   await W.storeCredit(554, false, null);
   p = lastPatch();
   t.check(p.p_patch.creditAsk.answer.decision === 'cash' && p.p_patch.creditCheck.ask === true && p.p_patch.creditCheck.decision === 'cash', 'W9 the Store\'s ask: Cash first on creditAsk.answer and creditCheck');
-  db.rpcs.answer_customer_ask = undefined;
-  t.check(await kind(W.limitAsk('cq-4', true, null)) === 'refused:MG-0184', 'D-32 limitAsk: no function before 0184 → refused MG-0184');
+  t.check(await kind(W.limitAsk('cq-4', true, null)) === 'refused:MG-0184', 'D-32 limitAsk: no answer_credit_limit before 0184 → refused MG-0184');
+  rec('answer_credit_limit');
+  await W.limitAsk('cq-4', true, { limit: 2500000, days: 7 });
+  t.check(last().name === 'answer_credit_limit' && JSON.stringify(last().args) === JSON.stringify({ p_id: 'cq-4', p_yes: true, p_amount: 2500000, p_days: 7, p_note: null }), 'D-32 Limit: answer_credit_limit(p_id, p_yes, p_amount, p_days, p_note), the SQL\'s own name and args');
+  await W.limitAsk('cq-4', true, null);
+  t.check(last().args.p_yes === true && last().args.p_amount === null && last().args.p_days === null, 'yes with no limit picked → the asked amount and days (nulls)');
+  await W.limitAsk('cq-5', false, { limit: 9, days: 9 });
+  t.check(last().args.p_yes === false && last().args.p_amount === null && last().args.p_days === null, 'Cash only → p_yes false, no amount');
+  rec('answer_credit_limit', () => { throw Object.assign(new Error('That ask is accepted already.'), { code: '22023' }); });
+  t.check(await kind(W.limitAsk('cq-4', true, null)) === 'clash', '"That ask is accepted already." → clash');
   t.check(await kind(W.nudge('grace', 552, 'Call Kato')) === 'refused:MG-0184', 'nudge: no nudge_person before 0184 → refused MG-0184');
   rec('nudge_person');
   await W.nudge('grace', 552, 'Call Kato');

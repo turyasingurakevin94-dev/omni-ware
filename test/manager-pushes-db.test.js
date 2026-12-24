@@ -10,9 +10,9 @@
  *
  *   1. The SQL text: header, no role or task changes, every kind, the safe list.
  *   2. A REAL database, when OW_PG names one: every migration in order, 0184
- *      run twice, then test/fixtures/manager-pushes-scenario.sql; and, when
- *      docs/audit/manager/0184b-credit-ask.sql is there, that file run twice
- *      and its own cases.
+ *      run twice, then test/fixtures/manager-pushes-scenario.sql (with the
+ *      credit-limit ask, once 0184b, and Keep it putting the goods on the
+ *      shelf at the supplier's cost: Kevin, 24 Dec 2026).
  *
  * Run: node test/manager-pushes-db.test.js
  *      OW_PG="host=/var/tmp/owpg port=5499 user=postgres" node test/manager-pushes-db.test.js
@@ -36,7 +36,14 @@ const fn = (name) => {
   const row = (/^\| 0184 \| (.*)$/m.exec(read('docs/decision-rights.md')) || [])[1] || '';
   t.check(/answer_from_push/.test(row) && /0184_manager_pushes\.sql/.test(row), 'docs/decision-rights.md reserves 0184 and says what it holds');
   t.check(!/insert into role_tasks|delete from role_tasks|update role_tasks/i.test(sql), 'no role or task changes (team.nudge is 0116\'s)');
-  t.check(!/insert into (cash_txns|customer_debt_log|stock_log|stock_lots)|update customers|update stock\b/i.test(sql), 'writes no money and no stock itself');
+  t.check(!/insert into (cash_txns|customer_debt_log|stock_log|stock_lots)|update customers set (?!credit_limit = v_amount, terms_days = v_days where)|update stock\b/i.test(sql),
+    'writes no money and no stock itself: a limit goes through the customers guard (0122), a kept extra through ow_stock_move (0119)');
+  const keep = fn('answer_store_ask');
+  t.check(/when 'restock' then has_task\(a\.shop_id, 'buy\.restock'\)/.test(keep) && /when 'extra' then has_task\(a\.shop_id, 'trip\.difference'\)/.test(keep)
+    && /if a\.status <> 'sent' then return jsonb_build_object\('ok', true, 'already', true/.test(keep), 'answer_store_ask keeps 0157\'s rules for every kind, and answers once');
+  t.check(/p_status = 'accepted' and a\.kind = 'extra' and not \(p \? 'shelved'\)/.test(keep) && /perform ow_stock_move\(/.test(keep) && /ow_line_row\(/.test(keep) && /ow_last_known_cost\(/.test(keep),
+    'Keep it: the shelf through ow_stock_move, at the trip\'s cost, else the supplier\'s list, else the last known; once');
+  t.check(/grant execute on function answer_store_ask\(uuid, text, text\) to authenticated/.test(sql), 'answer_store_ask keeps its grant');
   const kinds = ['order.cancelled', 'invoice.voided', 'credit_note.raised', 'agent.change.decided', 'team.nudge', 'goal.set', 'markup.wanted',
     'promise.made', 'trip.difference.decided', 'price.decided', 'price.waits', 'credit.hold', 'pick.short', 'trip.difference', 'stock.report',
     'invoice.held', 'order.cancel.ask.decided', 'restock.held', 'restock.released', 'carton.refused'];
@@ -61,17 +68,13 @@ const fn = (name) => {
   t.check(/'via', 'push'/.test(ans), 'and its owner\'s-log line says it came from the push');
   t.check(/create or replace function nudge_person\(p_shop uuid, p_to uuid, p_order bigint, p_words text\)/.test(sql) && /has_task\(p_shop, 'team\.nudge'\)/.test(sql),
     'nudge_person(p_shop, p_to, p_order, p_words) needs team.nudge');
-  t.check(!/create table/i.test(sql), 'no new table (customer_asks waits on Kevin: docs/audit/manager/0184b-credit-ask.sql)');
-}
-
-const askFile = path.join(__dirname, '..', 'docs', 'audit', 'manager', '0184b-credit-ask.sql');
-const hasAsk = fs.existsSync(askFile);
-if (hasAsk) {
-  const a = fs.readFileSync(askFile, 'utf8');
-  const s = a.replace(/--[^\n]*/g, '');
-  t.check(/Safe to run twice/.test(a) && /ROLLBACK/.test(a) && /CHECK AFTERWARDS/.test(a), '0184b: the header says it runs twice, and how to check and roll back');
-  t.check(/create table if not exists customer_asks/.test(s) && /'credit\.limit\.ask'/.test(s) && /'credit\.limit\.ask\.decided'/.test(s), '0184b: customer_asks and its two pushes');
-  t.check(!/insert into role_tasks/i.test(s), '0184b: no role or task changes');
+  const tables = [...sql.matchAll(/create table (?:if not exists )?(\w+)/gi)].map((m) => m[1]);
+  t.check(JSON.stringify(tables) === '["customer_asks"]', `one new table, customer_asks (Kevin approved it 24 Dec 2026) (${tables.join(', ')})`);
+  t.check(/create table if not exists customer_asks/.test(sql) && /'credit\.limit\.ask'/.test(sql) && /'credit\.limit\.ask\.decided'/.test(sql)
+    && /create or replace function answer_credit_limit\(p_id uuid, p_yes boolean, p_amount numeric default null, p_days int default null, p_note text default null\)/.test(sql)
+    && /has_task\(a\.shop_id, 'credit\.set'\)/.test(fn('answer_credit_limit')) && /has_task\(p_shop, 'quote\.make'\) or has_task\(p_shop, 'finance\.see'\)/.test(fn('ask_credit_limit')),
+    'the credit-limit ask: customer_asks, asked by Sales or Accounts, answered by credit.set, and its two pushes');
+  t.check(!/'credit\.limit\.ask'/.test(fn('ow_push_actions')), 'a credit-limit ask carries no push action (a limit is typed)');
 }
 
 /* ---------------- 2. on a real database ---------------- */
@@ -100,24 +103,11 @@ fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => {
 t.check(failed.length === 0, `every migration applied, in order (${JSON.stringify(failed)})`);
 const again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0184_manager_pushes.sql')]);
 t.check(again.status === 0, `0184 runs a second time without error (${errs(again)[0] || 'ok'})`);
-if (hasAsk) {
-  [1, 2].forEach((n) => {
-    const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', askFile]);
-    t.check(r.status === 0, `0184b applies (run ${n}) (${errs(r)[0] || 'ok'})`);
-  });
-}
 
 const r = onDb(['-qAt', '-F', '\t'], fs.readFileSync(path.join(__dirname, 'fixtures', 'manager-pushes-scenario.sql'), 'utf8'));
 const rows = results(r);
-t.check(rows.length >= 70, `the scenario ran (${rows.length} cases${errs(r).length ? '; ' + errs(r).slice(0, 2).join(' | ') : ''})`);
+t.check(rows.length >= 105, `the scenario ran (${rows.length} cases${errs(r).length ? '; ' + errs(r).slice(0, 2).join(' | ') : ''})`);
 rows.forEach((l) => { const [verdict, label, got] = l.split('\t'); t.check(verdict === 'PASS', `${label} — ${got}`); });
-
-if (hasAsk) {
-  const r2 = onDb(['-qAt', '-F', '\t'], fs.readFileSync(path.join(__dirname, 'fixtures', 'manager-credit-ask-scenario.sql'), 'utf8'));
-  const rows2 = results(r2);
-  t.check(rows2.length >= 8, `0184b's cases ran (${rows2.length}${errs(r2).length ? '; ' + errs(r2).slice(0, 2).join(' | ') : ''})`);
-  rows2.forEach((l) => { const [verdict, label, got] = l.split('\t'); t.check(verdict === 'PASS', `0184b: ${label} — ${got}`); });
-}
 
 psql(['-qAt', '-c', `drop database if exists ${db}`]);
 process.exit(t.done() ? 1 : 0);

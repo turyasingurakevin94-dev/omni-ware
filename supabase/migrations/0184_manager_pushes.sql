@@ -73,19 +73,43 @@
 --      key first (triggers named "ow_a_" run first, as 0183 itself does), or
 --      by a guarded replace of one literal (credit.ask, as 0167 and 0174 do).
 --
--- Not here: P-12 credit.limit.ask (a new table, customer_asks, waits on Kevin:
--- docs/audit/manager/0184b-credit-ask.sql); the actions handover lists that
+--   4. A CREDIT LIMIT ASKED (P-12; Kevin approved the table 24 Dec 2026, it was
+--      docs/audit/manager/0184b-credit-ask.sql): customer_asks, one open ask
+--      per customer (an amount, the days, why; who asked; the answer and who
+--      gave it). ask_credit_limit (Sales quote.make or Accounts finance.see),
+--      withdraw_customer_ask (the asker), answer_credit_limit(p_id, p_yes,
+--      p_amount, p_days, p_note) (the Manager, credit.set: yes writes the
+--      customer's limit and terms, 0122's guard logs it; no keeps them on cash,
+--      logged). Pushes credit.limit.ask -> credit.set "Credit asked · Ggaba
+--      Stores" / "Esther asks 3,000,000 · 14 days — {why}";
+--      credit.limit.ask.decided -> the asker "Ruth set Ggaba's limit" /
+--      "Limit 3,000,000 · 14 days." or "Ruth kept Ggaba on cash". No push
+--      action (a limit is typed by the Manager).
+--
+--   5. KEEP IT PUTS THE GOODS ON THE SHELF (Kevin, 24 Dec 2026; spec data §5
+--      Q4): answer_store_ask (0157's) is the same for every kind and answer,
+--      and an extra kept goes on the shelf in the same transaction, once:
+--      ow_stock_move (0119) adds the qty with a lot at the supplier's cost
+--      (the trip's line for the item, else the supplier's price list, else the
+--      shop's last known cost, 0143) and one stock_log 'restock' line with the
+--      supplier; payload.shelved records what went. A new item (no productId)
+--      moves nothing until Sourcing lists it. Accounts is still pushed to pay
+--      the supplier (0183); no supplier bill is written here.
+--
+-- Not here: the actions handover lists that
 -- move a limit, an invoice, agent credit, or need the phone's markup rule
 -- (D-2 Set, D-6/D-7 limits, D-9 Bill 567, D-22 Agree, D-33 Markup); the
 -- notify-stock-count webhook (turn it off in Supabase when the new Manager app
 -- ships: stock.count.sent replaces it).
 --
--- No money, stock, role, task or decision right changes: every write an
--- action makes is the app's own, through the same guards (0165, 0175, 0122).
--- Every push is AFTER the write and never stops it.
+-- No role, task or decision right changes. Money and stock move only through
+-- the writes that already move them: a limit through the customers guard
+-- (0122), a kept extra through ow_stock_move (0119); every write an action
+-- makes is the app's own, through the same guards (0165, 0175, 0122). Every
+-- push is AFTER the write and never stops it.
 --
--- Applied by hand, after 0183 (and 0120, 0131, 0136, 0151, 0153, 0157, 0158,
--- 0169, 0177, 0181). Safe to run twice.
+-- Applied by hand, after 0183 (and 0119, 0120, 0122, 0131, 0136, 0138, 0143,
+-- 0151, 0153, 0157, 0158, 0164, 0169, 0177, 0181). Safe to run twice.
 --
 -- CHECK AFTERWARDS:
 --   select tgname from pg_trigger where tgname in ('push_outbox_ow_actions', 'saved_quotes_ow_mgr_push',
@@ -94,6 +118,9 @@
 --   select position('order.delivered' in pg_get_functiondef('saved_quotes_ow_push()'::regprocedure)) = 0;   -- true
 --   select column_name from information_schema.columns where (table_name, column_name) in
 --     (('push_outbox', 'actions'), ('push_outbox', 'answered'), ('push_subscriptions', 'app_build'));   -- 3 rows
+--   select to_regclass('public.customer_asks');   -- customer_asks
+--   select tgname from pg_trigger where tgname = 'customer_asks_ow_push';   -- 1 row
+--   select position('ow_stock_move' in pg_get_functiondef('answer_store_ask(uuid, text, text)'::regprocedure)) > 0;   -- true
 --
 -- ROLLBACK:
 --   drop trigger if exists push_outbox_ow_actions on push_outbox;
@@ -104,11 +131,18 @@
 --   drop trigger if exists payment_promises_ow_push on payment_promises;
 --   drop function if exists answer_from_push(bigint, text, uuid);
 --   drop function if exists nudge_person(uuid, uuid, bigint, text);
+--   drop trigger if exists customer_asks_ow_push on customer_asks;
+--   drop function if exists customer_asks_ow_push();
+--   drop function if exists answer_credit_limit(uuid, boolean, numeric, int, text);
+--   drop function if exists withdraw_customer_ask(uuid);
+--   drop function if exists ask_credit_limit(uuid, text, numeric, int, text);
+--   drop table if exists customer_asks;   (only while no ask is in it that matters)
 --   (the replaced functions: re-run saved_quotes_ow_push from 0120 then the
 --   do-blocks of 0167 and 0174; saved_quotes_ow_price_up from 0153;
 --   stock_reports_ow_push from 0129; restock_buys_ow_push from 0136;
---   ow_invoice_due_orders from 0169; cancel_asks_ow_push from 0181; 0183 for
---   its two credit.ask literals. The columns may stay; nothing else reads them.)
+--   ow_invoice_due_orders from 0169; cancel_asks_ow_push from 0181;
+--   answer_store_ask from 0157 (stock a kept extra put on the shelf stays:
+--   undo it with a stock correction); 0183 for its two credit.ask literals. The columns may stay; nothing else reads them.)
 -- ---------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------
@@ -1047,3 +1081,240 @@ end $$;
 drop trigger if exists payment_promises_ow_push on payment_promises;
 create trigger payment_promises_ow_push after insert on payment_promises
   for each row execute function payment_promises_ow_push();
+
+-- ---------------------------------------------------------------------
+-- 12. A credit limit asked of the Manager (P-12; Kevin approved the table 24 Dec 2026; it was
+--     docs/audit/manager/0184b-credit-ask.sql). decision-rights credit.set: "Proposes: Sales, Accounts".
+--     No push action: a limit is typed by the Manager.
+
+create table if not exists customer_asks (
+  id uuid primary key default gen_random_uuid(),
+  shop_id uuid not null references shops(id) on delete cascade,
+  customer_id text not null,
+  kind text not null default 'limit' check (kind in ('limit')),
+  amount numeric not null check (amount > 0),
+  days int check (days is null or days >= 0),
+  why text,
+  asked_by uuid not null default auth.uid(),
+  asked_by_name text,
+  status text not null default 'sent' check (status in ('sent', 'accepted', 'declined', 'withdrawn')),
+  answer jsonb,
+  decided_by uuid,
+  decided_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists customer_asks_shop_idx on customer_asks (shop_id, created_at desc);
+create unique index if not exists customer_asks_one_open on customer_asks (shop_id, customer_id) where status = 'sent';
+alter table customer_asks enable row level security;
+-- The Manager reads every ask; the asker reads their own. Writes go through the functions.
+drop policy if exists "credit asks read" on customer_asks;
+create policy "credit asks read" on customer_asks for select
+  using (is_shop_member(shop_id) and (has_task(shop_id, 'credit.set') or asked_by = auth.uid()));
+
+create or replace function ask_credit_limit(p_shop uuid, p_customer text, p_amount numeric, p_days int, p_why text)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  c customers%rowtype;
+  v_id uuid;
+begin
+  if auth.uid() is null or not is_shop_member(p_shop) then raise exception 'Not a member of this shop.' using errcode = '42501'; end if;
+  if not (has_task(p_shop, 'quote.make') or has_task(p_shop, 'finance.see')) then
+    raise exception 'Asking for credit is for Sales or Accounts (quote.make, finance.see).' using errcode = '42501';
+  end if;
+  select * into c from customers where shop_id = p_shop and id = p_customer;
+  if not found then raise exception 'That customer is not in this shop.' using errcode = 'P0002'; end if;
+  if p_amount is null or p_amount <= 0 then raise exception 'Say how much credit.' using errcode = '22023'; end if;
+  if p_days is not null and p_days < 0 then raise exception 'Days are 0 or more.' using errcode = '22023'; end if;
+  if exists (select 1 from customer_asks a where a.shop_id = p_shop and a.customer_id = p_customer and a.status = 'sent') then
+    raise exception 'A credit ask for % waits already.', coalesce(c.name, p_customer) using errcode = '22023';
+  end if;
+  insert into customer_asks (shop_id, customer_id, amount, days, why, asked_by, asked_by_name)
+       values (p_shop, p_customer, round(p_amount), p_days, left(nullif(btrim(coalesce(p_why, '')), ''), 300), auth.uid(), ow_member_name(p_shop, auth.uid()))
+    returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id, 'status', 'sent');
+end $$;
+revoke all on function ask_credit_limit(uuid, text, numeric, int, text) from public, anon;
+grant execute on function ask_credit_limit(uuid, text, numeric, int, text) to authenticated;
+
+create or replace function withdraw_customer_ask(p_id uuid)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare a customer_asks%rowtype;
+begin
+  select * into a from customer_asks where id = p_id for update;
+  if not found then raise exception 'That ask is gone.' using errcode = 'P0002'; end if;
+  if a.asked_by is distinct from auth.uid() then raise exception 'Only the one who asked can take it back.' using errcode = '42501'; end if;
+  if a.status <> 'sent' then raise exception 'That ask is % already.', a.status using errcode = '22023'; end if;
+  update customer_asks set status = 'withdrawn', decided_at = now() where id = p_id;
+  return jsonb_build_object('ok', true, 'id', p_id, 'status', 'withdrawn');
+end $$;
+revoke all on function withdraw_customer_ask(uuid) from public, anon;
+grant execute on function withdraw_customer_ask(uuid) to authenticated;
+
+create or replace function answer_credit_limit(p_id uuid, p_yes boolean, p_amount numeric default null, p_days int default null, p_note text default null)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  a customer_asks%rowtype;
+  c customers%rowtype;
+  v_amount numeric;
+  v_days int;
+  v_note text := left(nullif(btrim(coalesce(p_note, '')), ''), 300);
+begin
+  if p_yes is null then raise exception 'Say yes or no.' using errcode = '22023'; end if;
+  select * into a from customer_asks where id = p_id for update;
+  if not found then raise exception 'That ask is gone.' using errcode = 'P0002'; end if;
+  if not has_task(a.shop_id, 'credit.set') then
+    raise exception 'Credit limits are the Manager''s (credit.set).' using errcode = '42501';
+  end if;
+  if a.status <> 'sent' then raise exception 'That ask is % already.', a.status using errcode = '22023'; end if;
+  select * into c from customers where shop_id = a.shop_id and id = a.customer_id for update;
+  if not found then raise exception 'That customer is not in this shop.' using errcode = 'P0002'; end if;
+  if p_yes then
+    v_amount := round(coalesce(p_amount, a.amount));
+    v_days := coalesce(p_days, a.days, c.terms_days);
+    if v_amount <= 0 then raise exception 'Say how much credit.' using errcode = '22023'; end if;
+    -- 0122's customers guard checks credit.set again and logs the change.
+    update customers set credit_limit = v_amount, terms_days = v_days where shop_id = a.shop_id and id = a.customer_id;
+  else
+    perform manager_log_decision(a.shop_id, 'credit.set',
+      'Kept ' || coalesce(nullif(c.name, ''), c.id) || ' on cash: declined ' || coalesce(nullif(a.asked_by_name, ''), 'an') || '''s ask for ' || ow_money(a.amount)
+        || coalesce(' — ' || v_note, ''),
+      a.amount, jsonb_build_object('table', 'customer_asks', 'id', a.id, 'customer', a.customer_id),
+      jsonb_build_object('status', 'sent'), jsonb_build_object('status', 'declined', 'note', v_note));
+  end if;
+  update customer_asks set status = case when p_yes then 'accepted' else 'declined' end, decided_by = auth.uid(), decided_at = now(),
+         answer = jsonb_build_object('amount', v_amount, 'days', v_days, 'note', v_note)
+   where id = p_id;
+  return jsonb_build_object('ok', true, 'id', p_id, 'status', case when p_yes then 'accepted' else 'declined' end, 'amount', v_amount, 'days', v_days);
+end $$;
+revoke all on function answer_credit_limit(uuid, boolean, numeric, int, text) from public, anon;
+grant execute on function answer_credit_limit(uuid, boolean, numeric, int, text) to authenticated;
+
+create or replace function customer_asks_ow_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  cname text;
+  ref jsonb := jsonb_build_object('table', 'customer_asks', 'id', new.id, 'customer', new.customer_id);
+  who text;
+begin
+  select c.name into cname from customers c where c.shop_id = new.shop_id and c.id = new.customer_id;
+  cname := coalesce(nullif(btrim(coalesce(cname, '')), ''), new.customer_id);
+  if tg_op = 'INSERT' and new.status = 'sent' then
+    perform ow_push(new.shop_id, 'credit.limit.ask', 'Credit asked · ' || cname,
+      coalesce(nullif(split_part(btrim(coalesce(new.asked_by_name, '')), ' ', 1), ''), ow_name_of(new.shop_id, new.asked_by)) || ' asks ' || ow_money(new.amount)
+        || coalesce(' · ' || new.days || ' days', '') || coalesce(' — ' || new.why, ''),
+      null, 'credit.set', null, ref, 'creditask:' || new.id);
+  elsif tg_op = 'UPDATE' and old.status = 'sent' and new.status in ('accepted', 'declined') then
+    who := ow_name_of(new.shop_id, new.decided_by);
+    perform ow_push(new.shop_id, 'credit.limit.ask.decided',
+      case when new.status = 'accepted' then who || ' set ' || ow_short_name(cname) || '''s limit' else who || ' kept ' || ow_short_name(cname) || ' on cash' end,
+      case when new.status = 'accepted' then 'Limit ' || ow_money((new.answer ->> 'amount')::numeric) || coalesce(' · ' || (new.answer ->> 'days') || ' days', '') || '.'
+           else coalesce(new.answer ->> 'note', 'Cash only.') end,
+      new.asked_by, null, null, ref, 'creditaskdone:' || new.id);
+  end if;
+  return null;
+exception when others then
+  raise notice 'push (credit ask): % (%)', sqlerrm, sqlstate;
+  return null;
+end $$;
+drop trigger if exists customer_asks_ow_push on customer_asks;
+create trigger customer_asks_ow_push after insert or update on customer_asks
+  for each row execute function customer_asks_ow_push();
+
+-- ---------------------------------------------------------------------
+-- 13. Keep it: a kept extra goes on the shelf at the supplier's cost (Kevin, 24 Dec 2026;
+--     docs/spec/04-screens-manager-data.md §5 Q4, W17). 0157's answer_store_ask, the same for
+--     every kind and answer, plus, for an extra accepted: its qty onto the shelf through
+--     ow_stock_move (0119: the count, a lot at the cost, one stock_log 'restock' line with the
+--     supplier), in the same transaction as the answer, once (an answered ask returns
+--     {already}; payload.shelved marks it done). The cost each, in the shelf's unit: the trip's
+--     own line for the item (gotPrice, else expectedPrice), else the supplier's price list
+--     (its row for the item, at the qty: 0119's ow_purchase_side, the phone's
+--     purchasePriceAtQty), else the shop's last known cost (0143's ow_last_known_cost).
+--     The Manager's card shows the same cost (src/core/manager/supabase/asks.ts extraAsks). A new item (no productId) moves
+--     nothing: Sourcing adds it to the list first.
+create or replace function answer_store_ask(p_id uuid, p_status text, p_note text)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  a store_asks%rowtype;
+  p jsonb;
+  pid text;
+  vi numeric;
+  sid text;
+  t collection_trips%rowtype;
+  l jsonb;
+  r prices;
+  conv record;
+  each numeric;
+  side text;
+  v_cost numeric;
+  v_from text;
+  v_qty numeric;
+  shelved jsonb;
+begin
+  select * into a from store_asks where id = p_id for update;
+  if not found or not is_shop_member(a.shop_id) then raise exception 'That ask is gone.'; end if;
+  if a.status <> 'sent' then return jsonb_build_object('ok', true, 'already', true, 'status', a.status); end if;
+  if p_status = 'withdrawn' then
+    if a.asked_by is distinct from auth.uid() then
+      raise exception 'Only the one who asked can take it back.' using errcode = '42501';
+    end if;
+  elsif p_status in ('accepted', 'declined') then
+    if not (case a.kind
+              when 'restock' then has_task(a.shop_id, 'buy.restock')
+              when 'extra' then has_task(a.shop_id, 'trip.difference')
+              when 'handover' then ow_uuid(a.payload ->> 'toUserId') = auth.uid()
+              else false end) then
+      raise exception 'That answer is not yours to give.' using errcode = '42501';
+    end if;
+  else
+    raise exception 'An ask is accepted, declined or taken back.';
+  end if;
+
+  -- 0184: Keep it puts the goods on the shelf.
+  p := coalesce(a.payload, '{}'::jsonb);
+  pid := nullif(btrim(coalesce(p ->> 'productId', '')), '');
+  if p_status = 'accepted' and a.kind = 'extra' and not (p ? 'shelved') and pid is not null
+     and exists (select 1 from products x where x.shop_id = a.shop_id and x.id = pid) then
+    vi := ow_num(p ->> 'variantIdx');
+    conv := ow_on_shelf(a.shop_id, pid, vi, coalesce(ow_num(p ->> 'qty'), 0), p ->> 'unit', '{}'::jsonb, null);
+    v_qty := round(conv.qty, 6);
+    if v_qty > 0 then
+      select * into t from collection_trips x where x.shop_id = a.shop_id and x.id = coalesce(nullif(p ->> 'tripId', ''), a.ref);
+      sid := coalesce(nullif(p ->> 'supplierId', ''), t.supplier_id);
+      select e into l from jsonb_array_elements(case when jsonb_typeof(t.lines) = 'array' then t.lines else '[]'::jsonb end) e
+       where e ->> 'productId' = pid and ow_num(e ->> 'variantIdx') is not distinct from vi limit 1;
+      each := coalesce(nullif(ow_num(l ->> 'gotPrice'), 0), nullif(ow_num(l ->> 'expectedPrice'), 0));
+      if each is not null then
+        v_cost := (ow_on_shelf(a.shop_id, pid, vi, 1, l ->> 'unit', l, each)).cost; v_from := 'trip';
+      elsif coalesce(sid, '') not in ('', '__stock__') then
+        r := ow_line_row(a.shop_id, jsonb_build_object('productId', pid, 'variantIdx', p -> 'variantIdx', 'supplierId', sid));
+        if r.id is not null then
+          side := ow_purchase_side(r, v_qty);
+          each := case when side is not null then ow_tiered_unit_price(r, v_qty, side) end;
+          if coalesce(each, 0) > 0 then v_cost := (ow_on_shelf(a.shop_id, pid, vi, 1, r.unit, '{}'::jsonb, each)).cost; v_from := 'list'; end if;
+        end if;
+      end if;
+      if v_cost is null then
+        v_cost := ow_last_known_cost(a.shop_id, ow_stock_key(pid, vi), pid, vi::text);
+        if v_cost is not null then v_from := 'last'; end if;
+      end if;
+      v_cost := case when v_cost > 0 then round(v_cost, 6) end;
+      perform ow_stock_move(a.shop_id, pid, vi, coalesce(nullif(btrim(coalesce(p ->> 'name', '')), ''), pid), v_qty, 'restock',
+        'Received from ' || coalesce((select s.name from suppliers s where s.shop_id = a.shop_id and s.id = sid), 'the supplier')
+          || ' for the shelf · not on the list, kept by ' || ow_name_of(a.shop_id, auth.uid()),
+        v_cost, sid);
+      shelved := jsonb_build_object('qty', trim_scale(v_qty), 'cost', v_cost, 'from', v_from, 'key', ow_stock_key(pid, vi), 'at', now());
+    end if;
+  end if;
+
+  update store_asks set status = p_status, note = nullif(btrim(coalesce(p_note, '')), ''), decided_by = auth.uid(), decided_at = now(),
+         payload = case when shelved is null then payload else coalesce(payload, '{}'::jsonb) || jsonb_build_object('shelved', shelved) end
+   where id = p_id;
+  return jsonb_build_object('ok', true, 'status', p_status) || case when shelved is null then '{}'::jsonb else jsonb_build_object('shelved', shelved) end;
+end $$;
+revoke all on function answer_store_ask(uuid, text, text) from public, anon;
+grant execute on function answer_store_ask(uuid, text, text) to authenticated;

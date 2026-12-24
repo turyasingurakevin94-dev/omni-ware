@@ -314,7 +314,7 @@ Each new or changed kind is added to `test/phone-push.test.js` `KINDS` (manager:
 - **S-5** `orders/view.ts:85` "{Ruth} · checking" → **{Denis} asks the suppliers** (M-35).
 - **S-6** `shell/pushes.ts` `PUSHES` (64-80): add `pick.settled`, `invoice.voided`, `credit_note.raised` (→ `order`), `team.nudge` (→ the order or Today), `goal.set` (→ `today` goal), `credit.limit.ask.decided` (→ the customer); `test/sales-push-routes.test.js` follows.
 - **S-7** Today's Tell them (`today/Tell.tsx`) also lists a short pick billed as **Bill what went** (the customer gets fewer) from `pick.settled`.
-- **S-8** `customers/cust-head.tsx:128` "No limit set · Ruth decides" becomes a tap: **Ask Ruth for credit** (amount, days, why) once P-12's table exists.
+- **S-8** `customers/cust-head.tsx:128` "No limit set · Ruth decides" becomes a tap: **Ask Ruth for credit** (amount, days, why). P-12's table is approved (Kevin, 24 Dec 2026) and is in 0184 §12; the exact list is **CL-S1 … CL-S5** below.
 - **S-9** The price words of M-26 on the line (`orders/view.ts:126-127`): **Under the shop's price · Ruth decides**, **Price up · Ruth decides**, **Price coming · Ruth decides**.
 - **S-10** Old `sales.html` `pushOpen` (4932): route the new kinds to the order, or retire the old app first.
 
@@ -335,8 +335,61 @@ Each new or changed kind is added to `test/phone-push.test.js` `KINDS` (manager:
 ### Accounts (`accounts.html`)
 
 - **A-1** `pushOpen` (2350): route `invoice.voided` (→ the refund to pay, or the customer), `credit_note.raised` (→ the customer's bills) and `invoice.ask.decided` (Accounts' own ask, → the customer); add them to KINDS.accounts.
-- **A-2** The ask button (3254) "Void, credit note, limit, terms — Ruth · ask": drop "limit, terms" until P-12 exists, then add a third kind **Credit** on `PAGE.propose` (6300-6335) sending `customer_asks` (M-13).
+- **A-2** The ask button (3254) "Void, credit note, limit, terms — Ruth · ask": P-12 exists now (0184 §12, Kevin 24 Dec 2026), so keep "limit, terms" and add a third kind **Credit** on `PAGE.propose` (6300-6335) calling `ask_credit_limit` (M-13); the exact list is **CL-A1 … CL-A4** below.
 - **A-3** Reasons on `PAGE.propose` (6322) → the shared list (M-21: Entered twice, Wrong customer, Wrong price, Damaged, Changed their mind, Something else); the pending card says **Void asked** / **Return asked · Ruth decides**.
+
+### Asking Ruth for a credit limit (P-12, D-32): what Sales and Accounts change (Kevin, 24 Dec 2026)
+
+The Manager's side is built: `customer_asks` and its three functions are in 0184 §12, the Manager
+app reads open asks (`src/core/manager/supabase/read.ts`, D-32 `limit` on Today, Decide and Money
+p4) and answers with `answer_credit_limit`. Nothing asks yet: until Sales and Accounts call
+`ask_credit_limit`, the card never shows. The database, for both apps:
+
+- `ask_credit_limit(p_shop uuid, p_customer text, p_amount numeric, p_days int, p_why text)` →
+  `{ok, id, status: 'sent'}`. Sales (`quote.make`) or Accounts (`finance.see`) only (else 42501).
+  Refused 22023 "Say how much credit." (amount ≤ 0), "Days are 0 or more.", **"A credit ask for
+  {name} waits already."** (one open ask per customer); P0002 "That customer is not in this shop.".
+  `p_days` null = the customer's terms; `p_why` is cut to 300 characters.
+- `withdraw_customer_ask(p_id uuid)`: the asker takes it back while it is `sent` ("That ask is
+  {status} already." after an answer).
+- Read your own asks: `customer_asks` (RLS: the asker sees their own rows; the Manager all):
+  `id, customer_id, amount, days, why, status ('sent'|'accepted'|'declined'|'withdrawn'),
+  answer {amount, days, note}, decided_by, decided_at, created_at`. Older books lack the table:
+  read it as optional (none on an error), as the Manager app does.
+- Pushes: Ruth gets `credit.limit.ask` "Credit asked · Ggaba Stores" / "Esther asks 3,000,000 ·
+  14 days — {why}"; the asker gets `credit.limit.ask.decided` "Ruth set Ggaba's limit" / "Limit
+  3,000,000 · 14 days." or "Ruth kept Ggaba on cash" / "{her words}" (ref `{table:
+  'customer_asks', id, customer}`).
+
+**Sales** (`src/apps/sales`, `src/core/sales`; do not change the old `sales.html`):
+
+- **CL-S1** `customers/cust-head.tsx:128`: "No limit set · {Ruth} decides" becomes a button
+  **Ask {Ruth} for credit** (44 px), on a customer with no limit (and on one with a limit, "Ask
+  for more" is not asked for: leave it out).
+- **CL-S2** One sheet: amount (the shop's chips, e.g. 1M · 2M · 3M · 5M, or typed), days (7 · 14 ·
+  21 · 30, the customer's terms first), why (optional, short); one button **Send to {Ruth}**; it
+  calls `ask_credit_limit` through the Sales core's write (one place), with the shared errors
+  (22023 "waits already" → "Already asked · {Ruth} decides").
+- **CL-S3** While an ask of theirs is `sent`, the head reads **Credit asked · 3,000,000 · 14 days ·
+  {Ruth} decides** with **Take it back** (`withdraw_customer_ask`); after the answer, the limit the
+  customer row now holds (yes) or **Cash only · {Ruth}: {her words}** (no), from the row's
+  `answer`.
+- **CL-S4** `shell/pushes.ts` `PUSHES`: `credit.limit.ask.decided` → the customer (`ref.customer`);
+  `test/sales-push-routes.test.js` follows (this is S-6's last kind).
+- **CL-S5** Tests: the sheet's call and args, the waiting state, the route.
+
+**Accounts** (`accounts.html`; Accounts has no new app yet):
+
+- **CL-A1** The ask button (3254) keeps "Void, credit note, limit, terms — {Ruth} · ask"; on
+  `PAGE.propose` (6300-6335) add a third kind **Credit** (beside Void and Credit note) for the
+  customer: amount, days, why, **Send to {Ruth}** → `sb.rpc('ask_credit_limit', {p_shop, p_customer,
+  p_amount, p_days, p_why})`.
+- **CL-A2** The customer's page shows a waiting ask as **Credit asked · {amount} · {days} days ·
+  {Ruth} decides**, with Take it back (`withdraw_customer_ask`), read from `customer_asks`
+  (optional table).
+- **CL-A3** `pushOpen` (2350): `credit.limit.ask.decided` → the customer; add it to KINDS.accounts
+  in `test/phone-push.test.js`.
+- **CL-A4** The words are §3's: **Credit asked**, **Limit set**, **Cash only**; never "Approve".
 
 ### The Manager app itself (for the redesign; listed so nothing is lost)
 

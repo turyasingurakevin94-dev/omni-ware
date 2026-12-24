@@ -2,7 +2,8 @@
  * The Manager's reads (docs/spec/04-screens-manager-data.md §1), as manager.html loadAll
  * (1185) and refreshLive (1282) make them, with what the contract changes:
  *
- *   one Promise.all snapshot of §1b, plus R30 store_asks (§1e, never read by the old app)
+ *   one Promise.all snapshot of §1b, plus R30 store_asks (§1e, never read by the old app) and
+ *           customer_asks (0184 §12, D-32; none before 0184)
  *   live(): the orders that can still change (the live filter) AND every queue a decision
  *           reads (R19–R22, R24, R25, R28, R30) and the customers, over the last snapshot (§1d's gap)
  *   R13 the cash book: today's money in only (§5 Q14: read only what a screen shows)
@@ -50,6 +51,8 @@ export interface Raw {
   apart: Row[];
   cancelAsks: Row[];
   storeAsks: Row[];
+  /** customer_asks still open (0184 §12): a credit limit asked by Sales or Accounts (D-32). */
+  customerAsks: Row[];
   /** Today's decision log, newest first (Today's answers). */
   log: Row[];
 }
@@ -98,9 +101,9 @@ export function liveFilter(now: number): (q: Sb) => Sb {
 }
 
 /** The queues and the customers: read by the snapshot and again by every live read. */
-async function readQueues(sb: Sb, id: string): Promise<Pick<Raw, 'customers' | 'invoiceAsks' | 'counts' | 'reports' | 'restock' | 'yardNotes' | 'payAsks' | 'cancelAsks' | 'storeAsks' | 'trips'>> {
+async function readQueues(sb: Sb, id: string): Promise<Pick<Raw, 'customers' | 'invoiceAsks' | 'counts' | 'reports' | 'restock' | 'yardNotes' | 'payAsks' | 'cancelAsks' | 'storeAsks' | 'customerAsks' | 'trips'>> {
   const now = Date.now();
-  const [customers, trips, invoiceAsks, counts, reports, restock, yardNotes, payAsks, cancelAsks, storeAsks] = await Promise.all([
+  const [customers, trips, invoiceAsks, counts, reports, restock, yardNotes, payAsks, cancelAsks, storeAsks, customerAsks] = await Promise.all([
     all(sb, id, 'customers'),
     all(sb, id, 'collection_trips'),
     opt(sb.from('invoice_asks').select('*').eq('shop_id', id).eq('status', 'sent').limit(200)),
@@ -112,8 +115,10 @@ async function readQueues(sb: Sb, id: string): Promise<Pick<Raw, 'customers' | '
     opt(sb.from('cancel_asks').select('*').eq('shop_id', id).eq('status', 'sent').limit(200)),
     // R30 (§1e): the Store's "Not on the list · keep it?" (0157).
     opt(sb.from('store_asks').select('*').eq('shop_id', id).eq('kind', 'extra').eq('status', 'sent').limit(200)),
+    // D-32: a credit limit asked (customer_asks, 0184 §12); none before 0184.
+    opt(sb.from('customer_asks').select('*').eq('shop_id', id).eq('status', 'sent').limit(200)),
   ]);
-  return { customers, trips, invoiceAsks, counts, reports, restock, yardNotes, payAsks, cancelAsks, storeAsks };
+  return { customers, trips, invoiceAsks, counts, reports, restock, yardNotes, payAsks, cancelAsks, storeAsks, customerAsks };
 }
 
 /** The start of today in Kampala, as the database's timestamps write it. */

@@ -6,10 +6,12 @@
  *
  * 0184 replaces six functions whole (0120's order pushes as 0167 and 0174
  * patched them, 0153's price up, 0129's loss report, 0136's restock pushes,
- * 0169's 24-hour run, 0181's cancel ask pushes), changes two of 0183's in
+ * 0169's 24-hour run, 0181's cancel ask pushes, 0157's answer_store_ask, so
+ * that Keep it puts the goods on the shelf), changes two of 0183's in
  * place (one literal each: "Not paid yet · on credit?", "Cash first · it
  * stays"), takes two functions' push keys first (0183's trips, 0158's
- * refuse_restock_buy) and calls nine from answer_from_push. Step 1 holds
+ * refuse_restock_buy) and calls nine from answer_from_push; it adds the
+ * credit-limit ask (customer_asks, once 0184b; Kevin, 24 Dec 2026). Step 1 holds
  * each to its migration's body, word for word (spaces and line ends aside),
  * or to 0184's own where 0184 is in already; anything else stops it.
  */
@@ -21,6 +23,7 @@ const REPLACES = [
   ['0136', 'restock_buys_ow_push', 'restock_buys_ow_push()'],
   ['0169', 'ow_invoice_due_orders', 'ow_invoice_due_orders()'],
   ['0181', 'cancel_asks_ow_push', 'cancel_asks_ow_push()'],
+  ['0157', 'answer_store_ask', 'answer_store_ask(uuid, text, text)'],
 ];
 // 0120's saved_quotes_ow_push, as 0167 and 0174 left it by a text replace: held by what those two wrote into it.
 const ORDER_PUSH = 'saved_quotes_ow_push()';
@@ -35,7 +38,6 @@ const LEANS = [
   ['0122', 'dismiss_stock_report', 'dismiss_stock_report(uuid)'],
   ['0122', 'decide_invoice_ask', 'decide_invoice_ask(uuid, text)'],
   ['0136', 'hold_restock_buy', 'hold_restock_buy(uuid, boolean)'],
-  ['0157', 'answer_store_ask', 'answer_store_ask(uuid, text, text)'],
   ['0181', 'answer_cancel_ask', 'answer_cancel_ask(uuid, boolean, text, text, text)'],
   ['0165', 'ow_patch_order', 'ow_patch_order(uuid, bigint, jsonb, text, text, text[], text)'],
 ];
@@ -50,12 +52,17 @@ const OWN = [
   ['manager_notes_ow_push', 'manager_notes_ow_push()'],
   ['products_ow_markup_push', 'products_ow_markup_push()'],
   ['payment_promises_ow_push', 'payment_promises_ow_push()'],
+  ['ask_credit_limit', 'ask_credit_limit(uuid, text, numeric, int, text)'],
+  ['withdraw_customer_ask', 'withdraw_customer_ask(uuid)'],
+  ['answer_credit_limit', 'answer_credit_limit(uuid, boolean, numeric, int, text)'],
+  ['customer_asks_ow_push', 'customer_asks_ow_push()'],
 ];
 
 const IN = `(to_regprocedure('answer_from_push(bigint, text, uuid)') is not null
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push'))`;
+         and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push'))`;
 
 const q = (s) => s.replace(/'/g, "''");
 // A function's body in this database, read as ctx.fingerprint reads a migration's.
@@ -84,7 +91,10 @@ module.exports = {
 --         promise); a nudge is a push (nudge_person); a push may carry its
 --         one safe answer (push_outbox.actions, answer_from_push), never a
 --         money move. "Delivered — ready to invoice" stops: the 24-hour run
---         bills it. No money, role or task changes.
+--         bills it. Sales or Accounts may ask the Manager for a credit limit
+--         (customer_asks); Keep it on goods not on the list now puts them on
+--         the shelf at the supplier's cost (Kevin, 24 Dec 2026). No role or
+--         task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref
 -- hgywjaifdmgrcnwxstxg):
@@ -130,6 +140,12 @@ select m.role, count(*) as people
 --    delivery as before; the Manager is no longer pushed for each.
 select count(*) as delivered_not_billed
   from saved_quotes q where q.status = 'completed' and not q.invoiced and not coalesce(q.voided, false);
+
+-- c) Goods not on the list that still wait on Keep it: once kept after this,
+--    they go on the shelf at the supplier's cost (the ones kept before stay
+--    as they are: count them in if they are on the shelf).
+select a.status, count(*) as extras
+  from store_asks a where a.kind = 'extra' group by a.status order by a.status;
 `,
 
   step4: (ctx) => `-- =====================================================================
@@ -139,6 +155,7 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0184 the pushes and push answers', ${IN}),
   ('0184 push_outbox.actions, answered, push_subscriptions.app_build', (select count(*) = 3 from information_schema.columns c where c.table_schema = 'public'
      and (c.table_name, c.column_name) in (('push_outbox', 'actions'), ('push_outbox', 'answered'), ('push_subscriptions', 'app_build')))),
+  ('0184 customer_asks', to_regclass('public.customer_asks') is not null),
   ('0184 saved_quotes_ow_push', ${fp(ORDER_PUSH)} = '${ctx.fingerprint('saved_quotes_ow_push', '0184')}'),
 ${REPLACES.map(([, fn, sig]) => `  ('0184 ${fn}', ${fp(sig)} = '${ctx.fingerprint(fn, '0184')}')`).join(',\n')},
 ${PATCHES.map(([no, fn, sig]) => `  ('0184 ${fn} in the new words', position('${q(SWAPS[0][1])}' in ${src(sig)}) > 0 and ${fpUndone(sig)} = '${ctx.fingerprint(fn, no)}')`).join(',\n')},
@@ -156,7 +173,9 @@ declare
   t text;
 begin
   if to_regprocedure('ow_num(text)') is null or to_regprocedure('ow_pick_shortfall(jsonb)') is null
-     or to_regprocedure('ow_line_waits_price(uuid, jsonb, jsonb)') is null then missing := missing || '0119'::text; end if;
+     or to_regprocedure('ow_line_waits_price(uuid, jsonb, jsonb)') is null
+     or to_regprocedure('ow_stock_move(uuid, text, numeric, text, numeric, text, text, numeric, text)') is null then missing := missing || '0119'::text; end if;
+  if to_regprocedure('ow_last_known_cost(uuid, text, text, text)') is null then missing := missing || '0143'::text; end if;
   if to_regprocedure('ow_push(uuid, text, text, text, uuid, text, text, jsonb, text)') is null or to_regprocedure('ow_push_recipients(bigint)') is null then missing := missing || '0120'::text; end if;
   if to_regprocedure('manager_log_decision(uuid, text, text, numeric, jsonb, jsonb, jsonb)') is null then missing := missing || '0122'::text; end if;
   if to_regprocedure('ow_line_under_cost(uuid, jsonb, jsonb)') is null then missing := missing || '0153'::text; end if;
