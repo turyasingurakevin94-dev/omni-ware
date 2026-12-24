@@ -117,6 +117,31 @@ async function open(b, q, refused) {
     txt = await s.text();
     t.check(/Not asked Try again/.test(txt) && /Ask Ruth/.test(txt), 'B-3: refused: Not asked · Try again, the card stays');
     await shot(s.p, 'carton-error');
+
+    /* ---- B-4 · Tell Ruth why ---- */
+    s = await open(b, '?demo&state=in');
+    await s.p.getByRole('link', { name: /^The trip/ }).first().click(); await s.p.waitForTimeout(600);
+    await s.tap('Tell Ruth why');
+    txt = await s.text();
+    t.check(/CHECK-IN · 1 DIFFERS Tell Ruth why Owino Plumbing trip · back 14:40/i.test(txt) && /PVC pipe 4 in 1 × 45,000 .*YOU 12 ≠ .*MUSA 11/.test(txt), 'B-4: the sheet: Check-in · 1 differs · Owino Plumbing trip · back 14:40 · you 12 ≠ Musa 11');
+    t.check(/Owino loaded 11 · I counted wrong It fell off or broke on the road I don’t know/.test(txt) && await s.p.getByRole('radio', { name: 'Owino loaded 11 · I counted wrong' }).getAttribute('aria-checked') === 'true', 'B-4: three reasons, the first picked');
+    await s.p.getByRole('radio', { name: 'It fell off or broke on the road' }).click(); await s.p.waitForTimeout(150);
+    t.check(await s.p.getByRole('radio', { name: 'It fell off or broke on the road' }).getAttribute('aria-checked') === 'true', 'B-4: a reason picked');
+    await s.clean('B-4 sheet'); await shot(s.p, 'yardnote');
+    await s.btn('Send to Ruth').click(); await s.p.waitForTimeout(80);
+    t.check(/Sending…/.test(await s.text()), 'B-4: Sending…');
+    await s.p.waitForTimeout(900);
+    txt = await s.text();
+    t.check(/PVC pipe 4 in 12 ≠ 11 .*Sent · Ruth decides 15:06/.test(txt) && !/Tell Ruth why Owino/.test(txt), 'B-4: the sheet closes; the trip shows Sent · Ruth decides 15:06');
+    await shot(s.p, 'yardnote-sent');
+    t.check(!s.errors.length, `no page errors (B-4) ${s.errors.join('; ')}`);
+    s = await open(b, '?demo&state=in&offline=1');
+    await s.p.getByRole('link', { name: /^The trip/ }).first().click(); await s.p.waitForTimeout(600);
+    await s.tap('Tell Ruth why');
+    await s.btn('Send to Ruth').click(); await s.p.waitForTimeout(900);
+    txt = await s.text();
+    t.check(/Offline · saved ?sends when back/.test(txt) && /Sends when back/.test(txt), 'B-4: offline: Offline · saved · Sends when back, nothing lost');
+    await shot(s.p, 'yardnote-offline');
   } finally { await b.close(); }
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

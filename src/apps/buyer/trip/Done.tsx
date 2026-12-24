@@ -16,6 +16,7 @@ import { Notice } from '../../../ui/Notice.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, flush, kept as keptW, now } from '../shell/store.ts';
 import { CheckCard } from './Check.tsx';
+import { openYardNote } from './YardNote.tsx';
 import { byRole, liveStops, memberOf, ordersCame, tripBooks } from './model.ts';
 import { OrderChip } from './parts.tsx';
 import { Told } from './Told.tsx';
@@ -65,7 +66,7 @@ export function Done(p: { params: Params }): JSX.Element {
         <span class="mono ow-b-hi-meta">{[clock(t.handedInAt ?? now.value), counted(liveStops(t).length, 'stop'), counted(came.length, 'order')].join(' · ')}</span>
       </div>
       <div class="ow-b-trip-body">
-        {checks.map((s) => <CheckCard key={s.supplierId} b={b} stop={s} now={now.value} />)}
+        {checks.map((s) => <CheckCard key={s.supplierId} b={b} stop={s} now={now.value} onWhy={() => openYardNote(b, s, t.handedInAt)} />)}
         {came.map((o) => {
           const short = h.shorts.find((s) => s.order.id === o.order.id), seller = memberOf(b, o.order.sellerId);
           return (

@@ -150,6 +150,8 @@ export interface LightSheetProps {
   extra?: ComponentChildren;
   /** The title's size when not 22 (Today's sheets draw 21). */
   titleSize?: number;
+  /** Before the eyebrow and title: who it is about (the Buyer's Tell Ruth why: Musa's face). */
+  lead?: ComponentChildren;
   class?: string;
   children: ComponentChildren;
 }
@@ -160,6 +162,7 @@ export function LightSheet(p: LightSheetProps): JSX.Element {
     <div class={cx('ow-lsheet', p.ground && 'ground', p.class)}>
       <span aria-hidden="true" class="ow-grab" />
       <div class="ow-lsheet-h">
+        {p.lead}
         <div class="ow-lsheet-ht">
           {p.eyebrow && <span class="ow-lsheet-eye">{p.eyebrow}</span>}
           <h2 style={p.titleSize ? { fontSize: `${p.titleSize}px` } : undefined}>{p.title}</h2>
