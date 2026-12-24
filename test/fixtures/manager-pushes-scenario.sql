@@ -29,7 +29,8 @@ insert into customers(shop_id,id,name,credit_limit,debt) values
  ('11111111-1111-1111-1111-111111111111','C1','Ggaba Stores',5000000,0),
  ('11111111-1111-1111-1111-111111111111','C2','Kato Construction',1000000,900000),
  ('11111111-1111-1111-1111-111111111111','C3','Nansana Hardware',null,0),
- ('11111111-1111-1111-1111-111111111111','C4','Lubowa Builders',5000000,210000);
+ ('11111111-1111-1111-1111-111111111111','C4','Lubowa Builders',5000000,210000),
+ ('11111111-1111-1111-1111-111111111111','C5','Mukono Traders',5000000,433500);
 insert into suppliers(shop_id,id,name) values ('11111111-1111-1111-1111-111111111111','S1','Kiseka Steel');
 insert into products(shop_id,id,name) values ('11111111-1111-1111-1111-111111111111','P1','Cement 50 kg'),
  ('11111111-1111-1111-1111-111111111111','P2','Iron sheet G28'),('11111111-1111-1111-1111-111111111111','P3','PVC pipe 4 in');
@@ -39,7 +40,8 @@ insert into stock(shop_id,key,product_id,qty) values ('11111111-1111-1111-1111-1
 insert into stock_lots(shop_id,key,qty,cost) values ('11111111-1111-1111-1111-111111111111','P1',26,34000);
 insert into customer_debt_log(id, shop_id, customer_id, date, type, amount, note, quote_id) values
  (1,'11111111-1111-1111-1111-111111111111','C4',ow_today()-3,'charge',100000,'Auto-sync — INV-0801',801),
- (2,'11111111-1111-1111-1111-111111111111','C4',ow_today()-2,'charge',110000,'Auto-sync — INV-0803',803);
+ (2,'11111111-1111-1111-1111-111111111111','C4',ow_today()-2,'charge',110000,'Auto-sync — INV-0803',803),
+ (3,'11111111-1111-1111-1111-111111111111','C5',ow_today()-2,'charge',433500,'Auto-sync — INV-0805',805);
 insert into saved_quotes(id, shop_id, client_name, date, status, invoiced, invoiced_at, amount_paid, payload) overriding system value values
  (706,'11111111-1111-1111-1111-111111111111','Kato Construction',ow_today(),'preparing',false,null,0,'{"customerId":"C1","takenBy":"00000000-0000-0000-0000-00000000000d","assignedWorkerId":"W3","pickingStatus":"in_progress","items":[{"lineId":1,"productId":"P2","productName":"Iron sheet G28","unit":"sht","qty":40,"price":38000,"sellPrice":47500,"supplierId":"__stock__"}]}'),
  (712,'11111111-1111-1111-1111-111111111111','Lubowa Builders',ow_today(),'draft',false,null,0,'{"customerId":"C4","takenBy":"00000000-0000-0000-0000-00000000000d","items":[{"lineId":1,"productId":"P1","productName":"Cement 50 kg","unit":"bag","qty":2,"price":34000,"sellPrice":42500,"supplierId":"__stock__"}]}'),
@@ -47,7 +49,8 @@ insert into saved_quotes(id, shop_id, client_name, date, status, invoiced, invoi
  (714,'11111111-1111-1111-1111-111111111111','Peter''s client',ow_today(),'awaiting_goods',false,null,0,'{"originAgentName":"Peter Okot","takenBy":"00000000-0000-0000-0000-00000000000d","agentChange":{"state":"asked","at":"1","lines":[{"productId":"P1","variantIdx":null,"to":12}]},"items":[{"lineId":1,"productId":"P1","productName":"Cement 50 kg","unit":"bag","qty":20,"price":34000,"sellPrice":42500,"supplierId":"S1"}]}'),
  (715,'11111111-1111-1111-1111-111111111111','Walk-in',ow_today()-2,'completed',false,null,0,'{"deliveredAt":"2026-01-01T10:00:00Z","items":[{"lineId":1,"productId":"P1","productName":"Washer","unit":"pc","qty":1,"price":300,"sellPrice":567,"supplierId":"__stock__"}]}'),
  (801,'11111111-1111-1111-1111-111111111111','Lubowa Builders',ow_today()-3,'completed',true,ow_today()-3,0,'{"customerId":"C4","takenBy":"00000000-0000-0000-0000-00000000000d","debtCharged":100000,"payments":[],"items":[{"lineId":1,"productId":"P1","productName":"Cement 50 kg","qty":2,"price":34000,"sellPrice":50000,"supplierId":"__stock__","_stockTaken":2}]}'),
- (803,'11111111-1111-1111-1111-111111111111','Lubowa Builders',ow_today()-2,'completed',true,ow_today()-2,0,'{"customerId":"C4","takenBy":"00000000-0000-0000-0000-00000000000d","debtCharged":110000,"payments":[],"items":[{"lineId":1,"productId":"P3","productName":"Timber 2×4","qty":10,"price":8000,"sellPrice":11000,"supplierId":"__stock__"}]}');
+ (803,'11111111-1111-1111-1111-111111111111','Lubowa Builders',ow_today()-2,'completed',true,ow_today()-2,0,'{"customerId":"C4","takenBy":"00000000-0000-0000-0000-00000000000d","debtCharged":110000,"payments":[],"items":[{"lineId":1,"productId":"P3","productName":"Timber 2×4","qty":10,"price":8000,"sellPrice":11000,"supplierId":"__stock__"}]}'),
+ (805,'11111111-1111-1111-1111-111111111111','Mukono Traders',ow_today()-2,'completed',true,ow_today()-2,0,'{"customerId":"C5","takenBy":"00000000-0000-0000-0000-00000000000d","debtCharged":433500,"payments":[],"credit":{"days":14,"pct":2},"items":[{"lineId":1,"productId":"P1","productName":"Cement 50 kg","unit":"bag","qty":10,"price":34000,"sellPrice":42500,"supplierId":"__stock__","_stockTaken":10}]}');
 insert into collection_trips(id, shop_id, supplier_id, status, assigned_worker_id, lines) values
  ('T7','11111111-1111-1111-1111-111111111111','S1','collected','W2',
   '[{"orderId":"restock","lineId":"r1","productId":"P3","productName":"PVC pipe 4 in","unit":"pc","qty":12,"gotQty":12,"gotPrice":28000}]');
@@ -183,6 +186,15 @@ select _try('ruth voids INV-0803 herself (entered twice)', 'ok', $q$select void_
 select _try('check: "Voided · #0803" to Esther (Accounts) and Grace, with the why in Ruth''s name', 'ok', $q$select _is($c$_to('invoice.voided', 'Voided · #0803') = '0d,12' and _body('invoice.voided', '803') like 'Lubowa Builders · 110,000 — Ruth: entered twice.%'$c$)$q$);
 select _try('ruth raises a credit note on INV-0801: 1 bag back', 'ok', $q$select raise_credit_note('11111111-1111-1111-1111-111111111111',801,'[{"idx":0,"qty":1,"restock":true}]','Damaged')$q$);
 select _try('check: "Credit note raised · #0801" to Esther and Grace, what came back and how much', 'ok', $q$select _is($c$_to('credit_note.raised', 'Credit note raised · #0801') = '0d,12' and (select min(body) from push_outbox where kind = 'credit_note.raised') = 'Lubowa Builders — 1 Cement 50 kg back · 50,000 off what they owe.'$c$)$q$);
+select _try('check: a bill not on credit is unchanged: the note is the goods, 50,000, no charge; Lubowa owes 50,000 less', 'ok', $q$select _is($c$(select (payload->'creditNotes'->0->>'amount')::numeric = 50000 and (payload->'creditNotes'->0->>'charge')::numeric = 0 from saved_quotes where id = 801) and (select debt from customers where id = 'C4') = 50000$c$)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
+select _try('musa: 5 bags of #0805 (on credit at 2%) come back at the gate', 'ok', $q$select store_return_ask('11111111-1111-1111-1111-111111111111',805,'[{"idx":0,"qty":5,"condition":"good"}]','Too many',null)$q$);
+select _try('check: the ask''s push to Ruth shows what the books will take off: 212,500 + 2% = 216,750 (Kevin, 24 Dec 2026)', 'ok', $q$select _is($c$(select body from push_outbox where kind = 'invoice.ask' and title = 'Musa · Return asked · #0805') = '5 Cement 50 kg · −216,750 · owes 433,500 → 216,750 — Too many'$c$)$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select _try('ruth raises the credit note on INV-0805: 5 bags back (off the shelf: damaged, so the counts below stay)', 'ok', $q$select raise_credit_note('11111111-1111-1111-1111-111111111111',805,'[{"idx":0,"qty":5,"restock":false}]','Too many',false,(select id from invoice_asks where quote_id = 805 and status = 'sent'))$q$);
+select _try('check: a bill on credit: the note is 212,500 + the 2% charge 4,250 = 216,750; the bill and Mukono''s debt fall by 216,750; the ask accepted', 'ok', $q$select _is($c$(select (payload->'creditNotes'->0->>'amount')::numeric = 216750 and (payload->'creditNotes'->0->>'charge')::numeric = 4250 and round(ow_order_total(shop_id, payload, false)) = 216750 and (payload->>'debtCharged')::numeric = 216750 from saved_quotes where id = 805) and (select debt from customers where id = 'C5') = 216750 and (select status from invoice_asks where quote_id = 805) = 'accepted' and _to('credit_note.raised', 'Credit note raised · #0805') = '0d,12' and (select body from push_outbox where kind = 'credit_note.raised' and title = 'Credit note raised · #0805' limit 1) like '%216,750 off what they owe.'$c$)$q$);
+select _try('ruth credits the other 5 bags: the last note takes the rest, 216,750, and the bill is 0', 'ok', $q$select raise_credit_note('11111111-1111-1111-1111-111111111111',805,'[{"idx":0,"qty":5,"restock":false}]','Damaged')$q$);
+select _try('check: Mukono owes nothing on #0805; the two notes are the whole bill, 433,500', 'ok', $q$select _is($c$(select round(ow_order_total(shop_id, payload, false)) = 0 and (select sum((c->>'amount')::numeric) from jsonb_array_elements(payload->'creditNotes') c) = 433500 from saved_quotes where id = 805) and (select debt from customers where id = 'C5') = 0$c$)$q$);
 
 -- ---------------- a carton for the shelf; a restock line held
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';

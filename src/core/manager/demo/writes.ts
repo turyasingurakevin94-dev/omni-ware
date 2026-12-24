@@ -8,6 +8,7 @@ import { money } from '../../money.ts';
 import type { Money, PriceWord, LimitPick } from '../source.ts';
 import type { Ask, Cust, Day, ManagerBooks, MOrder, Ms, Stage, UGX } from '../types.ts';
 import { ANSWER } from '../words.ts';
+import { returnAmount } from '../decide-orders.ts';
 
 type B = () => ManagerBooks;
 
@@ -158,7 +159,7 @@ export function demoWrites(get: B, now: () => Ms) {
     creditNote(askId: string, orderId: number, lines: { idx: number; qty: number }[]) {
       const o = order(orderId), c = cust(o.customerId);
       drop((x) => x.kind === 'return' && x.askId === askId);
-      const amt = lines.reduce((s, l) => s + l.qty * (o.lines[l.idx].price || 0), 0);
+      const amt = returnAmount(o, lines);
       if (c) { c.owes -= amt; const bill = c.bills.find((x) => x.orderId === orderId); if (bill) bill.left -= amt; }
       done(ANSWER.creditNote, `${orderNo(orderId)} · ${money(amt)}`, [askerOfKey('return:' + askId), o.sellerId, 'esther']);
     },

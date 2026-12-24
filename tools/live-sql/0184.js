@@ -4,10 +4,11 @@
  * 4 around the migration. tools/build-live-sql.js puts them together and
  * writes docs/live/apply-0184.sql; test/live-apply-0184.test.js runs it.
  *
- * 0184 replaces twelve functions whole (0120's order pushes as 0167 and 0174
+ * 0184 replaces thirteen functions whole (0120's order pushes as 0167 and 0174
  * patched them, 0153's price up, 0129's loss report, 0136's restock pushes,
  * 0169's 24-hour run, 0181's cancel ask pushes, 0157's answer_store_ask, so
- * that Keep it puts the goods on the shelf; and, for the agreed answer words
+ * that Keep it puts the goods on the shelf; 0176's raise_credit_note, so that
+ * a credit note gives back the credit charge too; and, for the agreed answer words
  * of handover §3, 0131's credit.decided and invoice-ask pushes and 0183's
  * count and yard-return pushes and 0131's loss-report answer), changes two of 0183's in
  * place (one literal each: "Not paid yet · on credit?", "Cash first · it
@@ -33,6 +34,8 @@ const REPLACES = [
   ['0183', 'stock_counts_ow_push', 'stock_counts_ow_push()'],
   ['0183', 'invoice_asks_ow_a_yard_push', 'invoice_asks_ow_a_yard_push()'],
   ['0131', 'stock_reports_ow_push2', 'stock_reports_ow_push2()'],
+  // A credit note gives back the credit charge on what comes back (0184 §15; Kevin, 24 Dec 2026): only its amount changed.
+  ['0176', 'raise_credit_note', 'raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)'],
 ];
 // 0120's saved_quotes_ow_push, as 0167 and 0174 left it by a text replace: held by what those two wrote into it.
 const ORDER_PUSH = 'saved_quotes_ow_push()';
@@ -66,6 +69,7 @@ const OWN = [
   ['answer_credit_limit', 'answer_credit_limit(uuid, boolean, numeric, int, text)'],
   ['customer_asks_ow_push', 'customer_asks_ow_push()'],
   ['ow_invoice_ask_words', 'ow_invoice_ask_words(invoice_asks)'],
+  ['ow_credit_charge_share', 'ow_credit_charge_share(jsonb, numeric)'],
 ];
 
 const IN = `(to_regprocedure('answer_from_push(bigint, text, uuid)') is not null
@@ -104,7 +108,10 @@ module.exports = {
 --         money move. "Delivered — ready to invoice" stops: the 24-hour run
 --         bills it. Sales or Accounts may ask the Manager for a credit limit
 --         (customer_asks); Keep it on goods not on the list now puts them on
---         the shelf at the supplier's cost (Kevin, 24 Dec 2026). The answers
+--         the shelf at the supplier's cost (Kevin, 24 Dec 2026). A credit
+--         note on a bill on credit gives back the goods and their share of
+--         the credit charge (5 × 42,500 = 212,500 + 2% → 216,750 off; Kevin,
+--         24 Dec 2026); a bill not on credit is unchanged. The answers
 --         the Store and Sales hear say the agreed words: "On credit", "Cash
 --         first", "Count taken", "Count it again", "Credit note raised",
 --         "Kept as sold", "Voided", "Kept as billed", "Written off", "Kept on
@@ -161,6 +168,15 @@ select count(*) as delivered_not_billed
 --    as they are: count them in if they are on the shelf).
 select a.status, count(*) as extras
   from store_asks a where a.kind = 'extra' group by a.status order by a.status;
+
+-- d) Credit notes already raised on bills on credit: they keep their amount
+--    (the charge on those goods stays on the bill); the ones raised after
+--    this give the charge back too. How many, and the charge they left:
+select count(*) as notes_on_credit_bills,
+       coalesce(sum(round(ow_num(c ->> 'amount') * ow_num(q.payload -> 'credit' ->> 'pct') / 100)), 0) as charge_left_on_them
+  from saved_quotes q, jsonb_array_elements(case when jsonb_typeof(q.payload -> 'creditNotes') = 'array' then q.payload -> 'creditNotes' else '[]'::jsonb end) c
+ where jsonb_typeof(c) = 'object' and coalesce(c ->> 'voided', 'false') <> 'true' and not (c ? 'charge')
+   and coalesce(ow_num(q.payload -> 'credit' ->> 'pct'), 0) > 0;
 `,
 
   step4: (ctx) => `-- =====================================================================
@@ -196,6 +212,7 @@ begin
   if to_regprocedure('ow_line_under_cost(uuid, jsonb, jsonb)') is null then missing := missing || '0153'::text; end if;
   if to_regprocedure('ow_member_name(uuid, uuid)') is null then missing := missing || '0164'::text; end if;
   if to_regprocedure('ow_order_total(uuid, jsonb, boolean)') is null then missing := missing || '0165'::text; end if;
+  if to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)') is null then missing := missing || '0176'::text; end if;
   if to_regprocedure('ow_oldest_debt_days(uuid, text)') is null then missing := missing || '0174'::text; end if;
   if to_regclass('public.cancel_asks') is null then missing := missing || '0181'::text; end if;
   if to_regprocedure('ow_who(uuid, uuid)') is null or to_regprocedure('ow_order_label(bigint)') is null then missing := missing || '0183'::text; end if;

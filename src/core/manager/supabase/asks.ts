@@ -16,7 +16,8 @@ import { fifoUnitCost, purchasePriceAtQty } from '../../price.ts';
 import type { Order } from '../../types.ts';
 import type { Ask, CheckinLine, LimitAsk, LossReport, RestockLine } from '../types.ts';
 import { agentKey, agentOpen, costWas, creditAskOpen, freeOpen, heldCodeOf, isLive, kindOf, ms, priceNow, shortWaits, waitsPrice, type Q } from './lines.ts';
-import type { Ctx } from './rows.ts';
+import { mOrderOf, type Ctx } from './rows.ts';
+import { returnAmount } from '../decide-orders.ts';
 
 const num = (v: unknown): number => Number(v) || 0;
 const vi = (v: unknown): number | null => (v == null || v === '' ? null : Number(v));
@@ -168,8 +169,11 @@ function invoiceAsks(x: Ctx): Ask[] {
   return x.raw.invoiceAsks.filter((a) => a.status === 'sent' && x.q.has(Number(a.quote_id))).map((a): Ask => {
     const b = base(`${a.kind === 'void' ? 'void' : 'return'}:${a.id}`, ms(a.created_at) || 0, x.staffOf(a.asked_by), Number(a.quote_id));
     const common = { askId: String(a.id), amount: whole(a.amount), reason: String(a.reason || ''), note: String(a.note || '') };
-    return a.kind === 'void' ? { ...b, kind: 'void', ...common }
-      : { ...b, kind: 'return', ...common, lines: (Array.isArray(a.lines) ? a.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) })) };
+    if (a.kind === 'void') return { ...b, kind: 'void', ...common };
+    const lines = (Array.isArray(a.lines) ? a.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) }));
+    // A return's amount is what the books will take off (returnAmount: the goods and their share of the
+    // credit charge, 0184 §15), not the asker's goods figure; the Today row and the push draw the same.
+    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines };
   });
 }
 

@@ -43,11 +43,11 @@ const DECISIONS = [
     push: [{ none: U.grace, why: 'the price did not move (price.decided only when it moves)' }], log: ['price.approve'] },
   { d: 'D-7', name: 'Not paid yet · on credit? #0574', row: '#0574', how: 'pill', said: /On credit · load it/,
     allow: ['customers[C005]', 'saved_quotes[574]', ...LOGS],
-    rows: [['Ggaba limit 500,000 · 14 d; #0574 creditCheck release and creditAsk answered credit', (ch) => {
+    rows: [['Ggaba limit on a rung ≥ 500,000 (it covers their other unbilled orders too, Kevin 24 Dec) · 14 d; #0574 creditCheck release and creditAsk answered credit', (ch) => {
       const c = at(ch, 'customers', 'C005'), p = payload(ch, 574);
-      return c && Number(c.row.credit_limit) === 500000 && c.row.terms_days === 14 && p.creditCheck && p.creditCheck.decision === 'release' && p.creditAsk && p.creditAsk.answer && p.creditAsk.answer.decision === 'credit';
+      return c && Number(c.row.credit_limit) >= 500000 && c.row.terms_days === 14 && p.creditCheck && p.creditCheck.decision === 'release' && p.creditAsk && p.creditAsk.answer && p.creditAsk.answer.decision === 'credit';
     }]],
-    push: [{ to: U.musa, words: /On credit · load it/ }, { to: U.faith, kind: 'credit.decided', words: /On credit/ }, { to: U.faith, kind: 'customer.changed', words: /limit 500,000, 14 days/ }],
+    push: [{ to: U.musa, words: /On credit · load it/ }, { to: U.faith, kind: 'credit.decided', words: /On credit/ }, { to: U.faith, kind: 'customer.changed', words: /limit [\d,]+, 14 days/ }],
     log: ['credit.set', 'credit.release'] },
   { d: 'D-9', name: "Can't bill itself · Only 567 #0568", row: '#0568', how: 'pill', said: /Bill it · 750/,
     allow: ['saved_quotes[568]', ...STOCK, ...LOGS],
@@ -121,10 +121,10 @@ const DECISIONS = [
       && at(ch, 'stock', 'P-NL4').row.qty - at(ch, 'stock', 'P-NL4').was.qty === -1 && at(ch, 'stock', 'P-HNG').row.qty - at(ch, 'stock', 'P-HNG').was.qty === 3]],
     push: [{ to: U.musa, kind: 'stock.count.decided', words: /Count taken · Aisle B/ }],
     log: ['stock.correct'] },
-  { d: 'D-18', name: 'Return asked #0540 Kato', row: '#0540', how: slideOn('#0540'), said: /Credit note raised · 212,500/,
+  { d: 'D-18', name: 'Return asked #0540 Kato', row: '#0540', how: slideOn('#0540'), said: /Credit note raised · 216,750/,
     allow: ['saved_quotes[540]', 'customers[C001]', 'customer_debt_log', 'invoice_asks', ...STOCK, ...LOGS],
-    rows: [['#0540 credit note 212,500; Kato owes 1,269,500 → 1,057,000; 5 cement back', (ch) => (payload(ch, 540).creditNotes || []).length === 1
-      && Number(at(ch, 'customers', 'C001').row.debt) === 1057000 && at(ch, 'stock', 'P-CEM').row.qty - at(ch, 'stock', 'P-CEM').was.qty === 5]],
+    rows: [['#0540 credit note 216,750 (212,500 + the 2% credit charge 4,250; Kevin, 24 Dec 2026); Kato owes 1,269,500 → 1,052,750; 5 cement back', (ch) => (payload(ch, 540).creditNotes || []).length === 1
+      && Number((payload(ch, 540).creditNotes || [])[0].amount) === 216750 && Number(at(ch, 'customers', 'C001').row.debt) === 1052750 && at(ch, 'stock', 'P-CEM').row.qty - at(ch, 'stock', 'P-CEM').was.qty === 5]],
     push: [{ to: U.musa, kind: 'invoice.ask.decided', words: /Credit note raised · #0540/ },
       { to: U.grace, words: /Credit note raised · #0540/ }], log: ['credit_note.raise'] },
   { d: 'D-19', day: 'D-19 with money', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Voided · 103,750/,

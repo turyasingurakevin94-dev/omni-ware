@@ -170,5 +170,16 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
     t.check(['defaultMarkup', 'editCustomer', 'moveOn', 'giveTrip'].every((w) => WRITES.includes(w)), 'the kept jobs\' writes are in WRITES (the outbox, &fail=<write>)');
   }
 
+  /* ---- D-18: a credit note gives back the credit charge (Kevin, 24 Dec 2026; 0184 §15) ---- */
+  {
+    const DO = require(path.join(ROOT, 'src/core/manager/decide-orders.ts'));
+    const o = { lines: [{ price: 42500 }], creditPct: 2 };
+    const s = DO.returnSplit(o, [{ idx: 0, qty: 5 }]);
+    t.check(s.goods === 212500 && s.charge === 4250 && s.amount === 216750 && DO.returnAmount(o, [{ idx: 0, qty: 5 }]) === 216750,
+      'D-18 on a bill on credit at 2%: 5 × 42,500 = 212,500 + 4,250 → 216,750 off, what the books take off');
+    t.check(DO.returnAmount({ lines: [{ price: 42500 }], creditPct: 0 }, [{ idx: 0, qty: 5 }]) === 212500
+      && DO.returnAmount({ lines: [{ price: 11250 }] }, [{ idx: 0, qty: 5 }]) === 56250, 'D-18 off credit: the goods only (56,250 as before)');
+  }
+
   t.done();
 })().catch((e) => { console.error(e); process.exit(1); });

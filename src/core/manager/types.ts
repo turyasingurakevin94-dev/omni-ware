@@ -137,6 +137,8 @@ export interface MOrder {
   invoiceNo: string | null;
   /** On credit (payload.credit). */
   credit: boolean;
+  /** The bill's credit charge, % (payload.credit.pct); absent or 0 off credit. A credit note gives back its share (D-18). */
+  creditPct?: number;
   /** The order's own trip with a driver (Ssali), its name. */
   driver: string | null;
   /** The hourly run could not bill it: the database's code (OWSML, OWGIV, OWTPC, OWPRC, OWSHP). */

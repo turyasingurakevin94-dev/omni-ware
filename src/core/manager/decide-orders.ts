@@ -4,6 +4,7 @@
  * bill. One rule each; pure functions over the Manager's books, so tests import them as they are.
  * The demo's writes (demo/writes.ts) move the books the same way.
  */
+import { creditChargeOn } from '../money.ts';
 import type { Cust, ManagerBooks, MOrder, Person, Stage, UGX } from './types.ts';
 import { AFTER_WORDS } from './words.ts';
 
@@ -61,9 +62,20 @@ export function owesAfterVoid(c: Pick<Cust, 'owes' | 'bills'> | null, o: Pick<MO
 
 /* ---------------- D-18 return ---------------- */
 
-/** The credit for the lines coming back: qty × the price they were sold at. */
-export function returnAmount(o: Pick<MOrder, 'lines'>, lines: { idx: number; qty: number }[]): UGX {
-  return lines.reduce((s, l) => s + lineTotal(o.lines[l.idx] ? o.lines[l.idx].price : 0, l.qty), 0);
+/**
+ * The credit for the lines coming back: qty × the price they were sold at, and on a bill on credit
+ * their share of the credit charge (Kevin, 24 Dec 2026: 212,500 + 2% = 4,250 → 216,750 off). What
+ * the books take off (0184 §15 raise_credit_note); the card, the slide and the Today row draw it.
+ */
+export function returnSplit(o: Pick<MOrder, 'lines' | 'creditPct'>, lines: { idx: number; qty: number }[]): { goods: UGX; charge: UGX; amount: UGX } {
+  const goods = lines.reduce((s, l) => s + lineTotal(o.lines[l.idx] ? o.lines[l.idx].price : 0, l.qty), 0);
+  const charge = creditChargeOn(goods, o.creditPct || 0);
+  return { goods, charge, amount: goods + charge };
+}
+
+/** The credit note's amount: the goods back and their share of the credit charge (returnSplit). */
+export function returnAmount(o: Pick<MOrder, 'lines' | 'creditPct'>, lines: { idx: number; qty: number }[]): UGX {
+  return returnSplit(o, lines).amount;
 }
 
 /** Off what they owe, or cash back (only up to what was paid on the order; the rest comes off what they owe). */

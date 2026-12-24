@@ -111,8 +111,16 @@ export function cashTotal(o: Pick<Order, 'lines' | 'charges' | 'discount'>): UGX
  * (presets.creditPct, ShopSettings.creditPct), written onto the order as credit.pct.
  */
 export function creditCharge(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit'>): UGX {
-  const pct = o.credit ? Number(o.credit.pct) || 0 : 0;
-  return pct > 0 ? whole(cashTotal(o) * pct / 100) : 0;
+  return creditChargeOn(cashTotal(o), o.credit ? Number(o.credit.pct) || 0 : 0);
+}
+
+/**
+ * The credit charge on an amount at a pct: round(amount × pct / 100), 0 off credit. The bill's charge
+ * (creditCharge) and a credit note's share of it (Kevin, 24 Dec 2026: the goods back take their charge
+ * with them; 0184 §15 ow_credit_charge_share) are this one rule.
+ */
+export function creditChargeOn(amount: UGX, pct: number): UGX {
+  return pct > 0 ? whole(Math.max(0, amount) * pct / 100) : 0;
 }
 
 /** The label of that one line, everywhere. */

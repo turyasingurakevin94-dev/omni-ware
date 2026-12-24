@@ -239,6 +239,13 @@ function seed() {
   t.check(cnt && cnt.aisle === 'Aisle B' && cnt.lines[0].system === 30 && cnt.lines[0].counted === 28 && cnt.lines[0].cost === 34000 && !ask('count:sc-13'), 'D-17: a count sent → count; an accepted one is not');
   const ret = ask('return:ia-547'), vd = ask('void:ia-545');
   t.check(ret && ret.lines[0].qty === 5 && ret.amount === 212500 && ret.askerId === 'grace' && vd && vd.amount === 320000 && vd.reason === 'Entered twice', 'D-18, D-19: invoice_asks → return and void');
+  {
+    // A bill on credit at 2%: the return's amount is what the books will take off (Kevin, 24 Dec 2026; 0184 §15).
+    const r2 = structuredClone(raw), q547 = r2.quotes.find((r) => Number(r.id) === 547);
+    (q547.payload || q547).credit = { pct: 2, days: 14 };
+    const b2 = booksOf(r2, S, NOW), ret2 = b2.asks.find((a) => a.key === 'return:ia-547');
+    t.check(ret2 && ret2.amount === 216750 && b2.orders.find((o) => o.id === 547).creditPct === 2, 'D-18 on a bill on credit: 212,500 + 2% → the ask reads 216,750, as raise_credit_note takes off');
+  }
   t.check(!b.asks.some((a) => a.key === 'void:ia-999'), 'an ask on an order not in the books is left out');
   const cx = ask('cancel:ca-556');
   t.check(cx && cx.why === 'Changed their mind' && cx.askerId === 'grace' && cx.orderId === 556, 'D-20: cancel_asks → cancel');

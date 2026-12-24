@@ -13,7 +13,10 @@
 --         money move. "Delivered — ready to invoice" stops: the 24-hour run
 --         bills it. Sales or Accounts may ask the Manager for a credit limit
 --         (customer_asks); Keep it on goods not on the list now puts them on
---         the shelf at the supplier's cost (Kevin, 24 Dec 2026). The answers
+--         the shelf at the supplier's cost (Kevin, 24 Dec 2026). A credit
+--         note on a bill on credit gives back the goods and their share of
+--         the credit charge (5 × 42,500 = 212,500 + 2% → 216,750 off; Kevin,
+--         24 Dec 2026); a bill not on credit is unchanged. The answers
 --         the Store and Sales hear say the agreed words: "On credit", "Cash
 --         first", "Count taken", "Count it again", "Credit note raised",
 --         "Kept as sold", "Voided", "Kept as billed", "Written off", "Kept on
@@ -55,6 +58,7 @@ begin
   if to_regprocedure('ow_line_under_cost(uuid, jsonb, jsonb)') is null then missing := missing || '0153'::text; end if;
   if to_regprocedure('ow_member_name(uuid, uuid)') is null then missing := missing || '0164'::text; end if;
   if to_regprocedure('ow_order_total(uuid, jsonb, boolean)') is null then missing := missing || '0165'::text; end if;
+  if to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)') is null then missing := missing || '0176'::text; end if;
   if to_regprocedure('ow_oldest_debt_days(uuid, text)') is null then missing := missing || '0174'::text; end if;
   if to_regclass('public.cancel_asks') is null then missing := missing || '0181'::text; end if;
   if to_regprocedure('ow_who(uuid, uuid)') is null or to_regprocedure('ow_order_label(bigint)') is null then missing := missing || '0183'::text; end if;
@@ -93,6 +97,8 @@ begin
     shape := shape || 'invoice_asks_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_reports_ow_push2()')) is distinct from '78a386d7bf57564bf23aa86b8e032089' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_reports_ow_push2()')) is distinct from '9121493882ff8ae43d401c8e68db1938' then
     shape := shape || 'stock_reports_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)')) is distinct from '3dad78adf41ae283f81698afb23e0d00' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)')) is distinct from 'be4ca10b2a14da77446fb8e1727fd748' then
+    shape := shape || 'raise_credit_note (0176)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) is distinct from '80eaf5c5f45e408bb000b89497b64bbc' then
     shape := shape || 'saved_quotes_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) is distinct from '6f1e1f2e29b222a6aedee2ea009452c4' then
@@ -139,8 +145,10 @@ begin
     shape := shape || 'answer_credit_limit (0184)'::text; end if;
   if to_regprocedure('customer_asks_ow_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('customer_asks_ow_push()')) is distinct from '3e67b6a97c4f74f8e7c455c8d5343317' then
     shape := shape || 'customer_asks_ow_push (0184)'::text; end if;
-  if to_regprocedure('ow_invoice_ask_words(invoice_asks)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) is distinct from '896ab6b815068ac39738604b862aecc5' then
+  if to_regprocedure('ow_invoice_ask_words(invoice_asks)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) is distinct from '5caf029fff91b9c7be36e6e033bbd7e4' then
     shape := shape || 'ow_invoice_ask_words (0184)'::text; end if;
+  if to_regprocedure('ow_credit_charge_share(jsonb, numeric)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_credit_charge_share(jsonb, numeric)')) is distinct from 'a4ac0fa9cb81709ebf8fc45602f867f9' then
+    shape := shape || 'ow_credit_charge_share (0184)'::text; end if;
   if array_length(shape, 1) is not null then
     raise exception 'Not run: % changed since its migration. Compare it with the repo before going on.', array_to_string(shape, '; ');
   end if;
@@ -182,6 +190,15 @@ select count(*) as delivered_not_billed
 select a.status, count(*) as extras
   from store_asks a where a.kind = 'extra' group by a.status order by a.status;
 
+-- d) Credit notes already raised on bills on credit: they keep their amount
+--    (the charge on those goods stays on the bill); the ones raised after
+--    this give the charge back too. How many, and the charge they left:
+select count(*) as notes_on_credit_bills,
+       coalesce(sum(round(ow_num(c ->> 'amount') * ow_num(q.payload -> 'credit' ->> 'pct') / 100)), 0) as charge_left_on_them
+  from saved_quotes q, jsonb_array_elements(case when jsonb_typeof(q.payload -> 'creditNotes') = 'array' then q.payload -> 'creditNotes' else '[]'::jsonb end) c
+ where jsonb_typeof(c) = 'object' and coalesce(c ->> 'voided', 'false') <> 'true' and not (c ? 'charge')
+   and coalesce(ow_num(q.payload -> 'credit' ->> 'pct'), 0) > 0;
+
 -- =====================================================================
 -- STEP 3  APPLY: from BEGIN to COMMIT, in one go
 -- =====================================================================
@@ -203,6 +220,7 @@ begin
   if to_regprocedure('ow_line_under_cost(uuid, jsonb, jsonb)') is null then missing := missing || '0153'::text; end if;
   if to_regprocedure('ow_member_name(uuid, uuid)') is null then missing := missing || '0164'::text; end if;
   if to_regprocedure('ow_order_total(uuid, jsonb, boolean)') is null then missing := missing || '0165'::text; end if;
+  if to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)') is null then missing := missing || '0176'::text; end if;
   if to_regprocedure('ow_oldest_debt_days(uuid, text)') is null then missing := missing || '0174'::text; end if;
   if to_regclass('public.cancel_asks') is null then missing := missing || '0181'::text; end if;
   if to_regprocedure('ow_who(uuid, uuid)') is null or to_regprocedure('ow_order_label(bigint)') is null then missing := missing || '0183'::text; end if;
@@ -241,6 +259,8 @@ begin
     shape := shape || 'invoice_asks_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_reports_ow_push2()')) is distinct from '78a386d7bf57564bf23aa86b8e032089' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_reports_ow_push2()')) is distinct from '9121493882ff8ae43d401c8e68db1938' then
     shape := shape || 'stock_reports_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)')) is distinct from '3dad78adf41ae283f81698afb23e0d00' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)')) is distinct from 'be4ca10b2a14da77446fb8e1727fd748' then
+    shape := shape || 'raise_credit_note (0176)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) is distinct from '80eaf5c5f45e408bb000b89497b64bbc' then
     shape := shape || 'saved_quotes_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) is distinct from '6f1e1f2e29b222a6aedee2ea009452c4' then
@@ -287,8 +307,10 @@ begin
     shape := shape || 'answer_credit_limit (0184)'::text; end if;
   if to_regprocedure('customer_asks_ow_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('customer_asks_ow_push()')) is distinct from '3e67b6a97c4f74f8e7c455c8d5343317' then
     shape := shape || 'customer_asks_ow_push (0184)'::text; end if;
-  if to_regprocedure('ow_invoice_ask_words(invoice_asks)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) is distinct from '896ab6b815068ac39738604b862aecc5' then
+  if to_regprocedure('ow_invoice_ask_words(invoice_asks)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) is distinct from '5caf029fff91b9c7be36e6e033bbd7e4' then
     shape := shape || 'ow_invoice_ask_words (0184)'::text; end if;
+  if to_regprocedure('ow_credit_charge_share(jsonb, numeric)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_credit_charge_share(jsonb, numeric)')) is distinct from 'a4ac0fa9cb81709ebf8fc45602f867f9' then
+    shape := shape || 'ow_credit_charge_share (0184)'::text; end if;
   if array_length(shape, 1) is not null then
     raise exception 'Not run: % changed since its migration. Compare it with the repo before going on.', array_to_string(shape, '; ');
   end if;
@@ -422,6 +444,18 @@ end $pre$;
 --      stock_counts_ow_push and invoice_asks_ow_a_yard_push. The Store app's
 --      own words for these are its own (src/apps/store), not changed here.
 --
+--   7. A CREDIT NOTE GIVES BACK THE CREDIT CHARGE (Kevin, 24 Dec 2026; the
+--      real-books test's Q-D; spec 04 D-18, data W22): raise_credit_note
+--      (0176's body, only the amount changed) takes off the goods back AND
+--      their share of the bill's credit charge (payload.credit.pct): 5 ×
+--      42,500 = 212,500 + 2% = 4,250 → 216,750 off what they owe (or cash
+--      back). One rule, ow_credit_charge_share(payload, goods) = round(goods ×
+--      pct / 100), never past what is left on the bill; the note records it
+--      as charge. A bill not on credit is unchanged. The stock back, the
+--      debt (it follows the note, 0165), the refund, the ask and the log are
+--      0176's. The return ask's push (ow_invoice_ask_words) shows the same
+--      figure; so does the Manager app (decide-orders.ts returnAmount).
+--
 -- Not here: the actions handover lists that
 -- move a limit, an invoice, agent credit, or need the phone's markup rule
 -- (D-2 Set, D-6/D-7 limits, D-9 Bill 567, D-22 Agree, D-33 Markup); the
@@ -430,12 +464,13 @@ end $pre$;
 --
 -- No role, task or decision right changes. Money and stock move only through
 -- the writes that already move them: a limit through the customers guard
--- (0122), a kept extra through ow_stock_move (0119); every write an action
+-- (0122), a kept extra through ow_stock_move (0119), a credit note through
+-- 0176's raise_credit_note (only its amount changed, §15); every write an action
 -- makes is the app's own, through the same guards (0165, 0175, 0122). Every
 -- push is AFTER the write and never stops it.
 --
 -- Applied by hand, after 0183 (and 0119, 0120, 0122, 0131, 0136, 0138, 0143,
--- 0151, 0153, 0157, 0158, 0164, 0169, 0177, 0181). Safe to run twice.
+-- 0151, 0153, 0157, 0158, 0164, 0165, 0169, 0176, 0177, 0181). Safe to run twice.
 --
 -- CHECK AFTERWARDS:
 --   select tgname from pg_trigger where tgname in ('push_outbox_ow_actions', 'saved_quotes_ow_mgr_push',
@@ -453,6 +488,8 @@ end $pre$;
 --      and position('On credit · ' in pg_get_functiondef('saved_quotes_ow_push2()'::regprocedure)) > 0
 --      and position('Written off · ' in pg_get_functiondef('stock_reports_ow_push2()'::regprocedure)) > 0
 --      and to_regprocedure('ow_invoice_ask_words(invoice_asks)') is not null;   -- true
+--   select position('ow_credit_charge_share' in pg_get_functiondef('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)'::regprocedure)) > 0
+--      and ow_credit_charge_share('{"credit":{"pct":2}}', 212500) = 4250;   -- true
 --
 -- ROLLBACK:
 --   drop trigger if exists push_outbox_ow_actions on push_outbox;
@@ -477,7 +514,9 @@ end $pre$;
 --   undo it with a stock correction); 0183 for its two credit.ask literals;
 --   saved_quotes_ow_push2, invoice_asks_ow_push2 and stock_reports_ow_push2 from 0131;
 --   drop function if exists ow_invoice_ask_words(invoice_asks) (after them);
---   stock_counts_ow_push and invoice_asks_ow_a_yard_push from 0183. The columns may stay; nothing else reads them.)
+--   stock_counts_ow_push and invoice_asks_ow_a_yard_push from 0183;
+--   raise_credit_note from 0176 (notes raised meanwhile keep their amount), then
+--   drop function if exists ow_credit_charge_share(jsonb, numeric). The columns may stay; nothing else reads them.)
 -- ---------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------
@@ -1709,7 +1748,8 @@ end $$;
 
 -- An invoice ask as the Manager's push names it (handover §3, §4 D-18, D-19), one place for 0131's
 -- and 0183's: the title "{Brian} · Return asked · #0547" / "{Esther} · Void asked · #0548", the body
--- its evidence: a return "5 Cement 50 kg · −56,250 · owes 662,000 → 605,750 — {why}", a void
+-- its evidence: a return "5 Cement 50 kg · −56,250 · owes 662,000 → 605,750 — {why}" (on a bill on
+-- credit, the goods and their share of the charge: §15), a void
 -- "Kato Construction · 320,000 · entered twice · nothing paid" (or "· 200,000 paid").
 create or replace function ow_invoice_ask_words(a invoice_asks) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -1720,6 +1760,7 @@ declare
   what text;
   why text := nullif(btrim(coalesce(a.reason, '')), '');
   b text;
+  off numeric;
 begin
   select * into q from saved_quotes where shop_id = a.shop_id and id = a.quote_id;
   if a.kind = 'void' then
@@ -1733,8 +1774,10 @@ begin
                    then trim_scale(coalesce(ow_num(ls -> 0 ->> 'qty'), 0))::text || ' ' || btrim(ls -> 0 ->> 'name')
                  else ow_qty_words(ls, 'qty') end
          || case when exists (select 1 from jsonb_array_elements(ls) e where e ->> 'condition' = 'damaged') then ' damaged' else '' end;
-    b := coalesce(what || ' · ', '') || '−' || coalesce(ow_money(a.amount), '0')
-      || case when debt is not null then ' · owes ' || ow_money(debt) || ' → ' || ow_money(greatest(0, debt - coalesce(a.amount, 0))) else '' end
+    -- What the books will take off: the goods and their share of the credit charge (§15, Kevin 24 Dec 2026).
+    off := coalesce(a.amount, 0) + ow_credit_charge_share(q.payload, a.amount);
+    b := coalesce(what || ' · ', '') || '−' || ow_money(off)
+      || case when debt is not null then ' · owes ' || ow_money(debt) || ' → ' || ow_money(greatest(0, debt - off)) else '' end
       || coalesce(' — ' || why, '');
   end if;
   return jsonb_build_object(
@@ -1892,6 +1935,141 @@ begin
   return null;
 end $$;
 
+-- ---------------------------------------------------------------------
+-- 15. A credit note gives back the credit charge on what comes back (Kevin, 24 Dec 2026;
+-- docs/canvas/manager/review/test-shop-1.md Q-D; spec 04 D-18, data W22). A bill on credit
+-- (payload.credit.pct, 0165's ow_order_total) carries pct of its goods as the charge; the
+-- goods that come back take their share of it with them: 5 × 42,500 = 212,500 + 2% = 4,250,
+-- so 216,750 off what they owe. One rule, here: the share is round(goods × pct / 100),
+-- never past what is left on the bill (so the last note of several never trips 0169's OWCRN
+-- by a shilling of rounding). The Manager app draws the same figure (src/core/manager
+-- decide-orders.ts returnAmount), and the ask's push its evidence (ow_invoice_ask_words).
+
+-- The credit charge on an amount of the bill's goods: 0 when the bill is not on credit.
+create or replace function ow_credit_charge_share(p_payload jsonb, p_goods numeric) returns numeric
+language sql stable as $$
+  select case when jsonb_typeof(p_payload -> 'credit') = 'object' and coalesce(ow_num(p_payload -> 'credit' ->> 'pct'), 0) > 0
+              then round(greatest(0, coalesce(p_goods, 0)) * ow_num(p_payload -> 'credit' ->> 'pct') / 100) else 0 end
+$$;
+
+-- 0176's raise_credit_note (its body; no later migration changed it), only the amount changed:
+-- the goods back plus their share of the credit charge. The lines, the stock back, the debt (it
+-- follows the note, 0165), the cash back (the note's amount), the ask and the log are 0176's.
+create or replace function raise_credit_note(p_shop_id uuid, p_order bigint, p_lines jsonb, p_reason text,
+  p_cash_back boolean default false, p_ask uuid default null)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid();
+  q saved_quotes%rowtype;
+  presets jsonb;
+  items jsonb;
+  it jsonb;
+  l jsonb;
+  idx int;
+  qty numeric;
+  room numeric;
+  price numeric;
+  lines jsonb := '[]'::jsonb;
+  back jsonb := '[]'::jsonb;
+  seen int[] := '{}';
+  amount numeric;
+  goods numeric;
+  no bigint;
+  floor_no bigint;
+  cn jsonb;
+  lbl text;
+  cnl text;
+  before_total numeric;
+  now_iso text := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
+begin
+  if uid is null or not is_shop_member(p_shop_id) then
+    raise exception 'Not a member of this shop.' using errcode = '42501';
+  end if;
+  if not has_task(p_shop_id, 'credit_note.raise') then
+    raise exception 'A credit note is the Manager''s to raise (credit_note.raise).' using errcode = '42501';
+  end if;
+  select * into q from saved_quotes where shop_id = p_shop_id and id = p_order for update;
+  if not found then raise exception 'This order is no longer in the books.' using errcode = 'P0002'; end if;
+  if coalesce(q.voided, false) or not coalesce(q.invoiced, false) then
+    raise exception 'A credit note is raised on a live invoice.' using errcode = '22023';
+  end if;
+  if p_ask is not null then perform ow_open_ask(p_ask, q.id, 'credit'); end if;
+  lbl := 'INV-' || case when length(q.id::text) < 4 then lpad(q.id::text, 4, '0') else q.id::text end;
+  presets := coalesce((select a.presets from app_settings a where a.shop_id = p_shop_id), '{}'::jsonb);
+  items := case when jsonb_typeof(q.payload -> 'items') = 'array' then q.payload -> 'items' else '[]'::jsonb end;
+
+  for l in select e from jsonb_array_elements(case when jsonb_typeof(p_lines) = 'array' then p_lines else '[]'::jsonb end) e loop
+    idx := (l ->> 'idx')::int;
+    qty := coalesce(ow_num(l ->> 'qty'), 0);
+    continue when not (qty > 0);
+    it := items -> idx;
+    if idx is null or idx < 0 or jsonb_typeof(it) is distinct from 'object' then
+      raise exception 'A line on the credit note is not on %.', lbl using errcode = '22023';
+    end if;
+    if idx = any(seen) then raise exception 'A line is named twice on the credit note.' using errcode = '22023'; end if;
+    seen := seen || idx;
+    -- What the line has left to credit (manager.html creditedQty: notes not voided).
+    select coalesce(ow_num(it ->> 'qty'), 0) - coalesce(sum(coalesce(ow_num(cl ->> 'qty'), 0)), 0) into room
+      from jsonb_array_elements(case when jsonb_typeof(q.payload -> 'creditNotes') = 'array' then q.payload -> 'creditNotes' else '[]'::jsonb end) c,
+           jsonb_array_elements(case when jsonb_typeof(c -> 'lines') = 'array' then c -> 'lines' else '[]'::jsonb end) cl
+     where jsonb_typeof(c) = 'object' and coalesce(c ->> 'voided', 'false') <> 'true' and (cl ->> 'idx')::int = idx;
+    if qty > room + 0.000001 then
+      raise exception '%: only % left to credit.', coalesce(it ->> 'productName', 'A line'), trim_scale(greatest(room, 0)) using errcode = '22023';
+    end if;
+    -- What it sold at, each (manager.html linePriceNow).
+    price := round(case when coalesce(ow_num(it ->> 'sellPrice'), 0) > 0 then ow_num(it ->> 'sellPrice')
+                        else coalesce(ow_line_sell_price(p_shop_id, it, presets), 0) end);
+    lines := lines || jsonb_build_array(jsonb_build_object('idx', idx, 'qty', qty, 'price', price, 'name', coalesce(it ->> 'productName', 'Item')));
+    if coalesce(l ->> 'restock', '') = 'true' and coalesce(it ->> 'productId', '') <> '' then
+      back := back || jsonb_build_array(jsonb_build_object(
+        'key', (it ->> 'productId') || case when coalesce(it ->> 'variantIdx', '') <> '' then '::' || (it ->> 'variantIdx') else '' end,
+        'productId', it ->> 'productId', 'variantIdx', it -> 'variantIdx', 'name', coalesce(it ->> 'productName', 'Item'),
+        'delta', qty, 'cost', nullif(ow_num(it ->> 'price'), 0)));
+    end if;
+  end loop;
+  if jsonb_array_length(lines) = 0 then raise exception 'Pick at least one line.' using errcode = '22023'; end if;
+  select round(sum(ow_num(x ->> 'qty') * ow_num(x ->> 'price'))) into goods from jsonb_array_elements(lines) x;
+  before_total := round(ow_order_total(p_shop_id, q.payload, false));
+  -- The goods back and their share of the credit charge (Kevin, 24 Dec 2026), never past what is left on the bill.
+  amount := goods + least(ow_credit_charge_share(q.payload, goods), greatest(0, before_total - goods));
+
+  -- One number for the shop, as the console numbers credit notes.
+  select coalesce(max(ow_num(c ->> 'no')), 0)::bigint into floor_no
+    from saved_quotes s, jsonb_array_elements(case when jsonb_typeof(s.payload -> 'creditNotes') = 'array' then s.payload -> 'creditNotes' else '[]'::jsonb end) c
+   where s.shop_id = p_shop_id and jsonb_typeof(c) = 'object';
+  no := ow_reserve_row_ids(p_shop_id, 'row:credit_note', floor_no, 1);
+  cnl := 'CN-' || lpad(no::text, 4, '0');
+  cn := jsonb_build_object('id', no, 'no', no, 'date', ow_today()::text, 'reason', left(coalesce(btrim(p_reason), ''), 300),
+          'lines', lines, 'amount', amount, 'charge', amount - goods, 'restocked', jsonb_array_length(back) > 0,
+          'refund', case when coalesce(p_cash_back, false) then jsonb_build_object('amount', amount, 'due', true, 'account', null) end,
+          'askId', p_ask, 'by', uid, 'byName', ow_member_name(p_shop_id, uid));
+  -- The note on the invoice: the bill and the balance follow it (0165, 0169 refuse one past the bill).
+  update saved_quotes
+     set payload = coalesce(payload, '{}'::jsonb) || jsonb_build_object(
+           'creditNotes', coalesce(case when jsonb_typeof(payload -> 'creditNotes') = 'array' then payload -> 'creditNotes' end, '[]'::jsonb) || jsonb_build_array(cn),
+           'docLog', (select coalesce(jsonb_agg(e order by k), '[]'::jsonb) from (
+                        select e, k from jsonb_array_elements(
+                          coalesce(case when jsonb_typeof(payload -> 'docLog') = 'array' then payload -> 'docLog' end, '[]'::jsonb)
+                          || jsonb_build_array(jsonb_build_object('at', now_iso, 'kind', 'credited', 'what', cnl || ' raised · ' || ow_money(amount))))
+                          with ordinality as x(e, k) order by k desc limit 60) d))
+   where shop_id = p_shop_id and id = q.id
+  returning * into q;
+  if jsonb_array_length(back) > 0 then
+    perform manager_stock_move(p_shop_id, back, 'reversal', 'Returned — ' || cnl || ' on ' || lbl, 'credit_note.raise');
+  end if;
+  if p_ask is not null then perform decide_invoice_ask(p_ask, 'accepted'); end if;
+  perform manager_log_decision(p_shop_id, 'credit_note.raise',
+    'Credit note ' || cnl || ' · ' || ow_money(amount) || ' on ' || lbl || coalesce(' for ' || nullif(q.client_name, ''), '')
+      || case when coalesce(p_cash_back, false) then ' · cash back by Accounts' else '' end,
+    amount, jsonb_build_object('table', 'saved_quotes', 'id', q.id, 'creditNote', no),
+    jsonb_build_object('total', before_total), jsonb_build_object('total', round(ow_order_total(p_shop_id, q.payload, false))));
+  return jsonb_build_object('ok', true, 'orderId', q.id, 'no', no, 'label', cnl, 'amount', amount,
+                            'restocked', jsonb_array_length(back), 'creditNote', cn);
+end $$;
+revoke all on function raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid) from public, anon;
+grant execute on function raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid) to authenticated;
+
 commit;
 
 -- =====================================================================
@@ -1919,6 +2097,7 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0184 stock_counts_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) = '67f3b4ff4ea419c43d644bd58f825b76'),
   ('0184 invoice_asks_ow_a_yard_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) = 'd64f779c160cb6e0272477eca983d029'),
   ('0184 stock_reports_ow_push2', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_reports_ow_push2()')) = '9121493882ff8ae43d401c8e68db1938'),
+  ('0184 raise_credit_note', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('raise_credit_note(uuid, bigint, jsonb, text, boolean, uuid)')) = 'be4ca10b2a14da77446fb8e1727fd748'),
   ('0184 saved_quotes_ow_a_yard_push in the new words', position('Not paid yet · on credit?' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')), '')) > 0 and (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) = '80eaf5c5f45e408bb000b89497b64bbc'),
   ('0184 saved_quotes_ow_push_money in the new words', position('Not paid yet · on credit?' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')), '')) > 0 and (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) = '6f1e1f2e29b222a6aedee2ea009452c4'),
   ('0184 ow_push_ask_state', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_push_ask_state(uuid, text, jsonb)')) = '37795116aaa0ba3795f73b78ff81e1b4'),
@@ -1934,5 +2113,6 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0184 withdraw_customer_ask', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('withdraw_customer_ask(uuid)')) = '5495c36a2e188b61ad44692725c333aa'),
   ('0184 answer_credit_limit', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_credit_limit(uuid, boolean, numeric, int, text)')) = 'e1028215b2a994bac432226fe9de1e8a'),
   ('0184 customer_asks_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('customer_asks_ow_push()')) = '3e67b6a97c4f74f8e7c455c8d5343317'),
-  ('0184 ow_invoice_ask_words', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) = '896ab6b815068ac39738604b862aecc5')
+  ('0184 ow_invoice_ask_words', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_ask_words(invoice_asks)')) = '5caf029fff91b9c7be36e6e033bbd7e4'),
+  ('0184 ow_credit_charge_share', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_credit_charge_share(jsonb, numeric)')) = 'a4ac0fa9cb81709ebf8fc45602f867f9')
 ) as t(m, ok);

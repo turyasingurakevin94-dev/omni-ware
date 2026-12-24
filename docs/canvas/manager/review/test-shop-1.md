@@ -115,4 +115,4 @@ None from the 20 decisions, the Undo or the reloads. No `pageerror` at all.
 - **Q-A:** The owner signs into the Manager app and gets the full decision queue (read.ts:22). Should it let in only `manager` (and admin)?
 - **Q-B:** Should "Sales invoiced" and the pace count credit notes off? Today it is gross: #0540's 212,500 note still counts.
 - **Q-C (F5):** Should the limit chips cover the customer's live unbilled orders too?
-- **Q-D:** A credit note on a bill with the 2% credit charge takes back 212,500 and leaves the 4,250 charge on those goods. Is that intended?
+- **Q-D:** A credit note on a bill with the 2% credit charge takes back 212,500 and leaves the 4,250 charge on those goods. Is that intended? **Kevin, 24 Dec 2026: the charge comes back** (216,750 off; 0184 §15, `returnSplit`).

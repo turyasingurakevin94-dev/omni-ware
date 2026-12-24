@@ -114,6 +114,7 @@ export function mOrderOf(x: Ctx, q: Q): MOrder {
     total: orderTotal(o), wentTotal: wentOf(o, items), paid: whole(q.amountPaid), paidBy: mostPaidBy(o), holderId: holder ? String(holder) : null,
     deliveredAt: o.deliveredAt, invoiced: !!q.invoiced, invoiceNo: q.invoiced ? invoiceNo(Number(q.id)) : null,
     credit: !!(q.credit && num(q.credit.pct) > 0),
+    creditPct: q.credit && num(q.credit.pct) > 0 ? num(q.credit.pct) : 0,
     driver: q.carrier && q.carrier.name ? String(q.carrier.name) : null,
     heldCode: heldCodeOf(x, q, o),
     twinOk: (Array.isArray(q.dupOkWith) ? q.dupOkWith : []).map(Number).filter((n: number) => n > 0),

@@ -1,11 +1,13 @@
 /*
  * D-18 Return asked (DecideOrders p3): the reason quote; each line coming back with a stepper and
- * its credit (5 × 11,250 = −56,250); Back on the shelf · Off what they owe, and Change (back or
+ * its credit (5 × 11,250 = −56,250); on a bill on credit, the credit charge on them too (Kevin, 24 Dec
+ * 2026: Credit charge 2% −4,250, so 216,750 in all); Back on the shelf · Off what they owe, and Change (back or
  * damaged; cash back only when money was paid on it); what the customer owes before and after.
  * Slide Credit note raised · 56,250 (creditNote) · Kept as sold (a tap).
  */
 import { money } from '../../../../core/money.ts';
-import { firstIn, returnAmount, returnMoney } from '../../../../core/manager/decide-orders.ts';
+import { CREDIT_CHARGE } from '../../../../core/money.ts';
+import { firstIn, returnMoney, returnSplit } from '../../../../core/manager/decide-orders.ts';
 import { AFTER_WORDS } from '../../../../core/manager/words.ts';
 import type { ReturnAsk } from '../../../../core/manager/types.ts';
 import { ANSWER } from '../../../../core/manager/words.ts';
@@ -20,7 +22,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
   const lines = c.a.lines.map((l, i) => ({ idx: l.idx, qty: qtys[i][0] }));
   const [back, setBack] = c.pick<boolean>('back', true);
   const [cashBack, setCash] = c.pick<boolean>('cash', false);
-  const amount = returnAmount(o, lines);
+  const { charge, amount } = returnSplit(o, lines);
   const owes = cust ? cust.owes : 0;
   const m = returnMoney(owes, amount, o.paid, cashBack);
   // Change walks the choices: back → damaged, then (money paid) the same two with cash back.
@@ -51,6 +53,12 @@ export const kind: Kind<ReturnAsk> = (c) => {
               </div>
             );
           })}
+          {charge > 0 && (
+            <div class="mg-af-row">
+              <span>{`${CREDIT_CHARGE} ${o.creditPct}%`}</span>
+              <span class="mg-mono">{`−${money(charge)}`}</span>
+            </div>
+          )}
           <div class="mg-af-how">
             <span>{back ? AFTER_WORDS.backOnShelf : AFTER_WORDS.damaged}<i>{cashBack ? `${AFTER_WORDS.cashBack} ${money(m.cash)}` : AFTER_WORDS.offOwes}</i></span>
             <button type="button" class="mg-af-link" onClick={change}>Change</button>
