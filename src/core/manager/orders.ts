@@ -147,3 +147,8 @@ export function toBill(b: B, q: Ask[]): {
   const waitSum = cant.reduce((s, x) => s + x.amount, 0) + tw.reduce((s, t) => s + t.drop.total, 0);
   return { cant, twins: tw, itself, itselfSum, waitSum, count: cant.length + tw.length + itself.length };
 }
+
+/** D-12 Bill what went: the bill with each short line at what was packed (the books' own total when read; else the lines). */
+export function wentTotal(o: MOrder): UGX {
+  return o.wentTotal ?? o.lines.reduce((s, l) => s + Math.round((l.price || 0) * (l.packed ?? l.qty)), 0);
+}

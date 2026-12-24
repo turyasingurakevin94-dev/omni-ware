@@ -85,7 +85,7 @@ export function App(): JSX.Element {
       )}
       <SheetHost />
       {/* A toast sits under the page's head, never over the back button and title (with the bar too). */}
-      <ToastHost above={bar ? 84 : 0} below=".ow-frame > main > :first-child" />
+      <ToastHost above={bar ? 84 : 0} below=".ow-frame > main > :first-child" twoLine />
     </div>
   );
 }

@@ -81,6 +81,8 @@ export interface Cust {
   lookAlike: { id: string; why: 'phone' | 'name' } | null;
   /** The old books' figure after a fresh start, not yet confirmed (fresh_starts.old_debts). */
   oldBooks: { amount: UGX; since: Day } | null;
+  /** Traded in these books already (a bill or payment besides an opening balance): an opening balance is no longer theirs to change (0148). */
+  traded: boolean;
   /** A test record (0167): kept, in no figure. */
   qa: boolean;
 }
@@ -107,6 +109,8 @@ export interface MLine {
   packed: number | null;
   givenAway: string | null;
   productId: string | null;
+  /** Checking: when the supplier was asked (supplierConfirms[s].askedAt), when known. */
+  askedAt?: Ms | null;
 }
 
 export interface MOrder {
@@ -121,6 +125,8 @@ export interface MOrder {
   createdAt: Ms;
   lines: MLine[];
   total: UGX;
+  /** The bill if each line packed short bills what went, with its charges as Sales adds them (D-12 Bill what went). Absent: no short line. */
+  wentTotal?: UGX;
   paid: UGX;
   /** How the most was paid on it (payload.payments[].method): a refund goes back the same way. */
   paidBy: 'cash' | 'momo' | 'bank' | null;
@@ -176,7 +182,7 @@ export interface VoidAsk extends AskBase { kind: 'void'; askId: string; amount: 
 export interface CancelAsk extends AskBase { kind: 'cancel'; askId: string; why: string; note: string }
 export interface TwinsAsk extends AskBase { kind: 'twins'; keep: number; drop: number; same: boolean }
 export interface AgentAsk extends AskBase { kind: 'agent'; cancel: boolean; lines: { idx: number; from: number; to: number }[] }
-export interface CartonAsk extends AskBase { kind: 'carton'; restockId: string; name: string; unit: string; forOrder: number; forShelf: number; cost: UGX; perMonth: number }
+export interface CartonAsk extends AskBase { kind: 'carton'; restockId: string; name: string; unit: string; forOrder: number; forShelf: number; cost: UGX; /** Packs sold a month at this month's pace; 0: none sold this month. */ perMonth: number }
 
 export type Ask = PriceAsk | CounterAsk | MarkupAsk | CreditAsk | StoreCreditAsk | LimitAsk | BillAsk | GivenAsk | ShortAsk
   | CheckinAsk | ExtraAsk | LossAsk | CountAsk | ReturnAsk | VoidAsk | CancelAsk | TwinsAsk | AgentAsk | CartonAsk;
@@ -188,6 +194,15 @@ export interface RestockLine {
   /** Who held it and when (restock_buys.held_by, its log line): "Not yet · Ruth · Thu 15". */
   heldBy?: string | null; heldAt?: Ms | null;
 }
+
+/** An item the shop sells, for its markup (Markups, D-33): what it costs and its own markup (null: the shop's). */
+export interface MItem { id: string; name: string; unit: string; cost: UGX; markup: number | null }
+
+/**
+ * A buying trip not out yet (D-31 Give a trip): one round of stops (collection_trips, one row a supplier;
+ * a round is `TRIP-x-1`, `TRIP-x-2` …, 0147 ow_trip_round). `ids` are its rows; `at` when it was given.
+ */
+export interface MTrip { id: string; ids: string[]; runnerId: string | null; at: Ms; suppliers: string[]; orderIds: number[] }
 
 /** One line of Today's answers (the decision log, and what the app did by itself). */
 export interface Done {
@@ -227,6 +242,10 @@ export interface ManagerBooks {
   orders: MOrder[];
   asks: Ask[];
   restock: RestockLine[];
+  /** The items with a known cost (Markups). */
+  items: MItem[];
+  /** The buying trips not out yet. */
+  trips: MTrip[];
   /** Money in today, by account (test payments left out). */
   inToday: { cash: UGX; momo: UGX; bank: UGX };
   /** Today's answers, newest first. */

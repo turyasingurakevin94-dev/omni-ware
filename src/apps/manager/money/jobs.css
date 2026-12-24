@@ -1,0 +1,96 @@
+/* The kept jobs on Money (Added3 p1, p2, Old books · another amount): Markups, Details, the ways in, value for value. */
+
+/* the ways in (Money p1's last row, Money p4 under Limit now) */
+.mg-mk-way { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1px solid #E6E3DD; border-radius: 16px; background: #fff; color: #1C2233; font: inherit; text-align: left; cursor: pointer; }
+.mg-mk-way:active { background: #FAF8F5; }
+.mg-mk-way .i { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #F1EEE8; display: flex; align-items: center; justify-content: center; }
+.mg-mk-way .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-mk-way .t b { font-size: 14px; font-weight: 700; }
+.mg-mk-way .t span { font: 400 11px 'IBM Plex Mono', monospace; color: #5F6980; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-mk-way .n { min-width: 22px; height: 22px; border-radius: 999px; background: #FDEEE1; color: #7A4A02; font: 600 12px 'IBM Plex Mono', monospace; display: flex; align-items: center; justify-content: center; }
+.mg-mo-det { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 8px 14px; }
+.mg-mo-det .i { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #F1EEE8; display: flex; align-items: center; justify-content: center; }
+.mg-mo-det .n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-mo-det .n > span { font-size: 12px; font-weight: 600; color: #5F6980; }
+.mg-mo-det .n > b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Markups: the page */
+.mg-mk { min-height: 100dvh; padding-bottom: calc(160px + var(--app-bottom, 0px)); background: #F7F5F2; color: #1C2233; }
+.mg-mk-hero { background: #16203C; color: #fff; border-radius: 0 0 28px 28px; padding: calc(12px + var(--app-top, 0px)) 20px 14px; display: flex; flex-direction: column; gap: 10px; }
+.mg-mk-hero .top { display: flex; align-items: center; gap: 10px; }
+.mg-mk-hero .back { width: 44px; height: 44px; flex: none; border: none; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
+.mg-mk-hero h1 { flex: 1; margin: 0; font-size: 20px; font-weight: 800; }
+.mg-mk-hero .log { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #B8C0D6; white-space: nowrap; }
+.mg-mk-hero .fig { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.mg-mk-hero .fig > span:first-child { display: flex; flex-direction: column; gap: 6px; }
+.mg-mk-hero .eye { font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #B8C0D6; }
+.mg-mk-hero .fig b { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: 0; }
+.mg-mk-hero .pm { display: flex; gap: 8px; }
+.mg-mk-hero .pm button { width: 44px; height: 44px; border: none; border-radius: 999px; background: rgba(255,255,255,.10); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
+.mg-mk-hero .pm button:active { background: rgba(255,255,255,.22); transform: scale(.94); }
+.mg-mk-hero .pm button:disabled { opacity: .4; }
+.mg-mk-hero .segs { display: flex; gap: 3px; }
+.mg-mk-hero .segs i { flex: 1; height: 6px; border-radius: 999px; background: #fff; }
+.mg-mk-hero .segs i.own { background: #8D99B5; }
+.mg-mk-hero .segs i.set { background: #F5B26B; }
+.mg-mk-hero .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; font-weight: 600; color: #B8C0D6; }
+.mg-mk-hero .key span { display: inline-flex; align-items: center; gap: 5px; }
+.mg-mk-hero .key i { width: 8px; height: 8px; border-radius: 999px; background: #fff; }
+.mg-mk-hero .key i.own { background: #8D99B5; }
+.mg-mk-hero .key i.set { background: #F5B26B; }
+.mg-mk-hero .key b { color: #fff; font-weight: 600; }
+.mg-mk-body { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.mg-mk-none { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 1.5px dashed #C9C4BA; border-radius: 16px; color: #5F6980; font-size: 14px; font-weight: 700; }
+.mg-mk-none svg { color: #0F6B43; }
+
+/* To set: a new item */
+.mg-mk-set { background: #fff; border: 1px solid #FDEEE1; border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.mg-mk-set .h { display: flex; align-items: center; gap: 10px; }
+.mg-mk-set .i { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #FDEEE1; color: #95530C; display: flex; align-items: center; justify-content: center; }
+.mg-mk-set .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-mk-set .t > b { font-size: 15px; font-weight: 700; }
+.mg-mk-set .t > span { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #5F6980; white-space: nowrap; }
+.mg-mk-set .t > span b { color: #1C2233; font-weight: 600; }
+.mg-mk-rungs { display: flex; gap: 6px; }
+.mg-mk-rungs button { flex: 1; min-width: 0; height: 52px; border: none; border-radius: 14px; background: #fff; color: #1C2233; box-shadow: inset 0 0 0 1px #E6E3DD; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; }
+.mg-mk-rungs button.on { background: #16203C; color: #fff; box-shadow: none; }
+.mg-mk-rungs button:active { transform: scale(.96); }
+.mg-mk-rungs b { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.mg-mk-rungs span { font-size: 11px; font-weight: 600; letter-spacing: 0; }
+.mg-mk-riv { position: relative; height: 28px; }
+.mg-mk-riv .rail { position: absolute; left: 0; right: 0; top: 6px; height: 6px; border-radius: 999px; background: #ECE8E1; }
+.mg-mk-riv .band { position: absolute; top: 6px; height: 6px; border-radius: 999px; background: #8D99B5; }
+.mg-mk-riv .knob { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 999px; background: #16203C; box-shadow: 0 0 0 3px #fff; }
+.mg-mk-riv span { position: absolute; top: 15px; font-size: 11px; font-weight: 600; color: #6B7480; letter-spacing: 0; }
+.mg-mk-riv .l { left: 0; }
+.mg-mk-riv .r { right: 0; }
+.mg-mk-go { width: 100%; height: 48px; border: none; border-radius: 999px; background: #16203C; color: #fff; font: 700 15px var(--font, Figtree, sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.mg-mk-go .mono { font-weight: 600; letter-spacing: 0; }
+.mg-mk-go:disabled { background: #2A3557; color: #B8C0D6; }
+
+/* Each item */
+.mg-mk-list { padding: 0 6px 0 14px; }
+.mg-mk-row { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.mg-mk-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-mk-row .t b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.mg-mk-row .t .mono { font-size: 11px; font-weight: 600; color: #6B7480; letter-spacing: 0; }
+.mg-mk-row .ow-stepper .mono { min-width: 46px; font-size: 15px; }
+
+/* Details (the sheet) */
+.mg-dt-field { display: flex; flex-direction: column; gap: 6px; }
+.mg-dt-field > span { padding: 0 4px; font-size: 12px; font-weight: 700; color: #5F6980; }
+.mg-dt-box { height: 52px; box-sizing: border-box; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px #E6E3DD; padding: 0 14px; display: flex; align-items: center; gap: 10px; color: #5F6980; }
+.mg-dt-box:focus-within { box-shadow: inset 0 0 0 2px #16203C; }
+.mg-dt-box input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: none; font: 700 15px var(--font, Figtree, sans-serif); color: #1C2233; padding: 0; }
+.mg-dt-box input.mono { font: 600 16px 'IBM Plex Mono', monospace; letter-spacing: 0; }
+.mg-dt-was { display: flex; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: #5F6980; }
+.mg-dt-was s { font-family: 'IBM Plex Mono', monospace; color: #8B93A6; }
+
+/* Old books: another amount, another day */
+.mg-ob-chips { display: flex; gap: 6px; }
+.mg-ob-chips button { flex: 1 1 auto; min-width: 0; justify-content: center; height: 44px; padding: 0 8px; border: none; border-radius: 999px; background: #fff; color: #1C2233; box-shadow: inset 0 0 0 1px #E6E3DD; font: 700 13px var(--font, Figtree, sans-serif); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.mg-ob-chips button.mono { font: 600 13px 'IBM Plex Mono', monospace; letter-spacing: 0; }
+.mg-ob-chips button[aria-pressed='true'] { background: #16203C; color: #fff; box-shadow: none; }
+.mg-ob-type { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 56px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 2px #16203C; }
+.mg-ob-type b { font-size: 26px; font-weight: 600; letter-spacing: 0; }
+.mg-ob-type span { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: #5F6980; letter-spacing: 0; }

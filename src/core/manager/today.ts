@@ -8,6 +8,7 @@ import { dayOf } from '../time.ts';
 import { money, short } from '../money.ts';
 import { firstWord, orderNo, plural } from '../names.ts';
 import { limitChoices, wouldOwe } from './credit.ts';
+import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
@@ -132,8 +133,7 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
     case 'bill': return o && a.code === 'OWSML' ? { word: ANSWER.billIt, amount: o.total, kind: 'billSmall', args: [o.id], told: uniq([o.sellerId]) } : null;
     case 'short': {
       if (!o) return null;
-      const went = o.lines.reduce((s, l) => s + Math.round((l.price || 0) * (l.packed ?? l.qty)), 0);
-      return { word: ANSWER.billWent, amount: went, kind: 'settlePick', args: [o.id, false], told };
+      return { word: ANSWER.billWent, amount: wentTotal(o), kind: 'settlePick', args: [o.id, false], told };
     }
     case 'checkin': {
       const diff = a.lines.reduce((s, l) => s + (l.counted - l.brought) * l.cost, 0);

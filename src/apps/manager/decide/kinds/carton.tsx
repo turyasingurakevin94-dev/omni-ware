@@ -29,11 +29,14 @@ export const kind: Kind<CartonAsk> = (c) => {
             <span class="r"><span class="k"><i class="g" />For the shelf</span><b class="mg-mono g">{a.forShelf}</b></span>
           </div>
           <hr class="mg-sk-hr" />
-          <div class="mg-card-h"><b class="mg-sk-h13">Lasts</b><b class="mg-sk-h13">~<span class="mg-mono">{k.months}</span> months of selling</b></div>
-          <span class="mg-sk-ticks" role="img" aria-label={`${a.forShelf} ${units(a.forShelf, a.unit)} last about ${k.months} months, to ${k.to}`}>
-            {Array.from({ length: ticks }, (_, i) => <i key={i} class={i < k.months ? 'on' : ''} />)}
-          </span>
-          <div class="mg-sk-ends mg-mono mg-soft"><span>{k.from}</span><span>{k.to}</span></div>
+          {/* None sold this month: no pace to say how long it lasts, so no months are drawn. */}
+          {a.perMonth > 0 ? <>
+            <div class="mg-card-h"><b class="mg-sk-h13">Lasts</b><b class="mg-sk-h13">~<span class="mg-mono">{k.months}</span> months of selling</b></div>
+            <span class="mg-sk-ticks" role="img" aria-label={`${a.forShelf} ${units(a.forShelf, a.unit)} last about ${k.months} months, to ${k.to}`}>
+              {Array.from({ length: ticks }, (_, i) => <i key={i} class={i < k.months ? 'on' : ''} />)}
+            </span>
+            <div class="mg-sk-ends mg-mono mg-soft"><span>{k.from}</span><span>{k.to}</span></div>
+          </> : <div class="mg-card-h"><b class="mg-sk-h13">Lasts</b><b class="mg-sk-h13 mg-soft">None sold this month</b></div>}
         </div>
         <div class="mg-sk-two">
           <div class="mg-sk-out"><span class="h"><i class="good"><Icon name="shelf" size={15} stroke={2} /></i>{ANSWER.shelfOk}</span>

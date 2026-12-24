@@ -43,12 +43,16 @@ export interface ManagerSource {
   /** D-2 with no known cost: ask the Buyer for it. */
   askCost(orderId: number, idx: number): Promise<void>;
   markup(productId: string, markup: number): Promise<void>;
+  /** D-33: the shop's default markup (a fraction), for every item with none of its own. */
+  defaultMarkup(markup: number): Promise<void>;
 
   /* ---- credit (D-5, D-6, D-7, D-25, D-32) ---- */
   credit(orderId: number, yes: boolean, limit: LimitPick | null): Promise<void>;
   storeCredit(orderId: number, yes: boolean, limit: LimitPick | null): Promise<void>;
   limitAsk(askId: string, yes: boolean, limit: LimitPick | null): Promise<void>;
   setLimit(customerId: string, limit: LimitPick | null): Promise<void>;
+  /** D-25: a customer's name, phone and area (only what changed); the salesperson is told "{customer} changed". */
+  editCustomer(customerId: string, details: { name?: string; phone?: string; place?: string }): Promise<void>;
 
   /* ---- the bill (D-8 … D-11, D-12) ---- */
   invoiceNow(orderId: number): Promise<void>;
@@ -89,6 +93,10 @@ export interface ManagerSource {
   holdDays(days: number): Promise<void>;
   nudge(staffId: string, orderId: number | null, words: string): Promise<void>;
   giveTo(orderId: number, staffId: string): Promise<void>;
+  /** D-31: move an order on yourself, from the stage it is in to the next. The Checking gate may keep it: refused MG-GATE "Kept in Checking". */
+  moveOn(orderId: number, from: Stage): Promise<void>;
+  /** D-31: give a trip not out yet (every stop of its round) to someone who may ride it. */
+  giveTrip(tripIds: string[], staffId: string): Promise<void>;
 
   /** This phone gets the Manager's pushes (the real books in the phone app). */
   pushOn?(): Promise<void>;
@@ -103,11 +111,11 @@ export interface PhoneTokens { url: string; anon: string; access: string; refres
 
 /** Every write's name, for the outbox, the demo's &fail=<write>, and the tests. */
 export const WRITES = [
-  'price', 'costAndPrice', 'askCost', 'markup',
-  'credit', 'storeCredit', 'limitAsk', 'setLimit',
+  'price', 'costAndPrice', 'askCost', 'markup', 'defaultMarkup',
+  'credit', 'storeCredit', 'limitAsk', 'setLimit', 'editCustomer',
   'invoiceNow', 'billSmall', 'givenAway', 'priceAgain', 'settlePick',
   'takeCheckin', 'extra', 'writeOff', 'keepOnShelf', 'countTaken', 'countAgain', 'restock', 'carton',
   'creditNote', 'keepSold', 'voidBill', 'keepBilled', 'cancel', 'keepOrder', 'cancelTwin', 'bothReal', 'agent',
-  'merge', 'notSame', 'opening', 'promise', 'goals', 'stageLimits', 'holdDays', 'nudge', 'giveTo',
+  'merge', 'notSame', 'opening', 'promise', 'goals', 'stageLimits', 'holdDays', 'nudge', 'giveTo', 'moveOn', 'giveTrip',
 ] as const;
 export type WriteName = (typeof WRITES)[number];

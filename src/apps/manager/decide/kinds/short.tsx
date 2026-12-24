@@ -7,6 +7,7 @@
 import type { JSX } from 'preact';
 import { money } from '../../../../core/money.ts';
 import type { MLine, ShortAsk } from '../../../../core/manager/types.ts';
+import { wentTotal } from '../../../../core/manager/orders.ts';
 import { ANSWER } from '../../../../core/manager/words.ts';
 import type { Kind } from '../kit.ts';
 import './short.css';
@@ -23,7 +24,7 @@ function Grid(p: { l: MLine }): JSX.Element {
 export const kind: Kind<ShortAsk> = (c) => {
   const o = c.b.orders.find((x) => x.id === c.a.orderId)!;
   const lines = o.lines.filter((l) => l.packed != null && l.packed < l.qty);
-  const went = o.lines.reduce((s, l) => s + Math.round((l.price || 0) * (l.packed ?? l.qty)), 0);
+  const went = wentTotal(o);
   const all = o.total;
   const packer = c.asker ? c.asker.id : 'musa';
   return {

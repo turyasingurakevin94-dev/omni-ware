@@ -23,10 +23,15 @@ export interface InPlace {
   label: string;
   go: (label: string, kind: WriteName, args: unknown[], key?: string | null) => void;
   retry: () => void;
+  /** Why the last one was not sent (the refusal, for a card that words it: "Kept in Checking"). */
+  why: unknown;
+  /** Back to the buttons (a card's Close). */
+  reset: () => void;
 }
 
 export function useInPlace(quiet = true): InPlace {
   const [st, setSt] = useState<Spot>('idle');
+  const [why, setWhy] = useState<unknown>(null);
   const last = useRef<{ label: string; kind: WriteName; args: unknown[]; key: string | null } | null>(null);
   const alive = useRef(true);
   useEffect(() => () => { alive.current = false; }, []);
@@ -42,7 +47,7 @@ export function useInPlace(quiet = true): InPlace {
     answer(key, label, kind, args, {
       quiet,
       undo: () => set('idle'),
-      then: (r, e) => set(e ? 'error' : r && r.kept ? 'kept' : 'done'),
+      then: (r, e) => { if (alive.current) setWhy(e || null); set(e ? 'error' : r && r.kept ? 'kept' : 'done'); },
     });
   };
   return {
@@ -50,6 +55,8 @@ export function useInPlace(quiet = true): InPlace {
     label: last.current ? last.current.label : '',
     go,
     retry: () => { const l = last.current; if (l) go(l.label, l.kind, l.args, l.key); },
+    why,
+    reset: () => { setWhy(null); set('idle'); },
   };
 }
 

@@ -3,22 +3,25 @@
  * someone else. Nudge · Give it to; About (their orders that do not wait on the Manager, the stuck
  * one first, then "Call me when you can"); what they get, the push as their phone shows it, in words
  * the app writes (core/manager/nudge.ts; Change to say it another way); the dock "Nudge Denis".
- * Give it to is off, with its reason, when nobody else does the job ("only Denis buys").
+ * Give it to is off, with its reason, when nobody else does the job ("only Denis buys"). Someone with a
+ * trip not out yet: Give it to gives the trip to someone who may ride it (Added3 p4, Trip.tsx).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { aboutOrder, CALL_ME, nudgeTitle } from '../../../core/manager/nudge.ts';
 import { aboutOf, holdsNow, onlyWord, orderLine, overLimit, peerOf } from '../../../core/manager/team.ts';
 import { limitsOf } from '../../../core/manager/watch.ts';
-import { ROLE } from '../../../core/manager/words.ts';
+import { hm, ROLE } from '../../../core/manager/words.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { books, now } from '../shell/store.ts';
+import { tripOf } from '../../../core/manager/jobs.ts';
 import { tapMove } from './Move.tsx';
 import { CloseX, DockMove, Sees, TeamSheet } from './Sheet.tsx';
+import { TripBody, TripDock } from './Trip.tsx';
 import './nudge.css';
 
 export function Nudge(p: { params: Params }): JSX.Element | null {
@@ -28,9 +31,11 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
   const [mode, setMode] = useState<'nudge' | 'give'>('nudge');
   const [pick, setPick] = useState<number | 'call' | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
+  const [rider, setRider] = useState<string | null>(null);
   if (!b || !x) return null;
   const name = firstWord(x.name), peer = peerOf(b, x), peerName = peer ? firstWord(peer.name) : '';
-  const giving = mode === 'give' && !!peer;
+  const trip = tripOf(b, x.id), canGive = !!peer || !!trip;
+  const giving = mode === 'give' && !!peer && !trip, tripping = mode === 'give' && !!trip;
   // A nudge is about what they can move (not what waits on the Manager); a give, about anything they hold.
   let orders = giving ? holdsNow(b, x) : aboutOf(b, x, t);
   const one = asked != null ? b.orders.find((o) => o.id === asked) : null;
@@ -52,19 +57,19 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
       <>
         <div class="mg-ts-who">
           <Avatar initials={x.initials} tint={x.tint} size={52} font={16} ring={late ? '0 0 0 3px #16203C, 0 0 0 5px #F5B26B' : undefined} />
-          <span class="mg-ts-name"><b>{x.name}</b><span class="mg-ts-role">{`${ROLE[x.role]} · ${x.holds}`}</span></span>
+          <span class="mg-ts-name"><b>{x.name}</b><span class="mg-ts-role">{tripping && trip ? `${ROLE[x.role]} · trip from ${hm(trip.at)}` : `${ROLE[x.role]} · ${x.holds}`}</span></span>
           <CloseX />
         </div>
         <div class="mg-tn-seg-box">
-          <div class="mg-tn-seg" role="radiogroup" aria-label="Nudge or give it to someone">
+          <div class={'mg-tn-seg' + (tripping ? ' outline' : '')} role="radiogroup" aria-label="Nudge or give it to someone">
             <button type="button" role="radio" aria-checked={mode === 'nudge'} onClick={() => setMode('nudge')}><Icon name="send" size={16} stroke={2} />Nudge</button>
-            <button type="button" role="radio" aria-checked={mode === 'give'} aria-disabled={peer ? undefined : 'true'} class={peer ? '' : 'off'}
-              onClick={() => { if (peer) setMode('give'); }}><Icon name="swap" size={16} stroke={2} />Give it to</button>
+            <button type="button" role="radio" aria-checked={mode === 'give'} aria-disabled={canGive ? undefined : 'true'} class={canGive ? '' : 'off'}
+              onClick={() => { if (canGive) setMode('give'); }}><Icon name="swap" size={16} stroke={2} />Give it to</button>
           </div>
-          {!peer && <span class="mg-tn-why">{onlyWord(x)}</span>}
+          {!canGive && <span class="mg-tn-why">{onlyWord(x)}</span>}
         </div>
       </>
-    )} dock={giving ? (
+    )} dock={tripping && trip ? <TripDock b={b} t={trip} from={x} pick={rider} /> : giving ? (
       <>
         <Sees who={peerName} word={o ? orderNo(o.id) : ''} />
         <DockMove id={gid} icon="swap" word={`Give it to ${peerName}`} done="Given" off={o ? undefined : `${name} holds nothing`}
@@ -77,6 +82,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
           on={() => tapMove(nid, `Nudged ${name}`, 'nudge', [x.id, o ? o.id : null, words.trim()])} />
       </>
     )}>
+      {tripping && trip ? <TripBody b={b} t={trip} from={x} pick={rider} onPick={setRider} /> : <>
       <SectionHead title="About" meta={String(opts.length)} />
       <div class="mg-tn-list" role="radiogroup" aria-label="About">
         {opts.map((y) => (
@@ -103,6 +109,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
           </div>
         </>
       )}
+      </>}
     </TeamSheet>
   );
 }

@@ -197,6 +197,10 @@ export function waitsRows(b: ManagerBooks, kept: Kept[], customerId?: string): {
       const l = a[1] as { limit: number; days: number } | null;
       return { key: k.id, face: c.initials, title: l ? `Limit ${money(l.limit)}` : 'Cash only', sub: l ? `${l.days} days` : c.name, person: false, tint: null };
     }
+    if (k.kind === 'editCustomer') {
+      const d = (a[1] || {}) as Record<string, string>, w: Record<string, string> = { name: 'name', phone: 'phone', place: 'area' };
+      return { key: k.id, face: c.initials, title: c.name, sub: Object.keys(d).map((f) => `new ${w[f] || f} ${d[f]}`).join(' · '), person: false, tint: null };
+    }
     if (k.kind === 'promise') return { key: k.id, face: c.initials, title: `Promised · ${money(a[2] as number)}`, sub: c.name, person: false, tint: null };
     return null;
   }).filter((x): x is NonNullable<typeof x> => !!x);

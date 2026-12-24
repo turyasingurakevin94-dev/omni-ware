@@ -3,7 +3,7 @@
  * Sat 17 Oct 2026, Mukasa Hardware. Every name, tint and figure is the brief's.
  */
 import { at } from '../../time.ts';
-import type { Cust, Day, Ms, Person, Shop } from '../types.ts';
+import type { Cust, Day, MItem, Ms, MTrip, Person, Shop } from '../types.ts';
 
 export const DAY: Day = '2026-10-17';
 /** A moment on the sample day: t('09:40'). */
@@ -30,6 +30,18 @@ export function team(): Person[] {
   ];
 }
 
+/** The items with a cost (Added3 p2 "Each item": the shop's 25% on each; Ridge cap after D-3). */
+export function items(): MItem[] {
+  const i = (name: string, unit: string, cost: number): MItem => ({ id: 'p-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, unit, cost, markup: null });
+  return [i('Iron sheet G28', 'sht', 38_000), i('Cement 50 kg', 'bag', 34_000), i('Y12 rebar 12 m', 'pcs', 31_000), i('Ridge cap 3 m', 'pcs', 27_000),
+    i('Timber 2×4', 'pcs', 9_000), i('Wall plugs', 'pack', 1_500)];
+}
+
+/** Denis's next trip (BRIEF "Team": next trip 11:30; Added3 p4): one round of three stops, not out yet. */
+export function trips(): MTrip[] {
+  return [{ id: 'TRIP-1130', ids: ['TRIP-1130-1', 'TRIP-1130-2', 'TRIP-1130-3'], runnerId: 'denis', at: t('11:30'), suppliers: ['Namanve Sheets', 'Katwe', 'Ndeeba'], orderIds: [552, 553, 554] }];
+}
+
 export function shop(): Shop {
   return {
     name: 'Mukasa Hardware',
@@ -42,9 +54,10 @@ export function shop(): Shop {
   };
 }
 
+// Traded: a bill in these books (BRIEF: everyone who owes; Nansana's #0551 is not billed, so it may still open, 0148).
 const c = (id: string, name: string, initials: string, x: Partial<Cust>): Cust => ({
   id, name, initials, phone: '', place: '', owes: 0, limit: null, termsDays: null, bills: [], promises: [], sellers: [], orders: 0,
-  lookAlike: null, oldBooks: null, qa: false, ...x,
+  lookAlike: null, oldBooks: null, qa: false, traded: !!(x.bills && x.bills.length), ...x,
 });
 
 export function customers(): Cust[] {
@@ -77,7 +90,8 @@ export function customers(): Cust[] {
       bills: [{ orderId: 547, day: '2026-09-22', left: 662_000 }],
       promises: [{ id: 'pr-4', on: '2026-10-19', madeOn: '2026-10-15', amount: 662_000, state: 'open' }],
     }),
-    c('nansana', 'Nansana Hardware', 'NH', { phone: '0782 119 450', place: 'Nansana', limit: null, sellers: ['grace'], orders: 1 }),
+    // Old books 180,000 since 1 Oct, only proposed at 09:40 (Added3, BRIEF "Reconciled"): D-7's "owes 0" holds until it is saved.
+    c('nansana', 'Nansana Hardware', 'NH', { phone: '0782 119 450', place: 'Nansana', limit: null, sellers: ['grace'], orders: 1, oldBooks: { amount: 180_000, since: '2026-10-01' } }),
     c('walkin', 'Walk-in', 'WI', { sellers: ['grace'] }),
   ];
 }

@@ -2,7 +2,8 @@
  * One order (route `orders/order` { id }, Orders p2): the navy head (the customer, who sold it, #no,
  * the total, the five-stage track); "Waits on {Ruth}" with each decision answered in place (the same
  * write the Decide sheet makes: a price ask's safe answer, `price` with its word; any other ask opens
- * its Decide card); who is told; then the Lines, each with what the Buyer found.
+ * its Decide card); who is told; Move it on yourself when nothing waits on the Manager (Added3 p3,
+ * MoveOn.tsx); then the Lines, each with what the Buyer found.
  */
 import type { JSX } from 'preact';
 import { asksOn, safePrice } from '../../../core/manager/orders.ts';
@@ -21,6 +22,7 @@ import { books, now, waiting } from '../shell/store.ts';
 import { Strip } from './Strip.tsx';
 import { useInPlace, useKept } from './useAnswer.ts';
 import { H2, Spinner, Told } from './Bits.tsx';
+import { MoveOn } from './MoveOn.tsx';
 import './orders.css';
 
 function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
@@ -174,6 +176,7 @@ export function Order(p: { params: Params }): JSX.Element | null {
       <div class="mg-orders-body">
         {kept.rows.length > 0 && <H2 dot title={`Waits on ${firstWord(b.me.name)}`} count={asks.length} />}
         {kept.rows.map((r) => <WaitCard key={r.key} a={r.v} o={o} b={b} q={q} t={now.value} keep={() => kept.keep(r.key, r.v)} />)}
+        <MoveOn o={o} b={b} />
         <H2 title="Lines" count={o.lines.length} />
         {o.lines.map((l) => <LineRow key={l.idx} l={l} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
       </div>

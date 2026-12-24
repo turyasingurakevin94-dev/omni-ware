@@ -41,7 +41,9 @@ export function Gate(p: GateProps): JSX.Element {
     setBusy(true); setErr(null);
     try { await p.onSignIn(email, password); } catch (x) {
       const off = isDataError(x) && x.kind === 'offline';
-      setErr(off ? { text: NO_SIGNAL, offline: true } : { text: 'Wrong email or password', offline: false });
+      // A real login with no place in this app says so ("This login is not in the Manager"), never "Wrong password".
+      const role = isDataError(x) && x.code === 'role' ? x.message : '';
+      setErr(off ? { text: NO_SIGNAL, offline: true } : { text: role || 'Wrong email or password', offline: false });
     } finally { setBusy(false); }
   };
   return (

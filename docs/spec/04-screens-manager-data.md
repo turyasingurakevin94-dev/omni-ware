@@ -190,7 +190,7 @@ The Manager may see money (decision-rights §1 row 2, `margin.see`). Two places 
 
 | W | D | Old call | Line | Checked | New app | Test |
 |---|---|---|---|---|---|---|
-| W31 | D-25 | `ceWrite`: `customers` update `{name, phone, location, credit_limit, terms_days}` (only what changed); a log line for details; Undo (`ACT.ceundo` 6187) writes the old values the same way | 6139–6156, 6173 | RLS `customer.edit` (0117:92); limit and terms `credit.set` (0122:166) | same | `manager-round3-team.test.js` (reads the code) |
+| W31 | D-25 | `ceWrite`: `customers` update `{name, phone, location, credit_limit, terms_days}` (only what changed); a log line for details; Undo (`ACT.ceundo` 6187) writes the old values the same way | 6139–6156, 6173 | RLS `customer.edit` (0117:92); limit and terms `credit.set` (0122:166) | split: the limit and terms `setLimit` (W8's write), the details W46 `editCustomer` (§2i) | `manager-round3-team.test.js` (reads the code) |
 | W32 | D-26 | `laSend`, held 10 s (`LA_HOLD_MS`): `merge_customers(p_shop_id, p_keep, p_drop)` (0169:659); "Not the same" = a `decision_log` line `customer.edit`, `ref.apart` | 6027–6050 | `customer.merge` | same | `manager-round1-db.test.js` |
 | W33 | D-6, D-25 | `ceTell`: `tell_customer_change(p_shop_id, p_customer_id, p_to, p_what)` (0158:114), to the salesperson who last sold to them; pushes `customer.changed` | 6158–6162 | `customer.edit` or `credit.set` | same | `manager-round3-team.test.js` |
 | W34 | D-27 | `ACT.obsave`: `set_opening_balance(p_shop_id, p_customer_id, p_amount, p_since)` (0148:304) | 6265–6275 | `debt.open` (or admin) | same; §5 Q11 | `fresh-start.test.js` |
@@ -215,7 +215,22 @@ The Manager may see money (decision-rights §1 row 2, `margin.see`). Two places 
 
 D-32 (a limit asked for) has no write: no ask exists (§3). D-30 chase has no write besides W35–W37.
 
-**Count:** 30 reads (R1–R30, R30 new); 45 writes (W1–W45; W17 and W19 new calls) plus three unnumbered patches (D-31 supplier asked, the nudge's none, D-11's none).
+### 2i. The five jobs kept from the old app (Kevin, 24 Dec 2026; Added3)
+
+Kevin kept the Manager's own decision jobs (`docs/audit/manager/OLD-APP-COVERAGE.md` "Kevin's decision"). Each was a lost job (L4, L5, L7, L8, L12); each is now a write in `src/core/manager/source.ts` `WRITES`, the demo (`demo/jobs.ts`) and the real books (`supabase/jobs.ts`). **No migration**: every function and table exists. The reads are R8/R9/R11 (the items with a cost and their own markup) and R15 (the trips not out yet), already read.
+
+| W | D | Old call | Line | Checked | New app (write) | Test |
+|---|---|---|---|---|---|---|
+| W46 | D-25 details | `ceWrite`: `customers` update `{name, phone, location}` (only what changed; a name never blanked), a `customer.edit` log line with before/after; then W33 `tell_customer_change` to the salesperson who last sold to them ("{customer} changed · Ruth: New phone 0701 266 914", 0158:136). Undo writes the old values the same way | 6139–6162 | RLS update `customer.edit` (0117:92) | `editCustomer(customerId, {name?, phone?, place?})` | `manager-supabase.test.js`, `manager-core.test.js` |
+| W47 | D-33 the shop's | `ACT.mksave`: `set_shop_preset(p_shop_id, 'defaultMarkup', {…kept, wholesaleType: 'percent', wholesaleValue})` (0122:277; only the four markup keys are kept, the function refuses any other) | 5876 | `markup.set` | `defaultMarkup(markup)` | as W46 |
+| W40 | D-33 an item's | as W40 above (`set_product_markup`); 0 puts the item back on the shop's (an own markup is a value over 0, `rows.ts markupOf`) | 5877 | `markup.set` | `markup(productId, markup)` (the same write as D-33's card) | as W46 |
+| W48 | D-31 move it on | `obMove`: re-read; refused unless the order is still in the stage it was seen in, live and not billed; the next stage by the shared stage move (`src/core/supabase/stage.ts`, as buyer.html:1020 / manager.html obSetStatus: leaving Packing marks the pick done; the log line `{by: 'manager'}`); Delivered stamps `deliveredAt`; `ow_patch_order` with `p_status` (0165). The row comes back still in Checking (`gateHeldMove`, 0119 §4c; 0174 `ow_gate_reason`) → refused **MG-GATE "Kept in Checking"**; an `order.move` log line | 3423–3437, 3525–3557 | the stage's task (0173, 0178); the Checking gate | `moveOn(orderId, fromStage)` | as W46 |
+| W49 | D-31 give a trip | `giveTrip`: every stop of the round (`TRIP-x-n`, 0147 `ow_trip_round`) re-read, refused unless open or assigned and not voided; `collection_trips` update `{assigned_worker_id, status: 'assigned', assigned_at, accepted_at: null}` while still open or assigned. The trigger pushes `trip.sent` "A trip is yours now" to the rider and `trip.taken` to the one it is taken from (0183:677) | 2040–2052 | RLS any member (0070:65); decision-rights `trip.collect` (Buyer, Store) for who may ride, on the phone (`jobs.ts riders`) | `giveTrip(tripIds, staffId)` | as W46 |
+| W34 | D-27 another amount or day | `ACT['in:obamt']`, `ACT['in:obsince']`, `ACT.obsave`: `set_opening_balance(p_shop_id, p_customer_id, p_amount, p_since)` (0148:304), the same write with the amount typed and the day picked; only before they trade (0148:329 refuses after) | 6255–6275 | `debt.open` | `opening(customerId, amount, since)` | as W46 |
+
+D-31's "supplier asked" mark (`ACT.oaasked`) and "Mark done" are not drawn on Added3 and not built: Move it on to Delivered is the old app's Mark done.
+
+**Count:** 30 reads (R1–R30, R30 new); 49 writes (W1–W49; W17 and W19 new calls; W46–W49 the kept jobs) plus three unnumbered patches (D-31 supplier asked, the nudge's none, D-11's none).
 
 ---
 

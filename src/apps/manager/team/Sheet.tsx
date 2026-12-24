@@ -6,7 +6,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
-import { hm } from '../../../core/manager/words.ts';
+import { hm, whoSee } from '../../../core/manager/words.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
 import { nav } from '../shell/nav.ts';
@@ -33,9 +33,9 @@ export function CloseX(): JSX.Element {
   return <button type="button" class="mg-ts-x" aria-label="Close" onClick={() => nav.back()}><Icon name="close" size={18} stroke={2.2} /></button>;
 }
 
-/** "Faith sees [Ruth nudged you]": the bell, who, the word they get. */
-export function Sees(p: { who: string; word: string }): JSX.Element {
-  return <span class="mg-ts-sees"><Icon name="bell" size={14} stroke={2} />{`${p.who} sees `}<b>{p.word}</b></span>;
+/** "Faith sees [Ruth nudged you]", "Joy · Denis see [Given to Joy]": the bell, who, the word they get. */
+export function Sees(p: { who: string | string[]; word: string }): JSX.Element {
+  return <span class="mg-ts-sees"><Icon name="bell" size={14} stroke={2} />{`${whoSee(Array.isArray(p.who) ? p.who : [p.who])} `}<b>{p.word}</b></span>;
 }
 
 /** The dock's white answer for a row move `id`; after the tap: "Nudged · 09:40" with Undo, then sent. */

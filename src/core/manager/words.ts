@@ -172,3 +172,42 @@ export const AFTER_WORDS = {
   found: 'Found',
   notFound: 'Not found',
 } as const;
+
+/**
+ * The words of the five kept jobs (Added3: D-25 details, D-33 markups, D-31 move it on and give a trip,
+ * D-27 another amount or day). New ones are in docs/audit/GLOSSARY.md with their source.
+ */
+export const JOB = {
+  details: 'Details',
+  change: 'Change',
+  changed: (customer: string) => `${customer} changed`,
+  was: 'was',
+  nothingToSave: 'Nothing to save',
+  markups: 'Markups',
+  shopsMarkup: 'Shop\'s markup',
+  shops: (p: string) => `Shop's ${p}`,
+  toSet: 'To set',
+  eachItem: 'Each item',
+  itsOwn: 'its own',
+  everyItemHasOne: 'Every item has a markup',
+  log: 'Goes in the owner\'s log',
+  moveOn: 'Move it on',
+  yourself: 'Yourself',
+  moving: 'Moving',
+  keptInChecking: 'Kept in Checking',
+  waitsOnYes: (supplier: string) => `Waits on ${supplier}'s yes`,
+  yes: (supplier: string) => `${supplier}'s yes`,
+  billsItself: 'Bills itself 24 h after delivery',
+  theTrip: 'The trip',
+  whoRides: 'Who rides it',
+  mayRide: 'may ride a trip',
+  free: 'free',
+  hasItNow: 'has it now',
+  notOutYet: 'not out yet',
+  nobodyFree: 'Nobody else free to ride',
+  tripYours: 'A trip is yours now',
+  aRound: (supplier: string) => `A round, starting at ${supplier}: open it to set off.`,
+  toOne: (supplier: string) => `To ${supplier}: open it to set off.`,
+  anotherAmount: 'Another amount',
+  anotherDay: 'Another day',
+} as const;

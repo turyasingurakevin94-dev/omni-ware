@@ -25,12 +25,12 @@ import { readOne, readOrderRow, type MSession } from './read.ts';
 import type { Ctx } from './rows.ts';
 
 const CLASH = 'Someone else just did this';
-const clash = () => dataError('clash', CLASH);
+export const clash = () => dataError('clash', CLASH);
 const iso = () => new Date().toISOString();
 const num = (v: unknown): number => Number(v) || 0;
 
 /** A server function's answer: {already: true} and every "… already" refusal are a clash (§4a). */
-async function call<T = Row>(sb: Sb, name: string, args: Row): Promise<T> {
+export async function call<T = Row>(sb: Sb, name: string, args: Row): Promise<T> {
   let d: T;
   try { d = await ok<T>(sb.rpc(name, args)); } catch (e) {
     if (isDataError(e) && e.kind === 'refused' && (e.code === 'OWRST' || /\balready\b/i.test(e.message))) throw clash();
@@ -51,6 +51,23 @@ async function call0184(sb: Sb, name: string, args: Row): Promise<void> {
 const moneyArgs = (m: Money): { p_choice: string | null; p_account: string } =>
   !m ? { p_choice: null, p_account: 'cash' } : m.how === 'refund' ? { p_choice: 'refund', p_account: m.account } : { p_choice: 'deposit', p_account: 'cash' };
 
+type LogExtra = { amount?: number | null; ref?: Row; before?: unknown; after?: unknown };
+
+/** W44: the owner's log, from the phone, for an answer no function logs. */
+export async function logLine(sb: Sb, s: MSession, task: string, what: string, extra: LogExtra = {}): Promise<void> {
+  try {
+    await sb.from('decision_log').insert({ shop_id: s.shopId, by: s.userId, by_name: s.name, role: s.role, task, what: what.slice(0, 300),
+      amount: extra.amount == null ? null : Math.round(extra.amount), ref: extra.ref || null, before: extra.before ?? null, after: extra.after ?? null });
+  } catch (_e) { /* the answer stands; the line is a record of it */ }
+}
+
+/** W33: the salesperson who last sold to them hears of it (tell_customer_change, 0158). Not the answer: a miss is let go. */
+export async function tellSeller(sb: Sb, s: MSession, ctx: () => Ctx | null, customerId: string, what: string): Promise<void> {
+  const x = ctx(), last = x ? [...x.o.values()].filter((o) => o.customerId === customerId && o.placedBy).sort((a, b) => b.placedAt - a.placedAt)[0] : undefined;
+  if (!last || !last.placedBy || last.placedBy === s.userId) return;
+  try { await call(sb, 'tell_customer_change', { p_shop_id: s.shopId, p_customer_id: customerId, p_to: last.placedBy, p_what: what }); } catch (_e) { /* told on their next load */ }
+}
+
 export interface WriteDeps {
   sb: Sb;
   s: MSession;
@@ -58,20 +75,16 @@ export interface WriteDeps {
   ctx: () => Ctx | null;
 }
 
-type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'pushOn' | 'onTokens' | 'useTokens'>;
+// The five kept jobs' writes are jobs.ts (jobWrites).
+type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'pushOn' | 'onTokens' | 'useTokens'
+  | 'defaultMarkup' | 'editCustomer' | 'moveOn' | 'giveTrip'>;
 
 export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
   const by = () => ({ by: s.userId, byName: s.name });
   const pb = () => { const x = ctx(); return x ? x.pb : priceBookOf([], [], [], [], {}); };
   const raw = () => { const x = ctx(); if (!x) throw dataError('refused', 'Load the shop first', 'MG-001'); return x.raw; };
 
-  /** W44: the owner's log, from the phone, for an answer no function logs. */
-  const log = async (task: string, what: string, extra: { amount?: number | null; ref?: Row; before?: unknown; after?: unknown } = {}) => {
-    try {
-      await sb.from('decision_log').insert({ shop_id: s.shopId, by: s.userId, by_name: s.name, role: s.role, task, what: what.slice(0, 300),
-        amount: extra.amount == null ? null : Math.round(extra.amount), ref: extra.ref || null, before: extra.before ?? null, after: extra.after ?? null });
-    } catch (_e) { /* the answer stands; the line is a record of it */ }
-  };
+  const log = (task: string, what: string, extra: LogExtra = {}) => logLine(sb, s, task, what, extra);
 
   /** manager.html:2027 changeOrder: re-read, `fn` false = the ask is no longer open (a clash), send only `keys`. */
   const change = async (id: number, keys: string[] | ((q: Q) => string[]), fn: (q: Q) => boolean | void, status: string | null = null): Promise<Q> => {
@@ -93,12 +106,7 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
     const rows = await ok<Row[]>(sb.from('customers').update({ credit_limit: l ? l.limit : null, terms_days: l ? l.days : null }).eq('shop_id', s.shopId).eq('id', customerId).select('id'));
     if (!rows || !rows.length) throw dataError('refused', 'Setting a limit is not on for this login (credit.set)', '42501');
   };
-  /** W33: the salesperson who last sold to them hears of it (tell_customer_change, 0158). Not the answer: a miss is let go. */
-  const tell = async (customerId: string, what: string) => {
-    const x = ctx(), last = x ? [...x.o.values()].filter((o) => o.customerId === customerId && o.placedBy).sort((a, b) => b.placedAt - a.placedAt)[0] : undefined;
-    if (!last || !last.placedBy || last.placedBy === s.userId) return;
-    try { await call(sb, 'tell_customer_change', { p_shop_id: s.shopId, p_customer_id: customerId, p_to: last.placedBy, p_what: what }); } catch (_e) { /* told on their next load */ }
-  };
+  const tell = (customerId: string, what: string) => tellSeller(sb, s, ctx, customerId, what);
   /** W7/W8: the credit answer on the order (creditCheck; creditAsk.answer for the Store's ask). */
   const creditAnswer = async (orderId: number, yes: boolean, limit: LimitPick | null, store: boolean) => {
     const at0 = ctx(), q0 = at0 ? at0.q.get(orderId) : undefined, cid = q0 && q0.customerId != null ? String(q0.customerId) : null;
@@ -220,6 +228,10 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
     async extra(askId: string, keep: boolean) {
       // W17 (0157): the answer only; no stock moves (§5 Q4).
       await call(sb, 'answer_store_ask', { p_id: askId, p_status: keep ? 'accepted' : 'declined', p_note: null });
+      // W44: answer_store_ask logs nothing, so the owner's line is written here (test-shop-1 F4).
+      const a: Row = raw().storeAsks.find((r) => String(r.id) === askId) || {}, p: Row = a.payload || {};
+      await log('trip.difference', `${keep ? 'Kept' : 'Not kept'}: ${num(p.qty) || ''} ${p.name || 'an extra'} not on the list`.replace(/\s+/g, ' '),
+        { ref: { table: 'store_asks', id: askId }, after: { decision: keep ? 'accepted' : 'declined' } });
     },
     async writeOff(reportIds: string[], keepIds: string[]) {
       const reports = raw().reports.filter((r) => reportIds.includes(String(r.id)));
@@ -236,7 +248,14 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       for (const id of keepIds) await call(sb, 'dismiss_stock_report', { p_id: id });
     },
     async keepOnShelf(reportIds: string[]) { for (const id of reportIds) await call(sb, 'dismiss_stock_report', { p_id: id }); },
-    async countTaken(countId: string) { await call(sb, 'accept_stock_count', { p_id: countId }); },
+    async countTaken(countId: string) {
+      await call(sb, 'accept_stock_count', { p_id: countId });
+      // W44: accept_stock_count moves stock and logs nothing: the owner sees the count taken (stock.correct, owner's log; F4).
+      const c: Row = raw().counts.find((r) => String(r.id) === countId) || {};
+      const ls: Row[] = Array.isArray(c.lines) ? c.lines : [];
+      const moved = ls.filter((l) => num(l.counted) !== num(l.system)).map((l) => `${l.name || 'an item'} ${num(l.system)} → ${num(l.counted)}`);
+      await log('stock.correct', `Count taken: ${c.aisle || 'the shelf'}${moved.length ? ' · ' + moved.join(', ') : ''}`, { ref: { table: 'stock_counts', id: countId }, before: ls.map((l) => ({ name: l.name, n: num(l.system) })), after: ls.map((l) => ({ name: l.name, n: num(l.counted) })) });
+    },
     async countAgain(countId: string) {
       // ask_recount updates nothing and says nothing when the count is not 'sent' (0115:208): re-read first.
       const c = await readOne(sb, s, 'stock_counts', countId);

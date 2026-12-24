@@ -102,5 +102,64 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
     t.check(/Damaged · 4 Cement/.test(TD.rowTitle(one, { orders: [] })), 'a loss of one item twice: added up', TD.rowTitle(one, { orders: [] }));
   }
 
+  /* ---- the five kept jobs (Added3, 24 Dec 2026) ---- */
+  {
+    const J = require(path.join(ROOT, 'src/core/manager/jobs.ts'));
+    const d0 = demo('?demo&state=markup'), jb = await d0.snapshot();
+    // D-25 details
+    const gg = jb.customers.find((c) => c.id === 'ggaba');
+    const keys = J.detailsChanged(gg, { name: 'Ggaba Stores', phone: '0701 266 914', place: 'Ggaba' });
+    t.check(keys.join() === 'phone' && J.detailsSave(keys) === 'Save · new phone' && J.detailsWhat(keys, { phone: '0701 266 914' }) === 'New phone 0701 266 914', 'D-25: only the phone changed → "Save · new phone"; Grace is told "New phone 0701 266 914"');
+    t.check(J.detailsChanged(gg, { name: ' ', phone: gg.phone, place: gg.place }).length === 0, 'D-25: a blanked name is never saved; nothing changed → nothing to save');
+    t.check(J.detailsSave(['name', 'place']) === 'Save · new name and area', 'D-25: two fields → "Save · new name and area"');
+    await d0.editCustomer('ggaba', { phone: '0701 266 914' });
+    const jb2 = await d0.snapshot();
+    t.check(jb2.customers.find((c) => c.id === 'ggaba').phone === '0701 266 914' && jb2.done[0].word === 'Ggaba Stores changed' && jb2.done[0].told.join() === 'grace', 'D-25 demo: the phone changed; Today\'s answers: Ggaba Stores changed, Grace told');
+    // D-33 markups
+    t.check(jb.items.length === 6 && J.toSet(jb).length === 1 && J.toSet(jb)[0].name === 'PVC pipe 4 in', 'D-33: six items with a cost; one to set, PVC pipe 4 in (Moses\'s ask)');
+    const rows = J.markupRows(jb, 0.25, {});
+    t.check(rows.every((r) => !r.own && r.markup === 0.25) && rows.find((r) => r.item.name === 'Timber 2×4').sells === 11250 && rows.find((r) => r.item.name === 'Iron sheet G28').sells === 47500, 'D-33: each on the shop\'s 25%: Timber 9,000 → 11,250, Iron sheet 38,000 → 47,500');
+    const ed = J.markupRows(jb, 0.25, { 'p-timber-2-4': 0.3 }).find((r) => r.item.name === 'Timber 2×4');
+    t.check(ed.own && ed.changed && ed.sells === 11700, 'D-33: a step to 30% is its own: 11,250 → 11,700');
+    t.check(J.rungs(0.25).join() === '0.2,0.25,0.3' && J.stepMarkup(0.25, 1) === 0.26 && J.stepMarkup(0, -1) === 0, 'D-33: rungs 20 / 25 / 30%; a step is 1%, never under 0');
+    await d0.defaultMarkup(0.3);
+    await d0.markup('p-timber-2-4', 0.3);
+    const jb3 = await d0.snapshot();
+    t.check(jb3.shop.defaultMarkup === 0.3 && jb3.items.find((i) => i.id === 'p-timber-2-4').markup === 0.3, 'D-33 demo: the shop\'s default and one item\'s own');
+    await d0.markup('p-timber-2-4', 0);
+    t.check((await d0.snapshot()).items.find((i) => i.id === 'p-timber-2-4').markup === null, 'D-33: 0 puts an item back on the shop\'s markup (Undo)');
+    // D-31 move it on
+    const o549 = jb.orders.find((o) => o.id === 549), o554 = jb.orders.find((o) => o.id === 554);
+    t.check(J.nextStage(o549) === 'completed' && J.movable(jb, o549) && J.holder(jb, o549).text === 'Ssali drives it' && J.notMarked(o549, 'completed') === 'On the road · not marked delivered', 'D-31: #0549 On the road → Delivered; "Ssali drives it · On the road · not marked delivered"');
+    const g = J.gateWaits(o554);
+    t.check(g && g.supplier === 'Ndeeba' && WD.JOB.waitsOnYes(g.supplier) === 'Waits on Ndeeba\'s yes', 'D-31: #0554 waits on Ndeeba\'s yes (the Checking gate, 0174 suppliers)');
+    t.check(!J.movable(jb, jb.orders.find((o) => o.id === 555)), 'D-31: an order waiting on the Manager is decided, not moved on');
+    t.check(J.nextStage(jb.orders.find((o) => o.id === 544)) === null, 'D-31: a billed or delivered order has no next stage');
+    const d1 = demo('?demo');
+    await d1.moveOn(549, 'pending_delivery');
+    const mb = await d1.snapshot();
+    t.check(mb.orders.find((o) => o.id === 549).stage === 'completed' && mb.done[0].told.join() === 'brian', 'D-31 demo: #0549 delivered; Brian told');
+    let ge = null; try { await d1.moveOn(554, 'draft'); } catch (e) { ge = e; }
+    t.check(ge && ge.kind === 'refused' && ge.code === 'MG-GATE' && /Kept in Checking/.test(ge.message), 'D-31: the gate keeps #0554: refused MG-GATE "Kept in Checking"');
+    let ce = null; try { await d1.moveOn(549, 'pending_delivery'); } catch (e) { ce = e; }
+    t.check(ce && ce.kind === 'clash', 'D-31: moved already (from a stage it has left) → Someone else just did this');
+    let rg = null; try { await demo('?demo&state=gate').moveOn(554, 'draft'); } catch (e) { rg = e; }
+    t.check(rg && rg.code === 'MG-GATE' && /Ndeeba/.test(rg.message), '&state=gate: the race, Kept in Checking · Ndeeba\'s yes');
+    // D-31 give a trip
+    const trip = J.tripOf(jb, 'denis'), rid = J.riders(jb, trip);
+    t.check(trip && trip.suppliers.length === 3 && trip.orderIds.join() === '552,553,554', 'D-31: Denis\'s trip 11:30, three suppliers, #0552 #0553 #0554');
+    t.check(rid.map((r) => r.p.id).join() === 'joy', 'D-31: who may ride it (trip.collect: Buyer, Store), in and free: Joy; never Moses (Sourcing), never Musa (packing)');
+    await d1.giveTrip(trip.ids, 'joy');
+    const tb = await d1.snapshot();
+    t.check(J.tripOf(tb, 'joy') && !J.tripOf(tb, 'denis') && tb.done[0].word === 'Given to Joy' && tb.done[0].told.join() === 'joy,denis', 'D-31 demo: given to Joy; Joy and Denis told');
+    // D-27 another amount or day
+    const ns = jb.customers.find((c) => c.id === 'nansana');
+    t.check(ns.oldBooks && ns.oldBooks.amount === 180000 && J.mayOpen(ns) && !J.mayOpen(gg), 'D-27: Nansana (no bill yet) may open 180,000; Ggaba has traded (0148)');
+    t.check(J.sinceOk('2026-10-14', '2026-10-17') && !J.sinceOk('2026-10-18', '2026-10-17'), 'D-27: a debt never starts after today');
+    await d1.opening('nansana', 150000, '2026-10-14');
+    t.check((await d1.snapshot()).customers.find((c) => c.id === 'nansana').owes === 150000, 'D-27 demo: another amount: Nansana owes 0 → 150,000');
+    t.check(['defaultMarkup', 'editCustomer', 'moveOn', 'giveTrip'].every((w) => WRITES.includes(w)), 'the kept jobs\' writes are in WRITES (the outbox, &fail=<write>)');
+  }
+
   t.done();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -14,8 +14,9 @@ import type { Row } from '../../supabase/client.ts';
 import { customerOf, orderOf, paymentAskOf, priceBookOf, settingsOf, type PriceBook } from '../../supabase/rows.ts';
 import { dayOf } from '../../time.ts';
 import type { Customer, Order, ShopSettings } from '../../types.ts';
-import type { Cust, Day, Done, ManagerBooks, MLine, MOrder, Ms, Person, Shop, Stage, TeamRole } from '../types.ts';
+import type { Cust, Day, Done, ManagerBooks, MLine, MOrder, Ms, Person, Shop, Stage, TeamRole, UGX } from '../types.ts';
 import { asksOf, restockOf } from './asks.ts';
+import { itemsOfBooks, tripsOfBooks } from './jobrows.ts';
 import { atZero, heldCodeOf, inPlay, isLive, ms, quoteOf, type Q } from './lines.ts';
 import type { MSession, Raw } from './read.ts';
 
@@ -71,7 +72,7 @@ const STAGES: Stage[] = ['draft', 'awaiting_goods', 'preparing', 'pending_delive
 const stageOf = (q: Q): Stage => (!isLive(q) ? 'cancelled' : STAGES.includes(q.status) ? q.status : 'draft');
 
 /** The item's own wholesale markup as a fraction (variant, then product), when it is a percent. */
-function markupOf(pb: PriceBook, pid: string, vi: number | null): number | null {
+export function markupOf(pb: PriceBook, pid: string, vi: number | null): number | null {
   const p = pb.products.get(pid);
   if (!p) return null;
   const v = vi != null ? (p.variantsRaw[vi] as Row | undefined) : undefined;
@@ -93,7 +94,14 @@ function lineOfQ(x: Ctx, q: Q, o: Order, it: Row, idx: number): MLine {
     packed: it.pickStatus === 'short' ? Math.max(0, num(it.pickedQty)) : null,
     givenAway: it.givenAway && it.givenAway.why ? String(it.givenAway.why) : null,
     productId: it.productId ? String(it.productId) : null,
+    askedAt: ms(conf.askedAt) || null,
   };
+}
+
+/** D-12: the bill when every short line bills what went (pickedQty), totalled as Sales totals it (charges, credit). */
+function wentOf(o: Order, items: Row[]): UGX | undefined {
+  if (!items.some((it) => it.pickStatus === 'short')) return undefined;
+  return orderTotal({ ...o, lines: o.lines.map((l, i) => (items[i] && items[i].pickStatus === 'short' ? { ...l, qty: Math.max(0, num(items[i].pickedQty)) } : l)) });
 }
 
 export function mOrderOf(x: Ctx, q: Q): MOrder {
@@ -103,7 +111,7 @@ export function mOrderOf(x: Ctx, q: Q): MOrder {
     id: Number(q.id), customerId: o.customerId, customerName: o.client.name, sellerId: x.staffOf(q.takenBy),
     stage, stageAt: o.stageAt, createdAt: o.placedAt,
     lines: items.map((it, i) => lineOfQ(x, q, o, it, i)),
-    total: orderTotal(o), paid: whole(q.amountPaid), paidBy: mostPaidBy(o), holderId: holder ? String(holder) : null,
+    total: orderTotal(o), wentTotal: wentOf(o, items), paid: whole(q.amountPaid), paidBy: mostPaidBy(o), holderId: holder ? String(holder) : null,
     deliveredAt: o.deliveredAt, invoiced: !!q.invoiced, invoiceNo: q.invoiced ? invoiceNo(Number(q.id)) : null,
     credit: !!(q.credit && num(q.credit.pct) > 0),
     driver: q.carrier && q.carrier.name ? String(q.carrier.name) : null,
@@ -160,6 +168,8 @@ export function customersOf(x: Ctx): Cust[] {
         }),
       sellers, orders: mine.length, lookAlike: look.get(c.id) || null,
       oldBooks: old[c.id] != null && !done[c.id] ? { amount: whole(old[c.id]), since: String((fresh && fresh.made_at) || '').slice(0, 10) } : null,
+      // 0148: an opening balance may be set only before they trade (no debt log line but the opening one).
+      traded: c.debtLog.some((l) => l.note !== 'Opening balance'),
       qa: !!r.qa,
     };
   });
@@ -269,7 +279,7 @@ export function booksOf(raw: Raw, s: MSession, now: Ms): ManagerBooks {
   };
   return {
     at: now, me, shop: shopOf(x, team), team, customers: customersOf(x), orders: ordersOf(x, keep), asks,
-    restock: restockOf(x), inToday: inTodayOf(x), done: doneOf(x),
+    restock: restockOf(x), items: itemsOfBooks(x), trips: tripsOfBooks(x), inToday: inTodayOf(x), done: doneOf(x),
   };
 }
 

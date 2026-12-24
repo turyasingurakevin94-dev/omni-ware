@@ -2,7 +2,8 @@
  * The customer (route `money/customer` { customer }, Money p4): what they owe against their limit;
  * D-32 "Credit asked" in place while Esther's ask waits (one tap: Limit · Cash only, Undo 10);
  * Limit now · Change (the limit sheet, D-25); Look alike · Open (the merge sheet, D-26);
- * Old books · Open (the opening balance sheet, D-27). What this phone keeps for signal says "Waits".
+ * Old books · Open (the opening balance sheet, D-27); Details · Change (name, phone, area: Added3 p1,
+ * D-25). What this phone keeps for signal says "Waits".
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -11,7 +12,7 @@ import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
 import { oldestDays } from '../../../core/manager/credit.ts';
 import type { Cust, LimitAsk } from '../../../core/manager/types.ts';
-import { ANSWER, creditChip, waited, whoSee, hm } from '../../../core/manager/words.ts';
+import { ANSWER, creditChip, JOB, waited, whoSee, hm } from '../../../core/manager/words.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
@@ -20,6 +21,7 @@ import { nav } from '../shell/nav.ts';
 import { answer, books, kept, now, waiting } from '../shell/store.ts';
 import { CustHead, sellersOf, Waits, waitsRows } from './parts.tsx';
 import './debtor.css';
+import './jobs.css';
 
 /** Customers whose old books were taken on this phone just now: the card shows "0 left" (Added2 Old books · done). */
 export const booksDone = signal<string[]>([]);
@@ -93,6 +95,11 @@ export function Customer(p: { params: Params }): JSX.Element | null {
         <div class="mg-mo-card mg-mo-lnow">
           <span class="n"><span>Limit now</span><b class="mono">{c.limit ? `${money(c.limit)} · ${c.termsDays || 0} days` : ANSWER.cashOnly}</b></span>
           <button type="button" class="mg-mo-pill" aria-label={`Change the limit for ${c.name}`} onClick={() => nav.push('money/limit', { customer: c.id })}>Change</button>
+        </div>
+        <div class="mg-mo-card mg-mo-det">
+          <span class="i"><Icon name="person" size={18} stroke={2} /></span>
+          <span class="n"><span>{JOB.details}</span><b><span class="mono">{c.phone || '—'}</span>{c.place ? ` · ${c.place}` : ''}</b></span>
+          <button type="button" class="mg-mo-pill" aria-label={`Change ${c.name}'s name, phone or area`} onClick={() => nav.push('money/details', { customer: c.id })}>{JOB.change}</button>
         </div>
         {twin && (
           <div class="mg-mo-card mg-mo-alike">

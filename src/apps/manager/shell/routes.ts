@@ -37,7 +37,9 @@ export const ROUTES: Route[] = [
   r('money/customer', 'money', 'pushed', '{ customer }', 'Money p4'),
   r('money/limit', 'money', 'sheet', '{ customer }', 'Added2 p1 (AD03)'),
   r('money/merge', 'money', 'sheet', '{ keep, drop }', 'Added2 p2 (AD04)'),
-  r('money/opening', 'money', 'sheet', '{ customer }', 'Added2 p3 (AD04)'),
+  r('money/opening', 'money', 'sheet', '{ customer }', 'Added2 p3 (AD04) · Added3 Old books · another amount'),
+  r('money/details', 'money', 'sheet', '{ customer }', 'Added3 p1'),
+  r('money/markups', 'money', 'pushed', '', 'Added3 p2'),
 
   r('team', 'team', 'tab', '', 'Team p1'),
   r('team/person', 'team', 'sheet', '{ staff }', 'Team p2'),

@@ -2,7 +2,9 @@
 import type { ScreenDef } from '../../../ui/stack.ts';
 import { Customer } from './Customer.tsx';
 import { Debtor } from './Debtor.tsx';
+import { DetailsSheet } from './Details.tsx';
 import { LimitSheet } from './Limit.tsx';
+import { Markups } from './Markups.tsx';
 import { MergeSheet } from './Merge.tsx';
 import { Money } from './Money.tsx';
 import { OpeningSheet } from './Opening.tsx';
@@ -16,4 +18,6 @@ export const screens: Record<string, ScreenDef> = {
   'money/limit': { view: LimitSheet, tabBar: false, bars: false },
   'money/merge': { view: MergeSheet, tabBar: false, bars: false },
   'money/opening': { view: OpeningSheet, tabBar: false, bars: false },
+  'money/details': { view: DetailsSheet, tabBar: false, bars: false },
+  'money/markups': { view: Markups, tabBar: false, bars: false },
 };

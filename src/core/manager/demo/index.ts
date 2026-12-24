@@ -9,6 +9,7 @@
  *   &state=nocost         (with &at=1015) #0553's line has no known cost: Cost ? · Ask Denis
  *   &state=twins          #0545 not billed yet: Taken twice? can be cancelled (Orders p4)
  *   &state=empty          nothing waits (the + a tick, All decided)
+ *   &state=gate           #0554's supplier reads as yes, but the Checking gate keeps the move (Added3 "Kept in Checking", the race)
  *   &state=signed-out     the sign-in
  *   &state=no-reach       the shop cannot be reached; the copy saved 09:38
  *   &offline              no signal: reads give the copy saved 09:38, writes are kept
@@ -21,7 +22,8 @@ import type { ManagerSource, WriteName } from '../source.ts';
 import type { ManagerBooks, ManagerSession } from '../types.ts';
 import { markupAsk, MOMENTS, morning, morningDone } from './asks.ts';
 import { laterOrders, orders } from './orders.ts';
-import { customers, shop, t, team } from './shop.ts';
+import { demoJobs } from './jobs.ts';
+import { customers, items, shop, t, team, trips } from './shop.ts';
 import { demoWrites } from './writes.ts';
 
 export interface ManagerDemoFlags {
@@ -67,6 +69,7 @@ export function dayAt(f: ManagerDemoFlags): ManagerBooks {
   if (f.state === 'markup') asks.push(markupAsk(hm(f.at)));
   // &state=nocost (with &at=1015): #0553's Y12 has no known cost yet (DecidePrice disabled · no known cost).
   if (f.state === 'nocost') os.filter((o) => o.id === 553).forEach((o) => { o.lines[0].cost = null; o.lines[0].shopPrice = null; });
+  if (f.state === 'gate') os.filter((o) => o.id === 554).forEach((o) => { o.lines[0].buying = 'found'; });
   return {
     at: t(hm(f.at)),
     me: ppl[0],
@@ -81,6 +84,8 @@ export function dayAt(f: ManagerDemoFlags): ManagerBooks {
       { id: 'rb-81', name: 'Iron sheet G28', unit: 'sht', qty: 60, cost: 38_000, weeksLeft: 2, held: false },
       { id: 'rb-82', name: 'Ridge cap 3 m', unit: 'pcs', qty: 30, cost: 27_000, weeksLeft: 3, held: true, heldBy: 'ruth', heldAt: t('16:40', '2026-10-15') },
     ],
+    items: items(),
+    trips: trips(),
     inToday: { cash: 1_960_000, momo: 876_000, bank: 0 },
     done: morningDone(after),
   };
@@ -103,7 +108,7 @@ export function managerDemo(search: string = '?demo', opts: { instant?: boolean 
   let signedIn = f.state !== 'signed-out';
   let failed = false, clashed = false;
   const session = (): ManagerSession => ({ userId: 'u-ruth', shopId: 'shop-mukasa', shopName: b.shop.name, email: 'ruth@mukasa.test', role: 'manager', staffId: 'ruth' });
-  const W = demoWrites(() => b, () => now) as unknown as Record<WriteName, (...a: unknown[]) => void>;
+  const W = { ...demoWrites(() => b, () => now), ...demoJobs(() => b, () => now, { gate: f.state === 'gate' }) } as unknown as Record<WriteName, (...a: unknown[]) => void>;
 
   const wait = <T>(fn: () => T, write = false): Promise<T> => new Promise((resolve, reject) => {
     const run = () => { try { resolve(fn()); } catch (e) { reject(e); } };
@@ -114,7 +119,11 @@ export function managerDemo(search: string = '?demo', opts: { instant?: boolean 
     if (f.fail === name && !failed) { failed = true; return wait(() => { throw dataError('refused', 'That did not save', 'MG-502'); }, true); }
     if (f.clash === name && !clashed) { clashed = true; return wait(() => { throw dataError('clash', 'Someone else just did this'); }, true); }
     return wait(() => {
-      try { W[name](...args); } catch (e) { throw dataError('refused', e instanceof Error ? e.message : String(e)); }
+      try { W[name](...args); } catch (e) {
+        const x = e as { message?: string; code?: string; clash?: boolean };
+        if (x && x.clash) throw dataError('clash', 'Someone else just did this');
+        throw dataError('refused', e instanceof Error ? e.message : String(e), x && x.code);
+      }
     }, true);
   };
   const read = (): Promise<ManagerBooks> => {

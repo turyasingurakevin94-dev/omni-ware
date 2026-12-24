@@ -13,12 +13,12 @@
  *   patchOf            2443 changeOrder's patch: ORDER_KEYS only, a key set to nothing dropped
  */
 import type { Row } from '../../supabase/client.ts';
+import { setStage } from '../../supabase/stage.ts';
 
 export type Q = Row;
 
 /** buyer.html:2434: the only payload keys the Buyer ever sends. */
 export const ORDER_KEYS = ['items', 'supplierConfirms', 'droppedLines', 'stageEnteredAt', 'stageLog', 'shopConfirmedAt', 'shopConfirmedTerms', 'pickingStatus'];
-const STATUS_ORDER = ['draft', 'awaiting_goods', 'preparing', 'pending_delivery', 'completed'];
 export const SHELF = '__stock__';
 
 /** buyer.html:782 rowToQuote + 794 withLineIds: a line with no lineId gets 'L<orderId>-<index>', kept once written back. */
@@ -134,15 +134,9 @@ function creditHolds(q: Q): boolean {
 }
 const noneOpen = (q: Q): Row[] => (q.items || []).filter((it: Row) => it && !it.supplierId && !it.clientWaits);
 
-/** buyer.html:1020 setSavedQuoteStatus. */
+/** buyer.html:1020 setSavedQuoteStatus: the shared stage move (src/core/supabase/stage.ts), the Buyer's own marked auto. */
 function setStatus(q: Q, status: string, now: number): void {
-  if (!STATUS_ORDER.includes(status)) return;
-  if (q.status === 'preparing' && STATUS_ORDER.indexOf(status) > STATUS_ORDER.indexOf('preparing') && q.pickingStatus && q.pickingStatus !== 'done') q.pickingStatus = 'done';
-  if (q.status !== status) {
-    q.stageEnteredAt = now;
-    q.stageLog = (Array.isArray(q.stageLog) ? q.stageLog : []).concat([{ status, at: now, auto: true }]);
-  }
-  q.status = status;
+  setStage(q, status, now, { auto: true });
 }
 
 /** buyer.html:1094 orderLeaveDraft: every supplier said yes and nothing holds it → Buying, or Packing when nothing is to come. */

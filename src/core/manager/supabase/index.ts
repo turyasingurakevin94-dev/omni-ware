@@ -15,6 +15,7 @@ import type { ManagerSource } from '../source.ts';
 import type { ManagerBooks, ManagerSession } from '../types.ts';
 import { readLive, readManagerSession, readSnapshot, type MSession, type Raw } from './read.ts';
 import { booksOf, ctxOf, type Ctx } from './rows.ts';
+import { jobWrites } from './jobs.ts';
 import { managerWrites } from './write.ts';
 
 /** The Manager keeps its own sign-in (as Sales 'ow-sales-auth', the Store 'ow-store-auth'). */
@@ -48,8 +49,8 @@ export function managerSupabase(): ManagerSource {
     raw = r; ctx = ctxOf(r, me(), now);
     return booksOf(r, me(), now);
   };
-  const writes = () => managerWrites({ sb: sb(), s: me(), ctx: () => ctx });
-  type W = ReturnType<typeof managerWrites>;
+  const writes = () => { const d = { sb: sb(), s: me(), ctx: () => ctx }; return { ...managerWrites(d), ...jobWrites(d) }; };
+  type W = ReturnType<typeof writes>;
   const w = <K extends keyof W>(k: K) => (async (...a: Parameters<W[K]>): Promise<void> => {
     try { await (writes()[k] as (...x: Parameters<W[K]>) => Promise<void>)(...a); } catch (e) { classify(e); }
   }) as W[K];
@@ -66,7 +67,12 @@ export function managerSupabase(): ManagerSource {
     async signIn(email, password) {
       const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw isNetwork(error) ? dataError('offline', 'No signal') : dataError('refused', 'Wrong email or password', 'auth');
-      const s = await src.session();
+      let s: Awaited<ReturnType<typeof src.session>> = null;
+      try { s = await src.session(); } catch (e) {
+        // Not a Manager login: it is not kept signed in here.
+        if (isDataError(e) && e.code === 'role') await sb().auth.signOut().catch(() => undefined);
+        throw e;
+      }
       if (!s) throw dataError('signed-out', 'Sign in again');
       return s;
     },
@@ -80,15 +86,15 @@ export function managerSupabase(): ManagerSource {
       try { return take(raw ? await readLive(sb(), me(), raw, Date.now()) : await readSnapshot(sb(), me(), Date.now())); } catch (e) { return classify(e); }
     },
 
-    price: w('price'), costAndPrice: w('costAndPrice'), askCost: w('askCost'), markup: w('markup'),
-    credit: w('credit'), storeCredit: w('storeCredit'), limitAsk: w('limitAsk'), setLimit: w('setLimit'),
+    price: w('price'), costAndPrice: w('costAndPrice'), askCost: w('askCost'), markup: w('markup'), defaultMarkup: w('defaultMarkup'),
+    credit: w('credit'), storeCredit: w('storeCredit'), limitAsk: w('limitAsk'), setLimit: w('setLimit'), editCustomer: w('editCustomer'),
     invoiceNow: w('invoiceNow'), billSmall: w('billSmall'), givenAway: w('givenAway'), priceAgain: w('priceAgain'), settlePick: w('settlePick'),
     takeCheckin: w('takeCheckin'), extra: w('extra'), writeOff: w('writeOff'), keepOnShelf: w('keepOnShelf'),
     countTaken: w('countTaken'), countAgain: w('countAgain'), restock: w('restock'), carton: w('carton'),
     creditNote: w('creditNote'), keepSold: w('keepSold'), voidBill: w('voidBill'), keepBilled: w('keepBilled'),
     cancel: w('cancel'), keepOrder: w('keepOrder'), cancelTwin: w('cancelTwin'), bothReal: w('bothReal'), agent: w('agent'),
     merge: w('merge'), notSame: w('notSame'), opening: w('opening'), promise: w('promise'), goals: w('goals'),
-    stageLimits: w('stageLimits'), holdDays: w('holdDays'), nudge: w('nudge'), giveTo: w('giveTo'),
+    stageLimits: w('stageLimits'), holdDays: w('holdDays'), nudge: w('nudge'), giveTo: w('giveTo'), moveOn: w('moveOn'), giveTrip: w('giveTrip'),
 
     async pushOn() { try { await pushOnShared(sb(), me()); } catch (e) { classify(e); } },
 

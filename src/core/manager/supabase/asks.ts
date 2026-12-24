@@ -197,8 +197,8 @@ function cartonAsks(x: Ctx): Ask[] {
     return {
       ...base(`carton:${r.id}`, ms(r.created_at) || 0, x.staffOf(r.created_by), q ? Number(q.id) : null), kind: 'carton', restockId: String(r.id),
       name: itemName(x, pid, ''), unit: String(r.unit || ''), forOrder: it ? num(it.qty) : 0, forShelf: num(r.qty), cost: whole(r.price),
-      // "~14 months of selling": the shelf part at this month's pace; 0 when nothing sold this month.
-      perMonth: w != null ? Math.round((w / 4.35) * 10) / 10 : 0,
+      // Packs sold a month at this month's pace (the demo's 14.2), so carton() can say "~14 months"; 0 when nothing sold this month.
+      perMonth: w != null && w > 0 ? Math.round((num(r.qty) / (w / 4.35)) * 10) / 10 : 0,
     };
   });
 }

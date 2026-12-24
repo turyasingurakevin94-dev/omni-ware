@@ -13,6 +13,8 @@
 | Give a trip to another buyer (D-31) | The views and settings listed as LOST below (the team's day, Delivered by day, No seller, Money's filters, ended goals, below-cost and given-away lists, ask the owner for a login, big text, sound, switch shop, choose your staff card, the goal-reached screen) |
 | An opening balance with another amount or day (D-27) | "Invoice now" (bills itself 24 h after delivery, D-8) and the counter sale's second yes at cost, both unless Kevin asks again |
 
+**Built (24 Dec 2026)** to the approved Added3 board: L5 Details (`money/details`, write `editCustomer`), L4 Markups (`money/markups`, writes `defaultMarkup` and `markup`), L7 Move it on yourself (`orders/order`, write `moveOn`; Mark done is Move it on to Delivered; "supplier asked" is not drawn, not built), L8 Give a trip (`team/nudge` · Give it to, write `giveTrip`), L12 another amount or day (`money/opening`, write `opening`, only before they trade; "nothing owed" is another amount of 0). Spec data §2i W46–W49.
+
 
 The switch rule: no decision or job the old app (`manager.html`, frozen) could do is lost.
 Every `PAGE.*`, `SHEET.*` and `ACT.*` in `manager.html` is checked against the new app's **code**

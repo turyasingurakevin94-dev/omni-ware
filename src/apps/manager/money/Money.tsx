@@ -1,7 +1,7 @@
 /*
  * Money (route `money`, Money p1): In today (cash · mobile money) in the hero; To collect with the
  * age-band bar and the hold line; the oldest debtor as the navy lead card with Nudge on it (D-30);
- * the others as rows with their hold track and their promise. Offline: the waiting taps say
+ * the others as rows with their hold track and their promise; last, Markups (D-33). Offline: the waiting taps say
  * "Waits", In today keeps its time. Nobody owes: the bar folds away, In today stays.
  */
 import type { JSX } from 'preact';
@@ -11,14 +11,17 @@ import { firstWord } from '../../../core/names.ts';
 import { chaseWords, dayChip, holdShare, inTodayTotal, isHeld, openPromise } from '../../../core/manager/money.ts';
 import { BANDS, bands, debtors, type BandKey } from '../../../core/manager/watch.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
-import { ANSWER, hm } from '../../../core/manager/words.ts';
+import { ANSWER, hm, JOB } from '../../../core/manager/words.ts';
+import { toSet } from '../../../core/manager/jobs.ts';
+import { pct as markupPct } from '../../../core/manager/price.ts';
 import { Hero } from '../../../ui/Hero.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { nav } from '../shell/nav.ts';
-import { answer, books, kept, now, online } from '../shell/store.ts';
+import { answer, answered, books, kept, now, online } from '../shell/store.ts';
 import { BAND_INK, Dot, Tile, Track, Waits, waitsRows } from './parts.tsx';
 import './money.css';
+import './jobs.css';
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
@@ -130,8 +133,22 @@ export function Money(): JSX.Element | null {
             <div class="mg-mo-none"><Icon name="check" size={18} stroke={2.4} />Nobody owes</div>
           </>
         )}
+        <MarkupsRow b={b} />
       </div>
     </main>
+  );
+}
+
+/** Money's last row (Added3 "the ways in"): Markups · shop 25% · 1 to set, opens `money/markups` (D-33). */
+function MarkupsRow(p: { b: ManagerBooks }): JSX.Element {
+  const n = toSet(p.b, answered.value).length;
+  return (
+    <button type="button" class="mg-mk-way" aria-label={`${JOB.markups}: shop ${markupPct(p.b.shop.defaultMarkup)}${n ? `, ${n} to set` : ''}`} onClick={() => nav.push('money/markups', {})}>
+      <span class="i"><Icon name="tag" size={18} stroke={2} /></span>
+      <span class="t"><b>{JOB.markups}</b><span>{`shop ${markupPct(p.b.shop.defaultMarkup)}${n ? ` · ${n} to set` : ''}`}</span></span>
+      {n > 0 && <span class="n">{n}</span>}
+      <Icon name="chevron-right" size={18} stroke={2.2} />
+    </button>
   );
 }
 

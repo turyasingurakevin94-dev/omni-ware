@@ -19,8 +19,11 @@
  *   clash        &clash=carton: "Someone else just did this · Refreshed", said once (no Not sent card)
  *   taps         the eight from Today: a safe answer 1 tap on its row, a slide Open + slide (day.md)
  *   empty        &state=empty: the + is a tick and opens All decided
+ *   details · markups · move-on · give-trip · opening
+ *                the five kept jobs (Added3), each as it goes, with &fail=<write> and &offline (manager-jobs.cjs)
  */
 const R = require('./runner.cjs');
+const JOBS = require('./manager-jobs.cjs');
 
 const PHONE = {};
 
@@ -192,4 +195,4 @@ async function empty(open) {
   k.check(/All decided/.test(await k.all()), 'nothing waits: the + opens All decided');
 }
 
-R.main({ app: 'manager', flows: { queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty }, phone: PHONE });
+R.main({ app: 'manager', flows: { queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty, ...JOBS }, phone: PHONE });

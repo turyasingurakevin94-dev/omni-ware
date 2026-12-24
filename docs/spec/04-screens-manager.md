@@ -20,6 +20,7 @@ The approved canvas is "Manager — Agent language" (https://claude.ai/artifact/
 | `Today` | 1 Today 09:40 · 2 Decide next 1 of 8 · 3 Answered, the next slides in · 4 All decided | default, pressed, disabled, sending (a row answer); success (Undo 8); error (Try again); offline (1 waiting to send); empty (Nothing waits on you, the + a tick); the push with its action; the push Undo 10 s | `today`, `decide`, `decide/done` |
 | `Orders` | 1 Orders by stage · 2 One order #0552 · 3 Stuck · 4 To bill 10:05 | the push (Can't bill itself · Only 567); pressed, disabled (Price coming, no cost · Taken twice, #0545 invoiced); sending (Nudging); success (Nudged · Undo); error (Not sent · Someone else just did this); offline; empty (Nothing stuck · nothing to bill) | `orders`, `orders/order`, `orders/stuck`, `orders/bill` |
 | `Money` | 1 Money · 2 One debtor · 3 A promise · 4 Customer Ggaba Stores | Nudge on the card (default, pressed); merge (disabled until one is ticked, sending, success with Undo); opening balance slide; error (promise not saved · merge not done); offline; empty (Nobody owes) | `money`, `money/debtor`, `money/promise`, `money/customer` |
+| `Added3` | 1 Details (D-25) · 2 Markups (D-33) · 3 Move it on #0549 (D-31) · 4 Give a trip to Joy (D-31) · Old books · Nansana, another amount | the ways in (Money's last row, Details · Change); old books another amount; pressed (a markup step); Kept in Checking (the gate, the race); sending (Moving); disabled (Waits on Ndeeba's yes · Nothing to save); success (Undo 10); error (Not sent · Try again); offline (Waits); empty (Every item has a markup · Nobody else free to ride) | `money/details`, `money/markups`, `money/opening`, `orders/order`, `team/nudge` |
 | `Team` | 1 Team · 2 One person (sheet) · 3 Goals and limits · 4 Nudge Denis (sheet) | the move on the row; pressed → Nudged with Undo; disabled (Give it to: only Denis buys · Nothing to save); sending; success (November set · the quiet push); error; offline; empty (Joy holds nothing) | `team`, `team/person`, `team/goals`, `team/nudge` |
 | `DecidePrice` | D-1 Under the shop's price · D-4 At the counter · D-3 Price up · D-2 Price coming | D-33 A new item to price; pressed; disabled (no known cost → Ask Denis; under cost → Use waits); sending from the push; success Undo 10 s; error; offline; empty (Every price decided) | `decide` kinds `price`, `counter`, `markup` |
 | `DecideOrders` | D-12 Packed short · D-20 Cancel asked · D-18 Return asked · D-19 Void asked, with money · D-10 A line at 0 · D-22 Peter asks: fewer | from the push; pressed; disabled (the knob grey until refund or deposit is picked); sending; success; error; offline; empty (All decided); the push of a slide decision (Kept only) | `decide` kinds `short`, `cancel`, `return`, `void`, `given`, `agent` |
@@ -65,7 +66,7 @@ A decision sheet has one shape (§3.2). Its **kind** chooses the evidence and th
 | Id | Params | Kind | Boards |
 |---|---|---|---|
 | `orders` | `{ filter?: 'all' \| 'stuck' \| 'ruth' }` | tab | Orders p1 (All 10 · Stuck 1 · Ruth decides 5); states: pressed, sending, success, error, offline |
-| `orders/order` | `{ id }` | pushed | Orders p2 (#0552: the track, Waits on Ruth with the answer in place, Lines) |
+| `orders/order` | `{ id }` | pushed | Orders p2 (#0552: the track, Waits on Ruth with the answer in place, Lines); Added3 p3 (Move it on yourself, D-31: #0549 On the road → Delivered; off "Waits on Ndeeba's yes"; the gate's "Kept in Checking") |
 | `orders/stuck` | — | pushed | Orders p3 (Stuck 1: the stage tiles with Checking lit, #0554 with its clock, who holds it, Nudge Denis, Give it to Moses) |
 | `orders/bill` | — | pushed | Orders p4 (To bill 5: Can't bill itself · Taken twice? · Bills itself); states: the push, disabled, error, empty |
 | `orders/stock` | — | pushed | **to draw** (AD05: Denis's restock list; only its row is drawn, DecideStock "pressed · D-23") |
@@ -80,7 +81,9 @@ A decision sheet has one shape (§3.2). Its **kind** chooses the evidence and th
 | `money/customer` | `{ customer }` | pushed | Money p4 (Ggaba Stores: the limit bar, Credit asked in place, Limit now · Change, Look alike · Open, Old books · Open) |
 | `money/limit` | `{ customer }` | sheet | **to draw** (AD03: the Change behind "Limit now", D-25) |
 | `money/merge` | `{ keep, drop }` | sheet | **to draw** (AD04: the Look alike · Open sheet; the dock is drawn in Money's states: Pick the one to keep · Merging · Merged · Undo) |
-| `money/opening` | `{ customer }` | sheet | **to draw** (AD04: the Old books · Open sheet; the dock is drawn, Opening balance · 290,000 slide) |
+| `money/opening` | `{ customer }` | sheet | **to draw** (AD04: the Old books · Open sheet; the dock is drawn, Opening balance · 290,000 slide); Added3 "Old books · Nansana" (before they trade: the figure · Another amount (keypad) · Another day (the day strip), D-27) |
+| `money/details` | `{ customer }` | sheet | Added3 p1 (D-25: Name · Phone · Area, "was … · changed"; dock Grace sees · Ggaba Stores changed · Save · new phone; Nothing to save) |
+| `money/markups` | — | pushed | Added3 p2 (D-33: the shop's markup −/+ with the bar of items; To set with 20 / 25 / 30% and the rivals; Each item cost → sells with a stepper; dock Goes in the owner's log · Save · 1 markup; empty Every item has a markup) |
 
 ### Team (`team`)
 
@@ -89,7 +92,7 @@ A decision sheet has one shape (§3.2). Its **kind** chooses the evidence and th
 | `team` | — | tab | Team p1 (the shop's goal · Sales with pace · Everyone else · Joy is free · Give it to Joy) |
 | `team/person` | `{ staff }` | sheet | Team p2 (Faith: her goal, Holds now, Her customers owe, Her pace; dock Nudge Faith) |
 | `team/goals` | — | pushed | Team p3 (Goals and limits: the shop's goal, Each person, Next month, Stage limits, Credit hold line) |
-| `team/nudge` | `{ staff, order? }` | sheet | Team p4 (Denis: Nudge · Give it to, About, Denis gets (the words, Change), dock Nudge Denis) |
+| `team/nudge` | `{ staff, order? }` | sheet | Team p4 (Denis: Nudge · Give it to, About, Denis gets (the words, Change), dock Nudge Denis); Added3 p4 (Give a trip, D-31: The trip · Who rides it · Joy gets; dock Joy · Denis see · Given to Joy · Give it to Joy; Nobody else free to ride) |
 
 **Push routes.** Every push kind for the Manager opens the decision it is about: `decide { id }`. A push for something already decided opens the sheet on "Someone else just did this", naming who and the answer (MoneyCredit error). A watch push opens its page: `payment.ask.decided` → `money/customer`; `team.*` → `team`. The full list of kinds is in handover.md §4 and in the data chapter. The demo's `&push=<kind>:<id>` opens the app the way a tapped push would.
 
@@ -164,15 +167,18 @@ The words are handover §3, and only those (`src/core/manager/words.ts` holds th
 | 22 | Peter asks: fewer (or to cancel) · Peter (Agent) | per line Agreed / Kept (Cement 50 kg 20 → 12 · −340,000); Cement on #0560 850,000 → 510,000; "Peter gets back 0 · 300,000 paid stays on it · 510,000 is more" | **Agreed · −340,000** · Kept | Peter · Denis see Agreed | 2 · 1 |
 | 23 | Denis's restock list (no ask) | Cement 50 kg · 40 · 1,360,000 · 6 weeks left | **Not yet** · Go ahead (on the row) | Denis sees Not yet / Go ahead | 3 · — |
 | 24 | A carton for the shelf? · Denis | the carton bar 200 packs: 1 for the order · 199 for the shelf; Lasts ~14 months of selling (Oct 2026 → Dec 2027); tiles Shelf part OK 199 · 298,500 / Order only 1 · 1,500 | **Shelf part OK · 298,500** · Order only · 1,500 | Denis sees Shelf part OK | 2 · 1 |
-| 25 | (Money · the customer) | Limit now 2,000,000 · 14 days | **Change** → the limit sheet (AD03); Save tells the salesperson | Grace: `customer.changed` | 5 · — |
+| 25 | (Money · the customer) | Limit now 2,000,000 · 14 days; **Details** 0772 418 330 · Ggaba (Added3 p1) | **Change** → the limit sheet (AD03); **Details · Change** → name, phone, area, **Save · new phone** (Undo 10). Save tells the salesperson | Grace: `customer.changed` "Ggaba Stores changed · Ruth: New phone 0701 266 914" | 5 · — (details 4) |
 | 26 | Look alike · Same phone (Money · the customer) | Ggaba Stores 0772 418 330 · 6 orders 1,615,000 / Gaba Stores 1 order 0; tick the one kept | slide **Merge into Ggaba Stores** (grey until one is ticked) | the owner's log | 4 · — |
-| 27 | Old books · since 1 Oct · 290,000 | the figure and since when | slide **Opening balance · 290,000** | the owner's log | 4 · — |
+| 27 | Old books · since 1 Oct · 290,000 | the figure and since when; before they trade (0148), **Another amount** (the keypad: "150,000 · since 1 Oct · owes 0 → 150,000") · **Another day** (the day strip): Nansana Hardware 180,000 (Added3) | slide **Opening balance · 290,000** (or the amount typed) | the owner's log | 4 · — |
 | 28 | Promise (Money · a debtor) | How much (All 2,310,000 · Oldest bill 1,450,000 · Part); Which day (Sat 17 … Fri 23, Pick a day later); Their promises (1 kept · 2 broken); If kept · Mon 19 | **Promised · 2,310,000 · Mon 19** (Undo 10) | Grace sees Promised · Mon 19 | 4 · — |
 | 29 | Goals and limits (Team) | the shop's goal split by person (adds up to 105M); each person −/+ ; Next month · Goals · 105M; stage limits (2 h · 1 d · 2 h · 4 h, 1 over); credit hold line 21 d (Lubowa 25 d · Kyaligonza 38 d past it) | **Goals · 105M** (one tap saves all; Undo 10) | each salesperson: "Your goal for November" (quiet) | 4 · — |
 | 30 | Chase (Today's watch, Money) | Kyaligonza & Sons 2,310,000 · oldest 9 Sep · 38 d · Held | **Nudge Grace** (on the row and the card) | Grace sees "Ruth nudged you" | 2 · — |
 | 31 | Stuck · Faith behind (Today's watch, Orders, Team) | #0554 2 h 40 m in Checking · limit 2 h · 40 m over · Denis holds it; Faith −2.09M | **Nudge Denis** · **Give it to Moses** · Nudge Faith · Give it to Joy | the person nudged: "Ruth nudged you" + the words | 2 · — |
+| 31 | Move it on yourself (one order, Added3 p3) | "Ssali drives it · On the road · not marked delivered" · Yourself On the road → Delivered · "Bills itself 24 h after delivery" | **Move it on · Delivered** (a tap, Undo 10). The Checking gate waits on a supplier: off, **Waits on Ndeeba's yes**; the gate keeps it anyway: **Kept in Checking** · Nudge Denis · Close. Not on an order that waits on the Manager (her ask comes first) | Brian sees Delivered | 2 · — |
+| 31 | Give a trip (Team p4 · Give it to, Added3 p4) | Trip · 11:30 · 3 suppliers · #0552 · #0553 · #0554 · not out yet; Who rides it: Buyer or Store, in and free (decision-rights `trip.collect`), the one who has it now off | **Give it to Joy** (a tap, Undo 10); nobody free: **Nobody else free to ride** | Joy · Denis see Given to Joy; Joy gets `trip.sent` "A trip is yours now · A round, starting at Namanve Sheets: open it to set off." | 4 · — |
 | 32 | Credit asked · Esther (Accounts) | Would owe with #0553 2,390,000 against now 2M / asked 3M; At 2M · now 390,000 over · #0553 waits / At 3M · asked 610,000 left · #0553 goes; oldest bill 16 d; terms 14 days · same; "Pays every 2 weeks" | **Limit 3,000,000 · 14 days** · Cash only | Esther · Grace see Limit 3,000,000 · 14 days | 2 · 1 |
 | 33 | A new item to price · Moses (Sourcing) | the scale: cost 28,000 · +25% 35,000 · rivals 34–36k | **Markup 25% · 35,000** | Moses sees Markup 25% | 2 · 1 |
+| 33 | Markups (Money's last row, Added3 p2) | the shop's 25% with −/+; To set (the markup asks: 20 / 25 / 30% rungs, the rivals); Each item cost → sells | **Markup 25% · 35,000** on a new item (Undo 10); a step on the shop's or an item's, then **Save · 1 markup** (in the owner's log, Undo 10) | the owner's log (Moses sees Markup 25% on his item) | 3 · — |
 
 ## 5. Pages the canvas does not draw yet
 
@@ -185,6 +191,7 @@ The rule (build goal, HOW 3; Kevin 12 Nov 2026): **stop, draw it on the same can
 | AD03 | Change the limit and terms (D-25): limit chips and terms, Save (the salesperson told) | Money p4's **Change** opens it | Money p4, MoneyCredit chips |
 | AD04 | Look alike (D-26) and Old books (D-27) sheets: the two records side by side, tick the one kept, the slide; the opening balance, since when, the slide | Money p4's two **Open** buttons; their docks are drawn, the sheets are not | Money states (merge, opening balance) |
 | AD05 | Denis's restock list (D-23): the planned lines, each with Not yet / Go ahead | Orders · Stock; only one row is drawn (DecideStock "pressed") | DecideStock D-23 row |
+| AD06 | The five jobs Kevin kept from the old app (24 Dec 2026, `docs/audit/manager/OLD-APP-COVERAGE.md`): Details (D-25), Markups (D-33), Move it on yourself and Give a trip (D-31), an opening balance with another amount or day (D-27) | no decision or job the old app could do is lost (the switch rule) | **drawn**: `Added3.dc.html`, reviewed at or above the Agent app (`review/added-3.md`, round 2); built (`money/Details.tsx`, `money/Markups.tsx`, `orders/MoveOn.tsx`, `team/Trip.tsx`, `money/Opening.tsx`; rules `src/core/manager/jobs.ts`) |
 
 Each is added to this table's board column and to §2 in the same commit as its board.
 
@@ -209,6 +216,10 @@ Each rule lives once in `src/core/manager/` (the file named). A board figure tha
 | **A slide has no Undo** (§3.3), the merge too: Money's merge success drew "Undo 10", but no write can unmerge two customers, so the result shows without Undo | `money/Merge.tsx` | build review round 2 |
 | **A refund goes back the way it was paid** (the order's payments: the account most of it came in by; cash when not known) | `decide/kinds/after.tsx moneyOf`; `supabase/rows.ts mostPaidBy` | OLD-APP-COVERAGE L6 |
 | **People by display name** (`staff.name`, tidied), never the email; Ruth's own name in every answer; order numbers #0550 (`orderNo`) | `src/core/names.ts` | GLOSSARY People |
+| **Move it on: the next stage, and why the gate keeps it.** The order moves one stage (Checking → Buying → Packing → On the road → Delivered), never when billed or cancelled, never while it waits on the Manager. In Checking, a supplier that has not said yes keeps it (0174 `ow_gate_reason` 'suppliers'): "Waits on {Ndeeba}'s yes", off. The gate's other reasons (price, credit, prepay) are refused by the server: "Kept in Checking" | `jobs.ts nextStage`, `gateWaits`, `movable` | manager.html obMove 3423, ACT.oanext 3534; 0119 §4c |
+| **Who may ride a trip**: Buyer or Store (decision-rights `trip.collect`; Sourcing never), in, with a phone, free (holding nothing, no trip of their own); the one who has it now is shown, off. A trip is a round (`TRIP-x-n`, 0147) given whole, only while every stop is open or assigned | `jobs.ts riders`, `tripOf`; `supabase/jobrows.ts` | manager.html giveTrip 2040; review added-3 blocking 1 |
+| **An opening balance is changed only before they trade** (0148 `set_opening_balance` refuses once a bill or payment is in the debt log); before then, another amount (whole shillings, 0 or more) and another day (never after today) | `jobs.ts mayOpen`, `sinceOk` | 0148:329; review added-3 optional 9 |
+| **Markups**: a step is 1%, an item's from 1% (0 puts it back on the shop's), the shop's from 0%; the shop's price = cost × (1 + markup) (`price.ts`); To set is the queue's markup asks (P-11) | `jobs.ts markupRows`, `stepMarkup`, `rungs`, `toSet` | manager.html ACT.mkstep 5871 |
 
 ## 7. Open questions (Kevin)
 

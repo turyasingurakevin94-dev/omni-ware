@@ -53,6 +53,9 @@ export function demoWrites(get: B, now: () => Ms) {
     },
     markup(productId: string, markup: number) {
       const a = drop((x) => x.kind === 'markup' && x.productId === productId);
+      // As set_product_markup: the item's own markup (a new item joins Each item with it).
+      const it = b().items.find((x) => x.id === productId);
+      if (it) it.markup = markup > 0 ? markup : null; else if (a && a.kind === 'markup') b().items.push({ id: productId, name: a.name, unit: 'pcs', cost: a.cost, markup });
       done(`${ANSWER.markup} ${Math.round(markup * 100)}%`, a && a.kind === 'markup' ? `${a.name} · ${money(Math.round(a.cost * (1 + markup)))}` : productId, [a ? a.askerId : null]);
     },
 

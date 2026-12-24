@@ -197,6 +197,7 @@ function seed() {
   t.check(sc && sc.standing && sc.carrier === 'Ssali' && sc.askerId === 'musa' && !ask('credit:554'), 'D-7: the Store\'s creditAsk → storecredit, standing, Ssali\'s truck, Musa');
   const sh = ask('short:550');
   t.check(sh && sh.askerId === 'musa' && sh.orderId === 550, 'D-12: packed short, not settled → short, Musa');
+  { const o = b.orders.find((x) => x.id === 550); t.check(o && o.wentTotal === 36 * 47500 && o.total === 40 * 47500, 'D-12: Bill what went is the books\' total with the short line at what went (36 × 47,500)', o && `${o.wentTotal} of ${o.total}`); }
   const bill = ask('bill:561');
   t.check(bill && bill.code === 'OWSML' && b.orders.find((o) => o.id === 561).heldCode === 'OWSML', 'D-9: delivered 30 h ago under 1,000 → the bill held OWSML (worked out: the row does not say)');
   const given = ask('given:563');
@@ -369,6 +370,61 @@ function seed() {
   await W.giveTo(550, 'ssali');
   p = lastPatch();
   t.check(Object.keys(p.p_patch).sort().join() === 'assignedDeliveryId,carrier' && p.p_patch.carrier.name === 'Ssali', 'W41 give to a driver: only the driver\'s keys');
+
+  /* ---- the five kept jobs (Added3, W46–W49; W34 for another amount or day) ---- */
+  {
+    const { jobWrites } = require(path.join(ROOT, 'src/core/manager/supabase/jobs.ts'));
+    db.seed('collection_trips', [
+      { shop_id: SHOP, id: 'TRIP-9-1', supplier_id: 's1', status: 'assigned', assigned_worker_id: 'denis', voided: false, created_at: iso(NOW - H), assigned_at: iso(NOW - 50 * MIN), lines: [{ orderId: 552, productId: 'p2', qty: 10 }] },
+      { shop_id: SHOP, id: 'TRIP-9-2', supplier_id: 's1', status: 'assigned', assigned_worker_id: 'denis', voided: false, created_at: iso(NOW - H), assigned_at: iso(NOW - 50 * MIN), lines: [{ orderId: 553, productId: 'p1', qty: 100 }] },
+      { shop_id: SHOP, id: 'TRIP-8-1', supplier_id: 's1', status: 'collecting', assigned_worker_id: 'denis', voided: false, created_at: iso(NOW - 3 * H), lines: [] },
+    ].concat(db.tables.collection_trips));
+    db.tables.saved_quotes.find((r) => r.id === 556).payload.items[0].supplierConfirms = undefined;
+    db.tables.saved_quotes.find((r) => r.id === 556).payload.supplierConfirms = { s1: { state: 'pending', askedAt: NOW - 2 * H } };
+    const raw2 = await readSnapshot(sb, S, NOW), jb = booksOf(raw2, S, NOW), jx = ctxOf(raw2, S, NOW);
+    const J = jobWrites({ sb, s: S, ctx: () => jx });
+    t.check(jb.trips.length === 1 && jb.trips[0].id === 'TRIP-9' && jb.trips[0].ids.join() === 'TRIP-9-1,TRIP-9-2' && jb.trips[0].runnerId === 'denis' && jb.trips[0].orderIds.join() === '552,553' && jb.trips[0].suppliers.join() === 'Owino,Owino',
+      'R15: a round not out yet (two stops, Denis); a round already collecting and a confirmed trip are not');
+    const cem = jb.items.find((i) => i.id === 'p1'), iron = jb.items.find((i) => i.id === 'p2');
+    t.check(jb.items.length === 3 && cem.cost === 34000 && cem.markup === 0.25 && iron.markup === null, 'R8/R9: the items with a cost; Cement\'s own 25%, Iron sheet on the shop\'s');
+    t.check(!jb.customers.find((c) => c.id === 'ggaba').traded && jb.customers.find((c) => c.id === 'lubowa').traded, 'traded: Lubowa has a debt line besides an opening balance; Ggaba has none (0148 may open)');
+    t.check(jb.orders.find((o) => o.id === 556).lines[0].askedAt === NOW - 2 * H, 'a supplier\'s ask time on the line (supplierConfirms askedAt)');
+
+    await J.defaultMarkup(0.3);
+    t.check(last().name === 'set_shop_preset' && last().args.p_key === 'defaultMarkup' && last().args.p_value.wholesaleType === 'percent' && last().args.p_value.wholesaleValue === 30, 'W47 set_shop_preset defaultMarkup 30%');
+
+    rpcLog.length = 0;
+    await J.editCustomer('kato', { phone: '0701 266 914', place: 'Ntinda' });
+    const kato = db.tables.customers.find((c) => c.id === 'kato');
+    t.check(kato.phone === '0701 266 914' && kato.location === 'Ntinda', 'W46 a customers update: the new phone (the area unchanged is not sent)');
+    const dl = db.tables.decision_log[db.tables.decision_log.length - 1];
+    t.check(dl.task === 'customer.edit' && /phone 0772418220 → 0701 266 914/.test(dl.what) && !('location' in dl.after), 'W46 a customer.edit log line, before and after');
+    const tell = rpcLog.find((x) => x.name === 'tell_customer_change');
+    t.check(tell && tell.args.p_customer_id === 'kato' && tell.args.p_to === 'u-grace' && tell.args.p_what === 'New phone 0701 266 914', 'W33 Grace is told: "New phone 0701 266 914" (the push "Kato Construction changed")');
+    t.check(await kind(J.editCustomer('kato', { place: 'Ntinda' })) === 'refused:22023', 'nothing changed → refused, nothing sent');
+
+    await J.moveOn(560, 'awaiting_goods');
+    p = lastPatch();
+    t.check(p.p_id === 560 && p.p_status === 'preparing' && p.p_patch.stageLog.slice(-1)[0].status === 'preparing' && p.p_patch.stageLog.slice(-1)[0].by === 'manager' && p.p_patch.stageEnteredAt > 0, 'W48 move it on: ow_patch_order with p_status, the stage log marked by the Manager');
+    t.check(db.tables.decision_log.some((l) => l.task === 'order.move' && /#0560 from Buying to Packing/.test(l.what)), 'W48 an order.move log line');
+    t.check(await kind(J.moveOn(560, 'awaiting_goods')) === 'clash', 'moved on already → clash');
+    const patch = db.rpcs.ow_patch_order;
+    db.rpcs.ow_patch_order = (a) => { const r = patch(a); if (r.id === 556) { const row = db.tables.saved_quotes.find((x) => x.id === 556); row.status = 'draft'; row.payload.gateHeldMove = { to: a.p_status, why: 'suppliers' }; return JSON.parse(JSON.stringify(row)); } return r; };
+    t.check(await kind(J.moveOn(556, 'draft')) === 'refused:MG-GATE', 'W48 the Checking gate keeps it (the row back in Checking, gateHeldMove) → refused MG-GATE "Kept in Checking"');
+    db.rpcs.ow_patch_order = patch;
+    await J.moveOn(554, 'preparing');
+    p = lastPatch();
+    t.check(p.p_status === 'pending_delivery' && p.p_patch.pickingStatus === 'done', 'leaving Packing marks the pick done (the shared stage move)');
+
+    await J.giveTrip(['TRIP-9-1', 'TRIP-9-2'], 'musa');
+    const t1 = db.tables.collection_trips.find((r) => r.id === 'TRIP-9-1'), t2 = db.tables.collection_trips.find((r) => r.id === 'TRIP-9-2');
+    t.check(t1.assigned_worker_id === 'musa' && t2.assigned_worker_id === 'musa' && t1.status === 'assigned' && t1.accepted_at === null, 'W49 every stop of the round to the rider, assigned, not accepted yet');
+    t.check(await kind(J.giveTrip(['TRIP-8-1'], 'musa')) === 'clash', 'a stop out already → clash');
+    t.check(await kind(J.giveTrip(['TRIP-9-1'], 'nobody')) === 'refused:MG-NOSTAFF', 'a rider not on the staff list → refused');
+
+    await managerWrites({ sb, s: S, ctx: () => jx }).opening('ggaba', 150000, '2026-10-14');
+    t.check(last().name === 'set_opening_balance' && last().args.p_amount === 150000 && last().args.p_since === '2026-10-14', 'W34 another amount and another day: set_opening_balance as it is');
+  }
 
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
