@@ -54,9 +54,11 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
   const w = read('src/apps/buyer/shell/native.ts');
   t.check(/pushNotificationActionPerformed/.test(w) && /registerPush\(\)/.test(w), 'a tapped push opens its screen; signed in, the phone is signed up');
   t.check(/pushOn\(sb\(\), me\(\)\)|pushOnShared\(sb\(\), me\(\)\)/.test(read('src/core/buyer/supabase/index.ts')), 'the sign-up is the shared one (src/core/supabase/push.ts)');
-  for (const [kind, id] of [['supplier.answered', "'replies'"], ['trip.cash.ready', "'trip'"], ['order.buying', "'orders/order'"]]) {
-    t.check(w.includes(`'${kind}'`) || (kind.startsWith('trip.') && /\^trip\\\./.test(w)), `${kind} has a screen`);
-    t.check(w.includes(id), `${kind} opens ${id}`);
+  t.check(/from '\.\/pushes\.ts'/.test(w), 'by the one push map (shell/pushes.ts, test/buyer-pushes.test.js)');
+  const { pushRoute } = require(path.join(ROOT, 'src/apps/buyer/shell/pushes.ts'));
+  const b = { orders: [{ id: 550 }] };
+  for (const [kind, id] of [['supplier.answered', 'replies'], ['trip.cash.ready', 'trip'], ['order.buying', 'orders/order']]) {
+    t.check(pushRoute({ kind, orderId: '550' }, b).id === id, `${kind} opens ${id}`);
   }
 }
 

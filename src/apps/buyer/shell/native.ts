@@ -4,13 +4,13 @@
  * and in the demo.
  *
  *   - Signed in inside the phone app, the phone is signed up for the Buyer's pushes (src/core/supabase/push.ts).
- *   - A tapped push opens what it is about, on the screens the canvas draws (pushRoute).
+ *   - A tapped push opens what it is about, on the screens the canvas draws (pushRoute, shell/pushes.ts).
  */
 import type { NativeApp } from '../../../native/update.ts';
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
-import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { sheet } from '../../../ui/sheet.tsx';
-import { nav, stack, type Params } from './nav.ts';
+import { nav, stack } from './nav.ts';
+import { pushRoute, type PushData } from './pushes.ts';
 import { books, isDemo, phase, refresh, registerPush } from './store.ts';
 
 export { inPhoneApp };
@@ -22,21 +22,6 @@ export const BUYER_APP: NativeApp = {
   key: 'ow-buyer-bundle',
   build: 'owBuyerBuild',
 };
-
-export type PushData = Record<string, string | undefined>;
-
-/**
- * Which screen a push opens (push-send: data = { kind, ...ref }, every value a string). The old app's
- * kinds, each onto a drawn screen; one with nothing drawn for it (the restock pushes) opens Today.
- */
-export function pushRoute(d: PushData, b: BuyerBooks | null): { id: string; params?: Params } {
-  const k = String(d.kind || ''), id = Number(d.orderId || d.id || 0);
-  const order = id && b && b.orders.some((o) => o.id === id) ? { id: 'orders/order', params: { id } } : null;
-  if (k === 'supplier.answered') return { id: 'replies' };
-  if (k === 'order.buying' || k === 'carton.refused' || k === 'sourcing.found') return order || { id: 'orders' };
-  if (/^trip\./.test(k)) return { id: 'trip' };
-  return { id: 'today' };
-}
 
 /** Open the screen a push names: Today under it, so Back lands on Today. */
 export function openPush(d: PushData): void {
