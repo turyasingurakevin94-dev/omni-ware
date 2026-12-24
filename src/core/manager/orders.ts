@@ -70,7 +70,8 @@ export function clockOf(o: MOrder, shop: ManagerBooks['shop'], now: Ms, fit = fa
 }
 
 const GIVE_ROLES: Partial<Record<Stage, TeamRole[]>> = {
-  draft: ['sourcing'], awaiting_goods: ['sourcing'], preparing: ['store'], pending_delivery: ['driver'],
+  // Not in Checking or Buying: no write gives an order there (W41 is a packer or a driver), so no button that can only fail (GOAL.md, Kevin's question).
+  preparing: ['store'], pending_delivery: ['driver'],
 };
 
 /** Who a stuck order can be given to: the first one at work in the stage's role who does not hold it. */

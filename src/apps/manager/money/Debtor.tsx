@@ -16,7 +16,6 @@ import type { Promise_ } from '../../../core/manager/types.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import type { Params } from '../../../ui/stack.ts';
-import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, kept, now } from '../shell/store.ts';
 import { nudge, sellerOf } from './Money.tsx';
@@ -98,8 +97,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
         <SectionHead title="Chase" after />
         <div class="mg-mo-card mg-mo-chase">
           {c.phone && <a class="mg-mo-tilebtn" href={`tel:${c.phone.replace(/\s/g, '')}`} aria-label={`Call ${c.name}`}><Icon name="phone" size={18} stroke={2} />Call</a>}
-          <button type="button" class="mg-mo-tilebtn" aria-label={`Statement for ${c.name}`}
-            onClick={() => toast.show('Statement · not in this app yet', { kind: 'warn' })}><Icon name="receipt" size={18} stroke={2} />Statement</button>
+          {/* Statement: off until Kevin says how (it goes into the WhatsApp chat only Sales reads; GOAL.md). */}
         </div>
       </div>
       <PageDock>
