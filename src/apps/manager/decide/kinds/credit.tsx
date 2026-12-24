@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
 import { dayLabel, dayOf, daysApart } from '../../../../core/time.ts';
-import { creditWhy, limitChip, limitChoices, oldestDays, wouldOwe } from '../../../../core/manager/credit.ts';
+import { creditWhy, limitChip, limitChoices, oldestDays, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
 import { gaugeMax, holdTrack, orderLeft, promiseCounts } from '../../../../core/manager/decide-money.ts';
 import type { CreditAsk, Cust, MOrder } from '../../../../core/manager/types.ts';
 import { ANSWER, creditChip } from '../../../../core/manager/words.ts';
@@ -76,7 +76,7 @@ export const kind: Kind<CreditAsk> = (c) => {
 
   if (why === 'nolimit') {
     // D-6: pick a limit, then On credit.
-    const choices = limitChoices(need, cu.termsDays);
+    const choices = limitChoices(limitNeed(cu, o, c.b.orders), cu.termsDays);
     const [on, setOn] = c.pick<number | null>('limit', 0);
     const pick = on != null ? choices[on] : null;
     const marks: GMark[] = pick ? [{ v: pick.limit, label: `${limitChip(pick.limit, pick.days).split(' · ')[0]} limit`, tone: 'good' }] : [];

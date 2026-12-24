@@ -7,7 +7,7 @@
 import { dayOf } from '../time.ts';
 import { money, short } from '../money.ts';
 import { firstWord, orderNo, plural } from '../names.ts';
-import { limitChip, limitChoices, wouldOwe } from './credit.ts';
+import { limitChip, limitChoices, limitNeed, wouldOwe } from './credit.ts';
 import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
@@ -123,13 +123,13 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
     case 'markup': return { word: ANSWER.markup, amount: shopPriceOf(a.cost, a.markup), kind: 'markup', args: [a.productId, a.markup], told };
     case 'credit': {
       if (!o) return null;
-      const lim = a.why === 'nolimit' && cust ? firstLimit(wouldOwe(cust, o)) : null;
+      const lim = a.why === 'nolimit' && cust ? firstLimit(limitNeed(cust, o, b.orders)) : null;
       return { word: ANSWER.onCredit, amount: o.total, kind: 'credit', args: [o.id, true, lim], told };
     }
     case 'storecredit': {
       if (!o || !cust) return null;
       const need = wouldOwe(cust, o);
-      return { word: ANSWER.loadIt, amount: need, kind: 'storeCredit', args: [o.id, true, firstLimit(need)], told };
+      return { word: ANSWER.loadIt, amount: need, kind: 'storeCredit', args: [o.id, true, firstLimit(limitNeed(cust, o, b.orders))], told };
     }
     case 'bill': return o && a.code === 'OWSML' ? { word: ANSWER.billIt, amount: o.total, kind: 'billSmall', args: [o.id], told: uniq([o.sellerId]) } : null;
     case 'short': {

@@ -94,6 +94,14 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
   t.check(Q.queue(m).map((a) => a.key).join() === 'bill:561,price:562:0' && m.done.length === 10, '10:05: two can\'t bill themselves; the eight are in Today\'s answers');
   t.check((await demo('?demo&state=empty').snapshot()).asks.length === 0, 'empty: nothing waits');
   {
+    // Kevin, 24 Dec 2026: the chips cover their other orders not billed yet too.
+    const cu = { id: 'k', owes: 1_000_000 }, o = { id: 1, customerId: 'k', invoiced: false, stage: 'awaiting_goods', total: 500_000, paid: 0 };
+    const others = [o, { id: 2, customerId: 'k', invoiced: false, stage: 'preparing', total: 300_000, paid: 100_000 },
+      { id: 3, customerId: 'k', invoiced: true, stage: 'completed', total: 900_000, paid: 0 }, { id: 4, customerId: 'k', invoiced: false, stage: 'cancelled', total: 700_000, paid: 0 },
+      { id: 5, customerId: 'z', invoiced: false, stage: 'draft', total: 400_000, paid: 0 }];
+    t.check(C.limitNeed(cu, o, others) === 1_700_000 && C.wouldOwe(cu, o) === 1_500_000, 'the limit covers what they would owe + their other unbilled orders (not billed, cancelled or others\')', C.limitNeed(cu, o, others));
+  }
+  {
     // Two items in one loss report (the test shop's Cement and Padlock): counted as items, never added under the first name.
     const rep = (key, name, qty) => ({ id: key, key, name, unit: 'pc', qty, why: 'damaged', note: '', photo: null, cost: 1, shelf: 9 });
     const two = { kind: 'loss', reports: [rep('p1', 'Cement 50 kg', 3), rep('p9', 'Padlock', 1)] };

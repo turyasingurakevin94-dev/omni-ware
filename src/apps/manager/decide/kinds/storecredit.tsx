@@ -7,7 +7,7 @@
  */
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
-import { limitChip, limitChoices, wouldOwe } from '../../../../core/manager/credit.ts';
+import { limitChip, limitChoices, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
 import { creditFacts, gaugeMax, orderLeft, truckWait } from '../../../../core/manager/decide-money.ts';
 import type { StoreCreditAsk } from '../../../../core/manager/types.ts';
 import { ANSWER, creditChip } from '../../../../core/manager/words.ts';
@@ -21,7 +21,7 @@ export const kind: Kind<StoreCreditAsk> = (c) => {
   const cu = o && o.customerId ? c.b.customers.find((x) => x.id === o.customerId) : null;
   if (!o || !cu) return { evidence: <div class="mg-card">This order is gone</div>, dock: { told: [], word: '', primary: { tap: { label: '', disabled: 'This order is gone', on: () => undefined } } } };
   const need = wouldOwe(cu, o), left = orderLeft(o);
-  const choices = limitChoices(need, cu.termsDays);
+  const choices = limitChoices(limitNeed(cu, o, c.b.orders), cu.termsDays);
   const [on, setOn] = c.pick<number | null>('limit', 0);
   const pick = on != null ? choices[on] : null;
   const w = truckWait(c.a.at, c.now);

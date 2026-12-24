@@ -10,6 +10,18 @@ export function wouldOwe(c: Pick<Cust, 'owes'>, o: Pick<MOrder, 'total' | 'paid'
   return Math.max(0, c.owes) + (o ? Math.max(0, o.total - o.paid) : 0);
 }
 
+/**
+ * What a limit must cover when the Manager says yes (Kevin, 24 Dec 2026): what they would owe with this
+ * order, plus their other orders not billed yet (each one's unpaid part), so one yes covers the day and
+ * the next order does not land straight in a new hold. The chips are cut from this; "would owe" is not.
+ */
+export function limitNeed(c: Pick<Cust, 'owes' | 'id'>, o: Pick<MOrder, 'id' | 'total' | 'paid'> | null,
+  orders: Pick<MOrder, 'id' | 'customerId' | 'invoiced' | 'stage' | 'total' | 'paid'>[]): UGX {
+  const others = orders.filter((x) => x.customerId === c.id && (!o || x.id !== o.id) && !x.invoiced && x.stage !== 'cancelled')
+    .reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+  return wouldOwe(c, o) + others;
+}
+
 /** Days since their oldest unpaid bill (0 when they owe nothing). */
 export function oldestDays(c: Pick<Cust, 'bills'>, today: Day): number {
   const open = c.bills.filter((b) => b.left > 0);
