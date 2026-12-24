@@ -11,6 +11,7 @@
  *
  * The write itself goes through the shell's `answer` (the one outbox, the one Undo).
  */
+import { isDataError } from '../../../core/datasource.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WriteName } from '../../../core/manager/source.ts';
 import { answer, held } from '../shell/store.ts';
@@ -47,7 +48,8 @@ export function useInPlace(quiet = true): InPlace {
     answer(key, label, kind, args, {
       quiet,
       undo: () => set('idle'),
-      then: (r, e) => { if (alive.current) setWhy(e || null); set(e ? 'error' : r && r.kept ? 'kept' : 'done'); },
+      // A clash is said once, by the band ("Someone else just did this · Refreshed"): no error card in place too.
+      then: (r, e) => { if (alive.current) setWhy(e || null); set(e ? (isDataError(e) && e.kind === 'clash' ? 'idle' : 'error') : r && r.kept ? 'kept' : 'done'); },
     });
   };
   return {

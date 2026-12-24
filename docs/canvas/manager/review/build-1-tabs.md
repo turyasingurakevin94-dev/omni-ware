@@ -572,3 +572,35 @@ R6-5. Today p4 against its board:
 - "14 told" against the board's "15 told": the round-1 decide question, still open.
 
 R6-6. **The Statement tile on the debtor page is a dead end.** It is a live, full-size button ("Statement for Kyaligonza & Sons"). A tap shows only the warning toast "Statement · not in this app yet". Nothing opens and nothing is sent. It is listed as a question for Kevin: drop the tile, grey it with its reason as the board's disabled rule asks, or build the statement. Until then it is one of two answers under Chase that does nothing.
+
+## Round 7 (24 Dec 2026, after 9eaf0ff and 710fa78)
+
+This round re-checks the two pages with blocking gaps from round 6: Ggaba (Money p4) and Today p4 "All decided". Today p4 belongs to the table in `build-1-decide.md`. I rebuilt the app and drove both at 360×780 by taps. I checked:
+- Ggaba at `&at=1140`, in default, success, `&fail=limitAsk`, `&clash=limitAsk` and `&offline`;
+- Today p4 at `&at=0959` → +.
+
+Screenshots are in the session scratchpad, `review7-tabs/`.
+
+**Verdict: both blocking gaps are fixed. Both pages are now at or above their board, so this file's 24 pages are all at or above it. No blocking gap is left.**
+
+| Gap | Now |
+|---|---|
+| R6-1 Ggaba strip | **Fixed.** The strip in the ask card's place now reads "Limit 3,000,000 · 14 / days · Grace sees it", with the 10 s ring and Undo. It wraps to two lines and has no ellipsis. The `&fail=limitAsk` red card wraps the same way. |
+| R6-2 Today p4 rows | **Fixed.** Each answer is two lines again: the word over its mono sub. All ten answers and every figure show whole, 07:55 included, above Back to Today: 298,500 · 1,710,000 · 46,000 · 102,000 · 33,750 · 56,250 · 1.5M · 14 d. Rows are 47 px; the board's are about 43 px. |
+
+| Page | Board | Built | At or above? |
+|---|---|---|---|
+| Money p4 Ggaba | 9·8·8·9·9 | 9·8·8·9·9 | **yes** |
+| Today p4 All decided (the `build-1-decide.md` table) | 9·9·9·9·8 | 9·9·9·9·8 | **yes** |
+
+### Minor gaps left
+
+R7-1. On Today p4, the Cancelled row wraps to three lines ("#0556 · Nothing / paid"), because the three avatars squeeze its sub.
+
+R7-2. R6-3 is unchanged. On Ggaba, offline, the answered ask card goes. Limit now still reads 2,000,000, and no row says "Waits"; only the bottom banner counts "1 waiting".
+
+R7-3. R6-4 is unchanged. `&clash=limitAsk` still shows the red "Not sent · Try again" card *and* the band "Someone else just did this · Refreshed".
+
+R7-4. These are unchanged:
+- R6-5: the legend order, the tick instead of the » on the slide answers, and "14 told";
+- R6-6: the Statement dead end, Kevin's question.

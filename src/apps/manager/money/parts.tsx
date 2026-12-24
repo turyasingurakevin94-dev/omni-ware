@@ -11,7 +11,7 @@ import { TINTS } from '../../../core/names.ts';
 import { firstWord } from '../../../core/names.ts';
 import { trackFrac } from '../../../core/manager/money.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
-import { whoSee } from '../../../core/manager/words.ts';
+import { ANSWER, whoSee } from '../../../core/manager/words.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
@@ -191,8 +191,14 @@ export function waitsRows(b: ManagerBooks, kept: Kept[], customerId?: string): {
       if (customerId || !who) return null;
       return { key: k.id, face: who.initials, title: `Nudge ${firstWord(who.name)}`, sub: '', person: true, tint: who.tint };
     }
-    const c = b.customers.find((x) => x.id === a[0]);
+    // A credit ask's answer is kept by its ask's id: its customer is the ask's.
+    const asked = k.kind === 'limitAsk' ? b.asks.find((x) => x.kind === 'limit' && x.askId === a[0]) : null;
+    const c = b.customers.find((x) => x.id === (asked && asked.kind === 'limit' ? asked.customerId : a[0]));
     if (!c || (customerId && c.id !== customerId)) return null;
+    if (k.kind === 'limitAsk') {
+      const l = a[2] as { limit: number; days: number } | null;
+      return { key: k.id, face: c.initials, title: a[1] && l ? `Limit ${money(l.limit)}` : ANSWER.cashOnly, sub: a[1] && l ? `${l.days} days` : c.name, person: false, tint: null };
+    }
     if (k.kind === 'setLimit') {
       const l = a[1] as { limit: number; days: number } | null;
       return { key: k.id, face: c.initials, title: l ? `Limit ${money(l.limit)}` : 'Cash only', sub: l ? `${l.days} days` : c.name, person: false, tint: null };
