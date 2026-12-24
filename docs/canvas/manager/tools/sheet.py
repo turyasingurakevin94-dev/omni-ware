@@ -312,15 +312,27 @@ def _stepper(v):
             f'<span style="{S_MONO}; font-size: 20px; font-weight: 600; min-width: 28px; text-align: center">{v}</span>{b("+", "One more")}</div>')
 
 
-def d18_body(toast=""):
-    item = s_card(
+def d18_charge(pct, fig):
+    # On a bill on credit the note gives back its share of the credit charge too (Kevin, 24 Dec 2026; return.tsx .mg-af-row)
+    return (f'<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: {S_INK}">'
+            f'<span>Credit charge {pct}</span>{s_m(fig, 16, 600, S_INK)}</div>')
+
+
+def d18_item(charge=None):
+    """The line coming back; `charge` = (pct, fig) draws the credit-charge row under it."""
+    return s_card(
         f'<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 15px; font-weight: 700">Timber 2×4</span>{s_m("11,250 a pcs", 12, 600, S_SOFT)}</div>'
         f'<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">{_stepper(5)}'
         f'<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px">{s_m("5 × 11,250", 11, 500, S_FAINT)}{s_m("−56,250", 20, 600, S_GOOD)}</span></div>'
+        + (d18_charge(*charge) if charge else "") +
         f'<div style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 4px 4px 12px; box-sizing: border-box; border-radius: 12px; background: #F7F5F2">'
         f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13px; font-weight: 700"><span>Back on the shelf</span><span style="color: {S_SOFT}">Off what they owe</span></span>'
         f'<button aria-label="Change: damaged, or cash back" style="flex: none; height: 44px; padding: 0 12px; border: none; border-radius: 999px; background: transparent; color: {S_NAVY}; font-size: 13px; font-weight: 700; text-decoration: underline">Change</button></div>',
         pad="12px", gap=10)
+
+
+def d18_body(toast=""):
+    item = d18_item()
     owes = s_card(s_owes("Lubowa Builders owes", "662,000", "605,750", 91), pad="12px")
     return toast + s_quote("5 too many · they never used them") + item + owes
 

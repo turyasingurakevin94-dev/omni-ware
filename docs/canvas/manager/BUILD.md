@@ -62,7 +62,7 @@ NODE_PATH=$(npm root -g) node tools/manager-shot.cjs '?demo' out.png ['.ow-plus'
 - The shot is 360×780 and prints page errors.
 - `?demo&push=x:<ask key>` opens Decide on that ask, e.g. `price:555:0`, `storecredit:551`, `short:550`.
 - `&at=HHMM` gives a later card's moment (`src/core/manager/demo/asks.ts` MOMENTS: 1005, 1015, 1020, 1120, 1125, 1140, 1220, 1310, 1420, 1610, 1620).
-- Other switches: `&state=markup|twins|empty`, `&offline`, `&fail=<write>`, `&clash=<write>`, `&slow=1` (Sending…).
+- Other switches: `&state=markup|twins|empty|trip` (`trip` with `&at=1020`: the check-in and Not on the list wait together, DecideStock SUCCESS), `&offline`, `&fail=<write>`, `&clash=<write>`, `&slow=1` (Sending…).
 
 Compare with your board's PNG and fix until it matches. Then drive each answer on the demo and see the books change. Reply in under 200 words:
 - the files you wrote;

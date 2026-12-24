@@ -557,12 +557,31 @@ def top_strip():
   </div>'''
 
 
+def d18_on_credit():
+    # D-18 on a bill on credit (Kevin, 24 Dec 2026): the note gives back the goods and their share of the
+    # credit charge, one rule (returnSplit). The sample #0547 at 2%: 56,250 + 1,125 = 57,375; Lubowa 662,000 → 604,625.
+    right = (SH.s_card(SH.s_owes("Lubowa Builders owes", "662,000", "604,625", 91), pad="12px")
+             + frag(SH.sheet_dock(SH.s_sees("Brian · Esther", "Credit note raised"),
+                                  SH.s_slide("Credit note raised", "57,375", "Slide: Credit note raised, 57,375 off what Lubowa Builders owes. Brian and Esther see it"))))
+    return f'''<div style="display: flex; flex-direction: column; gap: 6px; width: 760px">
+        <span style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: {SOFT}; white-space: nowrap">ON A BILL ON CREDIT · D-18 · #0547 AT 2%</span>
+        <div style="display: flex; gap: 40px; align-items: flex-start">
+          <div style="width: 360px">{SH.d18_item(("2%", "−1,125"))}</div>
+          <div style="width: 360px; display: flex; flex-direction: column; gap: 8px">{right}</div>
+        </div>
+        <span style="{M}; font-size: 12px; color: {SOFT}; white-space: nowrap">the charge comes back too · 56,250 + 1,125 = 57,375 · slide, row and owes bar take it in</span>
+      </div>'''
+
+
 def compact_phone(label, time, body, taps):
     return f'''<div style="display: flex; flex-direction: column; gap: 6px; width: 360px">
         <span style="font-size: 11px; font-weight: 700; letter-spacing: .08em; color: {SOFT}; white-space: nowrap">{label} · <span style="{M}">{time}</span></span>
         <div style="position: relative; width: 360px; height: 610px; box-sizing: border-box; border-radius: 32px; border: 1px solid {LINE}; overflow: hidden; background: {BG}">{body}</div>
         <span style="{M}; font-size: 12px; color: {SOFT}; white-space: nowrap">{taps}</span>
       </div>'''
+
+
+H = 1960  # 1720 + the D-18 on-credit strip under phones 5 and 6
 
 
 def main(out):
@@ -586,6 +605,7 @@ def main(out):
           {compact_phone("5 · A LINE AT 0 · D-10 · 1 OF 1", "16:10", d10_body(), "Given away · app 6 → 2 · push 5 → 2 · Bill it 6 → 2")}
           {compact_phone("6 · PETER ASKS FOR FEWER · D-22 · 1 OF 1", "11:25", d22_body(), "Agreed · app 4 → 2 · push 2 → 1 · Kept 4 → 2")}
         </div>
+        {d18_on_credit()}
       </div>
       {col(st[0:3])}
       {col(st[3:6])}
@@ -599,7 +619,7 @@ def main(out):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
 <style>body{{margin:0}} a{{color:#16203C}}a:hover{{color:#C93A30}} button{{font-family:inherit;cursor:pointer;margin:0}} svg{{flex:none}}</style>
 </helmet>
-<div style="width: 2040px; height: 1720px; box-sizing: border-box; padding: 40px; background: #F7F5F2; font-family: Figtree, system-ui, sans-serif; color: #1C2233; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+<div style="width: 2040px; height: {H}px; box-sizing: border-box; padding: 40px; background: #F7F5F2; font-family: Figtree, system-ui, sans-serif; color: #1C2233; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
   {top_strip()}
   <div style="display: flex; gap: 40px; align-items: flex-start">
     {row1}
@@ -607,7 +627,7 @@ def main(out):
   {row2}
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":2040,"height":1720}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":2040,"height":{H}}}}}'>
 class Component extends DCLogic {{ renderVals() {{ return {{}}; }} }}
 </script></body></html>
 '''

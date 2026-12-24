@@ -9,6 +9,7 @@
  *   &state=nocost         (with &at=1015) #0553's line has no known cost: Cost ? · Ask Denis
  *   &state=twins          #0545 not billed yet: Taken twice? can be cancelled (Orders p4)
  *   &state=empty          nothing waits (the + a tick, All decided)
+ *   &state=trip           (with &at=1020) Musa's check-in still waits with the 2 bags not on the list (DecideStock SUCCESS: D-14 closes, then D-15)
  *   &state=gate           #0554's supplier reads as yes, but the Checking gate keeps the move (Added3 "Kept in Checking", the race)
  *   &state=signed-out     the sign-in
  *   &state=no-reach       the shop cannot be reached; the copy saved 09:38
@@ -66,6 +67,8 @@ export function dayAt(f: ManagerDemoFlags): ManagerBooks {
     os.forEach((o) => { o.total = o.lines.reduce((s, l) => s + (l.price != null ? Math.round(l.price * l.qty) : 0), 0); });
   }
   if (moment && moment.at === 1015) os.filter((o) => o.id === 553).forEach((o) => { o.lines[0].cost = 31_000; o.lines[0].price = null; o.lines[0].buying = 'found'; o.lines[0].supplierName = 'Katwe'; });
+  // &state=trip: the 10:10 check-in is still open at 10:20, so Take the check-in hands over to "Not on the list".
+  if (f.state === 'trip' && moment && moment.at === 1020) asks.unshift(...MOMENTS.find((m) => m.at === 1015)!.asks().filter((a) => a.kind === 'checkin'));
   if (f.state === 'markup') asks.push(markupAsk(hm(f.at)));
   // &state=nocost (with &at=1015): #0553's Y12 has no known cost yet (DecidePrice disabled · no known cost).
   if (f.state === 'nocost') os.filter((o) => o.id === 553).forEach((o) => { o.lines[0].cost = null; o.lines[0].shopPrice = null; });
