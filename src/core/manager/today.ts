@@ -7,7 +7,7 @@
 import { dayOf } from '../time.ts';
 import { money, short } from '../money.ts';
 import { firstWord, orderNo, plural } from '../names.ts';
-import { limitChoices, wouldOwe } from './credit.ts';
+import { limitChip, limitChoices, wouldOwe } from './credit.ts';
 import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
@@ -148,7 +148,12 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
       return { word: ANSWER.agreed, amount: -less, kind: 'agent', args: [o.id, a.lines.map((l) => l.idx), a.cancel], told: uniq([a.askerId, o.holderId]) };
     }
     case 'carton': return { word: ANSWER.shelfOk, amount: a.forShelf * a.cost, kind: 'carton', args: [a.restockId, true], told };
-    // D-10 needs a why picked; D-32 waits on 0184 (Q1): both open the sheet.
+    // D-32 (0184b, Q1 approved): the limit asked, the sheet's primary (decide/kinds/limit.tsx); told the asker and the customer's salesperson.
+    case 'limit': {
+      const cu = b.customers.find((c) => c.id === a.customerId);
+      return cu ? { word: `Limit ${limitChip(a.amount, a.days)}`, amount: null, kind: 'limitAsk', args: [a.askId, true, { limit: a.amount, days: a.days }], told: uniq([a.askerId, cu.sellers[0]]) } : null;
+    }
+    // D-10 picks a why on the sheet.
     default: return null;
   }
 }

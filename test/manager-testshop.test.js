@@ -20,6 +20,10 @@
  *      "This login is not in the Manager"
  *   4. the askers' apps on screen (store.html as Musa, next/sales.html as Grace and Faith)
  *   5. the five kept jobs: Details, a markup step, Move it on (and a gate refusal), Give a trip, an opening balance
+ * With the decisions, the taps per decision: every tap and drag from Today to the sent answer (shop-drive.cjs
+ * k.taps; a slide is 1), against day.md "From the app" (read from the file) less the tap that opens the app. A
+ * slide decision's pill is Open (spec §8 Q8, kept by Kevin), so a slide may take 1 more; a decision whose path is
+ * longer than day.md by design names why (tapsKnown) and is reported as known.
  * A "known" line is a check that fails for a reason outside this app (a server word that waits on a migration,
  * an asker app's own words): it does not fail the run, but it does once it holds, so the list only shrinks.
  */
@@ -36,7 +40,8 @@ const TAG = 'manager on the test shop';
   if (!require('fs').existsSync(path.join(D.ROOT, 'next/manager.html'))) { console.error(`${TAG}: next/manager.html is missing (node tools/build-app.js manager)`); return 1; }
 
   const K = require('./e2e/shop-drive.cjs');
-  const { DECISIONS, judge } = require('./e2e/shop-decisions.cjs');
+  const { DECISIONS, judge, dayTaps } = require('./e2e/shop-decisions.cjs');
+  const DAY = dayTaps(require('fs').readFileSync(path.join(D.ROOT, 'docs/audit/manager/day.md'), 'utf8'));
   const E = require('./e2e/shop-edges.cjs');
   const A = require('./e2e/shop-askers.cjs');
   const J = require('./e2e/shop-jobs.cjs');
@@ -60,17 +65,30 @@ const TAG = 'manager on the test shop';
   const t0 = Date.now();
   const k = await K.phone({ browser });
   const perDecision = [];
+  const tapRows = [];
+  /** Its taps against day.md: the figure less opening the app (+1 for a slide: Open + the slide, spec Q8). */
+  const tapCheck = (x, taps, slides) => {
+    const key = x.day || x.d, day = DAY[key];
+    const m = `${x.d} ${x.name}: ${taps} tap${taps === 1 ? '' : 's'} from Today`;
+    if (day == null) { t.check(false, `${m}: ${key} has a figure in day.md "From the app"`); return; }
+    const budget = day - 1 + (slides ? 1 : 0);
+    tapRows.push([`${x.d} ${x.name}`, key === x.d ? `${day}` : `${day} (${key.slice(x.d.length + 1)})`, budget, taps, slides]);
+    if (x.tapsKnown && taps > budget) t.known(false, `${m}, day.md ${day} less opening = ${budget}`, x.tapsKnown);
+    else t.check(taps <= budget, `${m}, within day.md ${day} less opening${slides ? ' + the slide\'s Open (Q8)' : ''} = ${budget}`, `${taps} > ${budget}`);
+  };
   /** One decision: answered on screen, its Undo run out, then judged on the diff of every table. */
   const answerOne = async (x) => {
     console.log(`\n[${x.d} ${x.name}]`);
     const n = res.fail.length;
     const a = D.snap();
     let said = '';
+    const t0 = k.taps, s0 = k.slides;
     try {
       said = x.how === 'pill' ? await K.pill(k, x.row) : await x.how(k);
       await k.p.waitForTimeout(K.SENT_MS);
     } catch (e) { t.check(false, `${x.d} ${x.name}: answered on screen`, String(e.message || e).split('\n')[0]); }
     take(judge(x, D.diff(a, D.snap()), said));
+    tapCheck(x, k.taps - t0, k.slides - s0);
     perDecision.push([`${x.d} ${x.name}`, res.fail.length === n]);
   };
   try {
@@ -78,7 +96,9 @@ const TAG = 'manager on the test shop';
     if (on('decisions')) {
       console.log('\n[D-2 with no signal]');
       const before = res.fail.length;
-      take(E.d2(await E.offlineD2(t, k)));
+      const r2 = await E.offlineD2(t, k);
+      take(E.d2(r2));
+      tapCheck(DECISIONS.find((x) => x.d === 'D-2'), r2.taps, 0);
       perDecision.push(['D-2 Price coming #0562 (offline, then sent)', res.fail.length === before]);
       for (const x of DECISIONS.filter((d) => !d.offline && !d.late)) await answerOne(x);
       const http = k.errors.filter((e) => e.status >= 400 || e.page);
@@ -102,6 +122,11 @@ const TAG = 'manager on the test shop';
   } finally {
     await k.close();
     await browser.close();
+  }
+  if (tapRows.length) {
+    console.log('\nTaps per decision (from Today to the sent answer; day.md "From the app" counts opening the app too):');
+    console.log(`  ${'decision'.padEnd(48)} ${'day.md'.padEnd(16)} ${'allowed'.padEnd(8)} measured`);
+    for (const [n, day, budget, taps, sl] of tapRows) console.log(`  ${n.padEnd(48)} ${day.padEnd(16)} ${String(budget + (sl ? ' (Q8)' : '')).padEnd(8)} ${taps}${sl ? ' (1 slide)' : ''}${taps > budget ? '  ← above' : ''}`);
   }
   console.log('\nPer decision:');
   for (const [n, ok] of perDecision) console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${n}`);

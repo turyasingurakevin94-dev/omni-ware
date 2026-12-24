@@ -6,8 +6,10 @@
  *   openRow(k, row)     the row's Open: the Decide sheet on that decision
  *   slide(k)            the dock's red knob dragged across with the mouse (no keyboard)
  *   dockTap(k)          the dock's white answer
+ *   pick(k, sel, words) a chip in the sheet (a radio), tapped only when it is not picked already
  *   closeSheet(k)       the sheet's ×
- * A row is found by words it carries ("#0580", "Aisle B").
+ * A row is found by words it carries ("#0580", "Aisle B"). Each tap or drag of pill, openRow, pick, slide and
+ * dockTap adds 1 to k.taps (a drag to k.slides too): the taps per decision against day.md "From the app".
  */
 const { open } = require('../../tools/test-shop/open.cjs');
 
@@ -16,7 +18,7 @@ const SENT_MS = UNDO_MS + 2500;
 
 async function phone(o = {}) {
   const s = await open({ wait: 3500, ...o });
-  return { ...s, p: s.page };
+  return { ...s, p: s.page, taps: 0, slides: 0 };
 }
 
 const rowOf = (k, words) => k.p.locator('.mg-today-rowwrap', { hasText: words }).first();
@@ -35,6 +37,7 @@ async function pill(k, words) {
   const row = await waitRow(k, words);
   const said = await row.locator('.mg-today-pill').getAttribute('aria-label');
   await row.locator('.mg-today-pill').click();
+  k.taps++;
   await k.p.waitForTimeout(600);
   return said || '';
 }
@@ -43,6 +46,7 @@ async function pill(k, words) {
 async function openRow(k, words) {
   const row = await waitRow(k, words);
   await row.locator('.mg-today-rb').click();
+  k.taps++;
   await k.p.locator('.mg-d[role=dialog]').first().waitFor({ timeout: 6000 });
   await k.p.waitForTimeout(500);
 }
@@ -60,6 +64,7 @@ async function slide(k, sel = '.mg-dock .ow-knob') {
   await k.p.mouse.down();
   for (let i = 1; i <= 14; i++) await k.p.mouse.move(b.x + b.width / 2 + ((track.x + track.width - b.x) * i) / 14, y, { steps: 2 });
   await k.p.mouse.up();
+  k.taps++; k.slides++;
   await k.p.waitForTimeout(1500);
   return said;
 }
@@ -69,8 +74,19 @@ async function dockTap(k, sel = '.mg-dock .mg-ans') {
   const el = k.p.locator(sel).first();
   const said = (await el.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
   await el.click();
+  k.taps++;
   await k.p.waitForTimeout(600);
   return said;
+}
+
+/** A chip in the sheet ("Goodwill", "Refund"): a tap only when it is not the one picked already (a default costs no tap). */
+async function pick(k, sel, words) {
+  const el = k.p.locator(sel, { hasText: words }).first();
+  await el.waitFor({ state: 'visible', timeout: 6000 });
+  if ((await el.getAttribute('aria-checked')) === 'true') return;
+  await el.click();
+  k.taps++;
+  await k.p.waitForTimeout(400);
 }
 
 async function closeSheet(k) {
@@ -84,4 +100,4 @@ async function closeSheet(k) {
 /** Every word on the page (sheets and bars too). */
 const all = (k) => k.p.evaluate(() => document.body.innerText);
 
-module.exports = { UNDO_MS, SENT_MS, phone, rowOf, waitRow, pillSays, pill, openRow, sheetName, slide, dockTap, closeSheet, all };
+module.exports = { UNDO_MS, SENT_MS, phone, rowOf, waitRow, pillSays, pill, openRow, sheetName, slide, dockTap, pick, closeSheet, all };

@@ -31,8 +31,10 @@ async function offlineD2(t, k) {
   // A finger on the locked knob, if it is drawn at all: it must not go.
   if (await k.p.locator('.mg-dock .ow-knob').count()) await K.slide(k).catch(() => undefined);
   await K.closeSheet(k);
+  const t0 = k.taps;
   await K.openRow(k, '#0562');
   const said = await K.dockTap(k, '.mg-d button.ask');
+  const taps = k.taps - t0;
   await k.p.waitForTimeout(K.SENT_MS);
   await K.closeSheet(k);
   // After its 10 s it tries, and the read before the write is tried again a few times (supabase-js retries a
@@ -52,7 +54,7 @@ async function offlineD2(t, k) {
   await k.p.waitForTimeout(6000);
   t.check(sent.count('rpc/ow_patch_order') === 1, 'the signal back: it is sent once (one ow_patch_order)', sent.seen.join(', '));
   t.check(!/it sends when back/.test(await K.all(k)), 'the signal back: the amber bar goes');
-  return { ch: D.diff(before, D.snap()), said };
+  return { ch: D.diff(before, D.snap()), said, taps };
 }
 
 /** Undo on #0572's credit hold (the hold D-3 made): the strip, Undo at 3 s, then nothing for 12 s. */

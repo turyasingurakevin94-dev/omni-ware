@@ -10,6 +10,8 @@
  *   push    the push back to the asker, with the agreed word (handover §3 / 0184):
  *           { to: user id or task, words } · or { none: user } where the spec sends none
  *   log     the owner's log line(s) by task; [] where the spec writes none (W5)
+ *   day     the day.md row its taps are held to, when not its D ('D-19 with money')
+ *   tapsKnown  why its taps are above day.md for a reason the app keeps by design (reported as "known")
  *   known   a check that fails today for a reason outside the Manager app (a server word that waits on a
  *           migration, an asker app's own words): reported as "known", and fails the run once it holds,
  *           so the list only shrinks
@@ -28,7 +30,7 @@ const item = (ch, id, i) => (payload(ch, id).items || [])[i] || {};
 const sheet = (fn) => async (k) => { const said = await fn(k); await k.p.waitForTimeout(K.SENT_MS); await K.closeSheet(k); return said; };
 const slideOn = (row, pick) => async (k) => {
   await K.openRow(k, row);
-  if (pick) { await k.p.locator('.mg-dock [role=radio]', { hasText: pick }).first().click(); await k.p.waitForTimeout(400); }
+  if (pick) await K.pick(k, '.mg-dock [role=radio]', pick);
   const said = await K.slide(k);
   await K.closeSheet(k);
   return said;
@@ -68,7 +70,8 @@ const DECISIONS = [
     allow: ['saved_quotes[554]', ...LOGS],
     rows: [['#0554 creditCheck release, to Packing', (ch) => payload(ch, 554).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 554).row.status === 'preparing']],
     push: [{ to: U.grace, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
-  { d: 'D-2', name: 'Price coming #0562 (no cost)', offline: true, row: '#0562', how: null, said: /Ask Denis/,
+  { d: 'D-2', name: 'Price coming #0562 (no cost)', offline: true,
+    tapsKnown: 'day.md counts D-2 with a cost known (Price set · 38,750 on the row); with no cost the answer is Ask Denis, which today.ts safeAnswer keeps in the sheet (spec §4 D-2 "Price set waits"): Open + Ask Denis', row: '#0562', how: null, said: /Ask Denis/,
     allow: ['saved_quotes[562]'],
     rows: [['#0562 costAsked by Ruth, nothing else on it', (ch) => { const c = at(ch, 'saved_quotes', 562); return c && c.cols.join() === 'payload.costAsked' && c.row.payload.costAsked.by === U.ruth; }]],
     push: [{ none: U.denis, why: 'spec §5 Q12: Ask Denis pushes no one' }], log: [] },
@@ -77,7 +80,8 @@ const DECISIONS = [
     rows: [['#0564 creditCheck release, to Packing', (ch) => payload(ch, 564).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 564).row.status === 'preparing']],
     push: [{ to: U.brian, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
   { d: 'D-10', name: 'A line at 0 #0566', row: '#0566', said: /Given away · Goodwill/,
-    how: sheet(async (k) => { await K.openRow(k, '#0566'); await k.p.locator('.mg-af-why [role=radio]', { hasText: 'Goodwill' }).click(); return K.dockTap(k); }),
+    tapsKnown: 'day.md answers it "on the card" yet counts 2 from the app: Open + Given away · Goodwill (the why picked by default) is 2 after opening; a row pill would make it 1 (a design question for Kevin)',
+    how: sheet(async (k) => { await K.openRow(k, '#0566'); await K.pick(k, '.mg-af-why [role=radio]', 'Goodwill'); return K.dockTap(k); }),
     allow: ['saved_quotes[566]', 'decision_log'],
     rows: [['#0566 line 1 givenAway Goodwill, not billed', (ch) => item(ch, 566, 1).givenAway && item(ch, 566, 1).givenAway.why === 'Goodwill' && !at(ch, 'saved_quotes', 566).row.invoiced]],
     push: [{ none: U.brian, why: 'given away pushes only through the bill (order.invoiced)' }], log: ['price.approve'] },
@@ -124,7 +128,7 @@ const DECISIONS = [
       && Number(at(ch, 'customers', 'C001').row.debt) === 1057000 && at(ch, 'stock', 'P-CEM').row.qty - at(ch, 'stock', 'P-CEM').was.qty === 5]],
     push: [{ to: U.musa, kind: 'invoice.ask.decided', words: /Credit note raised · #0540/ },
       { to: U.grace, words: /Credit note raised · #0540/ }], log: ['credit_note.raise'] },
-  { d: 'D-19', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Voided · 103,750/,
+  { d: 'D-19', day: 'D-19 with money', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Voided · 103,750/,
     allow: ['saved_quotes[548]', 'cash_txns', 'invoice_asks', ...STOCK, ...LOGS],
     rows: [['#0548 voided, refund 103,750 by momo (back the way it was paid), goods back', (ch) => {
       const p = payload(ch, 548), t = ch.find((c) => c.table === 'cash_txns' && c.op === 'insert');
@@ -133,8 +137,8 @@ const DECISIONS = [
     push: [{ to: U.esther, words: /voided/i }, { to: U.faith, words: /Voided · #0548/ }], log: ['invoice.void'] },
   // D-32 (0184 §12, Kevin 24 Dec 2026): Esther's credit-limit ask for Ggaba. Answered after the Undo and the race,
   // which use the hold D-3 leaves on #0572 (a 3M limit lifts it).
-  { d: 'D-32', name: 'Credit asked · Ggaba 3,000,000', late: true, row: 'Credit asked', said: /Limit 3,000,000 · 14 days/,
-    how: sheet(async (k) => { await K.openRow(k, 'Credit asked'); return K.dockTap(k); }),
+  { d: 'D-32', name: 'Credit asked · Ggaba 3,000,000', late: true, row: 'Credit asked', said: /Limit 3M · 14 d/,
+    how: 'pill',
     allow: ['customers[C005]', 'customer_asks', 'saved_quotes[572]', ...LOGS],
     rows: [['Ggaba limit 3,000,000 · 14 d; the ask accepted', (ch) => { const c = at(ch, 'customers', 'C005'), a = ch.find((x) => x.table === 'customer_asks');
       return c && Number(c.row.credit_limit) === 3000000 && c.row.terms_days === 14 && a && a.row.status === 'accepted'; }]],
@@ -163,6 +167,26 @@ function judge(x, ch, said) {
   return out;
 }
 
+/**
+ * day.md "Every decision, the new path", column "From the app: before → after": the new figure (the first bold
+ * number) by D, and a variant named in brackets ("(with money 6 → 3)" → 'D-19 with money'). The figure counts
+ * the tap that opens the app; the test starts on Today, so a decision may take the figure less 1.
+ */
+function dayTaps(md) {
+  const out = {};
+  const sec = md.split('## Every decision, the new path')[1].split('\n## ')[0];
+  for (const line of sec.split('\n')) {
+    const m = /^\| (D-\d+)\b/.exec(line);
+    if (!m) continue;
+    const cell = line.split('|').slice(1, -1).pop();
+    const n = /\*\*(\d+)\*\*/.exec(cell);
+    if (n) out[m[1]] = +n[1];
+    const money = /with money \d+ → (\d+)/.exec(cell);
+    if (money) out[`${m[1]} with money`] = +money[1];
+  }
+  return out;
+}
+
 const who = (id) => Object.keys(U).find((n) => U[n] === id) || id;
 
-module.exports = { DECISIONS, judge, at, payload };
+module.exports = { DECISIONS, judge, at, payload, dayTaps };
