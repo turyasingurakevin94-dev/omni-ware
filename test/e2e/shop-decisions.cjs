@@ -71,7 +71,7 @@ const DECISIONS = [
     rows: [['#0554 creditCheck release, to Packing', (ch) => payload(ch, 554).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 554).row.status === 'preparing']],
     push: [{ to: U.grace, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
   { d: 'D-2', name: 'Price coming #0562 (no cost)', offline: true,
-    tapsKnown: 'day.md counts D-2 with a cost known (Price set · 38,750 on the row); with no cost the answer is Ask Denis, which today.ts safeAnswer keeps in the sheet (spec §4 D-2 "Price set waits"): Open + Ask Denis', row: '#0562', how: null, said: /Ask Denis/,
+    day: 'D-2 no cost', row: '#0562', how: null, said: /Ask Denis/,
     allow: ['saved_quotes[562]'],
     rows: [['#0562 costAsked by Ruth, nothing else on it', (ch) => { const c = at(ch, 'saved_quotes', 562); return c && c.cols.join() === 'payload.costAsked' && c.row.payload.costAsked.by === U.ruth; }]],
     push: [{ none: U.denis, why: 'spec §5 Q12: Ask Denis pushes no one' }], log: [] },
@@ -80,7 +80,6 @@ const DECISIONS = [
     rows: [['#0564 creditCheck release, to Packing', (ch) => payload(ch, 564).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 564).row.status === 'preparing']],
     push: [{ to: U.brian, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
   { d: 'D-10', name: 'A line at 0 #0566', row: '#0566', said: /Given away · Goodwill/,
-    tapsKnown: 'day.md answers it "on the card" yet counts 2 from the app: Open + Given away · Goodwill (the why picked by default) is 2 after opening; a row pill would make it 1 (a design question for Kevin)',
     how: sheet(async (k) => { await K.openRow(k, '#0566'); await K.pick(k, '.mg-af-why [role=radio]', 'Goodwill'); return K.dockTap(k); }),
     allow: ['saved_quotes[566]', 'decision_log'],
     rows: [['#0566 line 1 givenAway Goodwill, not billed', (ch) => item(ch, 566, 1).givenAway && item(ch, 566, 1).givenAway.why === 'Goodwill' && !at(ch, 'saved_quotes', 566).row.invoiced]],
@@ -183,6 +182,8 @@ function dayTaps(md) {
     if (n) out[m[1]] = +n[1];
     const money = /with money \d+ → (\d+)/.exec(cell);
     if (money) out[`${m[1]} with money`] = +money[1];
+    const nocost = /no cost \d+ → (\d+)/.exec(cell);
+    if (nocost) out[`${m[1]} no cost`] = +nocost[1];
   }
   return out;
 }

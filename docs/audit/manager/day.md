@@ -181,7 +181,7 @@ needed (new). Evidence costs no tap.
 | ID | See the ask (push words or row) | Evidence (on the push / the row) | The answer (★ = notification action) | From the push: before → after | From the app: before → after |
 |---|---|---|---|---|---|
 | D-1 Under the shop's price | "Grace · Under the shop's price · #0555" | "Iron sheet G28 · 46,000, shop's 47,500 · cost 38,000 · 30 sht" | ★ **Approve 46,000** (rung or Shop's price on the card) | 2 → **1** | 4 → **2** |
-| D-2 Price coming | "Brian · Price coming · #0553" | "Y12 rebar 12 m · 20 pcs · cost 31,000 + 25% = 38,750" | ★ **Set 38,750** | 4 → **1** | 6 → **2** |
+| D-2 Price coming | "Brian · Price coming · #0553" | "Y12 rebar 12 m · 20 pcs · cost 31,000 + 25% = 38,750" | ★ **Set 38,750**; no cost known: Open, then **Ask Denis** (Kevin, 24 Dec: the card first) | 4 → **1** | 6 → **2** (no cost 6 → 3) |
 | D-3 Price up | "Denis · Price up · #0552" | "Ridge cap 3 m · cost 27,000, sells 26,000 · 10 pcs" | ★ **Shop's price 33,750** (another rung on the card) | 5 → **1** | 7 → **2** |
 | D-4 Counter sale | "Grace · At the counter · under the shop's price" | "Cement 50 kg · 10 bags at 40,000, shop's 42,500 · cost 34,000" | ★ **Approve 40,000** | 2 → **1** | 4 → **2** |
 | D-5 On credit? (over / old bill) | "Grace · On credit? · Kyaligonza & Sons" | "Old bill 38 d (held at 21) · owes 2,310,000 · would owe 3,690,000" | ★ **On credit** (Cash first on the card) | 2 → **1** | 3 → **2** |
@@ -189,7 +189,7 @@ needed (new). Evidence costs no tap.
 | D-7 Not paid yet · on credit? | "Musa · Not paid yet · on credit? · #0551" | "Nansana Hardware · owes 0 · 1,240,000 · no limit set · 1st order on credit · truck waits" | ★ **On credit · load it · 1.5M · 14 d** (2M · 14 d, 3M · 30 d on the card) | 5 → **1** | 6 → **2** |
 | D-8 Invoice | — (bills itself; Orders: "Delivered · bills itself in 18 h") | — | none (Invoice now, optional) | 2 → **0** | 3 → **0** |
 | D-9 Only 567 · check it | "Can't bill itself · Only 567 · #0561" | "Walk-in · 1 line · 567 · Grace's counter sale" | ★ **Bill 567** | 3 → **1** | 4 → **2** |
-| D-10 A line at 0 | "Can't bill itself · a line at 0 · #0563" | "Brian's · 2 packs Wall plugs at 0 · cost 3,000" | the why is a choice: on the card, **Given away · {why chip}** | 5 → **2** | 6 → **2** |
+| D-10 A line at 0 | "Can't bill itself · a line at 0 · #0563" | "Brian's · 2 packs Wall plugs at 0 · cost 3,000" | the why is a choice: on the card, **Given away · {why chip}** (Kevin, 24 Dec: the card first; the why is picked already) | 5 → **2** | 6 → **3** |
 | D-11 run skipped | the underlying push (e.g. #0562 Mukono Roofing · Cement 425,000 · price coming) | — | the underlying answer | as D-1/2/12 | as D-1/2/12 |
 | D-12 Packed short | "Musa · Packed short · #0550" | "Iron sheet G28 36 of 40 · bill 1,710,000 (full 1,900,000)" | ★ **Bill what went 1,710,000** | 2 → **1** | 4 → **2** |
 | D-13 Check-in differs | "Musa · Check-in differs · Denis's trip" | "Owino Plumbing · PVC pipe 4 in 11 of 12 · −28,000 at cost" (Denis's early trip, back 09:10; + "Denis: 12 went on the truck at Owino.") | ★ **Take the check-in** | 2 → **1** | 4 → **2** |
@@ -234,7 +234,7 @@ decisions possible today. The primary answer of each.
 | D-7 | 5 | 1 | 6 | 2 |
 | D-8 | 2 | 0 | 3 | 0 |
 | D-9 | 3 | 1 | 4 | 2 |
-| D-10 | 5 | 2 | 6 | 2 |
+| D-10 | 5 | 2 | 6 | 3 |
 | D-12 | 2 | 1 | 4 | 2 |
 | D-13 | 2 | 1 | 4 | 2 |
 | D-14 | 2 | 0 | 4 | 0 |
