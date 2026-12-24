@@ -123,6 +123,29 @@ export interface Stop {
   doneAt?: Ms | null;
   /** Taken off this trip before the cash ask. */
   off: boolean;
+  /** The Store's check-in of this stop, once Musa checked it in (collection_trips yard_checked_*, lines[].yardQty). */
+  check?: StopCheck | null;
+}
+
+/** Why the Buyer's count and the Store's differ (buyer_handoffs yard_note payload.why; buyer.html YARD_WHY). */
+export type YardWhy = 'gave' | 'road' | 'dunno';
+
+/** One line the Store counted unlike the Buyer: you said `you`, the yard has `yard`. */
+export interface CheckLine { orderId: number; key: string; name: string; you: number; yard: number; /** a unit, at cost (gotPrice, else expectedPrice) */ cost: UGX }
+
+/** A stop's check-in by the Store, and what came of it (0122 difference_accepted_at, 0151 yard_note). */
+export interface StopCheck {
+  /** The collection_trips row: the yard note names it. */
+  tripId: string;
+  /** Who checked it in (a member id) and when. */
+  by: string | null;
+  at: Ms | null;
+  /** The lines the yard counted otherwise; none: the check-in matches. */
+  lines: CheckLine[];
+  /** The Buyer's note to the Manager, once sent. */
+  note: { why: YardWhy; at: Ms | null } | null;
+  /** When the Manager took the check-in (collection_trips.difference_accepted_at). */
+  taken: Ms | null;
 }
 
 /** The buying trip (collection_trips), one at a time. */
@@ -142,6 +165,8 @@ export interface BuyerBooks {
   suppliers: Supplier[];
   prices: ListPrice[];
   trip: Trip | null;
+  /** Today's round handed in, when the trip above is another (the plan of what is left): its check-in stays seen. */
+  handedIn?: Trip | null;
   /** When this copy was read. */
   savedAt: Ms;
 }

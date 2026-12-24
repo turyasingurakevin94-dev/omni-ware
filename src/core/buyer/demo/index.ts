@@ -4,7 +4,7 @@
  * stands in for would, after a short wait so "Sending…" is seen.
  *
  *   ?demo                 09:00, every line to ask
- *   &state=midday|cash|trip|empty
+ *   &state=midday|cash|trip|empty|in|taken
  *   &offline=1            no signal: writes are refused as offline (the outbox keeps them)
  */
 import { dataError } from '../../datasource.ts';
@@ -25,7 +25,7 @@ export interface BuyerDemo extends BuyerSource {
 export function readState(search: string): { state: BuyerDemoState | null; offline: boolean } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
-  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' ? s : null, offline: q.get('offline') === '1' };
+  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' ? s : null, offline: q.get('offline') === '1' };
 }
 
 export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } = {}): BuyerDemo {

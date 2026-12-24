@@ -18,7 +18,7 @@
 import { LINE_WORD, lineWord } from '../lineword.ts';
 import { phone9 } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
-import type { BLine, BOrder, BuyerBooks, LineState, Stop, Supplier, Trip } from './types.ts';
+import type { BLine, BOrder, BuyerBooks, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
 
 /** An ask with no answer is late after this long (buyer.html's chase after 30 minutes). */
 export const LATE_MS = 30 * 60 * 1000;
@@ -337,4 +337,26 @@ export const FAR_FROM_LIST = 0.5;
 export function farFromList(price: UGX, list: UGX | null | undefined): boolean {
   if (!list || !(list > 0) || !(price > 0)) return false;
   return Math.abs(price - list) > list * FAR_FROM_LIST;
+}
+
+/** The round handed in today, whichever the trip tab shows now (the trip itself, or the one before the plan). */
+export function handedInTrip(b: BuyerBooks): Trip | null {
+  return b.trip && b.trip.state === 'in' ? b.trip : b.handedIn || null;
+}
+
+/** The stops of a trip the Store checked in otherwise than the Buyer counted (each with its lines). */
+export function checkDiffers(t: Trip | null): (Stop & { check: StopCheck })[] {
+  return t ? t.stops.filter((s): s is Stop & { check: StopCheck } => !s.off && !!s.check && s.check.lines.length > 0) : [];
+}
+
+/** Where a check-in that differs stands (R2Answers): it differs → the note is sent (Ruth decides) → Ruth took it. */
+export function checkStep(c: StopCheck): 'differs' | 'sent' | 'taken' {
+  return c.taken != null ? 'taken' : c.note ? 'sent' : 'differs';
+}
+
+/** The yard note's three reasons, in the board's words: the first names the supplier and the yard's count. */
+export const YARD_WHY: YardWhy[] = ['gave', 'road', 'dunno'];
+export function yardWords(why: YardWhy, supplier: string, yard: number | null): string {
+  if (why === 'gave') return `${supplier} loaded ${yard == null ? 'it' : yard} · I counted wrong`;
+  return why === 'road' ? 'It fell off or broke on the road' : 'I don’t know';
 }

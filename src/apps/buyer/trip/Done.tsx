@@ -5,7 +5,7 @@
  * hand-in waits on this phone: "Saved on this phone · Sends when online".
  */
 import type { JSX } from 'preact';
-import { handIn } from '../../../core/buyer/rules.ts';
+import { checkDiffers, handedInTrip, handIn } from '../../../core/buyer/rules.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -15,16 +15,18 @@ import { EndOfFlow } from '../../../ui/Moment.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, flush, kept as keptW, now } from '../shell/store.ts';
+import { CheckCard } from './Check.tsx';
 import { byRole, liveStops, memberOf, ordersCame, tripBooks } from './model.ts';
 import { OrderChip } from './parts.tsx';
 import { Told } from './Told.tsx';
 import './handin.css';
 
 export function Done(p: { params: Params }): JSX.Element {
-  const b = books.value ? tripBooks(books.value, keptW.value) : null, t = b ? b.trip : null;
-  if (!b || !t) return <main class="ow-b-trip" aria-busy="true" />;
   const kept = !!p.params.kept;
-  const h = handIn(t, b), came = ordersCame(b, t), musa = byRole(b, 'store'), esther = byRole(b, 'accounts');
+  // Handed in: this trip, or (once a plan of what is left is up) today's round before it, with its check-in.
+  const b = books.value ? tripBooks(books.value, keptW.value) : null, t = b ? (kept ? b.trip : handedInTrip(b) || b.trip) : null;
+  if (!b || !t) return <main class="ow-b-trip" aria-busy="true" />;
+  const h = handIn(t, b), came = ordersCame(b, t), checks = checkDiffers(t), checked = t.stops.some((s) => !!s.check), musa = byRole(b, 'store'), esther = byRole(b, 'accounts');
   const mn = firstWord(musa?.name || 'The store');
   const end = <div class="ow-b-hi-end"><EndOfFlow on={() => nav.home()} bar={false} /></div>;
 
@@ -59,10 +61,11 @@ export function Done(p: { params: Params }): JSX.Element {
       <div class="ow-b-hi-moment">
         <span class="ow-b-hi-tick"><Icon name="check" size={30} stroke={2.6} /></span>
         <h1>Handed in</h1>
-        {musa && <span class="ow-b-hi-who"><Avatar initials={musa.initials} tint={musa.tint} size={28} /><Icon name="bell" size={14} stroke={2} />{`${mn} counts it in`}</span>}
+        {musa && !checked && <span class="ow-b-hi-who"><Avatar initials={musa.initials} tint={musa.tint} size={28} /><Icon name="bell" size={14} stroke={2} />{`${mn} counts it in`}</span>}
         <span class="mono ow-b-hi-meta">{[clock(t.handedInAt ?? now.value), counted(liveStops(t).length, 'stop'), counted(came.length, 'order')].join(' · ')}</span>
       </div>
       <div class="ow-b-trip-body">
+        {checks.map((s) => <CheckCard key={s.supplierId} b={b} stop={s} now={now.value} />)}
         {came.map((o) => {
           const short = h.shorts.find((s) => s.order.id === o.order.id), seller = memberOf(b, o.order.sellerId);
           return (

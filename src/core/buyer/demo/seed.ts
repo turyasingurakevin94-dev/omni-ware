@@ -9,13 +9,15 @@
  *   cash      11:32 · the cash ask sent at 11:30, Esther has not given it yet (R1You)
  *   trip      11:45 · the cash given, on the trip, no stop done yet
  *   empty     nothing to buy
+ *   in        15:06 · handed in at 14:40; Musa's check-in of Owino differs (PVC pipe 4 in: you 12, the yard 11) (R2Answers B-2)
+ *   taken     15:21 · the same, Denis told Ruth why at 15:10, Ruth took Musa's check-in at 15:20
  */
 import { at } from '../../time.ts';
 import type { Member, Ms } from '../../types.ts';
 import { BRIAN, DENIS, ESTHER, FAITH, GRACE, MOSES, MUSA, RUTH, people } from '../../demo/seed/people.ts';
 import type { BLine, BOrder, BuyerBooks, Confirm, ListPrice, Supplier } from '../types.ts';
 
-export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty';
+export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken';
 
 const DAY = '2026-10-17';
 export const tb = (hm: string): Ms => at(DAY, hm);
@@ -103,6 +105,23 @@ function midday(os: BOrder[]): void {
   o554.confirms[SUP.ndeeba] = asked('10:40');
 }
 
+/** Every stop done as planned and handed in at 14:40; Musa checked Owino in at 15:05 with one PVC pipe fewer. */
+function handedIn(b: BuyerBooks, taken: boolean): void {
+  const t = b.trip as NonNullable<BuyerBooks['trip']>;
+  t.stops.forEach((s) => {
+    s.done = true; s.paid = s.planned; s.doneAt = tb('13:30');
+    s.lines.forEach((x) => { const l = b.orders.find((o) => o.id === x.orderId)?.lines.find((y) => y.key === x.key); if (l) l.got = l.qty; });
+  });
+  t.state = 'in'; t.handedInAt = tb('14:40');
+  const owino = t.stops.find((s) => s.supplierId === SUP.owino);
+  if (owino) {
+    owino.check = {
+      tripId: 'TRIP-1017-2', by: MUSA, at: tb('15:05'), lines: [{ orderId: 553, key: 'L1', name: 'PVC pipe 4 in', you: 12, yard: 11, cost: 45000 }],
+      note: taken ? { why: 'gave', at: tb('15:10') } : null, taken: taken ? tb('15:20') : null,
+    };
+  }
+}
+
 export interface Seeded { books: BuyerBooks; now: Ms }
 
 export function seed(state: BuyerDemoState | null): Seeded {
@@ -111,9 +130,10 @@ export function seed(state: BuyerDemoState | null): Seeded {
   const me = team().find((m) => m.id === DENIS) as Member;
   const books: BuyerBooks = { me, team: team(), orders: os, suppliers: suppliers(), prices: prices(), trip: null, savedAt: 0 };
   let now = tb('9:00');
-  if (st === 'midday' || st === 'cash' || st === 'trip') { midday(os); now = tb('11:15'); }
-  if (st === 'cash' || st === 'trip') {
-    const given = st === 'trip';
+  const back = st === 'in' || st === 'taken';
+  if (st === 'midday' || st === 'cash' || st === 'trip' || back) { midday(os); now = tb('11:15'); }
+  if (st === 'cash' || st === 'trip' || back) {
+    const given = st !== 'cash';
     now = tb(given ? '11:45' : '11:32');
     books.trip = {
       id: 'trip-1017', state: given ? 'on' : 'cash', handedInAt: null,
@@ -125,6 +145,7 @@ export function seed(state: BuyerDemoState | null): Seeded {
       ],
     };
   }
+  if (back && books.trip) { handedIn(books, st === 'taken'); now = tb(st === 'taken' ? '15:21' : '15:06'); }
   books.savedAt = now;
   void MOSES; void MUSA; void RUTH;
   return { books, now };
