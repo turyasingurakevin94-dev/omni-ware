@@ -11,6 +11,7 @@
  *                           (a stop taken off the planned trip is left out: it is not bought today)
  *   handIn(trip, b)         what was paid, the cash back, what came short, and each order's share of what was paid
  *   paidShares(paid, came)  a stop's payment shared over its lines by what came at cost (the books' gotPrice too)
+ *   cartonOf(need, out, ask) a carton far bigger than the order: ask Ruth for its shelf part (B-3)
  *   readyForBuying(o)       every line found or off the bill: the order moves to Buying by itself
  *   askMessage(s, lines, shop) the WhatsApp message one Ask sends: every line of that supplier, all orders
  *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
@@ -18,7 +19,7 @@
 import { LINE_WORD, lineWord } from '../lineword.ts';
 import { phone9 } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
-import type { BLine, BOrder, BuyerBooks, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
+import type { BLine, BOrder, BuyerBooks, Carton, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
 
 /** An ask with no answer is late after this long (buyer.html's chase after 30 minutes). */
 export const LATE_MS = 30 * 60 * 1000;
@@ -216,7 +217,7 @@ export function tripPlan(b: BuyerBooks): TripPlan {
     .sort(([a], [c]) => routeIndex(sup(a)?.place || '') - routeIndex(sup(c)?.place || '') || (sup(a)?.name || '').localeCompare(sup(c)?.name || ''))
     .map(([supplierId, rs]) => ({
       supplierId, lines: rs.map((r) => ({ orderId: r.order.id, key: r.line.key })),
-      planned: rs.reduce((t, r) => t + r.line.cost * r.line.qty, 0), paid: null, done: false, off: false,
+      planned: rs.reduce((t, r) => t + r.line.cost * r.line.qty + cartonAdds(r.line.carton), 0), paid: null, done: false, off: false,
     }));
   const planned = b.trip && (b.trip.state === 'planned' || b.trip.state === 'cash') ? b.trip : null;
   const off = new Set(planned ? planned.stops.filter((s) => s.off).map((s) => s.supplierId) : []);
@@ -360,3 +361,27 @@ export function yardWords(why: YardWhy, supplier: string, yard: number | null): 
   if (why === 'gave') return `${supplier} loaded ${yard == null ? 'it' : yard} · I counted wrong`;
   return why === 'road' ? 'It fell off or broke on the road' : 'I don’t know';
 }
+
+/**
+ * A carton far bigger than the order (buyer.html:1219 cartonGate, 0151): a supplier who sells only whole packs
+ * (buy.ts outlay: forcedPack) and a shelf part over CARTON_X × the order. The Manager decides the shelf part
+ * (restock_buys held, for_line = order:line): none asked → ask; held → waiting; cancelled → no (Order only);
+ * let go (planned, on the trip, collected) → ok (Shelf part OK). Null: no carton to ask about.
+ * The one rule: the real books (supabase/buy.ts runsToGo) and the demo both call it.
+ */
+export const CARTON_X = 10;
+export interface CartonAskRow { id?: string | null; status: string; at: Ms | null; answeredAt?: Ms | null }
+export function cartonOf(need: number, out: { units: number; rate: number; forcedPack: boolean } | null, ask: CartonAskRow | null,
+  pack: { per: number; unit: string; perMonth: number | null } = { per: 0, unit: '', perMonth: null }): Carton | null {
+  if (!out || !out.forcedPack || !(need > 0)) return null;
+  const shelf = out.units - need;
+  if (!(shelf > need * CARTON_X)) return null;
+  const state: Carton['state'] = !ask ? 'ask' : ask.status === 'held' ? 'waiting' : ask.status === 'cancelled' ? 'no' : 'ok';
+  return {
+    state, shelf, units: out.units, rate: out.rate, per: pack.per || out.units, packUnit: pack.unit || 'carton',
+    months: pack.perMonth && pack.perMonth > 0 ? Math.max(1, Math.round(shelf / pack.perMonth)) : null,
+    askId: ask && ask.id ? String(ask.id) : null, askedAt: ask ? ask.at : null, answeredAt: ask && ask.answeredAt != null ? ask.answeredAt : null,
+  };
+}
+/** What the shelf part adds to its stop: only once Ruth said Shelf part OK. */
+export const cartonAdds = (c: Carton | null | undefined): UGX => (c && c.state === 'ok' ? Math.round(c.shelf * c.rate) : 0);

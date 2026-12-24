@@ -5,10 +5,12 @@
  *   supplier.answered                               Replies
  *   order.buying · sourcing.found                   the order (Orders when it is gone)
  *   agent.change.decided · order.cancelled          the order Ruth answered (Orders when it is gone)
- *   trip.* (trip.difference.decided too)            the trip
+ *   trip.difference.decided                         the handed-in trip, where Ruth's answer shows (the trip when none)
+ *   trip.*                                          the trip
  *   restock.held · restock.released · carton.refused   the trip plan, where the carton's card is
  *   anything else                                   Today
  */
+import { handedInTrip } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import type { Params } from './nav.ts';
 
@@ -25,6 +27,7 @@ export function pushRoute(d: PushData, b: BuyerBooks | null): Opens {
   const order = id && b && b.orders.some((o) => o.id === id) ? { id: 'orders/order', params: { id } } : null;
   if (k === 'supplier.answered') return { id: 'replies' };
   if (ORDER_KINDS.has(k)) return order || { id: 'orders' };
+  if (k === 'trip.difference.decided') return b && handedInTrip(b) ? { id: 'trip/done' } : { id: 'trip' };
   if (PLAN_KINDS.has(k) || /^trip\./.test(k)) return { id: 'trip' };
   return { id: 'today' };
 }

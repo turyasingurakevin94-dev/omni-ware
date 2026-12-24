@@ -6,12 +6,14 @@
  *   rankedAtQty     buyer.html:949 rankedPurchaseRowsAtQty (921, 932, 942)
  *   outlay          956 ipLineOutlay: a supplier with no retail price sells whole packs only
  *   confirmedBest   1247: the line's own supplier said yes → buy there at the agreed price
- *   runsToGo        1336 (no restock lines: the "what to buy" page is not designed)
+ *   runsToGo        1336 (no restock lines: the "what to buy" page is not designed; a carton is rules.cartonOf)
  *   roundOrder      1467: areas with the most to buy first, then each area's stops biggest first
  *   stem            4081 tripRoundStem: a round is the trips sharing an id stem (spec §7 #4)
  */
 import type { Row } from '../../supabase/client.ts';
-import { agedOff, boughtIn, confirmState, received, type Q } from './order.ts';
+import { cartonOf } from '../rules.ts';
+import type { Carton } from '../types.ts';
+import { agedOff, boughtIn, confirmState, createdMs, received, type Q } from './order.ts';
 
 export interface PriceRow {
   id: string; productId: string; variantIdx: number | null; supplierId: string;
@@ -86,19 +88,31 @@ export function tripsCovering(trips: Row[], q: Q | null, orderId: unknown, lineI
   }));
 }
 
-export interface RunLine { q: Q; it: Row; qty: number; unitCost: number; lineCost: number }
+export interface RunLine { q: Q; it: Row; qty: number; unitCost: number; lineCost: number; carton: Carton | null }
 export interface Run { supplierId: string; total: number; lines: RunLine[] }
 
-/** buyer.html:1223 cartonGate: a forced pack whose shelf part is over 10× the sale waits for the Manager's OK. */
-function cartonWaits(q: Q, it: Row, need: number, out: { units: number; forcedPack: boolean } | null, restock: Row[]): boolean {
-  if (!out || !out.forcedPack || !(need > 0)) return false;
-  if (!(out.units - need > need * 10)) return false;
+const ms = (v: unknown): number | null => (v == null || v === '' ? null : typeof v === 'number' ? v : (Date.parse(String(v)) || null));
+/** A carton's ask: the newest restock_buys row for this order line (0151 for_line). */
+function cartonAsk(q: Q, it: Row, restock: Row[]) {
   const r = restock.filter((x) => x.for_line === q.id + ':' + it.lineId).slice(-1)[0];
-  return !r || r.status === 'held' || r.status === 'cancelled';
+  return r ? { id: r.id, status: String(r.status || ''), at: ms(r.created_at), answeredAt: null } : null;
+}
+
+/** What sells a month, per item (pid|variant): the orders of the last 90 days, not voided (the carton's "~14 months"). */
+const SOLD_DAYS = 90;
+export function soldPerMonth(quotes: Q[], now: number): Map<string, number> {
+  const by = new Map<string, number>(), from = now - SOLD_DAYS * 864e5;
+  quotes.filter((q) => !q.voided && !q.cancelledAt && createdMs(q) >= from).forEach((q) => (q.items || []).forEach((it: Row) => {
+    if (!it || it.productId == null) return;
+    const k = it.productId + '|' + (it.variantIdx == null ? '' : it.variantIdx);
+    by.set(k, (by.get(k) || 0) + (Number(it.qty) || 0));
+  }));
+  by.forEach((v, k) => by.set(k, v / (SOLD_DAYS / 30)));
+  return by;
 }
 
 /** buyer.html:1256 orderPurchaseLines + 1298 buyingListRuns + 1336 runsToGo, for orders past Checking. */
-export function runsToGo(quotes: Q[], trips: Row[], rows: PriceRow[], restock: Row[], now: number): Run[] {
+export function runsToGo(quotes: Q[], trips: Row[], rows: PriceRow[], restock: Row[], now: number, sold: Map<string, number> = new Map()): Run[] {
   const by = new Map<string, Run>();
   quotes.filter((q) => (q.status === 'awaiting_goods' || q.status === 'preparing') && !q.voided && !agedOff(q, now)).forEach((q) => {
     (q.items || []).filter(boughtIn).forEach((it: Row) => {
@@ -108,16 +122,20 @@ export function runsToGo(quotes: Q[], trips: Row[], rows: PriceRow[], restock: R
       const unitCost = Math.round(best.purchasePrice), out = outlay(best, need), got = received(it);
       // BUY-4 (cross-app round 1, #0212): a stop and the cash asked are what the order's lines show — the
       // order's own count in its own unit. A pack the price list rounds up to (outlay) is never folded in
-      // silently: the shelf part of a carton is the Manager's carton ask (0151), not this order's cost.
-      const qty = got ? Number(it.receivedQty) : need;
+      // silently: the shelf part of a carton is the Manager's carton ask (0151, rules.cartonOf), and joins
+      // the stop only once she said Shelf part OK (it rides inside its order line, buyer.html:5945).
+      const sk = it.productId + '|' + (it.variantIdx == null ? '' : it.variantIdx);
+      const carton = got ? null : cartonOf(need, out, cartonAsk(q, it, restock), { per: best.packQty, unit: best.packUnit, perMonth: sold.get(sk) ?? null });
+      const ok = !!carton && carton.state === 'ok';
+      const qty = got ? Number(it.receivedQty) : ok ? (carton as Carton).units : need;
       const outstanding = got ? Math.max(0, need - Number(it.receivedQty)) : need;
-      const lineCost = unitCost * outstanding;
-      if (!(lineCost > 0) || cartonWaits(q, it, need, got ? null : out, restock)) return;
+      const lineCost = unitCost * outstanding + (ok ? Math.round((carton as Carton).shelf * (carton as Carton).rate) : 0);
+      if (!(lineCost > 0)) return;
       if (tripsCovering(trips, q, q.id, it.lineId).length) return;
       const sid = String(best.supplierId);
       if (!by.has(sid)) by.set(sid, { supplierId: sid, total: 0, lines: [] });
       const run = by.get(sid) as Run;
-      run.total += lineCost; run.lines.push({ q, it, qty, unitCost, lineCost });
+      run.total += lineCost; run.lines.push({ q, it, qty, unitCost: ok ? lineCost / qty : unitCost, lineCost, carton });
     });
   });
   return [...by.values()].sort((a, b) => b.total - a.total);

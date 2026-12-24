@@ -15,7 +15,8 @@ const b = { orders: [{ id: 552 }, { id: 554 }] };
 const r = (d) => pushRoute(d, b);
 
 // Before: every Ruth push opened Today. Now:
-t.check(r({ kind: 'trip.difference.decided', table: 'collection_trips', id: 't-1' }).id === 'trip', 'Ruth took Musa\'s check-in → the trip');
+t.check(r({ kind: 'trip.difference.decided', table: 'collection_trips', id: 't-1' }).id === 'trip', 'Ruth took Musa\'s check-in, no handed-in trip in the books → the trip');
+t.check(pushRoute({ kind: 'trip.difference.decided' }, { ...b, trip: null, handedIn: { state: 'in', stops: [] } }).id === 'trip/done', 'Ruth took Musa\'s check-in → the handed-in trip, where her answer shows');
 for (const kind of ['agent.change.decided', 'order.cancelled']) {
   const o = r({ kind, table: 'saved_quotes', id: '552' });
   t.check(o.id === 'orders/order' && o.params.id === 552, `${kind} → the order (#0552)`);

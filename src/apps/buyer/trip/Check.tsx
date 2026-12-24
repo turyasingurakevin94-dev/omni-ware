@@ -38,7 +38,7 @@ export function CheckCard(p: CheckProps): JSX.Element {
       {c.lines.map((l) => (step === 'taken' ? <Taken key={l.orderId + l.key} l={l} place={place} />
         : step === 'sent' ? <Sent key={l.orderId + l.key} l={l} who={musa} /> : <Differs key={l.orderId + l.key} l={l} place={place} />))}
       {step === 'sent' && <Band who={ruth} tone="ask" word={`Sent · ${rn} decides`} at={at(c.note ? c.note.at : null)} />}
-      {step !== 'differs' && <Steps b={p.b} musa={musa} ruth={ruth} step={step} said={!!c.note} />}
+      {step !== 'differs' && <Steps b={p.b} states={['done', c.note ? 'done' : 'next', step === 'taken' ? 'done' : 'now']} />}
       {step === 'differs' && p.onWhy && <button type="button" class="ow-b-ck-why" onClick={p.onWhy}>{`Tell ${rn} why`}</button>}
     </div>
   );
@@ -79,22 +79,25 @@ function Taken(p: { l: CheckLine; place: string }): JSX.Element {
   );
 }
 
-/** Musa counted → You say why → Ruth decides: done mint, Ruth's ring amber while she decides. */
-function Steps(p: { b: BuyerBooks; musa: Member | undefined; ruth: Member | undefined; step: 'sent' | 'taken'; said: boolean }): JSX.Element {
-  const me = p.b.me, mn = firstWord(p.musa?.name || 'The Store'), rn = firstWord(p.ruth?.name || 'Ruth');
-  const node = (m: Member | undefined, word: string, state: 'done' | 'now' | 'skip', tint?: 'me') => (
+/** Musa counted → You say why → Ruth decides: done mint, the one now ringed (amber for Ruth, navy for you), the rest dim. */
+export type StepState = 'done' | 'now' | 'next';
+export function Steps(p: { b: BuyerBooks; states: [StepState, StepState, StepState] }): JSX.Element {
+  const musa = byRole(p.b, 'store'), ruth = byRole(p.b, 'manager'), me = p.b.me;
+  const mn = firstWord(musa?.name || 'The Store'), rn = firstWord(ruth?.name || 'Ruth');
+  const node = (m: Member | undefined, word: string, state: StepState, tint?: 'me') => (
     <span class={cx('ow-b-ck-node', state)}>
       {m ? <Avatar initials={m.initials} tint={tint || m.tint} size={30} /> : <i />}
       <span>{word}</span>
     </span>
   );
+  const [a, y, r] = p.states;
   return (
     <div class="ow-b-ck-steps" role="img" aria-label={`${mn} counted, then you say why, then ${rn} decides`}>
-      {node(p.musa, `${mn} counted`, 'done')}
-      <i class="ow-b-ck-rail done" />
-      {node(me, 'You say why', p.said ? 'done' : 'skip', 'me')}
-      <i class={cx('ow-b-ck-rail', p.step === 'taken' && 'done')} />
-      {node(p.ruth, `${rn} decides`, p.step === 'taken' ? 'done' : 'now')}
+      {node(musa, `${mn} counted`, a)}
+      <i class={cx('ow-b-ck-rail', y !== 'next' && 'done')} />
+      {node(me, 'You say why', y, 'me')}
+      <i class={cx('ow-b-ck-rail', r !== 'next' && 'done')} />
+      {node(ruth, `${rn} decides`, r)}
     </div>
   );
 }

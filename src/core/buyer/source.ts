@@ -11,7 +11,7 @@
  * moves to Buying (orderLeaveDraft), inside the same write.
  */
 import type { Session, UGX } from '../types.ts';
-import type { AskWay, BuyerBooks } from './types.ts';
+import type { AskWay, BuyerBooks, YardWhy } from './types.ts';
 
 /** A line is named by its order and key (BLine.key: items[].lineId). */
 export interface PriceAnswer { orderId: number; key: string; cost: UGX }
@@ -73,6 +73,10 @@ export interface BuyerSource {
   undoStop(supplierId: string): Promise<void>;
   /** Back at the shop: the goods to the Store to count in, the cash back to Accounts. */
   handIn(): Promise<void>;
+  /** A carton far bigger than the order: ask Ruth for its shelf part (restock_buys held, for_line; B-3). Once. */
+  askCarton(orderId: number, lineId: string): Promise<void>;
+  /** The Store's check-in of a stop differs: tell Ruth why (buyer_handoffs yard_note, B-4). Once per stop. */
+  yardNote(tripId: string, why: YardWhy): Promise<void>;
 
   /* suppliers */
   /** A price the supplier told us by phone goes straight on the list (price.confirm). */

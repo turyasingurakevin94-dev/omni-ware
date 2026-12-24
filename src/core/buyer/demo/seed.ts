@@ -10,14 +10,18 @@
  *   trip      11:45 · the cash given, on the trip, no stop done yet
  *   empty     nothing to buy
  *   in        15:06 · handed in at 14:40; Musa's check-in of Owino differs (PVC pipe 4 in: you 12, the yard 11) (R2Answers B-2)
+ *   carton    11:15 · midday, and #0553 takes 1 box of wall plugs from Owino, who sells only cartons of 200:
+ *             the shelf part (199) is Ruth's to decide (R2Answers B-3). &carton=waiting|ok|no: asked at 11:20, Ruth's answer at 11:32
  *   taken     15:21 · the same, Denis told Ruth why at 15:10, Ruth took Musa's check-in at 15:20
  */
 import { at } from '../../time.ts';
 import type { Member, Ms } from '../../types.ts';
 import { BRIAN, DENIS, ESTHER, FAITH, GRACE, MOSES, MUSA, RUTH, people } from '../../demo/seed/people.ts';
+import { cartonOf } from '../rules.ts';
 import type { BLine, BOrder, BuyerBooks, Confirm, ListPrice, Supplier } from '../types.ts';
 
-export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken';
+export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton';
+export type CartonDemo = 'waiting' | 'ok' | 'no' | null;
 
 const DAY = '2026-10-17';
 export const tb = (hm: string): Ms => at(DAY, hm);
@@ -122,16 +126,26 @@ function handedIn(b: BuyerBooks, taken: boolean): void {
   }
 }
 
+/** #0553 also takes 1 box of wall plugs at Owino, who sells only cartons of 200 (about 14 months of selling). */
+function wallPlugs(os: BOrder[], answer: CartonDemo): Ms {
+  const o = os.find((x) => x.id === 553) as BOrder, l = line(2, 'Wall plugs', 1, 'box', 1500, 2000, SUP.owino);
+  const ask = answer ? { id: 'rb-1', status: answer === 'waiting' ? 'held' : answer === 'ok' ? 'planned' : 'cancelled', at: tb('11:20'), answeredAt: answer === 'waiting' ? null : tb('11:32') } : null;
+  l.carton = cartonOf(1, { units: 200, rate: 1500, forcedPack: true }, ask, { per: 200, unit: 'carton', perMonth: 199 / 14 });
+  o.lines.push(l);
+  return tb(!answer ? '11:15' : answer === 'waiting' ? '11:21' : '11:33');
+}
+
 export interface Seeded { books: BuyerBooks; now: Ms }
 
-export function seed(state: BuyerDemoState | null): Seeded {
+export function seed(state: BuyerDemoState | null, carton: CartonDemo = null): Seeded {
   const st = state || 'morning';
   const os = st === 'empty' ? orders().filter((o) => o.status !== 'draft') : orders();
   const me = team().find((m) => m.id === DENIS) as Member;
   const books: BuyerBooks = { me, team: team(), orders: os, suppliers: suppliers(), prices: prices(), trip: null, savedAt: 0 };
   let now = tb('9:00');
   const back = st === 'in' || st === 'taken';
-  if (st === 'midday' || st === 'cash' || st === 'trip' || back) { midday(os); now = tb('11:15'); }
+  if (st === 'midday' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
+  if (st === 'carton') now = wallPlugs(os, carton);
   if (st === 'cash' || st === 'trip' || back) {
     const given = st !== 'cash';
     now = tb(given ? '11:45' : '11:32');

@@ -21,12 +21,23 @@ const t = createReporter('buyer r2 e2e');
 const PAGE = 'file://' + path.join(ROOT, 'buyer.html');
 const shot = (p, name) => p.screenshot({ path: path.join(require('os').tmpdir(), `buyer-r2-${name}.png`), fullPage: true }).catch(() => {});
 
-async function open(b, q) {
+/** The demo, with one write refused by the "server" (the error state). */
+function refuse(kind) {
+  let v;
+  Object.defineProperty(window, 'owBuyerDemo', {
+    configurable: true,
+    get() { return v; },
+    set(x) { v = { ...x, buyerDemo: (q, o) => { const d = x.buyerDemo(q, o); return { ...d, [kind]: async () => { const e = new Error('Refused by the server'); e.kind = 'refused'; throw e; } }; } }; },
+  });
+}
+
+async function open(b, q, refused) {
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 } });
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   await p.route(/wa\.me|api\.whatsapp\.com/, (r) => r.abort());
+  if (refused) await p.addInitScript(refuse, refused);
   await p.goto(PAGE + q);
   await p.waitForTimeout(900);
   return {
@@ -64,6 +75,48 @@ async function open(b, q) {
     await s.clean('B-2 taken');
     await shot(s.p, 'taken');
     t.check(!s.errors.length, `no page errors (B-2) ${s.errors.join('; ')}`);
+
+    /* ---- B-3 · the carton card on the plan ---- */
+    const plan = async (q, refused) => {
+      const x = await open(b, q, refused);
+      await x.p.getByRole('link', { name: /^The trip/ }).first().click(); await x.p.waitForTimeout(600);
+      await x.p.getByRole('button', { name: /^Stop 2, Owino Plumbing/ }).first().click(); await x.p.waitForTimeout(300);
+      return x;
+    };
+    s = await plan('?demo&state=carton');
+    txt = await s.text();
+    t.check(/Owino Plumbing 2 lines #0553 541,500/.test(txt) && /A carton for the shelf\? · Ruth decides Wall plugs only cartons of 200 1 for #0553 1,500 199 for the shelf 298,500 · ~14 months Ask Ruth/.test(txt), 'B-3: the card: A carton for the shelf? · Ruth decides · only cartons of 200 · 1 for #0553 · 199 for the shelf 298,500 · ~14 months · Ask Ruth');
+    t.check(await s.p.locator('.ow-b-ctn-bar i').count() === 2, 'B-3: one bar, the order part and the shelf part');
+    await s.clean('B-3 ask');
+    await shot(s.p, 'carton-ask');
+    await s.btn('Ask Ruth').click(); await s.p.waitForTimeout(80);
+    t.check(/Asking…/.test(await s.text()), 'B-3: Asking… while it goes');
+    await s.p.waitForTimeout(700);
+    txt = await s.text();
+    t.check(/Waiting · Ruth Asked · 11:15/.test(txt) && /Ruth sees: A carton for the shelf\?/.test(txt) && !/Ask Ruth/.test(txt), 'B-3: then Waiting · Ruth · Asked · 11:15; Ruth sees: A carton for the shelf?');
+    t.check(/Owino Plumbing 2 lines #0553 541,500/.test(txt), 'B-3: waiting, the stop goes on without the shelf part');
+    await shot(s.p, 'carton-waiting');
+    t.check(!s.errors.length, `no page errors (B-3 ask) ${s.errors.join('; ')}`);
+
+    s = await plan('?demo&state=carton&carton=ok');
+    txt = await s.text();
+    t.check(/Owino Plumbing 3 lines #0553 840,000/.test(txt) && /Shelf part OK · Ruth 11:32/.test(txt) && /Joins the stop \+298,500/.test(txt), 'B-3: Shelf part OK · Ruth 11:32 · Joins the stop +298,500 · the stop 840,000');
+    await s.clean('B-3 ok'); await shot(s.p, 'carton-ok');
+    s = await plan('?demo&state=carton&carton=no');
+    txt = await s.text();
+    t.check(/Order only · Ruth 11:32/.test(txt) && /199 stay unbought/.test(txt) && /Buy 1 box for #0553 1,500/.test(txt) && /if Owino sells only cartons: Not found → another supplier/.test(txt), 'B-3: Order only · 199 stay unbought · Buy 1 box for #0553 · the mono note');
+    await s.clean('B-3 no'); await shot(s.p, 'carton-no');
+
+    s = await plan('?demo&state=carton&offline=1');
+    await s.btn('Ask Ruth').click(); await s.p.waitForTimeout(800);
+    txt = await s.text();
+    t.check(/Offline · saved ?1 to send/.test(txt) && /Asks when back/.test(txt), 'B-3: offline: Offline · saved · 1 to send · Asks when back');
+    await shot(s.p, 'carton-offline');
+    s = await plan('?demo&state=carton', 'askCarton');
+    await s.btn('Ask Ruth').click(); await s.p.waitForTimeout(800);
+    txt = await s.text();
+    t.check(/Not asked Try again/.test(txt) && /Ask Ruth/.test(txt), 'B-3: refused: Not asked · Try again, the card stays');
+    await shot(s.p, 'carton-error');
   } finally { await b.close(); }
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

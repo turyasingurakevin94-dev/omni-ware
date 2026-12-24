@@ -47,5 +47,67 @@ const { buyerDemo } = require(path.join(ROOT, 'src/core/buyer/demo/index.ts'));
     t.check(R.yardWords('gave', 'Owino', 11) === 'Owino loaded 11 · I counted wrong' && R.yardWords('road', 'Owino', 11) === 'It fell off or broke on the road' && R.yardWords('dunno', 'x', 1) === 'I don’t know', 'the three reasons, in the board’s words');
   }
 
+  /* ---- B-3 · the carton ask: one rule (rules.cartonOf), read by the books and the demo ---- */
+  {
+    const out = { units: 200, rate: 1500, forcedPack: true };
+    t.check(R.cartonOf(1, out, null).state === 'ask' && R.cartonOf(1, out, null).shelf === 199, 'cartonOf: 199 for the shelf over 10 × the order of 1: ask');
+    t.check(R.cartonOf(20, out, null) === null && R.cartonOf(1, { ...out, forcedPack: false }, null) === null, 'cartonOf: a shelf part under 10 × the order, or a supplier selling singles: nothing to ask');
+    t.check(R.cartonOf(1, out, { status: 'held', at: 1 }).state === 'waiting' && R.cartonOf(1, out, { status: 'planned', at: 1 }).state === 'ok'
+      && R.cartonOf(1, out, { status: 'on_trip', at: 1 }).state === 'ok' && R.cartonOf(1, out, { status: 'cancelled', at: 1 }).state === 'no', 'held → waiting · planned / on the trip → ok · cancelled → no');
+    t.check(R.cartonOf(1, out, null, { per: 200, unit: 'carton', perMonth: 199 / 14 }).months === 14, '~14 months of selling');
+    t.check(R.cartonAdds(R.cartonOf(1, out, { status: 'planned', at: 1 })) === 298500 && R.cartonAdds(R.cartonOf(1, out, null)) === 0, 'only Shelf part OK adds 298,500 to the stop');
+  }
+  {
+    const NOW = Date.parse('2026-10-17T08:15:00Z'), iso = (ms) => new Date(ms).toISOString();
+    const raw = (restock) => ({
+      session: { userId: 'u-buyer', shopId: 'shop', shopName: 'Mukasa', role: 'buyer', name: 'Denis' },
+      members: [{ user_id: 'u-buyer', role: 'buyer', display_name: 'Denis' }, { user_id: 'u-ruth', role: 'manager', display_name: 'Ruth' }],
+      staff: [{ id: 'ST001', name: 'Denis', user_id: 'u-buyer', role: 'buyer' }], agents: [],
+      suppliers: [{ id: 's-ow', name: 'Owino Plumbing', phone: '0772000001', location: 'Owino' }],
+      products: [{ id: 'pw', name: 'Wall plugs', variants: [] }, { id: 'pp', name: 'PVC pipe 4 in', variants: [] }],
+      prices: [
+        { id: 1, product_id: 'pw', variant_idx: null, supplier_id: 's-ow', wholesale: 1500, retail: null, pack_qty: 200, pack_unit: 'carton', date: '2026-10-16', unit: 'box' },
+        { id: 2, product_id: 'pp', variant_idx: null, supplier_id: 's-ow', wholesale: 45000, retail: 45000, pack_qty: 0, date: '2026-10-16', unit: 'pcs' },
+      ],
+      quotes: [{ id: 553, status: 'awaiting_goods', client_name: 'Ggaba Stores', voided: false, payload: { createdAt: iso(NOW - 60 * 60000), items: [
+        { lineId: 'p', productId: 'pp', productName: 'PVC pipe 4 in', qty: 12, unit: 'pcs', price: 45000, sellPrice: 56000, supplierId: 's-ow' },
+        { lineId: 'w', productId: 'pw', productName: 'Wall plugs', qty: 1, unit: 'box', price: 1500, sellPrice: 2000, supplierId: 's-ow' },
+      ] } }],
+      trips: [], handoffs: [], restock, phones: {}, keep: { pay: {}, off: [] }, now: NOW,
+    });
+    let b = Rows.booksOf(raw([]));
+    const wl = (x) => x.orders[0].lines.find((l) => l.key === 'w');
+    t.check(wl(b).carton && wl(b).carton.state === 'ask' && wl(b).carton.shelf === 199 && wl(b).carton.per === 200 && wl(b).carton.packUnit === 'carton', 'the books: the wall plugs ask Ruth (only cartons of 200, 199 for the shelf)');
+    t.check(b.trip.stops[0].planned === 541500, `ask / waiting: the stop is the order's part only, 541,500 (got ${b.trip.stops[0].planned})`);
+    b = Rows.booksOf(raw([{ id: 'rb1', for_line: '553:w', status: 'held', created_at: iso(NOW) }]));
+    t.check(wl(b).carton.state === 'waiting' && wl(b).carton.askedAt === NOW && b.trip.stops[0].planned === 541500, 'held: Waiting · Ruth, the stop unchanged');
+    b = Rows.booksOf(raw([{ id: 'rb1', for_line: '553:w', status: 'planned', created_at: iso(NOW) }]));
+    t.check(wl(b).carton.state === 'ok' && b.trip.stops[0].planned === 840000 && b.trip.stops[0].lines.length === 2, 'Shelf part OK: the carton joins the stop, 541,500 → 840,000');
+    b = Rows.booksOf(raw([{ id: 'rb1', for_line: '553:w', status: 'cancelled', created_at: iso(NOW) }]));
+    t.check(wl(b).carton.state === 'no' && b.trip.stops[0].planned === 541500, 'Order only: only the order’s part');
+
+    // The write: one restock_buys row, as 0151 reads it.
+    const TR = require(path.join(ROOT, 'src/core/buyer/supabase/trip.ts'));
+    const ins = [];
+    const sb = { from: (tbl) => ({ insert: (row) => { ins.push([tbl, row]); return Promise.resolve({ data: null, error: null }); } }) };
+    await TR.askCarton(sb, raw([]).session, raw([]), 553, 'w');
+    const [tbl, row] = ins[0] || [];
+    t.check(tbl === 'restock_buys' && row.status === 'held' && row.for_line === '553:w' && row.qty === 199 && row.unit === 'box' && row.supplier_id === 's-ow'
+      && row.price === 1500 && row.product_id === 'pw' && row.variant_idx === null && row.created_by === 'u-buyer' && row.shop_id === 'shop', 'askCarton: restock_buys {held, for_line 553:w, qty 199, unit, supplier, price 1,500, product, created_by}');
+    try { await TR.askCarton(sb, raw([]).session, raw([{ id: 'rb1', for_line: '553:w', status: 'held' }]), 553, 'w'); t.check(false, 'asked twice should refuse'); }
+    catch (e) { t.check(e.kind === 'refused' && ins.length === 1, 'asked already: refused, nothing written'); }
+  }
+  {
+    const d = buyerDemo('?demo&state=carton', { instant: true });
+    let b = await d.books();
+    const plugs = (x) => x.orders.find((o) => o.id === 553).lines.find((l) => l.name === 'Wall plugs');
+    t.check(plugs(b).carton.state === 'ask' && R.tripPlan(b).stops.find((s) => s.supplierId === 's-owino').planned === 541500, 'demo carton: Ask Ruth, Owino 541,500');
+    await d.askCarton(553, plugs(b).key);
+    b = await d.books();
+    t.check(plugs(b).carton.state === 'waiting', 'demo: asked → Waiting · Ruth');
+    const ok = await buyerDemo('?demo&state=carton&carton=ok', { instant: true }).books();
+    t.check(R.tripPlan(ok).stops.find((s) => s.supplierId === 's-owino').planned === 840000, 'demo carton=ok: Owino 840,000');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })();

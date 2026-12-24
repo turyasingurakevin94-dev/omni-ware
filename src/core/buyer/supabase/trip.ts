@@ -16,7 +16,7 @@ import { selectAll } from '../../supabase/read.ts';
 import { ok } from '../../supabase/write.ts';
 import { paidShares } from '../rules.ts';
 import type { StopCount } from '../source.ts';
-import { gotOf, priceRowOf, roundOrder, runsToGo, stem, tripPlanFor, type Run } from './buy.ts';
+import { gotOf, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanFor, type Run } from './buy.ts';
 import { setOff, setStopPay } from './keep.ts';
 import { buyable, quoteOf } from './order.ts';
 import { readFail, readRow } from './read.ts';
@@ -29,7 +29,10 @@ const namesOf = (raw: Raw, sids: string[]): string => {
   const n = sids.map((x) => shortName(raw, x));
   return n.length > 2 ? n.slice(0, 2).join(', ') + ' +' + (n.length - 2) : n.join(' and ');
 };
-const runsOf = (raw: Raw, trips: Row[] = raw.trips): Run[] => roundOrder(runsToGo(raw.quotes.map(quoteOf).filter(buyable(raw.cancelAsked)), trips, raw.prices.map(priceRowOf), raw.restock, raw.now), raw.suppliers);
+const runsOf = (raw: Raw, trips: Row[] = raw.trips): Run[] => {
+  const qs = raw.quotes.map(quoteOf);
+  return roundOrder(runsToGo(qs.filter(buyable(raw.cancelAsked)), trips, raw.prices.map(priceRowOf), raw.restock, raw.now, soldPerMonth(qs, raw.now)), raw.suppliers);
+};
 const roundCash = (raw: Raw, rid: string): Row | null => raw.handoffs.filter((h) => h.kind === 'trip_cash' && h.status !== 'withdrawn' && String((h.payload || {}).round || '') === rid).slice(-1)[0] || null;
 
 /** W12 buyer.html:3861 cashask (and 4481 tcashask for a round already out with no cash ask). */
@@ -135,6 +138,14 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
     };
   });
   for (const r of rows) await ok(sb.from('collection_trips').insert(r));
+  // A carton's shelf part Ruth let go rides inside its order line: its restock row goes on this trip (buyer.html:5947).
+  for (let i = 0; i < runs.length; i++) {
+    for (const l of runs[i].lines) {
+      if (l.carton && l.carton.state === 'ok' && l.carton.askId) {
+        await ok(sb.from('restock_buys').update({ status: 'on_trip', trip_id: rows[i].id }).eq('shop_id', s.shopId).eq('id', l.carton.askId).eq('status', 'planned'));
+      }
+    }
+  }
   // The cash belongs to this round from now on (0151).
   await ok(sb.from('buyer_handoffs').update({ payload: { ...(ask.payload || {}), round: stem(rows[0].id), v: 2 } }).eq('shop_id', s.shopId).eq('id', ask.id));
   setOff(s.userId, s.shopId, []);
@@ -225,8 +236,32 @@ export async function handIn(sb: Sb, s: Session, raw: Raw, now: number): Promise
     const pay = { own: false, amount: none ? 0 : Math.round(Number(P.amount) || 0), receipt: 'none', at };
     await ok(sb.from('collection_trips').update({ status: 'collected', collected_at: at, lines, pay }).eq('shop_id', s.shopId).eq('id', t.id));
   }
+  // The cartons' shelf parts came with their lines (buyer.html:5952 restockCollected).
+  for (const t of ready) {
+    for (const r of raw.restock.filter((x) => x.for_line && x.status === 'on_trip' && String(x.trip_id) === String(t.id))) {
+      await ok(sb.from('restock_buys').update({ status: 'collected' }).eq('shop_id', s.shopId).eq('id', r.id));
+    }
+  }
   for (const t of ready) {
     await sb.rpc('trip_prices_to_list', { p_shop_id: s.shopId, p_trip_id: t.id }).then(() => undefined, () => undefined);
     setStopPay(s.userId, String(t.id), null);
   }
+}
+
+/**
+ * B-3 buyer.html:3570 cartonask: ask Ruth for a carton's shelf part — the restock_buys row 0151 reads (held,
+ * for_line = order:line, the shelf part at the carton's rate); its trigger pushes carton.ask to the Manager.
+ * Once: a line already asked is refused.
+ */
+export async function askCarton(sb: Sb, s: Session, raw: Raw, orderId: number, lineId: string): Promise<void> {
+  const hit = runsOf(raw).flatMap((r) => r.lines.map((l) => ({ r, l }))).find(({ l }) => Number(l.q.id) === Number(orderId) && String(l.it.lineId) === String(lineId));
+  const c = hit && hit.l.carton;
+  if (!hit || !c) throw dataError('refused', 'That line has changed');
+  if (c.state !== 'ask') throw dataError('refused', 'Asked already', 'asked');
+  const it = hit.l.it;
+  await ok(sb.from('restock_buys').insert({
+    id: crypto.randomUUID(), shop_id: s.shopId, product_id: it.productId, variant_idx: it.variantIdx == null ? null : it.variantIdx,
+    qty: c.shelf, unit: String(it.unit || ''), supplier_id: hit.r.supplierId, price: Math.round(c.rate), status: 'held',
+    for_line: `${orderId}:${lineId}`, created_by: s.userId,
+  }));
 }

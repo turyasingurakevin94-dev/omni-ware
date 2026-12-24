@@ -59,6 +59,27 @@ export interface BLine {
   switchedFrom: string | null;
   /** What came in (items[].receivedQty); null before the trip comes back. */
   got: number | null;
+  /** Its supplier sells only whole cartons, far more than the order: the shelf part is Ruth's (rules.cartonOf). */
+  carton?: Carton | null;
+}
+
+/** A carton's shelf part asked of the Manager (restock_buys for_line, 0151; R2Answers B-3). */
+export interface Carton {
+  /** ask: not asked yet · waiting: Ruth decides · ok: Shelf part OK (it joins the stop) · no: Order only. */
+  state: 'ask' | 'waiting' | 'ok' | 'no';
+  /** The rest of the carton, for the shelf; the whole carton; what a unit costs in it. */
+  shelf: number;
+  units: number;
+  rate: UGX;
+  /** "only cartons of 200". */
+  per: number;
+  packUnit: string;
+  /** About how many months the shelf part lasts at what sells (null: nothing sold to go by). */
+  months: number | null;
+  /** The restock_buys row once asked, when asked and (where the books say) answered. */
+  askId: string | null;
+  askedAt: Ms | null;
+  answeredAt: Ms | null;
 }
 
 /** saved_quotes.status as the Buyer meets it. */

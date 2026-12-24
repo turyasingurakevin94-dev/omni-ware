@@ -4,7 +4,7 @@
  * stands in for would, after a short wait so "Sending…" is seen.
  *
  *   ?demo                 09:00, every line to ask
- *   &state=midday|cash|trip|empty|in|taken
+ *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)
  *   &offline=1            no signal: writes are refused as offline (the outbox keeps them)
  */
 import { dataError } from '../../datasource.ts';
@@ -12,7 +12,7 @@ import type { Session, UGX } from '../../types.ts';
 import { readyForBuying, tripPlan, withStopDone } from '../rules.ts';
 import type { BuyerSource, PriceAnswer, StopCount } from '../source.ts';
 import type { AskWay, BLine, BOrder, BuyerBooks, Confirm } from '../types.ts';
-import { seed, type BuyerDemoState } from './seed.ts';
+import { seed, type BuyerDemoState, type CartonDemo } from './seed.ts';
 
 const WRITE_MS = 250;
 const copy = <T>(x: T): T => structuredClone(x);
@@ -22,15 +22,16 @@ export interface BuyerDemo extends BuyerSource {
   readonly shop: BuyerBooks;
 }
 
-export function readState(search: string): { state: BuyerDemoState | null; offline: boolean } {
+export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
-  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' ? s : null, offline: q.get('offline') === '1' };
+  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' ? s : null, offline: q.get('offline') === '1',
+    carton: q.get('carton') === 'waiting' || q.get('carton') === 'ok' || q.get('carton') === 'no' ? q.get('carton') as CartonDemo : null };
 }
 
 export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } = {}): BuyerDemo {
   const f = readState(search);
-  const { books: b, now } = seed(f.state);
+  const { books: b, now } = seed(f.state, f.carton);
   const session: Session = { userId: b.me.id, shopId: 'shop-mukasa', shopName: 'Mukasa Hardware', role: 'buyer', name: b.me.name };
   const clock = () => now;
 
@@ -135,6 +136,19 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
       if (!b.trip || !s) throw dataError('missing', 'No such stop');
       if (b.trip.state === 'in') throw dataError('refused', 'Already handed in');
       s.paid = null; s.done = false; s.doneAt = null;
+    }),
+    askCarton: (id, key) => later(() => {
+      const c = lineOf(order(id), key).carton;
+      if (!c) throw dataError('refused', 'That line has changed');
+      if (c.state !== 'ask') throw dataError('refused', 'Asked already', 'asked');
+      c.state = 'waiting'; c.askedAt = clock(); c.askId = 'rb-' + id + '-' + key;
+    }),
+    yardNote: (tripId, why) => later(() => {
+      const t = b.trip && b.trip.state === 'in' ? b.trip : b.handedIn;
+      const c = t ? t.stops.map((x) => x.check).find((x) => x && x.tripId === tripId) : null;
+      if (!c || !c.lines.length) throw dataError('refused', 'The check-in matches');
+      if (c.note) throw dataError('refused', 'Sent already', 'sent');
+      c.note = { why, at: clock() };
     }),
     handIn: () => later(() => {
       if (!b.trip) throw dataError('missing', 'No trip');

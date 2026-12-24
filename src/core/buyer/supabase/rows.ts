@@ -16,7 +16,7 @@ import { membersOf } from '../../supabase/rows.ts';
 import { dayOf } from '../../time.ts';
 import type { Member, Ms, Session } from '../../types.ts';
 import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, CheckLine, Confirm, ListPrice, Stop, StopCheck, Supplier, Trip, YardWhy } from '../types.ts';
-import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
+import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
 import type { Keep } from './keep.ts';
 import { agedOff, buyable, confirmState, createdMs, priceWaits, quoteOf, received, SHELF, type Q } from './order.ts';
 
@@ -241,10 +241,16 @@ export function booksOf(raw: Raw): BuyerBooks {
   const team = membersOf(raw.members, raw.staff, [], s.userId);
   const me: Member = team.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: null, presenceSince: null, inChat: null, typingIn: null };
   const prices = raw.prices.map(priceRowOf);
-  const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now);
+  const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now, soldPerMonth(quotes, raw.now));
   const held = raw.cancelAsked || [];
   const orders = quotes.filter((q) => !q.voided && !q.cancelledAt && !agedOff(q, raw.now) && LIVE.includes(q.status))
     .map((q) => ({ ...orderOf(q, raw.products, raw.trips), hold: held.includes(Number(q.id)) ? 'cancel' as const : null, test: !!q.qa }));
+  // A carton far bigger than the order (rules.cartonOf), on the line it is for.
+  runs.forEach((r) => r.lines.forEach((l) => {
+    if (!l.carton) return;
+    const line = orders.find((o) => o.id === Number(l.q.id))?.lines.find((x) => x.key === String(l.it.lineId));
+    if (line) line.carton = l.carton;
+  }));
   const trip = tripOf(raw, runs);
   return {
     me, team, orders,
