@@ -8,7 +8,7 @@
  * across the old books and a fresh start) it opened one of them at random
  * and never said which. Now:
  *
- *   1. One block, the same in all seven apps, decides it. Each app passes
+ *   1. One block, the same in the five old-style apps, decides it. Each app passes
  *      it the memberships it may open, and reads the shop's age with them.
  *   2. One shop: no question. Two or more: the person chooses, newest shop
  *      first, and the choice is kept on this phone for every app. Switching
@@ -27,8 +27,6 @@ const t = createReporter('shop picker');
 const APPS = {
   manager: ['manager', 'owner', 'admin'],
   sales: ['sales', 'owner', 'admin', 'manager'],
-  store: ['store', 'owner', 'admin', 'manager', 'staff'],
-  buyer: ['buyer', 'owner', 'admin', 'manager'],
   accounts: ['accounts', 'owner', 'admin', 'manager'],
   sourcing: ['sourcing', 'owner', 'admin'],
   owner: ['owner', 'admin'],
@@ -39,7 +37,8 @@ const blockOf = (src, app) => {
   if (i < 0 || j < 0) throw new Error(app + '.html: the shop block is missing');
   return src.slice(i, j);
 };
-const srcs = Object.fromEntries(Object.keys(APPS).map(a => [a, read(a === 'buyer' || a === 'store' ? `old/${a}.html` : a + '.html')])) // the Buyer and the Store are switched: the old pages' block;
+// The Buyer and the Store old pages, with their copies of the block, went on 2026-12-24; the new apps choose through src/core/shop-choice.ts.
+const srcs = Object.fromEntries(Object.keys(APPS).map(a => [a, read(a + '.html')]));
 
 /* ---------------- 1. one block, every app ---------------- */
 const block = blockOf(srcs.manager, 'manager');
@@ -157,16 +156,13 @@ const flush = () => new Promise(r => setImmediate(r));
   const KEPT = {
     manager: ["function meKey(){ return shopScoped('ow-manager-me:'", "function dayLogKey(){ return shopScoped('ow-manager-day:'"],
     sales: ["function draftKey(){ return shopScoped('ow-sales-draft:'", "function nwDraftsKey(){ return shopScoped('ow-sales-drafts:'"],
-    store: ["const DRAFT_KEY = () => shopScoped('ow-store-picks:'", "const CT_KEY = () => shopScoped('ow-store-count:'"],
-    buyer: ["const TRIP_DRAFT_KEY = () => shopScoped('ow-buyer-trip:'", "const PHONES_KEY = () => shopScoped('ow-buyer-phones')"],
   };
   for (const [app, keys] of Object.entries(KEPT)) {
     t.check(keys.every(k => srcs[app].includes(k)), `${app}: its drafts on the phone are kept per shop`);
   }
-  t.check(!/localStorage\.(get|set)Item\('ow-buyer-phones'/.test(srcs.buyer), 'buyer: a supplier\'s number kept on the phone is never read across shops');
 
   /* ---------------- 4. the switch ---------------- */
-  for (const app of ['manager', 'sales', 'store', 'buyer', 'accounts', 'owner']) {
+  for (const app of ['manager', 'sales', 'accounts', 'owner']) {
     const src = srcs[app];
     t.check(/\$\{S\.shopCount > 1 \? [`'][^\n]*data-act="switchshop"/.test(src) && src.includes('ACT.switchshop = () => switchShop();'),
       `${app}: a login with more than one shop can switch, and nobody else sees it`);

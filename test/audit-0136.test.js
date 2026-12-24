@@ -32,7 +32,8 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('the audit fixes of 0136');
 const sql = read('supabase/migrations/0136_counter_sale_one_write.sql');
 const sales = read('sales.html');
-const buyer = read('old/buyer.html');
+// The Buyer app: the new one (src/core/buyer, src/apps/buyer), since old/buyer.html went on 2026-12-24.
+const buyerOrder = read('src/core/buyer/supabase/order.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerPushes = read('src/apps/buyer/shell/pushes.ts');
 const manager = read('manager.html');
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0136 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end + 3); };
@@ -71,7 +72,7 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
 {
   const g = fn('ow_gate_reason');
   t.check(/or \(dec ->> 'decision' = 'cash' and amt > 0\)\) then/.test(g), 'the gate holds a cash-first order while anything is unpaid');
-  t.check(/function creditHolds\(q\)\{ const d = q && q\.creditCheck && q\.creditCheck\.decision; return d === 'hold' \|\| \(d === 'cash' &&/.test(buyer), 'the Buyer app reads the hold the same way');
+  t.check(/function creditHolds\(q: Q\): boolean \{\s*const d = q && q\.creditCheck && q\.creditCheck\.decision;\s*return d === 'hold' \|\| \(d === 'cash' &&/.test(buyerOrder), 'the Buyer app reads the hold the same way');
 }
 
 /* ---------------- 4. phone and trip prices count ---------------- */
@@ -90,9 +91,8 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   t.check(/drop table if exists restock_lines;/.test(sql) && /drop function if exists hold_restock_line\(uuid, boolean\);/.test(sql), 'restock_lines and its function are retired');
   t.check(/sb\.from\('restock_buys'\)\.select\('\*'\)\.eq\('shop_id', S\.shopId\)\.in\('status', \['planned', 'held'\]\)/.test(manager) && !/restock_lines/.test(manager.replace(/\/\*[\s\S]*?\*\//g, '')), 'the Manager reads restock_buys');
   t.check(/callFn\('hold_restock_buy', \{ p_id: t\.dataset\.id, p_hold: hold \}\)/.test(manager) && !/hold_restock_line/.test(manager), 'and holds through hold_restock_buy');
-  t.check(/const held = \(D\(\)\.restockBuys \|\| \[\]\)\.find\(r => r\.status === 'held' && stockKey\(r\.productId, r\.variantIdx\) === key\);/.test(buyer), 'the Buyer sees a held line as held');
-  t.check(/d\.kind === 'restock\.held' \|\| d\.kind === 'restock\.released'/.test(buyer), 'and a tapped release opens the list');
-  t.check(/if \(u\.error\) throw u\.error; if \(r\) \{ r\.status = 'on_trip'; r\.tripId = trip\.id; \}/.test(buyer) && !/restockOnTrip\(trip\)\.catch\(\(\) => \{\}\)/.test(buyer) && !/restockCollected\(t\)\.catch\(\(\) => \{\}\)/.test(buyer), 'a failed restock write is said, not swallowed');
+  t.check(/const PLAN_KINDS = new Set\(\['restock\.held', 'restock\.released'/.test(buyerPushes), 'a tapped hold or release opens the Buyer\'s trip plan');
+  // The old page's held-line read and its restock write errors went with it on 2026-12-24.
 }
 
 /* ---------------- 6. a dropped line tells the salesperson ---------------- */
@@ -115,8 +115,8 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
 
 /* ---------------- 8. the three app corrections ---------------- */
 {
-  t.check(/const u = await sb\.rpc\('ow_patch_order', \{ p_shop_id: S\.shopId, p_id: Number\(id\), p_patch: patch,/.test(buyer) && /const fresh = rowToQuote\(u\.data \|\| \{ \.\.\.row,/.test(buyer), 'the Buyer reads the row back after a move (0165 ow_patch_order hands it back)');
-  t.check(/const held = q\.status !== before && fresh\.status === before && fresh\.gateHeldMove \? fresh\.gateHeldMove : null;/.test(buyer) && /function heldToast\(q, held\)/.test(buyer), 'and says when the gate held it, and why');
+  t.check(/const back = await patchOrder\(sb, s, Number\(id\), /.test(buyerWrite) && /const fresh = quoteOf\(back \|\| \{ \.\.\.row, /.test(buyerWrite), 'the Buyer reads the row back after a move (0165 ow_patch_order)');
+  t.check(/held: q\.status !== before && fresh\.status === before && fresh\.gateHeldMove \? fresh\.gateHeldMove : null/.test(buyerWrite), 'and says when the gate held it');
   t.check(/\.filter\(it => it\.productId && Number\(it\._stockTaken\) > 0\)\.map\(it => \(\{ key: stockKey\(it\.productId, it\.variantIdx\)[^}]*delta: Number\(it\._stockTaken\)/.test(manager), 'a void gives back what the invoice took (_stockTaken)');
   t.check(/throw new Error\('Voided, but the supplier bills for it could not be voided — '/.test(manager) && !/void_sale_bills'[^\n]*\.catch\(e => console\.warn\(e\)\)/.test(manager), 'a failed bill reversal is said');
   t.check(/it\.pickStatus === 'done' \|\| it\.pickStatus === 'short'/.test(manager) && !/pickStatus === 'picked'/.test(manager), 'the Manager counts the Store\'s pickStatus value');

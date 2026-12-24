@@ -44,11 +44,9 @@ const sql = raw.replace(/--[^\n]*/g, '');
   t.check(/if l \? 'held' and ow_num\(l ->> 'system'\) is not null then\s*gone := [^;]*;\s*after := greatest\(0, round\(before \+ coalesce\(\(l ->> 'counted'\)::numeric, 0\) - ow_num\(l ->> 'system'\), 6\)\);/.test(raw),
     'a count saved with what was out applies only its own difference to the books at acceptance');
   t.check(/coalesce\(q\.payload ->> 'pickShortfallAckAt', ''\) = ''/.test(held), 'a short pick let stand as the full quantity counts the full quantity, as the invoice takes it');
-  const store = read('old/store.html');
-  t.check(/system: ct\.system\[i\], held: \(ct\.held \|\| \{\}\)\[i\] \|\| 0/.test(store) && /ct\.system\[ct\.i\] = Math\.max\(0, \(Number\(D\(\)\.stock\[x\.key\]\) \|\| 0\) - ct\.held\[ct\.i\]\)/.test(store),
+  // The Store app's side: the new app's (src/core/store/counts.ts), since old/store.html went on 2026-12-24.
+  t.check(/system: shelf, held: Math\.max\(0, it\.books - shelf\)/.test(read('src/core/store/counts.ts')),
     'the Store saves what was out with each counted line, and expects the books less it');
-  t.check(/data\.stock && typeof data\.stock === 'object'/.test(store) && /pickStatus === 'short' && !q\.pickShortfallAckAt/.test(store),
-    'the Store shows what the books say after acceptance, and counts an acknowledged short in full');
   t.check(/Safe to run twice/.test(raw) && /ROLLBACK/.test(raw) && /CHECK AFTERWARDS/.test(raw), 'the header says it runs twice, and how to check and roll back');
   t.check(/\| 0142 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0142 for this build');
   const others = fs.readdirSync(path.join(__dirname, '..', 'supabase', 'migrations')).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort()

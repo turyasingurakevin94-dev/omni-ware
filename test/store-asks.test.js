@@ -9,8 +9,8 @@
  *      named colleague a handover); each ask and answer is pushed.
  *   2. receive_trip v2: a line with no order goes on the shelf, and the
  *      yard's reason rides on the line as yardWhy.
- *   3. store.html reads the asks, answers a handover through the function,
- *      and sends the reason with the count.
+ *   3. The Store app (src/core/store/supabase) reads the asks, answers a handover
+ *      through the function, and sends the reason with the count.
  *   4. On a real database when OW_PG names one: every migration, then
  *      test/fixtures/store-asks-scenario.sql.
  *
@@ -24,7 +24,8 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('store asks (0157)');
 const sql = read('supabase/migrations/0157_store_asks.sql');
-const store = read('old/store.html');
+// The Store app: the new app's reads and writes (src/core/store/supabase), since old/store.html went on 2026-12-24.
+const store = ['read', 'rows', 'yard'].map(f => read(`src/core/store/supabase/${f}.ts`)).join('\n');
 const fnBody = name => { const i = sql.indexOf(`create or replace function ${name}(`); if (i < 0) return ''; return sql.slice(i, sql.indexOf('$$;', i) + 3); };
 
 /* ---------------- 1. the asks ---------------- */
@@ -49,9 +50,9 @@ t.check(/\| 0157 \| /.test(read('docs/decision-rights.md')), 'docs/decision-righ
 
 /* ---------------- 3. the store app ---------------- */
 // Round 5 (0164): the asks come in the snapshot, like everything the yard reads.
-t.check(/const \{ products, units, log, orders: quotes, trips, staff, customers, agents, counts, reports, returns, suppliers, asks \} = sn;/.test(store) && /asks: asks == null \? null : asks\.map\(rowToAsk\)/.test(store), 'the store app reads the asks (in the snapshot since 0164)');
-t.check(/sb\.rpc\('answer_store_ask', \{ p_id: t\.dataset\.id, p_status: 'accepted'/.test(store) && !/from\('store_asks'\)\.update/.test(store), '"I\'ve got it" answers through answer_store_ask, never a direct update');
-t.check(/why && why\[i\] \? \{ why: why\[i\] \} : \{\}/.test(store), 'the check-in sends the yard\'s reason with the count');
+t.check(/sb\.rpc\('store_snapshot', /.test(store) && /asks: \(\(d\.asks \|\| \[\]\) as Row\[\]\)\.map\(askOf\)/.test(store), 'the store app reads the asks (in the snapshot since 0164)');
+t.check(/sb\.rpc\('answer_store_ask', \{ p_id: id, p_status: 'accepted'/.test(store) && !/from\('store_asks'\)\.update/.test(store), '"I\'ve got it" answers through answer_store_ask, never a direct update');
+t.check(/\.\.\.\(c && c\.why \? \{ why: c\.why \} : \{\}\)/.test(store), 'the check-in sends the yard\'s reason with the count');
 
 /* ---------------- 4. on a real database ---------------- */
 const conn = process.env.OW_PG;

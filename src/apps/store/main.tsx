@@ -1,7 +1,7 @@
 /*
  * The Store app (docs/spec/04-screens-store.md, the canvas "Store — in the agent app's
  * language", docs/canvas/store-agent/). Built by tools/build-app.js into store.html at the
- * root (switched 2026-11-12, docs/rebuild.md; the old page is old/store.html); ?demo opens
+ * root (switched 2026-11-12, docs/rebuild.md; the old page, old/store.html, was retired on 2026-12-24); ?demo opens
  * the sample day (src/core/store/demo).
  */
 import { render } from 'preact';

@@ -6,7 +6,7 @@
  *   1. The SQL: a Store login reads no shop table but the few the yard works
  *      in; what it needs comes from store_snapshot with every money key taken
  *      out; its writes go through functions that touch only its own fields.
- *   2. store.html reads the snapshot and writes through those functions, and
+ *   2. The Store app (src/core/store, src/apps/store) reads the snapshot and writes through those functions, and
  *      sends no prices with a return.
  *   3. On a real database when OW_PG names one: every migration, then
  *      test/fixtures/store-no-money-scenario.sql.
@@ -21,7 +21,10 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('no money on a Store phone (0159)');
 const sql = read('supabase/migrations/0159_store_no_money.sql');
-const store = read('old/store.html');
+// The Store app: the new one (src/core/store, src/apps/store), since old/store.html went on 2026-12-24.
+const walk = d => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+const storeFiles = [...walk('src/core/store'), ...walk('src/apps/store')];
+const store = storeFiles.map(f => read(f)).join('\n');
 const fn = name => { const i = sql.indexOf(`create or replace function ${name}(`); return i < 0 ? '' : sql.slice(i, sql.indexOf('$$;', i) + 3); };
 
 /* ---------------- 1. the SQL ---------------- */
@@ -41,7 +44,7 @@ t.check(/\| 0160 \| /.test(read('docs/decision-rights.md')) && /function ow_stor
 
 /* ---------------- 2. the app ---------------- */
 t.check(/sb\.rpc\('store_snapshot'/.test(store) && /sb\.rpc\('store_patch_order'/.test(store) && /sb\.rpc\('store_patch_trip'/.test(store) && /sb\.rpc\('store_return_ask'/.test(store), 'the Store app reads the snapshot and writes through the functions');
-t.check(!/sellPrice/.test(store), 'the Store app never reads a sell price');
+t.check(!/sellPrice/.test(store), `the Store app never reads a sell price (${storeFiles.length} files)`);
 
 /* ---------------- 3. on a real database ---------------- */
 const conn = process.env.OW_PG;

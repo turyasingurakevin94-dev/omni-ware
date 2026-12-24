@@ -34,7 +34,9 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
   t.check(/const PAGES = ROOT;/.test(build) && /'buyer\.html'/.test(build) && /GENERATED from src\//.test(build) && /data-ow-native/.test(build),
     'the build packages the built buyer.html and fails without its native layer');
   t.check(!!U.builtPage(src), 'the built page passes the live update\'s safety rule (its build id and file list)');
-  t.check(U.builtPage(read('old/buyer.html')) === null, 'and the old page does not: an installed new app never turns back into the old one');
+  // A full-size page with no build id or file list, as the old page was (old/buyer.html, retired 2026-12-24).
+  const old = src.replace(/window\.owBuyerBuild="[0-9a-f]+"/g, '').replace(/<meta name="ow-files" content="[^"]*">/g, '');
+  t.check(!!U.builtPage(src) && old.length > 100000 && U.builtPage(old) === null, 'and a page with no build id or file list (as the old page was) does not: an installed new app never turns back into the old one');
 }
 
 /* ---------- 2. the native layer ---------- */
