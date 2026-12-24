@@ -61,3 +61,16 @@ Open, for Kevin:
 - The plan's dock says "3 stops · 2 held" where the board draws "3 stops · 1 waits": not changed (not this row).
 - With a Shelf part OK carton on the trip, the Hand in screen puts the whole carton's cost on its order (the
   order's share of what was paid); the shelf part is not split out there.
+
+## After the build: the carton's cost at hand-in (Kevin: "Fix both then main", 24 Dec)
+
+With Shelf part OK the whole carton was paid at the stop, and its shelf part rode inside the order's line, so
+(1) Hand in put the whole carton on the order, (2) the saved price paid per unit of that line (which goes to the
+supplier's price list at hand-in) carried the shelf money, and (3) the stop's "% off the plan" check left the shelf
+part out of the plan and would refuse the payment. Fixed in one rule each: `rules.handIn` gives the shelf part its
+own share of the stop's payment (`shelf`, from `cartonAdds`); `supabase/trip.ts` `shelfOf` (the restock row on this
+trip) adds it to the plan and to `pricedLines`, which keeps the order line's own price. Hand in shows it apart:
+**For the shelf · Wall plugs · 199 · Shelf part OK · Ruth · 298,500** (drawn on R2Answers, B-3 · Hand in · For the
+shelf). Checked: core tests (the order 1,500 / the shelf 298,500 / the line's price paid stays 1,500; through the demo
+#0553 541,500 + shelf 298,500, everything adds up to the 3,800,000 paid) and the screen at 360×780.
+

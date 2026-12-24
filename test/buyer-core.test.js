@@ -90,6 +90,18 @@ const T = require(path.join(ROOT, 'src/core/time.ts'));
   t.check(pl.reduce((x, l) => x + l.gotQty * l.gotPrice, 0) === 2100000, 'books: got × gotPrice adds up to what the stop paid');
   const nk = pricedLines([{ qty: 20, gotQty: 20, expectedPrice: 34000 }], 650000);
   t.check(nk[0].gotPrice === 32500, 'books: Nakawa paid 650,000 for 20 bags: 32,500 a bag');
+  // A carton's shelf part (Shelf part OK) paid at the stop takes its own share: the order line keeps its own price.
+  const wp = pricedLines([{ qty: 1, gotQty: 1, expectedPrice: 1500, orderId: 553, lineId: 'L1' }], 300000, [298500]);
+  t.check(wp[0].gotPrice === 1500, `books: a carton's shelf part never raises the order line's price paid (got ${wp[0].gotPrice})`);
+  const { shelfOf } = require(path.join(ROOT, 'src/core/buyer/supabase/trip.ts'));
+  const sh = shelfOf({ restock: [{ for_line: '553:L1', trip_id: 't1', status: 'on_trip', qty: 199, price: 1500 }, { for_line: '553:L1', trip_id: 't2', status: 'on_trip', qty: 5, price: 1 }] }, 't1', [{ orderId: 553, lineId: 'L1', gotQty: 1 }]);
+  t.check(sh[0] === 298500, `books: the shelf part on this trip is 199 × 1,500 (got ${sh[0]})`);
+  // Hand in: the shelf part shows apart and the order carries only its own part.
+  const order = { id: 553, sellerId: 'u', lines: [{ key: 'L1', name: 'Wall plugs', qty: 1, cost: 1500, got: 1, carton: { state: 'ok', shelf: 199, rate: 1500 } }] };
+  const trip = { cash: { amount: 400000 }, stops: [{ supplierId: 's', off: false, done: true, paid: 300000, lines: [{ orderId: 553, key: 'L1' }] }] };
+  const hc = R.handIn(trip, { orders: [order] });
+  t.check(hc.byOrder[0].came === 1500 && hc.shelf.length === 1 && hc.shelf[0].came === 298500, `Hand in: #0553 1,500 and the shelf 298,500 (got ${hc.byOrder[0].came} and ${hc.shelf[0] && hc.shelf[0].came})`);
+  t.check(hc.byOrder[0].came + hc.shelf[0].came === hc.paid, 'Hand in: the orders and the shelf add up to what was paid');
   await d.handIn();
   t.check(d.shop.trip.state === 'in', 'handed in');
 

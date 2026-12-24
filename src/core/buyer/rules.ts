@@ -256,8 +256,10 @@ export interface HandIn {
   back: UGX;
   shorts: { order: BOrder; line: BLine; got: number }[];
   orders: BOrder[];
-  /** Per order, in the orders' order: planned and its share of what was paid. They add up to `paid`. */
+  /** Per order, in the orders' order: planned and its share of what was paid. With `shelf` they add up to `paid`. */
   byOrder: OrderPaid[];
+  /** The shelf part of cartons Ruth let go (Shelf part OK): its share of what was paid, never put on an order. */
+  shelf: { line: BLine; order: BOrder; planned: UGX; came: UGX }[];
 }
 
 /** What the trip paid, the cash it brings back, the lines that came short, and each order's share of the payment. */
@@ -275,17 +277,24 @@ export function handIn(trip: Trip, b: BuyerBooks): HandIn {
     return r && r.line.got != null && r.line.got < r.line.qty ? { ...r, got: r.line.got } : null;
   }).filter((x): x is { order: BOrder; line: BLine; got: number } => !!x);
   const planned = new Map<number, UGX>(), came = new Map<number, UGX>();
+  const shelf: HandIn['shelf'] = [];
   stops.forEach((s) => {
     const rows = s.lines.map(find).filter((r): r is { order: BOrder; line: BLine } => !!r);
+    // A carton's shelf part (Shelf part OK) is paid at the same stop: it takes its own share of the payment,
+    // so the order is charged only for its own part (cartonAdds is the one rule for its amount).
+    const extra = rows.map((r) => ((r.line.got ?? 0) > 0 ? cartonAdds(r.line.carton) : 0));
     const atCost = rows.map((r) => (r.line.got ?? 0) * r.line.cost);
-    const shares = s.done && s.paid != null ? paidShares(s.paid, atCost) : atCost;
+    const weights = [...atCost, ...extra];
+    const shares = s.done && s.paid != null ? paidShares(s.paid, weights) : weights;
     rows.forEach((r, i) => {
       planned.set(r.order.id, (planned.get(r.order.id) || 0) + r.line.qty * r.line.cost);
       came.set(r.order.id, (came.get(r.order.id) || 0) + shares[i]);
+      const add = cartonAdds(r.line.carton);
+      if (add > 0) shelf.push({ line: r.line, order: r.order, planned: add, came: shares[rows.length + i] });
     });
   });
   const byOrder = orders.map((order) => ({ order, planned: planned.get(order.id) || 0, came: came.get(order.id) || 0 }));
-  return { paid, back: Math.max(0, trip.cash.amount - paid), shorts, orders, byOrder };
+  return { paid, back: Math.max(0, trip.cash.amount - paid), shorts, orders, byOrder, shelf };
 }
 
 /** A stop just done, as the books will hold it: what came on each line, what was paid, done. Pure: a new copy. */

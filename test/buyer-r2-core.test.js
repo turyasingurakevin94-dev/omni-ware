@@ -107,6 +107,20 @@ const { buyerDemo } = require(path.join(ROOT, 'src/core/buyer/demo/index.ts'));
     t.check(plugs(b).carton.state === 'waiting', 'demo: asked → Waiting · Ruth');
     const ok = await buyerDemo('?demo&state=carton&carton=ok', { instant: true }).books();
     t.check(R.tripPlan(ok).stops.find((s) => s.supplierId === 's-owino').planned === 840000, 'demo carton=ok: Owino 840,000');
+    // Hand in: the order carries only its own part; the shelf part is apart, and both add up to what was paid.
+    const dh = buyerDemo('?demo&state=carton&carton=ok', { instant: true });
+    await dh.askCash();
+    let bh = await dh.books();
+    for (const st of bh.trip.stops.filter((x) => !x.off)) {
+      const counts = st.lines.map((l) => ({ orderId: l.orderId, key: l.key, got: bh.orders.find((o) => o.id === l.orderId).lines.find((x) => x.key === l.key).qty }));
+      await dh.stopDone(st.supplierId, counts, st.planned);
+    }
+    bh = await dh.books();
+    const hh = R.handIn(bh.trip, bh);
+    const g553 = hh.byOrder.find((o) => o.order.id === 553);
+    t.check(g553 && g553.came === 541500, `hand in: #0553 carries its own 541,500, not the carton (got ${g553 && g553.came})`);
+    t.check(hh.shelf.length === 1 && hh.shelf[0].came === 298500, `hand in: For the shelf 298,500 (got ${hh.shelf[0] && hh.shelf[0].came})`);
+    t.check(hh.byOrder.reduce((x, o) => x + o.came, 0) + hh.shelf.reduce((x, o) => x + o.came, 0) === hh.paid, 'hand in: the orders and the shelf add up to what was paid');
   }
 
   /* ---- B-4 · the yard note: one hand-off to Ruth ---- */
