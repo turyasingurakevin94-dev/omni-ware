@@ -14,12 +14,12 @@
 .mg-done-h { display: flex; justify-content: space-between; align-items: center; font-size: 18px; color: #1C2233; }
 .mg-done-h span { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5F6980; }
 .mg-done-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; overflow: hidden; }
-.mg-done-li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 12px; border-top: 1px solid #EFECE6; } /* not a tap target: the board's 42 px row, one line (R2-5) */
+.mg-done-li { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 2px 12px; border-top: 1px solid #EFECE6; } /* not a tap target: the board's 42 px row, one line (R2-5) */
 .mg-done-li:first-child { border-top: none; }
 .mg-done-li .t { font-size: 12px; color: #5F6980; flex: none; width: 40px; }
-.mg-done-li .ic { width: 28px; height: 28px; flex: none; border-radius: 999px; background: #E4F4EA; color: #0F6B43; display: flex; align-items: center; justify-content: center; }
+.mg-done-li .ic { width: 24px; height: 24px; flex: none; border-radius: 999px; background: #E4F4EA; color: #0F6B43; display: flex; align-items: center; justify-content: center; }
 .mg-done-li.auto .ic { background: #F1EEE8; color: #5F6980; }
-.mg-done-li .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; line-height: 1.2; } /* two lines, as the board: the word, then the order and figure whole (R6-2) */
+.mg-done-li .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; line-height: 1.12; } /* two lines, as the board: the word, then the order and figure whole (R6-2) */
 .mg-done-li .w b { font-size: 14px; color: #1C2233; flex: none; }
 .mg-done-li .w span { font-size: 11px; color: #6B7480; }
 .mg-done-li .f { display: flex; gap: 4px; flex: none; }
