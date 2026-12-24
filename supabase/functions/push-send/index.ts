@@ -17,6 +17,14 @@
 // Delivery is native FCM, exactly as notify-worker sends it
 // (FIREBASE_SERVICE_ACCOUNT_JSON). The data block carries the kind and
 // what it is about ({kind, table, id}) so the app can open on it.
+//
+// A row with actions (0184 ow_push_actions: the one safe answer) goes to a
+// phone whose app can draw the button (push_subscriptions.app_build >= 3,
+// written only by a shell with DecideBridge: the Manager APK of handover §6
+// N-1, src/core/supabase/push.ts) as a data-only message: no
+// notification block, so the app's own DecideMessagingService draws it with
+// its button. title, body, outboxId and actions (JSON) ride in the data.
+// Every other row, and every older phone, gets the plain push as before.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -83,7 +91,27 @@ async function getFcmAccessToken(sa: { client_email: string; private_key: string
   return data.access_token;
 }
 
-type Row = { id: number; shop_id: string; kind: string; title: string; body: string; ref: Record<string, unknown> | null; tries: number; delivered: number[] | null };
+type Row = {
+  id: number; shop_id: string; kind: string; title: string; body: string; ref: Record<string, unknown> | null;
+  tries: number; delivered: number[] | null; actions: { id: string; label: string }[] | null;
+};
+
+/** The first build of an app that draws a push's answer button itself (handover §6 N-7). */
+export const ACTIONS_BUILD = 3;
+
+/** The FCM message for one phone: data-only with the answer for a new enough app, else the plain push. */
+export function messageFor(row: Row, sub: { fcm_token: string; app_build?: number | null }, data: Record<string, string>) {
+  const acts = Array.isArray(row.actions) ? row.actions.filter((a) => a && a.id && a.label) : [];
+  if (acts.length && Number(sub.app_build || 0) >= ACTIONS_BUILD) {
+    return {
+      token: sub.fcm_token,
+      data: { ...data, title: String(row.title), body: String(row.body), outboxId: String(row.id),
+              actions: JSON.stringify(acts.map((a) => ({ id: String(a.id), label: String(a.label) }))) },
+      android: { priority: "high" },
+    };
+  }
+  return { token: sub.fcm_token, notification: { title: row.title, body: row.body }, data, android: { priority: "high" } };
+}
 
 /* One outbox row to every phone it is for that does not have it yet.
    Returns the phones that have it now and the errors from the rest; a row
@@ -95,12 +123,11 @@ async function deliver(token: string, row: Row): Promise<{ delivered: number[]; 
   const users = (who ?? []).map((r: { user_id: string }) => r.user_id).filter(Boolean);
   if (!users.length) return { delivered: [...done], errors: [] };
 
-  const { data: subs, error: subErr } = await admin
-    .from("push_subscriptions")
-    .select("id, fcm_token")
-    .eq("shop_id", row.shop_id)
-    .in("user_id", users)
-    .not("fcm_token", "is", null);
+  // Before 0184 there is no app_build column: then every phone gets the plain push.
+  const phones = (cols: string) => admin.from("push_subscriptions").select(cols)
+    .eq("shop_id", row.shop_id).in("user_id", users).not("fcm_token", "is", null);
+  let { data: subs, error: subErr } = await phones("id, fcm_token, app_build");
+  if (subErr && /app_build/.test(subErr.message || "")) ({ data: subs, error: subErr } = await phones("id, fcm_token"));
   if (subErr) throw new Error(`subscriptions: ${subErr.message}`);
   const todo = (subs ?? []).filter((sub) => !done.has(Number(sub.id)));
   if (!todo.length) return { delivered: [...done], errors: [] };
@@ -121,9 +148,7 @@ async function deliver(token: string, row: Row): Promise<{ delivered: number[]; 
       resp = await fetch(`https://fcm.googleapis.com/v1/projects/${fsa!.project_id}/messages:send`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          message: { token: sub.fcm_token, notification: { title: row.title, body: row.body }, data, android: { priority: "high" } },
-        }),
+        body: JSON.stringify({ message: messageFor(row, sub as { fcm_token: string; app_build?: number | null }, data) }),
       });
     } catch (e) {
       errors.push(String((e as Error)?.message || e).slice(0, 80));

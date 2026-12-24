@@ -12,10 +12,12 @@ import { App } from './shell/App.tsx';
 import './shell/screens.ts';
 import { start } from './shell/store.ts';
 import { startNative } from './shell/native.ts';
+import { beforeStart } from './shell/decide.ts';
 import { managerSupabase } from '../../core/manager/supabase.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
-void start(async () => managerSupabase());
+// In the phone app, the sign-in the phone renewed while answering from a push is taken over first (shell/decide.ts).
+void start(async () => { const s = managerSupabase(); await beforeStart(s); return s; });

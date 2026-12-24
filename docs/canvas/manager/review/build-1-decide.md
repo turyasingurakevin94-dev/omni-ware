@@ -181,3 +181,83 @@ I rebuilt at `f05efd3a` (`node tools/build-app.js manager`) and drove every page
 - **R2-5:** Today p4's rows are still about 65 px tall, against about 42 px on the board, so only 7 of the 10 answers show.
 - **Round-1 minors not re-checked:** gaps 20 and 22–27 are listed under round 1's Minor; I did not change their status this round.
 - **The header after later cards:** All decided at 16:10, after D-10, still reads `8 ANSWERED · 09:41–09:59`, the morning round. The board only draws 09:59, so check that this is the intended reading.
+
+---
+
+# Round 3 (24 Dec 2026)
+
+I rebuilt at `6e3b34e` (`node tools/build-app.js manager`; `2df535a` after it changes no app source) and drove every page and state of Today, DecidePrice, DecideOrders, DecideStock and MoneyCredit again on `?demo` at 360 × 780, by taps from Today where possible, otherwise `&push=x:<key>` with `&at=`. Every shot also got the DOM check (targets under 44 px, clipped leaf text, past 360 px, text under 11 px, count of `#C93A30`). The screenshots are in the session scratchpad under `review3-decide/`. Decided differences (Q4, Q6, Q7, Q8, the §6 stage-clock and no-Undo-on-a-slide rules, "Not sent · Try again" with no code) were not marked down.
+
+**Checks that pass everywhere:** one red on every screen (the + or the one slide knob, never both), no target under 44 px, no text under 11 px, nothing past 360 px, no clipped text. Queue order and every figure listed in round 1 still match.
+
+## Fixed since round 2 (checked on screen)
+
+| Gap | Now |
+|---|---|
+| R2-1 | D-4 reads `On 10 bags`; D-2 at 10:05 likewise. |
+| R2-2 | D-13's asked line is no longer clipped: it wraps to `Asked 10:10 · Denis's trip · Owino` / `Plumbing` (see minor R3-4). |
+| R2-3 | The Return slide offline reads `Needs signal`; Write off keeps `Write off needs signal`. |
+| R2-4 | A failed tap answer shows only its red card (`Not sent · Grace still sees Under the shop's price · Ruth decides · Try again`); the MG-502 toast is gone and the dock reads `Ruth decides`. Checked on D-1, D-7, D-12, D-15, D-5 and Today's row. |
+| R2-6 | `&at=1015&state=nocost` reaches DecidePrice "no known cost": `Cost ?` · `Ask Denis`, the answer greyed `Cost ? · Ask Denis`. |
+
+## Scores, round 3 (C · T · G · P · S)
+
+| Board · page | Reached by | Board | Built r3 | At or above? |
+|---|---|---|---|---|
+| Today 1 · Today 09:40 | `?demo` | 9 · 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 · 9 | yes |
+| Today 2 · Decide next 1 of 8 (D-7) | Today → + | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| Today 3 · Answered, next slides in (D-18) | + → On credit · load it | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| Today 4 · All decided 09:59 | `&at=0959` → + | 9 · 9 · 9 · 9 · 8 | 9 · 9 · 9 · **8** · 8 | **no** (R2-5, minor) |
+| Today · states | row taps; `&slow=1 &fail=price &clash=price &offline &state=empty` | (states) | all as drawn | yes |
+| DecidePrice 1 · D-1 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecidePrice 2 · D-4 | `&at=1120&push=x:counter:570:0` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecidePrice 3 · D-3 | Today → row | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecidePrice 4 · D-2 | `&at=1015&push=x:price:553:0` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecidePrice · states (D-33, pressed, no cost, sending, success, error, offline, empty) | `&state=markup`, `&state=nocost`, `&slow &fail=price &clash=price &offline` | (states) | the clash on a sheet says two things | **no** (R3-1) |
+| DecideOrders 1 · D-12 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideOrders 2 · D-20 | Today → row | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 3 · D-18 | Today → row / Today p3 | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 4 · D-19 | `&at=1420&push=x:void:ia-545` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideOrders 5 · D-10 | `&at=1610&push=x:given:563` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders 6 · D-22 | `&at=1125&push=x:agent:560` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| DecideOrders · states (push, pressed, disabled D-19, sending, success, error, offline, empty) | `&slow`, `&fail=settlePick`, `&fail=creditNote`, `&offline`, slide drags | (states) | a failed slide keeps the answer's word | **no** (R3-2) |
+| DecideStock 1 · D-16 | Today → row | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideStock 2 · D-24 | Today → row | 9 · 9 · 9 · 9 · 9 | 9 · 9 · 9 · 9 · 9 | yes |
+| DecideStock 3 · D-13 + D-14 | `&at=1015&push=x:checkin:trip-1009` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| DecideStock 4 · D-15 | `&at=1020&push=x:extra:sa-9` | 9 · 9 · 9 · 8 · 8 | 9 · 9 · 9 · 8 · 8 | yes |
+| DecideStock · states (D-17, D-23, disabled, sending, success, error, offline, empty) | `&at=1620` D-17; switch off; `&slow &fail=extra &fail=writeOff &offline` | (states) | a failed slide keeps the answer's word; success still unreachable | **no** (R3-2, R2-7) |
+| MoneyCredit 1 · D-5 | `&at=1220&push=x:credit:555` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 2 · D-6 | `&at=1310&push=x:credit:552` | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 3 · D-7 | Today → + | 9 · 9 · 8 · 8 · 9 | 9 · 9 · 8 · 8 · 9 | yes |
+| MoneyCredit 4 · D-32 | `&at=1140&push=x:limit:cq-4` | 9 · 9 · 9 · 8 · 9 | 9 · 9 · 9 · 8 · 9 | yes |
+| MoneyCredit · states (push, pressed, disabled, sending, success, error, offline, empty) | clear the 1.5M chip; `&slow &fail=storeCredit &fail=credit &offline` | (states) | all as drawn | yes |
+
+## Verdict
+
+- **Pages: 21 of 22 are at or above their board on every measure.** The one below is Today p4 (Polish 8 against 9), on a minor gap only (R2-5).
+- **State sets: 2 of 5 meet their board** (Today, MoneyCredit). DecidePrice has R3-1; DecideOrders and DecideStock have R3-2 (DecideStock also R2-7, a demo reach gap, not an app fault).
+- What is left is all in the failure states: a clash on a sheet, and a failed slide.
+
+## Gaps left
+
+### Blocking
+
+- **R3-1 (new): a clash on a sheet says "Not sent · Try again" and "Someone else just did this" at once.** `&clash=price` on D-1, tap Approved, wait out the Undo. The sheet comes back with the red card `Not sent · Grace still sees Under the shop's price · Ruth decides · Try again`, and a blue band `Someone else just did this · Refreshed` above the dock. Try again would resend an answer someone else already gave. Today's row gets it right (only `Someone else just did this`). Cause: `store.ts:212` sets `failed` for every error that is not offline, clash included, while `send1` (line 186) lets the `someone` tone through to the band. A clash should give only the "Someone else just did this" word, with no Try again, on every tap sheet.
+- **R3-2 (new; the slide half of gap 10): a failed slide keeps the answer's word.** `&fail=creditNote&push=x:return:ia-547` (D-18) and `&fail=writeOff` (D-16), slide across. The sheet shows a bottom band `Not sent · Try again` over the NEXT card, no red card, and the dock still reads `Brian · Esther see · Credit note raised` (`Musa sees · Written off`) while nothing was sent; the slide is live again, so there are two ways to retry. The board (DecideOrders ERROR, DecideStock ERROR) has the red card and `… still sees · Ruth decides` in the dock, as tap answers now do. Back on Today the row is plain `Return asked · Open`. The same path serves Void, the paid Cancel and Count taken.
+
+### Still not reachable in the demo
+
+- **R2-7:** DecideStock SUCCESS (D-14 closes, then `THEN 10:20 · Not on the list`). `&at=1020&push=x:checkin:trip-1009` opens D-15; the 10:15 cards are gone.
+- Lock-screen pushes cannot be driven in a browser.
+
+### Minor
+
+- **R2-5:** Today p4 rows are 64–65 px against about 42 on the board; 7 of the 10 answers show above Back to Today.
+- **R3-3 (from gap 10):** after a sheet answer fails (`&fail=price` on D-1, then close), Today's row comes back plain `Approved`, without the red `Not sent` row its own pill answer gets.
+- **R3-4 (from R2-2, gap 17):** D-13's asked line wraps to two lines (`… Owino` / `Plumbing`); the board has `Denis's trip · Owino` on one. D-15 reads `Asked 10:17 · Nakawa Cement Depot`; the board has `Denis's trip · Nakawa`.
+- **Gap 25:** the offline band floats over the NEXT card (sheets) and the Watch tiles (Today), and carries a `Try again` while there is no signal; the board draws a band with no button.
+- **Gap 20:** NEXT cards are one line (D-1 lacks `430,000 · Nothing paid`, D-12 `Wall plugs · 199 packs · 298,500`, D-2 `PVC pipe 4 in · 11 of 12`); D-2's NEXT still reads `check-in differs` in lower case.
+- **Gap 22:** D-20's stage track has 5 stops (adds Delivered); the board draws 4.
+- **Gap 23:** D-4's item line reads `Walk-in · paying now · cash` but the head reads `#0570 Walk-in` (board `Walk-in · at the counter`); D-32's head lacks `limit now 2M`.
+- **Gap 24:** D-19's disabled knob is a lock (board: grey chevron), and the sheet opens with neither Refund nor Deposit picked.
+- **Gap 26:** D-10's icon is a tag (board: gift); the Orders tab icon is a box (board: clipboard).

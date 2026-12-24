@@ -16,7 +16,7 @@ import { Avatar } from '../../../ui/Avatar.tsx';
 import { waited, whoSee } from '../../../core/manager/words.ts';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
-import { act, answer, books, failed, held, now, online, sending, undoHeld, waiting } from '../shell/store.ts';
+import { answer, books, slideAnswer, failed, held, now, online, sending, undoHeld, waiting } from '../shell/store.ts';
 import { DockView } from './DockView.tsx';
 import { Done } from './Done.tsx';
 import { Bars } from '../shell/App.tsx';
@@ -90,7 +90,7 @@ export function Decide(p: { params: Params }): JSX.Element | null {
     slide: async (word: string, kind: WriteName, args: unknown[]) => {
       setBusy(true);
       try {
-        await act(kind, ...args);
+        await slideAnswer(a.key, word, kind, args);
         setLast({ key: a.key, word, sub: order ? `#${String(order.id).padStart(4, '0')}` : '', told: view.dock.told.join(' · '), slide: true });
         moveOn();
       } finally { setBusy(false); }
@@ -118,7 +118,7 @@ export function Decide(p: { params: Params }): JSX.Element | null {
           <div class="mg-fail" role="alert">
             <span class="ic"><Icon name="warning" size={18} stroke={2.2} /></span>
             <span class="t"><b>Not sent</b><span>{`${asker ? firstWord(asker.name) : 'They'} still sees ${titleOf(a)} · ${firstWord(b.me.name)} decides`}{failed.value.why && <><br />{failed.value.why}</>}</span></span>
-            <button type="button" class="mg-undo" onClick={() => { const f = failed.value; failed.value = null; if (f) { setLast(null); f.retry(); moveOn(); } }}><Icon name="retry" size={16} stroke={2.2} />Try again</button>
+            <button type="button" class="mg-undo" onClick={() => { const f = failed.value; failed.value = null; if (f && !f.slide) { setLast(null); f.retry(); moveOn(); } }}><Icon name="retry" size={16} stroke={2.2} />Try again</button>
           </div>
         )}
         {view.evidence}

@@ -19,7 +19,7 @@ import { TabBar, type BarItem } from '../../../ui/TabBar.tsx';
 import { toast, ToastHost } from '../../../ui/toast.tsx';
 import { barTab, isSheet, nav, screen, showTabBar, top, under, type Tab } from './nav.ts';
 import { Loading } from './shell-screens.tsx';
-import { books, flush, held, kept, notDone, online, phase, undoHeld, waiting } from './store.ts';
+import { books, flush, held, kept, notDone, online, phase, slideOpen, undoHeld, waiting } from './store.ts';
 
 const ITEMS: BarItem<Tab>[] = [
   { id: 'today', word: 'Today', icon: 'today' }, { id: 'orders', word: 'Orders', icon: 'orders-tab' },
@@ -27,7 +27,13 @@ const ITEMS: BarItem<Tab>[] = [
 ];
 
 // A tap answer waiting its 10 s shows as the toast with Undo, unless the screen draws its own strip.
-effect(() => { const h = held.value; if (h && !h.quiet) toast.show(h.label, { undo: undoHeld, ms: Math.max(0, h.until - Date.now()) }); });
+// Once it has gone (sent, or refused and said so), its Undo toast goes too: an Undo that can no longer undo is not shown.
+let heldShown = false;
+effect(() => {
+  const h = held.value;
+  if (h && !h.quiet) { toast.show(h.label, { undo: undoHeld, ms: Math.max(0, h.until - Date.now()), tag: 'held' }); heldShown = true; }
+  else if (!h && heldShown) { toast.hide('held'); heldShown = false; }
+});
 
 export function decideNext(): void {
   if (waiting.value.length) nav.push('decide', {});
@@ -74,12 +80,12 @@ export function App(): JSX.Element {
       {(!s || s.bars !== false) && <div class={'mg-bars' + (bar ? ' above-bar' : '')}><Bars /></div>}
       {bar && (
         <TabBar<Tab> items={ITEMS} active={barTab.value as Tab | null} waiting={0} notPlaced={n} plusIcon={books.value && !n ? 'check' : 'plus'}
-          plusOff={books.value ? undefined : 'not loaded yet'} plusLabel={n ? 'Decide next' : 'Nothing waits on you'} plusCountWord="waiting on you"
+          plusOff={!books.value ? 'not loaded yet' : slideOpen.value ? 'slide first' : undefined} plusLabel={n ? 'Decide next' : 'Nothing waits on you'} plusCountWord="waiting on you"
           onTab={(x) => nav.tab(x)} onPlus={decideNext} />
       )}
       <SheetHost />
-      {/* On a page with no bar, a toast sits under its head, never over the back button and title. */}
-      <ToastHost above={bar ? 84 : 0} below={bar ? undefined : 'main > header, main > .ow-fs-head, header'} />
+      {/* A toast sits under the page's head, never over the back button and title (with the bar too). */}
+      <ToastHost above={bar ? 84 : 0} below=".ow-frame > main > :first-child" />
     </div>
   );
 }

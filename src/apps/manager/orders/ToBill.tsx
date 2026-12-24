@@ -7,7 +7,7 @@
  * "in 6 h 05 m"). Empty: "Nothing stuck · nothing to bill".
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { buyer, safePrice, toBill } from '../../../core/manager/orders.ts';
 import type { WriteName } from '../../../core/manager/source.ts';
 import type { Ask, ManagerBooks, MOrder } from '../../../core/manager/types.ts';
@@ -24,7 +24,7 @@ import { PageHead } from '../../../ui/PageHead.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, now, online, waiting } from '../shell/store.ts';
+import { act, books, now, online, slideOpen, waiting } from '../shell/store.ts';
 import { Strip } from './Strip.tsx';
 import { useInPlace, useKept } from './useAnswer.ts';
 import { Empty, H2, Ring, Spinner, Told } from './Bits.tsx';
@@ -82,6 +82,8 @@ function TwinCard(p: { keep: MOrder; drop: MOrder; hold: () => void }): JSX.Elem
   const { keep, drop } = p;
   const spot = useInPlace(true);
   const [open, setOpen] = useState(false);
+  // While the slide shows, the + rests: one red on the page (the knob).
+  useEffect(() => { slideOpen.value = open; return () => { slideOpen.value = false; }; }, [open]);
   const [busy, setBusy] = useState(false);
   const who = firstWord(drop.customerName);
   const pair = `${orderNo(keep.id)} = ${orderNo(drop.id)}`;
@@ -129,10 +131,10 @@ function TwinCard(p: { keep: MOrder; drop: MOrder; hold: () => void }): JSX.Elem
         </div>
       </div>
       {open && (
-        <NavyCard>
+        <div class="mg-orders-twinslide"><NavyCard>
           <Slide label={`Cancel ${orderNo(drop.id)} · keep ${orderNo(keep.id)}`} onCommit={cancel} state={busy ? 'sending' : online.value ? 'ready' : 'offline'}
             offlineLabel="Cancel needs signal" onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
-        </NavyCard>
+        </NavyCard></div>
       )}
     </div>
   );

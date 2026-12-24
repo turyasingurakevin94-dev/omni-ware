@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -25,6 +26,24 @@
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_ow" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/ow_notify" />
         <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="@string/ow_notify_channel" />
+
+        <!-- Decisions (docs/audit/manager/handover.md §6 N-2, N-3, N-6): every push comes to
+             DecideMessagingService instead of the push plugin's own service (it is that service,
+             plus drawing a push that carries an answer with its button). The receiver takes
+             the button and its Undo. -->
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+        <service
+            android:name=".DecideMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <receiver
+            android:name=".DecideActionReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

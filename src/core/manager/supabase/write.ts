@@ -58,7 +58,7 @@ export interface WriteDeps {
   ctx: () => Ctx | null;
 }
 
-type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'pushOn'>;
+type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'pushOn' | 'onTokens' | 'useTokens'>;
 
 export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
   const by = () => ({ by: s.userId, byName: s.name });

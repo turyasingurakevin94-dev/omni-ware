@@ -92,7 +92,14 @@ export interface ManagerSource {
 
   /** This phone gets the Manager's pushes (the real books in the phone app). */
   pushOn?(): Promise<void>;
+  /** The sign-in, for the phone app to answer from a push with (handover §6 N-4): on each sign-in and renewal; null when signed out. */
+  onTokens?(fn: (t: PhoneTokens | null) => void): void;
+  /** Take over the sign-in the phone app renewed itself (the whole session, as Supabase keeps it). */
+  useTokens?(session: string): Promise<void>;
 }
+
+/** What the phone app keeps to answer from a push: the project and the sign-in. */
+export interface PhoneTokens { url: string; anon: string; access: string; refresh: string; expiresAt: number }
 
 /** Every write's name, for the outbox, the demo's &fail=<write>, and the tests. */
 export const WRITES = [

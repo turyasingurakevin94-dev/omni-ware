@@ -15,7 +15,8 @@
  *   double-tap   two quick taps on an answer answer one decision, never the next
  *   offline      &offline: the answer is kept ("No signal · it sends when back"); the signal back sends it
  *   failed       &fail=settlePick: "Not sent · tell Kevin · code MG-502"; Try again sends it
- *   clash        &clash=carton: "Someone else just did this · Refreshed"
+ *   failed-slide &fail=voidBill: a slide refused: the red card on the card, the dock "… decides", Try again puts the slide back
+ *   clash        &clash=carton: "Someone else just did this · Refreshed", said once (no Not sent card)
  *   taps         the eight from Today: a safe answer 1 tap on its row, a slide Open + slide (day.md)
  *   empty        &state=empty: the + is a tick and opens All decided
  */
@@ -133,7 +134,23 @@ async function clash(open) {
   const k = await open('&clash=carton&push=x:carton:rb-77');
   await k.tap({ sel: '.mg-dock .mg-ans' }, 400);
   await k.p.waitForTimeout(11000);
-  k.check(/Someone else just did this/.test(await k.all()), 'someone else answered first: said so');
+  const all = await k.all();
+  k.check(/Someone else just did this/.test(all), 'someone else answered first: said so');
+  k.check(!/Not sent/.test(all), 'a clash is said once, by the band: no "Not sent" card as well', all.slice(0, 300));
+}
+
+/** A slide that fails: the red card on the card itself, the dock says the asker still sees it; no bar as well. */
+async function failedSlide(open) {
+  const k = await open('&at=1420&fail=voidBill&push=x:void:ia-545');
+  if (await k.p.locator('.mg-dock [role=radio]').count()) await k.tap({ sel: '.mg-dock [role=radio] >> nth=1' });
+  await k.slide('.mg-dock .ow-knob');
+  await k.p.waitForTimeout(800);
+  const all = await k.all();
+  k.check(await k.p.locator('.mg-fail[role=alert]').count() === 1 && /still sees/.test(all), 'the card says Not sent · … still sees …', all.slice(0, 300));
+  k.check(/decides/.test(await k.p.locator('.mg-dock').innerText()), 'the dock says who decides, not the answer');
+  k.check((all.match(/Try again/g) || []).length === 1, 'one Try again, not a bar as well');
+  await k.tap({ sel: '.mg-fail .mg-undo' }, 400);
+  k.check(await k.p.locator('.mg-dock .ow-knob').count() === 1, 'Try again puts the slide back');
 }
 
 /**
@@ -175,4 +192,4 @@ async function empty(open) {
   k.check(/All decided/.test(await k.all()), 'nothing waits: the + opens All decided');
 }
 
-R.main({ app: 'manager', flows: { queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, clash, taps, empty }, phone: PHONE });
+R.main({ app: 'manager', flows: { queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty }, phone: PHONE });

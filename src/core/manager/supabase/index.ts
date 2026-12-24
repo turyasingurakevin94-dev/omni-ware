@@ -9,7 +9,7 @@
  * The shell reads live again after every write (src/apps/manager/shell/store.ts).
  */
 import { dataError, isDataError } from '../../datasource.ts';
-import { client, isNetwork, type Sb } from '../../supabase/client.ts';
+import { client, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import type { ManagerSource } from '../source.ts';
 import type { ManagerBooks, ManagerSession } from '../types.ts';
@@ -91,6 +91,22 @@ export function managerSupabase(): ManagerSource {
     stageLimits: w('stageLimits'), holdDays: w('holdDays'), nudge: w('nudge'), giveTo: w('giveTo'),
 
     async pushOn() { try { await pushOnShared(sb(), me()); } catch (e) { classify(e); } },
+
+    onTokens(fn) {
+      const c = client(MANAGER_AUTH_KEY);
+      if (!c) return;
+      // INITIAL_SESSION, SIGNED_IN and TOKEN_REFRESHED carry the sign-in; SIGNED_OUT clears it. Never awaits the client here.
+      c.sb.auth.onAuthStateChange((ev: string, x: Row | null) => {
+        if (ev === 'SIGNED_OUT' || !x || !x.refresh_token) { if (ev === 'SIGNED_OUT') fn(null); return; }
+        fn({ url: c.env.url, anon: c.env.anon, access: String(x.access_token), refresh: String(x.refresh_token), expiresAt: Number(x.expires_at) || 0 });
+      });
+    },
+    async useTokens(json) {
+      // Kept where the client reads it as it starts, then given to a client already running.
+      try { localStorage.setItem(MANAGER_AUTH_KEY, json); } catch (_e) { /* the client below still takes it */ }
+      const x = JSON.parse(json) as Row;
+      try { await sb().auth.setSession({ access_token: x.access_token, refresh_token: x.refresh_token }); } catch (_e) { /* no signal: the kept copy is read next time */ }
+    },
   };
   return src;
 }

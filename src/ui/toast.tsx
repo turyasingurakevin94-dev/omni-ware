@@ -170,7 +170,9 @@ export interface ToastHostProps {
 export function ToastHost(p: ToastHostProps): JSX.Element | null {
   const t = current.value;
   if (!t || (p.hide && p.hide(t))) return null;
-  const el = p.below && t.kind !== 'error' && typeof document !== 'undefined' ? document.querySelector(p.below) : null;
+  // The last match is the one on top (a sheet's head is drawn after the page under it).
+  const all = p.below && t.kind !== 'error' && typeof document !== 'undefined' ? document.querySelectorAll(p.below) : null;
+  const el = all && all.length ? all[all.length - 1] : null;
   const top = el ? el.getBoundingClientRect().bottom + 8 : undefined;
   return <ToastView key={t.id} text={t.text} kind={t.kind} sub={t.sub} undo={t.undo} retry={t.retry} above={p.above} top={top} twoLine={p.twoLine} />;
 }

@@ -15,7 +15,7 @@ import type { Params } from '../../../ui/stack.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav, top, under } from '../shell/nav.ts';
-import { act, answer, books, online } from '../shell/store.ts';
+import { actHere, answer, books, online } from '../shell/store.ts';
 import { Dot, HeldStrip, MoneyDock, MoneySheet, sellersOf } from './parts.tsx';
 import './sheets.css';
 
@@ -51,7 +51,7 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
     if (!k || !d || !after) return;
     setError(false);
     try {
-      await act('merge', k.id, d.id);
+      await actHere('merge', k.id, d.id);
       // The page under shows the record that went: the kept one takes its place.
       if (top.peek().key === me) { if (under.peek().params.customer === d.id) nav.replace('money/customer', { customer: k.id }); else nav.back(); }
       toast.show(`Merged · ${k.name}`, { sub: `${orders(after.orders)} · ${money(after.owes)}` });

@@ -102,5 +102,5 @@
 .mg-mo-errcard { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #8E2A22; border-radius: 16px; padding: 10px 12px; color: #1C2233; }
 .mg-mo-errcard .i { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #FBE5E2; color: #8E2A22; display: flex; align-items: center; justify-content: center; }
 .mg-mo-errcard .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.mg-mo-errcard .t b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-mo-errcard .t b { font-size: 14px; font-weight: 700; line-height: 1.25; } /* wraps, never clipped: "Limit 3,000,000 · 14 days" (R3-5) */
 .mg-mo-errcard .t span { font-size: 11px; font-weight: 600; color: #8E2A22; letter-spacing: 0; }

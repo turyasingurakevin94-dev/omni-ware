@@ -47,8 +47,11 @@ holder.onChange((h) => { held.value = h; });
 let outbox: Outbox | null = null;
 /** Answers being sent now (after their 10 s): All decided waits for them. */
 export const sending = signal<string[]>([]);
+/** A slide is open on a page with the bar (To bill's twin): the + rests, so the page keeps one red. */
+export const slideOpen = signal(false);
 /** The last answer the books refused or that did not send: its decision is back, with Try again. */
-export const failed = signal<{ key: string; label: string; why: string; retry: () => void } | null>(null);
+/** slide: Try again only puts the slide back (the person slides again); a tap's Try again sends it again. */
+export const failed = signal<{ key: string; label: string; why: string; retry: () => void; slide?: boolean } | null>(null);
 /** Keys answered on this phone and not yet read back: they leave the queue at once. */
 export const answered = signal<string[]>([]);
 /** The queue, in order, less what this phone just answered: the + badge, Needs you, the sheet's "n of N". */
@@ -172,6 +175,28 @@ export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: 
   return send1(false, kind, args);
 }
 
+/** `act` for a screen that says a failure itself (its dock's "Not merged · Try again"): no bar too. A clash still uses the band. */
+export async function actHere(kind: WriteName, ...args: unknown[]): Promise<{ kept: boolean }> {
+  return send1(true, kind, args);
+}
+
+/**
+ * A slide on the Decide sheet: sent now like `act`, but a refusal or failure is said on its card
+ * ("Not sent · … still sees · … decides · Try again"), not the bar; a clash still uses the band.
+ */
+export async function slideAnswer(key: string, label: string, kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
+  if (failed.value && failed.value.key === key) failed.value = null;
+  try {
+    return await send1(true, kind, args);
+  } catch (e) {
+    if (!isOffline(e) && wordIt(e, kind).tone !== 'someone') {
+      const n = wordIt(e, kind);
+      failed.value = { key, label, why: n.tone === 'refused' ? n.text : '', retry: () => undefined, slide: true };
+    }
+    throw e;
+  }
+}
+
 /** quiet: a tap answer's failure is said on its own card (Decide's "Not sent · … · Try again"), not the bar too. */
 async function send1(quiet: boolean, kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
@@ -206,10 +231,11 @@ export function answer(key: string | null, label: string, kind: WriteName, args:
     send: () => {
       if (key) sending.value = [...sending.value, key];
       const done = () => { if (key) sending.value = sending.value.filter((k) => k !== key); };
-      return send1(!!key, kind, args).then((r) => { done(); if (o.then) o.then(r); }, (e) => {
+      return send1(!!o.quiet, kind, args).then((r) => { done(); if (o.then) o.then(r); }, (e) => {
         done();
         // Refused or failed: the decision comes back with why, and Try again sends the same answer (the work is kept).
-        if (key && !isOffline(e)) { const n = wordIt(e, kind); failed.value = { key, label, why: n.tone === 'refused' ? n.text : '', retry: () => answer(key, label, kind, args, o) }; }
+        // A clash is said once, by the band ("Someone else just did this · Refreshed"), never also as Not sent.
+        if (key && !isOffline(e) && wordIt(e, kind).tone !== 'someone') { const n = wordIt(e, kind); failed.value ={ key, label, why: n.tone === 'refused' ? n.text : '', retry: () => answer(key, label, kind, args, o) }; }
         back(); if (o.then) o.then(null, e);
       });
     },
@@ -220,6 +246,10 @@ export function answer(key: string | null, label: string, kind: WriteName, args:
 let heldOn = 0;
 // Leaving the sheet or page an answer was made on sends it at once — except Decide, which moves on by itself.
 effect(() => { const t = top.value; if (holder.current && t.key !== heldOn && t.id !== 'decide') void holder.flush(); });
+/** An answer made from a push (shell/decide.ts): the strip with its Undo. The phone sends it; here it only reads again. */
+export function holdFromPush(label: string, undo: () => void): void {
+  holder.hold({ label, send: () => refresh(), undo });
+}
 export const undoHeld = (): void => holder.undo();
 export const flushHeld = (): Promise<unknown> => holder.flush();
 

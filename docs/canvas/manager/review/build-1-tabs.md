@@ -183,3 +183,137 @@ R2-10. The restock rows use product photo tiles. The board uses line icons in a 
 R2-11. The active Money tab icon is still a solid navy block.
 
 R2-12. Round 1 minors 19–29 that are not listed above are unchanged.
+
+## Round 3 (24 Dec 2026, after the round 2 fixes)
+
+I rebuilt the app (`node tools/build-app.js manager`) and drove every page and state again at 360×780 on `?demo`, by taps from Today and the tab bar. I used the same switches as before. Writes with an Undo send after their 10 s window, so I waited 11.5 s before I read the sending, error and offline states. The screenshots are in the session scratchpad (`review3-tabs/`). On every page I checked targets under 44 px (none), text under 11 px (none), text clipped with an ellipsis, and the `--accent` count.
+
+I did not mark down the decided differences:
+- spec Q6 (pace, day 17 of 31) and Q7;
+- the §6 rules: #0556 reads 1 h 20 m because a stage's clock runs from the stage's own time; a slide has no Undo, the merge included; a refund goes back the way it was paid;
+- the Statement button, which says it is not in this app;
+- "Not sent · Try again" with no code;
+- the Old books card, which leaves once the opening balance is set.
+
+This closes R2-2, R2-6 and R2-7.
+
+**Result: 13 of 19 pages are at or above their board on every measure (round 1: 6, round 2: 11). 6 are below. 4 of them have blocking gaps (To bill, Kyaligonza, Ggaba, the restock list). Stuck and Money p1 are below on minor gaps only. AD03 drops to below because of a clipped error line.**
+
+### Round 2 gaps now fixed (checked in the app)
+
+| Round 2 gap | Fixed |
+|---|---|
+| R2-1 (in part) | On the debtor and the customer page the toast now sits under the hero, so the head and back button stay clear. It still covers the head on To bill and on the restock list: see R3-1. |
+| R2-2 | Decided: the merge is a slide, so it has no Undo |
+| R2-3 | The restock weeks bar uses `--bad` #8E2A22. One red per screen. |
+| R2-4 | `&fail=restock` reads "Not sent · Try again", with no code |
+| R2-5 | Tapping "Denis's list 3" scrolls the chip row, so the chip shows in full |
+| R2-6 | Decided (§6): 1 h 20 m is #0556's stage clock |
+| R2-7 | Decided: the Old books card leaves once the opening balance is set. The figures are right: owes 1,905,000, 95 % of 2M, "95,000 left". |
+| r1-25 | Money p3 error: the dock is now the error card ("Promised · Mon 19 / Not saved / Try again"), as drawn |
+| r1-26 | AD03 disabled: no "Grace sees" over "Nothing to save" |
+| r1-27b | The Team p4 push preview keeps "2 h 40 m" on one line |
+
+### Scores, round 3 (board → built)
+
+| # | Page | Board | Built | At or above? |
+|---|---|---|---|---|
+| 1 | Orders p1 | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 2 | Orders p2 #0552 | 9·9·8·8·9 | 9·9·8·8·9 | yes |
+| 3 | Orders p3 Stuck | 9·8·8·8·9 | 9·8·**7**·8·9 | no (minor only, R3-8) |
+| 4 | Orders p4 To bill | 9·8·8·8·9 | **8**·8·8·**7**·9 | **no** (R3-1, R3-2) |
+| 5 | Money p1 | 9·9·9·9·9 | 9·9·9·**8**·9 | no (minor only, R3-12) |
+| 6 | Money p2 Kyaligonza | 9·9·8·9·9 | 9·9·8·**8**·**8** | **no** (R3-3) |
+| 7 | Money p3 Promise | 9·8·8·9·9 | 9·8·8·9·9 | yes |
+| 8 | Money p4 Ggaba | 9·8·8·9·9 | 9·8·8·**8**·**8** | **no** (R3-4) |
+| 9 | Team p1 | 9·8·9·8·9 | 9·8·9·8·9 | yes |
+| 10 | Team p2 Faith | 9·9·8·8·9 | 9·9·8·8·9 | yes |
+| 11 | Team p3 Goals | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 12 | Team p4 Nudge Denis | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 13 | AD01 Sign in | 9·9·9·9·9 | 9·9·9·9·9 | yes |
+| 14 | AD01 Could not reach | 9·9·8·9·8 | 9·9·8·9·8 | yes |
+| 15 | AD02 You | 9·9·8·9·9 | 9·9·8·9·9 | yes |
+| 16 | AD05 Restock list | 9·8·8·8·9 | 9·8·8·**7**·**8** | **no** (R3-1, R3-3) |
+| 17 | AD03 Change the limit | 9·9·9·8·9 | 9·9·9·**7**·9 | **no** (R3-5) |
+| 18 | AD04 Look alike | 9·9·8·8·8 | 9·9·8·8·8 | yes |
+| 19 | AD04 Old books | 9·9·8·8·8 | 9·9·8·8·8 | yes |
+
+Each page's verdict:
+- **Orders p1.** It now matches its board: the chip row, the Nudge states (pressed, Nudging, "Nudged Denis · 09:40" + Undo, the error card, "Waits") and Give it to Moses. The minors are R3-9 and r1-19.
+- **To bill.** The default, Bill it ("Invoiced · 567 · #0561", "Grace sees: Invoiced"), its error card and the disabled void slide match. The twin's open state fails: see R3-1 and R3-2.
+- **Money p3.** Every state matches, including the "19 Oct" mark right of today.
+- **Team.** All four pages and their states match: Nudged with Undo 10 s, Given · 09:40, November · set, Waits, and Try again at full size.
+- **AD04.** Merging, the error dock and the offline "Waits for signal" match. The figures after the merge and after the opening balance are right.
+
+### Gaps left
+
+#### Blocking
+
+R3-1. **The success toast still covers the head on two pages.**
+- **To bill, after the twin slide.** "Cancelled · #0545 · keep #0544" sits over the back button and "To bill 4".
+- **Denis's restock list.** "Not yet · Cement 50 kg · Undo" and "Go ahead · Ridge cap 3 m · Undo" sit over the back button and the title.
+
+The toast keeps its place until the next tap, not only for 10 s. The debtor and the customer page now place it under the hero, so these two pages are the ones left behind.
+
+R3-2. **To bill, the twin's open state (`&state=twins` → Taken twice → Open).**
+- The slide's label is clipped under the knob: it reads "Cancel #0… keep #0544" (`.ow-slide`, 302 px wide).
+- The page then shows two `--accent` reds, the slide knob and the +.
+
+Every other page keeps one red, and sheets with a slide have no +.
+
+R3-3. **A failed write leaves its success toast up, and the toast contradicts the error.**
+- **Kyaligonza, `&fail=nudge`.** "Nudged Grace · Undo" stays on screen above the red "Not sent · Try again" banner.
+- **Restock list, `&fail=restock`.** "Not yet · Cement 50 kg · Undo" stays at the top while the row moves back and the banner reads "Not sent".
+
+Ruth sees "Nudged" and "Not sent" at the same time.
+
+R3-4. **Ggaba, Esther's credit ask answered on the card fails silently (`&at=1140&fail=limitAsk` → "Limit 3,000,000 · 14 days").**
+- After the 10 s window, the ask card comes back and the limit stays at 2,000,000.
+- There is no "Not sent · Try again" anywhere on the page (no `role=alert` element).
+- The toast "Limit 3,000,000 · 14 days · Undo" stays up.
+
+The same write from the Change sheet does show its error, so only the card path is broken. This is a write that looks done but is not.
+
+R3-5. **AD03 error, the dock's error card is clipped.** It reads "Limit 3,000,000 · 1…" over "Not saved". The board has "Limit 3,000,000" on one line and "Not saved · no signal" on the next.
+
+#### Minor
+
+R3-6. On the debtor and the customer page, the toast sits under the hero but covers the first card for as long as it stays:
+- Kyaligonza: the first bill;
+- Kyaligonza offline: the "Promised · 2,310,000 · Waits" row, which is the state's one proof;
+- Ggaba: the "Limit now" card and Esther's ask head.
+
+The board draws these successes in place.
+
+R3-7. Two error messages for one failure:
+- **Orders p1 nudge.** The inline "Not sent / Nudge Denis · #0554" card also gets a bottom banner, "Not sent · Try again".
+- **AD04 merge.** The dock reads "Not merged · Try again" and a banner above it reads "Not sent · Try again". These are two words for one failure, and the board draws only the dock.
+
+Also, the inline error's sub line wraps to "Nudge Denis · / #0554".
+
+R3-8. These still name an order count where the board names Denis's trip time:
+- Stuck reads "Denis holds it · 3 orders" (board: "trip at 11:30");
+- Team p4 reads "Buyer · 3 orders" (board: "trip from 11:30");
+- the restock head has no "next trip 11:30".
+
+Stuck also reads "Give it to Moses · Sourcing" (board: "Sourcing · finds items").
+
+R3-9. The offline banner sits at the bottom, above the bar, on Orders, To bill, Money and the debtor. The board draws it at the top of the list. Money offline also lacks the board's "1 waiting to send" pill in the head; it reads "Updating · saved 09:38".
+
+R3-10. Ggaba offline, after Save from the Change sheet:
+- the toast reads "Limit set · 3,000,000", where the board reads "Limit 3,000,000 · 14 days · Waits";
+- Esther's ask card stays live, so it can be answered a second time while the first answer waits.
+
+R3-11. AD04 merge:
+- the toast has no sub line (the board: "7 orders · 1,615,000");
+- while Merging, the track fills with `--accent` at 35 % (`.ow-sslide-f`), where the board keeps the track navy with the red spinner knob.
+
+R3-12. The active Money tab icon is still a solid navy block.
+
+R3-13. These are unchanged:
+- **Restock list.** Photo tiles instead of line icons. The Orders way-in card wraps to "· 1 / not yet".
+- **Orders p2.** The age chip reads "2 h 10" (board: "2 h 10 m").
+- **Orders.** No search button in the hero.
+- **To bill.** The Bills itself rings use a clock glyph, not the bolt.
+- **AD01 Could not reach.** A wifi-off glyph, where the board has cloud-off.
+- **Empty states.** `&state=empty` still only empties the queue, so "Nothing stuck · nothing to bill", "Nobody owes" and "Nothing in hand" could not be checked.
