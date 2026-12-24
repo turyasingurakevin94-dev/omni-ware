@@ -25,11 +25,18 @@ node tools/test-shop/open.cjs --email grace@mukasa.test --app sales --show --kee
 and the `authenticator` login, then `seed.sql`. `NO_SEED=1` leaves the shop empty.
 PostgREST is downloaded once from GitHub if it is not running.
 
+The Manager app's twenty-one decisions, the Undo, the race, no signal, the
+askers' apps and the five kept jobs, each checked by SQL with every table
+diffed: `node test/manager-testshop.test.js` (about 8 minutes; it runs
+`setup.sh` first, and skips when the shop is not up).
+
 `open.cjs` serves the repo root on localhost (so `src/core/env.ts` picks
 staging), routes every staging request to the front door, serves supabase-js
 from a local copy, and signs in on the app's own screen. As a module it
 returns `{ page, errors, close }`; `errors` holds every read or write that
-came back 400 or more.
+came back 400 or more. `context.setOffline(true)` also aborts its routed
+requests (as no signal would), and `{ browser }` opens a second phone on the
+same browser; `--app store` and `--app buyer` open the switched pages at the root.
 
 ## Who to sign in as (password `test`)
 

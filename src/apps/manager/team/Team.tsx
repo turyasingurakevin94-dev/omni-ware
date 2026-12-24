@@ -6,6 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { money, short } from '../../../core/money.ts';
+import { tripOf } from '../../../core/manager/jobs.ts';
 import { aboutPace } from '../../../core/manager/nudge.ts';
 import { everyoneElse, freeMove, goalSplit, inM, others, overLimit } from '../../../core/manager/team.ts';
 import type { ManagerBooks, Person } from '../../../core/manager/types.ts';
@@ -93,6 +94,8 @@ function Tile(p: { b: ManagerBooks; x: Person }): JSX.Element {
   const go = () => {
     if (x.off) toast.show(`${name} is off today`, { kind: 'warn' });
     else if (need) nav.push('team/nudge', { staff: x.id, order: stuck(p.b, now.value).find((y) => y.o.holderId === x.id)!.o.id });
+    // A trip in hand: the sheet with Nudge · Give it to (Added3 p4, Give a trip), as for a late job; their page has no Give.
+    else if (tripOf(p.b, x.id)) nav.push('team/nudge', { staff: x.id });
     else nav.push('team/person', { staff: x.id });
   };
   const face = x.role === 'driver'

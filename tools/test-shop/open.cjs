@@ -14,7 +14,11 @@
  *   const { open } = require('./tools/test-shop/open.cjs');
  *   const { page, browser, errors } = await open({ email: 'ruth@mukasa.test' });
  * `errors` collects every failed read or write the app made (status >= 400),
- * and every page error.
+ * and every page error. `context.setOffline(true)` cuts the routed requests too
+ * (test-shop-1 F12): while it holds, every staging request is aborted as
+ * internetdisconnected, so a write made "offline" never reaches the shop.
+ * o.browser reuses a browser (a second phone); o.app 'store' and 'buyer' open
+ * the switched pages at the root (store.html, buyer.html), the rest next/<app>.html.
  */
 const fs = require('fs');
 const http = require('http');
@@ -50,8 +54,9 @@ function supabaseJs() {
 }
 
 /** Staging → the front door: same method, headers and body; the answer handed back as it came. */
-async function forward(route, errors) {
+async function forward(route, errors, net) {
   const req = route.request(), u = new URL(req.url());
+  if (net.offline) return route.abort('internetdisconnected');
   const headers = { ...req.headers() };
   delete headers.host; delete headers['content-length'];
   let r;
@@ -71,17 +76,23 @@ async function forward(route, errors) {
 async function open(o = {}) {
   const email = o.email || 'ruth@mukasa.test', app = o.app || 'manager';
   const srv = await serveRoot();
-  const browser = await chromium.launch({ headless: !o.show });
+  const own = !o.browser;
+  const browser = o.browser || await chromium.launch({ headless: !o.show });
   const context = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
   const errors = [];
   const sb = supabaseJs();
-  await context.route(STAGING + '/**', (r) => forward(r, errors));
+  // No signal is no signal: the routes below answer from Node, so setOffline alone would not stop them (F12).
+  const net = { offline: false };
+  const setOffline = context.setOffline.bind(context);
+  context.setOffline = async (v) => { net.offline = !!v; return setOffline(v); };
+  await context.route(STAGING + '/**', (r) => forward(r, errors, net));
   await context.route(SB_URL, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: sb }));
   await context.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push({ page: String(e && e.message || e) }));
   page.on('console', (m) => { if (m.type() === 'error') errors.push({ console: m.text().slice(0, 300) }); });
-  await page.goto(`http://127.0.0.1:${srv.address().port}/next/${app}.html`, { waitUntil: 'domcontentloaded' });
+  const at = ['store', 'buyer'].includes(app) ? `${app}.html` : `next/${app}.html`;
+  await page.goto(`http://127.0.0.1:${srv.address().port}/${at}`, { waitUntil: 'domcontentloaded' });
 
   // Sign in through the app's own screen.
   const mail = page.locator('input[type=email], input[autocomplete=username], input[name=email]').first();
@@ -90,7 +101,7 @@ async function open(o = {}) {
   await page.locator('input[type=password]').first().fill('test');
   await page.locator('input[type=password]').first().press('Enter');
   await page.waitForTimeout(o.wait || 4000);
-  const close = async () => { await browser.close(); srv.close(); };
+  const close = async () => { if (own) await browser.close(); else await context.close(); srv.close(); };
   return { browser, context, page, errors, close, url: page.url() };
 }
 

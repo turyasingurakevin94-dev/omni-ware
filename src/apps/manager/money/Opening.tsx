@@ -7,6 +7,7 @@
  * Another amount (the keypad, "since 1 Oct · owes 0 → 150,000") · Another day (the day strip).
  */
 import type { JSX } from 'preact';
+import { isOffline } from '../../../core/outbox.ts';
 import { useState } from 'preact/hooks';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import { money, short } from '../../../core/money.ts';
@@ -22,7 +23,7 @@ import { SectionHead } from '../../../ui/SectionHead.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { nav, top } from '../shell/nav.ts';
-import { act, books, now, online } from '../shell/store.ts';
+import { books, now, online, slideNow } from '../shell/store.ts';
 import { booksDone } from './Customer.tsx';
 import { MoneyDock, MoneySheet } from './parts.tsx';
 import './sheets.css';
@@ -48,11 +49,11 @@ export function OpeningSheet(p: { params: Params }): JSX.Element | null {
   const go = async () => {
     setError(false);
     try {
-      await act('opening', c.id, ob.amount, ob.since);
+      await slideNow('opening', c.id, ob.amount, ob.since);
       booksDone.value = [...booksDone.value, c.id];
       if (top.peek().key === me) nav.back();
       toast.show(`Opening balance · ${money(ob.amount)}`, { sub: `${c.name} owes ${money(aft.owes)}` });
-    } catch (_e) { setError(true); }
+    } catch (e) { if (!isOffline(e)) setError(true); /* no signal: the slide locks, it waits */ }
   };
   return (
     <MoneySheet label="Old books" top={136}

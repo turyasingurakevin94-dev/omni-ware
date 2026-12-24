@@ -12,7 +12,7 @@
  *   held      the answer waiting its 10 s (Undo), or null
  */
 import { computed, effect, signal } from '@preact/signals';
-import { isDataError } from '../../../core/datasource.ts';
+import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, type HeldNow, type HeldWrite } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { notDone as wordIt, type NotDone } from '../../../core/manager/errors.ts';
@@ -129,6 +129,8 @@ async function ready(s: ManagerSession): Promise<void> {
   if (timers) return;
   timers = true;
   window.addEventListener('online', () => { void flush(); });
+  // The phone knows it lost signal: every slide locks at once ("… needs signal"), not after the next failed read.
+  window.addEventListener('offline', () => { online.value = false; });
   if (isDemo) return;
   setInterval(() => { now.value = src().now(); }, 30000);
   setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 45000);
@@ -187,7 +189,7 @@ export async function actHere(kind: WriteName, ...args: unknown[]): Promise<{ ke
 export async function slideAnswer(key: string, label: string, kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
   if (failed.value && failed.value.key === key) failed.value = null;
   try {
-    return await send1(true, kind, args);
+    return await send1(true, kind, args, true);
   } catch (e) {
     if (!isOffline(e) && wordIt(e, kind).tone !== 'someone') {
       const n = wordIt(e, kind);
@@ -197,16 +199,42 @@ export async function slideAnswer(key: string, label: string, kind: WriteName, a
   }
 }
 
-/** quiet: a tap answer's failure is said on its own card (Decide's "Not sent · … · Try again"), not the bar too. */
-async function send1(quiet: boolean, kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
+/**
+ * A slide moves money or books and is never kept on the phone (spec 04-screens-manager: "It needs signal:
+ * offline it … waits"; test-shop-1 F12). With no signal, or answers still waiting to send, it does not go:
+ * the slide locks ("… needs signal") and the knob comes back. Only a tap is kept.
+ */
+export async function slideNow(kind: WriteName, ...args: unknown[]): Promise<{ kept: boolean }> {
+  return send1(false, kind, args, true);
+}
+async function direct(kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
+  const waits = kept.value.some((k) => k.state !== 'refused');
+  if ((typeof navigator !== 'undefined' && navigator.onLine === false) || waits) {
+    online.value = false;
+    throw dataError('offline', 'Needs signal');
+  }
+  try { await send(kind, args); } catch (e) { if (isOffline(e)) online.value = false; throw e; }
+  return { kept: false };
+}
+
+/** quiet: a tap answer's failure is said on its own card (Decide's "Not sent · … · Try again"), not the bar too. now: a slide (never kept). */
+async function send1(quiet: boolean, kind: WriteName, args: unknown[], now = false): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
   try {
+    if (now) {
+      await direct(kind, args);
+      if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
+      await refresh();
+      return { kept: false };
+    }
     const r = await outbox.run(kind, args);
     if (r.kept) online.value = false;
     else if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
     await refresh();
     return { kept: r.kept };
   } catch (e) {
+    // A slide with no signal says so on its lock (online is false now), not as a failure.
+    if (now && isOffline(e)) throw e;
     const n = wordIt(e, kind);
     if (quiet && n.tone !== 'someone') { if (isDataError(e) && e.kind === 'clash') await refresh(); throw e; }
     if (n.tone === 'refused') toast.show(n.text, { kind: 'error' });
