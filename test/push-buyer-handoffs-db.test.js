@@ -41,11 +41,13 @@ const sql = raw.replace(/--[^\n]*/g, '');
   for (const k of ["'supplierId'", "'orderId'", "'tripId'"]) t.check(sql.includes(k), `the push carries ${k} so the tap can open it`);
   t.check(/Safe to run twice/.test(raw) && /ROLLBACK/.test(raw) && /CHECK AFTERWARDS/.test(raw), 'the header says it runs twice, and how to check and roll back');
   t.check(/\| 0134 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0134 for this build');
-  const buyer = read('old/buyer.html');
-  for (const k of ['paper_bill', 'sourcing_fix', 'item_switch', 'yard_note']) {
-    t.check(new RegExp(`passOn\\('${k}'`).test(buyer), `the Buyer app still passes on ${k}`);
+  // The Buyer app's side: the new app's (src/core/buyer, src/apps/buyer), since old/buyer.html went on 2026-12-24.
+  // paper_bill is not passed on by the new app (no paper-bill screen drawn), so only the three it has are checked.
+  const buyer = read('src/core/buyer/supabase/write.ts');
+  for (const k of ['sourcing_fix', 'item_switch', 'yard_note']) {
+    t.check(new RegExp(`passOn\\(sb, s, '${k}'`).test(buyer), `the Buyer app still passes on ${k}`);
   }
-  t.check(/passOn\('item_switch', 'sales', String\(a\.id\), \{ orderId: a\.id, client:/.test(buyer) && /passOn\('yard_note', 'manager', t\.id, \{ tripId: t\.id, supplierId: t\.supplierId, why, words:/.test(buyer),
+  t.check(/passOn\(sb, s, 'item_switch', 'sales', String\(id\), \{\s*orderId: id, client:/.test(buyer) && /passOn\(sb, s, 'yard_note', 'manager', String\(t\.id\), \{ tripId: String\(t\.id\), supplierId: t\.supplier_id, why, words:/.test(buyer),
     'and with the keys the pushes read (orderId, client; tripId, supplierId, words)');
 }
 

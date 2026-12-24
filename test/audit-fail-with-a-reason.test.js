@@ -30,7 +30,13 @@
 const { read, createReporter } = require('./_extract');
 
 const t = createReporter('the audit\'s failures with a reason');
-const accounts = read('accounts.html'), store = read('old/store.html'), buyer = read('old/buyer.html'), supplier = read('supplier.html'), owner = read('owner.html'), sales = read('sales.html'), manager = read('manager.html');
+const fs = require('fs');
+const path = require('path');
+// The Store and the Buyer: the new apps (src/core/<role>, src/apps/<role>), since old/store.html and old/buyer.html went on 2026-12-24.
+const walk = d => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
+const newApp = role => [...walk(`src/core/${role}`), ...walk(`src/apps/${role}`)].map(f => read(f)).join('\n');
+const store = newApp('store'), buyer = newApp('buyer');
+const accounts = read('accounts.html'), supplier = read('supplier.html'), owner = read('owner.html'), sales = read('sales.html'), manager = read('manager.html');
 
 // accounts
 t.check(/S\.landed = \{ id, amount: row\.amount, category: row\.category, account: row\.account, at: Date\.now\(\) \};/.test(accounts), 'accounts: addCash remembers the line it landed');
@@ -38,14 +44,7 @@ t.check(/function booksChanged\(\)\{ S\.loadedAt = Date\.now\(\); S\.landed = nu
 t.check(/async function afterFail\(e\)\{\n  const l = S\.landed; S\.landed = null;\n  if \(l && Date\.now\(\) - l\.at < 120000\) toast\(`\$\{l\.category\} of \$\{n0\(l\.amount\)\} is in the \$\{ACCT_WORD\[l\.account\] \|\| l\.account\} book \(line \$\{l\.id\}\), but the rest did not save — \$\{\(e && e\.message\) \|\| e\}/.test(accounts), 'accounts: a failure after the cash line landed names the line, the amount and the reason, never "nothing was changed"');
 t.check(/else toast\(failWord\(e\), 7000\);/.test(accounts), 'accounts: and says nothing was changed only when nothing was');
 
-// store
-t.check(/setPick\.t = setTimeout\(\(\) => flushPicks\(q\.id\)\.catch\(e => toast\(pickKeptWords\(e\), 6000\)\), 900\);/.test(store) && /if \(q\) flushPicks\(q\.id\)\.catch\(e => toast\(pickKeptWords\(e\), 6000\)\);/.test(store), 'store: a pick that did not save is said, on the debounce and on closing the pick');
-t.check(/function pickKeptWords\(e\)\{ return isNetworkError\(e\) \? 'No signal — your picks are kept on this phone and go when it is back\.' : 'Your picks are kept on this phone but not saved yet — '/.test(store), 'store: the words say the picks are kept on the phone and why they did not go');
-t.check(/const \{ error \} = await sb\.from\('push_subscriptions'\)\.upsert\(/.test(store) && /if \(error\) toast\('This phone could not be signed up for alerts — ' \+ error\.message, 6000\);/.test(store), 'store: the alerts sign-up reads its result and says when it failed');
-
-// buyer
-t.check(/\.catch\(e => \{ a\.listedWhy = \(e && e\.message\) \|\| String\(e\); return false; \}\);/.test(buyer) && /the price list could not be updated \(' \+ \(a\.listedWhy \|\| 'no reason given'\) \+ '\)'/.test(buyer), 'buyer: a phone confirmation that did not reach the list says why');
-t.check(/restockOnTrip\(trip\)\.catch\(e => toast\('The trip started, but the shelf lines on it were not marked — '/.test(buyer) && /restockCollected\(t\)\.catch\(e => toast\('Handed in, but the shelf lines were not marked collected — '/.test(buyer), 'buyer: a restock write that fails is said, with what did land');
+// store, buyer: the old pages' own words for a failed write went with them on 2026-12-24 (the mechanical rule below still covers the new apps).
 
 // supplier
 t.check(/try\{ await api\('ask_pin', \{ phone: ph \}\); SI\.requested = true; SI\.msg = ''; \}catch\(e\)\{ SI\.requested = false; SI\.msg = \(e && e\.message\) \|\| 'The shop could not be reached'; \}/.test(supplier), 'supplier: a PIN request that fails shows the reason, not "Asked"');

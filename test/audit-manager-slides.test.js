@@ -22,9 +22,9 @@
 const { read, createReporter } = require('./_extract');
 
 const t = createReporter('sliders with an id in the key reach their handler');
-for (const app of ['manager', 'sales', 'buyer', 'store', 'accounts']) {
-  // The Buyer and the Store are switched: these are the old pages' sliders, in old/buyer.html and old/store.html.
-  const src = read(app === 'buyer' || app === 'store' ? `old/${app}.html` : app + '.html');
+// The Buyer and the Store old pages (old/buyer.html, old/store.html), with their sliders, went on 2026-12-24.
+for (const app of ['manager', 'sales', 'accounts']) {
+  const src = read(app + '.html');
   t.check(/const k = String\(el\.dataset\.slide \|\| ''\), f = ACT\['slide:' \+ k\] \|\| ACT\['slide:' \+ k\.split\(':'\)\[0\]\]; if \(f\) f\(el\); \};/.test(src), `${app}: the dispatcher falls back to the key's first part`);
   // every slider built as slideHTML('<name>:' + id ...) has ACT['slide:<name>']
   const built = [...src.matchAll(/slideHTML\('([a-z]+):' \+ /g)].map(m => m[1]);

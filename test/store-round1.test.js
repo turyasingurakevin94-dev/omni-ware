@@ -20,7 +20,6 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('audit round 1: data integrity (0161)');
 const sql = read('supabase/migrations/0161_store_one_count_per_place.sql');
-const store = read('old/store.html');
 const manager = read('manager.html');
 
 /* ---------------- the SQL ---------------- */
@@ -31,12 +30,8 @@ t.check(/The shelf has only % of %: count it first/.test(sql) && /' · report ' 
 t.check(/\| 0161 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0161');
 
 /* ---------------- the app ---------------- */
-t.check(/SHEET\.ctwait = /.test(store) && /sb\.rpc\('store_count_replace'/.test(store), 'the Store app offers "Count it again" and sends it as a replace');
-t.check(/Replaces \$\{/.test(store), 'the count says whose count it replaces');
-t.check(/function returnLineWords\(q, l\)\{ const it = q && \(q\.items \|\| \[\]\)\[l\.idx\]/.test(store) && /it \? backText\(it, Number\(l\.qty\) \|\| 0\)/.test(store), 'a return line reads through the order line\'s pack formatter');
-t.check(/Nothing on the shelf to lose/.test(store) && /0 · count first/.test(store), 'an empty shelf asks for a count before a loss');
-t.check(!/The books hold|More than the books hold|fewer than' : 'differ from'} the books|All match the books|Counted against the books/.test(store), 'no "books" next to a shelf figure');
-t.check(/No aisle yet/.test(store), 'a product with no category reads "No aisle yet"');
+// The Store app: the new one (src/core/store), since old/store.html went on 2026-12-24.
+t.check(/sb\.rpc\('store_count_replace', /.test(read('src/core/store/supabase/yard.ts')), 'the Store app sends a count done again as a replace');
 t.check(/status === 'superseded'/.test(manager), 'the Manager app names a replaced count');
 
 /* ---------------- on a real database ---------------- */

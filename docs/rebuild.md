@@ -160,18 +160,28 @@ the strip behind the clock, the bars' size, the live update). The phone app now 
 app, whose own layer is the shared `src/native/` (wired by `src/apps/sales/shell/native.ts`); the old copy stays only while the old
 page is the live fallback, frozen, and is deleted with it, never fixed as a second rule.
 
-Goes with the old Buyer page (`old/buyer.html`, switched 2026-11-11, gone by 2026-12-11): the page, its own native layer
-inside it, and the old app's tests, which now read `old/buyer.html` (audit-0136, audit-0138, audit-0143,
-audit-fail-with-a-reason, audit-live-refresh, buyer-app, buyer-staff-role, checking-gate-db, own-money-db,
-push-buyer-found-short-db, push-buyer-handoffs-db, push-round-once-db, push-trip-runner-db, supplier-portal).
-They go with it, or their database half moves to a test of `src/core/buyer/`.
+**Gone 2026-12-24: the old Buyer page and the old Store page.** `old/buyer.html` (switched 2026-11-11, due by
+2026-12-11) and `old/store.html` with its worker `old/store-sw.js` (switched 2026-11-12, due by 2026-12-12) are deleted,
+with their native layers inside them. The root `store-sw.js` stays: it only takes the old worker off `/store.html` on
+phones that still carry it. The old apps' tests went with them; every database, migration and edge-function check stayed:
 
-Goes with the old Store page (`old/store.html`, switched 2026-11-12, gone by 2026-12-12): the page, its own native layer
-inside it, its service worker `old/store-sw.js` (for `/old/store.html` only), the root `store-sw.js` (a worker that only
-takes the old one off `/store.html`), and the old app's tests, which now read `old/store.html` (audit-fail-with-a-reason,
-audit-live-refresh, cancel-db, phone-push, stock-count-once-db, store-app, store-asks, store-decisions, store-money-db,
-store-no-money, store-round1 to store-round10, store-staff-role, and section 4 of store-native-app). They go with it, or their
-database half moves to a test of `src/core/store/`.
+- **Removed** (old-app checks only): `buyer-app`, `store-app`, `store-round2`, `store-round6`, `store-round7`, `store-round8`.
+- **Trimmed** (old-page checks dropped, the rest kept): `store-round1`, `store-round3`, `store-round4`, `store-round5`,
+  `store-round9`, `store-round10` (their SQL and database scenarios), `audit-live-refresh`, `audit-manager-slides`,
+  `phone-push` (Buyer and Store: only their shells; their pushes are in `buyer-native-app`, `buyer-pushes`,
+  `store-native-app`), `store-shell`, `store-native-app` (section 4, the old page's layer), `buyer-native-app`,
+  `push-trip-runner-db`, `audit-fail-with-a-reason` (the old pages' failure words).
+- **Pointed at the new apps** (the client half now reads `src/core/buyer`, `src/core/store`, `src/apps/*/shell`):
+  `store-asks`, `store-decisions` (`shelfPackFor` still agrees with the console), `store-no-money`, `store-money-db`,
+  `store-staff-role`, `cancel-db`, `stock-count-once-db`, `buyer-staff-role`, `checking-gate-db`, `own-money-db`,
+  `push-buyer-found-short-db`, `push-buyer-handoffs-db`, `push-round-once-db`, `audit-0136`, `audit-0138`, `audit-0143`,
+  `supplier-portal`, `audit-fail-with-a-reason` (no write into an empty catch, now over the new apps' code).
+
+Found while moving them, open for Kevin (not changed here): the new Buyer passes on no `own_money` (spec data W18a) and
+no `paper_bill` hand-off; it drops a failed `buyer_confirm_price` on a reply without a word
+(`src/core/buyer/supabase/write.ts`, where the old page said why); it voids a stop as "Off the trip" or "Left for a later
+trip", never "Cancelled…", so 0150's `trip.cancelled` push never comes from it; and it counts an agent with no
+`payment_term` as prepay where 0174's gate does not.
 
 ## Baseline (2026-10-28)
 
@@ -268,3 +278,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-11-12** — **Store switched** (Kevin: "switch now", GOAL item 15). `store.html` at the root is now the built new app (`npm run build:store` writes `store.html`, `store-pack.js`, `store-in.js`, `store-shelf.js`, `store-out.js` and `store-demo.js` there; `next/store*` gone); the old page is `old/store.html`, gone by 2026-12-12 (retire list), with its own worker `old/store-sw.js` (scope `/old/store.html`); the root `store-sw.js` is now a worker that only takes the old one off `/store.html` (drops its kept page, unregisters), so no old page is served beside area files of a newer build. 23 old-app tests now read `old/store.html` (the list under the retire list); `store-native-app` and `store-shell` read the built page. The Store phone app (`apps/store`, versionCode 3, "2.0") packages the built page and its four area files (`scripts/build-www.js`, as the Buyer's) and runs the shared layer, `src/apps/store/shell/native.ts` (Back, the bars, the live update on key `ow-store-bundle`, the pushes' sign-up on sign-in, a tapped push by `shell/pushes.ts`); installed old Store apps take the new page by their own live update. CI checks `build-app store --check`; the APK workflow builds on `src/**` and the page's files. Checks: typecheck, the three builds, `e2e:store` 8 of 8, the store parity specs 149 of 149 run on `store.html` (none worse than the committed results), `npm test` 517 of 517. **Without 0183 on the live books** (tried on a database of 0001–0182): reads, picks, packing a delivery, a credit pickup's Ready to collect, the gate's money hold, counts, asks and returns all work, with the old pushes only; three writes do not hold: a cash pickup not paid cannot be finished packing (refused "Not paid yet", OWCSH, at the pack, not the gate), and Can't deliver's `comingBack` and Put back's `putBack` are dropped without an error (the old allow-list skips unknown keys), so the screen says done and the next read shows the order as before, with no push to Ruth. So `docs/live/apply-0183.sql` goes on the live books before this is merged to main; then the `notify-worker` and `notify-stock-count` webhooks go off. Open: the new Store has no service worker (opening with no signal in a browser; the phone app is unaffected).
 - **2026-11-12** — Sales round 3, Phase B (Kevin: "build all"): − at 1 keeps 1 (SL14); Which shop? for a sign-in with more than one shop (TD28), kept until sign-out; a line's Undo goes with its order; "1 item". SAL-021 and SAL-023 were built by cross-app round 1 on main; the canvas is drawn to them (SL18–SL20, SL44) and TD29/TD30 removed. SAL-020 (debts counted twice) is an open question for Kevin: 0165 and 0169 give two rules for an opening balance. The live books were rolled back to 25 Aug by a backup restored in the console; rounds wait on a Supabase restore to be checked on live data.
 - **2026-12-24** — Buyer, Ruth's answers B-1 … B-5 built (branch `claude/buyer-canvas-build`, board `docs/canvas/buyer/R2Answers`): Ruth's pushes open what she answered (`shell/pushes.ts`); the handed-in trip shows Musa's check-in and "Ruth took Musa’s check-in" (`trip/Check.tsx`); the carton ask on the plan, one rule `rules.cartonOf` (`trip/Carton.tsx`, `askCarton` → `restock_buys`); Tell Ruth why (`trip/YardNote.tsx`, `yardNote` → `yard_note`); Cancelled · Ruth / Kept · Ruth on the order. Checks: `test/buyer-r2-core.test.js`, `test/buyer-r2-e2e.test.js`, `test/buyer-pushes.test.js`. Open for Kevin: what Order only means with a cartons-only supplier; no answer time on `restock_buys` (`docs/audit/buyer/MANAGER-HANDOVER.md` Build result).
+- **2026-12-24** — **Old Buyer and Store pages retired** (Kevin: "Fix both then main"; due 11 and 12 Dec): `old/buyer.html`, `old/store.html` and `old/store-sw.js` deleted; 6 old-app tests removed, 14 trimmed, 18 pointed at the new apps' code (the list under the Retire list); every database check kept. `test/retire-list.test.js` passes again. Four gaps in the new Buyer found on the way, listed there for Kevin.

@@ -8,7 +8,7 @@
  *   1. The floor. staffEligibleForRole never offers a buyer for picking
  *      or delivery, and the staff line (who takes the next order) leaves
  *      them out, with "On the buying desk" in place of "Free".
- *   2. Trips. The owner's "Send who to collect?" list and the Buyer app's
+ *   2. Trips. The owner's "Send who to collect?" list (the old Buyer page's
  *      own "Send someone" list both still include them.
  *   3. The login. Changing somebody onto or off the buying desk moves
  *      their existing login, the way the sales desk already does.
@@ -20,7 +20,6 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const t = createReporter('buyer staff role');
 const src = read('index.html');
 const worker = read('shared-worker.js');
-const buyer = read('old/buyer.html');
 
 /* ---------------- 1. the floor ---------------- */
 {
@@ -52,8 +51,7 @@ const buyer = read('old/buyer.html');
   const modal = extractFunction(src, 'openAssignTripModal', 'index.html');
   t.check(/const candidates = \(data\.staff\|\|\[\]\)\.filter\(s=> !s\.unavailable && String\(s\.id\) !== String\(trip\.assignedWorkerId\)\)/.test(modal),
     'the owner can still send a buyer on a trip — the list is everyone available, not only the floor');
-  t.check(/SHEET\.staff = \(\) => \{\s*const me = myStaff\(\), list = D\(\)\.staff\.filter\(s => !s\.unavailable && !\(me && String\(s\.id\) === String\(me\.id\)\)\);/.test(buyer),
-    'and the Buyer app can send another buyer or anyone on the staff list');
+  // The Buyer app's own "Send someone" list was the old page's (old/buyer.html, retired 2026-12-24).
 }
 
 /* ---------------- 3. the login ---------------- */
@@ -66,7 +64,8 @@ const buyer = read('old/buyer.html');
   t.check(/key:'buyer', name:'Buys'/.test(roles), 'the staff form offers "Buys"');
   const invite = read('supabase/functions/invite-worker/index.ts');
   t.check(/const BUYER_APP_URL = Deno\.env\.get\("BUYER_APP_URL"\) \|\| "https:\/\/omni-ware\.vercel\.app\/buyer\.html"/.test(invite), 'a buyer\'s invite lands on buyer.html');
-  t.check(/const pick = await chooseShop\(rows\.filter\(m => \['buyer', /.test(buyer), 'and the Buyer app opens for a buyer membership');
+  const buyerRead = read('src/core/buyer/supabase/read.ts');
+  t.check(/export const BUYER_ROLES = \['buyer', /.test(buyerRead) && /readSession\(sb, BUYER_ROLES, /.test(buyerRead), 'and the Buyer app opens for a buyer membership');
 }
 
 process.exit(t.done() ? 1 : 0);

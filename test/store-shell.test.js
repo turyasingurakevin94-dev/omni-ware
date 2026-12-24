@@ -7,7 +7,7 @@
  *   - a snapshot row becomes the yard's shape with no money key read;
  *   - the parity specs test/parity/store-*.json are well formed;
  *   - store.html (switched 2026-11-12: this test reads the built store.html) is committed, built from src/,
- *     within budget, and carries no sample shop; the old page is old/store.html, and the old worker retires itself.
+ *     within budget, and carries no sample shop; the old page (old/store.html) was retired on 2026-12-24, and the old worker retires itself.
  *
  * Run: node test/store-shell.test.js   (or: npm test)
  */
@@ -124,10 +124,7 @@ t.check(specKinds.every((k) => PUSH_KINDS.includes(k)), `every push kind of rout
   }
   const areaSrc = fs.readFileSync(path.join(ROOT, 'src/apps/store/shell/screens.ts'), 'utf8');
   t.check(!/from '\.\.\/(pack|in|shelf|out)\//.test(areaSrc), 'the shell imports no lazy area (they load by route id, shell/areas.ts)');
-  const oldPage = fs.readFileSync(path.join(ROOT, 'old/store.html'), 'utf8');
-  t.check(oldPage.indexOf('GENERATED') < 0 && /old copy until 2026-12-12/.test(oldPage.slice(0, 400)), 'old/store.html is the old app, not a built page, and says it is the old copy until 2026-12-12');
-  t.check(/register\('\/old\/store-sw\.js', \{ scope: '\/old\/store\.html' \}\)/.test(oldPage) && /const PAGE = '\/old\/store\.html';/.test(fs.readFileSync(path.join(ROOT, 'old/store-sw.js'), 'utf8')),
-    'the old page keeps its own worker, for old/store.html only, never the new page');
+  t.check(!fs.existsSync(path.join(ROOT, 'old/store.html')) && !fs.existsSync(path.join(ROOT, 'old/store-sw.js')), 'the old page and its worker are gone (retired 2026-12-24)');
   const retired = fs.readFileSync(path.join(ROOT, 'store-sw.js'), 'utf8');
   t.check(/self\.registration\.unregister\(\)/.test(retired) && !/addEventListener\('fetch'/.test(retired) && /c\.delete\('\/store\.html'\)/.test(retired),
     'the old worker on /store.html answers nothing, drops the old page it kept and takes itself off');
