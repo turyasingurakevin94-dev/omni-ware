@@ -55,7 +55,7 @@ const S = {
   basket: "<path d='M5 9h14l-1.5 10h-11zM9 9l3-5 3 5'/>",
   truck: "<path d='M3 6h11v10H3zM14 9h4l3 3v4h-7'/><circle cx='7' cy='17.5' r='1.8'/><circle cx='17' cy='17.5' r='1.8'/>",
   store: "<path d='M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6'/>",
-  cash: "<rect x='2.5' y='6' width='19' height='12' rx='2'/><circle cx='12' cy='12' r='2.6'/><path d='M6 12h.01M18 12h.01'/>",
+  cash: "<rect x='2.5' y='6' width='19' height='12' rx='2'/><circle cx='12' cy='12' r='2.6' style='stroke:var(--ic-in,currentColor)'/><path d='M6 12h.01M18 12h.01' style='stroke:var(--ic-in,currentColor)'/>",
   mobile: "<rect x='6.5' y='2.5' width='11' height='19' rx='2.5'/><path d='M10.5 18.5h3M10 7h4'/>",
   bank: "<path d='M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18'/>",
   receipt: "<path d='M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'/>",

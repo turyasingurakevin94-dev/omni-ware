@@ -18,6 +18,7 @@ import { Hero } from '../../../ui/Hero.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { nav } from '../shell/nav.ts';
+import type { InPlace } from '../orders/useAnswer.ts';
 import { answer, answered, books, kept, now, online } from '../shell/store.ts';
 import { BAND_INK, Dot, Tile, Track, Waits, waitsRows } from './parts.tsx';
 import './money.css';
@@ -26,10 +27,13 @@ import './jobs.css';
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 /** Nudge the one who sells there (D-30): "Ruth nudged you" + who owes, how much, how old. Undo 10. */
-export function nudge(b: ManagerBooks, c: Cust, days: number): void {
+export function nudge(b: ManagerBooks, c: Cust, days: number, spot?: InPlace): void {
   const who = b.team.find((x) => x.id === c.sellers[0]);
   if (!who) return;
-  answer(null, `${ANSWER.nudged} ${firstWord(who.name)}`, 'nudge', [who.id, null, chaseWords(c, days, money)]);
+  const label = `${ANSWER.nudged} ${firstWord(who.name)}`, args = [who.id, null, chaseWords(c, days, money)];
+  // On the debtor's page the answer shows in its dock (the board's success in place), not as a toast over the first bill.
+  if (spot) spot.go(label, 'nudge', args);
+  else answer(null, label, 'nudge', args);
 }
 
 export const sellerOf = (b: ManagerBooks, c: Cust): Person | null => b.team.find((x) => x.id === c.sellers[0]) || null;

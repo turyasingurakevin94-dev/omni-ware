@@ -11,6 +11,7 @@ import { clockOf, columns, giveTo, holderOf } from '../../../core/manager/orders
 import type { ManagerBooks, MOrder } from '../../../core/manager/types.ts';
 import { stuck as stuckOf } from '../../../core/manager/watch.ts';
 import { AFTER_WORDS, ANSWER, hm, inStage, limitWord, ROLE, STAGE } from '../../../core/manager/words.ts';
+import { tripOf } from '../../../core/manager/jobs.ts';
 import { money } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { IconTile } from '../../../ui/ActRow.tsx';
@@ -64,7 +65,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number }): JSX.Element {
         {holder && (
           <div class="ln">
             <Avatar initials={holder.initials} tint={holder.tint} size={36} font={13} />
-            <div class="mid"><span class="t">{`${firstWord(holder.name)} holds it`}</span><span class="mono s">{holder.holds || ROLE[holder.role]}</span></div>
+            <div class="mid"><span class="t">{`${firstWord(holder.name)} holds it`}</span><span class="mono s">{(() => { const t = tripOf(b, holder.id); return t ? `trip at ${hm(t.at)}` : holder.holds || ROLE[holder.role]; })()}</span></div>
             {spot.st === 'kept' ? <span class="mg-orders-waits"><Icon name="clock" size={16} stroke={2} />Waits</span>
               : holder.id !== b.me.id && (
                 <button type="button" class="mg-orders-btn navy h44" aria-disabled={busy ? 'true' : undefined} onClick={nudge}>

@@ -78,6 +78,7 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
   - **Q-B: Sales invoiced counts credit notes?** Today it is gross (a 212,500 note still counts).
   - **Q-C: the limit chips** cover what the customer owes plus this order; a second order then lands straight in a new hold. Count their other open orders too?
   - **Q-D: a credit note on a bill with the 2% credit charge** takes back the goods and leaves the charge on them. Intended?
+  - **Statement on the debtor's page** (drawn on the Money board next to Call): a statement goes into the customer's WhatsApp chat, which only Sales reads, so here it says "not in this app yet", a dead end. Drop the tile (Sales sends it from the chat), or have the Manager read chats to send it.
   - **Old books for a customer who owes nothing** (Nansana, Added3): no board draws a way to reach a customer who owes 0, since the Money list shows debtors and search was dropped. It opens only from its push. Draw a way in (a "No bill yet" row on Money?), or leave it to the push.
 
 - ~~Approve the canvas before any code, migration or change to another app.~~ **Approved** by Kevin on 12 Nov 2026: "implement this design as it is" (he asked for the build goal; a page not drawn is drawn on the canvas first, in the Agent language, then built). Confirmed in plain words the same day: "Yes, I approve it".

@@ -62,7 +62,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
       <>
         <div class="mg-ts-who">
           <Avatar initials={x.initials} tint={x.tint} size={52} font={16} ring={late ? '0 0 0 3px #16203C, 0 0 0 5px #F5B26B' : undefined} />
-          <span class="mg-ts-name"><b>{x.name}</b><span class="mg-ts-role">{tripping && trip ? `${ROLE[x.role]} · trip from ${hm(trip.at)}` : `${ROLE[x.role]} · ${x.holds}`}</span></span>
+          <span class="mg-ts-name"><b>{x.name}</b><span class="mg-ts-role">{tripping && trip && !gave ? `${ROLE[x.role]} · trip from ${hm(trip.at)}` : `${ROLE[x.role]} · ${x.holds}`}</span></span>
           <CloseX />
         </div>
         <div class="mg-tn-seg-box">

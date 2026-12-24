@@ -18,8 +18,9 @@ import { Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { answer, books, kept, now, waiting } from '../shell/store.ts';
-import { CustHead, sellersOf, Waits, waitsRows } from './parts.tsx';
+import { books, kept, now, waiting } from '../shell/store.ts';
+import { CustHead, ErrStrip, HeldStrip, sellersOf, Waits, waitsRows } from './parts.tsx';
+import { useInPlace, type InPlace } from '../orders/useAnswer.ts';
 import './debtor.css';
 import './jobs.css';
 
@@ -39,7 +40,7 @@ function Rec(p: { c: Cust; on: boolean; open: () => void }): JSX.Element {
   );
 }
 
-function Asked(p: { a: LimitAsk; c: Cust }): JSX.Element | null {
+function Asked(p: { a: LimitAsk; c: Cust; spot: InPlace }): JSX.Element | null {
   const b = books.value!;
   const who = b.team.find((x) => x.id === p.a.askerId) || null, seller = b.team.find((x) => x.id === p.c.sellers[0]) || null;
   const told = [who, seller].filter((x, i, l) => x && l.indexOf(x) === i).map((x) => firstWord(x!.name));
@@ -57,8 +58,8 @@ function Asked(p: { a: LimitAsk; c: Cust }): JSX.Element | null {
         <b class="mono">{`${money(p.a.amount)} · ${p.a.days} days`}</b>
       </div>
       <div class="mg-mo-ask-a">
-        <button type="button" class="mg-mo-pill navy" onClick={() => answer(p.a.key, word, 'limitAsk', [p.a.askId, true, { limit: p.a.amount, days: p.a.days }])}>{word}</button>
-        <button type="button" class="mg-mo-pill" onClick={() => answer(p.a.key, ANSWER.cashOnly, 'limitAsk', [p.a.askId, false, null])}>{ANSWER.cashOnly}</button>
+        <button type="button" class="mg-mo-pill navy" onClick={() => p.spot.go(word, 'limitAsk', [p.a.askId, true, { limit: p.a.amount, days: p.a.days }], p.a.key)}>{word}</button>
+        <button type="button" class="mg-mo-pill" onClick={() => p.spot.go(ANSWER.cashOnly, 'limitAsk', [p.a.askId, false, null], p.a.key)}>{ANSWER.cashOnly}</button>
       </div>
       <div class="mg-mo-ask-who"><Icon name="bell" size={14} stroke={2} /><span>{whoSee(told)} <b>{word}</b></span></div>
     </div>
@@ -66,6 +67,7 @@ function Asked(p: { a: LimitAsk; c: Cust }): JSX.Element | null {
 }
 
 export function Customer(p: { params: Params }): JSX.Element | null {
+  const spot = useInPlace();
   const b = books.value;
   if (!b) return null;
   const c = b.customers.find((x) => x.id === p.params.customer);
@@ -91,7 +93,12 @@ export function Customer(p: { params: Params }): JSX.Element | null {
       </CustHead>
       <div class="mg-mo-body">
         <Waits rows={waitsRows(b, kept.value, c.id)} />
-        {ask && <Asked a={ask} c={c} />}
+        {/* The answer stays where the ask was while its 10 s run (the board's success in place), never a toast over it. */}
+        {spot.st === 'held' || spot.st === 'sending'
+          ? <div class="mg-mo-card"><HeldStrip word={spot.label} sub={sellersOf(b, c)[0] ? `${firstWord(sellersOf(b, c)[0].name)} sees it` : ''} /></div>
+          : spot.st === 'error'
+            ? <ErrStrip word={spot.label} why="Not sent" retry={spot.retry} />
+            : ask && <Asked a={ask} c={c} spot={spot} />}
         <div class="mg-mo-card mg-mo-lnow">
           <span class="n"><span>Limit now</span><b class="mono">{c.limit ? `${money(c.limit)} · ${c.termsDays || 0} days` : ANSWER.cashOnly}</b></span>
           <button type="button" class="mg-mo-pill" aria-label={`Change the limit for ${c.name}`} onClick={() => nav.push('money/limit', { customer: c.id })}>Change</button>

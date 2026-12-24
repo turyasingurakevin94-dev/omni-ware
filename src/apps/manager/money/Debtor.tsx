@@ -20,7 +20,8 @@ import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, kept, now } from '../shell/store.ts';
 import { nudge, sellerOf } from './Money.tsx';
-import { CustHead, MoneyDock, PageDock, sellersOf, Track, Waits, waitsRows } from './parts.tsx';
+import { CustHead, ErrStrip, HeldStrip, MoneyDock, PageDock, sellersOf, Track, Waits, waitsRows } from './parts.tsx';
+import { useInPlace } from '../orders/useAnswer.ts';
 import './debtor.css';
 
 const ink = { kept: '#0F6B43', broken: '#8E2A22', open: '#16203C' } as const;
@@ -51,6 +52,7 @@ function Dots(p: { ps: Promise_[]; today: string }): JSX.Element {
 }
 
 export function Debtor(p: { params: Params }): JSX.Element | null {
+  const spot = useInPlace();
   const b = books.value;
   if (!b) return null;
   const c = b.customers.find((x) => x.id === p.params.customer);
@@ -101,9 +103,13 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
         </div>
       </div>
       <PageDock>
-        <MoneyDock row told={seller ? [seller] : []} word={`${me} nudged you`}
-          tap={seller ? { label: `Nudge ${firstWord(seller.name)}`, dot: seller, on: () => nudge(b, c, days) } : undefined}
-          second={{ label: 'Promise', icon: 'calendar', on: () => nav.push('money/promise', { customer: c.id }) }} />
+        {spot.st === 'held' || spot.st === 'sending'
+          ? <MoneyDock strip={<HeldStrip word={spot.label} sub={seller ? `${firstWord(seller.name)} sees it` : ''} />} />
+          : spot.st === 'error'
+            ? <MoneyDock strip={<ErrStrip word={spot.label} why="Not sent" retry={spot.retry} />} />
+            : <MoneyDock row told={seller ? [seller] : []} word={`${me} nudged you`}
+                tap={seller ? { label: `Nudge ${firstWord(seller.name)}`, dot: seller, on: () => nudge(b, c, days, spot) } : undefined}
+                second={{ label: 'Promise', icon: 'calendar', on: () => nav.push('money/promise', { customer: c.id }) }} />}
       </PageDock>
     </main>
   );

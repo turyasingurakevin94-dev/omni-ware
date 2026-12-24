@@ -448,3 +448,68 @@ R4-15. These are unchanged:
 - R3-11b: the Merging track tints red.
 - R3-12: the Money tab icon.
 - R3-13: photo tiles, "2 h 10", no search, the clock rings, wifi-off. `&state=empty` still leaves Money and Orders full.
+
+## Round 5 (24 Dec 2026, after b955cc1)
+
+I rebuilt the app (`node tools/build-app.js manager`) and tested the 10 pages that were below their board in round 4, by the same method: 360×780, `?demo`, real drags, and an 11.5 s wait after each tap with Undo. Each page went through default, pressed, sending (`&slow=1`), success, error (`&fail=`), clash (`&clash=`), offline and, where the board has one, the disabled state. Screenshots are in the session scratchpad, `review5-tabs/`. As agreed, Old books · Nansana is opened by its push (`&push=payment.ask.decided:customerId=nansana`). Whether a tap should reach it (R4-2) is a question for Kevin, so I did not mark it down. On every page I checked: one red only, every target at least 44 px, no text under 11 px, and no text clipped with an ellipsis.
+
+**Verdict: no blocking gaps left. 20 of 24 pages are at or above their board on every measure (round 4: 14). The 4 still below are Stuck, Money p1, Kyaligonza and Ggaba. Each is below on unchanged minor gaps only (R3-6/R4-8, R3-8, R3-12).**
+
+### Round 4 claims, checked
+
+| Gap | Now |
+|---|---|
+| R4-1 Move it on | **Fixed.** #0549's page ends with the dashed "#0554 · Checking · 🔒 Waits on Ndeeba's yes" row, as drawn. A tap on it opens #0554, where "Yourself · #0554 · Checking › Buying" shows with the button off. With `&state=gate`, the row reads "#0554 · Checking · › Move it on". The taps go #0554 → Move it on · Buying → Undo. After 10 s the result is "Kept in Checking · Ndeeba's yes · asked 07:00 · no reply · Nudge Denis · Close". |
+| R4-2 Nansana by a tap | Kept as Kevin's question; not marked down. |
+| R4-3 two figures on Old books | **Fixed.** Pick Another amount 150,000 and Thu 15: the card reads "Opening balance · old books ~~180,000~~ · since 15 Oct · **150,000**". The head, the bill row and the slide say the same. After the slide, the hero shows "150,000 · oldest 2 d". |
+| R4-4 Markups offline | **Fixed.** After Save with no signal, Timber stays at 26 % · 11,340 with "its own" and a "Waits" chip. The bar keeps "its own · 1". The To set card reads Waits. |
+| R4-5 Give a trip | **Fixed.** The strip shows "Given to Joy · trip 11:30 · Joy · Denis see it · Undo 10" in full. After the 10 s the sheet stays on the trip. Joy is ticked with "has it now", "1 free" goes, and the strip stays. Offline it reads Waits. |
+| R4-6 restock row | **Fixed.** No ellipsis: the row wraps "1,360,000 · 6 weeks / left". |
+| R4-9 Details | **Fixed.** The band is gone: Area sits just above the dock. After the phone changes, the Look alike card goes, because the two no longer share a phone. |
+| R4-10 Markups avatar | **Fixed.** The "ML" initials are 11 px. |
+
+### Scores, round 5 (board → built), the 10 pages below in round 4
+
+| # | Page | Board | Built | At or above? |
+|---|---|---|---|---|
+| 3 | Orders p3 Stuck | 9·8·8·8·9 | 9·8·**7**·8·9 | no (minor only: R3-8 "Denis holds it · 3 orders") |
+| 5 | Money p1 | 9·9·9·9·9 | 9·9·9·**8**·9 | no (minor only: R3-12 the Money tab icon) |
+| 6 | Money p2 Kyaligonza | 9·9·8·9·9 | 9·9·8·**8**·9 | no (minor only: R4-8 "Nudged Grace" covers the first bill) |
+| 8 | Money p4 Ggaba | 9·8·8·9·9 | 9·8·8·**8**·9 | no (minor only: R4-8 the toast covers Limit now; R4-13) |
+| 16 | AD05 Restock list | 9·8·8·8·9 | 9·8·8·8·9 | **yes** |
+| 20 | Added3 Details | 9·9·9·8·9 | 9·9·9·8·9 | **yes** |
+| 21 | Added3 Markups | 9·9·9·8·8 | 9·9·9·8·8 | **yes** |
+| 22 | Added3 Move it on | 9·9·9·8·8 | 9·9·9·8·8 | **yes** |
+| 23 | Added3 Give a trip | 9·9·8·9·8 | 9·9·8·9·8 | **yes** |
+| 24 | Added3 Old books · Nansana (by push) | 9·9·9·8·8 | 9·9·9·8·8 | **yes** |
+
+The 14 pages that were at or above their board in round 4 were not re-run.
+
+### Gaps left
+
+#### Blocking
+
+None.
+
+#### Minor
+
+R5-1. R4-7 is still open. One failure is said twice:
+- On the Old books slide with `&fail=opening`, the dock says "Not sent · Try again" and a bottom banner says "Not sent / Try again" too. Ggaba and Nansana both do it.
+- A clash (`&clash=markup`, `&clash=giveTrip`, `&clash=moveOn`) shows "Not saved/Not sent · Try again" and the band "Someone else just did this · Refreshed".
+
+R5-2. R4-8 / R3-6 is unchanged. While the toast is up, the under-hero toast covers the first card: Kyaligonza, Ggaba, To bill, the restock list, Markups' To set head, and Details' offline "Waits" row.
+
+R5-3. On Give a trip, after the give, Denis's head still reads "Buyer · trip from 11:30", though Joy has it now.
+
+R5-4. On Move it on, the locked "Waits on Ndeeba's yes" pill in the dashed row looks disabled, yet tapping it opens #0554. That works, but the dashed row reads as off. Consider a › on the row.
+
+R5-5. Old books · Nansana:
+- "since 15 / Oct" wraps in the card's sub line.
+- R4-2, whether a tap should reach it, is still Kevin's question.
+
+R5-6. These are unchanged:
+- R3-8, R3-9, R3-11b, R3-12 and R3-13;
+- R4-11 (glyphs, "Shelf" with no "Packed", the push band);
+- R4-12 ("Sending…", "only Denis buys");
+- R4-13 (the AD03 error card wraps; offline, Esther's ask card stays live);
+- R4-14 ("Give it to Moses" on Orders and Stuck, Kevin's question).
