@@ -18,8 +18,8 @@ import { ok } from '../../supabase/write.ts';
 import { at, dayOf } from '../../time.ts';
 import type { Session } from '../../types.ts';
 
-/** Roles let in (manager.html:2240 R2). */
-export const MANAGER_ROLES = ['manager', 'owner', 'admin'];
+/** Who may open the Manager app (Kevin, 24 Dec 2026: the Manager only; the owner keeps the Owner app and the log, never a queue; manager.html:2240 R2 let the owner in too). */
+export const MANAGER_ROLES = ['manager', 'admin'];
 
 /** Every row the books are made from, as last read. rows.ts and asks.ts turn them into ManagerBooks. */
 export interface Raw {
