@@ -57,7 +57,7 @@
 .mg-mo-strip { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 16px; background: #1F2A4A; color: #fff; }
 .mg-mo-strip .ok { width: 28px; height: 28px; flex: none; border-radius: 999px; background: rgba(111,220,176,.18); color: #6FDCB0; display: flex; align-items: center; justify-content: center; }
 .mg-mo-strip .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.mg-mo-strip .t b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-mo-strip .t b { font-size: 14px; font-weight: 700; line-height: 1.25; } /* wraps, never cut: "Limit 3,000,000 · 14 days" beside Undo (R6-1) */
 .mg-mo-strip .t span { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #B3BCD2; white-space: nowrap; overflow: hidden; }
 .mg-mo-undo { flex: none; height: 44px; padding: 0 12px 0 6px; border: none; border-radius: 999px; background: #fff; color: #16203C; font: 700 13px var(--font, Figtree, sans-serif); display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .mg-mo-undo i { font-style: normal; width: 30px; height: 30px; box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 2px #16203C; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; }

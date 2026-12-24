@@ -513,3 +513,62 @@ R5-6. These are unchanged:
 - R4-12 ("Sending…", "only Denis buys");
 - R4-13 (the AD03 error card wraps; offline, Esther's ask card stays live);
 - R4-14 ("Give it to Moses" on Orders and Stuck, Kevin's question).
+
+## Round 6 (24 Dec 2026, after 31bba52 and a360932)
+
+This is a short round on five pages only: Stuck, Money p1, Kyaligonza, Ggaba, and Today p4 "All decided". I rebuilt the app and drove each page by taps at 360×780 in every state the board draws: default, success (in its 10 s Undo and after it), error (`&fail=`), clash (`&clash=`) and offline. Screenshots are in the session scratchpad, `review6-tabs/`. Today p4 belongs to the table in `build-1-decide.md`; it is scored here only because the R2-5 fix was in this batch.
+
+**Verdict: not yet. Three of the five pages now match their board: Stuck, Money p1 and Kyaligonza. Two have a new blocking gap, because a fix now cuts text: Ggaba's credit-ask strip, and Today p4's rows.**
+
+### Claims checked
+
+| Gap | Now |
+|---|---|
+| R3-8 Stuck | **Fixed.** Stuck reads "Denis holds it · trip at 11:30". |
+| R5-3 Give a trip head | Not re-run (the page is not in this round). |
+| R3-12 Money tab icon | **Fixed.** The active tab shows its coin note, the same at 09:38 offline. |
+| R3-6 / R4-8 Kyaligonza | **Fixed.** "Nudged Grace · Grace sees it · Undo 10" now takes the dock's place. The bills stay clear. After the 10 s the dock is back to "Nudge Grace · Promise". The states: `&fail=nudge` gives one error card in the dock ("Nudged Grace / Not sent / Try again"); `&clash=nudge` gives the same card and no band; offline gives the "Nudge Grace · Waits" row with the banner. |
+| R3-6 / R4-8 Ggaba credit ask | **In place, but clipped** (R6-1). The answer replaces the ask card with a navy strip "Limit 3,000,000 · 14 … · Grace sees it · Undo 10", so Limit now stays clear. `&fail=limitAsk` puts a red card in the same place ("Limit 3,000,000 · 14 / days · Not sent · Try again"), and the limit stays 2,000,000. |
+| R2-5 Today p4 rows | **One line a row, 51 px** (the board's rows are about 43 px). Nine of the ten answers now show. But each figure is cut off: see R6-2. |
+
+### Scores, round 6 (board → built)
+
+| Page | Board | Built | At or above? |
+|---|---|---|---|
+| Orders p3 Stuck | 9·8·8·8·9 | 9·8·8·8·9 | **yes** |
+| Money p1 | 9·9·9·9·9 | 9·9·9·9·9 | **yes** |
+| Money p2 Kyaligonza | 9·9·8·9·9 | 9·9·8·9·9 | **yes** |
+| Money p4 Ggaba | 9·8·8·9·9 | 9·8·8·**8**·9 | **no** (R6-1) |
+| Today p4 All decided (the `build-1-decide.md` table) | 9·9·9·9·8 | 9·9·**8**·**7**·8 | **no** (R6-2) |
+
+Across this file's 24 pages, **23 are now at or above their board**; Ggaba is the one left.
+
+### Gaps left
+
+#### Blocking
+
+R6-1. **Ggaba, the credit-ask strip is clipped.** In place of the ask card, the success strip reads "Limit 3,000,000 · 14 …" with an ellipsis. The 10 s ring and Undo take the width. The figure is the answer itself, so all of it must show. Wrap it, or drop "· 14 days" to the sub line next to "Grace sees it".
+
+R6-2. **Today p4, each answer's figure is cut off.** The rows went to one line by putting the sub beside the word, so it cuts:
+- "Wall plugs · …"
+- "#0550 · …"
+- "#0556 · …"
+- "3 Cement 50 kg…"
+- "#0552 · 3…"
+- "#05…" (both #0547 and #0551)
+- "#0546 · 24 h a…"
+
+That is 8 of the 10 rows, and several are money figures (1,710,000, 33,750, 56,250). The board keeps two lines in a 43 px row: the word over the mono sub (9 px gaps, smaller avatars). The fix should keep the board's two lines and cut the padding, not the figure. Round 1 decide gap 5 ruled the same cut ("#0556 · Nothing p…") blocking.
+
+#### Minor
+
+R6-3. Ggaba offline: answering the ask on the card makes the card go. Limit now still reads 2,000,000 and no row says "Waits" (R4-13).
+
+R6-4. A clash still shows its error twice on Ggaba. `&clash=limitAsk` gives the red card *and* the band "Someone else just did this · Refreshed" (R5-1). Kyaligonza's nudge clash shows only the card.
+
+R6-5. Today p4 against its board:
+- The legend runs "Denis 2 · Musa 3 · Grace 2 · Brian 1"; the board starts with Musa 3, the most.
+- The slide answers (Written off, Credit note raised) use a tick; the board uses the » knob.
+- "14 told" against the board's "15 told": the round-1 decide question, still open.
+
+R6-6. **The Statement tile on the debtor page is a dead end.** It is a live, full-size button ("Statement for Kyaligonza & Sons"). A tap shows only the warning toast "Statement · not in this app yet". Nothing opens and nothing is sent. It is listed as a question for Kevin: drop the tile, grey it with its reason as the board's disabled rule asks, or build the statement. Until then it is one of two answers under Chase that does nothing.
