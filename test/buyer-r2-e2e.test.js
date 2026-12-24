@@ -7,7 +7,8 @@
  *   B-2  the handed-in trip: "Musa’s check-in differs", then "Ruth took Musa’s check-in · 15:20" with the squares
  *   B-3  the carton card on the plan: Ask Ruth → Waiting · Ruth; Shelf part OK joins the stop; Order only; offline
  *   B-4  Tell Ruth why: you ≠ Musa, three reasons, Send to Ruth → Sent · Ruth decides; offline Sends when back
- *   B-5  Cancelled · Ruth on the order; off To ask and the trip
+ *   B-5  Cancelled · Ruth on the order; off To ask and the trip; Kept · Ruth back at its stage
+ *   B-1  a tapped push (the demo's &push=…) opens what Ruth answered
  *
  * This test reads the built buyer.html. Needs Playwright with Chromium. Run: node test/buyer-r2-e2e.test.js
  */
@@ -142,6 +143,27 @@ async function open(b, q, refused) {
     txt = await s.text();
     t.check(/Offline · saved ?sends when back/.test(txt) && /Sends when back/.test(txt), 'B-4: offline: Offline · saved · Sends when back, nothing lost');
     await shot(s.p, 'yardnote-offline');
+
+    /* ---- B-5 · Cancelled · Ruth / Kept · Ruth (opened by Ruth's push: B-1) ---- */
+    s = await open(b, '?demo&state=cancelled&push=order.cancelled&id=554');
+    txt = await s.text();
+    t.check(/Lubowa Builders .*CLIENT PAYS · CANCELLED/i.test(txt) && /Cancelled · Ruth 12:05/.test(txt) && /= 450,000 · Cancelled .*Stopped/.test(txt), 'B-5 · B-1: order.cancelled opens #0554: Cancelled · Ruth 12:05, the line Stopped');
+    t.check(/Brian sees: Cancelled/.test(txt) && /Not on To ask Not on the trip/.test(txt) && !/On hold/.test(txt), 'B-5: Brian sees: Cancelled · Not on To ask · Not on the trip · no On hold');
+    await s.clean('B-5 cancelled'); await shot(s.p, 'cancelled');
+    await s.tap('Close');
+    txt = await s.text();
+    t.check(!/Lubowa|#0554/.test(txt), 'B-5: Today: #0554 is off To ask and the trip');
+    s = await open(b, '?demo&state=kept&push=order.buying&id=554');
+    txt = await s.text();
+    t.check(/Kept · Ruth 12:05/.test(txt) && /Asked · 10:40/.test(txt) && !/On hold/.test(txt), 'B-5: kept: Kept · Ruth 12:05, back at its stage (Asked · 10:40)');
+    await s.clean('B-5 kept'); await shot(s.p, 'kept');
+    s = await open(b, '?demo&state=midday&push=order.cancelled&id=999');
+    t.check(/Checking|Orders/.test(await s.text()) && await s.p.locator('.ow-b-orders-said').count() === 0, 'B-1: the order gone → Orders');
+    s = await open(b, '?demo&state=carton&push=carton.refused&table=restock_buys&id=553');
+    t.check(/Plan the trip/.test(await s.text()), 'B-1: carton.refused → the trip plan, where the card is');
+    s = await open(b, '?demo&state=taken&push=trip.difference.decided');
+    t.check(/Ruth took Musa’s check-in 15:20/.test(await s.text()), 'B-1: trip.difference.decided → the handed-in trip, Ruth’s answer');
+    t.check(!s.errors.length, `no page errors (B-5) ${s.errors.join('; ')}`);
   } finally { await b.close(); }
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

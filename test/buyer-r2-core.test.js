@@ -109,5 +109,61 @@ const { buyerDemo } = require(path.join(ROOT, 'src/core/buyer/demo/index.ts'));
     t.check(R.tripPlan(ok).stops.find((s) => s.supplierId === 's-owino').planned === 840000, 'demo carton=ok: Owino 840,000');
   }
 
+  /* ---- B-4 · the yard note: one hand-off to Ruth ---- */
+  {
+    const W = require(path.join(ROOT, 'src/core/buyer/supabase/write.ts'));
+    const ins = [];
+    const sb = { from: (tbl) => ({ insert: (row) => { ins.push([tbl, row]); return Promise.resolve({ data: null, error: null }); } }) };
+    const trip = { id: 'TRIP-X-2', supplier_id: 's-ow', status: 'collected', yard_checked_at: '2026-10-17T12:05:00Z', yard_checked_by: 'u-musa',
+      lines: [{ orderId: 553, lineId: 'L1', productId: 'pp', productName: 'PVC pipe 4 in', qty: 12, gotQty: 12, yardQty: 11, expectedPrice: 45000 }] };
+    const raw = { trips: [trip], handoffs: [], products: [], suppliers: [{ id: 's-ow', name: 'Owino Plumbing' }] };
+    const sess = { userId: 'u-buyer', shopId: 'shop', name: 'Denis', role: 'buyer' };
+    await W.yardNote(sb, sess, raw, 'TRIP-X-2', 'gave');
+    const [tbl, row] = ins[0] || [];
+    t.check(tbl === 'buyer_handoffs' && row.kind === 'yard_note' && row.for_role === 'manager' && row.ref === 'TRIP-X-2' && row.created_by === 'u-buyer', 'yardNote: passOn(yard_note, manager, the trip row)');
+    const pl = row.payload;
+    t.check(pl.tripId === 'TRIP-X-2' && pl.supplierId === 's-ow' && pl.why === 'gave' && pl.words === 'Owino loaded 11 · I counted wrong'
+      && pl.lines.length === 1 && pl.lines[0].lineId === 'L1' && pl.lines[0].orderId === 553 && pl.lines[0].productId === 'pp' && pl.lines[0].name === 'PVC pipe 4 in' && pl.lines[0].you === 12 && pl.lines[0].yard === 11,
+      'its payload: {tripId, supplierId, why, words, lines:[{lineId, orderId, productId, name, you, yard}]} as buyer.html sent it');
+    raw.handoffs.push({ kind: 'yard_note', status: 'open', ref: 'TRIP-X-2', payload: { why: 'gave' } });
+    try { await W.yardNote(sb, sess, raw, 'TRIP-X-2', 'road'); t.check(false, 'twice should refuse'); }
+    catch (e) { t.check(e.kind === 'refused' && ins.length === 1, 'sent already: refused, nothing written'); }
+    const d = buyerDemo('?demo&state=in', { instant: true });
+    await d.yardNote('TRIP-1017-2', 'road');
+    const c = R.checkDiffers(R.handedInTrip(await d.books()))[0].check;
+    t.check(R.checkStep(c) === 'sent' && c.note.why === 'road', 'demo: the note sent → Sent · Ruth decides');
+  }
+
+  /* ---- B-5 · Ruth answered the cancel ---- */
+  {
+    const O = require(path.join(ROOT, 'src/apps/buyer/orders/rules.ts'));
+    const NOW = Date.parse('2026-10-17T09:06:00Z'), iso = (ms) => new Date(ms).toISOString();
+    const q = (extra) => ({ id: 554, status: 'draft', client_name: 'Lubowa Builders', voided: false, payload: { createdAt: iso(NOW - 3600000), takenBy: 'u-brian',
+      items: [{ lineId: 't', productId: 'pt', productName: 'Timber 2×4', qty: 50, unit: 'pcs', price: 9000, sellPrice: 11500, supplierId: 's1' }],
+      supplierConfirms: { s1: { state: 'pending', askedAt: NOW - 30 * 60000, askedHow: 'wa' } }, ...(extra || {}) } });
+    const raw = (quote, more) => ({
+      session: { userId: 'u-buyer', shopId: 'shop', shopName: 'M', role: 'buyer', name: 'Denis' },
+      members: [{ user_id: 'u-buyer', role: 'buyer', display_name: 'Denis' }, { user_id: 'u-ruth', role: 'manager', display_name: 'Ruth' }],
+      staff: [], agents: [], suppliers: [{ id: 's1', name: 'Ndeeba Timber Works', location: 'Ndeeba' }], products: [], prices: [],
+      quotes: [quote], trips: [], handoffs: [], restock: [], phones: {}, keep: { pay: {}, off: [] }, now: NOW, ...(more || {}),
+    });
+    let b = Rows.booksOf(raw(q(), { cancelAsked: [554] }));
+    t.check(O.holdOf(b.orders[0]) && !O.answerOf(b.orders[0]), 'asked: On hold · Cancel asked');
+    const gone = { ...q({ cancelledAt: NOW - 60000, cancelledBy: 'u-ruth' }), status: 'cancelled', voided: true };
+    b = Rows.booksOf(raw(gone, { cancelAnswers: [{ quote_id: 554, status: 'accepted', decided_at: iso(NOW - 60000), decided_by: 'u-ruth' }] }));
+    const o = b.orders.find((x) => x.id === 554);
+    t.check(o && o.status === 'cancelled' && o.cancelled.by === 'u-ruth' && o.cancelled.at === NOW - 60000, 'cancelled today: read, with who and when');
+    t.check(!O.holdOf(o) && O.answerOf(o).word === 'Cancelled' && O.lineSees(o, 'asked') === 'Cancelled', 'it leaves On hold: Cancelled · Ruth; Brian sees: Cancelled');
+    t.check(R.askGroups(b, NOW).length === 0 && R.lineRefs(b).length === 0 && R.tripPlan(b).stops.length === 0, 'off To ask and the trip');
+    const old = { ...gone, payload: { ...gone.payload, cancelledAt: NOW - 3 * 864e5 } };
+    t.check(Rows.booksOf(raw(old)).orders.length === 0, 'cancelled another day: not read');
+    b = Rows.booksOf(raw(q(), { cancelAsked: [], cancelAnswers: [{ quote_id: 554, status: 'declined', decided_at: iso(NOW - 60000), decided_by: 'u-ruth' }] }));
+    t.check(!O.holdOf(b.orders[0]) && O.answerOf(b.orders[0]).word === 'Kept' && R.lineRefs(b).length === 1, 'kept: Kept · Ruth, back on To ask');
+    b = Rows.booksOf(raw(q(), { cancelAsked: [554], cancelAnswers: [{ quote_id: 554, status: 'declined', decided_at: iso(NOW - 60000) }] }));
+    t.check(O.holdOf(b.orders[0]) && !O.answerOf(b.orders[0]), 'kept, then asked again: On hold again');
+    const dc = await buyerDemo('?demo&state=cancelled', { instant: true }).books();
+    t.check(R.lineRefs(dc).every((r) => r.order.id !== 554) && O.answerOf(dc.orders.find((x) => x.id === 554)).word === 'Cancelled', 'demo cancelled: #0554 off To ask, Cancelled · Ruth');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })();

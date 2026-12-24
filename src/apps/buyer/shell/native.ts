@@ -36,6 +36,13 @@ export function openPush(d: PushData): void {
   const stop = books.subscribe((b) => { if (b) { queueMicrotask(() => stop()); go(); } });
 }
 
+/** The demo taps a push by its address (?demo&push=order.cancelled&id=554), as the Store's demo does: the same map. */
+export function demoPush(): void {
+  if (!isDemo || typeof location === 'undefined') return;
+  const q = new URLSearchParams(location.search), kind = q.get('push');
+  if (kind) openPush({ kind, id: q.get('id') || undefined, table: q.get('table') || undefined });
+}
+
 interface Tap { notification?: { data?: PushData } }
 
 /** Start the layer, the pushes' sign-up once signed in, and the taps. */

@@ -31,6 +31,8 @@ export interface Raw {
   now: Ms;
   /** Orders with an open ask to cancel (cancel_asks, X-1): held. */
   cancelAsked?: number[];
+  /** The cancel asks answered (cancel_asks accepted / declined: quote_id, status, decided_at, decided_by), B-5. */
+  cancelAnswers?: Row[];
 }
 
 const ms = (v: unknown): Ms | null => {
@@ -235,6 +237,16 @@ export function handedInOf(raw: Raw): Trip | null {
   return back ? roundTrip(raw, back, 'in') : null;
 }
 
+/** B-5 · cancelled today (0177 cancel_order: voided, cancelledAt, cancelledBy): the Buyer stops buying; it reads "Cancelled · Ruth". */
+const cancelledToday = (q: Q, now: Ms): boolean => (!!q.voided || q.status === 'cancelled') && q.cancelledAt != null && dayOf(ms(q.cancelledAt) || 0) === dayOf(now);
+/** B-5 · Ruth kept it today (cancel_asks declined, no ask open since): it is back at its stage, "Kept · Ruth". */
+function keptOf(raw: Raw, q: Q): { by: string | null; at: Ms } | null {
+  if ((raw.cancelAsked || []).includes(Number(q.id))) return null;
+  const a = (raw.cancelAnswers || []).filter((x) => String(x.quote_id) === String(q.id) && x.status === 'declined' && x.decided_at && dayOf(ms(x.decided_at) || 0) === dayOf(raw.now))
+    .sort((x, y) => (ms(x.decided_at) || 0) - (ms(y.decided_at) || 0)).slice(-1)[0];
+  return a ? { by: a.decided_by ? String(a.decided_by) : null, at: ms(a.decided_at) as Ms } : null;
+}
+
 /** The books, from the rows. */
 export function booksOf(raw: Raw): BuyerBooks {
   const s = raw.session, quotes = raw.quotes.map(quoteOf);
@@ -243,8 +255,10 @@ export function booksOf(raw: Raw): BuyerBooks {
   const prices = raw.prices.map(priceRowOf);
   const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now, soldPerMonth(quotes, raw.now));
   const held = raw.cancelAsked || [];
-  const orders = quotes.filter((q) => !q.voided && !q.cancelledAt && !agedOff(q, raw.now) && LIVE.includes(q.status))
-    .map((q) => ({ ...orderOf(q, raw.products, raw.trips), hold: held.includes(Number(q.id)) ? 'cancel' as const : null, test: !!q.qa }));
+  const orders: BOrder[] = quotes.filter((q) => !q.voided && !q.cancelledAt && !agedOff(q, raw.now) && LIVE.includes(q.status))
+    .map((q): BOrder => ({ ...orderOf(q, raw.products, raw.trips), hold: held.includes(Number(q.id)) ? 'cancel' as const : null, kept: keptOf(raw, q), test: !!q.qa }))
+    .concat(quotes.filter((q) => cancelledToday(q, raw.now)).map((q): BOrder => ({ ...orderOf(q, raw.products, raw.trips), status: 'cancelled' as const, cancelled: { by: q.cancelledBy ? String(q.cancelledBy) : null, at: ms(q.cancelledAt) as Ms } }))
+      .filter((o) => o.lines.some((l) => !l.removed)));
   // A carton far bigger than the order (rules.cartonOf), on the line it is for.
   runs.forEach((r) => r.lines.forEach((l) => {
     if (!l.carton) return;

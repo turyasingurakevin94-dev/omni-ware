@@ -98,6 +98,9 @@ export interface BOrder {
   confirms: Record<string, Confirm>;
   /** Held: Sales asked the Manager to cancel it (cancel_asks, X-1): not asked, not bought, not on a trip until answered. */
   hold?: 'cancel' | null;
+  /** Ruth's answer to it, today (B-5): cancelled (saved_quotes voided, cancelledAt/By) — stop buying; or kept (cancel_asks declined) — back to its stage. */
+  cancelled?: { by: string | null; at: Ms } | null;
+  kept?: { by: string | null; at: Ms } | null;
   /** A test record (saved_quotes.qa): listed, marked, never on a trip or in the cash (BUY-5). */
   test?: boolean;
 }

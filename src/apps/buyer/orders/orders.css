@@ -143,3 +143,13 @@
 /* X-1 · BUY-05 (board R1WhoSees): an order Sales asked to cancel is On hold — its lavender pill, no act. */
 .ow-b-orders-hold { flex: none; height: 32px; padding: 0 11px; border-radius: 999px; background: #E4E6FA; color: #3A3F9B; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .ow-b-orders-hold.test { background: var(--tile, #F1EEE8); color: var(--ink-soft, #5F6980); }
+/* Ruth answered the cancel (R2Answers B-5). */
+.ow-b-orders-said { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; box-sizing: border-box; border-radius: 16px; }
+.ow-b-orders-said.bad { background: var(--bad-soft); color: var(--bad); }
+.ow-b-orders-said.good { background: var(--good-soft); color: var(--good); }
+.ow-b-orders-said .av { width: 38px; height: 38px; flex: none; border-radius: 999px; background: #FFFFFF; color: var(--t3-fg); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.ow-b-orders-said .t { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; }
+.ow-b-orders-said .mono { font-size: 13px; font-weight: 600; }
+.ow-b-orders-off { display: flex; gap: 8px; }
+.ow-b-orders-off > span { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; border: 1.5px dashed var(--dash); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-b-orders-ohead .fig.stopped .big, .ow-b-orders-ohead .fig.stopped .ugx { color: var(--on-navy-2); }

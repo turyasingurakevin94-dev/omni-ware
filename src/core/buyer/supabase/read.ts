@@ -46,9 +46,11 @@ export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
       // The team's names (display_name since 0164), as Sales reads them.
       sb.from('shop_members').select('user_id, role, display_name').eq('shop_id', id).then((r: Row) => (r && !r.error && r.data) || [], () => []),
       // X-1: orders Sales asked the Manager to cancel, still waiting (0181; none before it).
-      sb.from('cancel_asks').select('quote_id').eq('shop_id', id).eq('status', 'sent').then((r: Row) => (r && !r.error && r.data) || [], () => []),
+      // B-5: and those Ruth answered (accepted: cancelled · declined: kept).
+      sb.from('cancel_asks').select('quote_id, status, decided_at, decided_by').eq('shop_id', id).in('status', ['sent', 'accepted', 'declined']).then((r: Row) => (r && !r.error && r.data) || [], () => []),
     ]);
-    return { session: s, cancelAsked: (cancelR as Row[]).map((x) => Number(x.quote_id)), members: membersR, staff, agents, suppliers, products, prices, quotes, trips, handoffs, restock, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
+    const asks = cancelR as Row[];
+    return { session: s, cancelAsked: asks.filter((x) => x.status === 'sent').map((x) => Number(x.quote_id)), cancelAnswers: asks.filter((x) => x.status !== 'sent'), members: membersR, staff, agents, suppliers, products, prices, quotes, trips, handoffs, restock, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
   } catch (e) { return readFail(e); }
 }
 
