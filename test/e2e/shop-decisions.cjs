@@ -34,8 +34,6 @@ const slideOn = (row, pick) => async (k) => {
   return said;
 };
 
-const CREDIT_WORD = 'credit.decided still says "Credit released / Ruth said yes" (handover §3: On credit); a server word 0184 left (test-shop-1 F11): a migration, not the app';
-
 const DECISIONS = [
   { d: 'D-4', name: 'At the counter #0580', row: '#0580', how: 'pill', said: /Approved · 13,000/,
     allow: ['saved_quotes[580]', ...LOGS],
@@ -47,7 +45,7 @@ const DECISIONS = [
       const c = at(ch, 'customers', 'C005'), p = payload(ch, 574);
       return c && Number(c.row.credit_limit) === 500000 && c.row.terms_days === 14 && p.creditCheck && p.creditCheck.decision === 'release' && p.creditAsk && p.creditAsk.answer && p.creditAsk.answer.decision === 'credit';
     }]],
-    push: [{ to: U.musa, words: /On credit · load it/ }, { to: U.faith, kind: 'credit.decided', words: /On credit/, known: CREDIT_WORD }, { to: U.faith, kind: 'customer.changed', words: /limit 500,000, 14 days/ }],
+    push: [{ to: U.musa, words: /On credit · load it/ }, { to: U.faith, kind: 'credit.decided', words: /On credit/ }, { to: U.faith, kind: 'customer.changed', words: /limit 500,000, 14 days/ }],
     log: ['credit.set', 'credit.release'] },
   { d: 'D-9', name: "Can't bill itself · Only 567 #0568", row: '#0568', how: 'pill', said: /Bill it · 750/,
     allow: ['saved_quotes[568]', ...STOCK, ...LOGS],
@@ -69,7 +67,7 @@ const DECISIONS = [
   { d: 'D-5', name: 'On credit? #0554 Nansana (old bill)', row: '#0554', how: 'pill', said: /On credit · 433,500/,
     allow: ['saved_quotes[554]', ...LOGS],
     rows: [['#0554 creditCheck release, to Packing', (ch) => payload(ch, 554).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 554).row.status === 'preparing']],
-    push: [{ to: U.grace, kind: 'credit.decided', words: /On credit/, known: CREDIT_WORD }], log: ['credit.release'] },
+    push: [{ to: U.grace, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
   { d: 'D-2', name: 'Price coming #0562 (no cost)', offline: true, row: '#0562', how: null, said: /Ask Denis/,
     allow: ['saved_quotes[562]'],
     rows: [['#0562 costAsked by Ruth, nothing else on it', (ch) => { const c = at(ch, 'saved_quotes', 562); return c && c.cols.join() === 'payload.costAsked' && c.row.payload.costAsked.by === U.ruth; }]],
@@ -77,7 +75,7 @@ const DECISIONS = [
   { d: 'D-5', name: 'On credit? #0564 Kyaligonza (over the limit)', row: '#0564', how: 'pill', said: /On credit · 969,000/,
     allow: ['saved_quotes[564]', ...LOGS],
     rows: [['#0564 creditCheck release, to Packing', (ch) => payload(ch, 564).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 564).row.status === 'preparing']],
-    push: [{ to: U.brian, kind: 'credit.decided', words: /On credit/, known: CREDIT_WORD }], log: ['credit.release'] },
+    push: [{ to: U.brian, kind: 'credit.decided', words: /On credit/ }], log: ['credit.release'] },
   { d: 'D-10', name: 'A line at 0 #0566', row: '#0566', said: /Given away · Goodwill/,
     how: sheet(async (k) => { await K.openRow(k, '#0566'); await k.p.locator('.mg-af-why [role=radio]', { hasText: 'Goodwill' }).click(); return K.dockTap(k); }),
     allow: ['saved_quotes[566]', 'decision_log'],
@@ -86,7 +84,7 @@ const DECISIONS = [
   { d: 'D-6', name: 'On credit? #0570 Mukono (no limit)', row: '#0570', how: 'pill', said: /On credit · 229,500/,
     allow: ['customers[C003]', 'saved_quotes[570]', ...LOGS],
     rows: [['Mukono limit 500,000 · 14 d; #0570 release, to Packing', (ch) => Number(at(ch, 'customers', 'C003').row.credit_limit) === 500000 && payload(ch, 570).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 570).row.status === 'preparing']],
-    push: [{ to: U.faith, kind: 'credit.decided', words: /On credit/, known: CREDIT_WORD }, { to: U.faith, kind: 'customer.changed', words: /limit 500,000, 14 days/ }], log: ['credit.set', 'credit.release'] },
+    push: [{ to: U.faith, kind: 'credit.decided', words: /On credit/ }, { to: U.faith, kind: 'customer.changed', words: /limit 500,000, 14 days/ }], log: ['credit.set', 'credit.release'] },
   { d: 'D-3', name: 'Price up #0572 PVC', row: '#0572', how: 'pill', said: /Shop's price · 45,000/,
     allow: ['saved_quotes[572]', ...LOGS],
     rows: [['#0572 sellPrice 35,000 → 45,000, priceReview changed', (ch) => item(ch, 572, 0).sellPrice === 45000 && item(ch, 572, 0).priceReview.state === 'changed' && item(ch, 572, 0).priceReview.was === 35000]],
@@ -118,13 +116,13 @@ const DECISIONS = [
     allow: ['stock_counts', ...STOCK, ...LOGS],
     rows: [['the count accepted; Nails −1, Hinges +3 (the count\'s differences)', (ch) => ch.some((c) => c.table === 'stock_counts' && c.row.status === 'accepted')
       && at(ch, 'stock', 'P-NL4').row.qty - at(ch, 'stock', 'P-NL4').was.qty === -1 && at(ch, 'stock', 'P-HNG').row.qty - at(ch, 'stock', 'P-HNG').was.qty === 3]],
-    push: [{ to: U.musa, words: /Count taken/, known: 'stock.count.decided says "Ruth accepted your count" (handover §3: Count taken); 0183\'s words, a migration' }],
+    push: [{ to: U.musa, kind: 'stock.count.decided', words: /Count taken · Aisle B/ }],
     log: ['stock.correct'] },
   { d: 'D-18', name: 'Return asked #0540 Kato', row: '#0540', how: slideOn('#0540'), said: /Credit note raised · 212,500/,
     allow: ['saved_quotes[540]', 'customers[C001]', 'customer_debt_log', 'invoice_asks', ...STOCK, ...LOGS],
     rows: [['#0540 credit note 212,500; Kato owes 1,269,500 → 1,057,000; 5 cement back', (ch) => (payload(ch, 540).creditNotes || []).length === 1
       && Number(at(ch, 'customers', 'C001').row.debt) === 1057000 && at(ch, 'stock', 'P-CEM').row.qty - at(ch, 'stock', 'P-CEM').was.qty === 5]],
-    push: [{ to: U.musa, words: /Credit note raised/, known: 'invoice.ask.decided to the asker says "Ruth took it back · 5 bag" (handover §3: Credit note raised); server words (F9)' },
+    push: [{ to: U.musa, kind: 'invoice.ask.decided', words: /Credit note raised · #0540/ },
       { to: U.grace, words: /Credit note raised · #0540/ }], log: ['credit_note.raise'] },
   { d: 'D-19', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Voided · 103,750/,
     allow: ['saved_quotes[548]', 'cash_txns', 'invoice_asks', ...STOCK, ...LOGS],

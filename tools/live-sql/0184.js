@@ -4,10 +4,12 @@
  * 4 around the migration. tools/build-live-sql.js puts them together and
  * writes docs/live/apply-0184.sql; test/live-apply-0184.test.js runs it.
  *
- * 0184 replaces six functions whole (0120's order pushes as 0167 and 0174
+ * 0184 replaces eleven functions whole (0120's order pushes as 0167 and 0174
  * patched them, 0153's price up, 0129's loss report, 0136's restock pushes,
  * 0169's 24-hour run, 0181's cancel ask pushes, 0157's answer_store_ask, so
- * that Keep it puts the goods on the shelf), changes two of 0183's in
+ * that Keep it puts the goods on the shelf; and, for the agreed answer words
+ * of handover §3, 0131's credit.decided and invoice-ask pushes and 0183's
+ * count and yard-return pushes), changes two of 0183's in
  * place (one literal each: "Not paid yet · on credit?", "Cash first · it
  * stays"), takes two functions' push keys first (0183's trips, 0158's
  * refuse_restock_buy) and calls nine from answer_from_push; it adds the
@@ -24,6 +26,11 @@ const REPLACES = [
   ['0169', 'ow_invoice_due_orders', 'ow_invoice_due_orders()'],
   ['0181', 'cancel_asks_ow_push', 'cancel_asks_ow_push()'],
   ['0157', 'answer_store_ask', 'answer_store_ask(uuid, text, text)'],
+  // The answer words (0184 §14): "On credit", "Voided" / "Kept as billed", "Count taken", "Credit note raised" / "Kept as sold".
+  ['0131', 'saved_quotes_ow_push2', 'saved_quotes_ow_push2()'],
+  ['0131', 'invoice_asks_ow_push2', 'invoice_asks_ow_push2()'],
+  ['0183', 'stock_counts_ow_push', 'stock_counts_ow_push()'],
+  ['0183', 'invoice_asks_ow_a_yard_push', 'invoice_asks_ow_a_yard_push()'],
 ];
 // 0120's saved_quotes_ow_push, as 0167 and 0174 left it by a text replace: held by what those two wrote into it.
 const ORDER_PUSH = 'saved_quotes_ow_push()';
@@ -62,7 +69,8 @@ const IN = `(to_regprocedure('answer_from_push(bigint, text, uuid)') is not null
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
          and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push'))`;
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')
+         and position('Count taken' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')), '')) > 0)`;
 
 const q = (s) => s.replace(/'/g, "''");
 // A function's body in this database, read as ctx.fingerprint reads a migration's.
@@ -93,8 +101,10 @@ module.exports = {
 --         money move. "Delivered — ready to invoice" stops: the 24-hour run
 --         bills it. Sales or Accounts may ask the Manager for a credit limit
 --         (customer_asks); Keep it on goods not on the list now puts them on
---         the shelf at the supplier's cost (Kevin, 24 Dec 2026). No role or
---         task changes.
+--         the shelf at the supplier's cost (Kevin, 24 Dec 2026). The answers
+--         the Store and Sales hear say the agreed words: "On credit", "Cash
+--         first", "Count taken", "Count it again", "Credit note raised",
+--         "Kept as sold", "Voided", "Kept as billed". No role or task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref
 -- hgywjaifdmgrcnwxstxg):

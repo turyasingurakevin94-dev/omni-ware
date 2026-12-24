@@ -13,8 +13,10 @@
 --         money move. "Delivered — ready to invoice" stops: the 24-hour run
 --         bills it. Sales or Accounts may ask the Manager for a credit limit
 --         (customer_asks); Keep it on goods not on the list now puts them on
---         the shelf at the supplier's cost (Kevin, 24 Dec 2026). No role or
---         task changes.
+--         the shelf at the supplier's cost (Kevin, 24 Dec 2026). The answers
+--         the Store and Sales hear say the agreed words: "On credit", "Cash
+--         first", "Count taken", "Count it again", "Credit note raised",
+--         "Kept as sold", "Voided", "Kept as billed". No role or task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref
 -- hgywjaifdmgrcnwxstxg):
@@ -79,6 +81,14 @@ begin
     shape := shape || 'cancel_asks_ow_push (0181)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_store_ask(uuid, text, text)')) is distinct from '62cca75baef4f2973a9b5049dfb4757e' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_store_ask(uuid, text, text)')) is distinct from '5c34bae43aa558d0b13d688104faa599' then
     shape := shape || 'answer_store_ask (0157)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push2()')) is distinct from 'a0dc126bd15c717443771c97ebf68a45' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push2()')) is distinct from '630f4ef1e42fe0c9e3e3a1aa1720adf7' then
+    shape := shape || 'saved_quotes_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_push2()')) is distinct from 'dbdde86a7f7378a5223f65e1ce8e4607' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_push2()')) is distinct from '86f805b2e8c61b8e5f79f1ba43f33782' then
+    shape := shape || 'invoice_asks_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) is distinct from '9f4e9dd33aa9ea19dc0bacf2b620b0c7' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) is distinct from '67f3b4ff4ea419c43d644bd58f825b76' then
+    shape := shape || 'stock_counts_ow_push (0183)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) is distinct from '5ec6cc9dbd87ecf6a04dff92f8f022c9' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) is distinct from 'c07a57a4e83d5a4f6078c1e68a01ee0f' then
+    shape := shape || 'invoice_asks_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) is distinct from '80eaf5c5f45e408bb000b89497b64bbc' then
     shape := shape || 'saved_quotes_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) is distinct from '6f1e1f2e29b222a6aedee2ea009452c4' then
@@ -132,7 +142,8 @@ begin
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
          and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')) then '0184 is in already: step 3 changes nothing.' else 'Step 3 puts 0184 in.' end;
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')
+         and position('Count taken' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')), '')) > 0) then '0184 is in already: step 3 changes nothing.' else 'Step 3 puts 0184 in.' end;
 end $pre$;
 
 -- =====================================================================
@@ -142,7 +153,8 @@ select case when (to_regprocedure('answer_from_push(bigint, text, uuid)') is not
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
          and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')) then '0184 is in: step 3 puts it in again, changing nothing' else '0184 is not in: step 3 puts it in' end as state;
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')
+         and position('Count taken' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')), '')) > 0) then '0184 is in: step 3 puts it in again, changing nothing' else '0184 is not in: step 3 puts it in' end as state;
 
 -- a) New and re-worded pushes, by who gets them: the Manager (every ask,
 --    with who asks and the evidence; no more "Delivered — ready to
@@ -213,6 +225,14 @@ begin
     shape := shape || 'cancel_asks_ow_push (0181)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_store_ask(uuid, text, text)')) is distinct from '62cca75baef4f2973a9b5049dfb4757e' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_store_ask(uuid, text, text)')) is distinct from '5c34bae43aa558d0b13d688104faa599' then
     shape := shape || 'answer_store_ask (0157)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push2()')) is distinct from 'a0dc126bd15c717443771c97ebf68a45' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push2()')) is distinct from '630f4ef1e42fe0c9e3e3a1aa1720adf7' then
+    shape := shape || 'saved_quotes_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_push2()')) is distinct from 'dbdde86a7f7378a5223f65e1ce8e4607' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_push2()')) is distinct from '86f805b2e8c61b8e5f79f1ba43f33782' then
+    shape := shape || 'invoice_asks_ow_push2 (0131)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) is distinct from '9f4e9dd33aa9ea19dc0bacf2b620b0c7' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) is distinct from '67f3b4ff4ea419c43d644bd58f825b76' then
+    shape := shape || 'stock_counts_ow_push (0183)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) is distinct from '5ec6cc9dbd87ecf6a04dff92f8f022c9' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) is distinct from 'c07a57a4e83d5a4f6078c1e68a01ee0f' then
+    shape := shape || 'invoice_asks_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) is distinct from '80eaf5c5f45e408bb000b89497b64bbc' then
     shape := shape || 'saved_quotes_ow_a_yard_push (0183)'::text; end if;
   if (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) is distinct from '6f1e1f2e29b222a6aedee2ea009452c4' then
@@ -266,7 +286,8 @@ begin
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
          and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')) then '0184 is in already: step 3 changes nothing.' else 'Step 3 puts 0184 in.' end;
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')
+         and position('Count taken' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')), '')) > 0) then '0184 is in already: step 3 changes nothing.' else 'Step 3 puts 0184 in.' end;
 end $pre$;
 
 -- ---------------------------------------------------------------------
@@ -370,6 +391,20 @@ end $pre$;
 --      moves nothing until Sourcing lists it. Accounts is still pushed to pay
 --      the supplier (0183); no supplier bill is written here.
 --
+--   6. THREE ANSWERS IN THE AGREED WORDS (handover §3; found by the real-books
+--      test, test/manager-testshop.test.js): credit.decided to the
+--      salesperson "On credit · #0554" / "Cash first · #0554" (0131's said
+--      "Credit released / Ruth said yes"); stock.count.decided "Count taken ·
+--      Aisle B" and stock.recount "Count it again · Aisle B" (0183's said
+--      "Ruth accepted your count"); invoice.ask.decided "Credit note raised ·
+--      #0540" / "Kept as sold · #0540" (0183's yard return said "Ruth took it
+--      back · 5 bag") and, to Sales' asker, "Voided" / "Kept as billed" too
+--      (0131's said "Your void ask was decided"). Four functions, each its
+--      latest body with only the words changed: 0131's saved_quotes_ow_push2
+--      and invoice_asks_ow_push2, 0183's stock_counts_ow_push and
+--      invoice_asks_ow_a_yard_push. The Store app's own words for these are
+--      its own (src/apps/store), not changed here.
+--
 -- Not here: the actions handover lists that
 -- move a limit, an invoice, agent credit, or need the phone's markup rule
 -- (D-2 Set, D-6/D-7 limits, D-9 Bill 567, D-22 Agree, D-33 Markup); the
@@ -395,6 +430,10 @@ end $pre$;
 --   select to_regclass('public.customer_asks');   -- customer_asks
 --   select tgname from pg_trigger where tgname = 'customer_asks_ow_push';   -- 1 row
 --   select position('ow_stock_move' in pg_get_functiondef('answer_store_ask(uuid, text, text)'::regprocedure)) > 0;   -- true
+--   select position('Count taken' in pg_get_functiondef('stock_counts_ow_push()'::regprocedure)) > 0
+--      and position('Credit note raised' in pg_get_functiondef('invoice_asks_ow_a_yard_push()'::regprocedure)) > 0
+--      and position('Kept as billed' in pg_get_functiondef('invoice_asks_ow_push2()'::regprocedure)) > 0
+--      and position('On credit · ' in pg_get_functiondef('saved_quotes_ow_push2()'::regprocedure)) > 0;   -- true
 --
 -- ROLLBACK:
 --   drop trigger if exists push_outbox_ow_actions on push_outbox;
@@ -416,7 +455,9 @@ end $pre$;
 --   stock_reports_ow_push from 0129; restock_buys_ow_push from 0136;
 --   ow_invoice_due_orders from 0169; cancel_asks_ow_push from 0181;
 --   answer_store_ask from 0157 (stock a kept extra put on the shelf stays:
---   undo it with a stock correction); 0183 for its two credit.ask literals. The columns may stay; nothing else reads them.)
+--   undo it with a stock correction); 0183 for its two credit.ask literals;
+--   saved_quotes_ow_push2 and invoice_asks_ow_push2 from 0131;
+--   stock_counts_ow_push and invoice_asks_ow_a_yard_push from 0183. The columns may stay; nothing else reads them.)
 -- ---------------------------------------------------------------------
 
 -- ---------------------------------------------------------------------
@@ -1593,6 +1634,188 @@ end $$;
 revoke all on function answer_store_ask(uuid, text, text) from public, anon;
 grant execute on function answer_store_ask(uuid, text, text) to authenticated;
 
+-- ---------------------------------------------------------------------
+-- 14. Three answers in the agreed words (handover §3; the real-books test,
+-- test/manager-testshop.test.js, found them). Each function is its latest
+-- migration's body with only the words changed: same kinds, recipients,
+-- refs and dedupe keys; a name the body could not find is ow_name_of's
+-- (the person's name, else their role), never "The Manager".
+
+-- 0131's saved_quotes_ow_push2 (its body; no later migration changed it): credit.decided
+-- "On credit · #0554" / "Cash first · #0554" (D-5, D-6, D-7), not "Credit released / Ruth said yes".
+create or replace function saved_quotes_ow_push2() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  p jsonb := coalesce(new.payload, '{}'::jsonb);
+  o jsonb := case when tg_op = 'UPDATE' then coalesce(old.payload, '{}'::jsonb) else '{}'::jsonb end;
+  client text := coalesce(nullif(btrim(coalesce(new.client_name, '')), ''), nullif(btrim(coalesce(p -> 'client' ->> 'name', '')), ''), 'An order');
+  taker uuid := ow_uuid(p ->> 'takenBy');
+  ref jsonb := jsonb_build_object('table', 'saved_quotes', 'id', new.id);
+  dec text := p -> 'creditCheck' ->> 'decision';
+  who text;
+  line jsonb;
+  lines int;
+begin
+  if coalesce(new.voided, false) or new.invoiced then return null; end if;
+  begin
+    -- On credit (or cash first): the salesperson tells the customer.
+    if dec in ('release', 'cash') and (o -> 'creditCheck' ->> 'decision') is distinct from dec and taker is not null then
+      who := coalesce(nullif(split_part(btrim(coalesce(p -> 'creditCheck' ->> 'byName', '')), ' ', 1), ''), ow_name_of(new.shop_id, ow_uuid(p -> 'creditCheck' ->> 'by')));
+      perform ow_push(new.shop_id, 'credit.decided',
+        case when dec = 'release' then 'On credit · ' else 'Cash first · ' end || ow_order_label(new.id),
+        client || case when dec = 'release' then ' — ' || who || ' put it on credit; the order moves on.'
+                       else ' — ' || who || ' asks for the money first. Tell them.' end,
+        taker, null, null, ref, 'credit:' || new.id || ':' || dec || ':' || coalesce(p -> 'creditCheck' ->> 'at', ''));
+    end if;
+
+    -- An order needs buying: it has just entered Buying.
+    if new.status = 'awaiting_goods' and (tg_op = 'INSERT' or old.status is distinct from 'awaiting_goods') then
+      select e into line from jsonb_array_elements(case when jsonb_typeof(p -> 'items') = 'array' then p -> 'items' else '[]'::jsonb end) e
+       where coalesce(e ->> 'supplierId', '') not in ('', '__stock__') limit 1;
+      select count(*) into lines from jsonb_array_elements(case when jsonb_typeof(p -> 'items') = 'array' then p -> 'items' else '[]'::jsonb end) e
+       where coalesce(e ->> 'supplierId', '') not in ('', '__stock__');
+      perform ow_push(new.shop_id, 'order.buying', 'An order needs buying',
+        client || coalesce(' — ' || trim_scale(ow_num(line ->> 'qty'))::text || ' '
+          || coalesce(nullif(line ->> 'unit', '') || ' ', '') || coalesce(line ->> 'productName', 'items')
+          || coalesce(' from ' || coalesce((select s.name from suppliers s where s.shop_id = new.shop_id and s.id = line ->> 'supplierId'), nullif(line ->> 'supplierName', '')), ''), '')
+          || case when lines > 1 then ' · ' || (lines - 1) || ' more' else '' end,
+        null, 'trip.plan', null, ref, 'buying:' || new.id || ':' || coalesce(p ->> 'stageEnteredAt', ''));
+    end if;
+  exception when others then
+    raise notice 'push (order %): % (%)', new.id, sqlerrm, sqlstate;
+  end;
+  return null;
+end $$;
+
+-- 0131's invoice_asks_ow_push2 (its body; no later migration changed it): invoice.ask.decided to the
+-- asker "Voided · #0548" / "Kept as billed · #0548" / "Credit note raised · #0547" / "Kept as sold · #0547"
+-- (D-18, D-19), not "Your void ask was decided ... declined by Ruth". The ask itself is unchanged.
+create or replace function invoice_asks_ow_push2() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  client text;
+  inv text := 'INV-' || lpad(coalesce(new.quote_id, 0)::text, 4, '0');
+  who text;
+  ref jsonb := jsonb_build_object('table', 'invoice_asks', 'id', new.id, 'quote', new.quote_id);
+begin
+  begin
+    select nullif(btrim(coalesce(q.client_name, '')), '') into client from saved_quotes q where q.shop_id = new.shop_id and q.id = new.quote_id;
+    if new.status = 'sent' and (tg_op = 'INSERT' or old.status is distinct from 'sent') then
+      perform ow_push(new.shop_id, 'invoice.ask', 'An invoice to void or credit',
+        coalesce(nullif(split_part(btrim(coalesce(new.asked_by_name, '')), ' ', 1), ''), 'Someone')
+          || case when new.kind = 'void' then ' asks to void ' else ' asks to credit ' end || inv
+          || coalesce(' · ' || client, '') || ' · ' || ow_money(new.amount)
+          || coalesce(' — ' || nullif(btrim(coalesce(new.reason, '')), ''), ''),
+        null, case when new.kind = 'void' then 'invoice.void' else 'credit_note.raise' end, null, ref, 'invask:' || new.id);
+    end if;
+    if tg_op = 'UPDATE' and old.status = 'sent' and new.status in ('accepted', 'declined') then
+      who := ow_name_of(new.shop_id, new.decided_by);
+      perform ow_push(new.shop_id, 'invoice.ask.decided',
+        case when new.kind = 'void' and new.status = 'accepted' then 'Voided · '
+             when new.kind = 'void' then 'Kept as billed · '
+             when new.status = 'accepted' then 'Credit note raised · '
+             else 'Kept as sold · ' end || ow_order_label(new.quote_id),
+        coalesce(client || ' · ', '') || coalesce(ow_money(new.amount) || ' · ', '') || 'by ' || who,
+        new.asked_by, null, null, ref, 'invaskdone:' || new.id);
+    end if;
+  exception when others then
+    raise notice 'push (invoice ask): % (%)', sqlerrm, sqlstate;
+  end;
+  return null;
+end $$;
+
+-- 0183's stock_counts_ow_push (its body): stock.count.decided "Count taken · Aisle B" and
+-- stock.recount "Count it again · Aisle B" (D-17, P-2), not "Ruth accepted your count".
+create or replace function stock_counts_ow_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  ls jsonb := case when jsonb_typeof(new.lines) = 'array' then new.lines else '[]'::jsonb end;
+  who text := coalesce(nullif(split_part(btrim(coalesce(new.counted_by_name, '')), ' ', 1), ''), 'The Store');
+  ref jsonb := jsonb_build_object('table', 'stock_counts', 'id', new.id);
+  what text;
+  by_name text;
+begin
+  begin
+    if new.status = 'sent' and (tg_op = 'INSERT' or old.status is distinct from 'sent') then
+      what := case when jsonb_array_length(ls) = 1
+                   then coalesce(ls -> 0 ->> 'name', 'an item') || ' · ' || trim_scale(coalesce(ow_num(ls -> 0 ->> 'counted'), 0))::text
+                          || coalesce(' ' || nullif(ls -> 0 ->> 'unit', ''), '')
+                   else coalesce(nullif(btrim(coalesce(new.aisle, new.place, '')), ''), 'the shelf') || ' · ' || jsonb_array_length(ls) || ' items' end;
+      perform ow_push(new.shop_id, 'stock.count.sent', who || '''s count of ' || what, 'Accept the count, or ask for it again.',
+        null, 'stock.correct', null, ref, 'count:' || new.id);
+    elsif tg_op = 'UPDATE' and old.status = 'sent' and new.status in ('accepted', 'recount') and new.counted_by is not null then
+      by_name := ow_name_of(new.shop_id, new.decided_by);
+      what := coalesce(' · ' || nullif(btrim(coalesce(new.aisle, new.place, '')), ''), '');
+      if new.status = 'accepted' then
+        perform ow_push(new.shop_id, 'stock.count.decided', 'Count taken' || what,
+          by_name || ' took your count. The shelf now matches it.',
+          new.counted_by, null, null, ref, 'countdone:' || new.id);
+      else
+        perform ow_push(new.shop_id, 'stock.recount', 'Count it again' || what,
+          by_name || ' asks for a new count of ' || jsonb_array_length(ls) || case when jsonb_array_length(ls) = 1 then ' item.' else ' items.' end,
+          new.counted_by, null, null, ref, 'countdone:' || new.id);
+      end if;
+    end if;
+  exception when others then
+    raise notice 'push (count): % (%)', sqlerrm, sqlstate;
+  end;
+  return null;
+end $$;
+
+-- 0183's invoice_asks_ow_a_yard_push (its body): invoice.ask.decided on a return the yard asked or
+-- looks out for, "Credit note raised · #0540" / "Kept as sold · #0540" (D-18), not "Ruth took it back".
+create or replace function invoice_asks_ow_a_yard_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  q saved_quotes%rowtype;
+  lbl text := ow_order_label(new.quote_id);
+  what text := ow_qty_words(new.lines, 'qty');
+  yard_ask boolean := coalesce(new.asked_role, '') in ('store', 'staff');
+  ref jsonb := jsonb_build_object('table', 'invoice_asks', 'id', new.id, 'quote', new.quote_id);
+  taker uuid;
+  t text;
+  b text;
+begin
+  if new.kind is distinct from 'credit' or jsonb_typeof(new.lines) is distinct from 'array' or jsonb_array_length(new.lines) = 0 then return null; end if;
+  begin
+    select * into q from saved_quotes where shop_id = new.shop_id and id = new.quote_id;
+    taker := ow_uuid(q.payload ->> 'takenBy');
+    if new.status = 'sent' and (tg_op = 'INSERT' or old.status is distinct from 'sent') then
+      if yard_ask then
+        -- The return at the gate, to the Manager: "#0548 · 2 bag damaged".
+        perform ow_push(new.shop_id, 'invoice.ask',
+          lbl || ' · ' || what || case when exists (select 1 from jsonb_array_elements(new.lines) e where e ->> 'condition' = 'damaged') then ' damaged' else ' back' end,
+          'Good or Damaged per line · ' || coalesce(nullif(split_part(btrim(coalesce(new.asked_by_name, '')), ' ', 1), ''), 'the yard')
+            || coalesce(' · ' || nullif(btrim(coalesce(new.reason, '')), ''), ''),
+          null, 'credit_note.raise', null, ref, 'invask:' || new.id);
+      else
+        -- Sales asked: the yard looks out for it.
+        perform ow_push(new.shop_id, 'return.coming', lbl || ' coming back · ' || what,
+          ow_short_name(q.client_name) || coalesce(' · ' || nullif(btrim(coalesce(new.reason, '')), ''), ''),
+          null, 'order.pick', null, ref, 'returncoming:' || new.id);
+      end if;
+    end if;
+    if tg_op = 'UPDATE' and old.status = 'sent' and new.status in ('accepted', 'declined') then
+      t := case when new.status = 'accepted' then 'Credit note raised · ' else 'Kept as sold · ' end || lbl;
+      b := coalesce(ow_short_name(q.client_name) || ' · ', '') || what || ' · by ' || ow_name_of(new.shop_id, new.decided_by);
+      if yard_ask then
+        perform ow_push(new.shop_id, 'invoice.ask.decided', t, b,
+          new.asked_by, null, null, ref, 'invaskdone:' || new.id);
+        if taker is not null then
+          perform ow_push(new.shop_id, 'invoice.ask.decided', t, b,
+            taker, null, null, ref, 'invaskdone:' || new.id || ':sales');
+        end if;
+      else
+        perform ow_push(new.shop_id, 'invoice.ask.decided', t, b,
+          null, 'order.pick', null, ref, 'invaskdone:' || new.id || ':yard');
+      end if;
+    end if;
+  exception when others then
+    raise notice 'push (return): % (%)', sqlerrm, sqlstate;
+  end;
+  return null;
+end $$;
+
 commit;
 
 -- =====================================================================
@@ -1603,7 +1826,8 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
          and exists (select 1 from pg_trigger where tgname = 'push_outbox_ow_actions')
          and exists (select 1 from pg_trigger where tgname = 'saved_quotes_ow_mgr_push')
          and exists (select 1 from pg_trigger where tgname = 'collection_trips_ow_a_mgr_push')
-         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push'))),
+         and exists (select 1 from pg_trigger where tgname = 'customer_asks_ow_push')
+         and position('Count taken' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')), '')) > 0)),
   ('0184 push_outbox.actions, answered, push_subscriptions.app_build', (select count(*) = 3 from information_schema.columns c where c.table_schema = 'public'
      and (c.table_name, c.column_name) in (('push_outbox', 'actions'), ('push_outbox', 'answered'), ('push_subscriptions', 'app_build')))),
   ('0184 customer_asks', to_regclass('public.customer_asks') is not null),
@@ -1614,6 +1838,10 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0184 ow_invoice_due_orders', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_invoice_due_orders()')) = 'dbf8e7c2f3bd5ce60894805917740f04'),
   ('0184 cancel_asks_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('cancel_asks_ow_push()')) = '819fe0988d9bea93d8043fbfe52d4011'),
   ('0184 answer_store_ask', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('answer_store_ask(uuid, text, text)')) = '5c34bae43aa558d0b13d688104faa599'),
+  ('0184 saved_quotes_ow_push2', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push2()')) = '630f4ef1e42fe0c9e3e3a1aa1720adf7'),
+  ('0184 invoice_asks_ow_push2', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_push2()')) = '86f805b2e8c61b8e5f79f1ba43f33782'),
+  ('0184 stock_counts_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('stock_counts_ow_push()')) = '67f3b4ff4ea419c43d644bd58f825b76'),
+  ('0184 invoice_asks_ow_a_yard_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('invoice_asks_ow_a_yard_push()')) = 'c07a57a4e83d5a4f6078c1e68a01ee0f'),
   ('0184 saved_quotes_ow_a_yard_push in the new words', position('Not paid yet · on credit?' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')), '')) > 0 and (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_a_yard_push()')) = '80eaf5c5f45e408bb000b89497b64bbc'),
   ('0184 saved_quotes_ow_push_money in the new words', position('Not paid yet · on credit?' in coalesce((select p.prosrc from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')), '')) > 0 and (select md5(translate(replace(replace(p.prosrc, 'Not paid yet · on credit?', 'Not paid yet · let it go on credit?'), '''Cash first · it stays''', '''Cash first · keep it'''), chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('saved_quotes_ow_push_money()')) = '6f1e1f2e29b222a6aedee2ea009452c4'),
   ('0184 ow_push_ask_state', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_push_ask_state(uuid, text, jsonb)')) = '37795116aaa0ba3795f73b78ff81e1b4'),
