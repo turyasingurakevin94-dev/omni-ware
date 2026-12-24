@@ -1,5 +1,19 @@
 # What the old Manager app could do, and where the new one does it (12 Nov 2026)
 
+
+## Kevin's decision (24 Dec 2026)
+
+**Keep the Manager's own decisions; drop the rest.** Asked in the Manager build session: "Keep decision jobs only".
+
+| Kept: drawn on the canvas first (Added3), then built | Dropped |
+|---|---|
+| Edit a customer's name, phone and area (D-25) | Taking a payment: Sales and Accounts take money (decision-rights: Accounts is the treasurer) |
+| Markups: the shop's default and any item's (D-33) | "Ask Esther to check" a balance |
+| Move an order on yourself (D-31) | Search for a customer who owes nothing |
+| Give a trip to another buyer (D-31) | The views and settings listed as LOST below (the team's day, Delivered by day, No seller, Money's filters, ended goals, below-cost and given-away lists, ask the owner for a login, big text, sound, switch shop, choose your staff card, the goal-reached screen) |
+| An opening balance with another amount or day (D-27) | "Invoice now" (bills itself 24 h after delivery, D-8) and the counter sale's second yes at cost, both unless Kevin asks again |
+
+
 The switch rule: no decision or job the old app (`manager.html`, frozen) could do is lost.
 Every `PAGE.*`, `SHEET.*` and `ACT.*` in `manager.html` is checked against the new app's **code**
 (`src/apps/manager`, `src/core/manager`), not only the spec. A write counts as covered only when a

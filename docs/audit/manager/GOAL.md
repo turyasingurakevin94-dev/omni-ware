@@ -69,6 +69,9 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 
 ## Waiting on Kevin
 
+- ~~The old app's lost jobs~~ **Answered 24 Dec 2026, Kevin: keep the Manager's own decisions** (edit a customer, markups, move an order on, give a trip, an opening balance with another amount), drop the rest (`OLD-APP-COVERAGE.md`).
+- ~~Where the real books are tried~~ **Answered 24 Dec 2026, Kevin: a Supabase branch of production** (no real books touched; Supabase charges for branch hours).
+
 - ~~Approve the canvas before any code, migration or change to another app.~~ **Approved** by Kevin on 12 Nov 2026: "implement this design as it is" (he asked for the build goal; a page not drawn is drawn on the canvas first, in the Agent language, then built). Confirmed in plain words the same day: "Yes, I approve it".
 - P-12: a credit-limit ask needs a new `customer_asks` table (handover.md §4).
 - Three decisions stay 2 taps from the push (write-off, credit note, void): a money move that can't be undone is always a slide, and a notification can't hold one. They drop from the app.
