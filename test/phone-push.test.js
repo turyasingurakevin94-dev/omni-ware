@@ -71,7 +71,7 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
   const KINDS = {
     sales: ['price.decided', 'price.changed', 'credit.decided', 'invoice.ask.decided', 'payment.ask.decided', 'request.listed', 'item.switch'],
     manager: ['price.waits', 'credit.hold', 'pick.short', 'agent.change', 'order.delivered', 'trip.difference', 'trip.yard_note', 'stock.report', 'invoice.ask', 'invoice.held'],
-    accounts: ['trip.cash', 'trip.cash.ask', 'bill.due', 'payment.ask', 'bill.paper'],
+    accounts: ['trip.cash', 'trip.cash.ask', 'bill.due', 'payment.ask', 'bill.paper', 'invoice.voided', 'credit_note.raised', 'invoice.ask.decided', 'credit.limit.ask.decided'],
     sourcing: ['sourcing.request', 'sourcing.dropped', 'prices.confirm', 'sourcing.fix'],
   };
   for (const [a, kinds] of Object.entries(KINDS)) {

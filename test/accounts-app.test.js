@@ -154,6 +154,13 @@ function fakeDb(tb){
         h.status = 'done'; writes.push(['update', 'buyer_handoffs', { status: 'done' }]);
         return { data: { total, stops: paidTxns.length, paidTxns, bills: [], cashRows }, error: null };
       }
+      // 0184: a credit limit asked of the Manager, and taken back.
+      if (name === 'ask_credit_limit') {
+        const row = { id: 'ca-' + (nextId++), shop_id: a.p_shop, customer_id: a.p_customer, kind: 'limit', amount: a.p_amount, days: a.p_days, why: a.p_why, status: 'sent', asked_by: 'u1', created_at: new Date().toISOString() };
+        (tb.customer_asks || (tb.customer_asks = [])).push(row); writes.push(['rpc', 'ask_credit_limit', clone(a)]);
+        return { data: { ok: true, id: row.id, status: 'sent' }, error: null };
+      }
+      if (name === 'withdraw_customer_ask') { const x = (tb.customer_asks || []).find(r => r.id === a.p_id); if (x) x.status = 'withdrawn'; writes.push(['rpc', 'withdraw_customer_ask', clone(a)]); return { data: { ok: true }, error: null }; }
       if (name === 'buyer_cash_back') {
         const h = tb.buyer_handoffs.find(x => x.id === a.p_handoff_id), date = new Date().toISOString().slice(0, 10), cashRows = [];
         const given = Math.round(h.payload.amount), counted = Math.round(a.p_counted), diff = counted - given;
@@ -215,7 +222,7 @@ function fakeDb(tb){
 /* ---------------- the page, in a sandbox ---------------- */
 const EXPORT = ['S', 'ACT', 'PAGE', 'D', 'loadAll', 'parseMoney', 'supplierKey', 'can', 'cbDayPosition', 'acctState', 'saveCount', 'closeDay', 'bookVariance', 'payBills', 'billDue', 'openBills', 'creditors', 'recordInvoiceSend', 'invoiceSent',
   'custAging', 'debtors', 'statementDue', 'summaryDebtors', 'summaryCreditors', 'TASK_WORDS', 'viewToday', 'viewOwed', 'viewBills', 'viewClose', 'billState', 'cameWord', 'inHandBy',
-  'CB', 'moneyPosition', 'payrollMonth', 'tripsToCount', 'topArgs', 'push', 'txnById', 'agingNoDate', 'owedRows', 'owedTotals', 'moneyStrip', 'weOweParts', 'dueSoonBills', 'looseCash', 'handoffs', 'greetName', 'viewToday'];
+  'CB', 'moneyPosition', 'payrollMonth', 'tripsToCount', 'topArgs', 'push', 'txnById', 'agingNoDate', 'owedRows', 'owedTotals', 'moneyStrip', 'weOweParts', 'dueSoonBills', 'looseCash', 'handoffs', 'greetName', 'viewToday', 'pushOpen'];
 function loadPage(db){
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const app = scripts.find(s => s.includes('function cbDayPosition'));
@@ -230,7 +237,7 @@ function loadPage(db){
     document: { getElementById: el, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: el, body: { appendChild() {}, style: {} }, documentElement: { classList: { toggle() {} } }, visibilityState: 'visible', activeElement: null },
     supabase: { createClient: () => db },
   };
-  sandbox.window = sandbox; sandbox.window.open = () => {}; sandbox.window.addEventListener = () => {};
+  sandbox.window = sandbox; sandbox.window.open = () => {}; sandbox.window.addEventListener = () => {}; sandbox.window.scrollTo = () => {};
   vm.createContext(sandbox);
   vm.runInContext(app + '\n;globalThis.__x = { ' + EXPORT.join(', ') + ' };', sandbox);
   return sandbox.__x;
@@ -449,6 +456,24 @@ FROM_SALES.forEach(n => { const a = fnText(html, n), b = fnText(salesSrc, n); t.
     t.check(cb.category === 'Cash Shortage' && cb.amount === 10000 && !X.looseCash().length, 'cash no round used, 10,000 short, is booked as a Cash Shortage and leaves the list');
     X.S.user = { id: 'u9', email: 'turyasingurakevin94@gmail.com' };
     t.check(X.greetName() === '' && !/turyasingurakevin94/.test(X.viewToday()), 'a login with no staff record is never greeted by its email handle');
+    // The Manager handover (A-1 … A-3, CL-A1 … CL-A4): one reason list, the waiting words, a credit ask.
+    X.S.stack = [{ type: 'propose', args: { cid: 'C1' } }];
+    const ask = X.PAGE.propose(X.S.stack[0].args);
+    t.check(['Entered twice', 'Wrong customer', 'Wrong price', 'Damaged', 'Changed their mind', 'Something else'].every(w => ask.includes('data-v="' + w + '"')) && !/data-v="Returned"/.test(ask) && /data-act="propsend" aria-disabled="true"/.test(ask),
+      'the ask uses the one reason list, and waits for a reason before it can be sent');
+    t.check(/data-act="propkind" data-v="limit"[^>]*>Credit</.test(ask), 'the ask has a third kind, Credit, beside Void and Credit note');
+    X.S.stack = [{ type: 'propose', args: { cid: 'C1', kind: 'limit', amt: 500000, note: 'Pays on time' } }];
+    const lim = X.PAGE.propose(X.S.stack[0].args);
+    t.check(/Send to /.test(lim) && /500,000/.test(lim) && !/Approve/.test(lim), 'a credit ask says how much and Send to the Manager, never Approve');
+    await X.ACT.propcredit();
+    const cw = db.writes.filter(w => w[1] === 'ask_credit_limit').pop();
+    t.check(cw && cw[2].p_customer === 'C1' && cw[2].p_amount === 500000 && cw[2].p_days === 30 && cw[2].p_why === 'Pays on time', 'sending it calls ask_credit_limit with the amount, the customer’s days and why');
+    const acc = X.PAGE.account({ id: 'C1' });
+    t.check(/Credit asked · <span class="m">500,000<\/span> · <span class="m">30<\/span> days/.test(acc) && /decides/.test(acc) && /data-act="custaskback"/.test(acc), 'the customer’s page shows Credit asked · amount · days · the Manager decides, with Take it back');
+    await X.ACT.custaskback({ dataset: { v: db.tb.customer_asks[0].id } });
+    t.check(db.writes.some(w => w[1] === 'withdraw_customer_ask') && !/data-act="custaskback"/.test(X.PAGE.account({ id: 'C1' })), 'Take it back withdraws the ask');
+    X.pushOpen({ kind: 'credit.limit.ask.decided', table: 'customer_asks', id: 'x', customer: 'C1' });
+    t.check(X.S.view === 'owed' && X.S.stack.length === 1 && X.S.stack[0].type === 'account' && X.S.stack[0].args.id === 'C1', 'the Manager’s answer opens the customer');
     X.S.user = { id: 'u1', email: 'sarah@shop.ug' };
     t.check(cashOk(), 'every cash line the treasurer writes is in a category the 0123 wall lets through');
   }

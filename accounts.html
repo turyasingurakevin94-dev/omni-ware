@@ -1444,6 +1444,7 @@ function accHandoffs(rows){ return (rows || []).filter(h => h.status === 'open' 
 function accLooseCash(rows){ return (rows || []).filter(h => h.kind === 'trip_cash' && h.status === 'done' && Number((h.payload || {}).v) >= 2 && !(h.payload || {}).round && !h.cash_back).map(accHandoff).sort((a, b) => String(a.doneAt || a.createdAt).localeCompare(String(b.doneAt || b.createdAt))); }
 // Open hand-offs for Accounts, and the trip cash handed over in the last 30 days (to find any no round used).
 function handoffQuery(){ return sb.from('buyer_handoffs').select('*').eq('shop_id', S.shopId).eq('for_role', 'accounts').or(`status.eq.open,and(kind.eq.trip_cash,status.eq.done,done_at.gte.${new Date(Date.now() - 30 * 864e5).toISOString()})`); }
+function rowToCustAsk(x){ return { id: x.id, customerId: x.customer_id, amount: Number(x.amount) || 0, days: x.days == null ? null : Number(x.days), why: x.why || '', status: x.status, askedBy: x.asked_by, createdAt: x.created_at }; }
 function rowToAsk(x){ return { id: x.id, quoteId: x.quote_id, customerId: x.customer_id, kind: x.kind, amount: Number(x.amount) || 0, lines: x.lines || [], reason: x.reason || '', status: x.status, askedBy: x.asked_by, createdAt: x.created_at, decidedAt: x.decided_at || null }; }
 
 
@@ -1495,7 +1496,7 @@ async function loadAll(){
     sb.from('shop_members').select('user_id, role').eq('shop_id', S.shopId).then(r => r, () => ({ data: [] })),
   ]);
   // The treasurer's books (0123). Each is optional: a table this database never got reads as empty.
-  const [dues, loans, assets, rents, stockRows, lots, trips, agents, claims, asks, payAsks, handoffs] = await Promise.all([
+  const [dues, loans, assets, rents, stockRows, lots, trips, agents, claims, asks, payAsks, handoffs, custAsks] = await Promise.all([
     opt(selectAll('dues')), opt(selectAll('loans')), opt(selectAll('fixed_assets')), opt(selectAll('rent_agreements')),
     opt(selectAll('stock', 'key')), opt(selectAll('stock_lots')),
     selectAll('collection_trips', 'id', q => q.gte('created_at', new Date(Date.now() - 60 * 864e5).toISOString())).then(rows => rows, () => []),
@@ -1506,6 +1507,8 @@ async function loadAll(){
     sb.from('payment_asks').select('*').eq('shop_id', S.shopId).gte('created_at', new Date(Date.now() - 60 * 864e5).toISOString()).then(r => r.error ? [] : r.data || [], () => []),
     // What the Buyer passed on to Accounts (0125): open ones, and trip cash handed over lately (0154: cash no round used). Absent before 0125.
     handoffQuery().then(r => r.error ? [] : r.data || [], () => []),
+    // A credit limit asked of the Manager (customer_asks, 0184): the ones still waiting. Absent before 0184.
+    sb.from('customer_asks').select('*').eq('shop_id', S.shopId).eq('status', 'sent').then(r => r.error ? [] : r.data || [], () => []),
   ]);
   const stockMap = {}; (stockRows || []).forEach(x => { stockMap[x.key] = Number(x.qty) || 0; });
   const lotMap = {}; (lots || []).forEach(l => { const lot = { qty: Number(l.qty) || 0, cost: l.cost == null ? null : Number(l.cost) }; if (l.consign) lot.consign = l.consign; (lotMap[l.key] ||= []).push(lot); });
@@ -1536,7 +1539,7 @@ async function loadAll(){
     trips: (trips || []).map(rowToTrip),
     agents: (agents || []).map(a => ({ id: a.id, name: a.name || '', phone: a.phone || '', paymentTerm: a.payment_term || 'prepay', userId: a.user_id || null })),
     claims: (claims || []).map(c => ({ id: c.id, agentId: c.agent_id, month: c.month, amount: Number(c.bonus_amount) || 0, status: c.status, requestedAt: c.requested_at, paidAt: c.paid_at })),
-    asks: (asks || []).map(rowToAsk),
+    asks: (asks || []).map(rowToAsk), custAsks: (custAsks || []).map(rowToCustAsk),
     payAsks: (payAsks || []).map(rowToPayAsk),
     members: (membersR && membersR.data) || [],
     handoffs: accHandoffs(handoffs), looseCash: accLooseCash(handoffs),
@@ -2367,6 +2370,12 @@ function pushOpen(d){
     } else if (k === 'order.invoiced') {
       // The Manager invoiced an order: send it (invoice.send).
       go('today'); push('invoices', {});
+    } else if (k === 'invoice.voided' || k === 'credit_note.raised' || k === 'invoice.ask.decided' || k === 'credit.limit.ask.decided') {
+      // The Manager voided an invoice, raised a credit note, or answered our ask (0184): the customer's bills.
+      const qid = k === 'invoice.ask.decided' ? String((d && d.quote) || '') : id;
+      const q = qid ? D().savedQuotes.find(x => String(x.id) === qid) : null;
+      const cid = k === 'credit.limit.ask.decided' ? String((d && d.customer) || '') : q ? String(q.customerId || '') : '';
+      go('owed'); if (cid && customerById(cid)) push('account', { id: cid }); else if (q) push('invoice', { id: q.id });
     } else if (k === 'bill.paper') {
       // The Buyer's paper bill: its row on Today, and the bill screen filled from it. Recorded already: Bills.
       const h = handoffById(id);
@@ -3251,6 +3260,7 @@ PAGE.account = ({ id }) => {
       <div class="bx-sec"><b>Invoices, and what paid them</b><span style="display:flex;gap:10px;font-size:11px"><span style="display:inline-flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:2px;background:var(--navy)"></i>paid</span><span style="display:inline-flex;align-items:center;gap:4px"><i style="width:8px;height:8px;border-radius:2px;background:var(--soft2);box-shadow:inset 0 0 0 1px #D9D4CB"></i>left</span></span></div>
       ${open.length || settled.length ? `<div class="bx-card" style="padding:0 14px">${(open.length > 8 && !(S.ui.acctAll === c.id) ? open.slice(0, 8) : open).map(q => invRow(q, false)).join('')}${open.length > 8 && S.ui.acctAll !== c.id ? `<button class="ac-more" data-act="acctall" data-id="${esc(c.id)}">${ic('down', 16)}<span>Show all <span class="m">${open.length}</span> open invoices</span><span class="m" style="margin-left:auto;color:var(--ink3)">+${n0(open.slice(8).reduce((s, q) => s + balanceDue(q), 0))}</span></button>` : ''}${settled.map(q => invRow(q, true)).join('')}</div>` : emptyCard('No invoices on file', 'What they owe came from before the invoices were kept here')}
       ${custAging(c).unknown > 0.5 ? `<span class="bx-hint">${ic('clock', 14)}<span class="m">${n0(custAging(c).unknown)}</span> of it has no date</span>` : ''}
+      ${custAskFor(c.id) ? custAskCard(custAskFor(c.id)) : ''}
       <button class="bx-hint" data-act="propose" data-id="${esc(c.id)}" style="border:none;background:none;justify-content:center;color:var(--ink3);width:100%">${ic('lock', 13)}Void, credit note, limit, terms — ${esc(managerName())}<span style="color:var(--navy);font-weight:700;display:inline-flex;align-items:center;gap:2px">· ask ${ic('chev', 12)}</span></button>
     </div>
     <div class="bx-foot"><div class="row"><button class="bx-sq" data-act="stmt" data-id="${esc(c.id)}" aria-label="Statement">${ic('doc', 20)}</button><button class="bx-sq" data-act="promise" data-id="${esc(c.id)}" aria-label="Record a promise to pay">${ic('flag', 20)}</button>${can('payment.receive') ? `<button class="bx-btn red" data-act="receive" data-id="${esc(c.id)}">${ic('cash', 20)}Record a payment</button>` : `<button class="bx-btn ghost" aria-disabled="true">${ic('lock', 18)}Payments: owner</button>`}</div></div>
@@ -6289,19 +6299,60 @@ ACT.promsave = async () => {
 };
 
 /* ==================================================================
-   ASK THE MANAGER — a void or a credit note on an invoice. Accounts
-   proposes, the Manager decides (invoice.void, credit_note.raise);
-   the ask is a row in invoice_asks (0123), nothing else changes.
+   ASK THE MANAGER — a void or a credit note on an invoice, or a credit
+   limit for the customer. Accounts proposes, the Manager decides
+   (invoice.void, credit_note.raise, credit.set); the ask is a row in
+   invoice_asks (0123) or customer_asks (0184), nothing else changes.
    ================================================================== */
 function managerName(){ const m = (D().members || []).find(x => x.role === 'manager'); const st = m ? (D().staff || []).find(s => s.userId === m.user_id) : null; return st ? firstWord(st.name) : 'the Manager'; }
+// The one reason list every app uses (docs/audit/manager/handover.md M-21).
+const ASK_REASONS = ['Entered twice', 'Wrong customer', 'Wrong price', 'Damaged', 'Changed their mind', 'Something else'];
+function custAskFor(cid){ return (D().custAsks || []).find(x => String(x.customerId) === String(cid) && x.status === 'sent') || null; }
+function askTabs(a, withInvoice){
+  return `<div role="tablist" aria-label="What to ask for" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#EAE6DF">${[['void', 'Void it all'], ['credit', 'Credit note'], ['limit', 'Credit']].filter(([k]) => withInvoice || k === 'limit').map(([k, w]) => `<button role="tab" aria-selected="${a.kind === k}" data-act="propkind" data-v="${k}" style="flex:1;height:36px;border:none;border-radius:999px;font-size:13px;${a.kind === k ? 'background:#fff;color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(22,32,60,.08)' : 'background:transparent;color:var(--ink2);font-weight:600'}">${w}</button>`).join('')}</div>`;
+}
+// A waiting credit ask: on the customer's page and on the ask screen, with Take it back.
+function custAskCard(x){
+  const mgr = managerName();
+  return `<div class="bx-card" style="padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 1.5px var(--amber)"><span class="bx-av" style="background:var(--amberSoft);color:var(--amberDeep)">${ic('clock', 20)}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="bx-t">Credit asked · <span class="m">${n0(x.amount)}</span>${x.days != null ? ` · <span class="m">${x.days}</span> days` : ''}</span><span class="bx-sub">${esc(mgr[0].toUpperCase() + mgr.slice(1))} decides · ${esc(waitWords(minsSince(msOf(x.createdAt))))} ago</span></span><button class="bx-chip" data-act="custaskback" data-v="${esc(x.id)}" style="border:none;height:34px;padding:0 12px;background:var(--soft);color:var(--ink);font-size:12px">Take it back</button></div>`;
+}
+// The credit ask: how much, for how many days, why; the Manager sets the limit (ask_credit_limit, 0184).
+function proposeLimit(a, c){
+  const mgr = managerName(), Mgr = mgr[0].toUpperCase() + mgr.slice(1), pending = custAskFor(c.id);
+  const lim = custLimit(c), owes = Math.max(0, Number(c.debt) || 0);
+  if (a.days == null) a.days = custTerms(c) || 0;
+  const amt = Number(a.amt) || 0, top = Math.max(owes, lim, amt, 1) * 1.08, pct = v => (Math.min(v, top) / top * 100).toFixed(1) + '%';
+  const scale = `<div class="bx-card" role="img" aria-label="Owes ${n0(owes)}; limit now ${lim > 0 ? n0(lim) : 'none, cash only'}${amt ? '; asking ' + n0(amt) : ''}" style="padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+      <span style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink3)"><span>owes <b class="m" style="color:var(--ink)">${n0(owes)}</b></span><span>limit now ${lim > 0 ? `<b class="m" style="color:var(--ink)">${n0(lim)}</b>` : '<b style="color:var(--ink)">Cash only</b>'}</span></span>
+      <span style="position:relative;height:14px;border-radius:999px;background:#EFECE6;overflow:visible"><i class="a-grow" style="position:absolute;left:0;top:0;bottom:0;width:${pct(owes)};border-radius:999px;background:var(--navy)"></i>${lim > 0 ? `<i style="position:absolute;top:-4px;bottom:-4px;left:${pct(lim)};width:2px;background:var(--ink3);border-radius:2px"></i>` : ''}${amt ? `<i style="position:absolute;top:-6px;bottom:-6px;left:${pct(amt)};width:3px;background:var(--green);border-radius:2px"></i>` : ''}</span>
+      <span style="display:flex;justify-content:flex-end;font-size:12px;font-weight:700;color:${amt ? 'var(--green)' : 'var(--ink4)'}">${amt ? `asking <span class="m">&#160;${n0(amt)}</span>${lim > 0 ? ` · <span class="m">&#160;${amt >= lim ? '+' : '−'}${n0(Math.abs(amt - lim))}</span>` : ''}` : 'type the limit to ask for'}</span>
+    </div>`;
+  const body = pending ? custAskCard(pending) : `${moneyInput('cl_amt', 'amt', amt, { label: 'Credit limit to ask for' })}
+      ${scale}
+      <div class="bx-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px"><span style="display:flex;flex-direction:column;gap:1px"><span class="bx-t">Days to pay</span><span class="bx-sub">${a.days === 0 ? 'pays on delivery' : 'from the invoice'}</span></span><span style="display:inline-flex;align-items:center;gap:8px"><button class="tr-step" data-act="propdays" data-v="-7" aria-label="Fewer days">−</button><b class="m" style="min-width:28px;text-align:center;font-size:17px">${a.days}</b><button class="tr-step" data-act="propdays" data-v="7" aria-label="More days">+</button></span></div>
+      <label style="display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)">${ic('edit', 16, 'style="color:var(--ink3)"')}<input data-in="note" data-k="note" aria-label="Why, for ${esc(mgr)}" value="${esc(a.note || '')}" placeholder="Why — a word for ${esc(mgr)}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;font-weight:600;color:var(--ink)"></label>`;
+  const dock = pending ? '' : `<div class="bx-dock">
+      <div style="display:flex;align-items:center;gap:10px"><span class="bx-av round" style="width:34px;height:34px;background:#E4E6FA;color:#3A3F9B;font-size:12px">${esc(initials(mgr === 'the Manager' ? 'Manager' : mgr))}</span><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:700">${esc(Mgr)} decides</span><span style="font-size:12px;color:#B3BCD2">Limit set, or Cash only · nothing changes until then</span></span></div>
+      <button class="bx-btn red" data-act="propcredit" ${amt > 0 && !S.busy ? '' : 'aria-disabled="true"'}>Send to ${esc(mgr)} · <span class="m">${n0(amt)}</span></button>
+      ${logLine('You are told what is decided · the owner’s log')}</div>`;
+  return { body, dock };
+}
 function askOpenFor(qid){ return (D().asks || []).find(x => String(x.quoteId) === String(qid) && x.status === 'sent') || null; }
 function creditedOnLine(q, idx){ return (q.creditNotes || []).filter(cn => cn && !cn.voided).reduce((s, cn) => s + (cn.lines || []).filter(l => l.idx === idx).reduce((t, l) => t + (Number(l.qty) || 0), 0), 0); }
 PAGE.propose = a => {
   const c = customerById(a.cid); const open = c ? customerOrdersFor(c.id).filter(q => q.invoiced && !q.voided).sort((x, y) => String(y.invoicedAt || y.date || '').localeCompare(String(x.invoicedAt || x.date || ''))) : [];
   if (!a.qid) a.qid = open.length ? open[0].id : null;
   const q = D().savedQuotes.find(x => String(x.id) === String(a.qid));
+  if (c && (!q || a.kind === 'limit')) { a.kind = 'limit'; const L = proposeLimit(a, c);
+    return `<button class="tapback" data-act="back" aria-label="Back"></button><div class="card">
+    <div class="bx-body" style="padding-top:8px"><span class="bx-grip" style="background:#D9D4CB"></span>
+      <div style="display:flex;align-items:center;gap:10px">${avatar(c.name, c.id, 44)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="bx-eyebrow" style="color:var(--ink3)">Ask the Manager · credit</span><span class="ell" style="font-size:18px;font-weight:700">${esc(c.name)}</span></span>${closeBtn(true)}</div>
+      ${askTabs(a, !!q)}
+      ${L.body}
+    </div>${L.dock}
+  </div>`; }
   if (!q) return `<button class="tapback" data-act="back" aria-label="Back"></button><div class="card"><div class="bx-empty" style="padding-top:28vh"><b>No invoice to ask about</b><br><button class="bx-btn ghost" style="flex:none;margin:0 auto" data-act="back">Back</button></div></div>`;
-  a.kind = a.kind || 'credit'; a.qty = a.qty || {}; a.reason = a.reason || 'Returned';
+  a.kind = a.kind || 'credit'; a.qty = a.qty || {};
   const pending = askOpenFor(q.id), mgr = managerName(), total = quoteTotal(q), left = balanceDue(q);
   const lines = (q.items || []).map((it, idx) => ({ it, idx, price: quoteItemSellPrice(it), max: Math.max(0, (Number(it.qty) || 0) - creditedOnLine(q, idx)) }));
   const off = a.kind === 'void' ? total : lines.reduce((s, l) => s + Math.min(l.max, a.qty[l.idx] || 0) * l.price, 0);
@@ -6311,15 +6362,15 @@ PAGE.propose = a => {
     <div class="bx-body" style="padding-top:8px"><span class="bx-grip" style="background:#D9D4CB"></span>
       <div style="display:flex;align-items:center;gap:10px">${avatar(c ? c.name : invoiceName(q), c ? c.id : q.id, 44)}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="bx-eyebrow" style="color:var(--ink3)">Ask the Manager · ${invoiceLabel(q)}</span><span class="ell" style="font-size:18px;font-weight:700">${esc(c ? c.name : invoiceName(q))}</span></span>${closeBtn(true)}</div>
       ${open.length > 1 ? `<div style="display:flex;gap:6px;overflow-x:auto">${open.slice(0, 8).map(x => `<button class="bx-chip" data-act="propinv" data-v="${x.id}" style="border:none;height:30px;padding:0 10px;${String(x.id) === String(q.id) ? 'background:var(--navy);color:#fff' : 'background:var(--soft);color:var(--ink)'}"><span class="m">${invoiceLabel(x)}</span></button>`).join('')}</div>` : ''}
-      ${pending ? `<div class="bx-card" style="padding:14px;display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 1.5px var(--amber)"><span class="bx-av" style="background:var(--amberSoft);color:var(--amberDeep)">${ic('clock', 20)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="bx-t">Asked ${esc(mgr)} · ${pending.kind === 'void' ? 'void it all' : 'credit note'} <span class="m">${n0(pending.amount)}</span></span><span class="bx-sub">${esc(waitWords(minsSince(msOf(pending.createdAt))))} ago · waiting for ${esc(mgr)}</span></span></div>` : `
-      <div role="tablist" aria-label="What to ask for" style="display:flex;gap:4px;padding:4px;border-radius:999px;background:#EAE6DF">${[['void', 'Void it all'], ['credit', 'Credit note']].map(([k, w]) => `<button role="tab" aria-selected="${a.kind === k}" data-act="propkind" data-v="${k}" style="flex:1;height:36px;border:none;border-radius:999px;font-size:13px;${a.kind === k ? 'background:#fff;color:var(--navy);font-weight:700;box-shadow:0 2px 6px rgba(22,32,60,.08)' : 'background:transparent;color:var(--ink2);font-weight:600'}">${w}</button>`).join('')}</div>
+      ${pending ? `<div class="bx-card" style="padding:14px;display:flex;align-items:center;gap:12px;box-shadow:inset 0 0 0 1.5px var(--amber)"><span class="bx-av" style="background:var(--amberSoft);color:var(--amberDeep)">${ic('clock', 20)}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span class="bx-t">${pending.kind === 'void' ? 'Void asked' : 'Return asked'} · <span class="m">${n0(pending.amount)}</span></span><span class="bx-sub">${esc(mgr[0].toUpperCase() + mgr.slice(1))} decides · ${esc(waitWords(minsSince(msOf(pending.createdAt))))} ago</span></span></div>` : `
+      ${askTabs(a, true)}
       <div class="bx-card" style="padding:2px 14px">
         <div class="bx-sec" style="padding:10px 0 4px"><b style="font-size:13px">${a.kind === 'void' ? 'All of it comes off' : 'What comes off'}</b><span>${esc(shortDay(invoicedOn(q)))} · <span class="m">${n0(total)}</span></span></div>
         ${lines.map(l => { const n = a.kind === 'void' ? Number(l.it.qty) || 0 : Math.min(l.max, a.qty[l.idx] || 0);
           return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0;border-top:1px solid #F1EEE8"><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="bx-t ell">${esc(l.it.productName || 'Item')}</span><span class="bx-sub"><span class="m">${n0(l.it.qty)}</span> × <span class="m">${n0(l.price)}</span>${l.max < (Number(l.it.qty) || 0) ? ` · <span class="m">${n0((Number(l.it.qty) || 0) - l.max)}</span> credited before` : ''}</span></span>${a.kind === 'void' ? '' : `<span style="display:inline-flex;align-items:center;gap:8px"><button class="tr-step" data-act="propqty" data-i="${l.idx}" data-v="-1" aria-label="Fewer">−</button><b class="m" style="min-width:14px;text-align:center;font-size:15px">${n}</b><button class="tr-step" data-act="propqty" data-i="${l.idx}" data-v="1" aria-label="More">+</button></span>`}
             ${n ? `<span style="grid-column:1 / 3;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--crimson)"><span>${a.kind === 'void' ? 'all' : n + ' back'}</span><span class="m">−${n0(n * l.price)}</span></span>` : ''}</div>`; }).join('')}
       </div>
-      <div role="radiogroup" aria-label="Why" style="display:flex;flex-wrap:wrap;gap:6px">${['Returned', 'Damaged', 'Wrong price', 'Entered twice'].map(reason).join('')}</div>
+      <div role="radiogroup" aria-label="Why" style="display:flex;flex-wrap:wrap;gap:6px">${ASK_REASONS.map(reason).join('')}</div>
       <label style="display:flex;align-items:center;gap:10px;height:46px;padding:0 12px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)">${ic('edit', 16, 'style="color:var(--ink3)"')}<input data-in="note" data-k="note" aria-label="Note for ${esc(mgr)}" value="${esc(a.note || '')}" placeholder="A word for ${esc(mgr)}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:13px;font-weight:600;color:var(--ink)"></label>
       <div role="img" aria-label="If ${esc(mgr)} says yes: the invoice goes from ${n0(total)} to ${n0(total - off)} and they owe ${n0(owesAfter)}" class="bx-card" style="padding:10px 14px;display:flex;flex-direction:column;gap:6px">
         <span style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink3)"><span>${invoiceLabel(q)}</span><span><span class="m" style="text-decoration:line-through">${n0(total)}</span> → <b class="m" style="color:var(--ink)">${n0(total - off)}</b></span></span>
@@ -6329,19 +6380,37 @@ PAGE.propose = a => {
     </div>
     ${pending ? `<div class="bx-foot"><button class="bx-btn ghost" data-act="propwithdraw" data-v="${esc(pending.id)}">Take the ask back</button></div>` : `<div class="bx-dock">
       <div style="display:flex;align-items:center;gap:10px"><span class="bx-av round" style="width:34px;height:34px;background:#E4E6FA;color:#3A3F9B;font-size:12px">${esc(initials(mgr === 'the Manager' ? 'Manager' : mgr))}</span><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:700">${esc(mgr[0].toUpperCase() + mgr.slice(1))} decides</span><span style="font-size:12px;color:#B3BCD2">nothing changes until ${mgr === 'the Manager' ? 'they do' : 'she does'}</span></span></div>
-      <button class="bx-btn red" data-act="propsend" ${off > 0 ? '' : 'aria-disabled="true"'}>Ask ${esc(mgr === 'the Manager' ? 'the Manager' : mgr)} · ${a.kind === 'void' ? 'void' : 'credit note'} <span class="m">${n0(off)}</span></button>
+      <button class="bx-btn red" data-act="propsend" ${off > 0 && a.reason ? '' : 'aria-disabled="true"'}>Ask ${esc(mgr === 'the Manager' ? 'the Manager' : mgr)} · ${a.kind === 'void' ? 'void' : 'credit note'} <span class="m">${n0(off)}</span></button>
       ${logLine('You are told what is decided · the owner’s log')}</div>`}
   </div>`;
 };
 ACT.propose = t => { FEEL.open(); push('propose', { cid: t.dataset.id, qid: t.dataset.q || null }); };
 ACT.propinv = t => { const a = topArgs(); a.qid = t.dataset.v; a.qty = {}; FEEL.tick(); render(); };
 ACT.propkind = t => { topArgs().kind = t.dataset.v; FEEL.tick(); render(); };
+ACT.propdays = t => { const a = topArgs(); a.days = Math.max(0, Math.min(120, (Number(a.days) || 0) + Number(t.dataset.v))); FEEL.tick(); render(); };
+ACT.propcredit = async () => {
+  const a = topArgs(), c = customerById(a.cid), amt = Math.round(Number(a.amt) || 0); if (!c || !(amt > 0) || S.busy) return;
+  try { S.busy = true;
+    const r = await sb.rpc('ask_credit_limit', { p_shop: S.shopId, p_customer: String(c.id), p_amount: amt, p_days: a.days == null ? null : Number(a.days), p_why: (a.note || '').trim() || null });
+    if (r.error) throw r.error;
+    const id = (r.data && r.data.id) || 'local-' + Date.now();
+    (D().custAsks ||= []).push({ id, customerId: String(c.id), amount: amt, days: a.days == null ? null : Number(a.days), why: (a.note || '').trim(), status: 'sent', askedBy: S.user && S.user.id, createdAt: new Date().toISOString() });
+    booksChanged(); FEEL.go(); toast(`Credit asked · ${managerName()} decides`); pop(); }
+  catch (e) { toast(failWord(e), 7000); render(); } finally { S.busy = false; }
+};
+ACT.custaskback = async t => {
+  if (S.busy) return;
+  try { S.busy = true; const r = await sb.rpc('withdraw_customer_ask', { p_id: t.dataset.v }); if (r.error) throw r.error;
+    const x = (D().custAsks || []).find(k => String(k.id) === String(t.dataset.v)); if (x) x.status = 'withdrawn'; booksChanged(); FEEL.back(); toast('The ask is taken back'); render(); }
+  catch (e) { await afterFail(e); } finally { S.busy = false; }
+};
 ACT.propreason = t => { topArgs().reason = t.dataset.v; FEEL.tick(); render(); };
 ACT.propqty = t => { const a = topArgs(), q = D().savedQuotes.find(x => String(x.id) === String(a.qid)), i = Number(t.dataset.i), it = q && q.items[i]; if (!it) return; const max = Math.max(0, (Number(it.qty) || 0) - creditedOnLine(q, i)); a.qty[i] = Math.max(0, Math.min(max, (a.qty[i] || 0) + Number(t.dataset.v))); FEEL.tick(); render(); };
 ACT.propsend = async () => {
   const a = topArgs(), q = D().savedQuotes.find(x => String(x.id) === String(a.qid)), c = customerById(a.cid); if (!q) return;
   const lines = a.kind === 'void' ? [] : (q.items || []).map((it, idx) => ({ idx, name: it.productName || '', qty: Math.min(Math.max(0, (Number(it.qty) || 0) - creditedOnLine(q, idx)), a.qty[idx] || 0), price: quoteItemSellPrice(it) })).filter(l => l.qty > 0).map(l => ({ ...l, amount: Math.round(l.qty * l.price) }));
   const amount = a.kind === 'void' ? Math.round(quoteTotal(q)) : lines.reduce((s, l) => s + l.amount, 0); if (!(amount > 0)) return;
+  if (!a.reason) { toast('Say why first'); return; }
   try { S.busy = true;
     const row = { shop_id: S.shopId, quote_id: q.id, customer_id: c ? c.id : null, kind: a.kind, lines, amount, reason: a.reason, note: (a.note || '').trim() || null, asked_by: S.user.id, asked_by_name: myName(), asked_role: S.role, status: 'sent' };
     const r = await sb.from('invoice_asks').insert(row).select().maybeSingle(); if (r.error) throw r.error;
