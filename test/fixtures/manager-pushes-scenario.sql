@@ -163,11 +163,13 @@ select _try('check: "Musa · Damaged · 3 Cement 50 kg", the shelf before and af
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: Kept on the shelf, from the push', 'ok', $q$select answer_from_push(_obk('stock.report'), 'keep', 'cccccccc-0000-0000-0000-000000000008')$q$);
 select _try('check: the report is dismissed, nothing written off; Musa told', 'ok', $q$select _is($c$(select status from stock_reports limit 1) = 'dismissed' and (select qty from stock where key = 'P1') = 26 and _to('stock.report.decided', '%') = '0e'$c$)$q$);
+select _try('check: Musa hears "Kept on the shelf · 3 Cement 50 kg", by Ruth (handover §3, not "Your report was decided")', 'ok', $q$select _is($c$_to('stock.report.decided', 'Kept on the shelf · 3 Cement 50 kg') = '0e' and (select body from push_outbox where kind = 'stock.report.decided') = 'Still on the shelf · by Ruth' and _to('stock.report.decided', 'Your report%') = ''$c$)$q$);
 
 -- ---------------- a void asked: only "Kept as billed"; a void done, told to Accounts and Grace
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
 select _try('grace asks to void INV-0801', 'ok', $q$insert into invoice_asks(id, shop_id, quote_id, customer_id, kind, amount, reason, asked_by, asked_by_name, asked_role, status) values ('aaaaaaaa-0000-0000-0000-000000000801','11111111-1111-1111-1111-111111111111',801,'C4','void',100000,'Entered twice','00000000-0000-0000-0000-00000000000d','Grace Akello','sales','sent')$q$);
 select _try('check: the push to Ruth offers Kept as billed only', 'ok', $q$select _is($c$_acts('invoice.ask', 'aaaaaaaa-0000-0000-0000-000000000801') = 'keep=Kept as billed'$c$)$q$);
+select _try('check: "Grace · Void asked · #0801" to Ruth, the evidence in the body (handover §4 D-19, not "An invoice to void or credit")', 'ok', $q$select _is($c$_to('invoice.ask', 'Grace · Void asked · #0801') = '0b' and _body('invoice.ask', 'aaaaaaaa-0000-0000-0000-000000000801') = 'Lubowa Builders · 100,000 · entered twice · nothing paid' and _to('invoice.ask', 'An invoice%') = ''$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: Kept as billed, from the push', 'ok', $q$select answer_from_push(_ob('invoice.ask','aaaaaaaa-0000-0000-0000-000000000801'), 'keep', 'cccccccc-0000-0000-0000-000000000009')$q$);
 select _try('check: the ask is declined; INV-0801 still billed; Grace told', 'ok', $q$select _is($c$(select status from invoice_asks where quote_id = 801) = 'declined' and (select not voided from saved_quotes where id = 801) and _to('invoice.ask.decided', '%') = '0d'$c$)$q$);
@@ -218,6 +220,7 @@ select _try('check: Musa hears "Count taken · Aisle D", "Ruth took your count. 
 -- a return the yard asked at the gate, kept as sold; one Sales asked, kept as sold too
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: the return of #0801 at the gate, 1 bag', 'ok', $q$select store_return_ask('11111111-1111-1111-1111-111111111111',801,'[{"idx":0,"qty":1,"condition":"good"}]','Wrong size',null)$q$);
+select _try('check: "Musa · Return asked · #0801" to Ruth: what, what comes off, what they owe before and after, why (handover §4 D-18)', 'ok', $q$select _is($c$_to('invoice.ask', 'Musa · Return asked · #0801') = '0b' and (select body from push_outbox where kind = 'invoice.ask' and title = 'Musa · Return asked · #0801') = '1 Cement 50 kg · −50,000 · owes 50,000 → 0 — Wrong size'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: Kept as sold (in the app)', 'ok', $q$select decide_invoice_ask((select id from invoice_asks where quote_id = 801 and asked_role = 'store' and status = 'sent'), 'declined')$q$);
 select _try('check: Musa and Grace hear "Kept as sold · #0801", "Lubowa · 1 · by Ruth" (handover §3, not "Ruth kept it as sold")', 'ok', $q$select _is($c$_to('invoice.ask.decided', 'Kept as sold · #0801') = '0d,0e' and (select string_agg(distinct body, ' | ') from push_outbox where kind = 'invoice.ask.decided' and title = 'Kept as sold · #0801') = 'Lubowa · 1 · by Ruth' and _to('invoice.ask.decided', '%kept it as sold%') = ''$c$)$q$);

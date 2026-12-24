@@ -55,7 +55,7 @@ const DECISIONS = [
     allow: ['stock_reports', ...STOCK, ...LOGS],
     rows: [['both reports written off; Cement −3, Padlock −1', (ch) => ch.filter((c) => c.table === 'stock_reports' && c.row.status === 'written_off').length === 2
       && at(ch, 'stock', 'P-CEM').was.qty - at(ch, 'stock', 'P-CEM').row.qty === 3 && at(ch, 'stock', 'P-PAD').was.qty - at(ch, 'stock', 'P-PAD').row.qty === 1]],
-    push: [{ to: U.musa, words: /written off/i }], log: ['stock.writeoff'] },
+    push: [{ to: U.musa, kind: 'stock.report.decided', words: /^Written off · 3 Cement/ }, { to: U.musa, kind: 'stock.report.decided', words: /^Written off · 1 Padlock/ }], log: ['stock.writeoff'] },
   { d: 'D-22', name: 'Peter asks: fewer #0560', row: '#0560', how: 'pill', said: /Agreed/,
     allow: ['saved_quotes[560]', 'decision_log'],
     rows: [['#0560 cement 20 → 12, agentChange agreed', (ch) => Number(item(ch, 560, 0).qty) === 12 && payload(ch, 560).agentChange.state === 'agreed']],

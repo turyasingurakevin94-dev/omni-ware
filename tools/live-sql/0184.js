@@ -4,12 +4,12 @@
  * 4 around the migration. tools/build-live-sql.js puts them together and
  * writes docs/live/apply-0184.sql; test/live-apply-0184.test.js runs it.
  *
- * 0184 replaces eleven functions whole (0120's order pushes as 0167 and 0174
+ * 0184 replaces twelve functions whole (0120's order pushes as 0167 and 0174
  * patched them, 0153's price up, 0129's loss report, 0136's restock pushes,
  * 0169's 24-hour run, 0181's cancel ask pushes, 0157's answer_store_ask, so
  * that Keep it puts the goods on the shelf; and, for the agreed answer words
  * of handover §3, 0131's credit.decided and invoice-ask pushes and 0183's
- * count and yard-return pushes), changes two of 0183's in
+ * count and yard-return pushes and 0131's loss-report answer), changes two of 0183's in
  * place (one literal each: "Not paid yet · on credit?", "Cash first · it
  * stays"), takes two functions' push keys first (0183's trips, 0158's
  * refuse_restock_buy) and calls nine from answer_from_push; it adds the
@@ -26,11 +26,13 @@ const REPLACES = [
   ['0169', 'ow_invoice_due_orders', 'ow_invoice_due_orders()'],
   ['0181', 'cancel_asks_ow_push', 'cancel_asks_ow_push()'],
   ['0157', 'answer_store_ask', 'answer_store_ask(uuid, text, text)'],
-  // The answer words (0184 §14): "On credit", "Voided" / "Kept as billed", "Count taken", "Credit note raised" / "Kept as sold".
+  // The agreed words (0184 §14): "On credit", "Voided" / "Kept as billed", "Count taken", "Credit note raised" / "Kept as sold",
+  // "Written off" / "Kept on the shelf", and the asks "Return asked" / "Void asked".
   ['0131', 'saved_quotes_ow_push2', 'saved_quotes_ow_push2()'],
   ['0131', 'invoice_asks_ow_push2', 'invoice_asks_ow_push2()'],
   ['0183', 'stock_counts_ow_push', 'stock_counts_ow_push()'],
   ['0183', 'invoice_asks_ow_a_yard_push', 'invoice_asks_ow_a_yard_push()'],
+  ['0131', 'stock_reports_ow_push2', 'stock_reports_ow_push2()'],
 ];
 // 0120's saved_quotes_ow_push, as 0167 and 0174 left it by a text replace: held by what those two wrote into it.
 const ORDER_PUSH = 'saved_quotes_ow_push()';
@@ -63,6 +65,7 @@ const OWN = [
   ['withdraw_customer_ask', 'withdraw_customer_ask(uuid)'],
   ['answer_credit_limit', 'answer_credit_limit(uuid, boolean, numeric, int, text)'],
   ['customer_asks_ow_push', 'customer_asks_ow_push()'],
+  ['ow_invoice_ask_words', 'ow_invoice_ask_words(invoice_asks)'],
 ];
 
 const IN = `(to_regprocedure('answer_from_push(bigint, text, uuid)') is not null
@@ -104,7 +107,9 @@ module.exports = {
 --         the shelf at the supplier's cost (Kevin, 24 Dec 2026). The answers
 --         the Store and Sales hear say the agreed words: "On credit", "Cash
 --         first", "Count taken", "Count it again", "Credit note raised",
---         "Kept as sold", "Voided", "Kept as billed". No role or task changes.
+--         "Kept as sold", "Voided", "Kept as billed", "Written off", "Kept on
+--         the shelf"; a void or return asked of the Manager reads "Grace ·
+--         Void asked · #0548" with its evidence. No role or task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref
 -- hgywjaifdmgrcnwxstxg):
