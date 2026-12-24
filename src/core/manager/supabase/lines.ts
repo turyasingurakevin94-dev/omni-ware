@@ -34,6 +34,8 @@ export type Q = Row;
 export function quoteOf(r: Row): Q {
   return {
     id: Number(r.id), status: r.status || 'draft', invoiced: !!r.invoiced, voided: !!r.voided, amountPaid: Number(r.amount_paid) || 0,
+    // The row's own dates, as rowToQuote 1154 keeps them (the bill's day and moment; the order's day).
+    invoicedAt: r.invoiced_at || null, invoicedTs: r.invoiced_ts ? Date.parse(r.invoiced_ts) : null, date: r.date || null,
     client: { name: r.client_name || '', phone: r.client_phone || '' }, items: [], customerId: null, charges: [], credit: null,
     ...(r.payload || {}), qa: !!r.qa,
   };

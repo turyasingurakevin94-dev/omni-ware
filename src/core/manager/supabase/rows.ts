@@ -180,7 +180,7 @@ function goalOf(x: Ctx, who: string): Row | null {
 }
 
 /** Invoiced this month (not voided, not a test), as Sales totals an order. */
-const billedThisMonth = (x: Ctx, q: Q): boolean => !!q.invoiced && !q.voided && !q.qa && dayOf(ms(q.invoiced_ts) || ms(q.invoicedAt) || ms(q.date) || 0) >= x.month;
+const billedThisMonth = (x: Ctx, q: Q): boolean => !!q.invoiced && !q.voided && !q.qa && dayOf(ms(q.invoicedTs) || ms(q.invoicedAt) || ms(q.date) || 0) >= x.month;
 
 export function teamOf(x: Ctx): Person[] {
   const members = new Map(x.raw.members.map((m) => [String(m.user_id), m]));
@@ -253,7 +253,7 @@ export function doneOf(x: Ctx): Done[] {
   return x.raw.log.map((r) => {
     const ref: Row = r.ref || {}, amt = r.amount == null ? null : whole(r.amount);
     const sub = [ref.table === 'saved_quotes' && ref.id != null ? orderNo(Number(ref.id)) : '', amt ? money(amt) : ''].filter(Boolean).join(' · ');
-    return { at: ms(r.created_at) || 0, word: String(r.what || ''), sub, told: [], auto: r.role === 'auto' || !r.by };
+    return { at: ms(r.at) || ms(r.created_at) || 0, word: String(r.what || ''), sub, told: [], auto: r.role === 'auto' || !r.by };
   });
 }
 

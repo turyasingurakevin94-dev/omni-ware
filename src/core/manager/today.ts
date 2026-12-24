@@ -8,7 +8,7 @@ import { dayOf } from '../time.ts';
 import { money, short } from '../money.ts';
 import { firstWord, orderNo, plural } from '../names.ts';
 import { limitChoices, wouldOwe } from './credit.ts';
-import { isSlide } from './queue.ts';
+import { askerOf, isSlide } from './queue.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
 import type { Ask, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
@@ -53,14 +53,22 @@ export function shortItem(name: string): string {
 const orderOf = (b: Pick<ManagerBooks, 'orders'>, a: Ask): MOrder | null => (a.orderId != null ? b.orders.find((o) => o.id === a.orderId) || null : null);
 
 /** A row's title: the ask word, with the item where the board names it ("Price up · Ridge cap", "Damaged · 3 Cement"). */
-export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'>): string {
+export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<ManagerBooks, 'team'>>): string {
+  // "Peter asks: fewer", "Musa's check-in differs": these two words are said with the asker's name (handover §3).
+  if ((a.kind === 'agent' || a.kind === 'checkin') && b.team) {
+    const p = askerOf({ team: b.team, orders: b.orders }, a), n = p ? firstWord(p.name) : '';
+    if (n) return a.kind === 'agent' ? `${n} ${askWord('agent')}` : `${n}'s ${askWord('checkin')}`;
+  }
   if (a.kind === 'price') {
     const w = askWord('price', a.mode), l = a.mode !== 'under' ? (orderOf(b, a) || { lines: [] as MOrder['lines'] }).lines[a.idx] : null;
     return l ? `${w} · ${shortItem(l.name)}` : w;
   }
   if (a.kind === 'loss') {
     const r = a.reports[0];
-    return r ? `${askWord('loss', undefined, r.why)} · ${a.reports.reduce((s, x) => s + x.qty, 0)} ${shortItem(r.name)}` : askWord('loss');
+    if (!r) return askWord('loss');
+    // Several items in one report are counted as items, never added up under the first one's name.
+    const one = a.reports.every((x) => x.key === r.key);
+    return `${askWord('loss', undefined, r.why)} · ${one ? `${a.reports.reduce((s, x) => s + x.qty, 0)} ${shortItem(r.name)}` : `${a.reports.length} items`}`;
   }
   return askWord(a.kind);
 }
@@ -68,7 +76,11 @@ export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'>): string {
 /** A row's mono line after the asker: the order (or the item), the evidence where the board draws one, then the age is added by the screen. */
 export function rowEvidence(a: Ask): string[] {
   if (a.kind === 'return') return [orderNo(a.orderId || 0), `−${money(a.amount)}`];
-  if (a.kind === 'loss') { const n = a.reports.reduce((s, x) => s + x.qty, 0); return [`${n} ${plural(n, a.reports[0] ? a.reports[0].unit : 'pc')}`]; }
+  if (a.kind === 'loss') {
+    const r = a.reports[0];
+    if (r && a.reports.some((x) => x.key !== r.key)) return a.reports.map((x) => `${x.qty} ${shortItem(x.name)}`);
+    const n = a.reports.reduce((s, x) => s + x.qty, 0); return [`${n} ${plural(n, r ? r.unit : 'pc')}`];
+  }
   if (a.kind === 'carton' || a.kind === 'extra') return [a.name];
   if (a.kind === 'count') return [a.aisle];
   return a.orderId != null ? [orderNo(a.orderId)] : [];

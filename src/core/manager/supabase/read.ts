@@ -139,7 +139,7 @@ export async function readSnapshot(sb: Sb, s: MSession, now: number): Promise<Ra
     allOpt(sb, id, 'payment_promises'),
     opt(sb.from('fresh_starts').select('old_debts, confirmed, made_at').eq('shop_id', id).maybeSingle()),
     opt(sb.from('decision_log').select('ref').eq('shop_id', id).eq('task', 'customer.edit').limit(500)),
-    opt(sb.from('decision_log').select('*').eq('shop_id', id).gte('created_at', todayStart(now)).order('created_at', { ascending: false }).limit(100)),
+    opt(sb.from('decision_log').select('*').eq('shop_id', id).gte('at', todayStart(now)).order('at', { ascending: false }).limit(100)),
   ]);
   return {
     ...queues, quotes, debtLog, products, prices, stock, lots, presets: (settings[0] && settings[0].presets) || {},
@@ -152,7 +152,7 @@ export async function readLive(sb: Sb, s: MSession, last: Raw, now: number): Pro
   const [queues, quotes, log] = await Promise.all([
     readQueues(sb, s.shopId),
     all(sb, s.shopId, 'saved_quotes', 'id', liveFilter(now)),
-    opt(sb.from('decision_log').select('*').eq('shop_id', s.shopId).gte('created_at', todayStart(now)).order('created_at', { ascending: false }).limit(100)),
+    opt(sb.from('decision_log').select('*').eq('shop_id', s.shopId).gte('at', todayStart(now)).order('at', { ascending: false }).limit(100)),
   ]);
   const byId = new Map(last.quotes.map((r) => [Number(r.id), r]));
   quotes.forEach((r) => byId.set(Number(r.id), r));

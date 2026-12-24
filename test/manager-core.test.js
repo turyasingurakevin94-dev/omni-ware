@@ -18,6 +18,7 @@ const C = require(path.join(ROOT, 'src/core/manager/credit.ts'));
 const P = require(path.join(ROOT, 'src/core/manager/price.ts'));
 const WD = require(path.join(ROOT, 'src/core/manager/words.ts'));
 const E = require(path.join(ROOT, 'src/core/manager/errors.ts'));
+const TD = require(path.join(ROOT, 'src/core/manager/today.ts'));
 const { WRITES } = require(path.join(ROOT, 'src/core/manager/source.ts'));
 const { managerDemo } = require(path.join(ROOT, 'src/core/manager/demo/index.ts'));
 
@@ -92,6 +93,14 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
   const m = await demo('?demo&at=1005').snapshot();
   t.check(Q.queue(m).map((a) => a.key).join() === 'bill:561,price:562:0' && m.done.length === 10, '10:05: two can\'t bill themselves; the eight are in Today\'s answers');
   t.check((await demo('?demo&state=empty').snapshot()).asks.length === 0, 'empty: nothing waits');
+  {
+    // Two items in one loss report (the test shop's Cement and Padlock): counted as items, never added under the first name.
+    const rep = (key, name, qty) => ({ id: key, key, name, unit: 'pc', qty, why: 'damaged', note: '', photo: null, cost: 1, shelf: 9 });
+    const two = { kind: 'loss', reports: [rep('p1', 'Cement 50 kg', 3), rep('p9', 'Padlock', 1)] };
+    const one = { kind: 'loss', reports: [rep('p1', 'Cement 50 kg', 3), rep('p1', 'Cement 50 kg', 1)] };
+    t.check(/Damaged · 2 items/.test(TD.rowTitle(two, { orders: [] })) && TD.rowEvidence(two).length === 2, 'a loss of two items: "Damaged · 2 items", each item on its own', TD.rowTitle(two, { orders: [] }));
+    t.check(/Damaged · 4 Cement/.test(TD.rowTitle(one, { orders: [] })), 'a loss of one item twice: added up', TD.rowTitle(one, { orders: [] }));
+  }
 
   t.done();
 })().catch((e) => { console.error(e); process.exit(1); });

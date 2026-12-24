@@ -182,7 +182,7 @@ function weeksLeft(x: Ctx, pid: string, v: number | null, left: number): number 
   const days = Math.max(1, Number(x.today.slice(8, 10)));
   let sold = 0;
   x.qs.forEach((q) => {
-    if (!q.invoiced || q.voided || String(q.invoicedAt || q.invoiced_at || '').slice(0, 10) < x.month) return;
+    if (!q.invoiced || q.voided || String(q.invoicedAt || '').slice(0, 10) < x.month) return;
     (Array.isArray(q.items) ? q.items : []).forEach((it: Row) => { if (String(it.productId || '') === pid && vi(it.variantIdx) === v) sold += num(it.qty); });
   });
   return sold > 0 ? left / (sold / days) / 7 : null;

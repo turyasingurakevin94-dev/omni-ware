@@ -142,8 +142,8 @@ function seed() {
     manager_notes: [{ id: 'g-grace', kind: 'target', status: 'open', date: '2026-10-01', body: { who: 'u-grace', metric: 'sales', aim: 35000000, from: '2026-10-01', to: '2026-10-31' } }],
     fresh_starts: [{ old_debts: { ggaba: 290000 }, confirmed: {}, made_at: '2026-10-01T08:00:00Z' }],
     decision_log: [
-      { id: 1, task: 'customer.edit', ref: { apart: ['lubowa', 'zzz'] }, created_at: iso(NOW - 40 * 24 * H) },
-      { id: 2, task: 'invoice.make', what: 'Invoiced INV-0546 for Kato, 24 hours after delivery', amount: 24000, by: null, role: 'auto', ref: { table: 'saved_quotes', id: 546 }, created_at: iso(NOW - 70 * MIN) },
+      { id: 1, task: 'customer.edit', ref: { apart: ['lubowa', 'zzz'] }, at: iso(NOW - 40 * 24 * H) },
+      { id: 2, task: 'invoice.make', what: 'Invoiced INV-0546 for Kato, 24 hours after delivery', amount: 24000, by: null, role: 'auto', ref: { table: 'saved_quotes', id: 546 }, at: iso(NOW - 70 * MIN) },
     ],
     cash_txns: [
       { id: 1, date: '2026-10-17', type: 'receipt', account: 'cash', amount: 100000 },
