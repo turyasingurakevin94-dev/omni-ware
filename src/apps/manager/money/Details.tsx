@@ -51,7 +51,7 @@ export function DetailsSheet(p: { params: Params }): JSX.Element | null {
     } catch (_e) { setBusy(false); setError(true); }
   };
   return (
-    <MoneySheet label={`Details: ${c.name}`} top={262} noBars={error}
+    <MoneySheet label={`Details: ${c.name}`} top={300} noBars={error}
       head={<div class="mg-mo-sh"><Tile c={c} /><span class="mg-mo-sh-t"><b>{JOB.details}</b><span>{`${c.name}${seller ? ` · ${firstWord(seller.name)} sells here` : ''}`}</span></span></div>}
       dock={error
         ? <MoneyDock strip={<ErrStrip word={`${word.replace(/^Save · n/, 'N')} · ${c.place || c.name}`} why={online.value ? 'Not sent · Try again' : 'Not sent · no signal'} retry={() => { void save(); }} />} />

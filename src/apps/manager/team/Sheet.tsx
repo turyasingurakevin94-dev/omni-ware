@@ -39,14 +39,17 @@ export function Sees(p: { who: string | string[]; word: string }): JSX.Element {
 }
 
 /** The dock's white answer for a row move `id`; after the tap: "Nudged · 09:40" with Undo, then sent. */
-export function DockMove(p: { id: string; icon: IconName; word: string; done: string; on: () => void; off?: string; before?: ComponentChildren }): JSX.Element {
+export function DockMove(p: { id: string; icon: IconName; word: string; done: string; on: () => void; off?: string; before?: ComponentChildren; sub?: string }): JSX.Element {
   const ph = phaseOf(p.id), left = useSecondsLeft(ph === 'held');
   if (ph === 'held' || ph === 'done' || ph === 'waits') {
     return (
       <div class="mg-ts-strip" role="status">
         <span class="ok"><Icon name={ph === 'waits' ? 'clock' : 'check'} size={18} stroke={2.4} /></span>
-        <b>{`${p.done} · `}<span class="mg-mono">{hm(movedAt(p.id))}</span></b>
-        {ph === 'held' && <button type="button" class="mg-ts-undo" onClick={() => undoHeld()}><Icon name="undo" size={16} stroke={2} />Undo · <span class="mg-mono">{`${left} s`}</span></button>}
+        {p.sub ? <span class="mg-ts-strip-t"><b>{p.done}</b><span><Icon name="bell" size={12} stroke={2} />{p.sub}</span></span>
+          : <b>{`${p.done} · `}<span class="mg-mono">{hm(movedAt(p.id))}</span></b>}
+        {ph === 'held' && (p.sub
+          ? <button type="button" class="mg-ts-undo tight" aria-label={`Undo, ${left} seconds left`} onClick={() => undoHeld()}><span class="mg-mono n">{left}</span>Undo</button>
+          : <button type="button" class="mg-ts-undo" onClick={() => undoHeld()}><Icon name="undo" size={16} stroke={2} />Undo · <span class="mg-mono">{`${left} s`}</span></button>)}
         {ph === 'waits' && <span class="mg-ts-waits">Waits</span>}
       </div>
     );

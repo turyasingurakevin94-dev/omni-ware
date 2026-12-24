@@ -115,6 +115,7 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
     await d0.editCustomer('ggaba', { phone: '0701 266 914' });
     const jb2 = await d0.snapshot();
     t.check(jb2.customers.find((c) => c.id === 'ggaba').phone === '0701 266 914' && jb2.done[0].word === 'Ggaba Stores changed' && jb2.done[0].told.join() === 'grace', 'D-25 demo: the phone changed; Today\'s answers: Ggaba Stores changed, Grace told');
+    t.check(!jb2.customers.find((c) => c.id === 'ggaba').lookAlike && !jb2.customers.find((c) => c.id === 'gaba').lookAlike, 'D-25 demo: a new phone is no longer "Same phone" (both records)');
     // D-33 markups
     t.check(jb.items.length === 6 && J.toSet(jb).length === 1 && J.toSet(jb)[0].name === 'PVC pipe 4 in', 'D-33: six items with a cost; one to set, PVC pipe 4 in (Moses\'s ask)');
     const rows = J.markupRows(jb, 0.25, {});

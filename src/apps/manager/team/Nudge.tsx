@@ -19,9 +19,10 @@ import { SectionHead } from '../../../ui/SectionHead.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { books, now } from '../shell/store.ts';
 import { tripOf } from '../../../core/manager/jobs.ts';
-import { tapMove } from './Move.tsx';
+import type { MTrip } from '../../../core/manager/types.ts';
+import { phaseOf, tapMove } from './Move.tsx';
 import { CloseX, DockMove, Sees, TeamSheet } from './Sheet.tsx';
-import { TripBody, TripDock } from './Trip.tsx';
+import { TripBody, TripDock, tripMoveId } from './Trip.tsx';
 import './nudge.css';
 
 export function Nudge(p: { params: Params }): JSX.Element | null {
@@ -32,9 +33,13 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
   const [pick, setPick] = useState<number | 'call' | null>(null);
   const [edit, setEdit] = useState<string | null>(null);
   const [rider, setRider] = useState<string | null>(null);
+  const [given, setGiven] = useState<{ t: MTrip; to: string } | null>(null);
   if (!b || !x) return null;
   const name = firstWord(x.name), peer = peerOf(b, x), peerName = peer ? firstWord(peer.name) : '';
-  const trip = tripOf(b, x.id), canGive = !!peer || !!trip;
+  // Given just now: the trip stays on the sheet, Joy has it, while its strip shows (Added3 success), never the wrong reason.
+  const gph = given ? phaseOf(tripMoveId(given.t)) : 'idle';
+  const gave = given && gph !== 'idle' && gph !== 'error' ? b.team.find((y) => y.id === given.to) || null : null;
+  const trip = (gave && given ? given.t : null) || tripOf(b, x.id), canGive = !!peer || !!trip;
   const giving = mode === 'give' && !!peer && !trip, tripping = mode === 'give' && !!trip;
   // A nudge is about what they can move (not what waits on the Manager); a give, about anything they hold.
   let orders = giving ? holdsNow(b, x) : aboutOf(b, x, t);
@@ -69,7 +74,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
           {!canGive && <span class="mg-tn-why">{onlyWord(x)}</span>}
         </div>
       </>
-    )} dock={tripping && trip ? <TripDock b={b} t={trip} from={x} pick={rider} /> : giving ? (
+    )} dock={tripping && trip ? <TripDock b={b} t={trip} from={x} pick={rider} gave={gave} onGive={(to) => setGiven({ t: trip, to })} /> : giving ? (
       <>
         <Sees who={peerName} word={o ? orderNo(o.id) : ''} />
         <DockMove id={gid} icon="swap" word={`Give it to ${peerName}`} done="Given" off={o ? undefined : `${name} holds nothing`}
@@ -82,7 +87,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
           on={() => tapMove(nid, `Nudged ${name}`, 'nudge', [x.id, o ? o.id : null, words.trim()])} />
       </>
     )}>
-      {tripping && trip ? <TripBody b={b} t={trip} from={x} pick={rider} onPick={setRider} /> : <>
+      {tripping && trip ? <TripBody b={b} t={trip} from={x} pick={rider} onPick={setRider} gave={gave} /> : <>
       <SectionHead title="About" meta={String(opts.length)} />
       <div class="mg-tn-list" role="radiogroup" aria-label="About">
         {opts.map((y) => (

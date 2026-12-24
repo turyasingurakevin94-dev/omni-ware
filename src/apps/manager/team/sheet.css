@@ -76,3 +76,8 @@
 .mg-tp-empty { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1.5px dashed var(--dash); }
 .mg-tp-empty > span { text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
 .mg-tp-empty .mg-tp-card { min-height: 56px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.mg-ts-strip-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mg-ts-strip-t b { font-size: 13px; font-weight: 700; color: #fff; white-space: normal; overflow: visible; }
+.mg-ts-strip-t span { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--on-navy); }
+.mg-ts-undo.tight { gap: 6px; padding: 0 12px 0 6px; }
+.mg-ts-undo.tight .n { width: 26px; height: 26px; border-radius: 999px; box-shadow: inset 0 0 0 2px currentColor; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }

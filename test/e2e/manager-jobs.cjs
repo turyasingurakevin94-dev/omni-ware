@@ -9,6 +9,9 @@
 
 const UNDO_S = 11000;
 
+/** True when the element's text runs past its box (an ellipsis or a cut). */
+const clipped = (k, sel) => k.p.locator(sel).first().evaluate((el) => [el, ...el.querySelectorAll('*')].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflow !== 'visible'));
+
 /** Ggaba Stores' page (Money p4): Money → the debtor → OWES ›. */
 async function ggaba(k) {
   await k.tab('money');
@@ -34,6 +37,7 @@ async function details(open) {
   const t = await k.toast(200);
   k.check(/Ggaba Stores changed/.test(t) && /Grace sees it/.test(t) && /Undo/.test(t), 'saved: "Ggaba Stores changed · Grace sees it" with Undo', t);
   k.check(/0701 266 914/.test(await k.text()), 'the customer page shows the new phone');
+  k.check(!/Same phone/.test(await k.text()), 'a new phone: no longer "Same phone" as Gaba Stores');
 
   k = await open('&fail=editCustomer');
   await openDetails(k);
@@ -97,6 +101,9 @@ async function markups(open) {
   await k.tap({ sel: '.mg-mk-row:has-text("Cement") button[aria-label^="More"]' }, 300);
   await k.tap({ sel: '.mg-mo-dock .mg-mo-ans' }, 900);
   k.check(/Waits for signal/.test(await k.toast(200)), 'no signal: kept, "Waits for signal"');
+  const crow = await k.p.locator('.mg-mk-row:has-text("Cement")').innerText();
+  k.check(/26\s*%/.test(crow) && /42,840/.test(crow) && /Waits/.test(crow), 'R4-4: the kept step stays on its row, 26% · 42,840, with "Waits"', crow);
+  k.check(!(await clipped(k, '.mg-mk-row:has-text("Cement") .t')), 'the Waits mark is not cut');
 }
 
 async function moveOn(open) {
@@ -112,13 +119,19 @@ async function moveOn(open) {
   all = await k.text();
   k.check(!(await k.p.locator('.mg-mv-go').count()) && !/Not sent/.test(all), 'sent: #0549 is delivered, nothing left to move');
 
-  k = await open('&push=order.delivered:orderId=554');
-  await k.p.waitForTimeout(700);
+  k = await open('');
+  await k.tab('orders');
+  await k.tap({ text: '#0549' }, 700);
+  const dash = await k.p.locator('.mg-mv-row').innerText().catch(() => '');
+  k.check(/#0554 · Checking/.test(dash) && /Waits on Ndeeba's yes/.test(dash), 'R4-1: #0549\'s page has the dashed row "#0554 · Checking · Waits on Ndeeba\'s yes"', dash);
+  await k.tap({ sel: '.mg-mv-row' }, 700);
   const off = k.p.locator('.mg-mv-go.off');
   k.check((await off.count()) === 1 && /Waits on Ndeeba's yes/.test(await off.innerText()) && (await off.isDisabled()), '#0554: the gate waits → "Waits on Ndeeba\'s yes", off');
 
-  k = await open('&state=gate&push=order.delivered:orderId=554');
-  await k.p.waitForTimeout(3500);
+  k = await open('&state=gate');
+  await k.tab('orders');
+  await k.tap({ text: '#0549' }, 700);
+  await k.tap({ sel: '.mg-mv-row' }, 700);
   await k.tap({ sel: '.mg-mv-go' }, 400);
   await k.p.waitForTimeout(UNDO_S);
   all = await k.all();
@@ -141,6 +154,14 @@ async function moveOn(open) {
   await k.tap({ sel: '.mg-mv-go' }, 400);
   await k.p.waitForTimeout(UNDO_S);
   k.check(/Waits/.test(await k.text()), 'no signal: the move is kept, "Waits"');
+
+  // R4-6: the restock list's row after Not yet keeps its words whole.
+  k = await open('');
+  await k.tab('orders');
+  await k.tap({ sel: 'button:has-text("Denis\'s list")' }, 400);
+  await k.tap({ sel: '.mg-orders-stockrow' }, 700);
+  await k.tap({ sel: '.mg-stk-row:has-text("Cement") .mg-stk-hold' }, 500);
+  k.check(!(await clipped(k, '.mg-stk-row:has-text("Cement") .mg-stk-t .s')), 'R4-6: after Not yet, "1,360,000 · 6 weeks left" is not cut');
 }
 
 async function denisGive(k) {
@@ -160,9 +181,13 @@ async function giveTrip(open) {
   const d = await k.p.locator('.mg-ts-dock').innerText();
   k.check(/Joy · Denis see/.test(d) && /Given to Joy/.test(d) && /Give it to Joy/.test(d), 'the dock: Joy · Denis see · Given to Joy · Give it to Joy', d);
   await k.tap({ sel: '.mg-ts-dock .mg-ts-ans' }, 500);
-  k.check(/Given to Joy/.test(await k.p.locator('.mg-ts-dock').innerText()) && /Undo/.test(await k.p.locator('.mg-ts-dock').innerText()), 'Give it to Joy: "Given to Joy" with Undo');
+  const held = await k.p.locator('.mg-ts-strip').innerText();
+  k.check(/Given to Joy · trip 11:30/.test(held) && /Joy · Denis see it/.test(held) && /Undo/.test(held), 'Give it to Joy: "Given to Joy · trip 11:30 · Joy · Denis see it" with Undo', held);
+  k.check(!(await clipped(k, '.mg-ts-strip')), 'R4-5: the strip is not cut');
   await k.p.waitForTimeout(UNDO_S);
-  k.check(!/Not sent/.test(await k.all()), 'sent');
+  all = await k.p.locator('.mg-ts').innerText();
+  k.check(!/Not sent/.test(all), 'sent');
+  k.check(/Joy Namata[\s\S]*has it now/.test(all) && /Given to Joy/.test(all) && !/only Denis/.test(all) && (await k.p.locator('.mg-tt-card').count()) === 1, 'R4-5: after the Undo, the sheet shows Joy has it now; no wrong reason', all.slice(0, 400));
 
   k = await open('&fail=giveTrip');
   await denisGive(k);
@@ -172,7 +197,7 @@ async function giveTrip(open) {
   k.check(/Not sent · Try again/.test(all), '&fail: "Not sent · Try again"', all.slice(0, 300));
   await k.tap({ sel: '.mg-ts-dock .mg-ts-ans' }, 1200);
   // Given: Denis has no trip now, so the sheet is his nudge again.
-  k.check(!(await k.p.locator('.mg-tt-card').count()) && !/Not sent/.test(await k.p.locator('.mg-ts-dock').innerText()), 'Try again gives it: the trip is Joy\'s now');
+  k.check(/Joy Namata[\s\S]*has it now/.test(await k.p.locator('.mg-tt-riders').innerText()) && !/Not sent/.test(await k.p.locator('.mg-ts-dock').innerText()), 'Try again gives it: the trip is Joy\'s now');
 
   k = await open('&offline');
   await denisGive(k);
@@ -183,6 +208,8 @@ async function giveTrip(open) {
 
 async function nansana(k) {
   await k.p.waitForTimeout(700);
+  // No tap reaches a customer who owes nothing (Added3 draws no way in: R4-2, for Kevin); the push opens it.
+  k.check(!(await clipped(k, '.mg-mo-det')), 'R4-2: the Details card is not cut');
   await k.tap({ sel: '.mg-mo-old .mg-mo-pill' }, 600);
 }
 
@@ -199,6 +226,8 @@ async function opening(open) {
   await k.tap({ text: 'Another day' }, 300);
   await k.tap({ sel: '.mg-mo-day >> nth=3' }, 300);
   k.check(/since 14 Oct/.test(await k.p.locator('.mg-mo-sh-t').innerText()), 'Another day: since Wed 14');
+  const fig = await k.p.locator('.mg-mo-obfig').innerText();
+  k.check(/150,000/.test(fig) && /14 Oct/.test(fig) && !/1 Oct\s*$/.test(fig), 'R4-3: the big card shows what the slide saves: 150,000 since 14 Oct', fig);
   await k.slide('.mg-mo-dock .ow-knob');
   const ot = await k.toast(300);
   k.check(/Opening balance\s+·\s+150,000/.test(ot), 'slid: Opening balance · 150,000', ot);

@@ -26,7 +26,15 @@ export function demoJobs(get: B, now: () => Ms, opts: { gate: boolean }) {
       const c = b().customers.find((x) => x.id === customerId);
       if (!c) throw new Error('That customer is gone.');
       if (d.name != null && d.name.trim()) c.name = d.name.trim();
-      if (d.phone != null) c.phone = d.phone.trim();
+      if (d.phone != null && d.phone.trim() !== c.phone) {
+        c.phone = d.phone.trim();
+        // As the read's look-alike rule (supabase/rows.ts lookAlikes): a new phone is no longer "Same phone".
+        if (c.lookAlike && c.lookAlike.why === 'phone') {
+          const twin = b().customers.find((x) => x.id === c.lookAlike!.id);
+          if (twin && twin.lookAlike && twin.lookAlike.id === c.id) twin.lookAlike = null;
+          c.lookAlike = null;
+        }
+      }
       if (d.place != null) c.place = d.place.trim();
       done(JOB.changed(c.name), Object.keys(d).map((k) => (k === 'place' ? 'area' : k)).join(' · '), [c.sellers[0]]);
     },

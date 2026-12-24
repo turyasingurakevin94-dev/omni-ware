@@ -21,7 +21,7 @@ import { Stepper } from '../../../ui/Stepper.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { actHere, books, online } from '../shell/store.ts';
+import { actHere, books, kept, online } from '../shell/store.ts';
 import { Strip } from '../orders/Strip.tsx';
 import { useInPlace } from '../orders/useAnswer.ts';
 import { ErrStrip, MoneyDock, PageDock } from './parts.tsx';
@@ -41,7 +41,7 @@ function ToSet(p: { a: MarkupAsk; def: number }): JSX.Element {
     <div class="mg-mk-set">
       <div class="h">
         <span class="i"><Icon name="tag" size={18} stroke={2} /></span>
-        <span class="t"><b>{p.a.name}</b><span>{who && <Avatar initials={who.initials} tint={who.tint} size={16} font={8} />}{`${who ? firstWord(who.name) : 'Sourcing'} listed it · cost `}<b class="mono">{money(p.a.cost)}</b></span></span>
+        <span class="t"><b>{p.a.name}</b><span>{who && <Avatar initials={who.initials} tint={who.tint} size={22} font={11} />}{`${who ? firstWord(who.name) : 'Sourcing'} listed it · cost `}<b class="mono">{money(p.a.cost)}</b></span></span>
       </div>
       {spot.st === 'idle' || spot.st === 'sending' ? (
         <>
@@ -76,9 +76,17 @@ export function Markups(): JSX.Element | null {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   if (!b) return null;
-  const was = b.shop.defaultMarkup, d = def ?? was;
+  // Saved with no signal: kept on this phone; the rows read the kept figure with "Waits" (Added3 offline).
+  const keptMk: Record<string, number> = {};
+  let keptDef: number | null = null;
+  kept.value.filter((k) => k.state !== 'refused' && Array.isArray(k.args)).forEach((k) => {
+    const a = k.args as unknown[];
+    if (k.kind === 'markup') keptMk[String(a[0])] = Number(a[1]);
+    if (k.kind === 'defaultMarkup') keptDef = Number(a[0]);
+  });
+  const was = keptDef ?? b.shop.defaultMarkup, d = def ?? was;
   // An answered one stays while its Undo runs (its strip); the read after the send takes it off.
-  const sets = toSet(b), rows = markupRows(b, d, edits);
+  const sets = toSet(b), rows = markupRows(b, d, { ...keptMk, ...edits });
   const nShop = rows.filter((r) => !r.own).length, nOwn = rows.length - nShop;
   const items = Object.keys(edits).filter((k) => { const it = b.items.find((x) => x.id === k); return it && edits[k] !== it.markup; });
   const count = items.length + (def != null && def !== was ? 1 : 0);
@@ -112,7 +120,7 @@ export function Markups(): JSX.Element | null {
           <span class="log"><Icon name="list" size={14} stroke={2} />{JOB.log}</span>
         </div>
         <div class="fig">
-          <span><span class="eye">{JOB.shopsMarkup.toUpperCase()}</span><b class="mono">{pct(d)}</b></span>
+          <span><span class="eye">{JOB.shopsMarkup.toUpperCase()}{keptDef != null && def == null && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span><b class="mono">{pct(d)}</b></span>
           <span class="pm">
             <button type="button" aria-label="Shop markup down" disabled={n(d) <= 0} onClick={() => { setError(false); setDef(stepMarkup(d, -1)); }}><Icon name="minus" size={20} stroke={2.4} /></button>
             <button type="button" aria-label="Shop markup up" onClick={() => { setError(false); setDef(stepMarkup(d, 1)); }}><Icon name="plus" size={20} stroke={2.4} /></button>
@@ -134,7 +142,8 @@ export function Markups(): JSX.Element | null {
           {rows.map((r) => (
             <div key={r.item.id} class="mg-mk-row">
               <span class="t"><b>{r.item.name}{r.own && r.markup !== d && <span class="mg-mo-chip navy">{JOB.itsOwn}</span>}</b>
-                <span class="mono">{`${money(r.item.cost)} → ${money(r.sells)}`}</span></span>
+                <span class="s"><span class="mono">{`${money(r.item.cost)} → ${money(r.sells)}`}</span>
+                  {r.item.id in keptMk && !(r.item.id in edits) && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span></span>
               <Stepper value={n(r.markup)} unit="%" min={1} max={300} what={`markup on ${r.item.name}`} onChange={(v) => step(r.item.id, v)} />
             </div>
           ))}

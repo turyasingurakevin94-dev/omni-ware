@@ -84,3 +84,28 @@ export function MoveOn(p: { o: MOrder; b: ManagerBooks }): JSX.Element | null {
     </>
   );
 }
+
+/**
+ * The other orders in Checking that are yours to move on (Added3 p3's dashed row "#0554 · Checking ·
+ * Waits on Ndeeba's yes"), under the order you moved: a tap opens the order, where Move it on is.
+ */
+export function CheckingRows(p: { o: MOrder; b: ManagerBooks }): JSX.Element | null {
+  const { o, b } = p;
+  const rows = b.orders.filter((x) => x.id !== o.id && x.stage === 'draft' && movable(b, x));
+  if (!rows.length) return null;
+  return (
+    <>
+      {rows.map((x) => {
+        const g = gateWaits(x);
+        return (
+          <button key={x.id} type="button" class="mg-mv-row" aria-label={`${orderNo(x.id)}, ${STAGE[x.stage]}: ${g ? JOB.waitsOnYes(g.supplier) : JOB.moveOn}`}
+            onClick={() => nav.push('orders/order', { id: x.id })}>
+            <span class="mono">{`${orderNo(x.id)} · ${STAGE[x.stage]}`}</span>
+            {g ? <span class="mg-mv-pill off"><Icon name="lock" size={14} stroke={2} />{JOB.waitsOnYes(g.supplier)}</span>
+              : <span class="mg-mv-pill"><Icon name="chevron-right" size={15} stroke={2.2} />{JOB.moveOn}</span>}
+          </button>
+        );
+      })}
+    </>
+  );
+}

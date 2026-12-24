@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { riders } from '../../../core/manager/jobs.ts';
 import type { ManagerBooks, MTrip, Person } from '../../../core/manager/types.ts';
-import { hm, JOB, ROLE } from '../../../core/manager/words.ts';
+import { hm, JOB, ROLE, whoSee } from '../../../core/manager/words.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -23,8 +23,10 @@ export function riderOf(b: ManagerBooks, t: MTrip, pick: string | null): Person 
   return list.find((p) => p.id === pick) || list[0] || null;
 }
 
-export function TripBody(p: { b: ManagerBooks; t: MTrip; from: Person; pick: string | null; onPick: (id: string) => void }): JSX.Element {
-  const { b, t, from } = p, free = riders(b, t), to = riderOf(b, t, p.pick);
+/** `gave`: given just now (held, sending, sent or waiting): the rider has it now, the one it came from does not. */
+export function TripBody(p: { b: ManagerBooks; t: MTrip; from: Person; pick: string | null; onPick: (id: string) => void; gave?: Person | null }): JSX.Element {
+  const { b, t, from } = p, gave = p.gave || null;
+  const free = gave ? [] : riders(b, t), to = gave || riderOf(b, t, p.pick);
   return (
     <>
       <SectionHead title={JOB.theTrip} meta="1" />
@@ -35,8 +37,12 @@ export function TripBody(p: { b: ManagerBooks; t: MTrip; from: Person; pick: str
           <span class="mg-tt-chip">{JOB.notOutYet}</span></div>
         <div class="sups">{t.suppliers.map((s) => <span key={s} class="mg-tt-chip">{s}</span>)}</div>
       </div>
-      <SectionHead title={JOB.whoRides} meta={`${free.length} ${JOB.free}`} />
+      <SectionHead title={JOB.whoRides} meta={gave ? '' : `${free.length} ${JOB.free}`} />
       <div class="mg-tt-riders" role="radiogroup" aria-label={JOB.whoRides}>
+        {gave && (
+          <div class="now given"><span class="r" aria-hidden="true" /><Avatar initials={gave.initials} tint={gave.tint} size={36} />
+            <span class="t"><b>{gave.name}</b><span>{`${ROLE[gave.role]} · ${JOB.mayRide}`}</span></span><span class="mg-tt-chip good">{JOB.hasItNow}</span></div>
+        )}
         {free.map((r) => (
           <button key={r.p.id} type="button" role="radio" aria-checked={!!to && to.id === r.p.id} onClick={() => p.onPick(r.p.id)}>
             <span class="r" aria-hidden="true" /><Avatar initials={r.p.initials} tint={r.p.tint} size={36} />
@@ -44,7 +50,7 @@ export function TripBody(p: { b: ManagerBooks; t: MTrip; from: Person; pick: str
           </button>
         ))}
         <div class="now"><span class="r" aria-hidden="true" /><Avatar initials={from.initials} tint={from.tint} size={36} />
-          <span class="t"><b>{from.name}</b><span>{`${ROLE[from.role]}${from.holds ? ` · ${from.holds}` : ''}`}</span></span><span class="mg-tt-chip">{JOB.hasItNow}</span></div>
+          <span class="t"><b>{from.name}</b><span>{`${ROLE[from.role]}${from.holds ? ` · ${from.holds}` : ''}`}</span></span>{!gave && <span class="mg-tt-chip">{JOB.hasItNow}</span>}</div>
       </div>
       {to && (
         <>
@@ -62,14 +68,16 @@ export function TripBody(p: { b: ManagerBooks; t: MTrip; from: Person; pick: str
   );
 }
 
-export function TripDock(p: { b: ManagerBooks; t: MTrip; from: Person; pick: string | null }): JSX.Element {
-  const to = riderOf(p.b, p.t, p.pick), id = 'trip:' + p.t.id;
-  const name = to ? firstWord(to.name) : '', given = `Given to ${name}`;
+export function TripDock(p: { b: ManagerBooks; t: MTrip; from: Person; pick: string | null; gave?: Person | null; onGive: (id: string) => void }): JSX.Element {
+  const to = p.gave || riderOf(p.b, p.t, p.pick), id = tripMoveId(p.t);
+  const name = to ? firstWord(to.name) : '', given = `Given to ${name}`, see = `${whoSee([name, firstWord(p.from.name)])} it`;
   return (
     <>
       {to && <Sees who={[name, firstWord(p.from.name)]} word={given} />}
-      <DockMove id={id} icon="swap" word={`Give it to ${name}`} done={given} off={to ? undefined : JOB.nobodyFree}
-        on={() => { if (to) tapMove(id, `${given} · trip ${hm(p.t.at)}`, 'giveTrip', [p.t.ids, to.id]); }} />
+      <DockMove id={id} icon="swap" word={`Give it to ${name}`} done={`${given} · trip ${hm(p.t.at)}`} sub={see} off={to ? undefined : JOB.nobodyFree}
+        on={() => { if (to) { p.onGive(to.id); tapMove(id, `${given} · trip ${hm(p.t.at)}`, 'giveTrip', [p.t.ids, to.id]); } }} />
     </>
   );
 }
+
+export const tripMoveId = (t: MTrip): string => 'trip:' + t.id;

@@ -22,7 +22,7 @@ import { books, now, waiting } from '../shell/store.ts';
 import { Strip } from './Strip.tsx';
 import { useInPlace, useKept } from './useAnswer.ts';
 import { H2, Spinner, Told } from './Bits.tsx';
-import { MoveOn } from './MoveOn.tsx';
+import { CheckingRows, MoveOn } from './MoveOn.tsx';
 import './orders.css';
 
 function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
@@ -179,6 +179,7 @@ export function Order(p: { params: Params }): JSX.Element | null {
         <MoveOn o={o} b={b} />
         <H2 title="Lines" count={o.lines.length} />
         {o.lines.map((l) => <LineRow key={l.idx} l={l} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
+        <CheckingRows o={o} b={b} />
       </div>
     </main>
   );

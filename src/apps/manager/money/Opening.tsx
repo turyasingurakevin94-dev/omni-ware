@@ -83,9 +83,11 @@ export function OpeningSheet(p: { params: Params }): JSX.Element | null {
       )}
       {way !== 'amount' && (
         <>
+          {/* What the slide saves: the amount typed and the day picked, the old books' own figure struck beside it when they differ. */}
           <div class="mg-mo-card mg-mo-obfig">
-            <span class="n"><span>Old books</span><span>from the fresh start · <b class="mono">{dm(c.oldBooks.since)}</b></span></span>
-            <b class="mono f">{money(c.oldBooks.amount)}</b>
+            <span class="n"><span>{ob.amount === c.oldBooks.amount && ob.since === c.oldBooks.since ? 'Old books' : 'Opening balance'}</span>
+              <span>{ob.amount === c.oldBooks.amount && ob.since === c.oldBooks.since ? 'from the fresh start · ' : <>old books <s>{money(c.oldBooks.amount)}</s> · since </>}<b class="mono">{dm(ob.since)}</b></span></span>
+            <b class="mono f">{money(ob.amount)}</b>
           </div>
           <div class="mg-mo-card mg-mo-obbar">
             <div class="h"><span>Owes</span><span class="mono"><s>{money(Math.max(0, c.owes))}</s>{` → ${money(aft.owes)}`}</span></div>

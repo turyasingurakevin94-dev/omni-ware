@@ -23,7 +23,7 @@
 .mg-stk-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .mg-stk-t > b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-stk-t > b .mono { font-size: 13px; font-weight: 600; }
-.mg-stk-t .s { font-size: 11px; color: #6B7480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-stk-t .s { font-size: 11px; color: #6B7480; overflow-wrap: anywhere; }
 .mg-stk-tag { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: #6B7480; }
 .mg-stk-tag .mg-stk-pill { height: 22px; padding: 0 8px; }
 .mg-stk-weeks { display: flex; gap: 2px; width: 120px; }
@@ -31,7 +31,7 @@
 .mg-stk-weeks.good i.on { background: #0F6B43; }
 .mg-stk-weeks.warn i.on { background: #95530C; }
 .mg-stk-weeks.bad i.on { background: #8E2A22; }
-.mg-stk-hold, .mg-stk-go { flex: none; height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13px var(--sans, Figtree, sans-serif); cursor: pointer; white-space: nowrap; transition: transform .08s; }
+.mg-stk-hold, .mg-stk-go { flex: none; height: 44px; padding: 0 14px; border-radius: 999px; font: 700 13px var(--sans, Figtree, sans-serif); cursor: pointer; white-space: nowrap; transition: transform .08s; }
 .mg-stk-hold { border: none; background: #16203C; color: #fff; }
 .mg-stk-hold:active { background: #0C1326; transform: scale(.95); box-shadow: 0 0 0 4px rgba(22,32,60,.15); }
 .mg-stk-go { border: 1.5px solid #C9C4BA; background: #fff; color: #1C2233; }
