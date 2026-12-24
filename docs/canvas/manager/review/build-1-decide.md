@@ -360,3 +360,64 @@ None.
   - **Gap 23:** D-4's head reads `#0570 Walk-in`, and D-32's head lacks `limit now 2M`.
   - **Gap 24:** D-19's knob shows a lock, and no refund or deposit is picked when the sheet opens.
   - **Gap 26:** the D-10 icon is a tag, and the Orders tab icon is a box.
+
+---
+
+# Round 5 (24 Dec 2026)
+
+I rebuilt at `cb6b813` (`node tools/build-app.js manager`) and scored two things: DecideStock's SUCCESS state, which can now be reached, and D-18's new credit-charge row. Both were checked at 360 × 780, with the same DOM check as before. The screenshots are in the scratchpad under `review4-decide/r5-*`.
+
+## 1 · DecideStock SUCCESS (R2-7): D-14 closes, then D-15
+
+**How I reached it:** `?demo&at=1020&state=trip&push=x:checkin:trip-1009`, wait 700 ms, tap `.mg-dock .mg-ans`.
+
+**Before the tap:** the check-in sheet reads `1 of 2`, and its NEXT card reads `Musa · Not on the list · keep it?` (3 m). The 10:15 check-in and the 10:20 extra now wait together, so R2-7 is reachable.
+
+**After the tap:**
+- The next card slides in at `2 of 2 · Not on the list · keep it?`.
+- Above it is a navy strip with a green tick: `Take the check-in · −28,000` / `Musa · Denis see it` / `10 Undo`.
+- The Undo counts down, then the strip leaves.
+- DOM check: nothing under 44 px, no clipped text, nothing past 360 px, no text under 11 px. There is no red on screen, as the board draws for a tap answer.
+
+**The two differences the builder named, compared with the board:**
+
+| Board | Built | Below the board? |
+|---|---|---|
+| The strip reads `Ruth took Musa's check-in · Musa · Denis see it · Undo 6 s` | `Take the check-in · −28,000 · Musa · Denis see it · Undo 10` | **No.** The app's strip says the answer word on every sheet, which is the rule Today p3's board draws (`On credit · load it · #0551 · Musa · Grace see it`). The board's SUCCESS cell uses the push words instead, so the board disagrees with itself. The built strip also carries the amount. Redraw the cell, or settle in the spec which words the strip uses; don't change the app. |
+| A line under the strip: `Denis's note → the trip's history` | missing | **Minor.** Nothing to decide is lost, but Ruth is not told that Denis's note is kept, which the board drew to answer "what happens to the note?". It costs a little on Glance. |
+| `THEN 10:20 · 1 of 1 · Not on the list · keep it?` as a card under the strip | The whole D-15 sheet slides in, at `2 of 2` | No. This is the round's count, kept as fixed in round 2, and the same slide-in that Today p3 draws. |
+
+**Score:** the closest page is DecideStock p3, scored on the board at 9 · 9 · 9 · 8 · 9. The success state scores 9 · 9 · **8** · 8 · 9.
+- The Glance 8 is the missing note line, a minor gap.
+- I treat the strip's words as the board's own inconsistency, so they cost nothing.
+
+**DecideStock's state set now meets its board, so all 5 state sets meet theirs.**
+
+## 2 · D-18 on a bill on credit: the credit-charge row
+
+**What I compared:** the board's new strip ("ON A BILL ON CREDIT · D-18 · #0547 AT 2%", under phones 5–6) against the builder's built reference (`scratchpad/shots/d18-charge-built.png`). The demo has no return with a charge, so I could judge the look only, not drive it.
+
+| Element | Board | Built | Match |
+|---|---|---|---|
+| The line | `5 × 11,250` · `−56,250` (green, large) | same | yes |
+| The charge row | `Credit charge 2%` · `−1,125`, bold, between the line and Back on the shelf | same place, same weight, same right-aligned mono figure | yes |
+| What they owe | `662,000 → 604,625` (crossed-out old figure), bar | same | yes |
+| The slide | `Credit note raised · 57,375`, red knob, `Brian · Esther see` | same | yes |
+| The arithmetic | 56,250 + 1,125 = 57,375; 662,000 − 57,375 = 604,625 | adds up | yes |
+
+The reference also passes the visual checks: one red (the knob), nothing clipped, and the NEXT card wraps to two lines (`Denis · Price up · Ridge cap · #0552`).
+
+**Score:** the board for this page is DecideOrders p3, at 9 · 9 · 8 · 8 · 9. The built row scores 9 · 9 · 8 · 8 · 9, so it is at the board. This rests on the look only: no charged return was driven on screen, so the figures through the write are not checked here.
+
+## Round 5 verdict
+
+- **Pages:** 21 of 22 are at or above their board. Today p4 is still the one below, on the minor gap R2-5.
+- **State sets:** 5 of 5 now meet their board.
+- **Blocking gaps:** none.
+- **New minor gaps:**
+  - **R5-1:** the DecideStock success strip doesn't say that Denis's note goes to the trip's history.
+  - **R5-2:** the board's SUCCESS strip words (`Ruth took Musa's check-in`) disagree with the board's own rule that the strip says the answer word. Fix the board, not the app.
+  - **R5-3:** add a `&state=` demo case with a charged return, so that D-18's charge row can be driven, not only looked at.
+- The round-4 minors are unchanged.
+
+> Note (24 Dec, after round 5): Today p4's R2-5 was fixed after round 4 (two-line rows at 47 px, every figure whole) and re-scored **at its board (9·9·9·9·8)** in `build-1-tabs.md` round 7, so all 22 pages here are at or above their boards.
