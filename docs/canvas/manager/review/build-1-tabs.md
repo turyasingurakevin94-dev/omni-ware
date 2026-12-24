@@ -317,3 +317,134 @@ R3-13. These are unchanged:
 - **To bill.** The Bills itself rings use a clock glyph, not the bolt.
 - **AD01 Could not reach.** A wifi-off glyph, where the board has cloud-off.
 - **Empty states.** `&state=empty` still only empties the queue, so "Nothing stuck · nothing to bill", "Nobody owes" and "Nothing in hand" could not be checked.
+
+## Round 4 (24 Dec 2026, after the round 3 fixes, with the five Added3 pages)
+
+I rebuilt the app (`node tools/build-app.js manager`) and drove every page and state at 360×780 on `?demo`, by taps from Today and the tab bar, with `&at=`, `&state=twins|gate|markup|empty|signed-out|no-reach`, `&offline`, `&fail=<write>`, `&clash=<write>` and `&slow=1`. Slides were real drags. I waited 11.5 s after a tap with Undo before I read sending, error and offline. Screenshots: the session scratchpad, `review4-tabs/`. On every page I checked targets under 44 px (counting `::after` pads), text under 11 px, text cut with an ellipsis, and the `#C93A30` red count (one per screen everywhere; sheets with a slide grey the +).
+
+The five new pages are scored against `Added3.png` and the round-2 board scores in `added-3.md`. Not marked down, as decided: Markups steps 1 % (spec 04 §2h, from the old app); Wall plugs 1,500 → 1,875 (BRIEF); an Undo toast stays after its 10 s until the next tap (`ui/toast.tsx`); everything round 3 listed as decided.
+
+**Verdict: not yet. 14 of 24 pages are at or above their board on every measure (round 3: 13 of 19). Every round-3 blocking gap is fixed. Six new blocking gaps, all on the new pages and the restock list. None of the five Added3 pages is at its board yet; Details is below on minor gaps only.**
+
+### Round 3 gaps, checked again
+
+| Gap | Now |
+|---|---|
+| R3-1 toast over the head | **Fixed.** To bill after the twin slide and the restock list put "Cancelled · #0545 · keep #0544" and "Not yet · Cement 50 kg · Undo" under the hero; back button and title clear. |
+| R3-2 twin slide | **Fixed.** The label reads "Cancel #0545 · keep #0544" in full; the + greys while the slide is open, so one red. |
+| R3-3 success toast after a failed write | **Fixed.** Kyaligonza `&fail=nudge` and the restock list `&fail=restock` show only "Not sent · Try again"; the restock row moves back. |
+| R3-4 Ggaba credit ask on the card, `&fail=limitAsk` | **Fixed.** After 10 s the ask card comes back, the limit stays 2,000,000, and "Not sent · Try again" shows. No toast left. |
+| R3-5 AD03 error card clipped | **Fixed** (no ellipsis). It now wraps "Limit 3,000,000 · 14 / days" over "Not saved" (minor R4-13). |
+| R3-7 two error messages | **Fixed on Orders p1 and the merge**, not on the Old books slide, and a clash still says it twice: see R4-7. |
+| R3-6, R3-8 … R3-13 (minor) | R3-11a fixed (the merge toast has "7 orders · 1,615,000"). R3-6, R3-8, R3-9, R3-10, R3-11b, R3-12, R3-13 unchanged. |
+
+### Scores, round 4 (board → built)
+
+| # | Page | How reached | Board | Built | At or above? |
+|---|---|---|---|---|---|
+| 1 | Orders p1 | tab Orders | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 2 | Orders p2 #0552 | Orders → #0552 | 9·9·8·8·9 | 9·9·8·8·9 | yes |
+| 3 | Orders p3 Stuck | Orders → "1 stuck" | 9·8·8·8·9 | 9·8·**7**·8·9 | no (minor only, R3-8) |
+| 4 | Orders p4 To bill | `&at=1005` → Delivered | 9·8·8·8·9 | 9·8·8·8·9 | **yes** (was no) |
+| 5 | Money p1 | tab Money | 9·9·9·9·9 | 9·9·9·**8**·9 | no (minor only, R3-12) |
+| 6 | Money p2 Kyaligonza | Money → lead card | 9·9·8·9·9 | 9·9·8·**8**·9 | no (minor only, R4-8) |
+| 7 | Money p3 Promise | p2 → Promise | 9·8·8·9·9 | 9·8·8·9·9 | yes |
+| 8 | Money p4 Ggaba | `&at=1140` → Ggaba → OWES › | 9·8·8·9·9 | 9·8·8·**8**·9 | no (minor only, R4-8, R4-9, R4-13) |
+| 9 | Team p1 | tab Team | 9·8·9·8·9 | 9·8·9·8·9 | yes |
+| 10 | Team p2 Faith | Team → Faith | 9·9·8·8·9 | 9·9·8·8·9 | yes |
+| 11 | Team p3 Goals | Team → SALES INVOICED › | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 12 | Team p4 Nudge Denis | Team → Denis | 9·8·8·8·9 | 9·8·8·8·9 | yes |
+| 13 | AD01 Sign in | `&state=signed-out` | 9·9·9·9·9 | 9·9·9·9·9 | yes |
+| 14 | AD01 Could not reach | `&state=no-reach` | 9·9·8·9·8 | 9·9·8·9·8 | yes |
+| 15 | AD02 You | Today → RN | 9·9·8·9·9 | 9·9·8·9·9 | yes |
+| 16 | AD05 Restock list | Orders → Denis's list 3 → card | 9·8·8·8·9 | 9·8·8·**7**·9 | **no** (R4-6) |
+| 17 | AD03 Change the limit | p4 → Limit now · Change | 9·9·9·8·9 | 9·9·9·8·9 | **yes** (was no) |
+| 18 | AD04 Look alike | p4 → Look alike · Open | 9·9·8·8·8 | 9·9·8·8·8 | yes |
+| 19 | AD04 Old books (Ggaba) | p4 → Old books · Open | 9·9·8·8·8 | 9·9·8·8·8 | yes (minor R4-7) |
+| 20 | Added3 Details | p4 → Details · Change | 9·9·9·8·9 | 9·9·**8**·8·9 | no (minor only, R4-9) |
+| 21 | Added3 Markups | Money's last row | 9·9·9·8·8 | 9·9·**8**·8·8 | **no** (R4-4) |
+| 22 | Added3 Move it on #0549 | Orders → #0549 | 9·9·9·8·8 | 9·9·**8**·8·8 | **no** (R4-1) |
+| 23 | Added3 Give a trip | Team → Denis → Give it to | 9·9·8·9·8 | 9·9·8·**7**·**7** | **no** (R4-5) |
+| 24 | Added3 Old books · Nansana | **no tap reaches it**; scored by `&push=payment.ask.decided:customerId=nansana` | 9·9·9·8·8 | 9·**8**·**8**·8·8 | **no** (R4-2, R4-3) |
+
+What matches well on the new pages:
+- **Details.** The sheet over Ggaba, the three 52 px fields, "was ~~0772 418 330~~ · changed", "Save · new phone", "Nothing to save" greyed, and the error dock "New phone · Ggaba / Not sent · Try again" with the typing kept, exactly as drawn.
+- **Markups.** The navy hero with −/+ and the item bar, the 20 / 25 / 30 % rungs at 33,600 / 35,000 / 36,400, the rivals track, "Markup 25% · 35,000" with Undo, the "its own" chip, "Save · 1 markup" with a spinner, "Saved · 1 markup · Goes in the owner's log · Undo", "Every item has a markup", and the "1 markup · Not saved · Try again" dock.
+- **Move it on (#0549).** "Ssali drives it · On the road · not marked delivered", Yourself On the road › Delivered, "Bills itself 24 h after delivery", one navy "Move it on · Delivered", "Brian sees: Delivered", Moving, "#0549 · Delivered · Brian sees it · Undo", Waits offline, and the error card. On #0554's page (by push) the disabled "Waits on Ndeeba's yes" with the lock, and with `&state=gate` "Kept in Checking · Checking › Buying · Ndeeba's yes · asked 07:00 · no reply · Nudge Denis · Close", both as drawn.
+- **Give a trip.** "Buyer · trip from 11:30", the navy-outline segment, Trip · 11:30 with the three stops and orders, "Who rides it · 1 free" with Joy Namata (Store · may ride a trip · free) and Denis (has it now), the `trip.sent` lock card, "Joy · Denis see · Given to Joy", Waits offline, the error dock.
+- **Old books · Nansana.** 180,000 / Another amount / Another day, the keypad with "since 1 Oct · owes 0 → 150,000", the slide "Opening balance · 150,000", the day strip, "Waits for signal" offline; after the slide Nansana owes 150,000 and the card leaves.
+
+### Gaps left
+
+#### Blocking
+
+R4-1. **Move it on: #0554's page cannot be reached by a tap, so the disabled state and "Kept in Checking" only show from a push.**
+- The #0554 card on Orders opens Stuck (`OrderCard.tsx:77`); only the Enter key opens the order (`:78`), so tap and key disagree.
+- Stuck has no "Yourself · Waits on Ndeeba's yes" row and no way to the order. Today's "#0554 stuck" watch row does nothing on tap.
+- The board draws #0554 as a dashed row on #0549's page ("#0554 · Checking · Waits on Ndeeba's yes"); the built #0549 page has no such row.
+
+Put the disabled row where the board has it (or on Stuck), so a tap reaches it.
+
+R4-2. **Old books · Nansana cannot be reached by a tap.** Nansana owes 0, so it is not in Money's list, and the customer page opens only from a debtor's "OWES ›". Only the `payment.ask.decided` push opens it. Its Details card is also clipped: "0782 119 450 · Nansa…".
+
+R4-3. **Old books · Nansana shows two figures for one balance.**
+- After Another amount 150,000, the big card still reads "Old books · from the fresh start · 1 Oct · **180,000**", over "Owes 0 → 150,000" and the slide "Opening balance · 150,000".
+- After Another day → Thu 15, the head reads "since 15 Oct" and the bill row "since 15 Oct", but the card still says "1 Oct".
+
+The largest figure on the sheet is not the one the slide saves. The card should follow the amount and the day.
+
+R4-4. **Markups offline: a saved step disappears.** With `&offline`, Timber + → Save puts the row back to 25 % · 11,250, the bar back to "Shop's 25% · 6", and the dock goes. The only sign is a toast "Saved · 1 markup · Waits for signal" that leaves on the next tap. The board's offline state has the rows read "Waits". Ruth would think it was lost and step it again. (The To set card does show Waits.)
+
+R4-5. **Give a trip: the success is clipped, and after it the sheet gives the wrong reason.**
+- The held strip reads "Given to Joy · 09:…" (ellipsis). The board reads "Given to Joy · trip 11:30 · Joy · Denis see it · Undo 10".
+- After the 10 s the sheet flips to Nudge. The disabled "Give it to" is drawn as the white selected segment, struck through, with "only Denis buys" under it. Denis has just given his trip away, so the reason is wrong. Nothing on the sheet says Joy has the trip now.
+
+R4-6. **Restock list: after Not yet on Cement, its row clips to "1,360,000 · 6 weeks l…"** (the Go ahead pill takes the width).
+
+#### Minor
+
+R4-7. One failure is still said twice in two places:
+- **Old books slide** (Ggaba and Nansana, `&fail=opening`): the dock reads "Not sent · Try again" and a bottom banner "Not sent / Try again" also appears, as the merge did in round 3.
+- **A clash** (`&clash=moveOn`, `&clash=markup`, `&clash=giveTrip`): the inline card or dock reads "Not sent · Try again" and the band reads "Someone else just did this · Refreshed". `shell/store.ts` says a clash is said once, by the band. "Try again" is also the wrong answer to "someone else did it".
+
+R4-8. R3-6 is unchanged, and the new pages do the same. The under-hero toast covers the first card while it stays:
+- Kyaligonza: the first bill;
+- Ggaba: Limit now;
+- To bill: the "Can't bill itself" head;
+- the restock list: the first row;
+- Markups: the To set head;
+- Details offline: the "Waits" row, the state's one proof;
+- Nansana: Limit now.
+
+R4-9. Details:
+- About 75 px of empty band sits between Area and the dock. The board's round-2 fix pulled the dock up.
+- After the phone changes to 0701 266 914, Look alike still reads "**Same phone**" over two different numbers.
+
+R4-10. Markups:
+- "Moses listed it" draws an 8 px "ML" avatar, text under 11 px (the board has a ring glyph).
+- The stepper reads "25 %" with a space.
+- After Markup 25% on PVC, the bar counts "its own · 2" but PVC's row has no "its own" chip, because it equals the shop's.
+
+R4-11. Move it on:
+- The note uses a spark glyph and the button a chevron; the board has the bolt and an arrow.
+- The line reads "Shelf" with no "Packed" chip and no "price approved 07:55 · Ruth".
+- The error card wraps "#0549 · Move it / on".
+- An order opened from a push shows "Someone else just did this" (the `gone` route) with the Today tab lit.
+
+R4-12. Give a trip:
+- Sending reads "Sending…" (the board: a spinner on "Give it to Joy").
+- The empty words are still "only Denis buys". Spec 04 line 23 and `added-3.md` say "Nobody else free to ride".
+
+R4-13. Limit:
+- The AD03 error card wraps "Limit 3,000,000 · 14 / days". The board reads "Limit 3,000,000" over "Not saved · no signal".
+- R3-10 is unchanged: offline, after Save, Esther's ask card stays live.
+- Offline, answering on the card hides the card, but Limit now still reads 2,000,000 and no row says "Waits".
+
+R4-14. An open question for Kevin, not a canvas gap: Orders p1 and Stuck still offer "Give it to Moses · Sourcing" for #0554, and Brian sees "Given to Moses". `added-3.md` found that handing a Checking order to Sourcing is none of D-31's Give writes. Page 3 dropped it, but the Orders board still draws it.
+
+R4-15. These are unchanged:
+- R3-8: "3 orders" where the board names the trip time. Team p4's Nudge head and Stuck both have it; the Give it to head now reads "trip from 11:30".
+- R3-9: the offline banner sits at the bottom.
+- R3-11b: the Merging track tints red.
+- R3-12: the Money tab icon.
+- R3-13: photo tiles, "2 h 10", no search, the clock rings, wifi-off. `&state=empty` still leaves Money and Orders full.
