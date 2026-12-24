@@ -190,6 +190,11 @@ function goalOf(x: Ctx, who: string): Row | null {
 }
 
 /** Invoiced this month (not voided, not a test), as Sales totals an order. */
+/** Kevin, 24 Dec 2026: Sales invoiced is net of credit notes. This order's notes raised this month (payload.creditNotes, 0122). */
+const notedThisMonth = (x: Ctx, q: Q): number => (Array.isArray(q.creditNotes) ? q.creditNotes : [])
+  .filter((n: Row) => !q.qa && String(n.date || '').slice(0, 10) >= x.month).reduce((s: number, n: Row) => s + whole(n.amount), 0);
+/** What an order adds to this month's Sales invoiced: its bill if billed this month, less its credit notes this month. */
+const soldThisMonth = (x: Ctx, q: Q): number => (billedThisMonth(x, q) ? orderTotal(x.o.get(Number(q.id)) as Order) : 0) - (q.voided ? 0 : notedThisMonth(x, q));
 const billedThisMonth = (x: Ctx, q: Q): boolean => !!q.invoiced && !q.voided && !q.qa && dayOf(ms(q.invoicedTs) || ms(q.invoicedAt) || ms(q.date) || 0) >= x.month;
 
 export function teamOf(x: Ctx): Person[] {
@@ -208,7 +213,7 @@ export function teamOf(x: Ctx): Person[] {
     const role = uid ? teamRole(roleRaw) : roleRaw === 'sales' || roleRaw === 'buyer' ? teamRole(roleRaw) : 'driver';
     const name = personName(names.map((n) => (n == null ? null : String(n))), null);
     const g = uid ? goalOf(x, uid) : null;
-    const sold = uid ? x.qs.filter((q) => billedThisMonth(x, q) && String(q.takenBy || '') === uid).reduce((s, q) => s + orderTotal(x.o.get(Number(q.id)) as Order), 0) : 0;
+    const sold = uid ? x.qs.filter((q) => String(q.takenBy || '') === uid).reduce((s, q) => s + soldThisMonth(x, q), 0) : 0;
     return {
       id, userId: uid, name, initials: initials(name), tint: uid && uid === x.s.userId ? 'me' : tintFor(name), role, off,
       goal: g ? whole(g.body.aim) : null, goalNoteId: g ? String(g.id) : null, sold, holds: holds(id, role, uid, off),
@@ -240,7 +245,7 @@ export function shopOf(x: Ctx, team: Person[]): Shop {
     defaultMarkup: d.wholesaleType !== 'fixed' && num(d.wholesaleValue) > 0 ? num(d.wholesaleValue) / 100 : 0,
     // The books keep no counter goal (no target names the counter): 0 until one does.
     counterGoal: 0,
-    counterSold: x.qs.filter((q) => (q.counter || q.counterSale) && billedThisMonth(x, q)).reduce((s, q) => s + orderTotal(x.o.get(Number(q.id)) as Order), 0),
+    counterSold: x.qs.filter((q) => q.counter || q.counterSale).reduce((s, q) => s + soldThisMonth(x, q), 0),
   };
 }
 

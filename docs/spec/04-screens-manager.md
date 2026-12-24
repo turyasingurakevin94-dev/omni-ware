@@ -223,7 +223,7 @@ Each rule lives once in `src/core/manager/` (the file named). A board figure tha
 
 ## 7. Open questions (Kevin)
 
-Each names the default built until Kevin answers.
+Each names the default built until Kevin answers. **Kevin, 24 Dec 2026: the defaults stand** (Q1: 0184b approved, folded into 0184).
 
 | # | Question | Default being built | Source |
 |---|---|---|---|

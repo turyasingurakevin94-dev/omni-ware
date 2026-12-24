@@ -237,6 +237,16 @@ function seed() {
   t.check(lub.bills.some((x) => x.orderId === 0 && x.left === 662000) && lub.promises[0].state === 'open', 'the opening balance is bill 0; a promise and its state');
   t.check(ggaba.limit === null && ggaba.lookAlike && ggaba.lookAlike.id === 'gaba' && ggaba.lookAlike.why === 'phone' && ggaba.oldBooks.amount === 290000, 'no limit = null; a look-alike by phone; the old books after a fresh start');
   const grace = b.team.find((p) => p.id === 'grace'), me = b.me, ssali = b.team.find((p) => p.id === 'ssali'), hassan = b.team.find((p) => p.id === 'hassan');
+  {
+    // Kevin, 24 Dec 2026: Sales invoiced is net of credit notes raised this month.
+    const raw2 = JSON.parse(JSON.stringify(raw));
+    const q = raw2.quotes.find((r) => r.invoiced && !r.voided && r.payload && r.payload.takenBy === 'u-grace');
+    if (q) {
+      q.payload.creditNotes = [{ id: 1, no: 1, date: '2026-10-17', amount: 100000, lines: [] }, { id: 2, no: 2, date: '2026-09-02', amount: 5000, lines: [] }];
+      const g2 = booksOf(raw2, S, NOW).team.find((p) => p.id === 'grace');
+      t.check(grace.sold - g2.sold === 100000, 'Sales invoiced is net of this month\'s credit notes (an older note is not)', `${grace.sold} → ${g2.sold}`);
+    } else t.check(false, 'a billed order of Grace\'s to put a credit note on');
+  }
   t.check(me.id === 'ruth' && me.tint === 'me' && grace.goal === 35000000 && grace.goalNoteId === 'g-grace' && grace.role === 'sales', 'me, and Grace with her goal');
   t.check(ssali.role === 'driver' && ssali.userId === null && hassan.off && hassan.holds === 'Off', 'a driver with no login; one off today');
   t.check(b.team.some((p) => p.id === 'user:u-esther' && p.role === 'accounts') && b.team.some((p) => p.id === 'agent:ag1' && p.role === 'agent'), 'a member with no staff card; the agent who asks');

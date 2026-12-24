@@ -308,7 +308,7 @@ The new app says "Someone else just did this" (the Store's words, `04-screens-st
 
 ## 5. Open questions for Kevin
 
-Not decided here. The default is what the new app does until he answers.
+Not decided here. The default is what the new app does until he answers. **Kevin, 24 Dec 2026: the defaults stand**, except Q4 (a kept extra goes on the shelf at the supplier's cost, in 0184).
 
 | # | Question | Where | Default |
 |---|---|---|---|
