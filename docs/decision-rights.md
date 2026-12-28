@@ -429,6 +429,18 @@ asked (`store.ask.decided`).
 invoice that came first back to the salesperson who asked
 (`order.cancel.ask.decided`). A yes is told by 0177's `order.cancelled`.
 
+0197 adds Accounts' own: a payment taken (`payment.taken`, quiet: to Accounts
+when Sales or mobile money took it, to the salesperson when Accounts did), a
+refund to give and given (`refund.due` to Accounts; `refund.given` to the
+salesperson and the Manager), a bill sent (`bill.sent`, quiet), the Buyer's
+cash ask taken back (`trip.cash.withdrawn`, quiet) and their cash counted
+(`trip.cash.counted`: the Buyer always, the Manager when it differs), a bill
+recorded (`bill.recorded`, quiet, the Buyer), an agent's bonus asked for, cash
+on its way and money settled (`agent.bonus.asked`, `agent.cash.coming`,
+`agent.paid`), what is due today at 07:00 (`pay.due`, one push in place of
+0131's `bill.due` per bill) and a day nobody closed at 08:00 (`day.open`). A
+paid counter sale tells nobody.
+
 A tap on a push opens the screen it is about: each app's `pushOpen` reads the
 push's kind and the ids it carries (push-send copies the ref into the data).
 
@@ -619,6 +631,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0194 | Sourcing redesign (docs/audit/sourcing/GOAL.md; Kevin approved the canvas 28 Dec 2026, docs/canvas/sourcing-agent/; `0194_sourcing_pushes.sql`): the pushes of docs/audit/sourcing/handover.md "0194 · the final list" — to each asker (by, the order's takenBy, the chat's salesperson, the agent) `request.found` (quiet), `request.dropped` (never for a merge), `request.listed` (now agents too, "Listed"); `markup.new` to markup.set at a new item's listing with its cost and a rival's price (replaces 0184's `markup.wanted`); `cost.up` (quiet) to markup.set; `supplier.proposal` to price.list, which may now answer supplier proposals (never the owner's queue); `name.ask` to product.edit, which may now read and close an agent's word; `sourcing.request` from a console chat, quote or the assistant; `send_to_sales` (sourcing.lead) pushes `client.wants` to the client's own salesperson, else quote.make; new words for `sourcing.waits` (client waits, also to the order's salesperson), `sourcing.dropped` ("Removed at Checking"), `prices.confirm` ("Confirm today’s prices"); `sourcing.found` moved to the first saved price of a client-waits ask. No role or task changes. (0184 and 0193 are taken by the Buyer/Manager and the Manager's round 1.) |
 | 0195 | Money, 28 Dec 2026 (Kevin: "now fix them all", from the live test of the new Manager app; `0195_old_debt_lines_name_their_bill.sql`): old debt-log lines that name their bill only in the note get its `quote_id`, so `ow_customer_balance` and the Sales app stop counting those bills twice. Data only: no function, no rights, no `role_tasks`. |
 | 0196 | A pickup says so (the live order test of 28 Dec 2026; `0196_a_pickup_says_so.sql`): `place_order` (0180) keeps an empty `deliverTo`, which is what Sales sends for an order the customer collects, so the Store no longer takes it for an old order and sends it to the customer's address. One line of one function; no rights, no `role_tasks`. |
+| 0197 | `0197_accounts_money.sql`: the Accounts redesign's money writes and pushes (docs/spec/04-screens-accounts-data.md §1, docs/audit/accounts/handover.md §4). Each write takes a key and books once, all or none, and a closed day refuses it from anyone. A refund waits in `refunds_due` until Accounts gives it (`pay_refund`); `void_invoice`, `cancel_order` and `raise_credit_note` book no money out. A transaction ID books once in an account. New: `keep_payment_ask`, `mark_sent`, `give_trip_cash`, `record_bill`, `pay_bills`, `book_money`, `mark_day_off`, `close_day`, `open_day_again`, `set_opening_money`, `agent_cash_coming`. New pushes: `payment.taken`, `refund.due`, `refund.given`, `bill.sent`, `trip.cash.withdrawn`, `trip.cash.counted`, `bill.recorded`, `agent.bonus.asked`, `agent.cash.coming`, `agent.paid`, `pay.due` (07:00, in place of `bill.due`), `day.open` (08:00). No role or task changes. |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

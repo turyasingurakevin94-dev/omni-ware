@@ -1,0 +1,586 @@
+{
+ "round": 1,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Morning 09:40",
+   "agent": "Today",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.4,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 9.1,
+    "figures": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.0,
+    "glance": 9.1,
+    "polish": 9.4,
+    "step": 8.8,
+    "figures": 8.8
+   },
+   "fix": [
+    "'To pay today 2,344,000' hides that 1,240,000 of it (Kiseka) is 3 days late. Say 'To pay · 1 late', or show Late 1,240,000 beside it.",
+    "Bell line 'Brian · Corrected' sits in done-green on a row not yet acted on, so it reads as finished. Before the tap, keep the word grey; green only after.",
+    "Two red things: the Needs you dot and the FAB. Accounts has many waiting rows; use the navy dot, as the Manager app chose.",
+    "Ggaba's row names no one who hears, though Lubowa's and Denis's rows do. Add 'Faith · Corrected' or drop the bell line from every row before the tap.",
+    "18px avatars inside 'From' pills set initials at 9px, unreadable outdoors. Use 22px or drop the initials."
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "Afternoon 14:42",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.2,
+    "polish": 9.2,
+    "step": 8.9,
+    "figures": 9.6
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.4,
+    "glance": 9.4,
+    "polish": 8.8,
+    "step": 8.8,
+    "figures": 9.3
+   },
+   "fix": [
+    "'Denis · Counted' is green beside a Count button nobody has pressed. Grey until counted.",
+    "Refund row has no 'Grace, Ruth · Refund given' while Denis's row shows its bell. Treat both the same.",
+    "Two red things (Needs you dot, FAB). Navy dot."
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "Count Denis's trip",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.2,
+    "figures": 9.7
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.2,
+    "figures": 8.6
+   },
+   "fix": [
+    "The field is pre-filled 'Counted 182,000 · Agrees' before Esther has counted anything. That claims a check that did not happen. Label it 'Should be 182,000' and turn to 'Agrees' on the slide.",
+    "Nothing shows that the figure can be typed over. Add a pencil or 'Differs' at 44px in the field.",
+    "182,000 appears three times and 'agrees' twice in the lower half. Drop the bell line's 'agrees' or the green tick.",
+    "Cash and With Denis tiles start 1px apart (the 16px avatar makes one taller). Fix both heights."
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "Nothing waits 16:45",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.3,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.1,
+    "figures": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 8.9,
+    "glance": 9.2,
+    "polish": 9.4,
+    "step": 8.8,
+    "figures": 9.0
+   },
+   "fix": [
+    "Done today is headed 16 and looks newest first, but silently leaves out 16:40 Banked 800,000 and 15:10 Mukono paid 600,000. Show the five newest in true order, then '11 more'.",
+    "Amounts carry no sign: Bonus paid 84,000 and Refund 200,000 (out) look the same as Paid 210,000 (in). Add - and +, as the Cash book does.",
+    "In, Out and In hand are each drawn twice, in the hero and in the bars below. Remove the in/out from the hero here or drop the bars card."
+   ]
+  },
+  {
+   "page": "Owed-1",
+   "name": "Who owes 09:40",
+   "agent": "ClientsPro",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.4,
+    "glance": 9.1,
+    "polish": 9.2,
+    "step": 8.4,
+    "figures": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.3,
+    "glance": 9.2,
+    "polish": 9.4,
+    "step": 8.6,
+    "figures": 8.8
+   },
+   "fix": [
+    "Age bar sorts each customer's whole debt by their oldest bill, under headings that read as bill age. By bill it is 0-7 d 1,278,000 (not 878,000), 8-21 d 2,815,000 (2,829,000), 22-30 d 276,000 (662,000), over 30 d 2,310,000. Band by bill, or label it 'oldest bill'.",
+    "Lubowa shows 662,000, 25 days, with no sign that 276,000 for that very bill is already in the shop (paid 09:31, waiting on Today at the same minute). Add 'Being checked 276,000'.",
+    "'Take' alone is not the agreed word. Use 'Take payment' where it fits or an icon with the full label for screen readers."
+   ]
+  },
+  {
+   "page": "Owed-2",
+   "name": "Kyaligonza's account",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.1,
+    "glance": 9.0,
+    "polish": 9.2,
+    "step": 8.7,
+    "figures": 9.6
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.1,
+    "polish": 9.2,
+    "step": 8.6,
+    "figures": 8.4
+   },
+   "fix": [
+    "The Promise day is a one-tap write that pushes to Ruth, but the card names nobody. Add 'Ruth · Promise recorded' in grey.",
+    "'Grace · Brian sell here' is clumsy and does not say who gets the push. Show the one salesperson: 'Grace sells here'.",
+    "'2,310,000' is printed three times (hero, Promise, Statement). Keep the hero only."
+   ]
+  },
+  {
+   "page": "Owed-3",
+   "name": "Take payment 15:40",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 8.9,
+    "glance": 9.2,
+    "polish": 9.2,
+    "step": 9.4,
+    "figures": 9.7
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.2,
+    "figures": 8.6
+   },
+   "fix": [
+    "Bill order flips between screens: oldest first on the account, Mon 14 Sep first here. Keep oldest first and tick the second row.",
+    "The bills are listed twice (segment and rows). Let the rows be the choice and drop the segment, one block fewer.",
+    "Board note '5 to 3' is not the path drawn: this payment (other bill, Mobile, its ID) is 6. State it as the main figure, 3 as the shortest."
+   ]
+  },
+  {
+   "page": "Owed-4",
+   "name": "Ask Ruth",
+   "agent": "Standing",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 8.7,
+    "glance": 8.3,
+    "polish": 8.8,
+    "step": 8.7,
+    "figures": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.0,
+    "glance": 9.3,
+    "polish": 9.3,
+    "step": 8.4,
+    "figures": 9.2
+   },
+   "fix": [
+    "Two jobs on one sheet. The four grey reasons send a void or a return at one tap while the dock and its bell speak only of credit. Move the bill reasons to the opened bill on the account (already drawn on the side) and leave this sheet for the limit.",
+    "Four reason pills never say which answer word goes out ('Void asked' or 'Return asked'), or that Ruth hears.",
+    "'Or a bill 2' shows one bill; the 290,000 opening balance is not shown or folded. Add '1 more · 290,000'.",
+    "Hero 2,390,000 is not labelled, and the hatched part has no figure. Print 775,000 on the hatch and 'Would owe' by the hero.",
+    "Limit is chosen in pills, days in a segment, reason in pills: three selector styles in a row. Use one."
+   ]
+  },
+  {
+   "page": "Plus-1",
+   "name": "Money out 10:10",
+   "agent": "FindCats",
+   "scores": {
+    "consistency": 8.7,
+    "taps": 9.3,
+    "glance": 8.4,
+    "polish": 8.6,
+    "step": 9.0,
+    "figures": 9.7
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.2,
+    "glance": 9.4,
+    "polish": 9.5,
+    "step": 8.8,
+    "figures": 9.0
+   },
+   "fix": [
+    "17 kinds, 3 accounts, 12 keys and a slide on one screen. A low reader cannot find the job in two seconds. Show 6 to 8 used kinds and fold the rest under 'More'.",
+    "'Customer', 'Asset sold' and 'Transport' run within 3 to 5px of the tile edge and will clip in Big text. Four columns or shorter words.",
+    "All icons are the same thin navy line; the Agent's tiles carry tinted grounds that sort them at a glance. Tint In green, Out amber, Move violet.",
+    "'Ssali's truck' pencil is about 25px tall. Make the whole left block a 44px target."
+   ]
+  },
+  {
+   "page": "Plus-2",
+   "name": "Customer pays 15:40",
+   "agent": "ClientPick",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.2,
+    "glance": 8.7,
+    "polish": 8.8,
+    "step": 8.3,
+    "figures": 9.6
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.5,
+    "glance": 9.3,
+    "polish": 9.3,
+    "step": 8.7,
+    "figures": 9.0
+   },
+   "fix": [
+    "No 'Grace · Paid' in the dock, though the same payment on Owed shows it. Add the bell line.",
+    "Same job, two labels: 'Slide · 860,000 in' here, 'Take 860,000' on Owed. Use one.",
+    "List is sorted by amount (38, 16, 4, 12, 11 days) while Owed says 'Oldest first'. Use the same order.",
+    "Five rows of two amounts plus a pencil is 14 near-equal targets. Show the oldest bill per customer, open the row for others."
+   ]
+  },
+  {
+   "page": "Plus-3",
+   "name": "Bank the cash 16:40",
+   "agent": "Order",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.4,
+    "glance": 9.3,
+    "polish": 9.2,
+    "step": 9.0,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.4,
+    "glance": 9.0,
+    "polish": 9.4,
+    "step": 8.9,
+    "figures": 9.6
+   },
+   "fix": [
+    "Account colours change: Cash is mint here, white on Today; Bank is navy here, slate on Today. Fix one colour per account.",
+    "Two names on one screen: 'Bank the cash' and 'Cash to Bank'. Pick one, and use it in the Cash book too.",
+    "'Same' is the count button's word on the close; here it means the total did not change. Drop the pill.",
+    "'Slip photo' is about 25px tall. Make it 44px."
+   ]
+  },
+  {
+   "page": "Plus-4",
+   "name": "Asset bought 16:50",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 8.8,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 9.0,
+    "figures": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.6,
+    "glance": 9.3,
+    "polish": 9.1,
+    "step": 8.9,
+    "figures": 9.5
+   },
+   "fix": [
+    "Six falling bars take the screen for something Esther does not act on. Fold to '19,000 a year' beside Lasts.",
+    "'95k, 76k' breaks the full-figure habit of every other Accounts screen. Write 95,000 or drop the bars.",
+    "'Asset' and 'Wheelbarrow' are each written twice. Keep one in the dock."
+   ]
+  },
+  {
+   "page": "Bills-1",
+   "name": "To pay 09:40",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 8.6,
+    "glance": 8.6,
+    "polish": 9.0,
+    "step": 9.0,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.1,
+    "glance": 9.0,
+    "polish": 9.3,
+    "step": 8.8,
+    "figures": 9.3
+   },
+   "fix": [
+    "Peter's bonus is due today but not ticked, and the slide pays from one account only. So 'everything due is ticked, one slide' and the bonus's 2 taps are not true here. Tick all three and let the slide pay from Bank and Cash (Pay 2,344,000).",
+    "The bars mix three meanings (grey left in hand, white paid, amber short) with only two keys. Needs a white 'To pay' key.",
+    "The + shrinks and turns navy on this one screen, beside a second '+ Bill'. Keep the bar the same and drop the FAB, or move '+ Bill' into the list.",
+    "Dock plus tab bar take 202px of 780; Later and Wages sit in the dock's shadow."
+   ]
+  },
+  {
+   "page": "Bills-2",
+   "name": "Nakawa, bill to record 12:10",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.1,
+    "polish": 9.2,
+    "step": 9.4,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.3,
+    "polish": 8.9,
+    "step": 9.1,
+    "figures": 9.6
+   },
+   "fix": [
+    "'Nakawa Cement Depot' is written twice within 200px. Head the slip with 'Delivery'.",
+    "'We owe 0' appears at the top and again in the dock as 0 to 680,000. Drop the top one."
+   ]
+  },
+  {
+   "page": "Bills-3",
+   "name": "Wages, a day off 12:20",
+   "agent": "Goal",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.5,
+    "polish": 9.1,
+    "step": 8.6,
+    "figures": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.1,
+    "glance": 8.7,
+    "polish": 9.3,
+    "step": 8.6,
+    "figures": 9.3
+   },
+   "fix": [
+    "'Off 550,000' reads as 550,000 taken off. Write 'Off · Full pay', the money stays in the dock.",
+    "Half pay and No pay show no result until picked. Put the new wage under each choice.",
+    "'2,100,000 to find' ignores Cash and Mobile (3,686,000 more in hand at 12:20). Say 'more in Bank'.",
+    "Nobody hears about a day off. If that is the intent, fine; if Hassan or Ruth should, no push is listed."
+   ]
+  },
+  {
+   "page": "Bills-4",
+   "name": "After paying 10:20",
+   "agent": "Money",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 9.3,
+    "polish": 9.3,
+    "step": 9.0,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.3,
+    "polish": 9.1,
+    "step": 8.7,
+    "figures": 9.4
+   },
+   "fix": [
+    "Note says a bonus is 2 taps, but this Pay pill opens a slide: Bills, Pay, slide is 3. Correct the count or tick it with the rest.",
+    "Struck 9,260,000 here, plain grey 9,260,000 on Bills-1. One style for before to after."
+   ]
+  },
+  {
+   "page": "Cash-1",
+   "name": "The book 16:45",
+   "agent": "Money",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 9.2,
+    "step": 9.0,
+    "figures": 9.7
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.3,
+    "polish": 9.1,
+    "step": 8.7,
+    "figures": 9.4
+   },
+   "fix": [
+    "Peter's +210,000 line has no reason, only '16:20'. Add '#0560', as Today does.",
+    "The third 'By' circle is EA on every visible line. Show it only when somebody else took it.",
+    "Two very small bars at 16 merge into one blob. Give bars a 6px minimum and a 2px gap at the axis."
+   ]
+  },
+  {
+   "page": "Cash-2",
+   "name": "The close 18:05",
+   "agent": "Order",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.4,
+    "glance": 9.1,
+    "polish": 9.1,
+    "step": 8.7,
+    "figures": 9.7
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.4,
+    "glance": 9.0,
+    "polish": 9.4,
+    "step": 8.9,
+    "figures": 9.6
+   },
+   "fix": [
+    "'5,000 short' is said three times in red, plus the red knob. Keep the pill and the slide; make the dock line amber.",
+    "No line says who sees the gap. Add 'Joseph's log · Closed · 5,000 short', as the next screen has.",
+    "'Finds the line behind a gap' is promised in the flow, but the screen offers no reason or 'None found'.",
+    "The gap piece is drawn about 3% wide for 1.8%. Acceptable as a minimum, but keep it under 2%."
+   ]
+  },
+  {
+   "page": "Cash-3",
+   "name": "Closed 18:12",
+   "agent": "DelDone",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.2,
+    "glance": 8.6,
+    "polish": 8.8,
+    "step": 8.5,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.2,
+    "glance": 9.4,
+    "polish": 9.1,
+    "step": 9.3,
+    "figures": 8.3
+   },
+   "fix": [
+    "'Send pictures' has no name: to whom? Write 'Send to Joseph' or show the last receiver.",
+    "A 21-figure table is the main block. The hero already gives the sum; show each account as one row (counted, Agrees or short) and open for the rest.",
+    "Short is shown twice in the Cash column (-5,000 and '5,000 short').",
+    "Row words sit about 1.5px above their figures. Align the baselines."
+   ]
+  },
+  {
+   "page": "Cash-4",
+   "name": "A day not closed 08:02",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 9.1,
+    "polish": 9.2,
+    "step": 8.7,
+    "figures": 9.8
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.0,
+    "glance": 9.4,
+    "polish": 9.2,
+    "step": 9.3,
+    "figures": 9.4
+   },
+   "fix": [
+    "'Fri 16 Oct' over 'Sat 17 Oct · 08:02' puts two days in one head. Drop the second.",
+    "No line says Joseph's log gets 'Closed · 3,000 over'. Add it, as for Saturday.",
+    "Slide says 'Close Fri 16 Oct' but not the gap; Saturday's says 'Close · 5,000 short'. Use 'Close · 3,000 over'."
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Row 3 says Grace sent Lubowa's payment, but the push back goes to Brian and Today says 'From Brian'. The sender must be Brian.",
+   "Row 2 shows Grace while its push says Faith.",
+   "Row 8 gives invoice_order as the write behind Esther's Send. Billing was Ruth's write; the Shilling board gives ow_patch_order for the send. The two boards disagree.",
+   "Row 26 draws a bell to Joseph; Cash-3 draws an eye (log only), and the notes say no push. Use the eye.",
+   "Row 10's push text carries a note to the reader, '(only when it was paid)'. A push should hold only what Esther reads.",
+   "Tiles check out: 27 rows, 13 new pushes, 7 reworded. Function names under every push make it a developer's table; fine for the build, not for Kevin."
+  ],
+  "Shilling": [
+   "Delivered Sat 3 Oct 15:30 'bills itself in 24 h', yet it is billed Mon 5 Oct 09:00 by Ruth. It should have billed itself on Sun 4 Oct 15:30. Move the delivery to Sun 4 Oct or later.",
+   "The 11:45 step is missing: cash goes to With Denis before it is spent. That is the board's own rule, and there is no With Denis lane.",
+   "Ruth has a bell for 'bills itself in 24 h', but no such push is in the hand-off table.",
+   "'400,000' overflows its tinted fill in the Suppliers lane, and 'Out 0' is red.",
+   "Uses 'Same' for the result where Cash-3 says 'Agrees'."
+  ],
+  "Flow": [
+   "Tap sums are right (28 + 9 + 14 + 56 = 107; 44 + 15 + 21 + 78 = 158).",
+   "'Needs you 3 taps · Matches, Correct, Send' is 4 even for one item, since Send is 2 with the share, and 8 for all three to send.",
+   "Give refund is on the day strip at 2 taps but is not one of the 39 jobs. Add it.",
+   "'Pay a bonus: Bills, slide' is 2, but Bills-1 leaves Peter unticked and Bills-4 needs Pay first: 3 as drawn.",
+   "The strip leaves out 12:10 Nakawa's bill, 15:40 Kyaligonza's payment and 16:20 Peter's cash.",
+   "About a quarter of the board is empty at lower middle and right."
+  ]
+ },
+ "arithmetic": [
+  "Today-1: 4,110,000 + 2,716,000 + 9,260,000 = 16,086,000 OK; 13,250,000 + 2,836,000 OK; Needs you 1 + 1 + 3 = 5 OK; due by today 1,240,000 + 1,020,000 + 84,000 = 2,344,000 OK",
+  "Today-2: 970,000 + 3,500,000 + 2,716,000 + 7,000,000 = 14,186,000 OK; 13,250,000 + 3,236,000 - 2,300,000 OK",
+  "Today-3: 650,000 + 540,000 + 2,128,000 = 3,318,000; 3,500,000 - 3,318,000 = 182,000; 970,000 + 182,000 = 1,152,000 OK",
+  "Today-4: 13,250,000 + 4,906,000 - 5,902,000 = 12,254,000 OK; the list skips 16:40 800,000 and 15:10 600,000 FAIL (order and omission)",
+  "Owed-1: five rows = 6,679,000 OK; four bands sum OK, but by bill age they are 1,278,000 / 2,815,000 / 276,000 / 2,310,000 FAIL (banded by customer's oldest bill, not said); 1,615,000 / 2,000,000 = 81% OK",
+  "Owed-2: 1,450,000 + 860,000 = 2,310,000; 9 Sep to 17 Oct = 38 days; 38 - 21 = 17 late OK",
+  "Owed-3: 2,310,000 - 860,000 = 1,450,000; 37% / 63% OK",
+  "Owed-4: 1,615,000 + 775,000 = 2,390,000 OK; 1,325,000 shown + 290,000 not shown = 1,615,000; bar heights in scale OK. #0553 is Ggaba on the Buyer canvas but Kato 170,000 in the Sales canvas facts: cast conflict",
+  "Owed side piece at 15:40: Lubowa 329,750 '25 days' FAIL. The 22 Sep bill was cleared 09:52; Plus-2 at 15:40 rightly says 11 days. 1,450,000 + 329,750 + 2,987,000 = 4,766,750 OK",
+  "Plus-1: 4,110,000 - 40,000 = 4,070,000 OK",
+  "Plus-2: 2,310,000 + 1,615,000 + 758,000 + 614,000 + 329,750 = 5,626,750 OK, each bill pair sums; Mobile 2,716,000 + 860,000 = 3,576,000 OK",
+  "Plus-3: 1,078,000 - 800,000 = 278,000; 7,600,000 + 800,000 = 8,400,000; total 12,254,000 OK",
+  "Plus-4: 278,000 - 95,000 = 183,000; 95,000 / 5 = 19,000 a year OK",
+  "Bills-1: 2,260,000 + 84,000 + 5,375,500 + 9,100,000 = 16,819,500; less 16,086,000 = 733,500 short; 9,260,000 - 2,260,000 = 7,000,000 OK",
+  "Bills-2: 20 x 34,000 = 680,000; 30 x 34,000 = 1,020,000; 17 Oct + 14 = 31 Oct OK",
+  "Bills-3: eleven wages = 9,100,000; less 7,000,000 = 2,100,000 OK",
+  "Bills-4: 84,000 + 5,375,500 + 9,100,000 = 14,559,500; less 13,786,000 = 773,500 OK (40,000 more short than Bills-1 is the fuel at 10:10)",
+  "Cash-1: 4,906,000 - 210,000 = 4,696,000; 5,902,000 - 84,000 = 5,818,000 OK; 3 + 13 = 16 lines with the trip as one OK",
+  "Cash-2: 2,150,000 + 2,570,000 - 3,642,000 - 800,000 = 278,000; less 273,000 = 5,000; counted 12,249,000 OK",
+  "Cash-3: all three columns and the hero sum OK; Bank 9,260,000 + 600,000 - 2,260,000 + 800,000 = 8,400,000 OK",
+  "Cash-4: 12,290,000 + 1,520,000 - 563,000 + 3,000 = 13,250,000 = Saturday's opening OK; 2,150,000 - 2,147,000 = 3,000 OK",
+  "Same moment across screens: 16:45 Today-4 = Cash-1; 09:40 Today-1 = Bills-1; 15:40 Owed-3 = Plus-2; 18:05 to 18:12 Cash-2 = Cash-3: OK",
+  "States: all eight drawn for each main action on all five boards. Phone 4 tabs (Today-4, Bills-4) reuse another phone's set. Bills-4's own Pay pill has none of its own",
+  "Agent figures: Order 4,004,000 and +98,000 OK; MukasaPay 1,240,000 OK but 704,000 / 18 is not a whole price; ClientsPro says 412,800 where Today says 412,500; DelDone says both 'today 7:55' and sent 9:14; Client shows an 8 Oct order yet '4 days late' from 4 Oct"
+ ]
+}

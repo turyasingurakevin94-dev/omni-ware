@@ -22,7 +22,7 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter("the treasurer's one-write actions (0141)");
 const sql = read('supabase/migrations/0141_accounts_one_write.sql');
-const acc = read('accounts.html');
+const acc = read('old/accounts.html');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0141 has no ' + name); const open = sql.indexOf('$$', at); return sql.slice(at, sql.indexOf('$$;', open + 2)); };
 
 /* ---------------- 1. the functions ---------------- */

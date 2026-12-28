@@ -223,9 +223,12 @@ export function tripPlan(b: BuyerBooks): TripPlan {
       planned: rs.reduce((t, r) => t + r.line.cost * r.line.qty + cartonAdds(r.line.carton), 0), paid: null, done: false, off: false,
     }));
   const planned = b.trip && (b.trip.state === 'planned' || b.trip.state === 'cash') ? b.trip : null;
-  const off = new Set(planned ? planned.stops.filter((s) => s.off).map((s) => s.supplierId) : []);
-  const go = stops.filter((s) => !off.has(s.supplierId));
-  return { stops: go, cash: tripCash(go), held: refs.filter((r) => r.state === 'priceup' || r.state === 'asked') };
+  // Once there is a planned trip its own stops are the plan: they hold what can be bought now (past Checking), and
+  // Today said 760,450 against the plan's 776,000 when it added the lines up for itself (28 Dec 2026).
+  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'asked');
+  const isHeld = new Set(held.map((r) => `${r.order.id}|${r.line.key}`));
+  const go = (planned ? planned.stops : stops).filter((s) => !s.off && s.lines.some((l) => !isHeld.has(`${l.orderId}|${l.key}`)));
+  return { stops: go, cash: tripCash(go), held };
 }
 
 /** A stop's cash: what is planned on it, unless it is off the trip. */

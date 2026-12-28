@@ -1,0 +1,20 @@
+/* The close (Cash p2, p4, "Typing the cash"), value for value from tools/cash.py. */
+.ow-a-cash-sheeth { flex: none; padding: 0 16px; } .ow-a-cash-sheeth h1 { margin: 0; font-size: 18px; font-weight: 700; }
+.ow-a-cash-sheeth > div { display: flex; align-items: center; gap: 12px; padding-top: 10px; } .ow-a-cash-sheeth > div > span { display: flex; flex-direction: column; gap: 2px; } .ow-a-cash-sheeth small { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
+.ow-a-cash-counts { display: flex; flex-direction: column; gap: 12px; } .docked .ow-a-cash-counts { gap: 10px; }
+.ow-a-cash-counts.counted .ax-count { border-color: var(--navy); }
+.ow-a-cash-counts .ax-count-f b { letter-spacing: -.02em; }
+.ow-a-cash-sames { padding: 0; } .ow-a-cash-sames .ax-same { padding: 10px 12px; } .ow-a-cash-sames .ax-same + .ax-same { border-top: 1px solid var(--line); }
+/* The missed day's hero is taller: its keys give 4 px each, so the last row clears the dock. */
+.docked .ow-a-cash-counts .ax-keys.paper button { height: 44px; }
+.ow-a-cash-fall { display: flex; flex-direction: column; gap: 10px; } .ow-a-cash-fall h2 { margin: 0; font-size: 15px; line-height: 18px; font-weight: 700; } .ow-a-cash-fall > div { display: flex; flex-direction: column; gap: 3px; }
+.ow-a-cash-fall span { height: 22px; display: flex; align-items: center; gap: 8px; } .ow-a-cash-fall small { flex: none; min-width: 56px; font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.ow-a-cash-fall i { flex: 1; position: relative; height: 10px; border-radius: 4px; background: var(--tile); overflow: hidden; } .ow-a-cash-fall i b { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--dash); }
+.ow-a-cash-fall em { width: 84px; text-align: right; font-size: 13px; font-style: normal; font-weight: 600; letter-spacing: -.02em; }
+.ow-a-cash-fall .in i b { background: var(--good); } .ow-a-cash-fall .out i b { background: var(--navy); } .ow-a-cash-fall .move i b { background: #8C90D6; } .ow-a-cash-fall .gap i b { background: var(--amber-on-navy); }
+.ow-a-cash-fall .book { border-top: 1px solid var(--line); padding-top: 5px; margin-top: 2px; } .ow-a-cash-fall .book small { font-weight: 700; color: var(--ink); } .ow-a-cash-fall .book i b { background: var(--ink); }
+/* The dock: "2 of 3" sits under Counted, not under the figure. */
+.ow-a-cash-close .ow-dock-top.words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; }
+.ow-a-cash-close .ow-dock-sum { display: contents; } .ow-a-cash-close .ow-dock-words { font-size: 14px; } .ow-a-cash-close .ow-dock-total { grid-column: 2; grid-row: 1 / span 2; } .ow-a-cash-close .ow-dock-sub { grid-column: 1; grid-row: 2; }
+.ow-a-cash-close .ow-dock-top.words:not(:has(.ow-dock-sub)) .ow-dock-total { grid-row: 1; }
+.ow-a-cash-close .ow-dock.inline { flex: none; padding-bottom: calc(18px + var(--app-bottom)); }

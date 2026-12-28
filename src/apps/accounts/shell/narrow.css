@@ -1,0 +1,35 @@
+/* The narrowest phones (320 px). The boards are drawn at 360: here figures keep every digit, words wrap instead of being cut, and
+   nothing meets its neighbour. One place for all five areas; .ow-frame in front so it wins over an area's own rule. */
+@media (max-width: 345px) {
+  .ow-frame :is(.ax-hand-a, .ax-acct) { padding-left: 8px; padding-right: 4px; }
+  .ow-frame :is(.ax-hand-a, .ax-acct) b { font-size: 14px; letter-spacing: -.05em; }
+  .ow-frame .ax-days { gap: 4px; } .ow-frame .ax-day { min-width: 0; }
+  .ow-frame :is(.ow-slide-l, .ow-lslide-l) { font-size: 14px; letter-spacing: -.02em; }
+  .ow-frame .ax-count-h:has(> .ax-chip) { gap: 6px; } .ow-frame .ax-count-h:has(> .ax-chip) .ax-count-f b { font-size: 18px; } .ow-frame .ax-count-h > .ax-chip { padding: 0 7px; }
+  .ow-frame .ax-total strong { font-size: 24px; } .ow-frame .ax-total b { white-space: normal; }
+  .ow-frame .ax-bill-t b { white-space: normal; }
+
+  .ow-frame .ow-a-today-hero h1 { font-size: 20px; }
+  .ow-frame .ow-a-today-t > :is(b, small) { white-space: normal; }
+  .ow-frame .ow-a-today-foot { flex-wrap: wrap; justify-content: flex-end; }
+  .ow-frame .ow-a-today-done { flex-wrap: wrap; column-gap: 6px; row-gap: 0; padding: 3px 0; } .ow-frame .ow-a-today-done > b { min-width: 0; flex: 1; white-space: normal; }
+  .ow-frame .ow-a-today-done .w { order: 1; flex: 1 0 100%; box-sizing: border-box; padding-left: 41px; }
+
+  .ow-frame .ow-a-owed-row { gap: 8px; } .ow-frame .ow-a-owed-row-t { gap: 10px; } .ow-frame .ow-a-owed-row-w > b { white-space: normal; }
+  .ow-frame .ow-a-owed-row:has(.ax-chip) { flex-wrap: wrap; justify-content: flex-end; } .ow-frame .ow-a-owed-row:has(.ax-chip) .ow-a-owed-row-t { flex: 1 0 100%; }
+  .ow-frame .ow-a-owed-u.check .ow-a-owed-hatch { display: none; } .ow-frame .ow-a-owed-who-t h1 { white-space: normal; }
+  .ow-frame .ow-a-owed-late { padding: 0 7px; }
+  .ow-frame .ow-a-owed-days { gap: 0; } .ow-frame .ow-a-owed-days button { flex: 1 1 0; min-width: 0; }
+
+  .ow-frame .ow-a-bills-half { padding: 0 4px 0 8px; } .ow-frame .ow-a-bills-half > span > span { gap: 4px; } .ow-frame .ow-a-bills-half > span svg { display: none; }
+  .ow-frame .ow-a-bills-lt > * { white-space: normal; } .ow-frame .ow-a-bills-h.next > span { white-space: normal; }
+  .ow-frame .ow-a-bills-paper .t b { font-size: 26px; }
+  .ow-frame .ow-a-bills-body .people button { padding: 0 6px; } .ow-frame .ow-a-bills-body .people button > span { gap: 4px; font-size: 13px; letter-spacing: -.03em; } .ow-frame .ow-a-bills-body .people button b { font-size: 13px; }
+
+  .ow-frame .ow-a-cash-hand b { font-size: 25px; } .ow-frame .ow-a-cash-hand b i { font-size: 12px; } .ow-frame .ow-a-cash-hand .ow-a-cash-pill { padding: 0 12px; }
+  .ow-frame .ow-a-cash-say:is(*, .ow-a-cash-pics *) :is(b, small) { white-space: normal; } .ow-frame .ow-a-cash-closedcard { gap: 8px; }
+
+  .ow-frame .ow-a-plus-pill { gap: 8px; padding-right: 8px; } .ow-frame .ow-a-plus-pill small.mono { letter-spacing: -.06em; }
+  .ow-frame .ow-a-plus-who > span:not(.ax-ring) b { white-space: normal; }
+  .ow-frame .ow-a-plus-bill { padding: 0 8px; }
+}

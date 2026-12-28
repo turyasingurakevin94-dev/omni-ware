@@ -1,0 +1,36 @@
+/* The Accounts shell's own: the placeholders, the first load, the bars' place. */
+.ax-ph { min-height: calc(100dvh - var(--app-top)); }
+.ax-ph-day { display: block; margin-top: 8px; line-height: 1.6; text-align: center; }
+.ax-loading { min-height: 100dvh; background: var(--bg, #F7F5F2); }
+.ax-loading-head { background: var(--navy, #16203C); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 28px 20px 26px; display: flex; flex-direction: column; gap: 4px; }
+.ax-loading-head small { font-size: 13px; color: #B3BCD2; font-weight: 600; }
+.ax-loading-head b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.ax-loading-head span { font-size: 14px; color: #B3BCD2; }
+/* The band and the toast sit on the page's dock when it has one (--dock-h is on the root only while a dock is up), then on
+   the tab bar: never over a slide. One place, for every area. */
+.ax-bars { position: fixed; left: 0; right: 0; bottom: var(--dock-h, var(--app-bottom)); z-index: 19; max-width: var(--frame-w, 480px); margin: 0 auto; }
+.ax-bars.above-bar { bottom: calc(var(--dock-h, 0px) + var(--tabbar-h) + var(--app-bottom)); }
+.ow-frame > :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, calc(8px + var(--app-bottom))) + 12px) !important; }
+.ow-frame.with-bar > :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, 8px) + var(--tabbar-h) + var(--app-bottom) + 12px) !important; }
+/* One at a time: the band waits behind a toast, and behind the page's own "Not sent yet". The last row clears the band. */
+.ow-frame:has(> .ow-toast-b, > .ow-toast-error) > .ax-bars, .ow-frame:has(> main .ax-say.kept) > .ax-bars .k-offline { visibility: hidden; }
+.ow-frame:has(> .ax-bars .ow-notice) > main:not(:has(.ax-say.kept))::after { content: ''; display: block; flex: none; height: 72px; background: var(--ground); }
+/* The card's Try again is the one red thing while it is up. */
+.ow-frame:has(> .ow-toast-error) .ow-plus { background: var(--navy); box-shadow: 0 6px 20px rgba(22,32,60,.25); }
+.ow-frame [tabindex='-1']:focus { outline: none; }
+.ax-ph-sheet { position: fixed; inset: var(--app-top) 0 0; z-index: 30; min-height: 0; background: rgba(22,32,60,.38); display: flex; align-items: flex-end; }
+.ax-ph-sheet > .ow-todo { min-height: 0; width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 28px 16px 32px; }
+/* A page whose own slide is up (quietPlus): the same +, navy, so the knob is the one red thing. */
+.ax-quiet-plus .ow-plus { background: var(--navy); box-shadow: 0 6px 20px rgba(22,32,60,.25); }
+.ax-quiet-plus .ow-plus:active { background: #0B1224; }
+/* "Drop it" on a write the server refused: a 44 px target around its words. */
+.ax-drop { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+/* The bar as the canvas draws it (tools/kit.py tabbar): the open tab is the same outline, bolder, never filled. The Cash book's
+   book is drawn here as a mask, so the icon set every app ships does not change (the icon itself is parts/glyph.tsx 'book'). */
+.ow-tabbar .ow-tab.on > svg { fill: none; stroke-width: 2.4; }
+.ow-tabbar .ow-tab[href='#cash'] > svg { background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 0h14M9 8h7'/%3E%3C/svg%3E"); }
+.ow-tabbar .ow-tab.on[href='#cash'] > svg { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 0h14M9 8h7'/%3E%3C/svg%3E"); }
+.ow-tabbar .ow-tab[href='#cash'] > svg > * { display: none; }
+/* Wider than a phone, a fixed dock is the frame's own width, its padding inside. */
+.ow-frame .ow-dock { box-sizing: border-box; }

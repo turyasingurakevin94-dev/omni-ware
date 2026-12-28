@@ -141,7 +141,7 @@ select _try('check: the payment is labelled Deposit (label and note)', 'ok', $q$
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('store: may not take a payment', 'refused:42501', $q$select receive_payment('11111111-1111-1111-1111-111111111111','C1',1000,'cash')$q$);
 reset role;
-select _try('check: one receive_payment, with p_date and p_label', 'ok', $q$select _is($c$(select count(*) from pg_proc where proname='receive_payment') = 1 and (select pg_get_function_identity_arguments(oid) from pg_proc where proname='receive_payment') like '%p_date date, p_label text'$c$)$q$);
+select _try('check: one receive_payment, with p_date and p_label', 'ok', $q$select _is($c$(select count(*) from pg_proc where proname='receive_payment') = 1 and (select pg_get_function_identity_arguments(oid) from pg_proc where proname='receive_payment') like '%p_date date, p_label text, p_key text'$c$)$q$);
 
 -- ---------------- MGR-DATA-07: a void never keeps the money
 set role authenticated;
@@ -157,7 +157,7 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('manager: voids #0201, the 100,000 kept as Muyanja''s deposit', 'ok', $q$select void_with_money('11111111-1111-1111-1111-111111111111',201,'deposit')$q$);
 select _try('check: voided, voidMoney done, Muyanja''s balance -100,000 (a deposit), logged on no order', 'ok', $q$select _is($c$(select voided from saved_quotes where id=201) and (select payload->'voidMoney'->>'choice' from saved_quotes where id=201) = 'deposit' and (select debt from customers where id='C3') = -100000 and ow_customer_balance('11111111-1111-1111-1111-111111111111','C3') = -100000 and exists(select 1 from customer_debt_log where customer_id='C3' and quote_id is null and note='Deposit — void #0201' and amount=100000)$c$)$q$);
 select _try('manager: voids #0202, the 50,000 refunded from momo', 'ok', $q$select void_with_money('11111111-1111-1111-1111-111111111111',202,'refund','momo')$q$);
-select _try('check: a momo payment out of 50,000, category Refund, naming #0202', 'ok', $q$select _is($c$(select voided from saved_quotes where id=202) and exists(select 1 from cash_txns where quote_id=202 and type='payment' and category='Refund' and account='momo' and amount=50000)$c$)$q$);
+select _try('check: 50,000 to refund on #0202, out of no account until Accounts gives it (0197)', 'ok', $q$select _is($c$(select voided from saved_quotes where id=202) and not exists(select 1 from cash_txns where quote_id=202 and type='payment') and exists(select 1 from refunds_due where order_id=202 and amount=50000 and paid_at is null)$c$)$q$);
 select _try('check: the owner''s log has both', 'ok', $q$select _is($c$(select count(*) from decision_log where task='invoice.void' and amount in (50000,100000) and what like 'Voided #%') = 2$c$)$q$);
 select _try('manager: a test order (#0208) is voided as it stands', 'ok', $q$update saved_quotes set voided = true where id=208$q$);
 reset role;

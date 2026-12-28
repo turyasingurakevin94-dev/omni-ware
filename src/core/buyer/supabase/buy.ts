@@ -11,6 +11,7 @@
  *   stem            4081 tripRoundStem: a round is the trips sharing an id stem (spec §7 #4)
  */
 import type { Row } from '../../supabase/client.ts';
+import { isOldWork } from '../../time.ts';
 import { cartonOf } from '../rules.ts';
 import type { Carton } from '../types.ts';
 import { agedOff, boughtIn, confirmState, createdMs, received, type Q } from './order.ts';
@@ -139,6 +140,17 @@ export function runsToGo(quotes: Q[], trips: Row[], rows: PriceRow[], restock: R
     });
   });
   return [...by.values()].sort((a, b) => b.total - a.total);
+}
+
+/**
+ * The planned trip's stops that are off: those the Buyer took off, and a stop whose every order has waited over
+ * a week (time.ts OLD_DAYS), until he puts it back. It shows as any stop off does ("Off this trip · Put back").
+ * When every stop is old none is off: that is the day's work.
+ */
+export function offNow(runs: Run[], keep: { off: string[]; on?: string[] }, now: number): string[] {
+  const on = keep.on || [], old = runs.filter((r) => r.lines.every((l) => isOldWork(Number(l.q.stageEnteredAt) || createdMs(l.q), now)));
+  const byAge = old.length < runs.length ? old.map((r) => r.supplierId).filter((x) => !on.includes(x)) : [];
+  return [...new Set([...keep.off, ...byAge])];
 }
 
 /** buyer.html:3454 locParts. */

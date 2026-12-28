@@ -51,6 +51,14 @@ const ELSEWHERE = [
   'request.found', 'request.dropped', 'sourcing.waits',
   // Manager, Sourcing (0194)
   'markup.new', 'cost.up', 'supplier.proposal', 'name.ask',
+  // 0197's pushes to the salesperson, until Sales' map opens them (docs/audit/accounts/handover.md §4)
+  'payment.taken', 'bill.sent', 'refund.given',
+  // Buyer (0197)
+  'trip.cash.counted', 'bill.recorded',
+  // The agent's own login (0197)
+  'agent.paid',
+  // Accounts (0197)
+  'refund.due', 'trip.cash.withdrawn', 'agent.bonus.asked', 'agent.cash.coming', 'pay.due', 'day.open',
   // Accounts
   'trip.cash','trip.cash.ask', 'trip.own_money', 'bill.due', 'bill.paper', 'payment.ask',
   // Sourcing
@@ -92,10 +100,12 @@ const calls = []; // { file, kind, toUser, toTask, toRole, data: [keys] | null }
 const dir = path.join(ROOT, 'supabase/migrations');
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
   const s = fs.readFileSync(path.join(dir, file), 'utf8').replace(/--[^\n]*/g, '');
-  const re = /perform\s+ow_push\s*\(/g; let m;
+  // ow_tell (0197) is ow_push with its title and body in one string: the same arguments, in the same places.
+  const re = /perform\s+ow_(?:push|tell)\s*\(/g; let m;
   while ((m = re.exec(s))) {
     const a = args(inner(s, m.index + m[0].length).replace(/\s+/g, ' '));
     const km = a[1] && a[1].match(/^'([a-z_.]+)'$/);
+    if (a[1] === 'p_kind' && /function ow_tell\([^$]*\$\$[^$]*$/.test(s.slice(0, m.index))) continue; // ow_tell's own body
     if (!km) { t.fail(`${file}: a push whose kind is not written out (${a[1]})`); continue; }
     let ref = a[7] || '';
     if (/^ref$/.test(ref)) {

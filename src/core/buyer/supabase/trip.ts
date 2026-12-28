@@ -16,8 +16,8 @@ import { selectAll } from '../../supabase/read.ts';
 import { ok } from '../../supabase/write.ts';
 import { paidShares } from '../rules.ts';
 import type { StopCount } from '../source.ts';
-import { gotOf, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanFor, type Run } from './buy.ts';
-import { setOff, setStopPay } from './keep.ts';
+import { gotOf, offNow, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanFor, type Run } from './buy.ts';
+import { setOff, setOn, setStopPay } from './keep.ts';
 import { buyable, quoteOf } from './order.ts';
 import { readFail, readRow } from './read.ts';
 import { liveRound, myStaffOf, pendingCashAsk, type Raw } from './rows.ts';
@@ -53,7 +53,7 @@ export async function askCash(sb: Sb, s: Session, raw: Raw): Promise<void> {
     return;
   }
   runner(raw);
-  const runs = runsOf(raw).filter((r) => !raw.keep.off.includes(r.supplierId));
+  const all = runsOf(raw), off = offNow(all, raw.keep, raw.now), runs = all.filter((r) => !off.includes(r.supplierId));
   if (!runs.length) throw dataError('refused', 'Put a stop back to send', 'nostops');
   const old = pendingCashAsk(raw, null);
   if (old && old.status === 'done') throw dataError('refused', 'The cash is handed over', 'given');
@@ -110,9 +110,11 @@ export async function setStopOff(sb: Sb, s: Session, raw: Raw, sid: string, off:
   const ask = pendingCashAsk(raw, null);
   if (ask && ask.status === 'done') throw dataError('refused', 'The cash is handed over for these stops', 'given');
   const next = off ? [...raw.keep.off, sid] : raw.keep.off.filter((x) => x !== String(sid));
-  if (off && !runsOf(raw).some((r) => !next.includes(r.supplierId))) throw dataError('refused', 'A trip needs one stop at least', 'nostops');
+  const on = off ? (raw.keep.on || []).filter((x) => x !== String(sid)) : [...(raw.keep.on || []), String(sid)];
+  if (off && !runsOf(raw).some((r) => !offNow(runsOf(raw), { off: next, on }, raw.now).includes(r.supplierId))) throw dataError('refused', 'A trip needs one stop at least', 'nostops');
   if (ask) await withdraw(sb, s, ask.id);
   setOff(s.userId, s.shopId, next);
+  setOn(s.userId, s.shopId, on);
 }
 
 /** W13 buyer.html:3938 slide:trip, the Buyer as runner on Accounts' cash: one trip per stop, in round order. */

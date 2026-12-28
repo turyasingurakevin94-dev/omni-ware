@@ -27,7 +27,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('the audit fixes of 0138');
 const sql = read('supabase/migrations/0138_row_ids_one_sequence.sql');
 // The Buyer app: the new one (src/core/buyer), since old/buyer.html went on 2026-12-24.
-const buyer = read('src/core/buyer/supabase/write.ts'), accounts = read('accounts.html'), sales = read('sales.html');
+const buyer = read('src/core/buyer/supabase/write.ts'), accounts = read('old/accounts.html'), sales = read('sales.html');
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0138 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end); };
 

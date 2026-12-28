@@ -712,10 +712,10 @@ t.check(P.linePriceToConfirm(matrix[5][1]) && P.quoteItemSellPrice(matrix[5][1])
     X.S.draft = null;
 
     // fix 9: one rule for how old a debt is, Accounts' (custOpenCharges + custAging)
-    const acc = read('accounts.html'), normF = s2 => s2.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
+    const acc = read('old/accounts.html'), normF = s2 => s2.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
     // a one-line function is taken as its own line (the shared extractor reads past it)
     const fnOf = (src, n, where) => { const m = new RegExp('^function\\s+' + n + '\\s*\\(.*\\}\\s*$', 'm').exec(src); return m ? m[0] : extractFunction(src, n, where); };
-    ['custOpenCharges', 'custAging', 'bandOf', 'agingNoDate'].forEach(n => t.check(normF(fnOf(html, n, 'sales.html')) === normF(fnOf(acc, n, 'accounts.html')), `${n}() is accounts.html's, word for word`));
+    ['custOpenCharges', 'custAging', 'bandOf', 'agingNoDate'].forEach(n => t.check(normF(fnOf(html, n, 'sales.html')) === normF(fnOf(acc, n, 'old/accounts.html')), `${n}() is accounts.html's, word for word`));
     data.customers = [
       { id: 'C1', name: 'Ken Bwaise', debt: 600000, termsDays: 7, creditLimit: null, phone: '', phone2: '', location: 'Bwaise', notes: '', debtLog: [
         { id: 1, date: dayISO(42), type: 'charge', amount: 300000, quoteId: 1 },

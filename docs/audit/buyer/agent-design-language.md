@@ -186,3 +186,41 @@ Same language, for work the Agent app does not have. Drawn on the "Sourcing — 
 - **Ask dock** — the navy dock with one line ("1 new ask · 2 prices") and one white button ("Ask on WhatsApp") that opens the message; no second sheet.
 - **End screen** — one drawing for every finished flow: a 360px navy hero (check, title, one fact), the pushed rows (avatar, name · role, bell word), one "Back to Today".
 - **Eye line vs bell line** — a bell line is a real push and says what the person gets after this action; an eye line ("Grace's app · Looking") is what another app only shows, no push.
+
+## 10. Parts added by the Accounts redesign (28 Dec 2026)
+
+Same language, for a treasurer's work the Agent app does not have: a cash book, a ledger, a count against an expected figure. Drawn on the "Accounts — Agent language" canvas; every part is a function in `docs/canvas/accounts-agent/tools/`. After the dash: the Agent part it grows from.
+
+**One figure, three places**
+- **In-hand split**: one total, one bar, three tiles Cash · Mobile · Bank that add up to it · Goal hero.
+- **With Denis**: a dashed amber line for shop cash in someone's pocket. It is in the total, not in the drawer, not spent · Goal tile.
+- **Account tiles in the dock**: the picked account widens and shows was → now · Pay method tiles.
+- **Was → now**: the old figure struck, the new one beside it, before the slide. On bills, accounts and what a customer owes · Client pays (struck list price).
+
+**A count against an expected figure**
+- **Count card**: what was counted, large; the book's figure under a bar; the gap as a chip: Agrees (green), Short (red), Over (amber) · Client pays card.
+- **Same**: one tap says the phone or the bank shows this figure. Cash is always typed · `.ax-pill`.
+- **Trip equation**: gave − each stop = cash back, on one bar with matching keys · Order money bar.
+- **The slide names the gap** ("Close · 5,000 short") and books it. No second screen · `.ax-slide`.
+
+**The book**
+- **Hour bars**: in above the line, out below · Money's month bars.
+- **Book row**: what, time, who took it (face), amount with its sign, account; earlier lines fold with their sums · Order line.
+- **Proof table**: opening, in, out, moved, short = counted, a column per account. Only on a closed day · Receipt.
+- **Days strip**: a day is a tick, or a dot when it is Not closed · Week strip.
+- A move between accounts is its own colour and never "in" or "out".
+
+**Owed and to pay**
+- **Age ring**: a customer's initials in a ring that fills to the 21-day hold · Goal ring.
+- **Day cells**: one cell per day since the oldest bill, a line at 21 · Days track.
+- **Due strip**: what is left in hand each day after what falls due; the shortfall hangs below in amber · Month bars.
+- **Pay group**: bills ticked under the account they leave from; ticked = due by today · Basket lines.
+- **Paper bill**: the yard's count drawn as the supplier's bill, ready to record · Receipt.
+- **Pay tile**: a person and their month; tap when they were off · Client tile.
+
+**The +**
+- **Kind tiles**: every kind of money in, out or moved on one sheet, the last one picked · Category tiles.
+- **From → to cards**: two accounts with the amount between them; In hand says Same · Basket move.
+- **Quiet +**: on a tab that holds a slide, the + is navy and flat, so the knob is the one red thing.
+
+**Reasons are the button**: Entered twice · Returned · Damaged · Wrong price each send the ask in one tap, with Undo · Change sheet.

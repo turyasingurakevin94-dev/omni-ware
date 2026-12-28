@@ -5,18 +5,11 @@
  * as the shop's reply template (wa-send).
  */
 import { isDataError } from '../../../core/datasource.ts';
-import { money } from '../../../core/money.ts';
-import { dayLabel, dayOf, replyWindow } from '../../../core/time.ts';
+import { statementText } from '../../../core/statement.ts';
+import { dayOf, replyWindow } from '../../../core/time.ts';
 import type { Books, ChatBooks, Customer } from '../../../core/types.ts';
 import { act, now } from '../shell/store.ts';
-import { billNo, owingOf } from '../../../core/owing.ts';
 import { short } from './data.ts';
-
-export function statementText(b: Books, c: Customer, today: string): string {
-  const m = owingOf(b, c, today);
-  const lines = m.bills.map((x) => `${billNo(x.id)} · ${dayLabel(x.day)} · ${money(x.left)}`);
-  return [`${b.shop.name} · statement for ${c.name}`, ...lines, `Owes ${money(m.owes)}`].join('\n');
-}
 
 /** Sends it; resolves with the words for the toast. */
 export async function sendStatement(b: Books, c: Customer, cb: ChatBooks | null): Promise<string> {

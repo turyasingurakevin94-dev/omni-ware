@@ -35,7 +35,7 @@ const html = read('old/manager.html');
 const salesSrc = read('sales.html');
 const adminSrc = read('index.html');
 const workerSrc = read('shared-worker.js');
-const accountsSrc = read('accounts.html');
+const accountsSrc = read('old/accounts.html');
 const app = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(s => s.includes('function holderOf'));
 if (!app) throw new Error('manager.html has no app script');
 
@@ -61,14 +61,14 @@ const same = (name, src, where) => {
 // invoice's date (the sales desk's old custOldestAge), but the debt log's open
 // charges -- accounts.html's custOpenCharges, word for word -- so the Manager,
 // Sales and Accounts show one oldest age and one "over 30 days" figure.
-same('custOpenCharges', accountsSrc, 'accounts.html');
-same('custAging', accountsSrc, 'accounts.html');
+same('custOpenCharges', accountsSrc, 'old/accounts.html');
+same('custAging', accountsSrc, 'old/accounts.html');
 {
   // custAging's bands are accounts.html's (k, lo, hi), and bandOf finds them the same way.
   const tri = src => [...src.matchAll(/\{ k: '(b\d+p?)',[^}]*?lo: (\d+), hi: (\d+|Infinity)/g)].map(m => m.slice(1).join(':')).slice(0, 4).join(' ');
   const accBands = accountsSrc.slice(accountsSrc.indexOf('const BANDS = ['), accountsSrc.indexOf('function bandOf'));
   t.check(tri(accBands) === 'b30:0:29 b60:30:59 b90:60:89 b90p:90:Infinity' && tri(app.slice(app.indexOf('const AGE_BANDS'))) === tri(accBands), "custAging's bands are accounts.html's: " + tri(accBands));
-  t.check(norm(fnOf(app, 'bandOf', 'old/manager.html')).replace(/AGE_BANDS/g, 'BANDS') === norm(fnOf(accountsSrc, 'bandOf', 'accounts.html')), 'bandOf() is accounts.html\'s, on those bands');
+  t.check(norm(fnOf(app, 'bandOf', 'old/manager.html')).replace(/AGE_BANDS/g, 'BANDS') === norm(fnOf(accountsSrc, 'bandOf', 'old/accounts.html')), 'bandOf() is accounts.html\'s, on those bands');
 }
 t.check(/function custOldestAge\(c\)\{ return custAging\(c\)\.oldest; \}/.test(app), 'the oldest age is the debt log\'s (custAging), not an invoice date');
 same('orderStageOverdue', adminSrc, 'index.html');
@@ -331,7 +331,7 @@ const quoteRow = (q) => {
     t.check(/>no date</.test(X.PAGE.debtor({ id: 'C4' })) && /200,000<\/span> of it has no date/.test(X.PAGE.debtor({ id: 'C6' })), 'one customer: "no date" instead of an oldest age, and the undated part named under the bills');
     // The same figures Accounts shows: accounts.html's own functions, run on the same customers.
     const pick = name => { const i = accountsSrc.indexOf(name); return accountsSrc.slice(i, accountsSrc.indexOf('\n}\n', i) + 2); };
-    const accCode = [accountsSrc.slice(accountsSrc.indexOf('const BANDS = ['), accountsSrc.indexOf('function bandOf')), fnOf(accountsSrc, 'bandOf', 'accounts.html'), fnOf(accountsSrc, 'daysBetween', 'accounts.html'),
+    const accCode = [accountsSrc.slice(accountsSrc.indexOf('const BANDS = ['), accountsSrc.indexOf('function bandOf')), fnOf(accountsSrc, 'bandOf', 'old/accounts.html'), fnOf(accountsSrc, 'daysBetween', 'old/accounts.html'),
       fnOf(app, 'todayISO', 'old/manager.html'), pick('function custOpenCharges(c){'), pick('function custAging(c){'), 'const memo = (n, a, f) => f();', 'globalThis.__a = { custAging };'].join('\n');
     const box = { Math, Number, String, Date, Infinity }; vm.createContext(box); vm.runInContext(accCode, box);
     const agree = data.customers.filter(c => c.debt > 0).every(c => { const A = box.__a.custAging(c), M = X.custAging(cu(c.id)), over = p => p.b60 + p.b90 + p.b90p;
