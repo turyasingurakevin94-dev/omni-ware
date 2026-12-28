@@ -15,6 +15,7 @@
  *                                            at the root: the Manager is switched (docs/rebuild.md)
  *   node tools/build-app.js sourcing         sourcing.html, sourcing-demo.js
  *                                            at the root: Sourcing is switched (docs/rebuild.md)
+ *   node tools/build-app.js accounts         next/accounts.html, next/accounts-demo.js   not switched yet (docs/rebuild.md)
  *   node tools/build-app.js sales --check    builds in memory; fails if any file differs or is over its budget
  *
  * The page is one self-contained file, like the old apps: the script and the
@@ -75,6 +76,12 @@ const ROLES = {
   sourcing: {
     title: 'Sourcing', theme: '#16203C', manifest: '/manifest-sourcing.json', demo: 'src/core/sourcing/demo/entry.ts', parts: null,
     lazy: [], sw: null, dir: '',
+  },
+  // The new Accounts app (docs/canvas/accounts-agent/BUILD.md, docs/spec/04-screens-accounts-data.md): one page, no lazy
+  // tabs yet; the demo on ?demo. Built to next/ until it is switched; the old accounts.html at the root is frozen.
+  accounts: {
+    title: 'Accounts', theme: '#16203C', manifest: '/manifest-accounts.json', demo: 'src/core/accounts/demo/entry.ts', parts: null,
+    lazy: [], sw: null,
   },
   // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
   // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.
@@ -207,7 +214,7 @@ async function build(role) {
   const id = crypto.createHash('sha256').update(p.js + p.css + tabs.map((t) => t.text).join('')).digest('hex').slice(0, 12);
   tabs.forEach((t) => { t.text = t.text.split(BUILD_MARK).join(id); });
   const files = tabs.map((t) => t.file);
-  // The build id the phone app's live update reads (src/native/update.ts NativeApp.build): owSalesBuild, owBuyerBuild, owStoreBuild, owManagerBuild, owSourcingBuild.
+  // The build id the phone app's live update reads (src/native/update.ts NativeApp.build): owSalesBuild, owBuyerBuild, owStoreBuild, owManagerBuild, owSourcingBuild, owAccountsBuild.
   const html = page(role, `window.ow${role[0].toUpperCase() + role.slice(1)}Build=${JSON.stringify(id)};\n${p.js}`, p.css, files);
 
   // 4. The service worker: this build's page and tab files, kept together (a role without one has none yet).

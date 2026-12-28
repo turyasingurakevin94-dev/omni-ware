@@ -1,0 +1,17 @@
+/* The Accounts shell's own: the placeholders, the first load, the bars' place. */
+.ax-ph { min-height: calc(100dvh - var(--app-top)); }
+.ax-ph-day { display: block; margin-top: 8px; line-height: 1.6; text-align: center; }
+.ax-loading { min-height: 100dvh; background: var(--bg, #F7F5F2); }
+.ax-loading-head { background: var(--navy, #16203C); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 28px 20px 26px; display: flex; flex-direction: column; gap: 4px; }
+.ax-loading-head small { font-size: 13px; color: #B3BCD2; font-weight: 600; }
+.ax-loading-head b { font-size: 24px; font-weight: 800; letter-spacing: -.01em; }
+.ax-loading-head span { font-size: 14px; color: #B3BCD2; }
+.ax-bars { position: fixed; left: 0; right: 0; bottom: var(--app-bottom); z-index: 19; max-width: var(--frame-w, 480px); margin: 0 auto; }
+.ax-bars.above-bar { bottom: calc(var(--tabbar-h) + var(--app-bottom)); }
+.ax-ph-sheet { position: fixed; inset: var(--app-top) 0 0; z-index: 30; min-height: 0; background: rgba(22,32,60,.38); display: flex; align-items: flex-end; }
+.ax-ph-sheet > .ow-todo { min-height: 0; width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 28px 16px 32px; }
+/* A page whose own slide is up (quietPlus): the same +, navy, so the knob is the one red thing. */
+.ax-quiet-plus .ow-plus { background: var(--navy); box-shadow: 0 6px 20px rgba(22,32,60,.25); }
+.ax-quiet-plus .ow-plus:active { background: #0B1224; }
+/* "Drop it" on a write the server refused: a 44 px target around its words. */
+.ax-drop { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
