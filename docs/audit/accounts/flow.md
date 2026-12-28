@@ -7,7 +7,7 @@ Esther answers one question all day: **is every shilling where the book says it 
 | When | Today | Needed? | Now |
 |---|---|---|---|
 | Morning | Opens Today: three "not counted yet" rows first, four tiles, a strip, a "Doesn't match" list | The rows say nothing until evening | **Needs you**, by who is waiting. Each row acts in place |
-| | Matches mobile payments to bills by hand | Only when in doubt | The app matches by transaction ID, the payer's phone and the amount. One bill fits: it is done, and listed. Two fit: one tap, **Matches** |
+| | Matches mobile payments to bills by hand | Only when in doubt | The app matches by transaction ID, the payer's phone and the amount. The phone is theirs and one bill fits: it is done, and listed. A new phone, or two bills fit: one tap, **Matches** |
 | | Reads Sales' ask, opens a form, saves, closes the ask | One decision | Was → now on the row; **Correct** |
 | | Sends bills, then statements, from two lists | One job: sending | One card, **To send**. One queue |
 | 10:00 | Opens each late supplier, pays, tells | One decision: which ones | **Bills** opens with everything due already ticked, one slide |
@@ -27,12 +27,13 @@ Esther answers one question all day: **is every shilling where the book says it 
 
 | It does | Esther sees |
 |---|---|
-| Matches a mobile or bank payment when exactly one open bill fits the customer and amount | "Matched 3" in the book, each with Undo |
-| Refuses a transaction ID it has seen | "Already in: Kato, 08:55" |
+| Matches a mobile or bank payment when the phone is the customer's and exactly one open bill fits the amount | "Matched 3" in the book, each with Undo |
+| Refuses a transaction ID it has seen | "Already in: Ggaba, 08:55" |
 | Finds the line behind a gap: a payment with no bill, a trip not counted, a refund not given | the reason, on the count |
 | Raises "Being checked" when a balance and its bills differ | one row, with the line that explains it |
+| Remembers how each customer last paid, and which cost was booked last | the right account and kind, already picked |
 | Ticks what is due, and picks the account that covers it | the slide, ready |
-| Suggests banking what is above the float | "Bank the cash · 800,000" on the + |
+| Suggests banking what is over 200,000, in whole 100,000s (Q8) | "Bank the cash · 800,000" on the + |
 
 ## Taps, job by job
 
@@ -84,8 +85,11 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 <!-- end:taps -->
 
 - **The whole close with a gap and the pictures: 11 → 6.** Six counts: Cash book, the cash, Same, Same, slide, Send.
+- From 18:00 the Cash book tab opens on the count. Closed earlier, it is one tap more.
 - One job stays at 1: giving trip cash is one tap today. It gains Undo, and now it is in the books.
 - "Loan paid back" and "Wages and rent" are 2 on the day they fall due, when they are already ticked. Paid early they are 3.
+- Take payment is 3 when they clear the oldest bill in cash. Another bill, Mobile or Bank, and a transaction ID each add 1, as they do today (7).
+- Asking for a return names the whole line; Ruth sets how many came back on her own sheet, against the yard's count.
 - Paper bill by hand: today's 6 forces a photo; the photo is now optional.
 - Two that count 0 are gone as jobs: they happen inside the count and inside the close.
 

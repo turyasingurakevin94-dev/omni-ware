@@ -210,8 +210,8 @@ def tabbar(on="Today", badge=""):
         return (f'<button type="button" style="border: 0; background: none; padding: 0; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; '
                 f'color: {NAVY if a else FAINT}; font-size: 12px; font-weight: {700 if a else 600}; white-space: nowrap"{" aria-current=page" if a else ""}>{ic(i, 22, 2.4 if a else 1.8)}{name}</button>')
     b = f'<span style="position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{badge}</span>' if badge else ""
-    fab = f'<div style="display: flex; justify-content: center"><button type="button" aria-label="Money in, money out, move money" style="position: relative; width: 64px; height: 64px; margin-top: -26px; border-radius: 999px; border: 4px solid {BG}; box-sizing: content-box; background: {RED}; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(201,58,48,.35)">{ic("plus", 28, 2.4)}{b}</button></div>'
-    return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: 1fr 1fr 84px 1fr 1fr; align-items: start; padding-top: 6px; box-sizing: border-box">'
+    fab = f'<div style="display: flex; justify-content: center"><button type="button" aria-label="Money in, money out, move money" style="position: relative; width: 64px; height: 64px; padding: 0; margin-top: -26px; border-radius: 999px; border: 4px solid {BG}; box-sizing: content-box; background: {RED}; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(201,58,48,.35)">{ic("plus", 28, 2.4)}{b}</button></div>'
+    return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: 1fr 1fr 84px 1fr 1fr; align-items: start; padding: 6px 8px 0; box-sizing: border-box">'
             f'{t(*TABS[0])}{t(*TABS[1])}{fab}{t(*TABS[2])}{t(*TABS[3])}</div>')
 
 
@@ -221,7 +221,7 @@ def slide(t, state="ready", icon="dbl"):
     k = {"busy": "spin", "done": "check"}.get(state, icon)
     pos = "margin-left: auto;" if state in ("busy", "done") else "margin-left: 96px;" if state == "pressed" else ""
     c = ON if state == "off" else "#fff"
-    lab = f'<span style="position: absolute; left: 60px; right: {60 if state in ("busy", "done") else 16}px; text-align: center; font-size: 16px; font-weight: 700; color: {c}; {"opacity: .25;" if state == "pressed" else ""}">{t}</span>'
+    lab = f'<span style="position: absolute; left: 60px; right: {60 if state in ("busy", "done") else 16}px; text-align: center; font-size: 16px; font-weight: 700; color: {c}; {"opacity: 0;" if state == "pressed" else ""}">{t}</span>'
     return (f'<div role="button" aria-label="{t}" style="position: relative; height: 60px; border-radius: 999px; background: rgba(255,255,255,.08); display: flex; align-items: center; padding: 0 5px">{lab}'
             f'<span style="{pos} width: 50px; height: 50px; border-radius: 999px; background: {knob}; color: #fff; display: flex; align-items: center; justify-content: center">{ic(k, 22, 2.4)}</span></div>')
 

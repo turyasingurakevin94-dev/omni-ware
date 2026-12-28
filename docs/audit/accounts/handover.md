@@ -23,9 +23,10 @@ One word per hand-off, the same on both phones. **NEW**: no push exists today.
 | 10 | Ruth, Manager | Cancels an order that has money on it | **Refund** | `refund.due` **NEW** "Refund · Ggaba · #0556 cancelled (only when it was paid)" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given" |
 | 11 | Ruth, Manager | Credit note | **Credit note raised** | `credit_note.raised` "Lubowa · 5 Timber back · 56,250 off what they owe" | nothing, or Give refund | `raise_credit_note` | Grace, Ruth · `refund.given` **NEW** "Refund given, when it was cash back" |
 | 12 | Esther, Accounts | Takes a payment herself | **Paid** | `payment.taken` **NEW** "to Grace: Kyaligonza paid · 860,000 mobile · owes 1,450,000" | slide | `receive_payment` | — |
+| 27 | Esther, Accounts | Corrects a payment herself | **Corrected** | `payment.ask.decided` *(new words)* "to Faith: Corrected · Ggaba 600,000 · Bank" | Correct | `ow_correct_payment` | — |
 | 13 | Esther, Accounts | Asks Ruth for a limit | **Credit asked** | `credit.limit.ask` "to Ruth: Credit asked · Ggaba · 3,000,000 · 14 days" | Ask Ruth | `ask_credit_limit` | Esther · `credit.limit.ask.decided` "Limit 3,000,000 · 14 days · Cash only" |
 | 14 | Esther, Accounts | Asks Ruth to void or credit a bill | **Void asked · Return asked** | `invoice.ask` "to Ruth: Void asked · #0545 · entered twice" | Ask Ruth | `ask_invoice` | Esther · `invoice.ask.decided` "Voided · Kept as billed · Credit note raised · Kept as sold" |
-| 15 | Esther, Accounts | Records a promise | **Promise recorded** | `promise.made` "to Ruth: Lubowa promised 329,750 · Mon 19" | the day | `record_promise` | — |
+| 15 | Esther, Accounts | Records a promise | **Promise recorded** | `promise.made` "to Ruth: Lubowa promised · Mon 19 Oct" | the day | `record_promise` | — |
 | 16 | Denis, Buyer | Asks for trip cash | **Cash asked** | `trip.cash.ask` "Denis needs 3,500,000 · 3 stops" | Give cash | `give_trip_cash` | Denis · `trip.cash.ready` *(new words)* "Gave 3,500,000 · 11:45" |
 | 17 | Denis, Buyer | Takes the ask back | **Taken back** | `trip.cash.withdrawn` **NEW** "Denis took the cash ask back" | nothing | none: no money moves | — |
 | 18 | Denis, Buyer | Hands in: cash back, or paid over | **Cash back** | `trip.cash` *(new words)* "Denis is back · 182,000 cash back" | slide · 182,000 counted | `trip_cash_count` | Denis; Ruth if it differs · `trip.cash.counted` **NEW** "Counted · agrees · 5,000 short · Paid back 20,000" |
@@ -178,3 +179,4 @@ Each is drawn with the suggested answer.
 | Q5 | The Manager may take payments but has no screen for it | **Remove the right** |
 | Q6 | The word for mobile money | **Mobile** |
 | Q7 | When can an agent pay for an order: when suppliers said yes, or when the shop confirmed it? | **When the shop confirmed it** |
+| Q8 | How much cash stays in the drawer overnight? The + suggests banking the rest | **200,000**, banking whole 100,000s |
