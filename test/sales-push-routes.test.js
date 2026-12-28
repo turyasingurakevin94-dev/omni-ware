@@ -47,6 +47,10 @@ const ELSEWHERE = [
   'credit.limit.ask', 'credit.limit.ask.decided',
   // Manager, Buyer (0184)
   'markup.wanted', 'promise.made', 'agent.change.decided',
+  // 0194's pushes to the salesperson (and agents), until Sales' map opens them (docs/audit/sourcing/handover.md, "Changes the other apps need": Sales)
+  'request.found', 'request.dropped', 'sourcing.waits',
+  // Manager, Sourcing (0194)
+  'markup.new', 'cost.up', 'supplier.proposal', 'name.ask',
   // Accounts
   'trip.cash','trip.cash.ask', 'trip.own_money', 'bill.due', 'bill.paper', 'payment.ask',
   // Sourcing
