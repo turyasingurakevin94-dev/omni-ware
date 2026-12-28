@@ -21,7 +21,7 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const t = createReporter('manager staff role');
 const src = read('index.html');
 const worker = read('shared-worker.js');
-const app = read('manager.html');
+const app = read('old/manager.html');
 
 /* ---------------- 1. the floor ---------------- */
 {

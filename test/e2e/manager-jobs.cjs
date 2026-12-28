@@ -1,7 +1,7 @@
 'use strict';
 /*
  * The five jobs Kevin kept on 24 Dec 2026 (docs/canvas/manager/Added3.dc.html), end to end on
- * next/manager.html?demo by real taps: each as it goes, as it fails (&fail=<write>: "Not sent ·
+ * manager.html?demo by real taps: each as it goes, as it fails (&fail=<write>: "Not sent ·
  * Try again", the work kept), and with no signal (&offline: kept, "Waits"). Run from manager-flows.cjs:
  *
  *   node test/e2e/manager-flows.cjs details markups move-on give-trip opening

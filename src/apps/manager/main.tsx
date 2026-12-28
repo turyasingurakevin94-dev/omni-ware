@@ -1,7 +1,8 @@
 /*
  * The Manager app (docs/spec/04-screens-manager.md, the canvas "Manager — Agent language",
- * docs/canvas/manager/). Built by tools/build-app.js into next/manager.html; ?demo opens the
- * sample day (src/core/manager/demo).
+ * docs/canvas/manager/). Built by tools/build-app.js into manager.html at the root (switched
+ * 2026-12-28, docs/rebuild.md; the old page is old/manager.html); ?demo opens the sample day
+ * (src/core/manager/demo).
  */
 import { render } from 'preact';
 import '../../ui/tokens.css';

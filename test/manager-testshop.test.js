@@ -37,7 +37,8 @@ const TAG = 'manager on the test shop';
   if (why) { console.log(`skip: ${TAG}: ${why} (bash tools/test-shop/setup.sh starts it)`); return 0; }
   let pw;
   try { pw = require('playwright'); } catch (_e) { console.log(`skip: ${TAG}: Playwright is not installed here`); return 0; }
-  if (!require('fs').existsSync(path.join(D.ROOT, 'next/manager.html'))) { console.error(`${TAG}: next/manager.html is missing (node tools/build-app.js manager)`); return 1; }
+  // This test reads the built manager.html (switched 2026-12-28), never the old page.
+  if (!require('fs').existsSync(path.join(D.ROOT, 'manager.html'))) { console.error(`${TAG}: manager.html is missing (node tools/build-app.js manager)`); return 1; }
 
   const K = require('./e2e/shop-drive.cjs');
   const { DECISIONS, judge, dayTaps } = require('./e2e/shop-decisions.cjs');

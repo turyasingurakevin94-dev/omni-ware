@@ -21,7 +21,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('audit round 1: data integrity (0161)');
 const sql = read('supabase/migrations/0161_store_one_count_per_place.sql');
 const store = read('old/store.html');
-const manager = read('manager.html');
+const manager = read('old/manager.html');
 
 /* ---------------- the SQL ---------------- */
 t.check(/create unique index if not exists stock_counts_one_open on stock_counts\(shop_id, place\) where status = 'sent'/.test(sql), 'one waiting count per place');

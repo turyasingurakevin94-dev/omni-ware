@@ -29,7 +29,7 @@ const { createReporter } = require('./_extract');
 const { fixture, ALL, NOW, DAY, iso } = require('./_manager-decide-fixture');
 
 const t = createReporter('manager round 1 money');
-const html = fs.readFileSync(path.join(__dirname, '..', 'manager.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'old/manager.html'), 'utf8');
 const app = [...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => /const S = \{/.test(s)).join('\n');
 const SH = 'shop1', H = 3600e3;
 

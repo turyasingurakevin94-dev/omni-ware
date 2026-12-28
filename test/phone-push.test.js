@@ -20,9 +20,10 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('phone push');
 const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'owner'];
-// The Buyer and the Store are switched: these read the old pages (old/buyer.html, old/store.html); the new apps'
-// pushes are in test/buyer-native-app.test.js and test/store-native-app.test.js (the shared src/core/supabase/push.ts).
-const pageOf = (a) => (a === 'buyer' || a === 'store' ? `old/${a}.html` : `${a}.html`);
+// The Buyer, the Store and the Manager are switched: these read the old pages (old/buyer.html, old/store.html,
+// old/manager.html); the new apps' pushes are in test/buyer-native-app.test.js, test/store-native-app.test.js and
+// test/manager-native-app.test.js (the shared src/core/supabase/push.ts).
+const pageOf = (a) => (a === 'buyer' || a === 'store' || a === 'manager' ? `old/${a}.html` : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
@@ -62,8 +63,8 @@ t.check(/function enablePush\(\)/.test(read('old/store.html')) && /push_subscrip
 
 {
   // The Manager's "Push to your phone" says why, when the phone is not signed up.
-  const m = read('manager.html');
-  const why = extractFunction(m, 'pushWhy', 'manager.html');
+  const m = read('old/manager.html');
+  const why = extractFunction(m, 'pushWhy', 'old/manager.html');
   t.check(/owPushError/.test(why) && /Google Play services/.test(why) && /phone’s settings/.test(why), 'the Manager card reads why push is not on');
   t.check(/\$\{pushOn\(\) \? 'On' : pushWhy\(\) \? 'Not on' : 'Coming with push'\}/.test(m), 'and says Not on, with the reason, instead of Coming with push');
   t.check(/registrationError', e => \{ window\.owPushError = [^;]+; render\(\); \}/.test(m), 'an error redraws the screen it shows on');

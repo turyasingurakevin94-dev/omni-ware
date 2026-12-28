@@ -28,7 +28,7 @@ The approved canvas is "Manager — Agent language" (https://claude.ai/artifact/
 | `MoneyCredit` | D-5 Credit hold · D-6 No limit set · D-7 The Store asks · D-32 Credit asked | the push; pressed; disabled (limit cleared → "Pick a limit to load it"); sending; success Undo 10 s; error (Not sent · Someone else just did this); offline; empty (Nothing waits on credit) | `decide` kinds `credit`, `storecredit`, `limit` |
 
 **Proof that the app matches.** `docs/audit/manager/CANVAS-PARITY.md` (written as each tab is built) has one row per page and per state:
-- the board's crop beside the app at 360 px, reached by real taps from Today on `next/manager.html?demo`;
+- the board's crop beside the app at 360 px, reached by real taps from Today on `manager.html?demo` (`next/manager.html?demo` until the switch, 2026-12-28);
 - a verdict from an independent reviewer who drives the built app, scored on the canvas's five measures (Consistency · Taps · Glance · Polish · In step);
 - a gap is fixed before the next tab starts (GOAL.md build goal, HOW 6).
 

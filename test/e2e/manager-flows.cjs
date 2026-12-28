@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The new Manager app end to end, on next/manager.html?demo, by real taps (a slide is a real drag),
+ * The new Manager app end to end, on manager.html?demo, by real taps (a slide is a real drag),
  * at 360 × 800, with zero console errors. The runner and the guards are Sales' (runner.cjs, lib.cjs).
  *
  *   node tools/build-app.js manager && node test/e2e/manager-flows.cjs [flow …]
