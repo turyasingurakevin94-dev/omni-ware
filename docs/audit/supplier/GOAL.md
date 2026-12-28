@@ -39,12 +39,12 @@ An ask from the shop, from the moment it reaches the supplier to the moment the 
 ## Done when
 
 - [ ] every Supplier page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens;
-- [ ] the hand-off board names a push or message and one agreed word for every hand-off, and the Supplier pages use only those words;
-- [ ] no Supplier page shows a customer, a selling price or a margin;
-- [ ] every push or server function that doesn't exist yet is listed, ready for one migration after approval;
-- [ ] every change the shop apps need to reach the same words is listed for their sessions;
-- [ ] each answer takes fewer taps than the phone call or WhatsApp it replaces (counted before and after);
-- [ ] this progress table is up to date.
+- [x] the hand-off board names a push or message and one agreed word for every hand-off, and the Supplier pages use only those words;
+- [x] no Supplier page shows a customer, a selling price or a margin;
+- [x] every push or server function that doesn't exist yet is listed, ready for one migration after approval;
+- [x] every change the shop apps need to reach the same words is listed for their sessions;
+- [x] each answer takes fewer taps than the phone call or WhatsApp it replaces (counted before and after);
+- [x] this progress table is up to date.
 
 Then stop and ask Kevin to approve the canvas. No code, migrations or changes to the other apps until then. After approval, build following `docs/rebuild.md` (spec first, `next/supplier.html`, small files).
 
@@ -52,9 +52,10 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 
 | Step | State |
 | --- | --- |
-| 1. Agent app design language | started |
-| 2. Hand-off map | — |
-| 3. The supplier's day from first principles | — |
-| 4–5. Pages on the new canvas | — |
-| 6. Scores | — |
+| 1. Agent app design language | **Done.** `docs/audit/buyer/agent-design-language.md`, section 11 adds the parts this app needed |
+| 2. Hand-off map | **Done.** 27 hand-offs in [handover.md](handover.md): one word each, 16 pushes to add, 2 to reword, the migration's parts, and the changes each shop app needs |
+| 3. The supplier's day from first principles | **Done.** [flow.md](flow.md): 73 taps → 41 for 12 jobs, both sides, against the cheaper of WhatsApp and a call. First time in stays at 3, with nothing to type |
+| 4–5. Pages on the new canvas | **Done.** [Supplier — Agent language](https://claude.ai/artifact/AEMFzUe5Ps19ekXQebKXZo): hand-offs, the day, Today (7 phones), Prices (4), Money (4), scores. Source: `docs/canvas/supplier-agent/` |
+| 6. Scores | **Last check running.** Round 8, an independent reviewer from the rendered screens: 9.34 against the Agent app's 8.94; no phone under its Agent screen on any measure. A last check of three retouched phones is running. Every round is in `docs/canvas/supplier-agent/review/` |
+| **Kevin's approval** | **Waiting.** Nothing is built, no migration is written, no other app is touched. Questions: handover.md section 6 |
 | 7. Build (after approval) | — |

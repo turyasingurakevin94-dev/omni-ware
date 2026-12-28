@@ -211,4 +211,4 @@ bars = k.taps([(f'{handoffs.B["paid"][1]} · the app today: {app}', *paid), (f'{
 top = col(k.ids("Comes in", [(9, "Paid · Cash"), (19, "Bill recorded"), (20, "Corrected"), (21, "Paid"), (22, "Taken off"), (23, "Goods left with Mukasa"), (24, "Commission")], "in"),
           k.ids("Goes back", [(9, "How much"), (19, "How many"), (21, "Not in the bank"), (22, f"Taken off {n(taken)}"), (23, f"Sold {sold}")], "out"), gap=8, extra="align-items: flex-end")
 if __name__ == "__main__":
-    print(k.board("Money", "Money", f"supplier.html · tab 3 of 3 · {TODAY} to {PAY_DAY} · mirrors Agent Money", row(main, side, gap=40, a="flex-start") + bars, h=3190, top=top))
+    print(k.board("Money", "Money", f"supplier.html · tab 3 of 3 · {TODAY} to {PAY_DAY} · mirrors Agent Money", row(main, side, gap=40, a="flex-start", extra="padding-top: 16px") + bars, h=3206, top=top))

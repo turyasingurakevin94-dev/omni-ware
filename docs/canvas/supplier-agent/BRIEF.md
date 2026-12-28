@@ -1,5 +1,7 @@
 # Brief for every Supplier design agent
 
+> The first brief to the designers, kept as a record. Where it differs from the boards or `tools/`, the boards are right.
+
 You draw ONE board of the Supplier app in the **Agent app's** design language. Design only: touch no app code, no migration, no other
 board, no shared tool (`kit.py`, `day.py`, `handoffs.py`). The user is a trader at a market stall, on a cheap phone, who may read little.
 They will use this only if it is quicker than a phone call.

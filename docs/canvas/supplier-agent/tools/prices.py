@@ -84,7 +84,7 @@ def prices_hero(find=False):
 
 def list_head(offer=False):
     """The heading says once who hears a tap in this list."""
-    return row(txt("Your prices", 17, 700, INK, "white-space: nowrap"), mono(COUNT, 15, 600, SOFT), pt.gets("Moses", on=False), '<span style="flex: 1"></span>',
+    return row(txt("Your prices", 17, 700, INK, "white-space: nowrap"), "" if offer else mono(COUNT, 15, 600, SOFT), pt.gets("Moses", on=False), '<span style="flex: 1"></span>',
                pill("Offer", "line", "tag", 44, "padding: 0 13px 0 11px", "Offer an item") if offer else ic("chev", 18, 2.2, SOFT), gap=7, extra="padding: 0 4px; min-height: 28px")
 
 
@@ -133,9 +133,9 @@ p2 = k.phone(k.body(head2(), k.body(*lines2(), gap=8, pad="0"), gap=8, pad="12px
 
 
 # ── 3 · an item Moses wants ──────────────────────────────────────────────────
-def item(v=ITEM["price"], on="Price", focus="price"):
+def item(v=ITEM["price"], on="New price", focus="price"):
     """The shared editor. What he asked is a guide: the same box, grey, no pencil."""
-    e = pt.editor(ITEM["name"], "valley", ITEM["qty"], ITEM["unit"], v, new=None if v else "", on=on, focus=focus, words=("Price", "Out"), labels=("Asked", "Price"))
+    e = pt.editor(ITEM["name"], "valley", ITEM["qty"], ITEM["unit"], v, new=None if v else "", on=on, focus=focus, words=("New price", "Out"), labels=("Asked", "Price"))
     if on == "Out": return e
     q = f"border: 1px solid {k.DASH}; border-radius: 14px; background: #fff"
     assert q in e
@@ -144,7 +144,7 @@ def item(v=ITEM["price"], on="Price", focus="price"):
 
 ITEM_TOTAL = ITEM["qty"] * ITEM["price"]
 assert ITEM_TOTAL == 420_000
-SI = f'Price · {n(ITEM["price"])}'
+SI = f'New price · {n(ITEM["price"])}'
 p3 = k.phone(k.body(pt.face_head("ML", "Moses asks", "Sourcing · 1 item", mins(ITEM_AT, ITEM_T), X, 44), item(), track("Listed"), gap=12, pad="12px 16px 0"),
              pt.foot(pt.slide(SI), "Moses", money=ITEM_TOTAL, extra=k.keypad(52, True), mode="dock"))
 
