@@ -27,10 +27,10 @@ def accounts(at):
     return col(bar, row(*[t(a) for a in day.ACC], gap=6), w, gap=8)
 
 
-def today_hero(greet, at):
+def today_hero(greet, at, moves=True):
     i, o = day.money_in(at), day.money_out(at)
     move = mono(f"{n(i, True)} in", 13, 600, MINT) + (mono(f"{n(-o)} out", 13, 600, ON) if o else "")
-    return k.hero(k.hello(greet, "Sat 17 Oct"), col(row(k.over("In hand"), row(move, gap=10), extra="justify-content: space-between"), k.big(n(day.book(at)), 36), gap=2), accounts(at))
+    return k.hero(k.hello(greet, "Sat 17 Oct"), col(row(k.over("In hand"), row(move if moves else "", gap=10), extra="justify-content: space-between; min-height: 18px"), k.big(n(day.book(at)), 36), gap=2), accounts(at))
 
 
 def ask(lead, title, sub, right="", *foot, sub_c=FAINT):
@@ -44,8 +44,8 @@ def ends(a, b): return row(a, b, extra="justify-content: space-between; min-heig
 def was_now(was, now, wsub="", nsub=""):
     """The bill it is on, struck, to the bill it belongs to."""
     def b(t, s, on):
-        c = f"background: {GOODBG}; color: {GOOD}" if on else f"background: {TILE}; color: {SOFT}"
-        return f'<span style="flex: 1; min-width: 0; height: 32px; border-radius: 10px; {c}; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; {"" if on else "text-decoration: line-through"}">{ic("check", 15, 2.4) if on else ""}{t}</span>'
+        c = f"background: #fff; color: {INK}; box-shadow: inset 0 0 0 1.5px {NAVY}" if on else f"background: {TILE}; color: {SOFT}"
+        return f'<span style="flex: 1; min-width: 0; height: 32px; border-radius: 10px; {c}; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; {"" if on else "text-decoration: line-through"}">{t}</span>'
     return row(b(was, wsub, False), ic("chev", 16, 2.4, FAINT), b(now, nsub, True), gap=6)
 
 
@@ -56,9 +56,9 @@ def pick(label, amt, on):
 
 
 def then_now(icon, label, a, b, tone=INK):
-    """An account before → after."""
-    return (f'<div style="flex: 1; min-width: 0; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 14px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">'
-            f'<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {SOFT}">{icon}{label}</span><span style="display: flex; align-items: baseline; gap: 6px">{mono(n(a), 13, 500, FAINT)}{mono("→", 13, 600, FAINT)}</span>{mono(n(b), 18, 600, tone)}</div>')
+    """An account before, struck → after."""
+    return (f'<div style="flex: 1; min-width: 0; height: 80px; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 14px; padding: 9px 12px; display: flex; flex-direction: column; justify-content: space-between">'
+            f'<span style="display: flex; align-items: center; gap: 6px; height: 18px; font-size: 12px; font-weight: 600; color: {SOFT}">{icon}{label}</span>{mono(n(a), 13, 500, FAINT, "text-decoration: line-through; line-height: 16px")}{mono(n(b), 18, 600, tone, "line-height: 22px")}</div>')
 
 
 def money_steps(at):
@@ -82,48 +82,65 @@ BACK, GAVE, PAID = day.TRIP["back"], day.TRIP["asked"], day.TRIP["paid"]
 REFUND = -next(x for x in day.LINES if x[4] == "refund")[2]
 DUE1, DUE2 = day.to_pay(T1, -99, 0), day.to_pay(T2, -99, 0)
 DUE_ROWS = [p for p in day.PAY if p[4] <= 0]
-assert sum(p[2] for p in DUE_ROWS) == DUE1 and DUE2 == 84_000
+LATE = sum(p[2] for p in DUE_ROWS if p[4] < 0)
+assert sum(p[2] for p in DUE_ROWS) == DUE1 == 2_344_000 and LATE == 1_240_000 and DUE2 == 0
 SENDS = day.SEND
 line_at = lambda t, who: next(x for x in day.LINES if x[0] == t and x[3].startswith(who))
 
 
+# ── what is done, newest first: time, title, signed amount (None sign = a move), who hears ───
+pays = [x for x in day.LINES if x[0] == "10:20"]
+amt = lambda t, who: line_at(t, who)[2]
+DONE = [("16:40", "Bank the cash", amt("16:40", "Bank the cash"), "Cash → Bank"), ("16:20", "Paid · #0560", amt("16:20", "Peter"), ("Peter",)), ("15:40", "Kyaligonza paid", amt("15:40", "Kyaligonza"), ("Grace",)),
+        ("15:10", "Mukono paid", amt("15:10", "Mukono"), ("Grace",)), ("15:05", "Refund given", -REFUND, ("Grace, Ruth",)), ("14:46", "Counted · agrees", -PAID, ("Denis",)),
+        ("12:10", "Bill recorded", None, ("Denis",)), ("11:45", "Gave", None, ("Denis",)), ("10:20", f"Paid {len(pays)}", sum(x[2] for x in pays), ("Peter",)), ("10:10", "Fuel", amt("10:10", "Fuel"), None),
+        ("09:52", "Corrected", None, ("Brian",)), ("09:50", "Corrected", None, ("Faith",)), *[("09:45", f"{s[0]} sent", None, None) for s in SENDS]]
+assert [d[0] for d in DONE] == sorted((d[0] for d in DONE), reverse=True)
+# every shilling Esther or Denis moved by 16:45 is in the list, once
+assert sum(d[2] for d in DONE if d[2] and d[1] != "Bank the cash") == sum(x[2] for x in day.LINES if x[0] <= T4 and x[5] in ("EA", "DO") and x[4] != "move")
+DONE_BY = lambda at: sum(d[0] <= at for d in DONE)
+
+
 # ── rows ─────────────────────────────────────────────────────────────────────
-def lubowa(action=None, sub=None, foot=None, sub_c=FAINT, lead=None):
-    return ask(lead or tile("LB", "blue"), LUB[3], sub or f"{n(LUB[2])} → {LUB_BILL[0]}", pill("Matches") if action is None else action,
-               ends(row(k.frm("BO"), k.chip("No bill", "warn"), gap=6), k.told("Brian", "Corrected")) if foot is None else foot, sub_c=sub_c)
+def lubowa(action=None, sub=None, below=None, sub_c=FAINT, lead=None, foot=""):
+    """Who hears is who sent it, so one line says both."""
+    return card(k.line(lead or tile("LB", "blue"), LUB[3], sub or f"{n(LUB[2])} → {LUB_BILL[0]}", pill("Matches") if action is None else action, sub_c,
+                       k.told("Brian", "Corrected") if below is None else below), foot and f'<div style="margin-top: 8px">{foot}</div>', pad="10px 12px")
 
 
 def ggaba():
+    tight = "padding: 0 13px"
     return ask(tile("GS", "blue"), A["customer"], f'{day.ACC["momo"]} · 08:55', mono(n(A["amount"]), 18), was_now(A["was"][0], A["now"][0]),
-               row(k.frm("FN"), '<span style="flex: 1"></span>', pill("Leave it", "line"), pill("Correct"), gap=6))
+               row(k.told("Faith", "Corrected"), '<span style="flex: 1"></span>', pill("Leave it", "soft", extra=tight), pill("Correct", extra=tight), gap=6))
 
 
 def to_send():
-    """One queue: the next to go is on the row, the rest wait as faces."""
+    """One queue: the next to go is on the row, the count says how many."""
     a = SENDS[0]
-    ini = "".join(f'<span style="margin-left: {-6 if i else 6}px; border-radius: 999px; border: 2px solid #fff; width: 22px; height: 22px; background: {TILE}; font-size: 9px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{t}</span>' for i, t in enumerate(("KS", "GS")))
-    assert [s[2][0] for s in SENDS[1:]] == ["K", "G"]
-    return card(k.line(tile("send", "warn"), f'<span style="display: flex; align-items: center; height: 24px">To send&nbsp;{mono(len(SENDS), 16, 600, WARN)}{ini}</span>', f"{short(a[2])} · {a[0]} {n(a[3])}", pill("Send")), pad="10px 12px")
+    return card(k.line(tile("send", "warn"), f'To send · {mono(len(SENDS), 15, 600, INK)}', f"{short(a[2])} · {n(a[3])}", pill("Send"), below=k.told("Grace", "Bill sent")), pad="10px 12px")
+
+
+def to_pay_row():
+    return card(row(grow(txt("To pay today", 15, 700), mono(f"Late {n(LATE)}", 12, 600, WARN), gap=0), mono(n(DUE1) + " ›", 16, 600, INK), extra="min-height: 46px"), pad="2px 14px")
 
 
 def denis_row():
-    return ask(k.av("DO", 40), "Denis is back", f"{n(GAVE)} − {n(PAID)}", mono(n(BACK), 18, 600, GOOD),
-               k.bar([(PAID / GAVE, DASH), (BACK / GAVE, GOOD)], 8),
-               row(mono(f"{len(day.TRIP['stops'])} stops", 12, 500, SOFT), '<span style="flex: 1"></span>', k.told("Denis", "Counted"), pill("Count"), gap=10))
+    return ask(k.av("DO", 40), "Denis is back", f"{n(GAVE)} − {n(PAID)}", mono(n(BACK), 18),
+               k.bar([(PAID / GAVE, DASH), (BACK / GAVE, NAVY)], 8), row(k.told("Denis", "Counted"), '<span style="flex: 1"></span>', pill("Count"), gap=10))
 
 
-def refund_row():
-    return ask(tile("back2", "warn"), "Refund · Kato", "#0545 voided", mono(n(REFUND), 18, 600, WARN),
-               row(k.frm("RN"), '<span style="flex: 1"></span>', pill("Give refund"), gap=10))
+def refund_row(foot=None):
+    return ask(tile("back2", "warn"), "Refund · Kato", "Ruth voided #0545", mono(n(REFUND), 18),
+               foot or row(k.told("Grace, Ruth", "Refund given"), '<span style="flex: 1"></span>', pill("Give refund"), gap=6))
 
 
 # ── 1 · morning ──────────────────────────────────────────────────────────────
 p1 = k.phone(today_hero("Good morning, Esther", T1),
-             k.body(k.sec("Needs you", str(2 + len(SENDS)), dot=True), lubowa(), ggaba(), to_send(), k.fold("To pay today", n(DUE1), WARN), gap=8, pad="10px 16px 0"), k.tabbar("Today"))
+             k.body(k.sec("Needs you", str(2 + len(SENDS)), dot=True), lubowa(), ggaba(), to_send(), to_pay_row(), gap=8, pad="10px 16px 0"), k.tabbar("Today"))
 
 # ── 2 · afternoon ────────────────────────────────────────────────────────────
 p2 = k.phone(today_hero("Good afternoon, Esther", T2),
-             k.body(k.sec("Needs you", "2", dot=True), denis_row(), refund_row(), k.fold("To pay today", n(DUE2), WARN), gap=8, pad="12px 16px 0"), k.tabbar("Today"))
+             k.body(k.sec("Needs you", "2", dot=True), denis_row(), refund_row(), k.fold("Done today", str(DONE_BY(T2))), gap=8, pad="12px 16px 0"), k.tabbar("Today"))
 
 # ── 3 · the count ────────────────────────────────────────────────────────────
 SH = [NAVY, "#5A6A9C", "#A9B4D2"]
@@ -132,48 +149,44 @@ assert drawer1 - drawer0 == BACK and day.with_denis(T3) == GAVE and day.with_den
 
 
 def trip_card():
-    st = "".join(f'<div style="display: flex; align-items: center; gap: 10px; min-height: 44px; border-top: 1px solid {LINE}"><span style="width: 10px; height: 10px; border-radius: 3px; background: {SH[i]}; flex: none"></span>{grow(txt(w, 14, 700), mono(o.replace(" ", " · "), 12, 500, FAINT), gap=0)}{mono(n(-v), 15)}</div>' for i, (w, v, o) in enumerate(day.TRIP["stops"]))
+    st = "".join(f'<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid {LINE}"><span style="width: 10px; height: 10px; border-radius: 3px; background: {SH[i]}; flex: none"></span>{grow(txt(w, 14, 700), mono(o.replace(" ", " · "), 12, 500, FAINT), gap=0)}{mono(n(-v), 15)}</div>' for i, (w, v, o) in enumerate(day.TRIP["stops"]))
     assert GAVE - sum(s[1] for s in day.TRIP["stops"]) == BACK
     return card(col(row(grow(txt("Gave", 15, 700), mono("Sat 17 Oct · 11:45", 12, 500, FAINT), gap=0), mono(n(GAVE), 18)),
-                    k.bar([(s[1] / GAVE, SH[i]) for i, s in enumerate(day.TRIP["stops"])] + [(BACK / GAVE, GOOD)], 12), gap=8), st,
-                f'<div style="border-top: 1.5px solid {INK}; padding-top: 10px; display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {GOOD}; flex: none"></span>{txt("Cash back", 15, 700, INK, "flex: 1")}{mono(n(BACK), 22, 600, GOOD)}</div>', pad="12px 14px")
+                    k.bar([(s[1] / GAVE, SH[i]) for i, s in enumerate(day.TRIP["stops"])] + [(BACK / GAVE, MINT)], 12), gap=8), st,
+                f'<div style="border-top: 1.5px solid {INK}; min-height: 46px; display: flex; align-items: center">{txt("Paid", 15, 700, INK, "flex: 1")}{mono(n(-PAID), 18)}</div>', pad="12px 14px 4px")
 
 
-def count_field(v, tag, tone, hot=False):
-    c = {"good": MINT, "warn": AMBER, "off": ON}[tone]
+def count_field(label, v, right, hot=False, key=False):
+    """The figure of a count. Before she counts it is what should come back, with Differs beside it."""
     b = f"2px solid {AMBER}" if hot else "1px solid rgba(255,255,255,.3)"
-    return (f'<button type="button" aria-label="Counted, tap to type" style="width: 100%; box-sizing: border-box; min-height: 60px; border-radius: 16px; border: {b}; background: rgba(255,255,255,.06); color: #fff; padding: 6px 14px; display: flex; align-items: center; gap: 10px; text-align: left">'
-            f'<span style="flex: 1; display: flex; flex-direction: column; gap: 0">{txt("Counted", 12, 600, ON)}{mono(v, 24, 600, "#fff" if v != "0" else ON)}</span><span style="display: inline-flex; align-items: center; gap: 5px; color: {c}; font-size: 14px; font-weight: 700">{ic({"good": "check", "warn": "alert", "off": "edit"}[tone], 17, 2.4)}{tag}</span></button>')
+    sq = f'<span style="width: 10px; height: 10px; border-radius: 3px; background: {MINT}"></span>' if key else ""
+    return (f'<div style="box-sizing: border-box; min-height: 64px; border-radius: 16px; border: {b}; background: rgba(255,255,255,.06); padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 10px">'
+            f'<span style="flex: 1; display: flex; flex-direction: column">{row(sq, txt(label, 12, 600, ON), gap=6)}{mono(v, 24, 600, "#fff" if v != "0" else ON)}</span>{right}</div>')
 
 
-def count_dock(v, tag, tone, slide, who="", inline=True, hot=False, *more):
-    return k.dock(count_field(v, tag, tone, hot), *more, who, slide, inline=inline)
+def tag(t, icon, c): return f'<span style="display: inline-flex; align-items: center; gap: 5px; padding-right: 6px; color: {c}; font-size: 14px; font-weight: 700">{ic(icon, 17, 2.4)}{t}</span>'
+def expected(right=None): return count_field("Cash back", n(BACK), pill("Differs", "ghost", "edit") if right is None else right, key=True)
 
 
-agrees = count_dock(n(BACK), "Agrees", "good", k.slide(f"{n(BACK)} counted"), k.told("Denis", "Counted · agrees", True), False)
+HEARS = f'<span style="font-size: 12px; font-weight: 600; color: {ON}; display: inline-flex; align-items: center; gap: 4px">{ic("bell", 13)}Denis</span>'  # his word, Counted, only after the slide
+ask_count = k.dock(expected(), HEARS, k.slide(f"{n(BACK)} counted"))
 p3 = k.phone(k.sheet(k.strip("Denis is back", "Trip · handed in 14:40", k.av("DO", 44)), trip_card(),
-                     row(then_now(ic("cash", 15), "Cash", drawer0, drawer1, GOOD), then_now(k.av("DO", 16), "With Denis", GAVE, 0), gap=8), gap=12), agrees)
+                     row(then_now(ic("cash", 15), "Cash", drawer0, drawer1), then_now(k.av("DO", 18), "With Denis", GAVE, 0), gap=8), gap=12), ask_count)
 
 # ── 4 · nothing waits ────────────────────────────────────────────────────────
-K = line_at("15:40", "Kyaligonza"); KOWES = day.owes("Kyaligonza & Sons", T4)
-DONE = [  # newest first: time, title, amount, who hears it
-    ("16:40", "Banked", 800_000, None), ("16:25", "Bonus paid", -line_at("16:25", "Peter")[2], ("Peter", "PS")), ("16:20", "Paid · #0560", line_at("16:20", "Peter")[2], ("Peter", "PS")),
-    ("15:40", "Kyaligonza paid", K[2], ("Grace", "GA")), ("15:10", "Mukono paid", line_at("15:10", "Mukono")[2], ("Grace", "GA")), ("15:05", "Refund given", REFUND, ("Grace, Ruth", "GA")),
-    ("14:46", "Counted · agrees", BACK, ("Denis", "DO")), ("12:10", "Bill recorded", 680_000, ("Denis", "DO")), ("11:45", "Gave", GAVE, ("Denis", "DO")), ("10:20", "Paid 2 bills", day.LINES[6][2] + day.LINES[7][2], None),
-    ("10:10", "Fuel", 40_000, None), ("09:52", "Corrected", LUB[2], ("Brian", "BO")), ("", "Corrected", A["amount"], ("Faith", "FN")), *[("", f"{s[0]} sent", s[3], ("Grace", "GA") if s[0] == "Bill" else None) for s in SENDS]]
-assert day.to_pay(T4, -99, 0) == 0 and day.with_denis(T4) == 0
+def done_row(d):
+    t, w, v, p = d
+    mv = isinstance(p, str)
+    who = "" if not p else txt(p, 12, 600, SOFT) if mv else f'<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: {SOFT}">{ic("bell", 13)}{p[0]}</span>'
+    fig = row(ic("swap", 14, 2, "#3A3F9B"), mono(n(abs(v)), 14, 600, "#3A3F9B"), gap=5) if mv else mono(n(v, True), 14, 600, GOOD if v > 0 else INK)
+    return row(mono(t, 12, 500, FAINT, "width: 38px; flex: none"), txt(w, 14, 700, INK, "white-space: nowrap"), who, '<span style="flex: 1"></span>', fig, gap=8, extra="min-height: 30px")
 
 
-def done_row(i):
-    t, w, v, p = DONE[i]
-    who = f'<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: {SOFT}">{ic("bell", 13)}{p[0]}</span>' if p else ""
-    return row(mono(t, 12, 500, FAINT, "width: 38px; flex: none"), txt(w, 14, 700, INK, "white-space: nowrap"), who, '<span style="flex: 1"></span>', mono(n(v), 14), gap=8, extra="min-height: 30px")
-
-
-SHOWN = [1, 2, 3, 5, 6]
-clear = card(row(f'<span style="width: 44px; height: 44px; flex: none; border-radius: 999px; background: {GOOD}; color: #fff; display: flex; align-items: center; justify-content: center">{ic("check", 24, 2.6)}</span>', txt("Nothing waits", 17, 700, GOOD, "flex: 1"), mono(f"{n(day.to_pay(T4, -99, 0))} to pay today", 13, 600, GOOD), gap=12), pad="10px 14px", extra=f"background: {GOODBG}; border-color: #BFE3CC")
-p4 = k.phone(today_hero("Good afternoon, Esther", T4),
-             k.body(clear, money_steps(T4), k.sec("Done today", f"{len(DONE)}", link=True), card(*[done_row(i) for i in SHOWN], pad="6px 12px"), gap=10, pad="12px 16px 0"), k.tabbar("Today"))
+SHOWN = 4
+more = f'<button type="button" style="width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid {LINE}; background: none; display: flex; align-items: center; justify-content: space-between; color: {INK}; font-size: 14px; font-weight: 700"><span>{len(DONE) - SHOWN} more</span>{ic("chev", 18, 2, FAINT)}</button>'
+clear = card(row(f'<span style="width: 36px; height: 36px; flex: none; border-radius: 999px; background: {GOOD}; color: #fff; display: flex; align-items: center; justify-content: center">{ic("check", 24, 2.6)}</span>', txt("Nothing waits", 17, 700, GOOD, "flex: 1"), mono(f"{n(day.to_pay(T4, -99, 0))} to pay today", 13, 600, GOOD), gap=12), pad="9px 14px", extra=f"background: {GOODBG}; border-color: #BFE3CC")
+p4 = k.phone(today_hero("Good afternoon, Esther", T4, moves=False),
+             k.body(clear, money_steps(T4), k.sec("Done today", str(len(DONE))), card(*[done_row(d) for d in DONE[:SHOWN]], more, pad="5px 12px 0"), gap=10, pad="12px 16px 0"), k.tabbar("Today"))
 
 # ── beside the phones: where the pills lead ──────────────────────────────────
 r0, r1 = day.drawer("15:04"), day.drawer("15:05")
@@ -182,7 +195,7 @@ assert r0 - r1 == REFUND
 
 def refund_dock(sl, on="Cash", tail=None):
     return k.dock(row(grow(txt("Refund", 12, 600, ON), txt("Kato · #0545", 14, 700, "#fff")), mono(n(REFUND), 22, 600, "#fff")), k.seg([("Cash", "cash"), ("Mobile", "phone"), ("Bank", "bank")], on, True),
-                  row(k.told("Grace, Ruth", "Refund given", True)) if tail is None else tail, sl, inline=True)
+                  k.told("Grace, Ruth", "Refund given", True) if tail is None else tail, sl, inline=True)
 
 
 def piece(label, note, *inner):
@@ -194,7 +207,7 @@ SHORT, OVER = 5_000, 20_000
 side = col('<div style="width: 360px; height: 440px; box-sizing: border-box; background: #fff; border: 1px solid ' + LINE + '; border-radius: 16px; padding: 16px"><!--SCORES--></div>',
            piece("2 · Give refund · 15:05", "Give refund 1 + slide · Cash is picked", k.strip("Kato Construction", "#0545 voided", tile("KC", "warn", 44)),
                  row(then_now(ic("cash", 15), "Cash", r0, r1), gap=8), refund_dock(k.slide("Give refund"))),
-           piece("3 · Differs · type it", "the gap is booked by the same slide", count_dock(n(BACK - SHORT), f"{n(SHORT)} short", "warn", k.slide(f"{n(BACK - SHORT)} counted"), k.told("Denis, Ruth", f"{n(SHORT)} short", True), True, True, k.keypad(44, True))),
+           piece("3 · Differs · type it", "the gap is booked by the same slide", k.dock(count_field("Counted", n(BACK - SHORT), tag(f"{n(SHORT)} short", "alert", "#F0A8A0"), True), k.keypad(44, True), k.told("Denis, Ruth", f"{n(SHORT)} short", True), k.slide(f"{n(BACK - SHORT)} counted"), inline=True)),
            piece("3 · Another trip · paid over", f"{handoffs.B('Pay Denis what he paid over')[0]} → {handoffs.B('Pay Denis what he paid over')[1]} · the same slide pays him",
                  card(row(grow(txt("Gave", 12, 600, SOFT), mono(n(500_000), 15)), grow(txt("Paid", 12, 600, SOFT), mono(n(500_000 + OVER), 15)), grow(txt("Paid over", 12, 600, SOFT), mono(n(OVER), 15, 600, WARN)))),
                  k.dock(row(k.av("DO", 36), grow(txt("Paid over", 12, 600, ON), k.told("Denis", f"Paid back {n(OVER)}", True)), mono(n(OVER), 22, 600, AMBER)), k.slide(f"Pay Denis {n(OVER)}"), inline=True)), gap=18, extra="padding-top: 23px")
@@ -204,34 +217,30 @@ side = col('<div style="width: 360px; height: 440px; box-sizing: border-box; bac
 def title(num, t): return row(f'<span style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{num}</span>', txt(t, 17, 700), gap=10)
 
 
-def pressed(t):  # the knob is over the words: only the button's name keeps them
-    return k.slide(t, "pressed").replace(f">{t}</span>", "></span>")
-
-
 keep = k.chip("Not sent yet", "warn", "clock")
 s1 = k.states({
     "default": lubowa(), "pressed": lubowa(pill("Matches", "pressed")),
-    "disabled": lubowa(pill("Matches", "off"), f"{n(LUB[2])} · which bill?", row(pick(LUB_BILL[0], LUB_BILL[1], False), pick(LUB_OTHER[0], LUB_OTHER[1], False))),
-    "sending": lubowa(pill("", "busy", "spin", label="Sending"), foot=ends(k.frm("BO"), txt("Sending…", 12, 700, SOFT))),
-    "success": k.toast(f"Corrected · {n(LUB[2])}<br>{k.told('Brian', 'Corrected', True)}") + ggaba(),
-    "error": lubowa(pill("Try again"), "Did not save", k.banner("Nothing changed", "", "bad", "alert"), BAD, tile("LB", "bad")),
-    "offline": lubowa(pill("Undo", "line", "undo"), foot=ends(k.frm("BO"), keep), lead=tile("wifi", "warn")),
+    "disabled": lubowa(pill("Matches", "off"), f"{n(LUB[2])} · which bill?", "", foot=row(pick(LUB_BILL[0], LUB_BILL[1], False), pick(LUB_OTHER[0], LUB_OTHER[1], False))),
+    "sending": lubowa(pill("", "busy", "spin", label="Sending"), below=txt("Sending…", 12, 700, SOFT)),
+    "success": k.toast(f"Corrected · {n(LUB[2])}<br>{k.told('Brian', 'Corrected', True, True)}") + ggaba(),
+    "error": lubowa(pill("Try again"), "Not saved", txt("Nothing changed", 12, 700, INK), BAD, tile("LB", "bad")),
+    "offline": lubowa(pill("Undo", "line", "undo"), below=keep, lead=tile("wifi", "warn")),
     "empty": clear}, {"default": "3 → 1", "pressed": "pill darkens", "disabled": "two bills fit · pick one first", "sending": "the row holds its place", "success": "10 s to undo · the next row moves up", "error": "the row stays", "offline": "sends itself when signal is back", "empty": "phone 4"})
 s2 = k.states({
-    "default": refund_dock(k.slide("Give refund")), "pressed": refund_dock(pressed("Give refund")),
+    "default": refund_dock(k.slide("Give refund")), "pressed": refund_dock(k.slide("Give refund", "pressed")),
     "disabled": refund_dock(k.slide("Cash or Mobile?", "off"), "", tail=""), "sending": refund_dock(k.slide("Sending…", "busy"), tail=""),
-    "success": card(row(tile("check", "good", 44), grow(txt("Refund given", 17, 700, GOOD), mono(f"{n(REFUND)} cash · 15:05", 12, 500, SOFT))), pad="14px") + row(then_now(ic("cash", 15), "Cash", r0, r1)) + row(k.told("Grace, Ruth", "Refund given")),
+    "success": card(row(tile("check", "good", 44), grow(txt("Refund given", 17, 700, GOOD), mono(f"{n(REFUND)} cash · 15:05", 12, 500, SOFT))), pad="14px") + row(then_now(ic("cash", 15), "Cash", r0, r1)) + row(k.told("Grace, Ruth", "Refund given", done=True)),
     "error": k.banner("Not given. Cash did not change", "", "bad", "alert") + refund_dock(k.slide("Try again", "ready", "retry"), tail=""),
-    "offline": k.banner("Not sent yet", "Kept on this phone", "warn", "wifi") + ask(tile("back2", "warn"), "Refund · Kato", "#0545 voided", mono(n(REFUND), 18, 600, WARN), row(keep)),
+    "offline": k.banner("Not sent yet", "Kept on this phone", "warn", "wifi") + refund_row(row(keep)),
     "empty": k.empty("back2", "No refund waits")}, {"default": "Cash is picked", "disabled": "no account picked", "success": "books it when the cash leaves", "error": "nothing booked", "offline": "one key: it can't be paid twice"})
-cnt = lambda sl, who=None: count_dock(n(BACK), "Agrees", "good", sl, k.told("Denis", "Counted · agrees", True) if who is None else who)
+cnt = lambda sl, right=None, who=HEARS: k.dock(expected(right), who, sl, inline=True)
 s3 = k.states({
-    "default": cnt(k.slide(f"{n(BACK)} counted")), "pressed": cnt(pressed(f"{n(BACK)} counted")),
-    "disabled": count_dock("0", "Type it", "off", k.slide("Count the cash", "off")), "sending": cnt(k.slide("Sending…", "busy"), ""),
-    "success": card(row(tile("check", "good", 44), grow(txt("Counted · agrees", 17, 700, GOOD), mono(f"{n(BACK)} · {T3B}", 12, 500, SOFT))), pad="14px") + row(then_now(ic("cash", 15), "Cash", drawer0, drawer1, GOOD), then_now(k.av("DO", 16), "With Denis", GAVE, 0)) + row(k.told("Denis", "Counted · agrees")),
-    "error": k.banner("Not counted. Your figure is kept", "", "bad", "alert") + cnt(k.slide("Try again", "ready", "retry"), ""),
+    "default": cnt(k.slide(f"{n(BACK)} counted")), "pressed": cnt(k.slide(f"{n(BACK)} counted", "pressed")),
+    "disabled": k.dock(count_field("Counted", "0", tag("Type it", "edit", ON), True), k.slide("Count the cash", "off"), inline=True), "sending": cnt(k.slide("Sending…", "busy"), "", ""),
+    "success": card(row(tile("check", "good", 44), grow(txt("Counted · agrees", 17, 700, GOOD), mono(f"{n(BACK)} · {T3B}", 12, 500, SOFT))), pad="14px") + row(then_now(ic("cash", 15), "Cash", drawer0, drawer1, GOOD), then_now(k.av("DO", 18), "With Denis", GAVE, 0)) + row(k.told("Denis", "Counted · agrees", done=True)),
+    "error": k.banner("Not counted. Nothing booked", "", "bad", "alert") + cnt(k.slide("Try again", "ready", "retry"), who=""),
     "offline": k.banner("Not sent yet", "Kept on this phone", "warn", "wifi") + ask(k.av("DO", 40), "Denis is back", f"{n(BACK)} · Counted", keep),
-    "empty": k.empty("wallet", "Nothing with Denis")}, {"default": "3 → 2", "disabled": "the figure was cleared", "success": "a trip is counted once", "error": "nothing booked", "offline": "sends itself when signal is back"})
+    "empty": k.empty("wallet", "Nothing with Denis")}, {"default": "3 → 2", "disabled": "Differs tapped · nothing typed yet", "success": "a trip is counted once", "error": "nothing booked", "offline": "sends itself when signal is back"})
 
 b = lambda j: " → ".join(map(str, handoffs.B(j)))
 phones = row(k.page(1, "Morning", T1, p1, f"Matches {b('Match a mobile payment to its bill')} · Correct {b('Sales asks to correct')} · Send {b('Send a bill')}"),
@@ -241,4 +250,4 @@ phones = row(k.page(1, "Morning", T1, p1, f"Matches {b('Match a mobile payment t
 main = col(phones, title("1 · 4", "Needs you row · Undo 10 s"), s1, title("2", "Give refund · slide"), s2, title("3", "Count · slide"), s3, gap=20, extra="width: 1560px; flex: none")
 bars = k.taps([(j, *handoffs.B(j)) for j in ("Match a mobile payment to its bill", "Sales asks to correct", "Send a bill", "Count a trip's cash", "Pay Denis what he paid over")])
 top = col(k.ids("Comes in", [("3 4", "Being checked"), (8, "Bill to send"), (9, "Refund"), (18, "Cash back")], "in"), k.ids("Goes back", [("3 4", "Corrected"), (8, "Bill sent"), (9, "Refund given"), (18, "Counted")], "out"), gap=8, extra="align-items: flex-end")
-print(k.board("Today", "Today", "accounts.html · tab 1 of 4 · Sat 17 Oct · mirrors Agent Today", row(main, side, gap=40, a="flex-start") + bars, h=3056, top=top))
+print(k.board("Today", "Today", "accounts.html · tab 1 of 4 · Sat 17 Oct · mirrors Agent Today", row(main, side, gap=40, a="flex-start") + bars, h=3070, top=top))

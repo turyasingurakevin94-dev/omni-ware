@@ -60,7 +60,7 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 | 16 | Supplier credit | 6 | 5 | Bills · supplier · They owe us · amount · Record |
 | 17 | Pay a bonus | 3 | 2 | Bills · slide |
 | 18 | Cash an agent brings | 3 | 2 | Count · slide |
-| 19 | Goods left with us, sold | 3 | 2 | Bills · slide |
+| 19 | Goods left with us, sold | 3 | 2 | Bills · slide, on the day |
 | 20 | Wages and rent | 3 | 2 | Bills · slide, on the day |
 | 21 | One person's day off | 6 | 4 | Bills · Wages · the day · Save |
 | 22 | Rent alone | 9 | 3 | Bills · Rent · slide |
@@ -77,14 +77,14 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 | 33 | Ask Ruth for a credit note | 5 | 4 | Owed · customer · the bill · Damaged |
 | 34 | Close the day, all agree | 6 | 5 | Cash book · cash count · Same · Same · slide |
 | 35 | Find and book a gap | 2 | 0 | booked by the same slide |
-| 36 | Send the day's pictures | 3 | 1 | Send, both in one share |
+| 36 | Send the day's pictures | 3 | 2 | Send · Send: who owes, then the day |
 | 37 | Close a missed day | 6 | 5 | Count · three counts · slide |
 | 38 | Open a closed day again | 4 | 3 | Cash book · the day · slide |
 | 39 | Opening balance | 5 | 4 | Cash book · the first day · amount · Save |
-| | **39 jobs** | **158** | **107** | |
+| | **39 jobs** | **158** | **108** | |
 <!-- end:taps -->
 
-- **The whole close with a gap and the pictures: 11 → 6.** Six counts: Cash book, the cash, Same, Same, slide, Send.
+- **The whole close with a gap and the pictures: 11 → 7.** Seven counts: Cash book, the cash, Same, Same, slide, Send who owes, Send the day.
 - From 18:00 the Cash book tab opens on the count. Closed earlier, it is one tap more.
 - One job stays at 1: giving trip cash is one tap today. It gains Undo, and now it is in the books.
 - "Loan paid back" and "Wages and rent" are 2 on the day they fall due, when they are already ticked. Paid early they are 3.
@@ -93,7 +93,7 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 - Paper bill by hand: today's 6 forces a photo; the photo is now optional.
 - Two that count 0 are gone as jobs: they happen inside the count and inside the close.
 
-**Now possible, not before:** ask Ruth for a limit or terms · pay last month's wages · pay part of a wage · correct a cost or a move · the owner takes money out · close a past day with a gap · take payment on an order not billed yet.
+**Now possible, not before:** give a refund that Ruth's void or cancel left due (2: Give refund, slide) · ask Ruth for a limit or terms · pay last month's wages · pay part of a wage · correct a cost or a move · the owner takes money out · close a past day with a gap · take payment on an order not billed yet.
 
 ## The size of it
 

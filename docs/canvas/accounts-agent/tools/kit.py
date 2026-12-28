@@ -16,6 +16,7 @@ PEOPLE = {
     "MK": ("#E4F4EA", "#0F6B43", "Musa", "Store"), "JN": ("#FDEEE1", "#7A4A02", "Joy", "Store"),
     "PS": ("#FDEEE1", "#7A4A02", "Peter", "agent"), "AN": ("#E4F4EA", "#0F6B43", "Aisha", "agent"),
     "ML": ("#F1EEE8", "#1C2233", "Moses", "Sourcing"), "JM": ("#F1EEE8", "#1C2233", "Joseph", "Owner"),
+    "SS": ("#E8EBF0", "#3D4A5C", "Ssali", "Driver"), "HS": ("#DCEAF8", "#1A5A8A", "Hassan", "Driver"),
 }
 
 I = {
@@ -88,7 +89,7 @@ def av(i, s=28, ring=""):
     bg, fg = PEOPLE[i][:2]
     r = f"box-shadow: 0 0 0 2px {ring};" if ring else ""
     return (f'<span aria-hidden="true" style="width: {s}px; height: {s}px; flex: none; border-radius: 999px; background: {bg}; color: {fg}; '
-            f'display: flex; align-items: center; justify-content: center; font-size: {max(9, round(s * .36))}px; font-weight: 700; {r}">{i}</span>')
+            f'display: flex; align-items: center; justify-content: center; font-size: {max(10, round(s * .36))}px; font-weight: 700; {r}">{i}</span>')
 
 
 TONES = {"plain": (TILE, INK), "good": (GOODBG, GOOD), "warn": (WARNBG, WARN), "bad": (BADBG, BAD), "blue": ("#E4E6FA", "#3A3F9B"), "navy": (NAVY, "#FFFFFF")}
@@ -128,18 +129,18 @@ def chip(t, tone="plain", icon=""):
 def frm(i, ref="", verb="From"):
     """Where it came from: 'From Grace · #0555'."""
     r = f' · <span style="{MF}">{ref}</span>' if ref else ""
-    return f'<span style="flex: none; height: 24px; padding: 0 9px 0 3px; border-radius: 999px; background: {TILE}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap">{av(i, 18)}{verb} {PEOPLE[i][2]}{r}</span>'
+    return f'<span style="flex: none; height: 24px; padding: 0 9px 0 3px; border-radius: 999px; background: {TILE}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap">{av(i, 20)}{verb} {PEOPLE[i][2]}{r}</span>'
 
 
-def told(who, words, on=False):
-    """A real push: bell + who + the exact agreed words they get."""
-    c, w = (ON, MINT) if on else (SOFT, GOOD)
+def told(who, words, on=False, done=False):
+    """A real push: bell + who + the exact agreed words they get. Green only once it is done."""
+    c, w = (ON, MINT if done else "#fff") if on else (SOFT, GOOD if done else INK)
     return f'<span style="font-size: 12px; font-weight: 600; color: {c}; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap">{ic("bell", 13)}{who} · <span style="color: {w}; font-weight: 700">{words}</span></span>'
 
 
-def sees(who, words, on=False):
+def sees(who, words, on=False, done=False):
     """No push: what another app only shows."""
-    c, w = (ON, MINT) if on else (SOFT, GOOD)
+    c, w = (ON, MINT if done else "#fff") if on else (SOFT, GOOD if done else INK)
     return f'<span style="font-size: 12px; font-weight: 600; color: {c}; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap">{ic("eye", 13)}{who} · <span style="color: {w}; font-weight: 700">{words}</span></span>'
 
 
@@ -166,7 +167,7 @@ def need(lead, title, sub="", action="", below="", sub_c=FAINT):
 
 
 def sec(title, right="", dot=False, link=False):
-    d = f'<span style="width: 8px; height: 8px; border-radius: 999px; background: {RED}; flex: none"></span>' if dot else ""
+    d = f'<span style="width: 8px; height: 8px; border-radius: 999px; background: {NAVY}; flex: none"></span>' if dot else ""
     r = mono(right + (" ›" if link else ""), 13, 600, SOFT) if right != "" else ""
     return f'<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; min-height: 24px"><span style="display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700">{d}{title}</span>{r}</div>'
 
@@ -204,13 +205,14 @@ def big(v, size=36, c="#fff", unit="UGX"):
 TABS = [("Today", "sun"), ("Owed", "people"), ("Bills", "bill"), ("Cash book", "book")]
 
 
-def tabbar(on="Today", badge=""):
+def tabbar(on="Today", badge="", plus=RED):
+    """plus=NAVY on a tab that holds a slide: same + in the same place, so the knob is the one red thing."""
     def t(name, i):
         a = name == on
         return (f'<button type="button" style="border: 0; background: none; padding: 0; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; '
                 f'color: {NAVY if a else FAINT}; font-size: 12px; font-weight: {700 if a else 600}; white-space: nowrap"{" aria-current=page" if a else ""}>{ic(i, 22, 2.4 if a else 1.8)}{name}</button>')
     b = f'<span style="position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{badge}</span>' if badge else ""
-    fab = f'<div style="display: flex; justify-content: center"><button type="button" aria-label="Money in, money out, move money" style="position: relative; width: 64px; height: 64px; padding: 0; margin-top: -26px; border-radius: 999px; border: 4px solid {BG}; box-sizing: content-box; background: {RED}; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(201,58,48,.35)">{ic("plus", 28, 2.4)}{b}</button></div>'
+    fab = f'<div style="display: flex; justify-content: center"><button type="button" aria-label="Money in, money out, move money" style="position: relative; width: 64px; height: 64px; padding: 0; margin-top: -26px; border-radius: 999px; border: 4px solid {BG}; box-sizing: content-box; background: {plus}; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 20px {"rgba(201,58,48,.35)" if plus == RED else "rgba(22,32,60,.25)"}">{ic("plus", 28, 2.4)}{b}</button></div>'
     return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: 1fr 1fr 84px 1fr 1fr; align-items: start; padding: 6px 8px 0; box-sizing: border-box">'
             f'{t(*TABS[0])}{t(*TABS[1])}{fab}{t(*TABS[2])}{t(*TABS[3])}</div>')
 
@@ -369,6 +371,9 @@ def board(fname, title, sub, inner, w=2040, h=1720, top=""):
 class Component extends DCLogic {{ renderVals() {{ return {{}}; }} }}
 </script></body></html>
 '''
+    if "<!--SCORES-->" in html:
+        import scores
+        html = html.replace("<!--SCORES-->", scores.panel(fname))
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", fname + ".dc.html")
     open(p, "w").write(html)
     return p

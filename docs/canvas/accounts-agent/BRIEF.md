@@ -37,7 +37,7 @@ Take payment · Paid · Deposit · Give change → Change given · Paid over · 
 Accounts are **Cash · Mobile · Bank**. A customer's bill is a **Bill**; a supplier's is a **bill** under the supplier's name. Order numbers `#0550`; a bill with no order in the data is named by its day ("Mon 14 Sep"). People by name, never "the Manager" or "the owner". Never: MoMo, round, invoice, ledger, consignor, variance, transfer, receipt (for money in), migration, task codes.
 
 ## The day
-Sat 17 Oct 2026, Esther Auma (EA), Mukasa Hardware. Moments: 09:40 morning · 10:20 pays suppliers · 11:32 Denis asks · 11:46 given · 12:10 Nakawa's delivery recorded · 14:20 #0545 voided · 14:46 Denis counted · 15:05 refund · 15:40 Kyaligonza pays · 16:20 Peter's cash · 18:05 the close · 18:12 closed. Run `python3 tools/day.py` for what every figure is then. A screen's clock and its figures must be the same moment.
+Sat 17 Oct 2026, Esther Auma (EA), Mukasa Hardware. Moments: 09:40 morning · 10:20 pays suppliers · 11:32 Denis asks · 11:46 given · 12:10 Nakawa's delivery recorded · 14:20 #0545 voided · 14:46 Denis counted · 15:05 refund · 15:40 Kyaligonza pays · 16:20 Peter brings an order's cash (his bonus went at 10:20) · 18:05 the close · 18:12 closed. Run `python3 tools/day.py` for what every figure is then. A screen's clock and its figures must be the same moment.
 
 ## The five areas
 | Board | File | Phones | Agent screens to match |

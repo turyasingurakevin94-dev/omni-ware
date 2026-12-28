@@ -12,8 +12,8 @@ One word per hand-off, the same on both phones. **NEW**: no push exists today.
 | # | From | What they send | One word | Push to Accounts | Esther | The one write | Push back |
 |---|---|---|---|---|---|---|---|
 | 1 | Grace, Sales | Takes a payment | **Paid** | `payment.taken` **NEW** "Kato paid · 1,200,000 cash · Grace" | nothing | `receive_payment` | — |
-| 2 | Grace, Sales | Counter sale | **Counter sale** | `payment.taken` **NEW** "Counter sales · 420,000 cash · Faith" | nothing | `counter_sale` | — |
-| 3 | Grace, Sales | A payment with no bill | **Being checked** | `payment.taken` **NEW** "Lubowa paid · 276,000 mobile · no bill" | Matches | `ow_correct_payment` | Brian · `payment.ask.decided` *(new words)* "Corrected · 276,000 on Tue 22 Sep" |
+| 2 | Faith, Sales | Counter sale | **Counter sale** | `payment.taken` **NEW** "Counter sales · 420,000 cash · Faith" | nothing | `counter_sale` | — |
+| 3 | Brian, Sales | A payment with no bill | **Being checked** | `payment.taken` **NEW** "Lubowa paid · 276,000 mobile · no bill" | Matches | `ow_correct_payment` | Brian · `payment.ask.decided` *(new words)* "Corrected · 276,000 on Tue 22 Sep" |
 | 4 | Faith, Sales | Asks to correct a payment | **Being checked** | `payment.ask` *(new words)* "Faith · Correct · Ggaba 600,000 was for Fri 9 Oct" | Correct · Leave it | `ow_correct_payment` | Faith · `payment.ask.decided` *(new words)* "Corrected · Kept as it was" |
 | 5 | Brian, Sales | Says a bill is already paid | **Being checked** | `payment.ask` *(new words)* "Brian · Already paid · Ggaba, Fri 9 Oct" | Move it · Still owed | `ow_correct_payment` | Brian · `payment.ask.decided` *(new words)* "Corrected · Still owed" |
 | 6 | Grace, Sales | Paid over: change or deposit | **Paid over** | `payment.ask` *(new words)* "Grace · Paid over 90,000 · Give change" | Give change · Deposit | `ow_settle_over` | Grace · `payment.ask.decided` *(new words)* "Change given · Deposit" |
@@ -34,10 +34,10 @@ One word per hand-off, the same on both phones. **NEW**: no push exists today.
 | 20 | Musa, Store | Checks in a supplier's delivery | **Bill to record** | `delivery.checked` *(new words)* "Bill to record · Nakawa · Cement 20 bags" | Record | `record_bill` | Denis · `bill.recorded` **NEW** "Bill recorded · Nakawa 680,000" |
 | 21 | Ruth, Manager | Keeps goods that were extra | **Bill to record** | `store.ask.decided` *(new words)* "Bill to record · Kiseka · 2 Y12 rebar kept" | Record | `record_bill` | Denis · `bill.recorded` **NEW** "Bill recorded · Kiseka 62,000" |
 | 22 | Ruth, Manager | Says goods we paid for never came | **Supplier owes us** | `trip.difference.decided` **NEW** "Owino owes us 28,000 · PVC pipe, 1 short" | Take it off | `record_bill` | Denis · `bill.recorded` **NEW** "Taken off Owino's next bill" |
-| 23 | Peter, agent | Asks for a bonus | **Bonus asked** | `agent.bonus.asked` **NEW** "Peter · Bonus asked · September · 84,000" | in the pay slide | `pay_bills` | Peter · `agent.paid` **NEW** "Bonus paid · 84,000" |
+| 23 | Peter, agent | Asks for a bonus | **Bonus asked** | `agent.bonus.asked` **NEW** "Peter · Bonus asked · September · 84,000" | slide · with the day's bills | `pay_bills` | Peter · `agent.paid` **NEW** "Bonus paid · 84,000" |
 | 24 | Peter, agent | Brings an order's cash | **Cash at the counter** | `agent.cash.coming` **NEW** "Peter brings 210,000 · #0560" | slide · 210,000 counted | `settle_agent` | Peter · `agent.paid` **NEW** "Paid · #0560" |
-| 25 | The app | The calendar: bills, rent, wages, loan | **To pay** | `pay.due` **NEW** "3 to pay today · 2,344,000" | slide · pay the ticked ones | `pay_bills` | — |
-| 26 | The app | A day left open | **Not closed** | `day.open` **NEW** "Fri 16 Oct is not closed" | Count, then slide | `close_day` | Joseph · `owner.digest` "in the log: Closed · 5,000 short" |
+| 25 | The app | The calendar: bills, rent, wages, loan | **To pay** | `pay.due` **NEW** "3 to pay today · 2,344,000" | slide · Pay 2,344,000 | `pay_bills` | — |
+| 26 | The app | A day left open | **Not closed** | `day.open` **NEW** "Fri 16 Oct is not closed" | Count, then slide | `close_day` | Joseph · `owner.digest` *(day's digest)* "in the log: Closed · 5,000 short" |
 <!-- end:handoffs -->
 
 Bills and statements go to the customer on WhatsApp; that message is their push. Statements show in Sales as "Statement sent · Sat 17 Oct" with no push. The owner gets no push for any one entry: every write leaves its line in the log, and the day's digest already goes out.
@@ -53,9 +53,9 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 | `counter_sale` | now + key | Money in and the sale | a key per sale |
 | `ow_correct_payment` | now, wider | Moves or changes one payment; takes payments with no bill, a new transaction ID, and closes the ask in the same write | the payment is one row; a closed day refuses |
 | `ow_settle_over` | now, wider | Change out, or a deposit; closes the ask in the same write | only while it is paid over |
-| `invoice_order` | now | What they owe, stock out, the suppliers' bills | billed once |
+| `invoice_order` | now, Ruth's | What they owe, stock out, the suppliers' bills | billed once |
 | `pay_refund` | NEW | Refund out, when the cash leaves the drawer. Void, cancel and credit note only mark it due | clears the due mark; a second slide finds nothing |
-| `raise_credit_note` | now, one split | Off what they owe first; only the rest is a refund due | quantity left on the line |
+| `raise_credit_note` | now, Ruth's; one split | Off what they owe first; only the rest is a refund due | quantity left on the line |
 | `give_trip_cash` | NEW | Moves cash from the drawer to With Denis. It is not spent yet, so no money out | only an ask that is still open |
 | `trip_cash_count` | now, mended | Money out per stop from what Denis paid, the change back in the drawer, any gap, or what we owe Denis | a trip is counted once |
 | `record_bill` | NEW | A supplier's bill (or what they owe us), from the goods the yard counted | one bill per supplier bill number and per delivery |
@@ -65,7 +65,7 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 | `close_day` | NEW | The three counts, any gap, and the close, together. The server checks count = book | a day is closed once |
 <!-- end:writes -->
 
-**The rule that removes most double booking: cash is booked when it moves.** A void, a cancel or a credit note only marks a refund as due; `pay_refund` books it when Esther hands it over. Giving Denis cash moves it from the drawer to "With Denis"; the count books what he spent.
+**The rule that removes most double booking: cash is booked when it moves.** A void, a cancel or a credit note only marks a refund as due; `pay_refund` books it when Esther hands it over. `pay_bills` takes each line from its own account, so a bonus in cash and a supplier from the bank go in one slide. Giving Denis cash moves it from the drawer to "With Denis"; the count books what he spent.
 
 ## 3. Where the apps disagree today
 

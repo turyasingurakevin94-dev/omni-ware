@@ -6,8 +6,8 @@ state of a push: now = sent today · word = sent today, its words change · new 
 # the one write (or "" when no money or record moves), push back (kind, state, to, words), money?
 H = [
  (1, "GA", "Takes a payment", "Paid", ("payment.taken", "new", "Kato paid · 1,200,000 cash · Grace"), "nothing", "receive_payment", ("", "", "", ""), True),
- (2, "GA", "Counter sale", "Counter sale", ("payment.taken", "new", "Counter sales · 420,000 cash · Faith"), "nothing", "counter_sale", ("", "", "", ""), True),
- (3, "GA", "A payment with no bill", "Being checked", ("payment.taken", "new", "Lubowa paid · 276,000 mobile · no bill"), "Matches", "ow_correct_payment", ("payment.ask.decided", "word", "Brian", "Corrected · 276,000 on Tue 22 Sep"), True),
+ (2, "FN", "Counter sale", "Counter sale", ("payment.taken", "new", "Counter sales · 420,000 cash · Faith"), "nothing", "counter_sale", ("", "", "", ""), True),
+ (3, "BO", "A payment with no bill", "Being checked", ("payment.taken", "new", "Lubowa paid · 276,000 mobile · no bill"), "Matches", "ow_correct_payment", ("payment.ask.decided", "word", "Brian", "Corrected · 276,000 on Tue 22 Sep"), True),
  (4, "FN", "Asks to correct a payment", "Being checked", ("payment.ask", "word", "Faith · Correct · Ggaba 600,000 was for Fri 9 Oct"), "Correct · Leave it", "ow_correct_payment", ("payment.ask.decided", "word", "Faith", "Corrected · Kept as it was"), True),
  (5, "BO", "Says a bill is already paid", "Being checked", ("payment.ask", "word", "Brian · Already paid · Ggaba, Fri 9 Oct"), "Move it · Still owed", "ow_correct_payment", ("payment.ask.decided", "word", "Brian", "Corrected · Still owed"), True),
  (6, "GA", "Paid over: change or deposit", "Paid over", ("payment.ask", "word", "Grace · Paid over 90,000 · Give change"), "Give change · Deposit", "ow_settle_over", ("payment.ask.decided", "word", "Grace", "Change given · Deposit"), True),
@@ -28,10 +28,10 @@ H = [
  (20, "MK", "Checks in a supplier's delivery", "Bill to record", ("delivery.checked", "word", "Bill to record · Nakawa · Cement 20 bags"), "Record", "record_bill", ("bill.recorded", "new", "Denis", "Bill recorded · Nakawa 680,000"), True),
  (21, "RN", "Keeps goods that were extra", "Bill to record", ("store.ask.decided", "word", "Bill to record · Kiseka · 2 Y12 rebar kept"), "Record", "record_bill", ("bill.recorded", "new", "Denis", "Bill recorded · Kiseka 62,000"), True),
  (22, "RN", "Says goods we paid for never came", "Supplier owes us", ("trip.difference.decided", "new", "Owino owes us 28,000 · PVC pipe, 1 short"), "Take it off", "record_bill", ("bill.recorded", "new", "Denis", "Taken off Owino's next bill"), True),
- (23, "PS", "Asks for a bonus", "Bonus asked", ("agent.bonus.asked", "new", "Peter · Bonus asked · September · 84,000"), "in the pay slide", "pay_bills", ("agent.paid", "new", "Peter", "Bonus paid · 84,000"), True),
+ (23, "PS", "Asks for a bonus", "Bonus asked", ("agent.bonus.asked", "new", "Peter · Bonus asked · September · 84,000"), "slide · with the day's bills", "pay_bills", ("agent.paid", "new", "Peter", "Bonus paid · 84,000"), True),
  (24, "PS", "Brings an order's cash", "Cash at the counter", ("agent.cash.coming", "new", "Peter brings 210,000 · #0560"), "slide · 210,000 counted", "settle_agent", ("agent.paid", "new", "Peter", "Paid · #0560"), True),
- (25, "", "The calendar: bills, rent, wages, loan", "To pay", ("pay.due", "new", "3 to pay today · 2,344,000"), "slide · pay the ticked ones", "pay_bills", ("", "", "", ""), True),
- (26, "", "A day left open", "Not closed", ("day.open", "new", "Fri 16 Oct is not closed"), "Count, then slide", "close_day", ("owner.digest", "now", "Joseph", "in the log: Closed · 5,000 short"), True),
+ (25, "", "The calendar: bills, rent, wages, loan", "To pay", ("pay.due", "new", "3 to pay today · 2,344,000"), "slide · Pay 2,344,000", "pay_bills", ("", "", "", ""), True),
+ (26, "", "A day left open", "Not closed", ("day.open", "new", "Fri 16 Oct is not closed"), "Count, then slide", "close_day", ("owner.digest", "log", "Joseph", "in the log: Closed · 5,000 short"), True),
 ]
 NAME = {"FN": "Faith, Sales", "GA": "Grace, Sales", "BO": "Brian, Sales", "RN": "Ruth, Manager", "EA": "Esther, Accounts", "DO": "Denis, Buyer", "MK": "Musa, Store", "PS": "Peter, agent", "": "The app"}
 
@@ -41,9 +41,9 @@ W = [
  ("counter_sale", "now + key", "Money in and the sale", "a key per sale"),
  ("ow_correct_payment", "now, wider", "Moves or changes one payment; takes payments with no bill, a new transaction ID, and closes the ask in the same write", "the payment is one row; a closed day refuses"),
  ("ow_settle_over", "now, wider", "Change out, or a deposit; closes the ask in the same write", "only while it is paid over"),
- ("invoice_order", "now", "What they owe, stock out, the suppliers' bills", "billed once"),
+ ("invoice_order", "now, Ruth's", "What they owe, stock out, the suppliers' bills", "billed once"),
  ("pay_refund", "NEW", "Refund out, when the cash leaves the drawer. Void, cancel and credit note only mark it due", "clears the due mark; a second slide finds nothing"),
- ("raise_credit_note", "now, one split", "Off what they owe first; only the rest is a refund due", "quantity left on the line"),
+ ("raise_credit_note", "now, Ruth's; one split", "Off what they owe first; only the rest is a refund due", "quantity left on the line"),
  ("give_trip_cash", "NEW", "Moves cash from the drawer to With Denis. It is not spent yet, so no money out", "only an ask that is still open"),
  ("trip_cash_count", "now, mended", "Money out per stop from what Denis paid, the change back in the drawer, any gap, or what we owe Denis", "a trip is counted once"),
  ("record_bill", "NEW", "A supplier's bill (or what they owe us), from the goods the yard counted", "one bill per supplier bill number and per delivery"),
@@ -73,7 +73,7 @@ T = [
  ("Supplier credit", 6, 5, "Bills · supplier · They owe us · amount · Record"),
  ("Pay a bonus", 3, 2, "Bills · slide"),
  ("Cash an agent brings", 3, 2, "Count · slide"),
- ("Goods left with us, sold", 3, 2, "Bills · slide"),
+ ("Goods left with us, sold", 3, 2, "Bills · slide, on the day"),
  ("Wages and rent", 3, 2, "Bills · slide, on the day"),
  ("One person's day off", 6, 4, "Bills · Wages · the day · Save"),
  ("Rent alone", 9, 3, "Bills · Rent · slide"),
@@ -90,7 +90,7 @@ T = [
  ("Ask Ruth for a credit note", 5, 4, "Owed · customer · the bill · Damaged"),
  ("Close the day, all agree", 6, 5, "Cash book · cash count · Same · Same · slide"),
  ("Find and book a gap", 2, 0, "booked by the same slide"),
- ("Send the day's pictures", 3, 1, "Send, both in one share"),
+ ("Send the day's pictures", 3, 2, "Send · Send: who owes, then the day"),
  ("Close a missed day", 6, 5, "Count · three counts · slide"),
  ("Open a closed day again", 4, 3, "Cash book · the day · slide"),
  ("Opening balance", 5, 4, "Cash book · the first day · amount · Save"),
@@ -105,7 +105,7 @@ assert all(h[4][0] for h in H)
 if __name__ == "__main__":
     import os, re
     d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../audit/accounts/")
-    st = {"now": "", "word": " *(new words)*", "new": " **NEW**", "off": " *(stop)*", "": ""}
+    st = {"now": "", "word": " *(new words)*", "new": " **NEW**", "log": " *(day's digest)*", "": ""}
     t1 = "| # | From | What they send | One word | Push to Accounts | Esther | The one write | Push back |\n|---|---|---|---|---|---|---|---|\n"
     for i, w, what, word, p, act, wr, q, m in H:
         back = f"{q[2]} · `{q[0]}`{st[q[1]]} \"{q[3]}\"" if q[0] else "—"

@@ -98,6 +98,22 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | No seller | Sales on invoices that name no salesperson (old records) | "not linked" | Manager R1 · DATA-06 |
 | Sales invoiced | The one sales figure: invoiced goods in the period, no delivery fees, no test records; Today and Margins show the same | "sold" for a different sum | Manager R1 · DATA-08 |
 | Sold (Sales' hero) | The person's own Sales invoiced this month; the bar's mint part is what is on the move and not invoiced yet, hatched while nothing is sold | Sold counting orders not invoiced | Cross-app R1 · X-4, SAL-6 |
+| In hand | Shop money in Cash, Mobile and Bank, and any with the Buyer | cash position; balance | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Cash · Mobile · Bank | The three places money is | MoMo; Mobile money; momo | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| With Denis | Trip cash given and not counted back; not in the drawer, not spent | in the drawer; short | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Give cash → Gave | Accounts hands over trip cash | Cash handed over; Cash for the trip is ready | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Cash back → Counted | What a trip brings back, then counted by Accounts | Should come back; settle its cash; the change and the receipts | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Agrees · Short · Over | A count against the book | variance; shortage; overage | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Closed · Not closed | A day whose three counts are in, or not | never closed; balanced | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Bill to send → Bill sent | A customer's bill waiting to go out, then shared | Invoiced — send it; INV-0548 | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Bill to record → Bill recorded | Goods the yard counted from a supplier, then on the books | a paper bill to record | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Goods left with us | A supplier's goods paid for only when they sell | consignor; consignment | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Refund → Refund given | Due when Ruth voids or cancels; booked when the cash leaves | paid back; to pay back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Correct → Corrected · Kept as it was | Accounts' two answers to an ask about a payment | Payment left as it is; the fix | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Change given | The answer to Give change | Change given back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Bonus asked → Bonus paid | An agent's month bonus | commission claim; claimed; settled | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Promise recorded | A customer's day to pay is written down. Kept means they paid | Keep the promise; Promise kept | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| To pay | Everything the shop must pay, by the day it falls due | we owe (three sums); payables | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Money on a phone | Shown only to the roles allowed to see it, enforced in SQL by role. The yard's phone gets no money at all. | hidden in the browser only | Store, before the loop (0159, 0160) |
 
 ## Time

@@ -19,14 +19,16 @@ WHO = sorted(day.DEBT, key=lambda w: -day.OLDEST[w])
 OWES1 = {w: day.owes(w, M1) for w in WHO}
 TOTAL = day.owed(M1); assert sum(OWES1.values()) == TOTAL
 assert all(max(b[2] for b in day.BILLS_OF[w]) == day.OLDEST[w] for w in WHO)
-BANDS = [("0–7 d", 0, 7, MINT), ("8–21 d", 8, 21, "#FFFFFF"), ("22–30 d", 22, 30, AMBER), ("over 30 d", 31, 999, "#F0A8A0")]
+BANDS = [("0–7 d", 0, 7, MINT), ("8–21 d", 8, 21, "#FFFFFF"), ("22–30 d", 22, 30, AMBER), ("30+ d", 31, 999, "#F0A8A0")]
 BAND = [sum(OWES1[w] for w in WHO if lo <= day.OLDEST[w] <= hi) for _, lo, hi, _ in BANDS]
 assert sum(BAND) == TOTAL and BAND == [878_000, 2_829_000, 662_000, 2_310_000]   # as the Manager's Money tab
+HEADS = [sum(lo <= day.OLDEST[w] <= hi for w in WHO) for _, lo, hi, _ in BANDS]; assert sum(HEADS) == len(WHO)
 LATE = [w for w in WHO if day.OLDEST[w] > HOLD]
 KS_BILLS = day.BILLS_OF[KS]; KS_OWES = day.owes(KS, M1); assert sum(b[1] for b in KS_BILLS) == KS_OWES
 PAID = next(x for x in day.LINES if x[0] == M3 and x[3] == KS); PAY = PAID[2]; ACCT = day.ACC[PAID[1]]
 CLEARS = next(b for b in KS_BILLS if b[1] == PAY); STAYS = [b for b in KS_BILLS if b is not CLEARS]
 AFTER = KS_OWES - PAY; assert AFTER == day.owes(KS, M3) == sum(b[1] for b in STAYS)
+CHECK = next(x[2] for x in day.LINES if x[3] == LB and x[0] <= M1); assert CHECK == 276_000 == -day.DEBT_MOVES[0][2]   # in at 09:31, no bill until 09:52
 # Ggaba at 11:30: Faith's ask is corrected, so 600,000 sits on Fri 9 Oct. What it owes has not moved.
 A = day.ASK; GS_OWES = day.owes(GS, M4)
 GS_BILLS = [day.BILLS_OF[GS][0]] + [(A[s][0], A[s][2], 16) for s in ("was", "now") if A[s][2]]
@@ -54,8 +56,8 @@ def agebar():
     """Age bar in the hero: money by oldest bill, a tick at 21 days, one figure under each band."""
     seg = "".join(f'<span style="flex: {v} 0 0; background: {c}; height: 100%"></span>' for v, (_, _, _, c) in zip(BAND, BANDS))
     at = sum(BAND[:2]) / TOTAL * 100
-    cells = "".join(f'<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: {ON}; white-space: nowrap"><i style="width: 8px; height: 8px; border-radius: 3px; background: {c}"></i>{t}</span>{mono(n(v), 13, 600, "#fff")}</span>' for v, (t, _, _, c) in zip(BAND, BANDS))
-    return (f'<div style="position: relative; padding-top: 20px"><span style="position: absolute; top: 0; left: {at:.1f}%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap">21 days</span>'
+    cells = "".join(f'<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: {ON}; white-space: nowrap"><i style="width: 8px; height: 8px; border-radius: 3px; background: {c}"></i>{t}<b aria-label="{h} customers" style="display: inline-flex; align-items: center; gap: 2px; color: #fff; font-weight: 700">{ic("user", 12, 2.4)}{h}</b></span>{mono(n(v), 13, 600, "#fff")}</span>' for v, h, (t, _, _, c) in zip(BAND, HEADS, BANDS))
+    return (f'<div style="position: relative; padding-top: 20px"><span style="position: absolute; top: 0; left: 0; font-size: 12px; font-weight: 600; color: {ON}">By oldest bill</span><span style="position: absolute; top: 0; left: {at:.1f}%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap">21 days</span>'
             f'<div style="height: 12px; border-radius: 999px; overflow: hidden; display: flex; gap: 2px">{seg}</div>'
             f'<span style="position: absolute; top: 17px; left: {at:.1f}%; width: 2px; height: 18px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px {NAVY}"></span></div>'
             f'<div style="display: flex; justify-content: space-between; margin-top: -4px">{cells}</div>')
@@ -100,12 +102,8 @@ def days_strip(on="", state=""):
     return f'<div style="display: flex; gap: 6px">{out}</div>'
 
 
-def bill_row(b, open_=True, lead="bill", t="plain", struck=False):
-    late = b[2] > HOLD
-    age = txt(days_(b[2]), 12, 700, tone(b[2])[1])
-    a = mono(n(b[1]), 15, 600, FAINT if struck else INK, "text-decoration: line-through;" if struck else "")
-    if struck: a = row(a, ic("chev", 14, 2, FAINT), mono("0", 17, 600, GOOD), gap=6)
-    return row(k.tile(lead, t, 36), grow(txt(b[0], 15, 700, INK, "white-space: nowrap"), age), a, ic("down", 18, 2, FAINT) if open_ else "", gap=10, extra="min-height: 44px")
+def bill_row(b):
+    return row(k.tile("bill", "plain", 36), grow(txt(b[0], 15, 700, INK, "white-space: nowrap"), txt(days_(b[2]), 12, 700, tone(b[2])[1])), mono(n(b[1]), 15), ic("down", 18, 2, FAINT), gap=10, extra="min-height: 44px")
 
 
 # ---- 1 · the list ---------------------------------------------------------------------
@@ -114,7 +112,8 @@ def debtor(w, owes, act=None, under=None, d=None):
     sub = row(mono(n(owes), 14), txt(days_(d), 12, 700, tone(d)[1], "white-space: nowrap"), gap=8)
     if under is None:
         under = ""
-        if w in PROMISED: under = row(ic("calendar", 13, 2, WARNINK), txt(f"Promised {PROMISED[w]}", 12, 700, WARNINK), gap=4)
+        if w == LB: under = row(f'<span style="width: 34px; height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: {WARN}"><i style="width: {CHECK / owes * 100:.0f}%; background: repeating-linear-gradient(135deg, {WARN} 0 1.5px, {WARNBG} 1.5px 4px)"></i></span>', txt(f"{n(CHECK)} being checked", 12, 700, WARNINK, "white-space: nowrap"), gap=6)
+        if w in PROMISED: under += row(ic("calendar", 13, 2, WARNINK), txt(f"Promised {PROMISED[w]}", 12, 700, WARNINK), gap=4)
         if w == GS: under = row(f'<span style="width: 56px">{k.bar([(OWES1[GS] / LIMIT, NAVY)], 6, LINE)}</span>', txt(f"{OWES1[GS] / LIMIT * 100:.0f}% of limit", 12, 600, SOFT, "white-space: nowrap"), gap=6)
     return row(ring(w, d), grow(txt(E(w), 15, 700, INK, "white-space: nowrap"), sub, under), pill("Take", label=f"Take payment, {E(w)}") if act is None else act, gap=12, extra="min-height: 46px")
 
@@ -122,7 +121,7 @@ def debtor(w, owes, act=None, under=None, d=None):
 p1 = k.phone(
     k.hero(row(row(txt("Owed", 26, 700, "#fff", "letter-spacing: -.01em"), mono(len(WHO), 18, 600, MINT), gap=8, a="baseline"), k.round_btn("search", "dark", label="Find a customer"), extra="justify-content: space-between"),
            k.big(n(TOTAL), 36), agebar(), extra="padding-top: 12px"),
-    k.body(k.chips([("All", len(WHO)), ("Late", len(LATE)), ("Promised", len(PROMISED))], "All"), k.sec("Oldest first"),
+    k.body(k.chips([("All", len(WHO)), ("Late", len(LATE)), ("Promised", len(PROMISED))], "All"),
            k.rows_card([debtor(w, OWES1[w]) for w in WHO])),
     k.tabbar("Owed"))
 
@@ -132,14 +131,14 @@ STMT = next(s for s in day.SEND if s[0] == "Statement" and s[2] == KS); assert S
 
 
 def statement(act=None, sub=None, t="plain", lead="bill"):
-    return card(row(k.tile(lead, t, 36), grow(txt("Statement", 15, 700), sub or mono(n(STMT[3]), 13, 600, SOFT)), pill("Send", icon="send") if act is None else act, gap=10), pad="8px 12px")
+    return card(row(k.tile(lead, t, 36), grow(txt("Statement", 15, 700), sub or txt("9 Sep to today", 12, 600, SOFT)), pill("Send", icon="send") if act is None else act, gap=10), pad="8px 12px")
 
 
 def promise(on="", state="", right=""):
-    return card(col(row(txt("Promise", 15, 700), right or mono(n(KS_OWES), 13, 600, SOFT), extra="justify-content: space-between; min-height: 24px"), days_strip(on, state), gap=8), pad="10px 12px 12px")
+    return card(col(row(txt("Promise", 15, 700), right or k.told("Ruth", "Promised"), extra="justify-content: space-between; min-height: 24px"), days_strip(on, state), gap=8), pad="10px 12px 12px")
 
 
-ks_head = who_head(KS, day.OLDEST[KS], "Grace · Brian sell here", k.round_btn("call", "dark", label="Call"), k.round_btn("x", "dark"))
+ks_head = who_head(KS, day.OLDEST[KS], "Grace sells here", k.round_btn("call", "dark", label="Call"), k.round_btn("x", "dark"))
 p2 = k.phone(
     navytop(ks_head,
             row(k.big(n(KS_OWES), 32), f'<span style="height: 26px; padding: 0 10px; border-radius: 999px; background: {AMBER}; color: {NAVY}; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap">{day.OLDEST[KS] - HOLD} days late</span>', extra="justify-content: space-between"),
@@ -151,9 +150,15 @@ p2 = k.phone(
 
 
 # ---- 3 · take payment -----------------------------------------------------------------
-def pick(items, on):
-    out = "".join(f'<button type="button" aria-pressed="{"true" if i == on else "false"}" style="flex: 1; height: 54px; border: 0; border-radius: 14px; padding: 0; background: {"#fff" if i == on else "transparent"}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">{txt(a, 12, 600, SOFT if i == on else ON, "white-space: nowrap")}{mono(n(v), 14, 600, NAVY if i == on else "#fff")}</button>' for i, (a, v) in enumerate(items))
-    return f'<div style="display: flex; gap: 2px; padding: 3px; border-radius: 17px; background: rgba(255,255,255,.1)">{out}</div>'
+def choose(on):
+    """The bills are the choice, oldest first: one tick, was -> 0; the last row is all of them."""
+    out = []
+    for name, v, sub in [(b[0], b[1], txt(days_(b[2]), 12, 700, tone(b[2])[1])) for b in KS_BILLS] + [(f"All {len(KS_BILLS)}", KS_OWES, "")]:
+        a = name == on
+        box = (f'<span style="width: 28px; height: 28px; flex: none; box-sizing: border-box; border-radius: 999px; {"background: " + NAVY if a else "border: 2px solid " + DASH}; color: #fff; display: flex; align-items: center; justify-content: center">{ic("check", 16, 3) if a else ""}</span>')
+        amt = row(mono(n(v), 14, 600, FAINT, "text-decoration: line-through;"), ic("chev", 14, 2, FAINT), mono("0", 17), gap=6) if a else mono(n(v), 15)
+        out.append(row(box, grow(txt(name, 15, 700), sub), amt, gap=12, extra="min-height: 44px"))
+    return k.rows_card(out)
 
 
 def ways(on):
@@ -171,8 +176,8 @@ SLIDE = f"Take {n(PAY)}"
 p3 = k.phone(
     navytop(who_head(KS, day.OLDEST[KS], "Take payment", k.round_btn("x", "dark")),
             row(k.big(n(PAY), 38), k.round_btn("edit", "dark", label="Type another amount"), extra="justify-content: space-between"),
-            pick([(CLEARS[0], PAY), (STAYS[0][0], STAYS[0][1]), ("All", KS_OWES)], 0), gap=10),
-    k.body(was_now, k.rows_card([bill_row(CLEARS, open_=False, lead="check", t="navy", struck=True)] + [bill_row(b, open_=False) for b in STAYS]), ways(ACCT), txn()),
+            gap=10),
+    k.body(choose(CLEARS[0]), was_now, ways(ACCT), txn()),
     k.dock(k.told("Grace", "Paid", True), k.slide(SLIDE)))
 
 
@@ -180,43 +185,39 @@ p3 = k.phone(
 HATCH = "repeating-linear-gradient(135deg, #8D99B5 0 5px, #5C6888 5px 10px)"
 
 
-def columns(h=86):
+def columns(h=156):
     """Would owe beside the limit now and the limit asked, to one scale (Agent Standing's podium)."""
     f = h / ASKED
-    def c(label, v, inner, lc=ON): return f'<span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px">{txt(label, 12, 700, lc, "white-space: nowrap")}{inner}</span>'
-    base = "width: 100%; box-sizing: border-box; border-radius: 10px 10px 0 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 7px"
-    would = (f'<span style="width: 100%; border-radius: 10px 10px 0 0; overflow: hidden; display: flex; flex-direction: column"><span style="height: {BUYING[1] * f:.0f}px; background: {HATCH}"></span>'
-             f'<span style="height: {GS_OWES * f:.0f}px; background: #fff; border-top: 2px solid {NAVY}; box-sizing: border-box; display: flex; justify-content: center; align-items: center">{mono(n(GS_OWES), 13, 600, NAVY)}</span></span>')
-    return (f'<div style="position: relative; display: flex; gap: 8px; align-items: flex-end">{c("Would owe", WOULD, would, "#fff")}'
-            f'{c("Limit now", LIMIT, f"""<span style="height: {LIMIT * f:.0f}px; background: rgba(255,255,255,.16); {base}">{mono(n(LIMIT), 13, 600, "#fff")}</span>""")}'
-            f'{c("Asked", ASKED, f"""<span style="height: {ASKED * f:.0f}px; background: {MINT}; {base}">{mono(n(ASKED), 13, 600, NAVY)}</span>""", MINT)}</div>')
-
-
-def opt(items, on):
-    out = "".join(f'<button type="button" aria-pressed="{"true" if i == on else "false"}" style="flex: 1 1 auto; height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid {NAVY if i == on else LINE}; background: {NAVY if i == on else "#fff"}; color: {"#fff" if i == on else INK}; {k.MF if i[0].isdigit() and "," in i else ""}; font-size: 14px; font-weight: 700; white-space: nowrap">{i}</button>' for i in items)
-    return f'<div style="display: flex; gap: 6px">{out}</div>'
+    lab = lambda t, c: txt(t, 12, 700, c, "white-space: nowrap")
+    c = lambda label, inner, lc=ON: f'<span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px">{lab(label, lc)}{inner}</span>'
+    base = "width: 100%; box-sizing: border-box; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 9px"
+    mid = "box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px"
+    would = (f'<span style="width: 100%; border-radius: 12px 12px 0 0; overflow: hidden; display: flex; flex-direction: column"><span style="height: {BUYING[1] * f:.0f}px; background: {HATCH}; {mid}"><span style="background: {NAVY}; border-radius: 6px; padding: 1px 6px">{mono(n(BUYING[1]), 13, 600, "#fff")}</span></span>'
+             f'<span style="height: {GS_OWES * f:.0f}px; background: #fff; border-top: 2px solid {NAVY}; {mid}">{lab("Owes", SOFT)}{mono(n(GS_OWES), 13, 600, NAVY)}</span></span>')
+    return (f'<div style="display: flex; gap: 8px; align-items: flex-end">{c(f"With {BUYING[0]}", would, "#fff")}'
+            f'{c("Limit now", f"""<span style="height: {LIMIT * f:.0f}px; background: rgba(255,255,255,.16); {base}">{mono(n(LIMIT), 13, 600, "#fff")}{lab(f"{n(WOULD - LIMIT)} over", AMBER)}</span>""")}'
+            f'{c("Asked", f"""<span style="height: {ASKED * f:.0f}px; background: {MINT}; {base}">{mono(n(ASKED), 13, 600, NAVY)}{lab(f"{n(ASKED - WOULD)} left", NAVY)}</span>""", MINT)}</div>')
 
 
 WHY = ["Entered twice", "Returned", "Damaged", "Wrong price"]
 
 
-def reasons(b, on="", state="", foot="", note=""):
+def reasons(b, on="", state="", note=""):
     """A bill opened in place: the reason is the button (Void: entered twice; Return: the rest)."""
-    out = ""
+    out = {}
     for w in WHY:
-        t = {"pressed": "pressed", "busy": "busy", "": "soft"}[state if state != "off" else ""] if w == on else ("off" if state in ("off", "busy") else "soft")
-        out += pill("" if t == "busy" else w, t, "spin" if t == "busy" else "", extra="padding: 0 6px; width: 100%", label=w)
+        t = {"pressed": "pressed", "busy": "busy"}[state] if w == on else ("off" if state in ("off", "busy") else "soft")
+        out[w] = pill("" if t == "busy" else w, t, "spin" if t == "busy" else "", extra="padding: 0 4px; flex: 1", label=w)
     return card(col(row(k.tile("bill", "plain", 36), grow(txt(b[0], 15, 700), note or txt(days_(b[2]), 12, 700, tone(b[2])[1])), mono(n(b[1]), 15), gap=10),
-                    f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">{out}</div>', foot, gap=9), pad="10px 12px 12px")
+                    k.told("Ruth", "Void asked"), row(out[WHY[0]]), k.told("Ruth", "Return asked"), row(*[out[w] for w in WHY[1:]], gap=6), gap=8), pad="10px 12px 12px")
 
 
 ASKBTN = f"Ask Ruth · {n(ASKED)} · {TERMS}"
-BIG = max(GS_BILLS, key=lambda b: b[1])
 p4 = k.phone(
     navytop(who_head(GS, day.OLDEST[GS], "Ask Ruth", k.round_btn("x", "dark")),
-            row(k.big(n(WOULD), 30), row(f'<i style="width: 12px; height: 12px; border-radius: 3px; background: {HATCH}"></i>', txt(f'with <span style="{k.MF}">{BUYING[0]}</span>', 13, 600, ON), gap=6), extra="justify-content: space-between"), columns(), gap=10).replace("padding: 10px 20px 16px", "padding: 10px 20px 0"),
-    k.body(opt(["2,500,000", n(ASKED), "4,000,000"], n(ASKED)), k.seg([("7 days", ""), (TERMS, ""), ("30 days", "")], TERMS),
-           opt(["Pays every 2 weeks", "Big order"], "Pays every 2 weeks"), k.sec("Or a bill", str(len(GS_BILLS))), reasons(BIG), gap=8),
+            col(k.over("Would owe"), k.big(n(WOULD), 34), gap=2), columns(), gap=12).replace("padding: 10px 20px 16px", "padding: 10px 20px 0"),
+    k.body(*[col(txt(t, 13, 700, SOFT, "padding: 0 4px"), k.seg([(i, "") for i in items], on), gap=5) for t, items, on in (
+        ("Limit", ["2,500,000", n(ASKED), "4,000,000"], n(ASKED)), ("Days to pay", ["7 days", TERMS, "30 days"], TERMS), ("Why", ["Pays every 2 weeks", "Big order"], "Pays every 2 weeks"))], gap=9),
     k.dock(k.told("Ruth", "Credit asked", True), k.white_btn(ASKBTN)))
 
 # ---- states ---------------------------------------------------------------------------
@@ -228,7 +229,7 @@ S1 = dict(
     pressed=dr(KS, KS_OWES, pill("Take", "pressed")) + d_(who_told, k.slide(SLIDE, "pressed")),
     disabled=txn("bad", chip(f"Already in · Ggaba {SEEN[0]}", "bad")) + d_(k.slide("Another transaction ID", "off")),
     sending=dr(KS, KS_OWES, pill("", "busy", "spin", label="Sending")) + d_(who_told, k.slide(f"Taking {n(PAY)}", "busy")),
-    success=dr(KS, AFTER) + k.toast(f"Paid · {n(PAY)} · {ACCT}", undo=False) + row(k.told("Grace", "Paid"), extra="padding: 0 4px"),
+    success=dr(KS, AFTER) + k.toast(f"Paid · {n(PAY)} · {ACCT}", undo=False) + row(k.told("Grace", "Paid", done=True), extra="padding: 0 4px"),
     error=k.banner("Not saved", f"{n(PAY)} · {ACCT} is kept here", "bad", "alert") + d_(k.slide("Try again", icon="retry")),
     offline=dr(KS, KS_OWES, chip("Not sent yet", "warn", "wifi")) + k.toast(f"{n(PAY)} · kept on this phone", undo=False, icon="wifi", tone="warn"),
     empty=k.empty("check", "Nobody owes"))
@@ -237,7 +238,7 @@ S2 = dict(
     pressed=promise("Mon 19", "pressed") + statement(pill("Send", "pressed", "send")),
     disabled=promise("", "off", chip("Being checked", "warn")) + statement(pill("Send", "off", "send")),
     sending=promise("Mon 19", "busy") + statement(pill("", "busy", "spin", label="Sending")),
-    success=k.toast("Promise recorded") + row(k.told("Ruth", "Promised · Mon 19"), extra="padding: 0 4px") + statement(chip("Sent 09:43", "good", "check"), txt("Statement sent", 12, 700, GOOD), "good", "check"),
+    success=k.toast("Promise recorded") + row(k.told("Ruth", "Promised · Mon 19", done=True), extra="padding: 0 4px") + statement(chip("Sent 09:43", "good", "check"), txt("Statement sent", 12, 700, GOOD), "good", "check"),
     error=promise("Mon 19", "bad", txt("Not saved", 13, 700, BAD)) + statement(pill("Try again", icon="retry"), txt("Not sent", 12, 700, BAD), "bad", "alert"),
     offline=promise("Mon 19", "warn", chip("Not sent yet", "warn", "wifi")) + statement(chip("Not sent yet", "warn", "wifi")),
     empty=k.empty("check", "All paid", "no bills · no promise"))
@@ -248,7 +249,7 @@ S3 = dict(
     pressed=reasons(KB, "Entered twice", "pressed") + d_(rt, k.white_btn(ASKBTN, state="pressed")),
     disabled=reasons(KB, "", "off", note=txt("Void asked", 12, 700, WARN)) + d_(rt, k.white_btn("Pick a limit", state="off")),
     sending=reasons(KB, "Entered twice", "busy") + d_(rt, k.white_btn("Asking Ruth", state="busy")),
-    success=k.toast("Void asked · #0545") + k.toast("Credit asked") + row(k.told("Ruth", "Void asked"), k.told("Ruth", "Credit asked"), gap=14, extra="padding: 0 4px"),
+    success=k.toast("Void asked · #0545") + k.toast("Credit asked") + row(k.told("Ruth", "Void asked", done=True), k.told("Ruth", "Credit asked", done=True), gap=14, extra="padding: 0 4px"),
     error=k.need(k.tile("alert", "bad"), "Void asked", "", pill("Try again", icon="retry"), txt("Not sent · #0545", 12, 700, BAD)) + k.need(k.tile("alert", "bad"), "Credit asked", "", pill("Try again", icon="retry"), txt(f"Not sent · {n(ASKED)}", 12, 700, BAD)),
     offline=k.need(k.tile("wifi", "warn"), "Void asked · #0545", "", chip("Not sent yet", "warn"), txt("Kept on this phone", 12, 600, SOFT)) + k.need(k.tile("wifi", "warn"), "Credit asked", "", chip("Not sent yet", "warn"), txt(f"{n(ASKED)} · {TERMS}", 12, 600, SOFT)),
     empty=k.empty("check", "Nothing asked of Ruth"))
@@ -262,24 +263,26 @@ def piece(t, *c, note=""): return col(lab(t), f'<div style="width: 360px; box-si
 tap = lambda j: "{} → {}".format(*handoffs.B(j))
 phones = row(
     k.page(1, "Who owes", M1, p1, f"Take payment {tap('Take payment, from who owes')}"),
-    k.page(2, "Kyaligonza &amp; Sons", "09:42", p2, f"Promise {tap('Promise to pay')} · Statement {tap('Send a statement')}"),
-    k.page(3, "Take payment", M3, p3, f"{tap('Take payment, from who owes')} · other bill +1 · Mobile +1 · its ID +1"),
-    k.page(4, "Ask Ruth", M4, p4, f"Void {tap('Ask Ruth to void')} · Return {tap('Ask Ruth for a credit note')} · Limit new"), gap=40, a="flex-start")
+    k.page(2, "Kyaligonza &amp; Sons", "09:42", p2, f"Promise {tap('Promise to pay')} · Statement {tap('Send a statement')} · Void {tap('Ask Ruth to void')}"),
+    k.page(3, "Take payment", M3, p3, f"This one 6 taps · shortest {tap('Take payment, from who owes')}"),
+    k.page(4, "Ask Ruth", M4, p4, "Limit 4 taps · not possible before"), gap=40, a="flex-start")
 answers = lambda t, c, i, sub: card(row(k.av("RN", 40), grow(txt(t, 15, 700, INK, "white-space: nowrap"), sub), k.tile(i, c, 36), gap=10), pad="10px 12px")
 OWES4 = {w: day.owes(w, M3) for w in WHO}; assert sum(OWES4.values()) == day.owed(M3)
+LEFT = [b for b in day.BILLS_OF[LB] if b[0] != "Tue 22 Sep"]; OLD4 = {**day.OLDEST, LB: max(b[2] for b in LEFT)}
+assert OLD4[LB] == 11 and sum(b[1] for b in LEFT) - 56_250 == OWES4[LB]   # less the credit note, #0547
 right = col(
     f'<div style="width: 360px; min-height: 780px; box-sizing: border-box; margin-top: 22px; background: #fff; border: 1px solid {LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>',
-    piece("4 · a bill, opened · 14:05", reasons(KB, note=txt("200,000 of 320,000 paid", 12, 600, SOFT)), note="Kato's bill twice: #0544 and #0545"),
-    piece("4 · Ruth answers a limit · 11:41", answers(f"Limit {n(ASKED)}", "good", "check", txt(f"{TERMS} · Ggaba", 12, 600, SOFT)), answers("Cash only", "plain", "cash", txt("the other answer", 12, 600, SOFT)), note="lands on the customer"),
-    piece("4 · Ruth answers a bill · 14:20", answers("Voided · #0545", "good", "check", mono(f"{n(day.owes(KC, '14:05'))} → {n(day.owes(KC, '14:20'))}", 12, 600, SOFT)), answers("Kept as billed", "plain", "bill", txt("the other answer", 12, 600, SOFT)), note="Kato owes · 200,000 refund goes to Today"),
-    piece("1 · the list after · 15:40", k.rows_card([debtor(w, OWES4[w], "", "") for w in WHO[:2]]), k.fold("3 more", n(sum(OWES4[w] for w in WHO[2:]))), row(txt("Owed", 13, 600, SOFT), mono(n(day.owed(M3)), 16), extra="justify-content: space-between; padding: 0 4px"), note="owed after Kyaligonza paid"),
-    piece("3 · cash · no ID", ways("Cash"), d_(who_told, k.slide(SLIDE)), note="the ID field goes"),
+    piece("2 · a bill, opened · 14:05", reasons(KB, note=txt("200,000 of 320,000 paid", 12, 600, SOFT)), note="Kato's bill twice: #0544 and #0545"),
+    piece("4 · Ruth answers · 11:41 and 14:20", answers(f"Limit {n(ASKED)}", "good", "check", txt(f"{TERMS} · Ggaba", 12, 600, SOFT)), answers("Cash only", "plain", "cash", txt("the other answer", 12, 600, SOFT)),
+          answers("Voided · #0545", "good", "check", mono(f"{n(day.owes(KC, '14:05'))} → {n(day.owes(KC, '14:20'))}", 12, 600, SOFT)), answers("Kept as billed", "plain", "bill", txt("the other answer", 12, 600, SOFT)), note="Kato owes · 200,000 refund goes to Today"),
+    piece("1 · the list after · 15:40", k.rows_card([debtor(w, OWES4[w], "", "", OLD4[w]) for w in sorted(WHO, key=lambda w: -OLD4[w])]), row(txt("Owed", 13, 600, SOFT), mono(n(day.owed(M3)), 16), extra="justify-content: space-between; padding: 0 4px"), note="Lubowa's Tue 22 Sep is paid: 11 days now"),
+    piece("3 · as it opens", choose(KS_BILLS[0][0]), ways("Cash"), d_(who_told, k.slide(f"Take {n(KS_BILLS[0][1])}")), note="oldest bill, Cash: 3 taps from Today"),
     piece("3 · another amount", k.field("Amount", mono(n(PART), 22), "on"), k.keypad(44), row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 13, 600, FAINT, "text-decoration: line-through;"), ic("chev", 14, 2, FAINT), mono(n(KS_OWES - PART), 16), gap=6), extra="justify-content: space-between; padding: 0 4px"), note="goes on the oldest bill first"), gap=22)
 if __name__ == "__main__":
     inner = (f'<div style="display: flex; gap: 40px; align-items: flex-start">' + col(phones, block("Take payment · phones 1, 2 and 3", S1, {"disabled": "an ID is used once", "error": "nothing moved · slide again", "offline": "sends itself", "success": f"owes {n(AFTER)} in both apps"}),
              block("Promise and statement · phone 2", S2, {"default": "the day is the button", "error": "tap the day again", "offline": "sends itself", "success": "Undo 10 s", "disabled": "until the balance is put right"}),
-             block("Ask Ruth, a bill or a limit · phone 4", S3, {"default": "the reason is the button", "success": "Undo 10 s", "disabled": "asked once until Ruth answers", "offline": "sends itself"}), gap=26) + right + "</div>"
+             block("Ask Ruth · a bill opened on phone 2, a limit on phone 4", S3, {"default": "the reason is the button", "success": "Undo 10 s", "disabled": "asked once until Ruth answers", "offline": "sends itself"}), gap=26) + right + "</div>"
              + k.taps([(a, *handoffs.B(b)) for a, b in (("Take payment", "Take payment, from who owes"), ("Statement", "Send a statement"), ("Promise", "Promise to pay"), ("Void", "Ask Ruth to void"), ("Return", "Ask Ruth for a credit note"))]))
     top = row(k.ids("Comes in", [(1, "Paid"), (13, f"Limit {n(ASKED)} · {TERMS}"), (14, "Voided")], "in"),
               k.ids("Goes back", [(12, "Paid"), (13, "Credit asked"), (14, "Void asked · Return asked"), (15, "Promise recorded")], "out"), gap=12)
-    print(k.board("Owed", "Owed", "accounts.html · tab 2 of 4 · Sat 17 Oct · mirrors Agent Clients", inner, h=2915, top=top))
+    print(k.board("Owed", "Owed", "accounts.html · tab 2 of 4 · Sat 17 Oct · mirrors Agent Clients", inner, h=3076, top=top))

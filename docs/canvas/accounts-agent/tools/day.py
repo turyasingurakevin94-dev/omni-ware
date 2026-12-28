@@ -15,6 +15,7 @@ LINES = [
  ("10:10", "cash",    -40_000, "Fuel", "cost", "EA", "Ssali's truck"),
  ("10:20", "bank", -1_240_000, "Kiseka Steel", "bill", "EA", "bill 4471"),
  ("10:20", "bank", -1_020_000, "Nakawa Cement Depot", "bill", "EA", "bill 0932"),
+ ("10:20", "cash",    -84_000, "Peter Sserwadda", "bonus", "EA", "September bonus"),
  ("11:25", "cash",    400_000, "Counter sales", "sale", "GA", "Cement 50 kg, 10 bags"),
  ("14:46", "cash",   -650_000, "Nakawa Cement Depot", "buy", "DO", "Denis's trip"),
  ("14:46", "cash",   -540_000, "Owino Plumbing", "buy", "DO", "Denis's trip"),
@@ -23,9 +24,8 @@ LINES = [
  ("15:10", "bank",    600_000, "Mukono Roofing", "cust", "EA", "bill of Mon 5 Oct, part"),
  ("15:40", "momo",    860_000, "Kyaligonza & Sons", "cust", "EA", "bill of Mon 14 Sep"),
  ("16:20", "cash",    210_000, "Peter Sserwadda", "agent", "EA", "#0560 Mukono Roofing"),
- ("16:25", "cash",    -84_000, "Peter Sserwadda", "bonus", "EA", "September bonus"),
- ("16:40", "cash",   -800_000, "Cash to Bank", "move", "EA", "banked"),
- ("16:40", "bank",    800_000, "Cash to Bank", "move", "EA", "banked"),
+ ("16:40", "cash",   -800_000, "Bank the cash", "move", "EA", "banked"),
+ ("16:40", "bank",    800_000, "Bank the cash", "move", "EA", "banked"),
  ("18:07", "cash",     -5_000, "Cash short", "gap", "EA", "booked at the close"),
 ]
 # Shop cash in Denis's pocket: not a line, a place. Given 11:45, counted back 14:46.
@@ -42,6 +42,7 @@ DEBT_MOVES = [
  ("15:40", "Kyaligonza & Sons", -860_000, "paid, Mobile"),
  ("17:00", "Kato Construction", 430_000, "#0548 billed itself 24 h after delivery"),
 ]
+# Oldest open bill in days at 09:40. Lubowa is 11 from 09:52, when the bill of Tue 22 Sep is matched.
 OLDEST = {"Kyaligonza & Sons": 38, "Ggaba Stores": 16, "Mukono Roofing": 12, "Kato Construction": 4, "Lubowa Builders": 25}
 BILLS_OF = {  # open bills at 09:40; adds up to DEBT
  "Kyaligonza & Sons": [("Wed 9 Sep", 1_450_000, 38), ("Mon 14 Sep", 860_000, 33)],
@@ -62,7 +63,7 @@ PAY = [
  ("Centenary Bank", "loan", 687_500, "Wed 28 Oct", 11, "Loan · 7,500,000 left"),
  ("Wages", "wages", 9_100_000, "Sat 31 Oct", 14, "11 people · October"),
 ]
-PAY_MOVES = [("10:20", "Kiseka Steel", -1_240_000), ("10:20", "Nakawa Cement Depot", -1_020_000), ("12:10", "Nakawa Cement Depot", 680_000), ("16:25", "Peter Sserwadda", -84_000)]
+PAY_MOVES = [("10:20", "Kiseka Steel", -1_240_000), ("10:20", "Nakawa Cement Depot", -1_020_000), ("12:10", "Nakawa Cement Depot", 680_000), ("10:20", "Peter Sserwadda", -84_000)]
 # Bills and statements waiting to go out at 09:40
 SEND = [("Bill", "#0546", "Mukono Roofing", 400_000), ("Statement", "", "Kyaligonza & Sons", 2_310_000), ("Statement", "", "Ggaba Stores", 1_615_000)]
 # Faith's ask at 09:20: Ggaba's 600,000 of 08:55 went on Thu 1 Oct, it was for Fri 9 Oct. What Ggaba owes does not move.

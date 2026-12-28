@@ -11,8 +11,8 @@ def clock(): return f'<span style="width: 28px; height: 28px; flex: none; border
 
 
 def push(p):
-    t, tone = ST[p[1]]
-    return k.ic("bell", 15, c=k.SOFT) + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">{wrap(p[-1], 13, 700)}{k.mono(p[0], 11, 500, k.FAINT)}</span>' + (k.chip(t, tone) if p[1] != "now" else "")
+    t, tone = ST.get(p[1], ("Log", "plain"))
+    return k.ic("eye" if p[1] == "log" else "bell", 15, c=k.SOFT) + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">{wrap(p[-1], 13, 700)}{k.mono(p[0], 11, 500, k.FAINT)}</span>' + (k.chip(t, tone) if p[1] != "now" else "")
 
 
 def line(x):
@@ -23,7 +23,7 @@ def line(x):
     if act.startswith("nothing"): m = wrap(act, 12, 600, k.FAINT)
     elif act.startswith("slide"): m = f'<span style="height: 28px; padding: 0 12px 0 4px; border-radius: 999px; background: {k.NAVY}; color: #fff; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; white-space: nowrap"><span style="width: 20px; height: 20px; border-radius: 999px; background: {k.RED}; display: flex; align-items: center; justify-content: center">{k.ic("dbl", 11, 3)}</span>{act[8:] if len(act) > 6 else word}</span>'
     else: m = "".join(f'<span style="height: 28px; padding: 0 11px; border-radius: 999px; {"background: " + k.NAVY + "; color: #fff" if j == 0 else "background: #fff; border: 1.5px solid " + k.NAVY}; box-sizing: border-box; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap">{s}</span>' for j, s in enumerate(acts))
-    w = f'<span style="height: 26px; padding: 0 9px; border-radius: 8px; background: {k.GOODBG if money else k.TILE}; color: {k.GOOD if money else k.INK}; {k.MF}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap">{wr}</span>' if wr else wrap("no money moves", 12, 600, k.FAINT)
+    w = f'<span style="height: 26px; padding: 0 9px; border-radius: 8px; background: {k.GOODBG if money else k.TILE}; color: {k.GOOD if money else k.INK}; {k.MF}; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap">{wr}</span>' + (wrap("Ruth's", 12, 600, k.SOFT) if wr in ("invoice_order", "raise_credit_note") else "") if wr else wrap("no money moves", 12, 600, k.FAINT)
     b = push((q[0], q[1], (q[2] + " · " if q[2] else "") + q[3])) if q[0] else wrap("closes here", 12, 600, k.FAINT)
     return f'<div style="display: flex; gap: 20px; align-items: center; min-height: 48px; padding: 3px 16px; border-top: 1px solid {k.LINE}">{a}{cell(W[1], push(p))}{cell(W[2], m)}{cell(W[3], w)}{cell(W[4], b)}</div>'
 
