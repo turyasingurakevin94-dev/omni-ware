@@ -15,7 +15,7 @@ import { isDataError } from '../../../core/datasource.ts';
 import { money, signed } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { askerOf } from '../../../core/manager/queue.ts';
-import { rowEvidence, rowTitle, safeAnswer, type SafeAnswer } from '../../../core/manager/today.ts';
+import { pillWord, rowEvidence, rowTitle, safeAnswer, type SafeAnswer } from '../../../core/manager/today.ts';
 import type { Ask, ManagerBooks, Person, Tint } from '../../../core/manager/types.ts';
 import { hm, waited } from '../../../core/manager/words.ts';
 import { TINTS } from '../../../core/names.ts';
@@ -104,7 +104,8 @@ function Row(p: { a: Ask; b: ManagerBooks; at: number; pos: number; m: Mine | nu
   const { a, b, m } = p;
   const asker = askerOf(b, a);
   const s = safeAnswer(a, b);
-  const sub = [asker ? firstWord(asker.name) : '', ...rowEvidence(a), waited(a.at, p.at)].filter(Boolean).join(' · ');
+  const about = [asker ? firstWord(asker.name) : '', ...rowEvidence(a)].filter(Boolean).join(' · '), age = waited(a.at, p.at);
+  const sub = [about, age].filter(Boolean).join(' · ');
   const title = rowTitle(a, b);
   const open = () => nav.push('decide', { id: a.key });
   const sending = m && m.phase === 'sending';
@@ -112,8 +113,8 @@ function Row(p: { a: Ask; b: ManagerBooks; at: number; pos: number; m: Mine | nu
   const who = s ? s.told.map((id) => b.team.find((x) => x.id === id)).filter((x): x is Person => !!x).map((x) => firstWord(x.name)) : [];
   const pill = s
     ? <button type="button" class={'mg-today-pill' + (sending ? ' sending' : '')} disabled={!!sending} aria-busy={sending ? 'true' : undefined}
-        aria-label={`${labelOf(s)}. ${who.join(' and ')} ${who.length === 1 ? 'sees' : 'see'} it`} onClick={() => tap(a, s, b, p.pos)}>
-        <span>{sending && <i class="spin" aria-hidden="true" />}{s.word}</span>
+        aria-label={`${pillWord(a, s)}. ${who.join(' and ')} ${who.length === 1 ? 'sees' : 'see'} it`} onClick={() => tap(a, s, b, p.pos)}>
+        <span>{sending && <i class="spin" aria-hidden="true" />}{pillWord(a, s)}</span>
       </button>
     : <button type="button" class="mg-today-pill open" aria-label={`Open: ${title}`} onClick={open}><span>Open</span></button>;
   return (
@@ -124,7 +125,9 @@ function Row(p: { a: Ask; b: ManagerBooks; at: number; pos: number; m: Mine | nu
             : <span class="mg-today-app" aria-hidden="true"><Icon name="spark" size={15} stroke={2} /></span>}
         <button type="button" class="mg-today-rb" aria-label={`${title}, ${sub}. Open`} onClick={open}>
           <span class="t">{title}</span>
-          <span class={'s' + (bad ? ' bad' : '')}>{bad ? (m!.phase === 'someone' ? 'Someone else just did this' : `Not sent · ${hm(m!.at)}`) : sub}</span>
+          {/* How long it waits is never cut: what it is about gives way first. */}
+          {bad ? <span class="s bad">{m!.phase === 'someone' ? 'Someone else just did this' : `Not sent · ${hm(m!.at)}`}</span>
+            : <span class="s"><span class="ab">{about}</span><span class="ag">{`${about ? ' · ' : ''}${age}`}</span></span>}
         </button>
         {bad && m!.phase === 'error'
           ? <button type="button" class="mg-today-pill" onClick={() => again(m!)}><span><Icon name="retry" size={15} stroke={2.2} />Try again</span></button>
@@ -183,7 +186,7 @@ export function Needs(p: { b: ManagerBooks; at: number }): JSX.Element {
       <div class="mg-today-sec">
         <i class={'mg-today-nd' + (n ? '' : ' off')} aria-hidden="true" />
         <span class="t">Needs you</span>
-        {n > 0 && <span class="m">the pill = what they see</span>}
+        {n > 0 && <span class="m">10 s to undo</span>}
         <b>{n}</b>
       </div>
       {rows.length ? <div class="mg-today-needs">{rows}</div>

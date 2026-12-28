@@ -147,6 +147,19 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Big text | You → Big text: every size one step up, at least 1.2×; controls 52 px; nothing clipped at 360 | a zoom that squeezes the layout | Store R8 · A11Y-01 |
 | Asked of Sourcing | Requests for items the shop doesn't sell: Asked → Looking → Found → Priced → Listed | — | Sales |
 
+## Buttons say what they do (Manager, 28 Dec 2026)
+
+A button says the act; the answer word is what the asker, the push, the strip and the log say once it is done
+(`doWord`, `src/core/manager/words.ts`). "Cancelled" on a button read as a status, and one tap cancelled the order.
+
+| The button | Then everyone sees |
+|---|---|
+| Cancel order · Keep order | Cancelled · Kept |
+| Approve 46,000 · Use 33,750 · Set price | Approved · Shop's price · Price set |
+| Allow credit · Load it | On credit · On credit · load it |
+| Write off · Keep on the shelf · Take the count | Written off · Kept on the shelf · Count taken |
+| Raise credit note · Keep as sold · Void the bill · Keep as billed | Credit note raised · Kept as sold · Voided · Kept as billed |
+
 ## The Manager's kept jobs (Added3)
 
 The words of the five jobs Kevin kept from the old Manager app on 24 Dec 2026 (`docs/canvas/manager/Added3.dc.html`, reviewed `docs/canvas/manager/review/added-3.md` round 2; built in `src/core/manager/words.ts` `JOB`).

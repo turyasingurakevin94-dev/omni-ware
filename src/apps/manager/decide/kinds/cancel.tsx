@@ -7,7 +7,8 @@ import { money } from '../../../../core/money.ts';
 import { packedOf, UI_STAGE, whoStops } from '../../../../core/manager/decide-orders.ts';
 import { AFTER_WORDS } from '../../../../core/manager/words.ts';
 import type { CancelAsk } from '../../../../core/manager/types.ts';
-import { ANSWER, hm } from '../../../../core/manager/words.ts';
+import { ANSWER } from '../../../../core/manager/words.ts';
+import { whenShort } from '../../../../core/time.ts';
 import { firstWord, orderNo } from '../../../../core/names.ts';
 import { Avatar } from '../../../../ui/Avatar.tsx';
 import { StageDots } from '../../../../ui/Track.tsx';
@@ -28,7 +29,7 @@ export const kind: Kind<CancelAsk> = (c) => {
       <>
         {c.a.note && <div class="mg-quote">{c.a.note}</div>}
         <div class="mg-card">
-          <div class="mg-card-h"><span>{`Where ${orderNo(o.id)} is`}</span><span class="mg-mono mg-soft">{`since ${hm(o.stageAt)}`}</span></div>
+          <div class="mg-card-h"><span>{`Where ${orderNo(o.id)} is`}</span><span class="mg-mono mg-soft">{`since ${whenShort(o.stageAt, c.now)}`}</span></div>
           <StageDots stage={UI_STAGE[o.stage]} />
           <div class="mg-af-tiles">
             <span><b>{packedOf(o)}</b><em>Packed</em></span>

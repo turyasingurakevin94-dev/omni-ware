@@ -11,6 +11,7 @@
  *   &state=empty          nothing waits (the + a tick, All decided)
  *   &state=trip           (with &at=1020) Musa's check-in still waits with the 2 bags not on the list (DecideStock SUCCESS: D-14 closes, then D-15)
  *   &state=gate           #0554's supplier reads as yes, but the Checking gate keeps the move (Added3 "Kept in Checking", the race)
+ *   &state=messy          a shop as the live one is: late by months, no goals, no shop markup, old books, logins with no name (messy.ts)
  *   &state=signed-out     the sign-in
  *   &state=no-reach       the shop cannot be reached; the copy saved 09:38
  *   &offline              no signal: reads give the copy saved 09:38, writes are kept
@@ -21,6 +22,7 @@
 import { dataError } from '../../datasource.ts';
 import type { ManagerSource, WriteName } from '../source.ts';
 import type { ManagerBooks, ManagerSession } from '../types.ts';
+import { messy } from './messy.ts';
 import { markupAsk, MOMENTS, morning, morningDone } from './asks.ts';
 import { laterOrders, orders } from './orders.ts';
 import { demoJobs } from './jobs.ts';
@@ -73,7 +75,7 @@ export function dayAt(f: ManagerDemoFlags): ManagerBooks {
   // &state=nocost (with &at=1015): #0553's Y12 has no known cost yet (DecidePrice disabled · no known cost).
   if (f.state === 'nocost') os.filter((o) => o.id === 553).forEach((o) => { o.lines[0].cost = null; o.lines[0].shopPrice = null; });
   if (f.state === 'gate') os.filter((o) => o.id === 554).forEach((o) => { o.lines[0].buying = 'found'; });
-  return {
+  const day: ManagerBooks = {
     at: t(hm(f.at)),
     me: ppl[0],
     shop: shop(),
@@ -92,6 +94,7 @@ export function dayAt(f: ManagerDemoFlags): ManagerBooks {
     inToday: { cash: 1_960_000, momo: 876_000, bank: 0 },
     done: morningDone(after),
   };
+  return f.state === 'messy' ? messy(day) : day;
 }
 
 const WRITE_MS = 250;

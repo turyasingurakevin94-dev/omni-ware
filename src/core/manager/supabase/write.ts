@@ -161,8 +161,10 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       // W5 (§5 Q12 default: keep the write, no push).
       await change(orderId, ['costAsked'], (o) => { const it = items(o)[idx]; if (!it || lineCost(it) || !waitsPrice(it, pb())) return false; o.costAsked = { at: iso(), by: s.userId }; return true; });
     },
-    async markup(productId: string, markup: number) {
-      await call(sb, 'set_product_markup', { p_shop_id: s.shopId, p_product_id: productId, p_fields: { wholesaleMarkupType: 'percent', wholesaleMarkupValue: Math.round(markup * 1000) / 10 } });
+    async markup(productId: string, markup: number, fixed?: number) {
+      const p_fields = fixed != null && fixed > 0 ? { wholesaleMarkupType: 'fixed', wholesaleMarkupValue: fixed }
+        : { wholesaleMarkupType: 'percent', wholesaleMarkupValue: Math.round(markup * 1000) / 10 };
+      await call(sb, 'set_product_markup', { p_shop_id: s.shopId, p_product_id: productId, p_fields });
     },
 
     /* ---- credit (W7–W9, W31) ---- */

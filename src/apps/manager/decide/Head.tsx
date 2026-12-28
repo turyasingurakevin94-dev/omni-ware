@@ -5,8 +5,9 @@
  */
 import type { JSX } from 'preact';
 import type { Ask, MOrder, Person } from '../../../core/manager/types.ts';
-import { askWord, hm, ROLE, waited } from '../../../core/manager/words.ts';
+import { askWord, ROLE, waited } from '../../../core/manager/words.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
+import { whenShort } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 
@@ -55,7 +56,7 @@ export function Head(p: HeadProps): JSX.Element {
             <b>{asker ? `From ${firstWord(asker.name)} · ${ROLE[asker.role]}` : 'Spotted by the app'}</b>
             <span class={'mg-d-age' + (late ? ' late' : '')} aria-label={`waiting ${waited(a.at, p.now)}`}><Icon name="clock" size={13} stroke={2.2} />{waited(a.at, p.now)}</span>
           </span>
-          <span class="mg-d-asked">{[`Asked ${hm(a.at)}`, where].filter(Boolean).join(' · ')}</span>
+          <span class="mg-d-asked">{[`Asked ${whenShort(a.at, p.now)}`, where].filter(Boolean).join(' · ')}</span>
         </div>
       </div>
       <h1 class="mg-d-title">{p.title || titleOf(a)}</h1>

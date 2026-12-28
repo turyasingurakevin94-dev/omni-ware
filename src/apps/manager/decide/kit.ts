@@ -35,7 +35,7 @@ export interface Dock {
   word: string;
   wordTone?: 'amber';
   /** The figure the answer moves, and its line under it ("gain 240,000", "3 bags at cost"). */
-  total?: { v: number; sub?: string } | null;
+  total?: { v: number; sub?: string; /** Nothing gained, or under cost: amber, never green. */ tone?: 'warn' } | null;
   /** Above the answers: a chip row (limit chips, refund or deposit). */
   above?: JSX.Element | null;
   /** The one primary answer: a white pill (tap) or the red-knob slide. */

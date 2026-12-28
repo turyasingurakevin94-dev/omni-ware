@@ -74,7 +74,7 @@ export function OrderCard(p: { o: MOrder; b: ManagerBooks; q: Ask[]; now: number
     : ask ? askWord(ask.kind, ask.kind === 'price' ? ask.mode : ask.kind === 'credit' ? ask.why : undefined) : whatItIs(o);
   return (
     <div class={'mg-orders-card' + (p.stuck ? ' stuck' : '')} role="button" tabIndex={0} aria-label={`${orderNo(o.id)} ${o.customerName}`}
-      onClick={() => nav.push(p.stuck ? 'orders/stuck' : 'orders/order', p.stuck ? {} : { id: o.id })}
+      onClick={() => nav.push(p.stuck ? 'orders/stuck' : 'orders/order', { id: o.id })}
       onKeyDown={(e) => { if (e.key === 'Enter') nav.push('orders/order', { id: o.id }); }}>
       <div class="top">
         {seller && <Avatar initials={seller.initials} tint={seller.tint} size={36} font={13} />}

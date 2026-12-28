@@ -32,7 +32,7 @@ export const kind: Kind<MarkupAsk> = (c) => {
     dock: {
       told: [a.askerId || ''],
       word,
-      primary: { tap: { label: `${word} · ${money(price)}`, on: () => c.tap(`${word} · ${money(price)}`, 'markup', [a.productId, a.markup]) } },
+      primary: { tap: { label: `${word} · ${money(price)}`, disabled: a.markup > 0 ? undefined : 'Pick its markup in Money · Markups', on: () => c.tap(`${word} · ${money(price)}`, 'markup', [a.productId, a.markup]) } },
     },
   };
 };

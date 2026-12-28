@@ -195,4 +195,37 @@ async function empty(open) {
   k.check(/All decided/.test(await k.all()), 'nothing waits: the + opens All decided');
 }
 
-R.main({ app: 'manager', flows: { queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty, ...JOBS }, phone: PHONE });
+/** A shop as untidy as the live one (28 Dec 2026): nothing offered at cost, nothing green with no goal, late in days, no words over each other. */
+async function messy(open) {
+  const k = await open('&state=messy');
+  let s = await k.all();
+  k.check(/No goal set/.test(s) && !/ahead/.test(s), 'no goal: Set a goal, never "+0 ahead"');
+  k.check(/\+13[89] d over its limit/.test(s), 'the late order reads in days');
+  k.check(/Cancel order/.test(s) && /Approve 46,000/.test(s), 'the pills say what they do');
+  await k.p.locator('.mg-today-rb', { hasText: 'Edging Lipping' }).first().tap();
+  await k.p.waitForTimeout(600);
+  s = await k.all();
+  k.check(/No markup on this item/.test(s) && !/Shop's price · 41,000/.test(s), 'an item with no markup is not offered at cost');
+  await k.p.locator('.mg-d-x').first().tap();
+  await k.p.waitForTimeout(500);
+  await k.tap({ sel: "nav a[href='#orders']" });
+  await k.p.locator('.ow-chip, button', { hasText: /^Stuck/ }).first().tap();
+  await k.p.waitForTimeout(500);
+  const last = k.p.locator('.mg-orders-card.stuck').last(), no = ((await last.textContent()) || '').match(/#\d{4}/)[0];
+  await last.locator('.nm').tap();
+  await k.p.waitForTimeout(700);
+  const box = await k.p.locator('.mg-orders-stuck.lit').boundingBox();
+  k.check(box && box.y < 700 && box.y + box.height > 60 && (await k.p.locator('.mg-orders-stuck.lit').textContent()).includes(no), `a late order's card opens Stuck at that order (${no})`, box);
+  await k.tap({ sel: "nav a[href='#team']" });
+  s = await k.all();
+  k.check(/17 logins have no name yet/.test(s) && /Musa K/.test(s) && /Musa W/.test(s), 'nameless logins are one row; two Musas are told apart');
+  await k.tap({ sel: "nav a[href='#money']" });
+  await k.tap({ sel: '.mg-mk-way' });
+  s = await k.all();
+  k.check(/\+20,000 a Ctn/.test(s) && /11,000 → 11,556/.test(s) && !/Every item has a markup/.test(s), 'an amount markup is shown as the amount, and items with none are said');
+  await k.p.locator('.mg-mk-fix').first().tap();
+  await k.p.waitForTimeout(400);
+  k.check(/Save · 1 markup/.test(await k.all()), 'an amount becomes a percent only on a tap, then Save');
+}
+
+R.main({ app: 'manager', flows: { messy, queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty, ...JOBS }, phone: PHONE });

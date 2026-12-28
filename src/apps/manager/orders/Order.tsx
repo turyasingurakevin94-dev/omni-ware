@@ -10,8 +10,9 @@ import { asksOn, safePrice } from '../../../core/manager/orders.ts';
 import { lineShopPrice, scale } from '../../../core/manager/price.ts';
 import { askerOf, placeOf } from '../../../core/manager/queue.ts';
 import type { Ask, ManagerBooks, MLine, MOrder } from '../../../core/manager/types.ts';
-import { AFTER_WORDS, askWord, hm, STAGES, STAGE, waited, whoSee } from '../../../core/manager/words.ts';
+import { AFTER_WORDS, askWord, doWord, hm, STAGES, STAGE, waited, whoSee } from '../../../core/manager/words.ts';
 import { money } from '../../../core/money.ts';
+import { whenShort } from '../../../core/time.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { IconTile, type TileTone } from '../../../ui/ActRow.tsx';
@@ -111,7 +112,7 @@ function WaitCard(p: { a: Ask; o: MOrder; b: ManagerBooks; q: Ask[]; t: number; 
           {asker && <Avatar initials={asker.initials} tint={asker.tint} size={36} font={13} />}
           <div class="mid">
             <span class="t">{asker ? `From ${firstWord(asker.name)} · ${word}` : word}</span>
-            <span class="mono s">{`Asked ${hm(a.at)} · ${firstWord(b.me.name)} decides`}</span>
+            <span class="mono s">{`Asked ${whenShort(a.at, p.t)} · ${firstWord(b.me.name)} decides`}</span>
           </div>
           <span class="pills">
             {place && <span class="mg-orders-pill navy">{`${place.n} of ${place.of}`}</span>}
@@ -123,9 +124,9 @@ function WaitCard(p: { a: Ask; o: MOrder; b: ManagerBooks; q: Ask[]; t: number; 
         <div class="acts">
           {safe ? (
             <>
-              <button type="button" class="mg-orders-btn out h44" onClick={open}>{safe.word === 'set' ? 'Open' : 'Price set'}</button>
+              <button type="button" class="mg-orders-btn out h44" onClick={open}>{safe.word === 'set' ? 'Open' : 'Another price'}</button>
               {safe.price != null
-                ? <button type="button" class="mg-orders-btn navy h44 grow" onClick={go}><Icon name="check" size={16} stroke={2.4} />{`${safe.say} · ${money(safe.price)}`}</button>
+                ? <button type="button" class="mg-orders-btn navy h44 grow" onClick={go}><Icon name="check" size={16} stroke={2.4} />{doWord(`${safe.say} · ${money(safe.price)}`)}</button>
                 : <button type="button" class="mg-orders-btn off h44 grow" aria-disabled="true" onClick={open}><Icon name="lock" size={16} stroke={2} />Set price</button>}
             </>
           ) : <button type="button" class="mg-orders-btn navy h44 grow" onClick={open}><Icon name="chevron-right" size={16} stroke={2.2} />Open</button>}

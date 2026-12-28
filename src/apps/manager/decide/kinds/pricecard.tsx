@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
-import { scale as scaleOf, underCost } from '../../../../core/manager/price.ts';
+import { layLabs, scale as scaleOf, underCost } from '../../../../core/manager/price.ts';
 import type { MLine, MOrder, Tint, UGX } from '../../../../core/manager/types.ts';
 import { TINTS } from '../../../../core/names.ts';
 import { Button } from '../../../../ui/Button.tsx';
@@ -66,8 +66,8 @@ export function PriceScale(p: { cost: UGX; marks: Mark[]; zone?: boolean; band?:
           return <i key={i} class={'pin ' + m.kind} style={{ left: `${at(m.v)}%`, ...(t ? { background: t.bg, boxShadow: `0 0 0 2px #fff, inset 0 0 0 3px ${t.fg}` } : {}) }} />;
         })}
       </div>
-      {p.marks.filter((m) => m.label).map((m, i) => (
-        <span key={'l' + i} class={`lab ${m.pos || 'down'} ${m.align || 'center'} ${m.tone || ''}`} style={{ left: `${at(m.v)}%` }}>
+      {layLabs(p.marks.filter((m) => m.label).map((m) => ({ v: m.v, label: m.label || '', txt: m.txt || '', pos: m.pos || 'down', align: m.align || 'center', tone: m.tone })), at).map((m, i) => (
+        <span key={'l' + i} class={`lab ${m.pos} ${m.align} ${m.tone || ''}`} style={{ left: `${at(m.v)}%` }}>
           <span>{m.label}</span><b class="mg-mono">{m.txt}</b>
         </span>
       ))}

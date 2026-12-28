@@ -21,7 +21,7 @@
 .mg-orders-col.lit .dots i { box-shadow: 0 0 0 2px #fff; }
 .mg-orders-col:active .box { transform: scale(.97); }
 .mg-orders-line { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #B3BCD2; }
-.mg-orders-line .w { position: relative; border: none; background: none; padding: 0; min-height: 24px; font: inherit; color: #fff; cursor: pointer; }
+.mg-orders-line .w { position: relative; border: none; background: none; padding: 0 8px 0 0; min-height: 44px; margin: -10px 0; font: inherit; color: #fff; cursor: pointer; }
 .mg-orders-line .w::after { content: ''; position: absolute; left: -10px; right: -10px; top: -10px; bottom: -10px; }
 .mg-orders-line .w:disabled { color: #B3BCD2; cursor: default; }
 .mg-orders-line .mono { font-weight: 600; }
@@ -68,10 +68,8 @@
 
 /* answers on a row */
 .mg-orders-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
-.mg-orders-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 44px; padding: 0 14px; border: none; border-radius: 999px; font: 700 13px var(--sans, Figtree, sans-serif); white-space: nowrap; flex: none; cursor: pointer; position: relative; }
-.mg-orders-btn::after { content: ''; position: absolute; inset: -4px 0; }
+.mg-orders-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-width: 44px; padding: 0 14px; border: none; border-radius: 999px; font: 700 13px var(--sans, Figtree, sans-serif); white-space: nowrap; flex: none; cursor: pointer; position: relative; }
 .mg-orders-btn.h44 { height: 44px; }
-.mg-orders-btn.h44::after { display: none; }
 .mg-orders-btn.grow { flex: 1; }
 .mg-orders-btn.navy { background: #16203C; color: #fff; }
 .mg-orders-btn.navy:active { background: #243052; transform: scale(.97); box-shadow: 0 0 0 3px #8D99B5; }
@@ -149,6 +147,8 @@
 
 /* stuck */
 .mg-orders-stuck { background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.mg-orders-stuck.lit { box-shadow: 0 0 0 2px #16203C; }
+.mg-orders-stuck button.h { width: 100%; min-height: 44px; border: none; background: none; padding: 0; margin: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .mg-orders-stuck .clockbox { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #F1EEE8; }
 .mg-orders-stuck .clockbox .r { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .mg-orders-stuck .clockbox .big { font-size: 18px; font-weight: 600; color: #1C2233; }

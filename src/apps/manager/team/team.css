@@ -58,3 +58,9 @@
 .mg-team-need { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
 .mg-team-face { position: relative; width: 38px; height: 38px; flex: none; }
 .mg-team-ok { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 999px; background: var(--good-soft); color: var(--good); box-shadow: 0 0 0 2px #fff; display: flex; align-items: center; justify-content: center; }
+
+.mg-team-nogoal { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+/* Logins with no name: one row, not a wall of the same tile. */
+.mg-team-blank { width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px dashed var(--dash); border-radius: 16px; background: none; color: var(--ink-soft); font: 600 13px var(--font, Figtree, sans-serif); display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+.mg-team-blank span { flex: 1; min-width: 0; }
+.mg-team-blank b { color: var(--ink); font-weight: 700; }

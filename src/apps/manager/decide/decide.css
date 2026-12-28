@@ -35,6 +35,7 @@
 .mg-dock-tot { text-align: right; flex: none; }
 .mg-dock-tot b { display: block; font: 600 22px 'IBM Plex Mono', monospace; color: #fff; }
 .mg-dock-tot span { font: 600 11px 'IBM Plex Mono', monospace; color: #6FDCB0; }
+.mg-dock-tot span.warn { color: #F5B26B; }
 .mg-ans { width: 100%; height: 56px; border-radius: 999px; border: none; background: #fff; color: #16203C; font: 700 16px var(--sans, Figtree, sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 16px; white-space: nowrap; overflow: hidden; }
 .mg-ans:active { background: #E8EBF4; transform: scale(.97); box-shadow: 0 0 0 3px #8D99B5 inset; }
 .mg-ans[aria-disabled='true'] { background: rgba(255,255,255,.10); color: #8D99B5; cursor: default; transform: none; }

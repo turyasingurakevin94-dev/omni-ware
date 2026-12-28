@@ -24,6 +24,7 @@
 .mg-today-gl { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 600; color: #B3BCD2; white-space: nowrap; }
 .mg-today-gl b { font-family: var(--mono); font-weight: 600; color: #fff; }
 .mg-today-ahead { font-family: var(--mono); color: #6FDCB0; }
+.mg-today-set { color: #F5B26B; font-weight: 700; }
 .mg-today-ahead.behind { color: #F7A196; }
 
 .mg-today-body { padding: 8px 12px 0; display: flex; flex-direction: column; gap: 4px; }
@@ -55,6 +56,9 @@
 .mg-today-rb { flex: 1; min-width: 0; height: 44px; margin: -3px 0; border: none; background: none; padding: 0; color: #1C2233; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; position: relative; }
 .mg-today-rb .t { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-today-rb .s { font-family: var(--mono); font-size: 11px; color: #6B7480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-today-rb .s:has(.ag) { display: flex; }
+.mg-today-rb .s .ab { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mg-today-rb .s .ag { flex: none; white-space: pre; }
 .mg-today-rb .s.bad { color: #C93A30; }
 .mg-today-pill, .mg-today-undo { flex: none; height: 44px; min-width: 44px; margin: -4px 0; padding: 0; border: none; background: none; display: flex; align-items: center; }
 .mg-today-pill > span, .mg-today-undo > span { height: 36px; padding: 0 12px; border-radius: 999px; background: #16203C; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; white-space: nowrap; transition: transform .08s, background .08s; }
@@ -85,5 +89,11 @@
 .mg-today-wt { min-width: 0; border-radius: 12px; background: #F7F5F2; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
 .mg-today-wt .h { display: flex; align-items: center; gap: 5px; min-width: 0; white-space: nowrap; padding: 0 2px; }
 .mg-today-wt .h b { font-family: var(--mono); font-size: 12px; font-weight: 600; color: #1C2233; overflow: hidden; text-overflow: ellipsis; }
+.mg-today-wt .x { font-size: 12px; font-weight: 700; color: #1C2233; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+/* One thing to watch: one line with its Nudge at the end, not a wide button under a lone figure. */
+.mg-today-watch.one .mg-today-wt { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; padding: 6px 6px 6px 10px; }
+.mg-today-watch.one .x { grid-area: 1 / 1; font-size: 13px; padding: 0; align-self: end; }
+.mg-today-watch.one .h { grid-area: 2 / 1; padding: 0; align-self: start; }
+.mg-today-watch.one button { grid-area: 1 / 2 / 3 / 3; padding: 0 18px; }
 .mg-today-wt button { height: 44px; border: none; border-radius: 999px; background: #16203C; color: #fff; font-size: 13px; font-weight: 700; padding: 0; transition: transform .08s; }
 .mg-today-wt button:active { background: #0B1226; transform: scale(.97); }

@@ -14,7 +14,7 @@ import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
 import type { Ask, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
 import { behind, debtors, onPace, onTheMove, pace, stuck } from './watch.ts';
-import { ANSWER, askWord } from './words.ts';
+import { ANSWER, askWord, doWord, inStage } from './words.ts';
 
 /** The shop's sales invoiced this month: each salesperson's, plus the counter and the agents (BRIEF "Team": 61,110,000). */
 export function invoicedMonth(b: Pick<ManagerBooks, 'team' | 'shop'>): UGX {
@@ -48,7 +48,8 @@ export function stageTiles(b: Pick<ManagerBooks, 'orders' | 'me'>, waiting: Ask[
 /** An item's short name for a row: up to its first figure ("Ridge cap 3 m" → "Ridge cap", "Cement 50 kg" → "Cement"). */
 export function shortItem(name: string): string {
   const i = name.search(/\s\d/);
-  return (i > 0 ? name.slice(0, i) : name).trim();
+  // "Edging Lipping — 1": the dash before the figure goes with it.
+  return (i > 0 ? name.slice(0, i) : name).replace(/[\s—–·/-]+$/, '').trim();
 }
 
 const orderOf = (b: Pick<ManagerBooks, 'orders'>, a: Ask): MOrder | null => (a.orderId != null ? b.orders.find((o) => o.id === a.orderId) || null : null);
@@ -90,7 +91,7 @@ export function rowEvidence(a: Ask): string[] {
 
 /** The one safe answer on a row: the Decide kind's primary tap. Null: the row's pill is Open (a slide, or an answer that needs a pick first). */
 export interface SafeAnswer {
-  /** The pill: the answer word the asker sees ("Approved"). */
+  /** The answer word the asker sees ("Approved"); the pill says the act (pillWord). */
   word: string;
   /** The figure the answer moves, for the strip ("Approved · 46,000"); null when none. */
   amount: UGX | null;
@@ -98,6 +99,16 @@ export interface SafeAnswer {
   args: unknown[];
   /** Who is told (staff ids), the asker first. */
   told: string[];
+}
+
+/** The row's pill: what the tap does, with the price where it sets one ("Use 41,000", "Approve 46,000", "Cancel order"). */
+export function pillWord(a: Ask, s: SafeAnswer): string {
+  if ((a.kind === 'price' || a.kind === 'counter') && s.amount != null) {
+    const act = s.word === ANSWER.approved ? 'Approve' : s.word === ANSWER.shopsPrice ? 'Use' : 'Set';
+    return `${act} ${money(s.amount)}`;
+  }
+  if (a.kind === 'markup' && s.amount != null) return `Set ${money(s.amount)}`;
+  return doWord(s.word);
 }
 
 const uniq = (ids: (string | null | undefined)[]): string[] => ids.filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
@@ -120,7 +131,8 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
         : { word: ANSWER.priceSet, amount: shop, kind: 'price', args: [o.id, a.idx, shop, 'set'], told };
     }
     case 'counter': return o ? { word: ANSWER.approved, amount: a.asked, kind: 'price', args: [o.id, a.idx, a.asked, 'approved'], told } : null;
-    case 'markup': return { word: ANSWER.markup, amount: shopPriceOf(a.cost, a.markup), kind: 'markup', args: [a.productId, a.markup], told };
+    // No shop markup set: nothing to suggest, it is picked on the sheet.
+    case 'markup': return a.markup <= 0 ? null : { word: ANSWER.markup, amount: shopPriceOf(a.cost, a.markup), kind: 'markup', args: [a.productId, a.markup], told };
     case 'credit': {
       if (!o) return null;
       const lim = a.why === 'nolimit' && cust ? firstLimit(limitNeed(cust, o, b.orders)) : null;
@@ -159,7 +171,11 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
 }
 
 /** The three Watch tiles: the oldest stuck order, the salesperson furthest behind, the oldest debtor. Each names who a Nudge goes to. */
-export interface WatchTile { key: 'stuck' | 'behind' | 'debtor'; staff: Person; order: number | null; figure: string; head: string; label: string }
+export interface WatchTile {
+  key: 'stuck' | 'behind' | 'debtor'; staff: Person; order: number | null; figure: string; head: string; label: string;
+  /** What is watched, said on the tile: "#0150 Birimuye", "Faith", "Kyaligonza". */
+  what: string;
+}
 
 export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'customers'>, now: Ms): WatchTile[] {
   const out: WatchTile[] = [];
@@ -167,11 +183,11 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   const first = firstWord;
   const s = stuck(b, now)[0];
   const sp = s ? who(s.o.holderId || s.o.sellerId) : null;
-  if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, figure: `+${Math.round(s.over)} m`, head: `${orderNo(s.o.id)} stuck`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${Math.round(s.over)} minutes over` });
+  if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, figure: `+${inStage(s.over)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, head: `${orderNo(s.o.id)} stuck`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
-  if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, figure: `−${short(Math.abs(w.ahead), 2)}`, head: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
+  if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, figure: `−${short(Math.abs(w.ahead), 2)}`, what: `${first(w.p.name)} behind`, head: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
   const d = debtors(b, dayOf(now))[0];
   const dp = d ? who(d.c.sellers[0]) : null;
-  if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, figure: `${d.days} d`, head: `${first(d.c.name)} ${d.days} d`, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
+  if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, figure: `${d.days} d`, what: d.c.name, head: `${first(d.c.name)} ${d.days} d`, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
   return out;
 }

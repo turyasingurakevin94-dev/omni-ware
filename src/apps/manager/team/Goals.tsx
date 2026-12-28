@@ -79,7 +79,8 @@ export function Goals(): JSX.Element | null {
         <span class="mg-tg-keys" aria-hidden="true">
           {rows.filter((x) => x.goal > 0).map((x) => <span key={x.id} style={{ flex: x.goal }}>{`${x.p ? x.p.initials : 'Counter'} ${short(x.goal)}`}</span>)}
         </span>
-        <span class="mg-tg-adds"><Icon name="check" size={16} stroke={2.4} />Adds up to <span class="mg-mono">{short(sum)}</span></span>
+        {sum > 0 ? <span class="mg-tg-adds"><Icon name="check" size={16} stroke={2.4} />Adds up to <span class="mg-mono">{short(sum)}</span></span>
+          : <span class="mg-tg-adds none"><Icon name="plus" size={16} stroke={2.4} />No goals yet · set each person's below</span>}
       </header>
 
       <div class="mg-tg-list">
@@ -98,7 +99,7 @@ export function Goals(): JSX.Element | null {
           })}
         </div>
 
-        <div class={'mg-tg-next' + (set ? ' set' : '')}>
+        {(sum > 0 || set) && <div class={'mg-tg-next' + (set ? ' set' : '')}>
           <span class="mg-tg-sq big" aria-hidden="true"><Icon name={set ? 'check' : 'calendar'} size={20} stroke={2} /></span>
           {set ? (
             <span class="mg-tg-who">
@@ -112,7 +113,7 @@ export function Goals(): JSX.Element | null {
           )}
           <MoveAct id={nid} word={`Goals · ${short(sum)}`} label={`Goals for ${next}: ${rows.map((x) => `${x.p ? firstWord(x.p.name) : 'counter and agents'} ${short(x.goal)}`).join(', ')}: ${short(sum)}`}
             on={() => tapMove(nid, `${next} · set`, 'goals', ['next', nextMonthGoals(rows)])} />
-        </div>
+        </div>}
 
         <SectionHead title="Stage limits" meta={`${over.length} over`} after />
         <div class="mg-tg-tiles">

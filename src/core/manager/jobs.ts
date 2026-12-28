@@ -4,6 +4,7 @@
  * on yourself (and why the Checking gate keeps it), giving a trip, an opening balance's own figure.
  * One rule each; the screens never work one out again.
  */
+import { applyRule } from '../price.ts';
 import { shopPriceOf } from './price.ts';
 import { askOn, held } from './team.ts';
 import type { Cust, Day, ManagerBooks, MarkupAsk, MItem, MOrder, MTrip, Person, Stage, UGX } from './types.ts';
@@ -36,7 +37,13 @@ export function detailsWhat(keys: DetailKey[], d: Details): string {
 
 /* ---------------- D-33 markups ---------------- */
 
-export interface MarkupRow { item: MItem; markup: number; own: boolean; sells: UGX; changed: boolean }
+export interface MarkupRow {
+  item: MItem; markup: number; own: boolean; changed: boolean;
+  /** What it sells at; null: nothing sets its price yet. */
+  sells: UGX | null;
+  /** Where its price comes from: its own percent, its own amount, the shop's percent, or nothing. */
+  how: 'own' | 'fixed' | 'shop' | 'none';
+}
 
 /** The items to set: a new item waiting for its markup (the queue's markup asks, P-11). */
 export function toSet(b: Pick<ManagerBooks, 'asks'>, answered: string[] = []): MarkupAsk[] {
@@ -50,8 +57,15 @@ export function toSet(b: Pick<ManagerBooks, 'asks'>, answered: string[] = []): M
 export function markupRows(b: Pick<ManagerBooks, 'items' | 'asks'>, def: number, edits: Record<string, number>): MarkupRow[] {
   const setting = new Set(toSet(b).map((a) => a.productId));
   return b.items.filter((it) => !setting.has(it.id)).map((item) => {
-    const e = edits[item.id], own = e != null || item.markup != null, markup = e != null ? e : item.markup != null ? item.markup : def;
-    return { item, markup, own, sells: shopPriceOf(item.cost, markup), changed: e != null && e !== item.markup };
+    const e = edits[item.id], pc = e != null ? e : item.markup;
+    const changed = e != null && e !== item.markup;
+    if (pc != null && (pc > 0 || e != null)) return { item, markup: pc, own: true, changed, how: 'own', sells: pc > 0 ? shopPriceOf(item.cost, pc) : null };
+    if (item.fixed) {
+      const sells = Math.round(applyRule({ type: 'fixed', value: item.fixed.amount }, item.cost, 'wholesale', item.fixed.per) || item.cost);
+      return { item, markup: Math.round((sells / item.cost - 1) * 100) / 100, own: true, changed, how: 'fixed', sells };
+    }
+    if (def > 0) return { item, markup: def, own: false, changed, how: 'shop', sells: shopPriceOf(item.cost, def) };
+    return { item, markup: 0, own: false, changed, how: 'none', sells: item.one ?? null };
   });
 }
 
@@ -61,8 +75,9 @@ export function stepMarkup(m: number, by: 1 | -1): number {
 }
 
 /** The rungs on a new item (Added3 p2: 20 / 25 / 30% around the shop's). */
+export const FIRST_MARKUP = 0.25;
 export function rungs(def: number): number[] {
-  const c = Math.round(def * 100);
+  const c = Math.round((def > 0 ? def : FIRST_MARKUP) * 100);
   return [Math.max(0, c - 5), c, c + 5].map((x) => x / 100);
 }
 

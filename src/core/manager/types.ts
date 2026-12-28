@@ -198,7 +198,13 @@ export interface RestockLine {
 }
 
 /** An item the shop sells, for its markup (Markups, D-33): what it costs and its own markup (null: the shop's). */
-export interface MItem { id: string; name: string; unit: string; cost: UGX; markup: number | null }
+export interface MItem {
+  id: string; name: string; unit: string; cost: UGX; markup: number | null;
+  /** Its own markup when it is an amount, not a percent: "+20,000 a Ctn" (`per` units in the pack; 0: a unit). */
+  fixed?: { amount: UGX; per: number; unit: string } | null;
+  /** What one sells at now by any rule (small sales have their own markup); null: no price yet. */
+  one?: UGX | null;
+}
 
 /**
  * A buying trip not out yet (D-31 Give a trip): one round of stops (collection_trips, one row a supplier;

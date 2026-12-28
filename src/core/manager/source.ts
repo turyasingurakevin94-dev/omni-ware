@@ -42,7 +42,8 @@ export interface ManagerSource {
   costAndPrice(orderId: number, idx: number, cost: UGX, price: UGX): Promise<void>;
   /** D-2 with no known cost: ask the Buyer for it. */
   askCost(orderId: number, idx: number): Promise<void>;
-  markup(productId: string, markup: number): Promise<void>;
+  /** `fixed`: put an amount markup back (Undo of a change from an amount to a percent). */
+  markup(productId: string, markup: number, fixed?: UGX): Promise<void>;
   /** D-33: the shop's default markup (a fraction), for every item with none of its own. */
   defaultMarkup(markup: number): Promise<void>;
 

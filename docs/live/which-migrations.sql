@@ -588,7 +588,8 @@ with m(no, migration, kind, name, col) as (values
   ('0184', '0184_manager_pushes', 'table', 'customer_asks', ''),
   ('0184', '0184_manager_pushes', 'column', 'push_outbox', 'actions'),
   ('0184', '0184_manager_pushes', 'column', 'push_outbox', 'answered'),
-  ('0184', '0184_manager_pushes', 'column', 'push_subscriptions', 'app_build')
+  ('0184', '0184_manager_pushes', 'column', 'push_subscriptions', 'app_build'),
+  ('0195', '0195_old_debt_lines_name_their_bill', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

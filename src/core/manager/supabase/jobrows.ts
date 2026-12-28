@@ -3,19 +3,27 @@
  * cost and their own markup (R8 products, R9 prices, R11 lots, through the shared price book), and
  * the buying trips not out yet (R15 collection_trips), one per round (0147 ow_trip_round).
  */
+import { markupRule } from '../../price.ts';
 import { itemsOf } from '../../supabase/rows.ts';
 import type { MItem, MTrip } from '../types.ts';
 import { ms } from './lines.ts';
 import { markupOf, type Ctx } from './rows.ts';
 
-/** One row per product with a known cost (its first priced variant), its own wholesale markup or null. */
+/**
+ * One row per product with a known cost (its first priced variant), with its own wholesale markup: a percent
+ * (`markup`), an amount (`fixed`: most of the live shop's, "+20,000 a Ctn"), or neither.
+ */
 export function itemsOfBooks(x: Ctx): MItem[] {
   const seen = new Set<string>(), out: MItem[] = [];
   itemsOf(x.pb, new Map()).forEach((it) => {
     if (seen.has(it.id) || !it.cost) return;
     seen.add(it.id);
     const p = x.pb.products.get(it.id);
-    out.push({ id: it.id, name: p ? p.name : it.name, unit: it.unit, cost: it.cost, markup: markupOf(x.pb, it.id, null) });
+    const rule = p ? markupRule(p, it.variantIdx, 'wholesale', {}) : null;
+    out.push({
+      id: it.id, name: p ? p.name : it.name, unit: it.unit, cost: it.cost, markup: markupOf(x.pb, it.id, it.variantIdx), one: it.price,
+      fixed: rule && rule.type === 'fixed' ? { amount: rule.value, per: it.packQty, unit: it.packUnit || it.unit } : null,
+    });
   });
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }

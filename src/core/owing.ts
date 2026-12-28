@@ -67,6 +67,16 @@ export function billAsks(b: Pick<Books, 'paymentAsks'>, customerId: string) {
   return b.paymentAsks.filter((a) => a.customerId === customerId && a.status === 'sent' && (a.what === 'bill' || a.what === 'balance'));
 }
 
+/**
+ * An old line names its bill only in the note ("Auto-sync — INV-0197"): it is that bill's line, not the opening
+ * balance, or the bill counts twice (live, 28 Dec 2026). 0195 gives those lines their quote_id, so the server
+ * reads them the same way.
+ */
+function namesBill(b: Pick<Books, 'orders'>, c: Customer, note: string | null | undefined): boolean {
+  const m = /^Auto-sync\s*[—-]\s*INV-0*(\d+)\s*$/.exec(String(note || ''));
+  return !!m && b.orders.some((o) => o.id === Number(m[1]) && o.customerId === c.id);
+}
+
 /** One customer's balance and open bills, by the server's rule. */
 export function owingOf(b: Pick<Books, 'orders' | 'paymentAsks' | 'settings'>, c: Customer, today: Day): Owing {
   const hold = b.settings.holdDays || HOLD_DAYS, asks = billAsks(b, c.id), whole = asks.some((a) => a.what === 'balance');
@@ -74,7 +84,7 @@ export function owingOf(b: Pick<Books, 'orders' | 'paymentAsks' | 'settings'>, c
     const age = daysApart(day, today), named = order != null && asks.some((a) => a.orderId === order.id);
     return { id, orderId: order ? order.id : null, order, day, left, age, past: age > hold, checked: named || whole, named };
   };
-  const loose = c.debtLog.filter((e) => e.orderId == null);
+  const loose = c.debtLog.filter((e) => e.orderId == null && !namesBill(b, c, e.note));
   // As the server sums them: a charge adds, every other line (a payment) takes away.
   const opening = Math.round(loose.reduce((s, e) => s + (e.type === 'charge' ? e.amount : -e.amount), 0));
   const firstDay = loose.filter((e) => e.type === 'charge').map((e) => e.day).sort()[0] || today;

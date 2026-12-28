@@ -98,3 +98,14 @@
 .mg-mo-obfig s { font-family: 'IBM Plex Mono', monospace; color: #8B93A6; }
 .mg-mk-hero .eye .w { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 0 7px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; letter-spacing: 0; font-size: 11px; }
 .mg-mk-row .t .s { display: flex; align-items: center; gap: 6px; }
+
+/* An item whose markup is an amount: the amount itself, never "0%"; a tap turns it into a percent. */
+.mg-mk-fix { flex: none; min-height: 44px; padding: 4px 12px; border: none; border-radius: 14px; background: #F7F5F2; color: #1C2233; font: inherit; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px; cursor: pointer; }
+.mg-mk-fix:active { background: #EFECE6; }
+.mg-mk-fix b { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.mg-mk-fix span { font-size: 11px; font-weight: 600; color: #5F6980; }
+.mg-mk-hero .fig b.none { font-size: 26px; font-weight: 700; color: #F5B26B; }
+.mg-mk-none.warn { border-color: #E3B27C; color: #7A4A02; }
+.mg-mk-none.warn svg { color: #95530C; }
+.mg-mk-row .mg-mo-chip.warn { background: #FDEEE1; color: #7A4A02; }
+.mg-mk-row .t .s { flex-wrap: wrap; row-gap: 2px; }

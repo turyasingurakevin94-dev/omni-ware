@@ -26,7 +26,7 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
   const g = heroGoal(p.b, p.at), me = p.b.me;
   const waits = kept.value.filter((k) => k.state !== 'refused').length;
   const pct = Math.round(g.pct * 100);
-  const ahead = g.ahead >= 0;
+  const ahead = g.ahead >= 0, none = !(g.goal > 0);
   return (
     <header class="mg-today-hero">
       <div class="mg-today-hi">
@@ -41,11 +41,13 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
         <span class="mg-today-fig">{money(g.sold)} <small>UGX</small></span>
       </button>
       <button type="button" class="mg-today-goal" onClick={() => nav.push('team/goals', {})}
-        aria-label={`${pct}% of the ${money(g.goal)} goal; ${money(Math.abs(g.ahead))} ${ahead ? 'ahead of' : 'behind'} the pace. Open goals`}>
-        <span class="mg-today-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, pct)}%` }} /><b style={{ left: `${Math.min(100, g.pacePct * 100).toFixed(1)}%` }} /></span>
+        aria-label={none ? `No goal set for ${monthName(p.at)}. Set a goal` : `${pct}% of the ${money(g.goal)} goal; ${money(Math.abs(g.ahead))} ${ahead ? 'ahead of' : 'behind'} the pace. Open goals`}>
+        <span class="mg-today-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, pct)}%` }} />{!none && <b style={{ left: `${Math.min(100, g.pacePct * 100).toFixed(1)}%` }} />}</span>
         <span class="mg-today-gl">
-          <span><b>{`${pct}%`}</b> of <b>{short(g.goal)}</b> · <b>{g.daysLeft}</b> days left ›</span>
-          <span class={'mg-today-ahead' + (ahead ? '' : ' behind')}>{`${ahead ? '+' : '−'}${short(Math.abs(g.ahead), 2)} ${ahead ? 'ahead' : 'behind'}`}</span>
+          {none ? <><span>No goal set · <b>{g.daysLeft}</b> days left</span><span class="mg-today-set">Set a goal ›</span></> : <>
+            <span><b>{`${pct}%`}</b> of <b>{short(g.goal)}</b> · <b>{g.daysLeft}</b> days left ›</span>
+            <span class={'mg-today-ahead' + (ahead ? '' : ' behind')}>{`${ahead ? '+' : '−'}${short(Math.abs(g.ahead), 2)} ${ahead ? 'ahead' : 'behind'}`}</span>
+          </>}
         </span>
       </button>
     </header>
@@ -82,13 +84,13 @@ function Watch(p: { b: ManagerBooks; at: number }): JSX.Element | null {
       <div class="mg-today-sec">
         <Icon name="eye" size={18} stroke={2} />
         <span class="t">Watch</span>
-        <span class="m">{tiles.map((t) => t.head).join(' · ')}</span>
         <b>{tiles.length}</b>
       </div>
-      <div class="mg-today-watch" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+      <div class={'mg-today-watch' + (tiles.length === 1 ? ' one' : '')} style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
         {tiles.map((t) => (
           <div key={t.key} class="mg-today-wt">
-            <span class="h"><Avatar initials={t.staff.initials} tint={t.staff.tint === 'me' ? 'n' : t.staff.tint} size={18} /><b>{t.figure}</b></span>
+            <span class="h"><Avatar initials={t.staff.initials} tint={t.staff.tint === 'me' ? 'n' : t.staff.tint} size={18} /><b>{t.figure}{tiles.length === 1 && t.key === 'stuck' ? ' over its limit' : ''}</b></span>
+            <span class="x">{t.what}</span>
             <button type="button" aria-label={t.label} onClick={() => nav.push('team/nudge', t.order != null ? { staff: t.staff.id, order: t.order } : { staff: t.staff.id })}>Nudge</button>
           </div>
         ))}

@@ -28,7 +28,7 @@ const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 /** Nudge the one who sells there (D-30): "Ruth nudged you" + who owes, how much, how old. Undo 10. */
 export function nudge(b: ManagerBooks, c: Cust, days: number, spot?: InPlace): void {
-  const who = b.team.find((x) => x.id === c.sellers[0]);
+  const who = sellerOf(b, c);
   if (!who) return;
   const label = `${ANSWER.nudged} ${firstWord(who.name)}`, args = [who.id, null, chaseWords(c, days, money)];
   // On the debtor's page the answer shows in its dock (the board's success in place), not as a toast over the first bill.
@@ -36,13 +36,17 @@ export function nudge(b: ManagerBooks, c: Cust, days: number, spot?: InPlace): v
   else answer(null, label, 'nudge', args);
 }
 
-export const sellerOf = (b: ManagerBooks, c: Cust): Person | null => b.team.find((x) => x.id === c.sellers[0]) || null;
+/** Who chases them: who sold to them last; an old-book customer nobody has sold to yet goes to the shop's only salesperson. */
+export function sellerOf(b: ManagerBooks, c: Cust): Person | null {
+  const sales = b.team.filter((x) => x.role === 'sales' && !x.off);
+  return b.team.find((x) => x.id === c.sellers[0]) || (sales.length === 1 ? sales[0] : null);
+}
 
 function Bands(p: { b: Record<BandKey, number>; hold: number }): JSX.Element {
   const total = p.b.u7 + p.b.u21 + p.b.u30 + p.b.o30, at = pct(holdShare(p.b, p.hold));
   return (
     <div class="mg-mo-card mg-mo-bands" role="img" aria-label={BANDS.map((x) => `${x.label} ${money(p.b[x.key])}`).join(', ')}>
-      <div class="mg-mo-bands-at"><span style={{ left: at }}>Held at <b class="mono">{`${p.hold} d`}</b></span></div>
+      <div class="mg-mo-bands-at"><span style={{ left: `clamp(38px, ${at}, calc(100% - 38px))` }}>Held at <b class="mono">{`${p.hold} d`}</b></span></div>
       <div class="mg-mo-bands-bar">
         <div>{BANDS.map((x) => p.b[x.key] > 0 && <i key={x.key} style={{ width: pct(p.b[x.key] / total), background: BAND_INK[x.key] }} />)}</div>
         <i class="line" style={{ left: at }} />
@@ -145,11 +149,12 @@ export function Money(): JSX.Element | null {
 
 /** Money's last row (Added3 "the ways in"): Markups · shop 25% · 1 to set, opens `money/markups` (D-33). */
 function MarkupsRow(p: { b: ManagerBooks }): JSX.Element {
-  const n = toSet(p.b, answered.value).length;
+  const n = toSet(p.b, answered.value).length, d = p.b.shop.defaultMarkup;
+  const shopWord = d > 0 ? `shop ${markupPct(d)}` : 'no shop markup set';
   return (
-    <button type="button" class="mg-mk-way" aria-label={`${JOB.markups}: shop ${markupPct(p.b.shop.defaultMarkup)}${n ? `, ${n} to set` : ''}`} onClick={() => nav.push('money/markups', {})}>
+    <button type="button" class="mg-mk-way" aria-label={`${JOB.markups}: ${shopWord}${n ? `, ${n} to set` : ''}`} onClick={() => nav.push('money/markups', {})}>
       <span class="i"><Icon name="tag" size={18} stroke={2} /></span>
-      <span class="t"><b>{JOB.markups}</b><span>{`shop ${markupPct(p.b.shop.defaultMarkup)}${n ? ` · ${n} to set` : ''}`}</span></span>
+      <span class="t"><b>{JOB.markups}</b><span>{`${shopWord}${n ? ` · ${n} to set` : ''}`}</span></span>
       {n > 0 && <span class="n">{n}</span>}
       <Icon name="chevron-right" size={18} stroke={2.2} />
     </button>

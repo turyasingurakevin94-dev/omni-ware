@@ -107,6 +107,38 @@ export const ANSWER = {
   nudged: 'Nudged',
 } as const;
 
+/**
+ * What a button does, for the answers whose word is said once it is done (GLOSSARY "Buttons say what they do").
+ * The asker, the push, the strip and the log keep the answer ("Cancelled"); only the button before the tap
+ * says the act ("Cancel order"), so it is never read as a status.
+ */
+const DO: [answer: string, act: string][] = ([
+  [ANSWER.approved, 'Approve'],
+  [ANSWER.priceSet, 'Set price'],
+  [ANSWER.shopsPrice, 'Use shop\'s price'],
+  [ANSWER.markup, 'Set markup'],
+  [ANSWER.onCredit, 'Allow credit'],
+  [ANSWER.loadIt, 'Load it'],
+  [ANSWER.givenAway, 'Give it away'],
+  [ANSWER.writtenOff, 'Write off'],
+  [ANSWER.keptShelf, 'Keep on the shelf'],
+  [ANSWER.countTaken, 'Take the count'],
+  [ANSWER.creditNote, 'Raise credit note'],
+  [ANSWER.keptSold, 'Keep as sold'],
+  [ANSWER.voided, 'Void the bill'],
+  [ANSWER.keptBilled, 'Keep as billed'],
+  [ANSWER.cancelled, 'Cancel order'],
+  [ANSWER.kept, 'Keep order'],
+  [ANSWER.agreed, 'Agree'],
+  [ANSWER.shelfOk, 'OK for the shelf'],
+] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
+
+/** "Cancelled · #0608" → "Cancel order · #0608"; a label with no such word stays as it is. */
+export function doWord(label: string): string {
+  const hit = DO.find(([a]) => label === a || label.startsWith(a + ' '));
+  return hit ? hit[1] + label.slice(hit[0].length) : label;
+}
+
 /** The one reason list for a bill or order that goes (handover M-21). */
 export const REASONS = ['Entered twice', 'Wrong customer', 'Wrong price', 'Damaged', 'Changed their mind', 'Something else'] as const;
 
@@ -129,10 +161,11 @@ export function waited(fromMs: number, nowMs: number): string {
   return `${Math.floor(h / 24)} d`;
 }
 
-/** "2 h 40 m": a stage clock (Orders, Stuck). */
+/** "2 h 40 m": a stage clock (Orders, Stuck, Watch); from two days on, days: "139 d". */
 export function inStage(mins: number): string {
   const m = Math.max(0, Math.round(mins));
   const h = Math.floor(m / 60), r = m % 60;
+  if (h >= 48) return `${Math.floor(h / 24)} d`;
   return h ? `${h} h ${String(r).padStart(2, '0')} m` : `${r} m`;
 }
 
@@ -190,6 +223,8 @@ export const JOB = {
   eachItem: 'Each item',
   itsOwn: 'its own',
   everyItemHasOne: 'Every item has a markup',
+  noMarkup: 'No markup',
+  smallOnly: 'small sales only',
   log: 'Goes in the owner\'s log',
   moveOn: 'Move it on',
   yourself: 'Yourself',

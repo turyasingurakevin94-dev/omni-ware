@@ -3,6 +3,7 @@
  * itself is watch.ts `pace` / `onPace`; these are what the Team pages draw from it and from
  * who holds what. One rule each; the screens never work one out again.
  */
+import { personName } from '../names.ts';
 import { oldestDays } from './credit.ts';
 import type { Ask, Cust, Day, ManagerBooks, MOrder, Ms, Person, Stage, TeamRole, UGX } from './types.ts';
 import { limitsOf, onTheMove, pace, stuck } from './watch.ts';
@@ -16,6 +17,18 @@ export function inM(n: number): string {
 /** The team the Team tab counts: everyone but the Manager herself. */
 export function others(b: Pick<ManagerBooks, 'team' | 'me'>): Person[] {
   return b.team.filter((p) => p.id !== b.me.id && p.role !== 'manager' && p.role !== 'owner');
+}
+
+/** A login nobody has named (names.ts personName gives "A colleague"). */
+export const unnamed = (p: Pick<Person, 'name'>): boolean => p.name === personName([]);
+
+/** Each person's name on a tile: the first name, with an initial where two share it ("Kevin G", "Kevin K"). */
+export function shortNames(people: Pick<Person, 'id' | 'name'>[]): Record<string, string> {
+  const first = people.map((p) => p.name.split(' ')[0]);
+  return Object.fromEntries(people.map((p, i) => {
+    const last = p.name.trim().split(/\s+/).slice(1).pop();
+    return [p.id, last && first.filter((f) => f === first[i]).length > 1 ? `${first[i]} ${last[0]}` : first[i]];
+  }));
 }
 
 /** Everyone else (not Sales), in the board's order: Store, Buyer, Sourcing, Accounts, drivers, agents. */

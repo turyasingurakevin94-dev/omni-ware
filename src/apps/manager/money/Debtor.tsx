@@ -58,6 +58,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
   if (!c) return <main class="mg-mo-page"><div class="mg-mo-body"><div class="mg-mo-none">Nobody owes</div></div></main>;
   const today = dayOf(now.value), hold = b.shop.holdDays, days = oldestDays(c, today);
   const seller = sellerOf(b, c), tally = promiseTally(c), open = c.bills.filter((x) => x.left > 0);
+  const gap = open.reduce((s, x) => s + x.left, 0) - Math.max(0, c.owes);
   const me = firstWord(b.me.name);
   return (
     <main class="mg-mo-page">
@@ -94,8 +95,13 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
             <div class="mg-mo-card mg-mo-dots"><Dots ps={c.promises} today={today} /></div>
           </>
         )}
+        {gap > 0 && (
+          <div class="mg-mo-gap" role="note"><Icon name="warning" size={16} stroke={2.2} />
+            <span><b>{'Doesn\'t add up'}</b>{` · the bills say ${money(gap)} more. Accounts checks it.`}</span></div>
+        )}
         <SectionHead title="Chase" after />
         <div class="mg-mo-card mg-mo-chase">
+          {!c.phone && <button type="button" class="mg-mo-tilebtn" onClick={() => nav.push('money/details', { customer: c.id })}><Icon name="phone" size={18} stroke={2} />Add their phone</button>}
           {c.phone && <a class="mg-mo-tilebtn" href={`tel:${c.phone.replace(/\s/g, '')}`} aria-label={`Call ${c.name}`}><Icon name="phone" size={18} stroke={2} />Call</a>}
           {/* Statement: off until Kevin says how (it goes into the WhatsApp chat only Sales reads; GOAL.md). */}
         </div>
@@ -105,7 +111,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
           ? <MoneyDock strip={<HeldStrip word={spot.label} sub={seller ? `${firstWord(seller.name)} sees it` : ''} />} />
           : spot.st === 'error'
             ? <MoneyDock strip={<ErrStrip word={spot.label} why="Not sent" retry={spot.retry} />} />
-            : <MoneyDock row told={seller ? [seller] : []} word={`${me} nudged you`}
+            : <MoneyDock row told={seller ? [seller] : []} word={seller ? `${me} nudged you` : undefined}
                 tap={seller ? { label: `Nudge ${firstWord(seller.name)}`, dot: seller, on: () => nudge(b, c, days, spot) } : undefined}
                 second={{ label: 'Promise', icon: 'calendar', on: () => nav.push('money/promise', { customer: c.id }) }} />}
       </PageDock>

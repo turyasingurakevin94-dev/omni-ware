@@ -60,3 +60,7 @@
 .mg-mo-old .f { font-size: 14px; font-weight: 600; }
 .mg-mo-old.done { border-style: dashed; border-color: #C9C4BA; color: #5F6980; }
 .mg-mo-old.done .f { font-size: 13px; color: #0F6B43; }
+
+/* The bills say more than the balance (SAL-011): said, never hidden. */
+.mg-mo-gap { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #FDEEE1; color: #7A4A02; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.mg-mo-gap svg { flex: none; }

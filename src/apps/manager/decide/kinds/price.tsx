@@ -17,6 +17,9 @@ import { ItemCard, openPad, PriceScale, Rung, ScaleCard, signed, type Fact, type
 
 type C = Ctx<PriceAsk>;
 
+/** The item has no markup and the shop has none: there is no shop's price to offer, so the Manager types one. */
+const NO_MARKUP = 'No markup on this item';
+
 /** Who is told of a price: the order's salesperson, then whoever asked. */
 export function priceTold(o: MOrder, askerId: string | null): string[] {
   return [o.sellerId, askerId].filter((x, i, xs): x is string => !!x && xs.indexOf(x) === i);
@@ -39,7 +42,8 @@ function setPrice(c: C, o: MOrder, l: MLine, floor: UGX | null, shop: UGX | null
 
 function totalOf(l: MLine, price: UGX): Dock['total'] {
   const x = lineAt(l, price);
-  return { v: x.total, sub: x.gain != null ? `gain ${money(x.gain)}` : undefined };
+  const none = x.gain != null && x.gain <= 0;
+  return { v: x.total, sub: x.gain == null ? undefined : x.gain === 0 ? 'no gain · at cost' : x.gain < 0 ? `${signed(x.gain)} under cost` : `gain ${money(x.gain)}`, tone: none ? 'warn' : undefined };
 }
 
 /* ---- D-1 Under the shop's price (and D-4 at the counter, counter.tsx: no rung, its own line sub) ---- */
@@ -91,14 +95,17 @@ function up(c: C, o: MOrder, l: MLine, shop: UGX | null): KindView {
   if (shop != null) marks.push({ v: shop, kind: 'shop', label: 'Shop\'s', txt: money(shop), pos: 'down', align: 'right', fill: 'grey' });
   const cust = firstWord(o.customerName);
   const facts: Fact[] = [
-    { k: 'Sells now', v: sells != null ? money(sells) : '?', tone: sells != null && underCost(sells, cost) ? 'bad' : undefined },
+    ...(was != null && sells == null ? [{ k: 'Cost was', v: money(was) }] : []),
+    ...(sells != null ? [{ k: 'Sells now', v: money(sells), tone: underCost(sells, cost) ? 'bad' as const : undefined }] : []),
     { k: 'Cost now', v: cost != null ? money(cost) : '?' },
-    { k: `${cust} pays`, v: shop != null && sells != null ? signed(Math.round((shop - sells) * l.qty)) : '?', tone: 'warn' },
+    ...(shop != null && sells != null ? [{ k: `${cust} pays`, v: signed(Math.round((shop - sells) * l.qty)), tone: 'warn' as const }] : []),
+    ...(shop == null ? [{ k: 'Shop\'s price', v: 'not set', tone: 'warn' as const }] : []),
   ];
   // D-3's two chips: what the cost did, and how far under it the sale now is.
   const chips = [
     ...(was != null && cost != null ? [{ text: `Cost ${money(was)} → ${money(cost)}`, tone: 'mint' as const }] : []),
     ...(sells != null && cost != null && sells < cost ? [{ text: `${signed(sells - cost)} under cost`, tone: 'amber' as const }] : []),
+    ...(shop == null && cost != null ? [{ text: NO_MARKUP, tone: 'amber' as const }] : []),
   ];
   const second = same != null && same !== shop && !underCost(same, cost) ? same : null;
   return {
@@ -111,12 +118,12 @@ function up(c: C, o: MOrder, l: MLine, shop: UGX | null): KindView {
             <PriceScale cost={cost} marks={marks} label={`Cost ${money(was)} now ${money(cost)}, sells ${money(sells)}, the shop's ${money(shop)}`} />
           </ScaleCard>
         )}
-        <Rung floor={cost} on={setPrice(c, o, l, cost, shop, sells != null ? Math.round(sells * l.qty) : null, null)} />
+        {shop != null && <Rung floor={cost} on={setPrice(c, o, l, cost, shop, sells != null ? Math.round(sells * l.qty) : null, null)} />}
       </>
     ),
     dock: {
       told: priceTold(o, c.a.askerId),
-      word: ANSWER.shopsPrice,
+      word: shop != null ? ANSWER.shopsPrice : ANSWER.priceSet,
       total: shop != null ? totalOf(l, shop) : null,
       primary: shop != null
         ? { tap: { label: `${ANSWER.shopsPrice} · ${money(shop)}`, on: () => c.tap(`${ANSWER.shopsPrice} · ${money(shop)}`, 'price', [o.id, l.idx, shop, 'shop']) } }
@@ -160,6 +167,19 @@ function coming(c: C, o: MOrder, l: MLine): KindView {
     };
   }
   const markup = markupOf(l, c.b.shop.defaultMarkup);
+  if (l.shopPrice == null && markup <= 0) {
+    const kept = l.cost == null ? cost : null, set = setPrice(c, o, l, cost, null, null, kept);
+    return {
+      chip: { text: NO_MARKUP, tone: 'amber' },
+      evidence: (
+        <>
+          <ItemCard l={l} price={null} sub={lineSub(c.b, o, c.a.askerId)} />
+          <ScaleCard title={oneUnit(l.unit)} unit={l.unit} facts={[{ k: 'Cost', v: money(cost) }, { k: 'Shop\'s price', v: 'not set', tone: 'warn' }]}><span /></ScaleCard>
+        </>
+      ),
+      dock: { told, word: ANSWER.priceSet, primary: { tap: { label: ANSWER.priceSet, on: set } } },
+    };
+  }
   const price = l.cost != null ? (lineShopPrice(l, c.b.shop.defaultMarkup) ?? shopPriceOf(cost, markup)) : shopPriceOf(cost, markup);
   const out = priceOutcome(price, cost, null, l.qty);
   const [lo, hi] = markupTicks(cost, markup);

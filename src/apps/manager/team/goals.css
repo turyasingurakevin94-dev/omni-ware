@@ -53,3 +53,5 @@
 .mg-tg-save:active:not([aria-disabled='true']) { background: #E8EBF4; transform: scale(.97); }
 .mg-tg-save[aria-disabled='true'] { background: rgba(255,255,255,.12); color: var(--on-navy); cursor: default; }
 .mg-tg-save[aria-busy='true'] { background: var(--navy-2); color: #fff; }
+
+.mg-tg-adds.none { color: #F5B26B; }

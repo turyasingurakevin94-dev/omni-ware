@@ -8,7 +8,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { markupRows, rungs, stepMarkup, toSet } from '../../../core/manager/jobs.ts';
+import { FIRST_MARKUP, markupRows, rungs, stepMarkup, toSet } from '../../../core/manager/jobs.ts';
 import { pct, shopPriceOf } from '../../../core/manager/price.ts';
 import type { MarkupAsk } from '../../../core/manager/types.ts';
 import { ANSWER, JOB } from '../../../core/manager/words.ts';
@@ -29,9 +29,12 @@ import './jobs.css';
 
 const n = (m: number): number => Math.round(m * 100);
 
+/** "+20,000 a Ctn": an item's markup that is an amount. */
+const amount = (f: { amount: number; unit: string }): string => `+${money(f.amount)}${f.unit ? ` a ${f.unit}` : ''}`;
+
 function ToSet(p: { a: MarkupAsk; def: number }): JSX.Element {
   const b = books.value!;
-  const [m, setM] = useState(p.def);
+  const [m, setM] = useState(p.def > 0 ? p.def : FIRST_MARKUP);
   const spot = useInPlace(true);
   const who = b.team.find((x) => x.id === p.a.askerId) || null, price = shopPriceOf(p.a.cost, m);
   const word = `${ANSWER.markup} ${pct(m)}`;
@@ -81,13 +84,13 @@ export function Markups(): JSX.Element | null {
   let keptDef: number | null = null;
   kept.value.filter((k) => k.state !== 'refused' && Array.isArray(k.args)).forEach((k) => {
     const a = k.args as unknown[];
-    if (k.kind === 'markup') keptMk[String(a[0])] = Number(a[1]);
+    if (k.kind === 'markup' && a[2] == null) keptMk[String(a[0])] = Number(a[1]);
     if (k.kind === 'defaultMarkup') keptDef = Number(a[0]);
   });
   const was = keptDef ?? b.shop.defaultMarkup, d = def ?? was;
   // An answered one stays while its Undo runs (its strip); the read after the send takes it off.
   const sets = toSet(b), rows = markupRows(b, d, { ...keptMk, ...edits });
-  const nShop = rows.filter((r) => !r.own).length, nOwn = rows.length - nShop;
+  const nShop = rows.filter((r) => r.how === 'shop').length, nOwn = rows.filter((r) => r.sells != null && r.how !== 'shop').length, nNone = rows.filter((r) => r.sells == null).length;
   const items = Object.keys(edits).filter((k) => { const it = b.items.find((x) => x.id === k); return it && edits[k] !== it.markup; });
   const count = items.length + (def != null && def !== was ? 1 : 0);
   const step = (id: string, to: number) => { setError(false); setEdits({ ...edits, [id]: to / 100 }); };
@@ -101,7 +104,7 @@ export function Markups(): JSX.Element | null {
         const it = b.items.find((x) => x.id === id)!;
         kept = (await actHere('markup', id, edits[id])).kept || kept;
         // Back to the shop's: 0 (an item's markup of 0 is none of its own, rows.ts markupOf).
-        back.push(['markup', id, it.markup != null ? it.markup : 0]);
+        back.push(it.fixed ? ['markup', id, 0, it.fixed.amount] : ['markup', id, it.markup != null ? it.markup : 0]);
       }
       setDef(null); setEdits({}); setBusy(false);
       toast.show(`Saved · ${count} ${count === 1 ? 'markup' : 'markups'}`, {
@@ -110,7 +113,7 @@ export function Markups(): JSX.Element | null {
       });
     } catch (_e) { setBusy(false); setError(true); }
   };
-  const segs = [...rows.map((r) => (r.own ? 'own' : 'shop')), ...sets.map(() => 'set')];
+  const segs = [...rows.map((r) => (r.sells == null ? 'set' : r.how === 'shop' ? 'shop' : 'own')), ...sets.map(() => 'set')];
   return (
     <main class="mg-mk">
       <header class="mg-mk-hero">
@@ -120,7 +123,7 @@ export function Markups(): JSX.Element | null {
           <span class="log"><Icon name="list" size={14} stroke={2} />{JOB.log}</span>
         </div>
         <div class="fig">
-          <span><span class="eye">{JOB.shopsMarkup.toUpperCase()}{keptDef != null && def == null && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span><b class="mono">{pct(d)}</b></span>
+          <span><span class="eye">{JOB.shopsMarkup.toUpperCase()}{keptDef != null && def == null && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span><b class={d > 0 ? 'mono' : 'none'}>{d > 0 ? pct(d) : 'Not set'}</b></span>
           <span class="pm">
             <button type="button" aria-label="Shop markup down" disabled={n(d) <= 0} onClick={() => { setError(false); setDef(stepMarkup(d, -1)); }}><Icon name="minus" size={20} stroke={2.4} /></button>
             <button type="button" aria-label="Shop markup up" onClick={() => { setError(false); setDef(stepMarkup(d, 1)); }}><Icon name="plus" size={20} stroke={2.4} /></button>
@@ -128,23 +131,32 @@ export function Markups(): JSX.Element | null {
         </div>
         <div class="segs" aria-hidden="true">{segs.map((s, i) => <i key={i} class={s} />)}</div>
         <div class="key">
-          <span><i class="shop" />{JOB.shops(pct(d))}<b class="mono">{` · ${nShop}`}</b></span>
+          {d > 0 && <span><i class="shop" />{JOB.shops(pct(d))}<b class="mono">{` · ${nShop}`}</b></span>}
           {nOwn > 0 && <span><i class="own" />{JOB.itsOwn}<b class="mono">{` · ${nOwn}`}</b></span>}
-          <span><i class="set" />{JOB.toSet}<b class="mono">{` · ${sets.length}`}</b></span>
+          {nNone > 0 && <span><i class="set" />{JOB.noMarkup}<b class="mono">{` · ${nNone}`}</b></span>}
+          {(sets.length > 0 || !nNone) && <span><i class="set" />{JOB.toSet}<b class="mono">{` · ${sets.length}`}</b></span>}
         </div>
       </header>
       <div class="mg-mk-body">
-        <SectionHead title={JOB.toSet} meta={String(sets.length)} />
+        <SectionHead title={JOB.toSet} meta={String(sets.length + nNone)} />
         {sets.length ? sets.map((a) => <ToSet key={a.key} a={a} def={d} />)
+          : nNone > 0 ? <div class="mg-mk-none warn"><Icon name="warning" size={18} stroke={2.2} /><span>{`${nNone} ${nNone === 1 ? 'item has' : 'items have'} no markup`}</span></div>
           : <div class="mg-mk-none"><Icon name="check" size={18} stroke={2.4} />{JOB.everyItemHasOne}</div>}
         <SectionHead title={JOB.eachItem} meta="cost → sells" />
         <div class="mg-mo-list mg-mk-list">
           {rows.map((r) => (
             <div key={r.item.id} class="mg-mk-row">
-              <span class="t"><b>{r.item.name}{r.own && r.markup !== d && <span class="mg-mo-chip navy">{JOB.itsOwn}</span>}</b>
-                <span class="s"><span class="mono">{`${money(r.item.cost)} → ${money(r.sells)}`}</span>
+              <span class="t"><b>{r.item.name}</b>
+                <span class="s"><span class="mono">{`${money(r.item.cost)} → ${r.sells != null ? money(r.sells) : 'no price'}`}</span>
+                  {r.how === 'own' && r.markup !== d && r.markup > 0 && <span class="mg-mo-chip navy">{JOB.itsOwn}</span>}
+                  {r.how === 'none' && r.sells != null && <span class="mg-mo-chip warn">{JOB.smallOnly}</span>}
+                  {r.sells == null && <span class="mg-mo-chip warn">{JOB.noMarkup}</span>}
                   {r.item.id in keptMk && !(r.item.id in edits) && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span></span>
-              <Stepper value={n(r.markup)} unit="%" min={1} max={300} what={`markup on ${r.item.name}`} onChange={(v) => step(r.item.id, v)} />
+              {r.how === 'fixed' ? (
+                <button type="button" class="mg-mk-fix" aria-label={`${r.item.name} sells at cost ${amount(r.item.fixed!)}. Change to a percent`} onClick={() => step(r.item.id, Math.max(1, n(r.markup)))}>
+                  <b class="mono">{amount(r.item.fixed!)}</b><span>use % ›</span>
+                </button>
+              ) : <Stepper value={n(r.markup)} unit="%" min={1} max={300} what={`markup on ${r.item.name}`} onChange={(v) => step(r.item.id, v)} />}
             </div>
           ))}
         </div>
