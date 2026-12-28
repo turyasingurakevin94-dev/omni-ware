@@ -19,7 +19,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { dataError, isDataError } from '../../../core/datasource.ts';
-import { Held, type HeldNow } from '../../../core/held.ts';
+import { Held, HeldLeft, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { moveOf } from '../../../core/sourcing/moves.ts';
 import { ahead } from '../../../core/sourcing/preview.ts';
@@ -52,6 +52,8 @@ export const pushes = signal(false);
 const holder = new Held();
 holder.onChange((h) => { held.value = h; });
 let outbox: Outbox | null = null;
+/** Taps still in their 10 s, kept on this phone until they are answered (core/held.ts). */
+let left: HeldLeft | null = null;
 
 function src(): SourcingSource {
   if (!source) throw new Error('The app has not started');
@@ -81,6 +83,15 @@ async function openOutbox(userId: string): Promise<void> {
   outbox = new Outbox(store, send, () => src().now(), { readsOk: () => src().now() - readOkAt < 120000 });
   outbox.onChange((l) => { kept.value = l; });
   kept.value = await outbox.items();
+  left = isDemo ? null : new HeldLeft('sourcing', userId);
+}
+
+/** A tap the last visit made but did not get answered (a reload, the app closed): it goes now. One already taken is quiet. */
+async function sendLeft(): Promise<void> {
+  for (const w of left ? left.all() : []) {
+    if (outbox) await outbox.run(w.kind, w.args).catch(() => undefined);
+    if (left) left.drop(w.id);
+  }
 }
 
 let readOkAt = 0;
@@ -107,6 +118,7 @@ let timers = false;
 async function ready(s: Session): Promise<void> {
   session.value = s;
   await openOutbox(s.userId);
+  if (left && left.all().length) { await refresh(); await sendLeft(); }
   await refresh();
   const seed = src().dayMoves;
   openLog(s.userId, src().now(), seed ? seed() : undefined);
@@ -180,8 +192,8 @@ export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: 
   try {
     const r = await outbox.run(kind, args);
     keepMove(move, src().now());
-    if (r.kept) online.value = false;
-    await refresh();
+    // Kept with no signal: the button answers now; the read would only wait on the same dead line.
+    if (r.kept) { online.value = false; void refresh(); } else await refresh();
     return { kept: r.kept };
   } catch (e) {
     if (isDataError(e) && e.kind === 'refused') toast.show(e.message, { kind: 'error' });
@@ -208,13 +220,14 @@ export async function slideNow(kind: WriteName, ...args: unknown[]): Promise<voi
  * the write waits 10 s, then `act`; Undo puts the old state back.
  */
 export function tap(label: string, kind: WriteName, args: unknown[], undo?: () => void): void {
-  const mine = { kind, args };
+  const mine = { kind, args }, id = left ? left.add(kind, args, src().now()) : '';
+  const answered = () => { if (left && id) left.drop(id); };
   holder.hold({
     label,
-    undo: () => { if (front === mine) { front = null; showMove(null); } if (raw) books.value = shown(raw); if (undo) undo(); },
+    undo: () => { answered(); if (front === mine) { front = null; showMove(null); } if (raw) books.value = shown(raw); if (undo) undo(); },
     send: () => {
       if (front === mine) front = null;
-      return act(kind, ...args).catch(() => undefined).finally(() => { if (!front) showMove(null); });
+      return act(kind, ...args).catch(() => undefined).finally(() => { answered(); if (!front) showMove(null); });
     },
   });
   const was = books.peek();

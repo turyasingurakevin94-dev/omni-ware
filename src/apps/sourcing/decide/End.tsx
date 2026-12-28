@@ -112,7 +112,7 @@ export function End(p: { params: Params }): JSX.Element | null {
   const b = books.value, t = now.value;
   if (!b) return null;
   const kind = (String(p.params.kind || 'listed') as Kind);
-  const a = p.params.id ? b.asks.find((x) => x.id === p.params.id) || null : null;
+  const a = p.params.id ? b.asks.find((x) => x.id === p.params.id || (!!x.agentAsk && `agent:${x.agentAsk}` === p.params.id)) || null : null; // an agent's ask gets its own id once Moses moves it
   const v = view(b, kind, a, t) || { title: 'Done', sub: [], at: null, pushed: [], rest: null };
   return (
     <main class="ow-s-decide-end">

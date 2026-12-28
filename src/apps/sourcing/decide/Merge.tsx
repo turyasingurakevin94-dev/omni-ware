@@ -30,7 +30,8 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
   if (!b || !one || !two) return <Missing what="That pair" />;
   const kept = pick === two.id ? two : pick === one.id ? one : null, other = kept === one ? two : one;
   const count = (id: string) => b.prices.filter((r) => r.supplierId === id).length;
-  const total = count(one.id) + count(two.id);
+  // An item both sell keeps one price (0145 merge_suppliers), so it counts once.
+  const total = new Set(b.prices.filter((r) => r.supplierId === one.id || r.supplierId === two.id).map((r) => `${r.productId}|${r.item}`)).size;
   const asks = onTheMove(b).filter(({ ask }) => ask.quotes.some((q) => q.supplierId === one.id || q.supplierId === two.id)).length;
   const pair = supplierPairs(b).find((x) => (x.keep.id === one.id && x.fold.id === two.id) || (x.keep.id === two.id && x.fold.id === one.id));
   const samePhone = !!pair && pair.why.includes('same phone');

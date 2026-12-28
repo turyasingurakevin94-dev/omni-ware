@@ -13,7 +13,8 @@
 --         client waits" and "Removed at Checking"; Denis hears "Found" at the
 --         first price, not before; Grace hears "Moses is finding it" and
 --         "Kato wants Wall plug 6 mm" (send_to_sales); the 08:00 push says
---         "Confirm today’s prices". Sourcing may answer supplier proposals
+--         "Confirm today’s prices"; a salesperson hears "Our cost went up"
+--         and not our cost as the price to tell the client. Sourcing may answer supplier proposals
 --         and agents' words. No role or task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref
@@ -65,6 +66,8 @@ begin
     shape := shape || 'sourcing_leads_ow_push4 (0144)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('agent_requests_ow_push()')) is distinct from '5caa9fe7f396560f2e3ec1ec60adeb35' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('agent_requests_ow_push()')) is distinct from 'a50cce1fdecb4af7ef1b3402f6dadf0e' then
     shape := shape || 'agent_requests_ow_push (0146)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_push()')) is distinct from '01160f35469dbd84be85cfba2a58057c' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_push()')) is distinct from 'd364984cff3a5b25d390e1e6702dd4cc' then
+    shape := shape || 'prices_ow_push (0138)'::text; end if;
   if to_regprocedure('products_ow_markup_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('products_ow_markup_push()')) is distinct from 'a4a242753b54d5cdfa91b23518c54c38' then
     shape := shape || 'products_ow_markup_push (0184)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_push(uuid, text, text, text, uuid, text, text, jsonb, text)')) is distinct from '7d8fcfaa3bcf379e7995f37ad82dc584' then
@@ -160,6 +163,8 @@ begin
     shape := shape || 'sourcing_leads_ow_push4 (0144)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('agent_requests_ow_push()')) is distinct from '5caa9fe7f396560f2e3ec1ec60adeb35' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('agent_requests_ow_push()')) is distinct from 'a50cce1fdecb4af7ef1b3402f6dadf0e' then
     shape := shape || 'agent_requests_ow_push (0146)'::text; end if;
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_push()')) is distinct from '01160f35469dbd84be85cfba2a58057c' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_push()')) is distinct from 'd364984cff3a5b25d390e1e6702dd4cc' then
+    shape := shape || 'prices_ow_push (0138)'::text; end if;
   if to_regprocedure('products_ow_markup_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('products_ow_markup_push()')) is distinct from 'a4a242753b54d5cdfa91b23518c54c38' then
     shape := shape || 'products_ow_markup_push (0184)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_push(uuid, text, text, text, uuid, text, text, jsonb, text)')) is distinct from '7d8fcfaa3bcf379e7995f37ad82dc584' then
@@ -250,6 +255,8 @@ end $pre$;
 --                          "Found" · "{item} · {supplier} · {price} a {unit}"
 --   request.listed         "We sell it now · … is on the list. Tell them." becomes
 --                          "Listed" · "{item}"; also the chat's salesperson and agents
+--   price.changed          "… is now {our cost}. Tell them." becomes "Our cost went up"
+--                          (or "We buy cheaper now") · "{client} · {item} · check your price"
 --   prices.confirm         08:00: "{n} prices to confirm today" becomes
 --                          "Confirm today’s prices" · "{n} to confirm"
 --
@@ -297,7 +304,7 @@ end $pre$;
 --   drop function if exists send_to_sales(uuid, text, numeric, text, text);
 --   (the replaced functions: sourcing_leads_ow_push from 0120, sourcing_leads_ow_push2
 --   and ow_push_prices_to_confirm from 0131, sourcing_leads_ow_push4 from 0144,
---   agent_requests_ow_push from 0146; products_ow_markup_push and its trigger from
+--   prices_ow_push from 0138, agent_requests_ow_push from 0146; products_ow_markup_push and its trigger from
 --   0184 §10; then drop function if exists ow_lead_askers(uuid, jsonb),
 --   ow_lead_supplier(uuid, jsonb), ow_lead_price(jsonb), ow_price_row_cost(jsonb, numeric, numeric),
 --   ow_req_waits(jsonb), ow_first_word(text).)
@@ -855,6 +862,53 @@ begin
 end $$;
 revoke all on function ow_push_prices_to_confirm() from public, anon, authenticated;
 
+-- ---------------------------------------------------------------------
+-- 9. What we pay moved on an order's line (replaces 0138's prices_ow_push).
+--    It said "{item} is now {our cost}. Tell them.": the figure is what the
+--    shop pays, not the client's price, so a salesperson who passed it on sold
+--    at cost. It now says which way our cost went and sends them to the order;
+--    the figure stays out. Same line, same person, same once a day.
+create or replace function prices_ow_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  q record;
+  pname text;
+  units numeric;
+  side text;
+  now_each numeric;
+  was_each numeric;
+begin
+  if new.wholesale is not distinct from old.wholesale and new.retail is not distinct from old.retail
+     and new.tiers is not distinct from old.tiers then
+    return null;
+  end if;
+  select name into pname from products where shop_id = new.shop_id and id = new.product_id;
+  for q in
+    select s.id, coalesce(nullif(s.client_name, ''), 'an order') as client, ow_uuid(s.payload ->> 'takenBy') as taker, e.line
+      from saved_quotes s
+      cross join lateral jsonb_array_elements(case when jsonb_typeof(s.payload -> 'items') = 'array' then s.payload -> 'items' else '[]'::jsonb end) as e(line)
+     where s.shop_id = new.shop_id and s.status in ('draft', 'awaiting_goods') and not s.invoiced and not s.voided
+       and ow_uuid(s.payload ->> 'takenBy') is not null
+       and e.line ->> 'productId' = new.product_id and e.line ->> 'supplierId' = new.supplier_id
+       and ow_num(e.line ->> 'variantIdx') is not distinct from ow_num(new.variant_idx)
+  loop
+    -- What the line would cost now, at its quantity, on the side it buys on.
+    units := ow_units_bought(new.shop_id, q.line);
+    side := ow_price_side(new, units);
+    now_each := coalesce(ow_tiered_unit_price(new, units, side), ow_tiered_unit_price(new, units, case when side = 'wholesale' then 'retail' else 'wholesale' end));
+    if now_each is null or now_each is not distinct from ow_num(q.line ->> 'price') then continue; end if;
+    was_each := ow_num(q.line ->> 'price');
+    perform ow_push(new.shop_id, 'price.changed', case when was_each > now_each then 'We buy cheaper now' else 'Our cost went up' end,
+      q.client || ' · ' || coalesce(pname, 'an item') || ' · check your price',
+      q.taker, null, null, jsonb_build_object('table', 'saved_quotes', 'id', q.id),
+      'pricechg:' || q.id || ':' || new.id || ':' || ow_today());
+  end loop;
+  return null;
+exception when others then
+  raise notice 'push (price): % (%)', sqlerrm, sqlstate;
+  return null;
+end $$;
+
 commit;
 
 -- =====================================================================
@@ -874,6 +928,7 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0194 ow_push_prices_to_confirm', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_push_prices_to_confirm()')) = 'cd9348d687dbbd6d6dd9a3e3c258cc39'),
   ('0194 sourcing_leads_ow_push4', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('sourcing_leads_ow_push4()')) = '7d6c4977d1ca618c9fbdceae37664546'),
   ('0194 agent_requests_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('agent_requests_ow_push()')) = 'a50cce1fdecb4af7ef1b3402f6dadf0e'),
+  ('0194 prices_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_push()')) = 'd364984cff3a5b25d390e1e6702dd4cc'),
   ('0194 ow_first_word', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_first_word(text)')) = '9a8da16b844b1bc09f33ffaf1a8080df'),
   ('0194 ow_req_waits', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_req_waits(jsonb)')) = '7639d01a66e13d56edd7e018c9d381f1'),
   ('0194 ow_lead_price', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_lead_price(jsonb)')) = '35e855bf396493f42b9753f653bf3387'),

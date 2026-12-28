@@ -51,6 +51,8 @@
 --                          "Found" · "{item} · {supplier} · {price} a {unit}"
 --   request.listed         "We sell it now · … is on the list. Tell them." becomes
 --                          "Listed" · "{item}"; also the chat's salesperson and agents
+--   price.changed          "… is now {our cost}. Tell them." becomes "Our cost went up"
+--                          (or "We buy cheaper now") · "{client} · {item} · check your price"
 --   prices.confirm         08:00: "{n} prices to confirm today" becomes
 --                          "Confirm today’s prices" · "{n} to confirm"
 --
@@ -98,7 +100,7 @@
 --   drop function if exists send_to_sales(uuid, text, numeric, text, text);
 --   (the replaced functions: sourcing_leads_ow_push from 0120, sourcing_leads_ow_push2
 --   and ow_push_prices_to_confirm from 0131, sourcing_leads_ow_push4 from 0144,
---   agent_requests_ow_push from 0146; products_ow_markup_push and its trigger from
+--   prices_ow_push from 0138, agent_requests_ow_push from 0146; products_ow_markup_push and its trigger from
 --   0184 §10; then drop function if exists ow_lead_askers(uuid, jsonb),
 --   ow_lead_supplier(uuid, jsonb), ow_lead_price(jsonb), ow_price_row_cost(jsonb, numeric, numeric),
 --   ow_req_waits(jsonb), ow_first_word(text).)
@@ -655,3 +657,50 @@ begin
   return n;
 end $$;
 revoke all on function ow_push_prices_to_confirm() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 9. What we pay moved on an order's line (replaces 0138's prices_ow_push).
+--    It said "{item} is now {our cost}. Tell them.": the figure is what the
+--    shop pays, not the client's price, so a salesperson who passed it on sold
+--    at cost. It now says which way our cost went and sends them to the order;
+--    the figure stays out. Same line, same person, same once a day.
+create or replace function prices_ow_push() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  q record;
+  pname text;
+  units numeric;
+  side text;
+  now_each numeric;
+  was_each numeric;
+begin
+  if new.wholesale is not distinct from old.wholesale and new.retail is not distinct from old.retail
+     and new.tiers is not distinct from old.tiers then
+    return null;
+  end if;
+  select name into pname from products where shop_id = new.shop_id and id = new.product_id;
+  for q in
+    select s.id, coalesce(nullif(s.client_name, ''), 'an order') as client, ow_uuid(s.payload ->> 'takenBy') as taker, e.line
+      from saved_quotes s
+      cross join lateral jsonb_array_elements(case when jsonb_typeof(s.payload -> 'items') = 'array' then s.payload -> 'items' else '[]'::jsonb end) as e(line)
+     where s.shop_id = new.shop_id and s.status in ('draft', 'awaiting_goods') and not s.invoiced and not s.voided
+       and ow_uuid(s.payload ->> 'takenBy') is not null
+       and e.line ->> 'productId' = new.product_id and e.line ->> 'supplierId' = new.supplier_id
+       and ow_num(e.line ->> 'variantIdx') is not distinct from ow_num(new.variant_idx)
+  loop
+    -- What the line would cost now, at its quantity, on the side it buys on.
+    units := ow_units_bought(new.shop_id, q.line);
+    side := ow_price_side(new, units);
+    now_each := coalesce(ow_tiered_unit_price(new, units, side), ow_tiered_unit_price(new, units, case when side = 'wholesale' then 'retail' else 'wholesale' end));
+    if now_each is null or now_each is not distinct from ow_num(q.line ->> 'price') then continue; end if;
+    was_each := ow_num(q.line ->> 'price');
+    perform ow_push(new.shop_id, 'price.changed', case when was_each > now_each then 'We buy cheaper now' else 'Our cost went up' end,
+      q.client || ' · ' || coalesce(pname, 'an item') || ' · check your price',
+      q.taker, null, null, jsonb_build_object('table', 'saved_quotes', 'id', q.id),
+      'pricechg:' || q.id || ':' || new.id || ':' || ow_today());
+  end loop;
+  return null;
+exception when others then
+  raise notice 'push (price): % (%)', sqlerrm, sqlstate;
+  return null;
+end $$;

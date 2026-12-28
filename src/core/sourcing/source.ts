@@ -19,7 +19,7 @@ import type { DayMove } from './moves.ts';
 import type { SourcingBooks } from './types.ts';
 
 /** A supplier's answer to one ask: their price for a unit, and the packing. */
-export interface PriceIn { askId: string; price: UGX; unit: string; packUnit?: string; packQty?: number }
+export interface PriceIn { askId: string; price: UGX; unit: string; packUnit?: string; packQty?: number; /** The supplier's price was for a full pack; `price` is still for one unit. */ forPack?: boolean }
 /** A due price, Same (null) or New price. */
 export interface PriceCheck { priceId: string; price: UGX | null }
 /** Listing an ask (the List sheet, Decide p2). */

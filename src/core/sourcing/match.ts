@@ -123,11 +123,13 @@ export function itemPairs(b: SourcingBooks): ItemPair[] {
   const judged = new Set(b.twins.map((x) => x.a + '|' + x.b));
   const byId = new Map(b.items.map((p) => [p.id, p]));
   const out = new Map<string, ItemPair>();
+  const weight = (p: Item) => (p.stock > 0 ? 1e6 : 0) + b.prices.filter((r) => r.productId === p.id).length;
   const add = (pa: Item | undefined, pb: Item | undefined, flag: Partial<ItemPair> | null) => {
     if (!pa || !pb || pa.id === pb.id) return;
     const [a, c] = pa.id < pb.id ? [pa, pb] : [pb, pa], k = a.id + '|' + c.id;
     if (judged.has(k)) return;
-    const x = out.get(k) || { a, b: c, fixId: null, by: null, note: '' };
+    // `a` is the one kept: the item the shop already works with (on the shelf, then on the price list).
+    const w = weight(c) > weight(a) ? [c, a] : [a, c], x = out.get(k) || { a: w[0], b: w[1], fixId: null, by: null, note: '' };
     if (flag) Object.assign(x, flag);
     out.set(k, x);
   };

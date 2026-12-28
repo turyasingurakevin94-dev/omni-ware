@@ -21,6 +21,7 @@ export function ageDays(r: PriceRow, now: number): number | null {
 }
 
 export interface Share {
+  /** Today's share: how many a day, or fewer when fewer are due. */
   perDay: number;
   done: number;
   left: number;
@@ -45,7 +46,9 @@ export function share(b: SourcingBooks, now: number): Share {
     .sort((x, y) => (x.age === null ? -1 : y.age === null ? 1 : y.age - x.age) || x.r.id.localeCompare(y.r.id))
     .map((x) => x.r);
   const left = Math.max(0, b.perDay - doneRows.length);
-  return { perDay: b.perDay, done: Math.min(doneRows.length, b.perDay), left, due: due.slice(0, left), doneRows };
+  // Only what there is to do: with 3 prices due, the day is done at 3, never stuck at "3 of 6".
+  const of = Math.min(b.perDay, doneRows.length + due.length);
+  return { perDay: of, done: Math.min(doneRows.length, of), left, due: due.slice(0, left), doneRows };
 }
 
 export function dueFor(b: SourcingBooks, now: number, supplierId: string): PriceRow[] {

@@ -34,12 +34,12 @@ function Sheet(): JSX.Element | null {
   return (
     <LightSheet ground title={WORD.todaysPrices} onClose={() => nav.back()} pad="0 16px 16px" gap={8}
       lead={<span class="ow-s-prices-tile" aria-hidden="true"><Icon name="tag" size={20} stroke={2} /></span>}
-      sub={<span class="mono ow-s-prices-n">{`${s.done} of ${s.perDay}`}</span>}>
+      sub={<span class="mono ow-s-prices-n">{s.perDay ? `${s.done} of ${s.perDay}` : 'None due'}</span>}>
       {toAsk.length > 0 && <><Head title="To ask" n={toAsk.length} />{toAsk.map((r) => <NeedView key={r.key} b={b} r={r} />)}</>}
       {waits.length > 0 && <><Head title={WORD.waiting} n={waits.length} />{waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}</>}
       {!toAsk.length && !waits.length && (
         <div class="ow-s-today-none"><span class="ok" aria-hidden="true"><Icon name="check" size={18} stroke={2.4} /></span>
-          <span class="ow-s-prices-every">Every price confirmed</span><span class="mono ow-s-prices-of">{`${s.done} of ${s.perDay}`}</span></div>
+          <span class="ow-s-prices-every">{s.perDay ? 'Every price confirmed' : 'No price is due today'}</span>{s.perDay > 0 && <span class="mono ow-s-prices-of">{`${s.done} of ${s.perDay}`}</span>}</div>
       )}
       {done.length > 0 && (
         <>
