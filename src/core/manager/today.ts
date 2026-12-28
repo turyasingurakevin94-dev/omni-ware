@@ -194,7 +194,7 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, figure: `+${inStage(s.over)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, head: `${orderNo(s.o.id)} stuck`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
   if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, figure: `−${short(Math.abs(w.ahead), 2)}`, what: `${first(w.p.name)} behind`, head: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
-  const d = debtors(b, dayOf(now))[0];
+  const d = debtors(b, dayOf(now)).find((x) => !x.undated);
   const dp = d ? who(d.c.sellers[0]) : null;
   if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, figure: `${d.days} d`, what: d.c.name, head: `${first(d.c.name)} ${d.days} d`, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
   return out;

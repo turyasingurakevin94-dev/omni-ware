@@ -49,6 +49,8 @@ export interface Bill {
   day: Day;
   /** What is still owed on it. */
   left: UGX;
+  /** An opening balance with no date (owing.ts): `day` says nothing. */
+  undated?: boolean;
 }
 
 export interface Promise_ {

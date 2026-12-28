@@ -29,6 +29,8 @@ export interface OpenBill {
   day: Day;
   left: UGX;
   age: number;
+  /** An opening balance whose charges carry no date: it is not new, and nobody can say how old (ACC-004). `day` is today and `age` 0: never show them. */
+  undated: boolean;
   /** Past the hold (FACTS §7: "Past 21 days"). */
   past: boolean;
   /** Accounts is checking it: an ask names it, or asks about the whole balance. */
@@ -56,6 +58,8 @@ export interface Owing {
   apart: UGX;
   /** The oldest open bill's age in days (0 when they owe nothing). */
   age: number;
+  /** The oldest bill that can be dated is none: all they owe has no date, so `age` says nothing. */
+  undated: boolean;
   /** Owed past the hold: new credit waits for the Manager. */
   pastHold: boolean;
   /** The day the oldest bill reaches the hold, or null. */
@@ -82,12 +86,13 @@ export function owingOf(b: Pick<Books, 'orders' | 'paymentAsks' | 'settings'>, c
   const hold = b.settings.holdDays || HOLD_DAYS, asks = billAsks(b, c.id), whole = asks.some((a) => a.what === 'balance');
   const bill = (id: number, order: Order | null, day: Day, left: UGX): OpenBill => {
     const age = daysApart(day, today), named = order != null && asks.some((a) => a.orderId === order.id);
-    return { id, orderId: order ? order.id : null, order, day, left, age, past: age > hold, checked: named || whole, named };
+    return { id, orderId: order ? order.id : null, order, day, left, age, undated: order == null && !dated, past: age > hold, checked: named || whole, named };
   };
   const loose = c.debtLog.filter((e) => e.orderId == null && !namesBill(b, c, e.note));
   // As the server sums them: a charge adds, every other line (a payment) takes away.
   const opening = Math.round(loose.reduce((s, e) => s + (e.type === 'charge' ? e.amount : -e.amount), 0));
-  const firstDay = loose.filter((e) => e.type === 'charge').map((e) => e.day).sort()[0] || today;
+  // The first charge that has a day. None has: undated, not "today".
+  const dated = loose.filter((e) => e.type === 'charge' && e.day).map((e) => e.day).sort()[0] || '', firstDay = dated || today;
   const invoices = b.orders.filter((o) => o.customerId === c.id && o.invoiced && !o.voided && !o.qa && orderOwes(o) > 0)
     .sort((x, y) => (x.invoicedAt || x.placedAt) - (y.invoicedAt || y.placedAt))
     .map((o) => bill(o.id, o, dayOf(o.invoicedAt || o.placedAt), orderOwes(o)));
@@ -99,9 +104,12 @@ export function owingOf(b: Pick<Books, 'orders' | 'paymentAsks' | 'settings'>, c
     owes, bills, take: sum(bills.filter((x) => x.past && !x.checked)), checkedIn, canTake: Math.max(0, owes - checkedIn),
     past: sum(bills.filter((x) => x.past)), under: sum(bills.filter((x) => !x.past)), checked: sum(bills.filter((x) => x.checked)),
     apart: whole ? Math.max(0, sum(bills) - owes) : 0,
-    age: oldest ? oldest.age : 0, pastHold: !!oldest && oldest.past, hold: oldest ? holdDay(oldest.day, hold) : null,
+    age: oldest ? oldest.age : 0, undated: !!oldest && oldest.undated, pastHold: !!oldest && oldest.past, hold: oldest && !oldest.undated ? holdDay(oldest.day, hold) : null,
   };
 }
+
+/** "16 days", or "no date" (ACC-004). */
+export const ageSay = (x: { age: number; undated?: boolean }): string => (x.undated ? 'no date' : `${x.age} day${x.age === 1 ? '' : 's'}`);
 
 export interface Owed extends Owing { c: Customer }
 

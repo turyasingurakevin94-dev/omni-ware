@@ -9,8 +9,9 @@
  *                                          the same slide tried again carries the same key (core/accounts/keys.ts),
  *                                          so money is never booked twice. No signal: kept, and sent once
  *
- * Every keyed write gets its key here; screens never make one. Each is followed by a fresh read, so every screen
- * sees the same books.
+ * Every keyed write gets its key here; screens never make one. Once the server has
+ * said yes its new state shows at once (ops ahead()) and the books are read again behind it: nobody waits on that
+ * read (ACC-002). A read that overlapped a write is dropped, so it never puts the old figures back.
  *
  *   phase    starting → login | ready
  *   books    the shop as last read (null while it loads)
@@ -20,7 +21,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { phoneStore, scopeOf, SlideKeys, withKey } from '../../../core/accounts/keys.ts';
-import { ahead } from '../../../core/accounts/ops/index.ts';
+import { ahead, unsaved } from '../../../core/accounts/ops/index.ts';
 import { KEYED, type AccountsSource, type WriteName } from '../../../core/accounts/source.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { dataError, isDataError } from '../../../core/datasource.ts';
@@ -92,7 +93,8 @@ async function openOutbox(userId: string): Promise<void> {
 /** A tap the last visit made but did not get answered (a reload, the app closed): it goes now, with the key it had. */
 async function sendLeft(): Promise<void> {
   for (const w of left ? left.all() : []) {
-    if (outbox) await outbox.run(w.kind, w.args).catch(() => undefined);
+    const o = outbox;
+    if (o) await writes(() => o.run(w.kind, w.args)).catch(() => undefined);
     if (left) left.drop(w.id);
   }
 }
@@ -102,15 +104,33 @@ let readOkAt = 0;
 let raw: AccountsBooks | null = null;
 let front: { kind: WriteName; args: unknown[] } | null = null;
 const shown = (b: AccountsBooks): AccountsBooks => (front && ahead(b, src().now(), front.kind, front.args)) || b;
-/** Read the books again. A failed read keeps the last copy on screen and says why. */
-export async function refresh(): Promise<void> {
+/** Moves when a write starts and when it ends: a read that saw it move holds neither the old books nor the new. */
+let turn = 0;
+async function writes<T>(fn: () => Promise<T>): Promise<T> {
+  turn += 1;
+  try { return await fn(); } finally { turn += 1; }
+}
+let reading: { turn: number; done: Promise<void> } | null = null;
+/** Read the books again (one read at a time for the same books). Whoever writes calls this after `writes`. */
+export function refresh(): Promise<void> {
+  if (reading && reading.turn === turn) return reading.done;
+  const mine = { turn, done: readBooks(turn) };
+  reading = mine;
+  return mine.done.finally(() => { if (reading === mine) reading = null; });
+}
+/** A failed read keeps the last copy on screen and says why. */
+async function readBooks(at: number): Promise<void> {
   try {
-    raw = await src().books();
+    const b = await src().books();
+    if (!session.value) return; // signed out meanwhile
+    if (at !== turn && raw) return; // a write overlapped it; the read after that write is the one to show
+    raw = b;
     books.value = shown(raw);
     readError.value = null;
     readOkAt = src().now();
     online.value = src().online();
   } catch (e) {
+    if (at !== turn && raw && !isOffline(e)) return;
     readError.value = isOffline(e) ? 'No signal' : String((e as Error).message || e);
     online.value = !isOffline(e) && src().online();
   }
@@ -183,15 +203,25 @@ export async function registerPush(): Promise<void> {
   try { pushes.value = (await s.pushOn()).on; } catch (_e) { pushes.value = false; }
 }
 
-/** Through the outbox, then a fresh read. The arguments carry their key already. */
+/** What was made a moment ago has no id yet; the read on its way brings it. */
+const SAVING = 'Still saving. Try again in a moment';
+
+/** Through the outbox; taken, its new state shows now and the books are read behind it. The arguments carry their key already. */
 async function run(kind: WriteName, args: unknown[]): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
+  const o = outbox;
   try {
-    const r = await outbox.run(kind, args);
-    // Kept with no signal: the button answers now; the read would only wait on the same dead line.
-    if (r.kept) { online.value = false; void refresh(); } else await refresh();
-    return { kept: r.kept };
-  } catch (e) { await refresh(); throw e; }
+    if (unsaved(args)) throw dataError('refused', SAVING, 'OWWAIT');
+    const r = await writes(() => o.run(kind, args));
+    if (r.kept) { online.value = false; void refresh(); return { kept: true }; }
+    const next = raw && ahead(raw, src().now(), kind, args);
+    if (next) { raw = next; books.value = shown(raw); void refresh(); } else await refresh();
+    return { kept: false };
+  } catch (e) {
+    if (raw) books.value = shown(raw); // a refused tap's new state goes with its answer
+    void refresh();
+    throw e;
+  }
 }
 
 /** A write now. Rejects only when the server refused it (said in a toast). */
@@ -218,7 +248,7 @@ export async function slideNow(slot: string, kind: WriteName, ...args: unknown[]
   const all = withKey(kind, args, keys.for(slot, [kind, ...args]));
   if (KEYED.has(kind) && !(b && b.keyed)) {
     if (noSignal || kept.value.some((k) => k.state !== 'refused')) { online.value = false; throw dataError('offline', 'Needs signal'); }
-    try { await send(kind, all); } catch (e) { if (isOffline(e)) online.value = false; await refresh(); throw e; }
+    try { await writes(() => send(kind, all)); } catch (e) { if (isOffline(e)) online.value = false; await refresh(); throw e; }
     keys.done(slot);
     await refresh();
     return { kept: false };
@@ -265,7 +295,8 @@ export function waitingFor(kind: WriteName, is: (args: unknown[]) => boolean): K
 
 export async function flush(): Promise<void> {
   if (!outbox) return;
-  await outbox.flush();
+  const o = outbox;
+  await writes(() => o.flush());
   await refresh();
 }
 

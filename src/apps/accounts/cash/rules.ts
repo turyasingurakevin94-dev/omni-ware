@@ -84,5 +84,5 @@ export function proof(b: Pick<AccountsBooks, 'lines' | 'days' | 'trips' | 'membe
 
 /** The payment a row stands for, when it can be put right: one receipt from a customer (correct() takes no other line). */
 export function paymentOf(r: BookRowView): BookLine | null {
-  return r.lines.length === 1 && r.lines[0].kind === 'cust' ? r.lines[0] : null;
+  return r.lines.length === 1 && r.lines[0].kind === 'cust' && r.lines[0].id > 0 ? r.lines[0] : null;
 }

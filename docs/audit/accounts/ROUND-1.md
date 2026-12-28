@@ -18,6 +18,15 @@ Tested 28 Dec 2026, 22:50–23:08 Kampala, on the live page (`accounts.html`, bu
 | Open the day again | the gap reversed by its own line |
 | No signal: an expense kept on the phone, then signal back | sent once, by itself |
 
+## Fixed, on the branch `claude/accounts-round-1-fixes` (not live yet)
+
+| ID | What was built |
+|---|---|
+| ACC-001 | `core/supabase/client.ts signOutHere`: a session another app on the browser still holds is only forgotten here, not ended; the shared login is carried in once, never again after a sign-out or a refusal. All six new apps. `sales.html`, `owner.html` and `agent.html` are the old apps and keep their own sign-out. Test: `sign-out-here-only` |
+| ACC-002 | `shell/store.ts`: once the server says yes the slide answers and the new state shows (the same `ops` a tap shows); the books are read behind it. A read that overlapped a write is dropped. A line with no id yet is not sent: "Still saving". Test: `accounts-slides` |
+| ACC-003 | `today/Give.tsx`: that person's own cash |
+| ACC-004 | `core/owing.ts undated`: "No date" in Accounts, Sales and the Manager; its own part of the age bar, no late chip, no day on the statement. Board Owed. Sales still lists it under "Under 21 days", with "no date" on the row. Test: `no-date-debt` |
+
 ## To fix
 
 | ID | Sev | UI | What happens | Cause | Accept when |

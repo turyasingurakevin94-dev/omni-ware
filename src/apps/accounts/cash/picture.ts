@@ -10,7 +10,7 @@ import { pad } from '../parts/when.ts';
 
 
 const SANS = 'Figtree, system-ui, sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
-const INK = '#1C2233', MUTE = '#5F6980', TONE: Record<AgeTone, string> = { good: '#0F6B43', plain: '#5F6980', late: '#95530C', bad: '#8E2A22' };
+const INK = '#1C2233', MUTE = '#5F6980', TONE: Record<AgeTone, string> = { good: '#0F6B43', plain: '#5F6980', late: '#95530C', bad: '#8E2A22', none: '#5F6980' };
 
 /** The biggest debt first, as the bars are drawn. */
 export const byMoney = (ws: Ower[]): Ower[] => [...ws].sort((x, y) => y.owes - x.owes);

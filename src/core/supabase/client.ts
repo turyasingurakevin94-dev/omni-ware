@@ -22,13 +22,16 @@ declare global {
   }
 }
 
+/** Set once this app has had, or left, a sign-in of its own: the shared login is never carried in again. */
+const ownKey = (key: string): string => key + '-own';
+
 /** sales.html:3591-3597 owCarryLogin: the old shared login, carried over once so nobody is signed out. */
-function carryLogin(env: Env, key: string): void {
+export function carryLogin(env: Pick<Env, 'url'>, key: string): void {
   try {
-    if (localStorage.getItem(key) != null) return;
+    if (localStorage.getItem(key) != null || localStorage.getItem(ownKey(key)) != null) return;
     const ref = (String(env.url).match(/^https:\/\/([^.]+)\./) || [])[1];
     const old = ref && localStorage.getItem('sb-' + ref + '-auth-token');
-    if (old) localStorage.setItem(key, old);
+    if (old) { localStorage.setItem(key, old); localStorage.setItem(ownKey(key), '1'); }
   } catch (_e) { /* private mode: nothing to carry */ }
 }
 
@@ -50,8 +53,38 @@ export function client(storageKey: string = AUTH_KEY): { sb: Sb; env: Env } | nu
 /*
  * Signing out is this phone's only: every app calls auth.signOut({ scope: 'local' }). supabase-js signs the
  * person out on every device by default, so a login typed in the wrong app, or one phone signed out, ended
- * their work on the others (28 Dec 2026). test/sign-out-here-only.test.js holds it.
+ * their work on the others (28 Dec 2026).
+ *
+ * A carried login is the SAME server session under two keys. Ending it here ended it there too: the Buyer's page
+ * opened beside Accounts, refused the role, signed out, and Accounts lost its sign-in (ACC-001, 28 Dec 2026). So a
+ * session another app on this browser still holds is only forgotten here. test/sign-out-here-only.test.js holds it.
  */
+/** The server session a saved login is, or null. */
+function sessionIn(key: string): string | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || 'null'), part = String((v && v.access_token) || '').split('.')[1];
+    if (!part) return null;
+    const p = part.replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(p + '='.repeat((4 - (p.length % 4)) % 4))).session_id || null;
+  } catch (_e) { return null; }
+}
+/** Another app on this browser is signed in with the same session. */
+export function heldElsewhere(key: string): boolean {
+  const mine = sessionIn(key);
+  if (!mine) return false;
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i) || '';
+    if (k !== key && /^(ow-[a-z]+-auth|sb-.+-auth-token)$/.test(k) && sessionIn(k) === mine) return true;
+  }
+  return false;
+}
+/** Sign this app out on this phone, and nothing else. */
+export async function signOutHere(sb: Sb, key: string = AUTH_KEY): Promise<void> {
+  let held = false;
+  try { held = heldElsewhere(key); localStorage.setItem(ownKey(key), '1'); } catch (_e) { /* private mode: nothing is shared */ }
+  if (held) { localStorage.removeItem(key); return; }
+  await sb.auth.signOut({ scope: 'local' });
+}
 
 /** No signal (sales.html isNetworkError). */
 export function isNetwork(e: unknown): boolean {

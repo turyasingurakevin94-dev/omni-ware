@@ -4,7 +4,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { handOn } from '../../../core/accounts/hand.ts';
+import { handOn, heldBy } from '../../../core/accounts/hand.ts';
 import { ACCOUNTS, ACCOUNT_WORD, type Account, type AccountsBooks, type TripCash } from '../../../core/accounts/types.ts';
 import { dayOf, whenShort } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -29,6 +29,8 @@ export function GiveSheet(p: { params: Params }): JSX.Element | null {
 
 function Give(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   const { b, t } = p, h = handOn(b, dayOf(now.value)), who = memberOf(b, t.who), name = firstOf(who, 'The Buyer');
+  /** What this person already has out, not everyone's (ACC-003). */
+  const has = heldBy(h.trips).find((x) => x.who === t.who)?.given || 0;
   const [typed, setTyped] = useState<string | null>(null);
   const [acc, setAcc] = useState<Account>(h.split.cash >= t.asked ? 'cash' : ACCOUNTS.find((a) => h.split[a] >= t.asked) || 'cash');
   const amount = typed != null ? Number(typed) || 0 : t.asked, have = h.split[acc], low = amount > have, kept = waitingFor('giveCash', (a) => a[0] === t.id);
@@ -53,7 +55,7 @@ function Give(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
         <Button kind="white" state={!amount || low ? 'disabled' : 'idle'} onClick={give}>{!amount ? 'Type it' : low ? `Only ${fig(have)} in ${ACCOUNT_WORD[acc]}` : 'Give cash'}</Button>
       </>
     )}>
-      {!low && amount > 0 && <div class="ow-a-today-pair"><ThenNow account={acc} was={have} now={have - amount} /><ThenNow label={`With ${name}`} lead={lead(24)} was={h.out} now={h.out + amount} /></div>}
+      {!low && amount > 0 && <div class="ow-a-today-pair"><ThenNow account={acc} was={have} now={have - amount} /><ThenNow label={`With ${name}`} lead={lead(24)} was={has} now={has + amount} /></div>}
     </Frame>
   );
 }

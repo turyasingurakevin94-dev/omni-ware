@@ -11,7 +11,7 @@
  */
 import { dataError, isDataError } from '../../datasource.ts';
 import type { Session } from '../../types.ts';
-import { client, isNetwork, type Sb } from '../../supabase/client.ts';
+import { client, signOutHere, isNetwork, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import { askSourcing as askSourcingShared } from '../../supabase/write.ts';
 import type { BuyerSource } from '../source.ts';
@@ -72,7 +72,7 @@ export function buyerSupabase(): BuyerSource {
     },
     async signOut() {
       session = null; raw = null;
-      await sb().auth.signOut({ scope: 'local' });
+      await signOutHere(sb(), BUYER_AUTH_KEY);
     },
 
     async books() {

@@ -7,7 +7,7 @@
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
 import { dayOf } from '../../../../core/time.ts';
-import { atLimit, limitChip, oldestDays } from '../../../../core/manager/credit.ts';
+import { atLimit, limitChip, oldestSay } from '../../../../core/manager/credit.ts';
 import { gaugeMax, orderLeft, termsWord } from '../../../../core/manager/decide-money.ts';
 import type { LimitAsk } from '../../../../core/manager/types.ts';
 import { ANSWER, STAGE } from '../../../../core/manager/words.ts';
@@ -49,7 +49,7 @@ export const kind: Kind<LimitAsk> = (c) => {
         <OweGauge label={o ? `Would owe with ${orderNo(o.id)}` : 'Owes'} parts={parts} max={gaugeMax([need, cu.limit, a.amount])} marks={marks} />
         <div class="mg-card mg-ow-room">{room(cu.limit, 'now', false)}{room(a.amount, 'asked', true)}</div>
         <Facts rows={[
-          { icon: 'clock', k: 'Oldest bill', v: cu.bills.length ? `${oldestDays(cu, dayOf(c.now))} d` : 'none' },
+          { icon: 'clock', k: 'Oldest bill', v: cu.bills.length ? oldestSay(cu, dayOf(c.now)) : 'none' },
           { icon: 'calendar', k: 'Terms', v: termsWord(a.days, cu.termsDays) },
         ]} />
         {a.why && (

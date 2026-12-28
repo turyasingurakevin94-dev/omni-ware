@@ -29,6 +29,11 @@ export function oldestDays(c: Pick<Cust, 'bills'>, today: Day): number {
   return daysApart(open[0].day, today);
 }
 
+/** All they owe is an opening balance with no date: nobody can say how old it is (ACC-004). */
+export const noDate = (c: Pick<Cust, 'bills'>): boolean => { const o = c.bills.find((b) => b.left > 0); return !!o && !!o.undated; };
+/** "38 d", or "no date". */
+export const oldestSay = (c: Pick<Cust, 'bills'>, today: Day): string => (noDate(c) ? 'no date' : `${oldestDays(c, today)} d`);
+
 /** Why an order on credit is held (0119/0174 ow_gate_reason; 0167): no limit, over it, or an old bill. */
 export function creditWhy(c: Pick<Cust, 'owes' | 'limit' | 'bills'>, o: Pick<MOrder, 'total' | 'paid'> | null, today: Day, holdDays: number): 'nolimit' | 'limit' | 'age' | null {
   if (!c.limit) return 'nolimit';

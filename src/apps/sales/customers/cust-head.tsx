@@ -36,13 +36,13 @@ export function CustHead(p: { c: Customer; sub: string; tone: RingTone; fill: nu
 /** CU10 · Owes, the credit it sits in (the Manager's), and the bills on the road to the hold. */
 export function AgeTrack(p: { owes: number; bills: OpenBill[]; limit: number | null; manager: string; hold: number }): JSX.Element {
   // 30 days, or out to the oldest bill when it is older (Kyaligonza's 54 days sit at '54 d', CU17).
-  const SPAN = Math.max(30, ...p.bills.map((b) => b.age)), at = (d: number) => Math.min(100, (d / SPAN) * 100), holdAt = at(p.hold);
+  const SPAN = Math.max(30, ...p.bills.map((b) => b.age)), dated = p.bills.filter((b) => !b.undated), at = (d: number) => Math.min(100, (d / SPAN) * 100), holdAt = at(p.hold);
   const max = Math.max(...p.bills.map((b) => b.left));
   const used = p.limit ? Math.round((p.owes / p.limit) * 100) : 0;
-  const n = p.bills.length, ages = p.bills.slice().sort((a, b) => a.age - b.age);
-  const left = p.bills.length ? p.hold - p.bills[0].age : 0;
+  const n = p.bills.length, ages = dated.slice().sort((a, b) => a.age - b.age);
+  const left = dated.length ? p.hold - dated[0].age : 0;
   const hold = left >= 0 ? `The ${p.hold}-day hold is ${counted(left, 'day')} away.` : `Past the ${p.hold}-day hold by ${counted(-left, 'day')}.`;
-  const label = `${n === 1 ? 'One bill' : `${['', 'One', 'Two', 'Three', 'Four', 'Five'][n] || n} bills`}: ${ages.map((b) => `${fig(b.left)} is ${counted(b.age, 'day')} old`).join(', ')}. ${hold}`;
+  const label = !dated.length ? 'No date on this debt' : `${n === 1 ? 'One bill' : `${['', 'One', 'Two', 'Three', 'Four', 'Five'][n] || n} bills`}: ${ages.map((b) => `${fig(b.left)} is ${counted(b.age, 'day')} old`).join(', ')}. ${hold}`;
   return (
     <>
       <div class="cu-owes">
@@ -54,7 +54,7 @@ export function AgeTrack(p: { owes: number; bills: OpenBill[]; limit: number | n
           </span>
         ) : <span class="cu-credit"><span><Icon name="lock" size={12} stroke={2.2} />No limit set</span></span>}
       </div>
-      <div role="img" aria-label={label} class="cu-track">
+      {!dated.length ? <span class="cu-oldest" style={{ alignSelf: 'flex-start' }}>no date</span> : <div role="img" aria-label={label} class="cu-track">
         <div class="cu-track-road">
           <span class="cu-tr-base" />
           <span class="cu-tr-in" style={{ width: `${holdAt.toFixed(1)}%` }} />
@@ -69,19 +69,19 @@ export function AgeTrack(p: { owes: number; bills: OpenBill[]; limit: number | n
           })}
         </div>
         <div class="cu-track-l"><span>today</span><span style={{ left: `${holdAt.toFixed(1)}%` }}>{`${p.hold}-day hold`}</span><span>{`${SPAN} d`}</span></div>
-      </div>
+      </div>}
     </>
   );
 }
 
 /** CU11 · Owes, the oldest bill's age, and what to collect beside what Esther is checking. */
-export function SplitHead(p: { owes: number; oldest: number; collect: number; checked: number; checker: Member; onChecked: () => void }): JSX.Element {
+export function SplitHead(p: { owes: number; /** Null: it has no date. */ oldest: number | null; collect: number; checked: number; checker: Member; onChecked: () => void }): JSX.Element {
   const t = TINTS[p.checker.tint];
   return (
     <div class="cu-split">
       <div class="cu-owes">
         <span class="cu-owes-k"><span>Owes</span><span class="mono">{fig(p.owes)}</span></span>
-        <span class="cu-oldest">oldest <b class="mono">{p.oldest}</b>{` ${plural(p.oldest, 'day')}`}</span>
+        {p.oldest == null ? <span class="cu-oldest">no date</span> : <span class="cu-oldest">oldest <b class="mono">{p.oldest}</b>{` ${plural(p.oldest, 'day')}`}</span>}
       </div>
       <SplitBar h={10} label={`${fig(p.collect)} to collect, ${fig(p.checked)} being checked`}
         parts={[{ value: p.collect, color: '#F5B26B' }, { value: p.checked, color: 'hatch' }]} />

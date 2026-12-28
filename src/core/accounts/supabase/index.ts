@@ -4,7 +4,7 @@
  * errors are the shared core's (src/core/supabase).
  */
 import { dataError, isDataError } from '../../datasource.ts';
-import { client, isNetwork, type Sb } from '../../supabase/client.ts';
+import { client, signOutHere, isNetwork, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import type { Session } from '../../types.ts';
 import { moveWord } from '../ops/bills.ts';
@@ -36,17 +36,28 @@ export function accountsSupabase(): AccountsSource {
     if (!session) throw dataError('signed-out', 'Sign in again');
     return session;
   };
-  const read = async () => {
-    const raw = await readRaw(sb(), me(), Date.now());
-    last = { raw, books: booksOf(raw, moveWord) };
-    return last;
+  // Moves with every write: a read begun before one ended is not what the next write may start from (ACC-002).
+  let turn = 0, reading: { turn: number; got: Promise<{ raw: Raw; books: AccountsBooks }> } | null = null;
+  const read = () => {
+    if (reading && reading.turn === turn) return reading.got;
+    const at = turn;
+    const got = (async () => {
+      const raw = await readRaw(sb(), me(), Date.now()), r = { raw, books: booksOf(raw, moveWord) };
+      if (at === turn) last = r;
+      return r;
+    })();
+    const mine = { turn: at, got };
+    reading = mine;
+    const over = () => { if (reading === mine) reading = null; };
+    got.then(over, over);
+    return got;
   };
   /** A write starts from the books as last read; they are read again after it, even when it failed half way. */
   const write = async <T>(fn: (c: W.Ctx) => Promise<T>): Promise<T> => {
     try {
       const l = last || await read();
       return await fn({ sb: sb(), s: me(), raw: l.raw, b: l.books, now: Date.now() });
-    } catch (e) { return classify(e); } finally { last = null; }
+    } catch (e) { return classify(e); } finally { turn += 1; last = null; }
   };
 
   const src: AccountsSource = {
@@ -65,7 +76,7 @@ export function accountsSupabase(): AccountsSource {
       if (!s) throw dataError('signed-out', 'Sign in again');
       return s;
     },
-    async signOut() { session = null; last = null; await sb().auth.signOut({ scope: 'local' }); },
+    async signOut() { session = null; last = null; turn += 1; await signOutHere(sb(), ACCOUNTS_AUTH_KEY); },
     async books() { return (await read()).books; },
     async pushOn() { const r = await pushOnShared(sb(), me()); return { on: !!r.on }; },
 

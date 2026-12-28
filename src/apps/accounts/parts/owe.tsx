@@ -20,7 +20,7 @@ export function AgeRing(p: { letters: string; age: number; /** The shop's own ho
   return (
     <span aria-hidden="true" class={cx('ax-ring', p.navy ? 'navy' : ageTone(p.age, hold))} style={{ width: `${s}px`, height: `${s}px` }}>
       <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} fill="none" stroke-width="3"><circle class="t" cx={c} cy={c} r={r} />
-        <circle class="f" cx={c} cy={c} r={r} stroke-linecap="round" stroke-dasharray={`${(Math.min(1, Math.max(0, p.age) / hold) * round).toFixed(1)} ${round.toFixed(1)}`} transform={`rotate(-90 ${c} ${c})`} /></svg>
+        {p.age >= 0 && <circle class="f" cx={c} cy={c} r={r} stroke-linecap="round" stroke-dasharray={`${(Math.min(1, Math.max(0, p.age) / hold) * round).toFixed(1)} ${round.toFixed(1)}`} transform={`rotate(-90 ${c} ${c})`} />}</svg>
       <i style={{ width: `${s - 10}px`, height: `${s - 10}px` }}>{p.letters}</i>
     </span>
   );

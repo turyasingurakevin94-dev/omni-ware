@@ -101,7 +101,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   const after = Math.max(0, owes - applied);
   const rows: PaysRow[] = open.map((x) => {
     const on = !picks || picks.includes(x.id), hit = split.find((y) => y.id === x.id);
-    return { id: x.id, day: x.day, age: x.age, left: x.left, applied: hit ? hit.applied : 0, on, order: held.includes(x) };
+    return { id: x.id, day: x.day, age: x.age, undated: x.undated, left: x.left, applied: hit ? hit.applied : 0, on, order: held.includes(x) };
   });
 
   const toggle = (id: number) => {
