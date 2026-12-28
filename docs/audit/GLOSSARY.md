@@ -156,7 +156,7 @@ A button says the act; the answer word is what the asker, the push, the strip an
 |---|---|
 | Cancel order · Keep order | Cancelled · Kept |
 | Approve 46,000 · Use 33,750 · Set price | Approved · Shop's price · Price set |
-| Allow credit · Load it | On credit · On credit · load it |
+| Allow credit · Load it · Save promise | On credit · On credit · load it · Promised |
 | Write off · Keep on the shelf · Take the count | Written off · Kept on the shelf · Count taken |
 | Raise credit note · Keep as sold · Void the bill · Keep as billed | Credit note raised · Kept as sold · Voided · Kept as billed |
 

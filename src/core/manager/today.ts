@@ -111,6 +111,12 @@ export function pillWord(a: Ask, s: SafeAnswer): string {
   return doWord(s.word);
 }
 
+/** The pill read aloud: the act with its figure, also where the pill has no room for it ("Allow credit · 433,500"). */
+export function pillSay(a: Ask, s: SafeAnswer): string {
+  const w = pillWord(a, s), n = s.amount == null ? '' : s.amount < 0 ? `−${money(-s.amount)}` : money(s.amount);
+  return !n || w.includes(n) ? w : `${w} · ${n}`;
+}
+
 const uniq = (ids: (string | null | undefined)[]): string[] => ids.filter((x, i, l): x is string => !!x && l.indexOf(x) === i);
 
 export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' | 'shop'>): SafeAnswer | null {
@@ -182,7 +188,9 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   const who = (id: string | null | undefined) => (id ? b.team.find((p) => p.id === id) || null : null);
   const first = firstWord;
   const s = stuck(b, now)[0];
-  const sp = s ? who(s.o.holderId || s.o.sellerId) : null;
+  // Someone a nudge can reach: the holder, or the salesperson when the holder has no phone in the app.
+  const reach = (id: string | null | undefined) => { const p = who(id); return p && p.userId ? p : null; };
+  const sp = s ? reach(s.o.holderId) || reach(s.o.sellerId) || who(s.o.holderId || s.o.sellerId) : null;
   if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, figure: `+${inStage(s.over)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, head: `${orderNo(s.o.id)} stuck`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
   if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, figure: `−${short(Math.abs(w.ahead), 2)}`, what: `${first(w.p.name)} behind`, head: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });

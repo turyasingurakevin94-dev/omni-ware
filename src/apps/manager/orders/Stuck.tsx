@@ -73,6 +73,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
             <Avatar initials={holder.initials} tint={holder.tint} size={36} font={13} />
             <div class="mid"><span class="t">{`${firstWord(holder.name)} holds it`}</span><span class="mono s">{(() => { const t = tripOf(b, holder.id); return t ? `trip at ${whenShort(t.at, now.value)}` : holder.holds || ROLE[holder.role]; })()}</span></div>
             {spot.st === 'kept' ? <span class="mg-orders-waits"><Icon name="clock" size={16} stroke={2} />Waits</span>
+              : holder.id !== b.me.id && !holder.userId ? <span class="mg-orders-nophone">no phone in the app</span>
               : holder.id !== b.me.id && (
                 <button type="button" class="mg-orders-btn navy h44" aria-disabled={busy ? 'true' : undefined} onClick={nudge}>
                   {spot.st === 'sending' && act === 'nudge' ? <><Spinner />Nudging</> : <><Icon name="send" size={16} stroke={2} />{`Nudge ${firstWord(holder.name)}`}</>}
@@ -81,7 +82,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
           </div>
         )}
         {spot.st !== 'idle' && spot.st !== 'sending' && spot.st !== 'kept' ? <Strip spot={spot} what={`${actWord} · ${orderNo(o.id)}`} />
-          : holder && holder.id !== b.me.id && (
+          : holder && holder.id !== b.me.id && holder.userId && (
           <div class="mg-orders-preview">
             <Icon name="bell" size={14} stroke={2} />
             <span>{`${firstWord(holder.name)} sees: `}<b>{`${me} nudged you`}</b>{` · ${nudgeWords(o, c.mins)}`}</span>

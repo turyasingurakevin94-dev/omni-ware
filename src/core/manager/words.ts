@@ -130,6 +130,7 @@ const DO: [answer: string, act: string][] = ([
   [ANSWER.cancelled, 'Cancel order'],
   [ANSWER.kept, 'Keep order'],
   [ANSWER.agreed, 'Agree'],
+  [ANSWER.promised, 'Save promise'],
   [ANSWER.shelfOk, 'OK for the shelf'],
 ] as [string, string][]).sort((a, b) => b[0].length - a[0].length);
 

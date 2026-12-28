@@ -161,4 +161,74 @@ async function opening(t, k) {
   t.check(!s.length, 'Opening: nothing else moved', D.say(s));
 }
 
-module.exports = { details, markup, moveOn, giveTrip, opening };
+/**
+ * Every setting the Manager keeps, saved and then read back twice: from the books, and on the same screen without
+ * a reload (live, 28 Dec 2026: goals always ended in an error on the counter's row, and a saved markup went back
+ * to the old figure on screen).
+ */
+async function settings(t, k) {
+  const e0 = k.errors.length;
+  const goal = (uid, from) => Number(D.sql(`select coalesce(max((body->>'aim')::numeric), 0) from manager_notes where kind = 'target' and status = 'open' and body->>'who' = '${uid}' and body->>'from' = '${from}'`));
+  const [first, next] = D.rows("select to_char(date_trunc('month', (now() at time zone 'Africa/Kampala')), 'YYYY-MM-DD') a, to_char(date_trunc('month', (now() at time zone 'Africa/Kampala')) + interval '1 month', 'YYYY-MM-DD') b").map((r) => [r.a, r.b])[0];
+  const text = async (sel) => (await k.p.locator(sel).first().innerText()).replace(/\s+/g, ' ');
+
+  // Goals: one person one million up, saved; the counter's row, which the books cannot keep, does not stop it.
+  await tab(k, 'team');
+  await tap(k, '.mg-team-sold');
+  const was = goal(D.U.grace, first), brian = goal(D.U.brian, first);
+  const row = '.mg-tg-person:has-text("Grace")';
+  await tap(k, `${row} button[aria-label^="More"]`, 300);
+  await tap(k, '.mg-tg-save', 4500);
+  const to = Math.round(was / 1e6) * 1e6 + 1e6;
+  t.check(goal(D.U.grace, first) === to, `Goals: Grace ${was} → ${to}`, String(goal(D.U.grace, first)));
+  t.check(goal(D.U.brian, first) === brian && Number(D.sql(`select count(*) from manager_notes where kind = 'target' and body->>'who' = '${D.U.brian}'`)) === 1, 'Goals: Brian\'s is not written again');
+  t.check((await text(row)).includes(`${to / 1e6}M`) && /Nothing to save/.test(await text('.mg-tg-save')) && !/aim above zero|no login/.test(await K.all(k)), 'Goals: the page says the new goal and no error', await text(row));
+  // Next month, one tap: every person with a goal, the counter left out.
+  await tap(k, '.mg-tg-next .mg-team-pill', 500);
+  await k.p.waitForTimeout(K.SENT_MS + 1500);
+  t.check(goal(D.U.grace, next) === to && goal(D.U.brian, next) > 0 && goal(D.U.faith, next) > 0, 'Goals: next month is set for Grace, Brian and Faith');
+
+  // A stage limit and the hold line, together.
+  const lim = await text('.mg-tg-tile');
+  await tap(k, '.mg-tg-tile', 300);
+  await tap(k, '.mg-tg-hold button[aria-label^="More"]', 300);
+  const want = await text('.mg-tg-tile');
+  await tap(k, '.mg-tg-save', 4500);
+  const pre = JSON.parse(D.sql('select presets from app_settings limit 1'));
+  t.check(want !== lim && (await text('.mg-tg-tile')) === want && Number((pre.orderStageLimits || {}).draft) > 0, `Stage limit: ${lim} → ${want}, in the books and on screen`, JSON.stringify(pre.orderStageLimits));
+  t.check(Number((pre.creditHold || {}).days) === 22 && /22/.test(await text('.mg-tg-hold .ow-stepper')), 'Hold line: 22 days, in the books and on screen', JSON.stringify(pre.creditHold));
+
+  // An amount markup (most of the live shop's) made a percent, then Undo: the amount is back, and the screen says each.
+  D.sql("update products set wholesale_markup_type = 'fixed', wholesale_markup_value = 9000 where id = 'P-CEM'");
+  await k.p.evaluate(() => sessionStorage.removeItem('ow-manager-view'));
+  await k.p.reload(); await k.p.waitForTimeout(3500);
+  await tab(k, 'money');
+  await tap(k, '.mg-mk-way');
+  const cem = '.mg-mk-row:has-text("Cement")';
+  const mk = () => D.sql("select wholesale_markup_type || ' ' || wholesale_markup_value from products where id = 'P-CEM'");
+  t.check((await text(cem)).includes('+9,000'), 'Markups: an amount is shown as the amount', await text(cem));
+  await tap(k, `${cem} .mg-mk-fix`, 400);
+  const pct = (/(\d+) ?%/.exec(await text(`${cem} .ow-stepper`)) || [])[1];
+  await tap(k, '.mg-mo-dock .mg-mo-ans', 3500);
+  t.check(mk() === `percent ${pct}` && (await text(cem)).includes(`${pct}%`) && !(await text(cem)).includes('+9,000'), `Markups: saved as ${pct}%, and the row says it`, `${mk()} · ${await text(cem)}`);
+  await k.p.getByRole('button', { name: /^Undo/ }).first().click(); await k.p.waitForTimeout(3500);
+  t.check(mk() === 'fixed 9000' && (await text(cem)).includes('+9,000'), 'Markups: Undo puts the amount back, and the row says it', `${mk()} · ${await text(cem)}`);
+  await tap(k, 'button[aria-label="Shop markup up"]', 300);
+  await tap(k, '.mg-mo-dock .mg-mo-ans', 3500);
+  const dm = JSON.parse(D.sql('select presets from app_settings limit 1')).defaultMarkup || {};
+  t.check(Number(dm.wholesaleValue) === 26 && (await text('.mg-mk-hero .fig')).includes('26%'), 'Markups: the shop\'s 26%, in the books and on screen', JSON.stringify(dm));
+
+  // A promise: on the debtor's page as soon as it is saved.
+  await tab(k, 'money').catch(() => undefined);
+  if (await k.p.locator('[aria-label="Back to Money"]').count()) await tap(k, '[aria-label="Back to Money"]');
+  const n = Number(D.sql('select count(*) from payment_promises'));
+  await k.p.getByText('Kyaligonza', { exact: false }).first().click(); await k.p.waitForTimeout(900);
+  await tap(k, '.mg-mo-dock button:has-text("Promise")', 900);
+  await tap(k, '[role=dialog] .mg-mo-ans.white', 500);
+  await k.p.waitForTimeout(K.SENT_MS + 1500);
+  t.check(Number(D.sql('select count(*) from payment_promises')) === n + 1 && /Promises/.test(await K.all(k)), 'Promise: kept in the books, and on their page', (await K.all(k)).slice(0, 300));
+  const bad = k.errors.slice(e0).filter((e) => e.status >= 400 || e.page);
+  t.check(!bad.length, 'Settings: nothing refused', JSON.stringify(bad));
+}
+
+module.exports = { details, markup, moveOn, giveTrip, opening, settings };

@@ -17,7 +17,7 @@ import { Held, type HeldNow, type HeldWrite } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { notDone as wordIt, type NotDone } from '../../../core/manager/errors.ts';
 import { queue } from '../../../core/manager/queue.ts';
-import type { ManagerSource, WriteName } from '../../../core/manager/source.ts';
+import { WHOLE_AFTER, type ManagerSource, type WriteName } from '../../../core/manager/source.ts';
 import type { ManagerBooks, ManagerSession } from '../../../core/manager/types.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { nav, top } from './nav.ts';
@@ -224,13 +224,13 @@ async function send1(quiet: boolean, kind: WriteName, args: unknown[], now = fal
     if (now) {
       await direct(kind, args);
       if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
-      await refresh();
+      await refresh(WHOLE_AFTER.has(kind));
       return { kept: false };
     }
     const r = await outbox.run(kind, args);
     if (r.kept) online.value = false;
     else if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
-    await refresh();
+    await refresh(!r.kept && WHOLE_AFTER.has(kind));
     return { kept: r.kept };
   } catch (e) {
     // A slide with no signal says so on its lock (online is false now), not as a failure.

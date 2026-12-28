@@ -15,7 +15,7 @@ import { isDataError } from '../../../core/datasource.ts';
 import { money, signed } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { askerOf } from '../../../core/manager/queue.ts';
-import { pillWord, rowEvidence, rowTitle, safeAnswer, type SafeAnswer } from '../../../core/manager/today.ts';
+import { pillSay, pillWord, rowEvidence, rowTitle, safeAnswer, type SafeAnswer } from '../../../core/manager/today.ts';
 import type { Ask, ManagerBooks, Person, Tint } from '../../../core/manager/types.ts';
 import { hm, waited } from '../../../core/manager/words.ts';
 import { TINTS } from '../../../core/names.ts';
@@ -113,7 +113,7 @@ function Row(p: { a: Ask; b: ManagerBooks; at: number; pos: number; m: Mine | nu
   const who = s ? s.told.map((id) => b.team.find((x) => x.id === id)).filter((x): x is Person => !!x).map((x) => firstWord(x.name)) : [];
   const pill = s
     ? <button type="button" class={'mg-today-pill' + (sending ? ' sending' : '')} disabled={!!sending} aria-busy={sending ? 'true' : undefined}
-        aria-label={`${pillWord(a, s)}. ${who.join(' and ')} ${who.length === 1 ? 'sees' : 'see'} it`} onClick={() => tap(a, s, b, p.pos)}>
+        aria-label={`${pillSay(a, s)}. ${who.join(' and ')} ${who.length === 1 ? 'sees' : 'see'} it`} onClick={() => tap(a, s, b, p.pos)}>
         <span>{sending && <i class="spin" aria-hidden="true" />}{pillWord(a, s)}</span>
       </button>
     : <button type="button" class="mg-today-pill open" aria-label={`Open: ${title}`} onClick={open}><span>Open</span></button>;

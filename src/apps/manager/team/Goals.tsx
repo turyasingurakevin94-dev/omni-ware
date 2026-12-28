@@ -45,6 +45,7 @@ export function Goals(): JSX.Element | null {
   const hold = days ?? b.shop.holdDays;
   const over = stuck({ orders: b.orders, shop: { ...b.shop, stageLimits: l } }, t);
   const line = holdLine(b, dayOf(t), hold), scale = Math.max(40, ...line.all.map((x) => x.days + 2));
+  const was = (id: string): number => (split.find((s) => s.id === id) || { goal: 0 }).goal;
   const goalsChanged = split.some((s) => g(s.id, s.goal) !== s.goal);
   const limsChanged = LIMIT_STAGES.filter((st) => (Number(l[st]) || 0) !== (Number(shopLims[st]) || 0));
   const daysChanged = hold !== b.shop.holdDays;
@@ -56,7 +57,7 @@ export function Goals(): JSX.Element | null {
   const save = async () => {
     setBusy(true);
     try {
-      if (goalsChanged) await act('goals', 'this', rows.map((x) => ({ staffId: x.id, amount: x.goal })));
+      if (goalsChanged) await act('goals', 'this', rows.filter((x) => x.goal !== was(x.id)).map((x) => ({ staffId: x.id, amount: x.goal })));
       if (limsChanged.length) await act('stageLimits', Object.fromEntries(limsChanged.map((st) => [st, l[st]])));
       if (daysChanged) await act('holdDays', hold);
       setGoals(null); setLims(null); setDays(null);
@@ -92,8 +93,10 @@ export function Goals(): JSX.Element | null {
               <div key={x.id} class="mg-tg-person">
                 {x.p ? <Avatar initials={x.p.initials} tint={x.p.tint} size={32} /> : <span class="mg-tg-sq" aria-hidden="true"><Icon name="store" size={18} stroke={2} /></span>}
                 <span class="mg-tg-who"><b>{who}</b><span class="mg-mono">{`${short(x.sold, 2)} so far`}</span></span>
-                <Stepper value={Math.round(x.goal / M)} unit="M" what={x.id === COUNTER ? 'millions: the counter and agents\' goal' : `millions: ${who}'s goal`}
-                  onChange={(n) => setGoals({ ...(goals || {}), [x.id]: n * M })} />
+                {/* The books keep no goal for the counter until one names it (rows.ts counterGoal), and no way back to none for a person. */}
+                {x.id === COUNTER && !b.shop.counterGoal ? <span class="mg-tg-nogoal">no goal kept</span>
+                  : <Stepper value={Math.round(x.goal / M)} unit="M" min={was(x.id) > 0 ? 1 : 0} what={x.id === COUNTER ? 'millions: the counter and agents\' goal' : `millions: ${who}'s goal`}
+                  onChange={(n) => setGoals({ ...(goals || {}), [x.id]: n * M })} />}
               </div>
             );
           })}

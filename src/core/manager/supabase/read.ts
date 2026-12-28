@@ -154,14 +154,16 @@ export async function readSnapshot(sb: Sb, s: MSession, now: number): Promise<Ra
 
 /** §1d, the gap closed: the orders that can change, merged over the last; every queue and the customers again. */
 export async function readLive(sb: Sb, s: MSession, last: Raw, now: number): Promise<Raw> {
-  const [queues, quotes, log] = await Promise.all([
+  const [queues, quotes, cash, log] = await Promise.all([
     readQueues(sb, s.shopId),
     all(sb, s.shopId, 'saved_quotes', 'id', liveFilter(now)),
+    // Money in today grows while the phone is open.
+    allOpt(sb, s.shopId, 'cash_txns', 'id', (q) => q.eq('date', dayOf(now))),
     opt(sb.from('decision_log').select('*').eq('shop_id', s.shopId).gte('at', todayStart(now)).order('at', { ascending: false }).limit(100)),
   ]);
   const byId = new Map(last.quotes.map((r) => [Number(r.id), r]));
   quotes.forEach((r) => byId.set(Number(r.id), r));
-  return { ...last, ...queues, quotes: [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id)), log };
+  return { ...last, ...queues, cash, quotes: [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id)), log };
 }
 
 /** §1c: one order as the books hold it now (every order write re-reads it first). */

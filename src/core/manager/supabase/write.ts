@@ -19,6 +19,7 @@ import { ok, patchOrder, recordPromise } from '../../supabase/write.ts';
 import { addDays } from '../../time.ts';
 import type { LimitPick, ManagerSource, Money, PriceWord } from '../source.ts';
 import type { Stage, UGX } from '../types.ts';
+import { COUNTER } from '../team.ts';
 import { shelfCost } from './asks.ts';
 import { agentKey, agentOpen, atZero, creditAskOpen, freeOpen, isLive, lineCost, priceNow, quoteOf, shortLines, shortWaits, waitsPrice, type Q } from './lines.ts';
 import { readOne, readOrderRow, type MSession } from './read.ts';
@@ -346,6 +347,8 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       const first = /^\d{4}-\d{2}$/.test(month) ? month + '-01' : month === 'next' ? addDays(today.slice(0, 8) + '01', 32).slice(0, 8) + '01' : today.slice(0, 8) + '01';
       const last = addDays(addDays(first, 32).slice(0, 8) + '01', -1);
       for (const g of goals) {
+        // set_person_goal takes a person with a login and an aim above zero (0122): the counter's row has neither.
+        if (!(g.amount > 0) || g.staffId === COUNTER) continue;
         const st = staff.find((r) => String(r.id) === g.staffId), who = st && st.user_id ? String(st.user_id) : g.staffId.replace(/^user:/, '');
         await call(sb, 'set_person_goal', { p_shop_id: s.shopId, p_who: who, p_aim: g.amount, p_from: first, p_to: last });
       }

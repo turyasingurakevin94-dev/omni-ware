@@ -106,6 +106,10 @@ const TAG = 'manager on the test shop';
       t.check(!http.length, 'the twenty: no HTTP ≥ 400 and no page error', JSON.stringify(http));
     }
     if (on('edges')) {
+      // D-7's limit for Ggaba covers their other orders too since 24 Dec, so D-3 leaves no hold on #0572 any more:
+      // the edges need one, so the limit goes under that order (540,000), as a Manager could set it.
+      D.sql("update customers set credit_limit = 500000 where id = 'C005'");
+      await k.p.reload(); await k.p.waitForTimeout(3500);
       console.log('\n[Undo]'); await E.undo(t, k);
       console.log('\n[Two phones, one ask]'); await E.race(t, k, browser);
       console.log('\n[A login that is not a Manager\'s]'); await E.notManager(t, browser);

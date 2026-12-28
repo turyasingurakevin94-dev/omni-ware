@@ -11,7 +11,7 @@ import { TINTS } from '../../../core/names.ts';
 import { firstWord } from '../../../core/names.ts';
 import { trackFrac } from '../../../core/manager/money.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
-import { ANSWER, whoSee } from '../../../core/manager/words.ts';
+import { doWord, ANSWER, whoSee } from '../../../core/manager/words.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
@@ -147,7 +147,7 @@ function AnsButton(p: { a: Ans; white?: boolean }): JSX.Element {
     <button type="button" class={cx('mg-mo-ans', p.white ? 'white' : 'out')} aria-disabled={a.disabled ? 'true' : undefined} aria-busy={a.busy || undefined}
       aria-label={a.label2} onClick={() => { if (a.disabled) toast.show(a.disabled, { kind: 'warn' }); else if (!a.busy) a.on(); }}>
       {a.busy ? <span class="mg-mo-spin" aria-hidden="true" /> : a.dot ? <Dot who={a.dot} /> : a.icon && !a.disabled && <Icon name={a.icon} size={18} stroke={2.2} />}
-      <span>{a.disabled || a.label}</span>
+      <span>{a.disabled || doWord(a.label)}</span>
     </button>
   );
 }

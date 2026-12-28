@@ -37,7 +37,7 @@ export function nudgeWords(o: MOrder, mins: number): string {
 export function StuckAnswers(p: { o: MOrder; b: ManagerBooks; now: number; spot: InPlace; act: string; setAct: (s: string) => void }): JSX.Element {
   const { o, b, spot } = p;
   const holder = holderOf(b, o), to = giveTo(b, o), c = clockOf(o, b.shop, p.now);
-  const nudge = holder && holder.id !== b.me.id ? () => { p.setAct(`Nudge ${firstWord(holder.name)}`); spot.go(`${ANSWER.nudged} ${firstWord(holder.name)} · ${hm(p.now)}`, 'nudge', [holder.id, o.id, nudgeWords(o, c.mins)]); } : null;
+  const nudge = holder && holder.id !== b.me.id && holder.userId ? () => { p.setAct(`Nudge ${firstWord(holder.name)}`); spot.go(`${ANSWER.nudged} ${firstWord(holder.name)} · ${hm(p.now)}`, 'nudge', [holder.id, o.id, nudgeWords(o, c.mins)]); } : null;
   const give = to ? () => { p.setAct(`Give it to ${firstWord(to.name)}`); spot.go(`${AFTER_WORDS.givenTo(firstWord(to.name))} · ${orderNo(o.id)}`, 'giveTo', [o.id, to.id]); } : null;
   const shown = Strip({ spot, what: `${p.act} · ${orderNo(o.id)}` });
   if (shown) return shown;
@@ -69,7 +69,7 @@ export function OrderCard(p: { o: MOrder; b: ManagerBooks; q: Ask[]; now: number
   const over = c.limit > 0 && c.mins > c.limit;
   const place = ask ? placeOf(q, ask.key) : null;
   const asker = ask ? askerOf(b, ask) : null;
-  const nudged = holder && p.stuck ? holder : null;
+  const nudged = holder && holder.userId && p.stuck ? holder : null;
   const sub = spot.st === 'held' && nudged ? `${firstWord(nudged.name)} is told · 10 s to undo`
     : ask ? askWord(ask.kind, ask.kind === 'price' ? ask.mode : ask.kind === 'credit' ? ask.why : undefined) : whatItIs(o);
   return (

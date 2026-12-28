@@ -120,3 +120,13 @@ export const WRITES = [
   'merge', 'notSame', 'opening', 'promise', 'goals', 'stageLimits', 'holdDays', 'nudge', 'giveTo', 'moveOn', 'giveTrip',
 ] as const;
 export type WriteName = (typeof WRITES)[number];
+
+/**
+ * Writes that change what only the whole snapshot reads (items and markups, goals, the shop's settings, promises,
+ * the debt log, the shelf, money in). After one of these the shell reads everything again; the live refresh alone
+ * put the old figure back on screen (live, 28 Dec 2026: "3%" saved, "+10,000 a Ctn" shown).
+ */
+export const WHOLE_AFTER: ReadonlySet<WriteName> = new Set<WriteName>([
+  'markup', 'defaultMarkup', 'goals', 'stageLimits', 'holdDays', 'promise', 'opening', 'merge', 'notSame',
+  'countTaken', 'takeCheckin', 'extra', 'writeOff', 'creditNote', 'voidBill', 'cancel', 'invoiceNow', 'billSmall',
+]);
