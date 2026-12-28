@@ -9,17 +9,18 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { hm } from '../../../core/manager/words.ts';
+import { lastShopName } from '../../../core/shop-name.ts';
 import { greeting } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Gate } from '../../../ui/Gate.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import type { ScreenDef } from '../../../ui/stack.ts';
 import { nav } from './nav.ts';
-import { books, isDemo, now, openCopy, registerPush, saved, session, signIn, signOut, start } from './store.ts';
+import { books, isDemo, now, openCopy, registerPush, saved, signIn, signOut, start } from './store.ts';
 import './shell.css';
 
 function SignIn(): JSX.Element {
-  return <Gate shop={session.value ? session.value.shopName : 'Mukasa Hardware'} role="Manager" line="Decide · Money · Team" hint="The phone keeps you signed in" lock onSignIn={signIn} />;
+  return <Gate shop={lastShopName()} role="Manager" line="Decide · Money · Team" hint="The phone keeps you signed in" lock onSignIn={signIn} />;
 }
 
 function NoReach(): JSX.Element {
@@ -29,7 +30,7 @@ function NoReach(): JSX.Element {
     <main class="mg-gate">
       <header class="mg-gate-head">
         <span class="mg-gate-mark" aria-hidden="true"><Icon name="check" size={24} stroke={2.2} /></span>
-        <span><small>{session.value ? session.value.shopName : 'Mukasa Hardware'}</small><b>Manager</b></span>
+        <span><small>{lastShopName()}</small><b>Manager</b></span>
         <p>Decide · Money · Team</p>
       </header>
       <div class="mg-noreach">

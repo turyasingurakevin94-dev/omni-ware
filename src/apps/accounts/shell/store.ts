@@ -26,6 +26,7 @@ import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, HeldLeft, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
+import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { top } from './nav.ts';
@@ -119,6 +120,7 @@ export async function refresh(): Promise<void> {
 let timers = false;
 async function ready(s: Session): Promise<void> {
   session.value = s;
+  keepShopName(s.shopName);
   await openOutbox(s.userId);
   if (left && left.all().length) { await refresh(); await sendLeft(); }
   await refresh();

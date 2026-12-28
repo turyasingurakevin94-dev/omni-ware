@@ -28,7 +28,7 @@ yet draws a placeholder by itself.
 
 | Area | Ids (params) | Boards |
 |---|---|---|
-| **today** | `today` · `today/trip` (`trip`) · `today/give` (`trip`) · `today/refund` (`id`) · `today/done` · `today/you` | Today p1 (09:40), p2 (14:42), p4 (16:45) · p3 (Count, 14:45), Differs, paid over · Denis asks for cash (11:30) · Give refund (15:05) · Done today, all of it · the face on the hero: name, sign out |
+| **today** | `today` · `today/trip` (`trip`) · `today/give` (`trip`) · `today/refund` (`id`) · `today/done` · `today/you` | Today p1 (09:40), p2 (14:42), p4 (16:45) · p3 (Count, 14:45), Differs, paid over · Denis asks for cash (11:30) · Give refund (15:05) · Done today, all of it · the board You |
 | **owed** | `owed` (`filter?`: all·late·promised) · `owed/one` (`customer`, `bill?`) · `owed/take` (`customer`, `bill?`) · `owed/limit` (`customer`) | Owed p1 · p2, and a bill opened (void, return) · p3 · p4 |
 | **plus** (the red +) | `plus` (`kind?`, `more?`) · `plus/customer` (`customer?`, `bill?`) · `plus/move` (`from`, `to`) · `plus/asset` · `plus/sold` · `plus/loan` | Plus p1, More, Other in · p2 · p3 and the two other moves · p4 · Asset sold · Loan |
 | **bills** | `bills` · `bills/supplier` (`id`, `delivery?`) · `bills/new` (`supplier?`, `owesUs?`) · `bills/wages` (`month?`, `person?`) · `bills/later` | Bills p1 (09:40), p4 (10:20) · p2 (12:10) · New bill, They owe us · p3 (12:20) · Later opened |

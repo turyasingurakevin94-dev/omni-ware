@@ -3,7 +3,7 @@ import json, os, re
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 from handoffs import T, H
 R = [[("Main", f"Hand-offs · {len(H)}, one flow"), ("Shilling", "One shilling, end to end"), ("Flow", f"The treasurer's day · {sum(t[1] for t in T)} → {sum(t[2] for t in T)} taps")],
-     [("Today", "Today"), ("Owed", "Owed"), ("Plus", "The +")], [("Bills", "Bills"), ("Cash", "Cash book and the daily close"), ("Scores", "Scores beside the Agent app")]]
+     [("Today", "Today"), ("Owed", "Owed"), ("Plus", "The +"), ("You", "You, the face on the hero")], [("Bills", "Bills"), ("Cash", "Cash book and the daily close"), ("Scores", "Scores beside the Agent app")]]
 ht = lambda f: int(re.search(r'"height":(\d+)', open(f"{D}/{f}.dc.html").read())[1])
 b, notes, y = {}, {}, 0
 for i, (row, name) in enumerate(zip(R, ["How the money moves", "Every day", "Bills, the close and the scores"])):
