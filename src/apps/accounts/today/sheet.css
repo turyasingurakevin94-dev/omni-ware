@@ -1,0 +1,25 @@
+/* Today's sheets and pills (docs/canvas/accounts-agent/tools/today.py p3, side, states 2 and 3; kit.py pill), value for value. */
+.ow-a-today-pill { flex: none; box-sizing: border-box; height: 44px; min-width: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.ow-a-today-pill.tight { padding: 0 12px; } .ow-a-today-pill:active:not(:disabled) { background: #0B1224; transform: scale(.96); box-shadow: 0 0 0 4px rgba(22,32,60,.16); }
+.ow-a-today-pill.soft { background: var(--tile); color: var(--ink); } .ow-a-today-pill.soft:active { background: var(--line); }
+.ow-a-today-pill.line { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--navy); } .ow-a-today-pill.line:active { background: var(--tile); }
+.ow-a-today-pill.ghost { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.3); } .ow-a-today-pill.ghost:active { background: rgba(255,255,255,.2); }
+.ow-a-today-pill:disabled { background: var(--tile); color: var(--ink-faint); border: 1px solid var(--line); } .ow-a-today-pill.busy:disabled { background: var(--navy-2); color: #FFFFFF; border: 0; padding: 0 14px; }
+
+.ow-a-today-sheet { top: 56px; max-height: none; overflow: hidden; background: var(--ground); padding-bottom: 0; }
+.ow-a-today-ls { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ow-a-today-ls .ow-lsheet-h { justify-content: flex-start; padding: 10px 16px 4px; } .ow-a-today-ls .ow-x-tile { order: -1; } .ow-a-today-ls .ow-lsheet-ht { flex: 1; gap: 2px; } .ow-a-today-ls h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-a-today-ls .ow-lsheet-b { flex: none; }
+.ow-a-today-sub { font-size: 12px; font-weight: 500; letter-spacing: -.02em; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-dock.ow-a-today-dock { flex: none; gap: 12px; padding: 16px 16px calc(18px + var(--app-bottom)); }
+.ow-a-today-pair { display: flex; gap: 8px; }
+.ow-a-today-gap { display: inline-flex; align-items: center; gap: 5px; padding-right: 6px; color: #F0A8A0; font-size: 14px; font-weight: 700; white-space: nowrap; } .ow-a-today-gap.type { color: var(--on-navy); } .ow-a-today-gap.ok { color: var(--mint); }
+.ow-a-today-banner { background: var(--warn-soft); color: var(--warn-ink); border-radius: 16px; padding: 10px 12px; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; } .ow-a-today-banner.bad { background: var(--bad-soft); color: var(--bad); } .ow-a-today-banner > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-today-banner b { font-size: 14px; font-weight: 700; } .ow-a-today-banner small { font-size: 12px; font-weight: 600; }
+.ow-a-today-over { display: flex; align-items: center; gap: 8px; } .ow-a-today-over > span:not(.ow-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; } .ow-a-today-over small { font-size: 12px; font-weight: 600; color: var(--on-navy); } .ow-a-today-over > span > b { font-size: 14px; font-weight: 700; } .ow-a-today-over strong { flex: none; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--amber-on-navy); } .ow-a-today-over strong.white { color: #FFFFFF; }
+
+/* The trip: gave, each stop, paid */
+.ow-a-today-card.trip { padding: 12px 14px 4px; } .ow-a-today-card.trip span { min-width: 0; display: flex; flex-direction: column; } .ow-a-today-card.trip small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ow-a-today-card.trip b { font-weight: 700; }
+.ow-a-today-card.trip .gave { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; } .ow-a-today-card.trip .gave span, .ow-a-today-card.trip .stop span, .ow-a-today-card.trip .three span { flex: 1; } .ow-a-today-card.trip .gave b, .ow-a-today-card.trip .paid b { font-size: 15px; } .ow-a-today-card.trip .gave strong, .ow-a-today-card.trip .paid strong { font-size: 18px; font-weight: 600; }
+.ow-a-today-card.trip .ow-a-today-bar { flex-direction: row; margin-bottom: 12px; }
+.ow-a-today-card.trip .stop { display: flex; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--line); } .ow-a-today-card.trip .stop:first-child { border-top: 0; } .ow-a-today-card.trip .stop > i { width: 10px; height: 10px; flex: none; border-radius: 3px; } .ow-a-today-card.trip .stop b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow-a-today-card.trip .stop strong { flex: none; font-size: 15px; font-weight: 600; }
+.ow-a-today-card.trip .paid { border-top: 1.5px solid var(--ink); min-height: 46px; display: flex; align-items: center; } .ow-a-today-card.trip .paid b { flex: 1; }
+.ow-a-today-card.trip .three { display: flex; gap: 8px; padding-bottom: 12px; } .ow-a-today-card.trip .three small { font-weight: 600; color: var(--ink-soft); } .ow-a-today-card.trip .three b { font-size: 15px; font-weight: 600; }
