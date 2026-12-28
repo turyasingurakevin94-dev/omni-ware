@@ -71,8 +71,8 @@ export function pricesIn(a: Ask): Quote[] {
   return a.quotes.filter(priced).sort((x, y) => (x.price as number) - (y.price as number));
 }
 
-/** The askers who are clients (not Moses's own find): a Tile cutter seen at a rival has 0 clients. */
-export const clients = (a: Ask): Asker[] => a.askers.filter((x) => x.kind !== 'me');
+/** The askers who are clients (not Moses's own find, unless he named the client he heard it from): a Tile cutter seen at a rival has 0 clients. */
+export const clients = (a: Ask): Asker[] => a.askers.filter((x) => x.kind !== 'me' || !!x.client);
 
 /** The open asks on the move (not listed, not dropped, not handed). */
 export function onTheMove(b: SourcingBooks): { ask: Ask; stage: MoveStage }[] {

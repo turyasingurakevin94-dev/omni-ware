@@ -54,12 +54,12 @@ export function Hero(p: { b: SourcingBooks; now: number; offline: boolean; waiti
 export function PricesLine(p: { b: SourcingBooks; now: number }): JSX.Element {
   const s = share(p.b, p.now), done = s.done >= s.perDay;
   return (
-    <button type="button" class={cx('ow-s-today-prices', done && 'done')} aria-label={`${WORD.todaysPrices}: ${s.done} of ${s.perDay}${done ? ', done' : ''}`}
+    <button type="button" class={cx('ow-s-today-prices', done && 'done')} aria-label={s.perDay ? `${WORD.todaysPrices}: ${s.done} of ${s.perDay}${done ? ', done' : ''}` : `${WORD.todaysPrices}: none due`}
       onClick={() => nav.push('today/prices')}>
       <Icon name={done ? 'check' : 'tag'} size={16} stroke={2.2} />
       <span class="t">{WORD.todaysPrices}</span>
-      <span aria-hidden="true" class="bar"><i style={{ width: barW(s.perDay ? (s.done / s.perDay) * 100 : 0) }} /></span>
-      <span class="mono n">{`${s.done} of ${s.perDay}${done ? ' · Done' : ''}`}</span>
+      <span aria-hidden="true" class="bar"><i style={{ width: barW(s.perDay ? (s.done / s.perDay) * 100 : 100) }} /></span>
+      <span class="mono n">{s.perDay ? `${s.done} of ${s.perDay}${done ? ' · Done' : ''}` : 'None due'}</span>
       <span class="chev" aria-hidden="true">›</span>
     </button>
   );

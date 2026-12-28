@@ -75,7 +75,9 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await tap('Katwe Fabricators does not have Angle grinder'); await tap(/^Save/);
     t.check(/Not found · Katwe/.test(await text()), 'They don’t have it: one tap, with Undo');
     await tap(/^Moses, your page/); await tap('One more a day'); await tap('Back'); await p.waitForTimeout(700);
-    t.check(/2 of 7/.test(await text()), 'Prices a day changed, then Back at once: kept');
+    await tap(/^Moses, your page/);
+    t.check(/Prices a day\s*7/.test(await text()), 'Prices a day changed, then Back at once: kept');
+    await tap('Back'); await p.waitForTimeout(700);
     await open1();
     await tap('What did you hear?'); await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
     await tap('Start the ask'); await tap('Back to Today');

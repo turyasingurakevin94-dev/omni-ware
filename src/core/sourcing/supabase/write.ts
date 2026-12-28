@@ -99,12 +99,15 @@ async function leadForAgent(sb: Sb, s: Session, raw: Raw, arId: string, now: num
   return id;
 }
 
+/** The lead an ask is written on: an agent's ask nobody has started becomes one first. */
+const leadOf = (sb: Sb, s: Session, raw: Raw, id: string, now: number): Promise<string> => (id.startsWith('agent:') ? leadForAgent(sb, s, raw, id.slice(6), now) : Promise.resolve(id));
+
 /** The one message went: each ask in it marked asked of this supplier (sourcing.html:3032); their due prices asked (on the phone). */
 export async function ask(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, sid: string, askIds: string[], now: number): Promise<void> {
   const sup = raw.suppliers.find((x) => String(x.id) === sid);
   if (!sup) throw dataError('missing', 'No such supplier');
-  for (let id of askIds) {
-    if (id.startsWith('agent:')) id = await leadForAgent(sb, s, raw, id.slice(6), now);
+  for (const askId of askIds) {
+    const id = await leadOf(sb, s, raw, askId, now);
     await changeLead(sb, s, raw, b, id, now, (l) => {
       const c = candidate(l, sid, sup, now);
       c.askedAt = iso(now);
@@ -119,7 +122,7 @@ export async function pricesIn(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, s
     if (!(p.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
     await changeLead(sb, s, raw, b, p.askId, now, (l) => {
       const c = candidate(l, sid, sup, now);
-      Object.assign(c, { unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, piecesPerUnit: null, tiers: [{ minQty: 1, price: Math.round(p.price) }], quotedAt: iso(now), askedAt: c.askedAt || iso(now), validDays: Number(c.validDays) || 7 });
+      Object.assign(c, { unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, piecesPerUnit: null, tiers: [{ minQty: p.forPack && p.packQty ? p.packQty : 1, price: Math.round(p.price) }], quotedAt: iso(now), askedAt: c.askedAt || iso(now), validDays: Number(c.validDays) || 7 });
       delete c.noStock; delete c.cantAt;
     });
   }
@@ -138,7 +141,18 @@ function derive(tiers: { minQty: number; price: number }[], packQty: number): { 
 }
 
 /**
- * Today's share: still right, or the new figure (sourcing.html:1742 confirmPrice, price.confirm). The row is
+ * What a new figure writes. It stays on the side of the list the row keeps its price on: 0128 and 0138 cost a line
+ * by side, and a wholesale-only row turned to retail sold at the other markup (the private shop test, 28 Dec 2026).
+ */
+function figures(r: Row, tiers: { minQty: number; price: number }[]): Row {
+  const d = derive(tiers, Number(r.pack_qty) || 0), whole = num0(r.wholesale), ret = num0(r.retail);
+  if (whole != null && ret == null && d.wholesale == null) return { tiers: Array.isArray(r.tiers) && r.tiers.length ? tiers : [], wholesale: tiers[0].price, retail: null };
+  return { tiers, wholesale: d.wholesale, retail: d.retail };
+}
+const num0 = (v: unknown): number | null => (v == null || v === '' ? null : Number(v));
+
+/**
+ * Today's share: still right (only its day moves: a check changes no figure), or the new figure (sourcing.html:1742 confirmPrice, price.confirm). The row is
  * dated today, 'confirmed', with who confirmed it on the row (0125 confirmed_by, confirmed_via), so a check needs no
  * log line to say who. Only a moved figure writes an owner's-log line (handover D8; sourcing.html logged
  * every check). Price up pushes Ruth "Cost up" (0194).
@@ -147,10 +161,10 @@ async function confirm(sb: Sb, s: Session, raw: Raw, priceId: string, price: num
   const r = raw.prices.find((x) => String(x.id) === priceId);
   if (!r) throw dataError('missing', 'That price has gone');
   const before = tiersOf(r);
-  const tiers = price == null ? before : [{ minQty: 1, price: Math.round(price) }, ...before.slice(1)];
+  // A new figure keeps the quantity it is for: a carton price typed again stays a carton price.
+  const tiers = price == null ? before : [{ minQty: before[0] ? before[0].minQty : 1, price: Math.round(price) }, ...before.slice(1)];
   if (!tiers.length || !(tiers[0].price > 0)) throw dataError('refused', 'A price needs a figure', 'noprice');
-  const d = derive(tiers, Number(r.pack_qty) || 0);
-  await ok(sb.from('prices').update({ tiers, wholesale: d.wholesale, retail: d.retail, date: dayOf(now), price_source: 'confirmed', last_asked_at: null, confirmed_by: s.userId, confirmed_via: 'sourcing' }).eq('shop_id', s.shopId).eq('id', r.id));
+  await ok(sb.from('prices').update({ ...(price == null ? {} : figures(r, tiers)), date: dayOf(now), price_source: 'confirmed', last_asked_at: null, confirmed_by: s.userId, confirmed_via: 'sourcing' }).eq('shop_id', s.shopId).eq('id', r.id));
   if (price != null && before[0] && before[0].price !== tiers[0].price) {
     const sup = raw.suppliers.find((x) => String(x.id) === String(r.supplier_id)), p = raw.products.find((x) => String(x.id) === String(r.product_id));
     await logIt(sb, s, 'price.confirm', `${p ? p.name : r.product_id} at ${sup ? sup.name : r.supplier_id}: ${before[0].price.toLocaleString('en-US')} → ${tiers[0].price.toLocaleString('en-US')}`,
@@ -209,12 +223,12 @@ export async function list(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId
 
 /** Drop (sourcing.html:1624 dropLead): Not found · {reason}. A listed ask cannot be dropped. */
 export async function drop(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId: string, reason: string, now: number): Promise<void> {
-  const why = reason.trim() || 'No supplier has it';
-  await changeLead(sb, s, raw, b, askId, now, (l) => {
+  const why = reason.trim() || 'No supplier has it', id = await leadOf(sb, s, raw, askId, now);
+  await changeLead(sb, s, raw, b, id, now, (l) => {
     if (l.status === 'listed') throw dataError('refused', 'It is listed already', 'listed');
     Object.assign(l, { voided: true, dropped_reason: why, dropped_at: iso(now) });
   });
-  await logIt(sb, s, 'sourcing.lead', `Dropped “${(b.asks.find((a) => a.id === askId) || { name: askId }).name}” — ${why}`, { ref: { table: 'sourcing_leads', id: askId } });
+  await logIt(sb, s, 'sourcing.lead', `Dropped “${(b.asks.find((a) => a.id === askId) || { name: askId }).name}” — ${why}`, { ref: { table: 'sourcing_leads', id } });
 }
 
 /** What Moses heard (sourcing.html:1536 captureAsk): joins an open ask of the same words, else a new one. */
@@ -222,13 +236,14 @@ export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h:
   const words = h.words.trim();
   if (!words) throw dataError('refused', 'Say what they asked for', 'nowords');
   const req: Row = { at: iso(now), source: h.how === 'spotted' ? 'spotted' : 'sourcing', customerId: h.customerId, customerName: h.client || '', phone: '', variant: '', qty: h.qty, unit: h.unit, orderId: null, conversationId: null, note: '', by: s.userId };
-  const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed' && !a.id.startsWith('agent:'));
+  const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const same = h.join === undefined ? sameAsk(open, words) : open.find((a) => a.id === h.join) || null;
   const cands: Row[] = h.suppliers.map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
   if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now) });
   if (same) {
-    await changeLead(sb, s, raw, b, same.id, now, (l) => { l.requests = [...(l.requests || []), req]; });
-    return same.id;
+    const to = await leadOf(sb, s, raw, same.id, now);
+    await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; });
+    return to;
   }
   const id = newLeadId(now);
   await ok(sb.from('sourcing_leads').insert({ id, shop_id: s.shopId, name: words, notes: null, status: 'asked', created_at: iso(now), stage_entered_at: now, requests: [req], candidates: cands }));

@@ -93,3 +93,28 @@ export class Held {
     this.fns.forEach((fn) => fn(c));
   }
 }
+
+/** A held write as kept on the phone: what to send, and when it was tapped. */
+export interface LeftWrite { id: string; kind: string; args: unknown[]; at: Ms }
+
+/**
+ * The held writes of one login, kept on this phone until they are answered. A reload, or the phone closing the
+ * app inside the 10 s, stops a request half way: without this the tap was lost after the screen had shown it done.
+ * The app sends what is left when it opens again. localStorage, because it is written before the tap returns.
+ */
+export class HeldLeft {
+  private key: string;
+  constructor(app: string, userId: string) { this.key = `ow-held:${app}:${userId}`; }
+  all(): LeftWrite[] {
+    try { const l = JSON.parse(localStorage.getItem(this.key) || '[]'); return Array.isArray(l) ? l : []; } catch (_e) { return []; }
+  }
+  add(kind: string, args: unknown[], at: Ms): string {
+    const id = `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    this.put([...this.all(), { id, kind, args, at }]);
+    return id;
+  }
+  drop(id: string): void { this.put(this.all().filter((w) => w.id !== id)); }
+  private put(l: LeftWrite[]): void {
+    try { if (l.length) localStorage.setItem(this.key, JSON.stringify(l)); else localStorage.removeItem(this.key); } catch (_e) { /* private mode: as before */ }
+  }
+}

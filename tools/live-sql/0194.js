@@ -4,7 +4,7 @@
  * 1, 2 and 4 around the migration. tools/build-live-sql.js puts them together
  * and writes docs/live/apply-0194.sql; test/live-apply-0194.test.js runs it.
  *
- * 0194 replaces five functions whole (0120's request.listed, 0131's new-ask
+ * 0194 replaces six functions whole (0120's request.listed, 0138's price.changed, 0131's new-ask
  * pushes and 08:00 prices, 0144's sourcing.found, 0146's agent-ask push),
  * drops 0184's markup.wanted trigger (markup.new replaces it) and adds its
  * own. Step 1 holds each to its migration's body, word for word (spaces and
@@ -19,6 +19,7 @@ const REPLACES = [
   ['0131', 'ow_push_prices_to_confirm', 'ow_push_prices_to_confirm()'],
   ['0144', 'sourcing_leads_ow_push4', 'sourcing_leads_ow_push4()'],
   ['0146', 'agent_requests_ow_push', 'agent_requests_ow_push()'],
+  ['0138', 'prices_ow_push', 'prices_ow_push()'],
 ];
 // What it drops: as its migration left it, or gone already.
 const DROPS = [['0184', 'products_ow_markup_push', 'products_ow_markup_push()']];
@@ -68,7 +69,8 @@ module.exports = {
 --         client waits" and "Removed at Checking"; Denis hears "Found" at the
 --         first price, not before; Grace hears "Moses is finding it" and
 --         "Kato wants Wall plug 6 mm" (send_to_sales); the 08:00 push says
---         "Confirm today’s prices". Sourcing may answer supplier proposals
+--         "Confirm today’s prices"; a salesperson hears "Our cost went up"
+--         and not our cost as the price to tell the client. Sourcing may answer supplier proposals
 --         and agents' words. No role or task changes.
 --
 -- How to run it, in the live project's SQL editor (Omni-ware, ref

@@ -57,7 +57,9 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const quoteOf = (a: Ask) => a.quotes.find((q) => q.supplierId === s.id) || null;
   const ins: (PriceIn & { ask: Ask })[] = asks.filter((a) => !tOf(a).no && num(tOf(a).text) > 0).map((a) => {
     const q = quoteOf(a), x = tOf(a), packed = !!(q && q.packUnit && q.packQty > 1);
-    return { ask: a, askId: a.id, price: num(x.text), unit: x.pack && packed && q ? q.packUnit : unitOne(q && q.unit !== 'pc' ? q.unit : a.unit), packUnit: packed && q ? q.packUnit : undefined, packQty: packed && q ? q.packQty : undefined };
+    const byPack = x.pack && packed && q;
+    // Kept for one unit, as the price list keeps it: a carton's price is shared over what is in it.
+    return { ask: a, askId: a.id, price: byPack ? Math.max(1, Math.round(num(x.text) / q.packQty)) : num(x.text), ...(byPack ? { forPack: true } : {}), unit: unitOne(q && q.unit !== 'pc' ? q.unit : a.unit), packUnit: packed && q ? q.packUnit : undefined, packQty: packed && q ? q.packQty : undefined };
   });
   const cs: (PriceCheck & { row: PriceRow })[] = due.map((r) => ({ row: r, priceId: r.id, price: cOf(r).mode === 'new' ? num(cOf(r).text) || null : null }));
   const waitsFigure = due.some((r) => cOf(r).mode === 'new' && !num(cOf(r).text));
