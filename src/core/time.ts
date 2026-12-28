@@ -89,6 +89,10 @@ export function daysApart(a: Day, b: Day): number {
   return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
 }
 
+/** Work left this many days is old: it stays on the lists, but no longer leads the day (Kevin, 28 Dec 2026). */
+export const OLD_DAYS = 7;
+export const isOldWork = (since: Ms, now: Ms): boolean => since > 0 && now - since > OLD_DAYS * 864e5;
+
 /** A day plus n days. */
 export function addDays(day: Day, n: number): Day {
   const d = new Date(day + 'T00:00:00Z');

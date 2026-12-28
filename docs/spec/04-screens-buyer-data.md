@@ -301,6 +301,7 @@ Every order write goes through `changeOrder` → `rpc('ow_patch_order', {p_shop_
 - **An order with an open cancel ask is held** (X-1, `cancel_asks` 0181): out of To ask, Asked, Found, the asks and the trip until the Manager answers; listed under On hold with "Cancel asked · hold".
 - **A stop and the cash ask are the sum of the order's lines** in their own unit (BUY-4, #0212): `outlay` never rounds an order line up to a carton; a carton's shelf part stays the Manager's carton ask (0151).
 - **An order whose goods are still to come is never aged off** (BUY-5, #0148), however long ago it was invoiced; a test order (`qa`) is listed "Test · not counted" and never bought.
+- **Old orders do not lead the day** (Kevin, 28 Dec 2026; `src/core/time.ts` `OLD_DAYS` = 7): a planned stop whose every order has waited in its stage over 7 days starts off the trip ("Off this trip · Put back"), unless every stop is old. Put back, it stays on (kept on the phone). Today's "to buy" is the planned trip's own stops, so it and the plan are one figure.
 - **To ask counts suppliers** (the rows Today lists); a supplier's record counts a yes or a no as asked, over the last 30 days on orders not voided (BUY-2).
 
 ## 7. Open questions and places buyer.html disagrees with itself

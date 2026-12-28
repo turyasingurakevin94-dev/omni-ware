@@ -16,7 +16,7 @@ import { membersOf } from '../../supabase/rows.ts';
 import { dayOf } from '../../time.ts';
 import type { Member, Ms, Session } from '../../types.ts';
 import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, CheckLine, Confirm, ListPrice, Stop, StopCheck, Supplier, Trip, YardWhy } from '../types.ts';
-import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
+import { gotOf, linePaid, locParts, offNow, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
 import type { Keep } from './keep.ts';
 import { agedOff, buyable, confirmState, createdMs, priceWaits, quoteOf, received, SHELF, type Q } from './order.ts';
 
@@ -223,7 +223,7 @@ export function tripOf(raw: Raw, runs: Run[]): Trip | null {
     };
   }
   if (ordered.length) {
-    const stops = ordered.map((r) => stopOfRun(r, raw.keep.off.includes(r.supplierId)));
+    const off = offNow(ordered, raw.keep, raw.now), stops = ordered.map((r) => stopOfRun(r, off.includes(r.supplierId)));
     return { id: 'plan', state: 'planned', stops, cash: { amount: stops.filter((s) => !s.off).reduce((t, s) => t + s.planned, 0), askedAt: null, givenAt: null, by: null }, handedInAt: null };
   }
   return handedInOf(raw);
