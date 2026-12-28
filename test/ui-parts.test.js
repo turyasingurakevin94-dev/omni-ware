@@ -14,7 +14,7 @@
  * It also checks, on both parts boards (?demo&parts=main|main2), that every
  * control is at least 44 px and has a name, and no text is under 11 px.
  *
- * Playwright is on the session machines, not in CI's install-free `npm
+ * Playwright is on the session machines, not in CI's `npm
  * test`: there this test says it skipped (the parity run is the session's).
  *   NODE_PATH=$(npm root -g) node test/ui-parts.test.js
  */

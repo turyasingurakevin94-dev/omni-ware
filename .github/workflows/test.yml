@@ -36,10 +36,11 @@ jobs:
         with:
           node-version: '22'
 
-      # No `npm ci` on purpose. The suite requires nothing but `fs` and
-      # `path`; the dependencies in package.json are Capacitor's, for the
-      # APK build. Installing them here would add a minute to every run and
-      # give the tests a way to fail for reasons that have nothing to do
-      # with the code under test.
+      # Some tests import src/ (which needs preact) or compile TypeScript
+      # with esbuild, so the packages must be here. Always `npm ci`, never
+      # `npm install`: the lock holds the exact versions the committed pages
+      # were built with, and a newer @preact/signals-core changes them.
+      - name: Install
+        run: npm ci
       - name: Run tests
         run: npm test

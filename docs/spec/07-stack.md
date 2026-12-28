@@ -35,7 +35,7 @@ Everything else stays as it is: the database, migrations, edge functions, Vercel
 | Installed apps update by downloading the live page and switching to it | `apps/store/README.md` "Updates without a store release" | keep the page one file at the same address |
 | A service worker keeps the page on the phone; data lives in IndexedDB | `store-sw.js` header | keep one page, versioned the same way |
 | Yard on bad signal, cheap phones, 360 px | `CLAUDE.md`; `docs/audit/store/LOG.md` round 9 (speed) | send far less than today's 192–266 KB (compressed) per page |
-| CI runs Node 22, and its tests install nothing | `.github/workflows/test.yml` | let tests import the code with no build and no `npm ci` |
+| CI runs Node 22, and runs `npm ci` before its tests (since 2026-12-28; before that it installed nothing) | `.github/workflows/test.yml` | let tests import the code with no build |
 | Node 22 runs `.ts` files directly when they use plain annotations only | checked 2026-10-28: a `.ts` import runs, an `enum` is refused | write TypeScript that Node can run as it is |
 | No source file over 1,000 lines; a built file is measured by its `src/` | `test/file-size.test.js` (the `GENERATED from src/` rule) | build into one file, write in small ones |
 | One rule, one place | `docs/rebuild.md` rules | keep the shared core in one folder every app imports |
@@ -50,7 +50,7 @@ Everything else stays as it is: the database, migrations, edge functions, Vercel
 | **TypeScript** | Money is typed (`UGX`, an order, a line), so a wrong field is a red line before it is a wrong bill. Node 22 runs it in tests as it is. | `typescript` for the type check in CI only | JavaScript with JSDoc: weaker checks, noisier files |
 | **Preact + signals** | Screens are small functions, not one `render()` of the whole page. Signals keep the phone's copy of the books on screen without a state library. About 9 KB. | 2 small packages | React: same model, about 5× the size. Lit, Svelte: fine, but a second way to think for every session |
 | **esbuild** | Turns `src/` into one JS bundle in well under a second, TypeScript and JSX included, one package. The script inlines it into the page. | 1 package, 1 script (~150 lines) | **Vite** (the plan's first lean): its gain is a live dev server for a person at a terminal, which nobody here has; it runs esbuild inside anyway. Q2. |
-| **Committed built pages** | Vercel, the APK builds, live updates and the service workers keep working untouched. A check fails if a page is not what `src/` builds. | the check needs `npm ci`, so it runs in its own workflow | Building on Vercel: changes the live deploy and the APK builds at once. Q3. |
+| **Committed built pages** | Vercel, the APK builds, live updates and the service workers keep working untouched. A check fails if a page is not what `src/` builds. | the check runs in its own workflow (`build-check.yml`) | Building on Vercel: changes the live deploy and the APK builds at once. Q3. |
 | **Supabase as now** | One database (rule 1). Every write that matters is a server function, so the rule lives once, in SQL. | none | — |
 | **Plain CSS + tokens** | The design language is already tokens and parts (`ow-design`); CSS variables carry them as they are. | none | Tailwind: a second vocabulary beside the tokens |
 | **Playwright at 360 px** | Already on the session machines; the design rule is "every state, at 360 px". | none in CI (sessions only) | screenshot tests in CI: slow, flaky on fonts |
