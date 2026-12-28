@@ -143,7 +143,10 @@ function setStatus(q: Q, status: string, now: number): void {
 export function leaveDraft(q: Q, agents: Row[], now: number): boolean {
   if (!q || q.status !== 'draft' || !draftReady(q)) return false;
   if (agentNeedsShopCheck(q, agents) || agentPaymentBlocks(q, agents) || agentOnHold(q)) return false;
-  if ((q.items || []).some(priceWaits) || creditHolds(q) || noneOpen(q).length) return false;
+  // A price the Manager has yet to decide does not stop the move being sent: the server keeps it on the order
+  // (gateHeldMove, 0119) and makes it with the Manager's answer. Not sent, nobody moved the order on. The server
+  // judges only a line that says who priced it (ow_line_waits_price); one that does not is stopped here.
+  if ((q.items || []).some((it: Row) => priceWaits(it) && !it.priceBy) || creditHolds(q) || noneOpen(q).length) return false;
   setStatus(q, awaitsGoods(q) ? 'awaiting_goods' : 'preparing', now);
   return true;
 }

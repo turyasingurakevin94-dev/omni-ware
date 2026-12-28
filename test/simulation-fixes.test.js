@@ -7,6 +7,7 @@
  *   2. A Buyer with no staff row is refused before the shop's cash is asked for, not at the first supplier.
  *   3. A pickup is saved as a pickup, and the Store never sends it to the customer's address (0196).
  *   5. A new customer's order never takes a stranger's WhatsApp chat, and carries their name, not Walk-in.
+ *   6. An order whose last answer is the Manager's price still leaves Checking: the Buyer sends the move, the server holds it.
  *   4. A new Sales build takes over once it is on the phone; a page left on the old one reloads itself.
  *
  * Run: node test/simulation-fixes.test.js
@@ -82,6 +83,18 @@ async function main() {
   t.eq(D.theirChat(null, null, '704000002'), null, 'no chat, none');
   t.check(/theirChat\(fromChat, chat, phone\)/.test(read('src/apps/sales/customers/New.tsx')) && !/\.\.\.\(chat \?/.test(read('src/apps/sales/customers/New.tsx')), 'New customer hands over only that chat');
   t.check(/name: name\.trim\(\), phone:/.test(read('src/apps/sales/customers/New.tsx')) && /client: just/.test(read('src/apps/sales/sell/Order.tsx')), 'and their name, for the order made before the books come back');
+
+  /* ---- 6. the Manager's price comes after the supplier's yes ---- */
+  const B = load("export { setConfirm } from './src/core/buyer/supabase/order.ts';");
+  const yes = (more, over = {}) => {
+    const q = { id: 1, status: 'draft', supplierConfirms: { s1: { state: 'pending', askedAt: 1 } }, items: [{ lineId: 1, productId: 'p', variantIdx: null, qty: 20, price: 11000, supplierId: 's1', ...more }], ...over };
+    B.setConfirm(q, 's1', 'confirmed', '', {}, { uid: 'u', now: 5, agents: [] });
+    return q.status;
+  };
+  t.eq(yes({ priceBy: 'g', priceNote: 'nocost', sellPrice: null }), 'awaiting_goods', 'the supplier said yes, the price is still to come: the move is sent, for the server to hold');
+  t.eq(yes({ sellPrice: 12500 }), 'awaiting_goods', 'nothing open: it moves, as before');
+  t.eq(yes({ priceNote: 'nocost', sellPrice: null }), 'draft', 'a price open that the server does not judge stays held on the phone');
+  t.eq(yes({ priceBy: 'g', sellPrice: 12500 }, { creditCheck: { decision: 'hold' } }), 'draft', 'the Manager\'s hold on credit still stops it');
 
   /* ---- 3 on a real database ---- */
   const conn = process.env.OW_PG;
