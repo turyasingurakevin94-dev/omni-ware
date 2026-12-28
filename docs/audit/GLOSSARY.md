@@ -36,12 +36,12 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Delivered (the button) | On the road, beside each stop: the camera, then "Delivered". It opens the photo proof. | Mark delivered | Store R10 |
 | Coming in | Goods coming **into** the yard from suppliers: trips still buying ("Buying · 1 of 2") and trips heading back ("Coming"). A section of the In page. | On the way; on the road (that is orders going out) | Store R10 |
 | On the road | Orders going **out** to customers on a truck. Its pills: "out now · delivered · collected" (collected is part of delivered). | coming in | Store R10 |
-| Ready to collect | A packed pickup waiting at the gate for its collector (the order is On the road · at the gate). Sales: "Ready to collect · at the gate"; agent: "Ready to collect"; client: "Ready to collect at the shop" | It has left the shop; Packing for a packed pickup; "at the gate" for a trip | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Back at the yard | A buying trip that has come back and waits for its check-in ("Denis's trip is back at the yard · 3 lines"). "At the gate" is only for orders waiting to be collected and returns at the gate | At the gate (for a trip); a round is back | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Coming back | Goods on their way back to the yard: a delivery that could not be delivered ("Coming back · Ggaba closed"), or a return asked by Sales ("Coming back · #0548 · 2 bag") | On road; On the way | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Cancelled · put it back / Cancelled · bring it back | A cancelled order the yard still holds: on the bay or To pack, "put it back" (to the shelf); on a truck, "bring it back". The Manager's button stays "Cancel" | called off | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Counter sale · out | How the yard sees a counter sale: stock out of the shelf in the item's history, never a collection ("Counter sale" in every app; Accounts "Counter sale · income") | delivered · collected; Delivered today | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Delivered today | The day's Delivered count and the owner's and console's word for an order delivered today ("1 delivered today") | Done today; Completed | Store redesign, 11 Nov 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Ready to collect | A packed pickup waiting at the gate for its collector (the order is On the road · at the gate). Sales: "Ready to collect · at the gate"; agent: "Ready to collect"; client: "Ready to collect at the shop" | It has left the shop; Packing for a packed pickup; "at the gate" for a trip | Store redesign, 11 Nov 2026 |
+| Back at the yard | A buying trip that has come back and waits for its check-in ("Denis's trip is back at the yard · 3 lines"). "At the gate" is only for orders waiting to be collected and returns at the gate | At the gate (for a trip); a round is back | Store redesign, 11 Nov 2026 |
+| Coming back | Goods on their way back to the yard: a delivery that could not be delivered ("Coming back · Ggaba closed"), or a return asked by Sales ("Coming back · #0548 · 2 bag") | On road; On the way | Store redesign, 11 Nov 2026 |
+| Cancelled · put it back / Cancelled · bring it back | A cancelled order the yard still holds: on the bay or To pack, "put it back" (to the shelf); on a truck, "bring it back". The Manager's button stays "Cancel" | called off | Store redesign, 11 Nov 2026 |
+| Counter sale · out | How the yard sees a counter sale: stock out of the shelf in the item's history, never a collection ("Counter sale" in every app; Accounts "Counter sale · income") | delivered · collected; Delivered today | Store redesign, 11 Nov 2026 |
+| Delivered today | The day's Delivered count and the owner's and console's word for an order delivered today ("1 delivered today") | Done today; Completed | Store redesign, 11 Nov 2026 |
 | Packing now | To pack's orders another person has started; each row names them | Someone's on it | Store R10 · WORD-11 |
 | Remove (Waiting to send) | Drop something that was never sent from this phone, after "Remove it from this phone?" · Keep it / Remove. The books never had it. | delete; cancel (an order's word) | Store R10 · NAV-09 |
 | Packed | The order is packed and checked | — | Round skill |
@@ -98,40 +98,40 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | No seller | Sales on invoices that name no salesperson (old records) | "not linked" | Manager R1 · DATA-06 |
 | Sales invoiced | The one sales figure: invoiced goods in the period, no delivery fees, no test records; Today and Margins show the same | "sold" for a different sum | Manager R1 · DATA-08 |
 | Sold (Sales' hero) | The person's own Sales invoiced this month; the bar's mint part is what is on the move and not invoiced yet, hatched while nothing is sold | Sold counting orders not invoiced | Cross-app R1 · X-4, SAL-6 |
-| In hand | Shop money in Cash, Mobile and Bank, and any with the Buyer | cash position; balance | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Cash · Mobile · Bank | The three places money is | MoMo; Mobile money; momo | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| With Denis | Trip cash given and not counted back; not in the drawer, not spent | in the drawer; short | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Give cash → Gave | Accounts hands over trip cash | Cash handed over; Cash for the trip is ready | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Cash back → Counted | What a trip brings back, then counted by Accounts | Should come back; settle its cash; the change and the receipts | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Agrees · Short · Over | A count against the book | variance; shortage; overage | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Closed · Not closed | A day whose three counts are in, or not | never closed; balanced | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Bill to send → Bill sent | A customer's bill waiting to go out, then shared | Invoiced — send it; INV-0548 | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Bill to record → Bill recorded | Goods the yard counted from a supplier, then on the books | a paper bill to record | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Goods left with us | A supplier's goods paid for only when they sell. On the supplier's own screen: Goods left with Mukasa | consignor; consignment | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Refund → Refund given | Due when Ruth voids or cancels; booked when the cash leaves | paid back; to pay back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Correct → Corrected · Kept as it was | Accounts' two answers to an ask about a payment | Payment left as it is; the fix | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Change given | The answer to Give change | Change given back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Bonus asked → Bonus paid | An agent's month bonus | commission claim; claimed; settled | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Promise recorded | A customer's day to pay is written down. Kept means they paid | Keep the promise; Promise kept | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| To pay | Everything the shop must pay, by the day it falls due | we owe (three sums); payables | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| In hand | Shop money in Cash, Mobile and Bank, and any with the Buyer | cash position; balance | Accounts redesign, 28 Dec 2026 |
+| Cash · Mobile · Bank | The three places money is | MoMo; Mobile money; momo | Accounts redesign, 28 Dec 2026 |
+| With Denis | Trip cash given and not counted back; not in the drawer, not spent | in the drawer; short | Accounts redesign, 28 Dec 2026 |
+| Give cash → Gave | Accounts hands over trip cash | Cash handed over; Cash for the trip is ready | Accounts redesign, 28 Dec 2026 |
+| Cash back → Counted | What a trip brings back, then counted by Accounts | Should come back; settle its cash; the change and the receipts | Accounts redesign, 28 Dec 2026 |
+| Agrees · Short · Over | A count against the book | variance; shortage; overage | Accounts redesign, 28 Dec 2026 |
+| Closed · Not closed | A day whose three counts are in, or not | never closed; balanced | Accounts redesign, 28 Dec 2026 |
+| Bill to send → Bill sent | A customer's bill waiting to go out, then shared | Invoiced — send it; INV-0548 | Accounts redesign, 28 Dec 2026 |
+| Bill to record → Bill recorded | Goods the yard counted from a supplier, then on the books | a paper bill to record | Accounts redesign, 28 Dec 2026 |
+| Goods left with us | A supplier's goods paid for only when they sell. On the supplier's own screen: Goods left with Mukasa | consignor; consignment | Accounts redesign, 28 Dec 2026 |
+| Refund → Refund given | Due when Ruth voids or cancels; booked when the cash leaves | paid back; to pay back | Accounts redesign, 28 Dec 2026 |
+| Correct → Corrected · Kept as it was | Accounts' two answers to an ask about a payment | Payment left as it is; the fix | Accounts redesign, 28 Dec 2026 |
+| Change given | The answer to Give change | Change given back | Accounts redesign, 28 Dec 2026 |
+| Bonus asked → Bonus paid | An agent's month bonus | commission claim; claimed; settled | Accounts redesign, 28 Dec 2026 |
+| Promise recorded | A customer's day to pay is written down. Kept means they paid | Keep the promise; Promise kept | Accounts redesign, 28 Dec 2026 |
+| To pay | Everything the shop must pay, by the day it falls due | we owe (three sums); payables | Accounts redesign, 28 Dec 2026 |
 | Money on a phone | Shown only to the roles allowed to see it, enforced in SQL by role. The yard's phone gets no money at all. | hidden in the browser only | Store, before the loop (0159, 0160) |
 
 ## Suppliers (both sides say the same)
 
 | Word | Means | Never | Decided |
 |---|---|---|---|
-| Yes | A supplier has everything asked, at the price asked. The order's line becomes Found | Have it; has everything; Said have all; Yes · same | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Short · 40 of 60 | A supplier has some of it. Also the count at the stall | is short on some lines; Not found for a part | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Out | A supplier doesn't have it, on an ask or on their price list. The order's line becomes Not found | none; ✕; Out of stock now; They don't have it | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| New price · 27,000 (24,000) | A supplier's price is not the listed one: up, down, or the first price for an item | Changed; Price up / down; Cost up; sent a price | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| All same · Same | A supplier says the listed price still holds | Still the same; Still right; Mark checked | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Asked · Asked again · Not needed | What the shop tells a supplier about goods it wants, or no longer wants | — | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Coming → Ready → Collected → Checked in | A pickup as the supplier sees it: the buyer set off, the goods are ready, the buyer took them, the yard counted them | Rider; Counted at the shop (for the buyer's count); Have it ready | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Not right | A supplier disputes a count, a bill or a payment; the one who holds it answers Corrected or Kept as it was | query; Tell the shop | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Taken off | Money the shop holds back from a supplier's next bill | a bill of 0; credit (to a supplier) | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Listed · Not listed | Sourcing's answer to an item a supplier offers | accepted; declined | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Price saved | Sourcing took a supplier's new price; “Old price kept” when not | accepted; approved; declined | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Bill 2207 | A supplier's bill, by the number on the paper | PINV-0405 to a supplier | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Yes | A supplier has everything asked, at the price asked. The order's line becomes Found | Have it; has everything; Said have all; Yes · same | Supplier redesign, 28 Dec 2026 |
+| Short · 40 of 60 | A supplier has some of it. Also the count at the stall | is short on some lines; Not found for a part | Supplier redesign, 28 Dec 2026 |
+| Out | A supplier doesn't have it, on an ask or on their price list. The order's line becomes Not found | none; ✕; Out of stock now; They don't have it | Supplier redesign, 28 Dec 2026 |
+| New price · 27,000 (24,000) | A supplier's price is not the listed one: up, down, or the first price for an item | Changed; Price up / down; Cost up; sent a price | Supplier redesign, 28 Dec 2026 |
+| All same · Same | A supplier says the listed price still holds | Still the same; Still right; Mark checked | Supplier redesign, 28 Dec 2026 |
+| Asked · Asked again · Not needed | What the shop tells a supplier about goods it wants, or no longer wants | — | Supplier redesign, 28 Dec 2026 |
+| Coming → Ready → Collected → Checked in | A pickup as the supplier sees it: the buyer set off, the goods are ready, the buyer took them, the yard counted them | Rider; Counted at the shop (for the buyer's count); Have it ready | Supplier redesign, 28 Dec 2026 |
+| Not right | A supplier disputes a count, a bill or a payment; the one who holds it answers Corrected or Kept as it was | query; Tell the shop | Supplier redesign, 28 Dec 2026 |
+| Taken off | Money the shop holds back from a supplier's next bill | a bill of 0; credit (to a supplier) | Supplier redesign, 28 Dec 2026 |
+| Listed · Not listed | Sourcing's answer to an item a supplier offers | accepted; declined | Supplier redesign, 28 Dec 2026 |
+| Price saved | Sourcing took a supplier's new price; “Old price kept” when not | accepted; approved; declined | Supplier redesign, 28 Dec 2026 |
+| Bill 2207 | A supplier's bill, by the number on the paper | PINV-0405 to a supplier | Supplier redesign, 28 Dec 2026 |
 
 ## Time
 

@@ -33,8 +33,8 @@ is clearly better.** Kevin set this goal on 2026-10-28.
    replaced its old app.
 4. **The old app is frozen while its new one is built.** Urgent fixes only, no
    new features; otherwise everything is built twice.
-5. **Leave alone what works and rarely changes**: Owner, Worker, Supplier, and
-   the console for now.
+5. **Leave alone what works and rarely changes**: Owner, Worker, and
+   the console for now. (Supplier left this list on 2026-12-28: Kevin approved its canvas.)
 6. **Small files.** No source file over 1,000 lines (aim 200–500).
    `test/file-size.test.js` guards it.
 7. **Plan for the shop we have** (one business, two shops, a few dozen staff),
@@ -58,7 +58,7 @@ is clearly better.** Kevin set this goal on 2026-10-28.
       (Kevin, 2026-10-29: the Sales canvas in the agent app's language,
       `docs/canvas/sales-agent/`), then Store, Buyer, Manager, Accounts. Each is tried on a preview link,
       then its role switches over; the old app stays one release as fallback.
-- [ ] **5. Later, if ever:** Owner, Worker, Supplier, Agent, the console.
+- [ ] **5. Later, if ever:** Owner, Worker, Agent, the console.
 
 ## Backend fixes decided (2026-10-28)
 
@@ -335,3 +335,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-28** — Buyer · No price yet (`claude/buyer-no-price-yet`, board `R3NoPrice`): a size not on the price list no longer borrows another size's price; the Buyer types the price and the carton size once, and both go on the list. No new screen, no migration. With the carton size on the line, a fixed markup (a carton's) divides as it should: 11,500, not 21,000. Next: the shop's price setting itself when the cost comes in.
 - **2026-12-28** — Accounts, You drawn (Kevin: the live one is not professional; it had no board, only "name, sign out" in BUILD.md). Board "You" on the canvas (`tools/you.py`), in the shape of the Agent's, Sales' and the Store's: the week's closes, done, in and out today, alerts, what is not sent yet, sign out. No code until Kevin approves.
 - **2026-12-28** — Accounts, You built (Kevin: "yes", with the Sign out lock; branch `claude/accounts-you-page`): `today/You.tsx`, `you.css`, a sheet now. The days are the last six working days (`hand.ts lastDays`), so a Monday shows the week before. Sign out waits while a write is still on this phone.
+- **2026-12-28** — Supplier, canvas approved (Kevin: "Approve the canvas"; `docs/canvas/supplier-agent/`, Q1–Q7 as suggested). Spec first: `docs/spec/04-screens-supplier-data.md`. `0198` reserved. The old `supplier.html` is frozen while the new one is built at `next/supplier.html`.

@@ -101,7 +101,7 @@ Those are the line's state in the shop; the supplier's answer is Yes, Short, Out
 | D27 | Inviting a supplier is a shop admin's job in the old console; the decision file gives suppliers to Sourcing (`supplier.edit`) | supplier-accounts:117 | Q1 |
 | D28 | An asked supplier is "Asked · 09:12" on Moses's rows but "Looking" on his tiles | apps/sourcing | none: the tile is the request's stage, not the supplier's |
 
-## 4. The migration, ready to write after approval (number **0198**, to reserve in `docs/decision-rights.md` when the build starts)
+## 4. The migration (number **0198**, reserved; approved 28 Dec 2026)
 
 | | What | Notes |
 |---|---|---|
