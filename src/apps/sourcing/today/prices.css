@@ -1,0 +1,11 @@
+/* Today's prices (board Prices p1): the sheet over Today, its head tile and its counts. */
+.ow-s-prices-under { pointer-events: none; }
+.ow-s-prices-sheet { background: var(--ground); max-height: calc(100% - 104px); }
+.ow-s-prices-tile { width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.ow-s-prices-sheet .ow-lsheet-h { justify-content: flex-start; padding: 8px 16px 10px; }
+.ow-s-prices-sheet .ow-lsheet-ht { flex: 1; }
+.ow-s-prices-sheet .ow-lsheet-h h2 { font-size: 18px; }
+.ow-s-prices-n { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-prices-count { flex: none; font-size: 13px; font-weight: 600; color: var(--good); }
+.ow-s-prices-every { flex: 1; }
+.ow-s-prices-of { font-size: 13px; font-weight: 600; color: var(--ink-soft); }

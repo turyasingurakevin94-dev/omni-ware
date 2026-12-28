@@ -1,0 +1,107 @@
+/*
+ * The ask sheet (route `decide/ask`, { supplier }; board Today p2, Suppliers p2's dock): one supplier, the one
+ * message. Their asks (the new ones in the message, then theirs on the move), the prices to confirm today, the
+ * message itself (Edit to change it), and one button: Ask on WhatsApp.
+ *
+ * WhatsApp opens inside the tap, before anything waits; then the sheet closes and the ask is booked as a tap
+ * with a 10 s Undo ("Asked · 09:12"): the app cannot see WhatsApp, so back from it = sent.
+ */
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { waLink } from '../../../core/buyer/rules.ts';
+import { counted, firstWord } from '../../../core/names.ts';
+import { ageDays, dueFor, message } from '../../../core/sourcing/prices.ts';
+import { leadAsker, seesWord, stageOf, STAGE_WORD } from '../../../core/sourcing/rules.ts';
+import { Button } from '../../../ui/Button.tsx';
+import { Icon } from '../../../ui/icons.tsx';
+import { fig } from '../../../ui/Money.tsx';
+import type { Params } from '../../../ui/stack.ts';
+import { nav } from '../shell/nav.ts';
+import { books, now, session, tap } from '../shell/store.ts';
+import { AskRow, backThen, Foot, FromChip, Head, Sees, Sheet } from './parts.tsx';
+import { dayShort, hm, initialsOf, qtyWord, theirAsks } from './rules.ts';
+
+export function AskSheet(p: { params: Params }): JSX.Element | null {
+  const b = books.value, t = now.value;
+  const s = b ? b.suppliers.find((x) => x.id === p.params.supplier) : null;
+  const [edit, setEdit] = useState<string | null>(null);
+  if (!b || !s) return <Missing what="That supplier" />;
+  const rows = theirAsks(b, t, s.id);
+  const fresh = rows.filter((r) => r.isNew).map((r) => r.ask);
+  const prices = b.pricesAsked[s.id] ? [] : dueFor(b, t, s.id);
+  const text = edit ?? message(s, fresh, prices, b.me.name, session.value?.shopName || '');
+  const nothing = !fresh.length && !prices.length;
+  const words = nothing ? 'Every supplier asked' : [fresh.length ? counted(fresh.length, 'new ask') : '', prices.length ? counted(prices.length, 'price') : ''].filter(Boolean).join(' · ');
+
+  const send = () => {
+    // Inside the tap, before any wait: a phone blocks a window opened later.
+    window.open(waLink(s.phone, text), '_blank');
+    const ids = fresh.map((a) => a.id);
+    backThen(() => tap(`Asked · ${hm(t)}`, 'ask', [s.id, ids]));
+  };
+
+  return (
+    <Sheet label={`${s.name}, one message`} tile={initialsOf(s.name)} title={s.name} sub={`${s.phone} · ${s.whatsapp ? 'WhatsApp' : 'call'}`}
+      extra={<a class="ow-x-tile ow-s-decide-call" href={`tel:${s.phone.replace(/\s/g, '')}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={18} stroke={2} /></a>}
+      foot={(
+        <Foot words={words}>
+          <Button kind="white" icon="message" class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} on WhatsApp`}>Ask on WhatsApp</Button>
+        </Foot>
+      )}>
+      {rows.length > 0 && <Head title="Their asks" count={rows.length} />}
+      {rows.map(({ ask, isNew, quote }) => {
+        const x = leadAsker(ask), stage = stageOf(ask);
+        const eye = x ? seesWord(x, isNew ? 'looking' : stage) : null;
+        const line = isNew ? 'New ask · in this message'
+          : quote && quote.price != null ? `${STAGE_WORD[stage]} · ${fig(quote.price)} · ${dayShort(quote.answeredAt || t, t)}`
+            : quote && quote.askedAt != null ? `Asked · ${hm(quote.askedAt)}` : STAGE_WORD[stage];
+        return (
+          <AskRow key={ask.id} icon={isNew ? 'search' : 'tag'} name={ask.name} right={<span class="mono q">{qtyWord(ask)}</span>} line={line}
+            marks={x && <><FromChip x={x} />{eye && <Sees kind="eye" who={eye.split(' · ')[0]} word={eye.split(' · ')[1]} />}</>} />
+        );
+      })}
+      {prices.length > 0 && <Head title="Confirm today’s prices" count={prices.length} />}
+      {prices.length > 0 && (
+        <div class="ow-s-decide-due">
+          {prices.map((r) => {
+            const age = ageDays(r, t);
+            return <span key={r.id}><span class="n">{r.item}</span><span class="mono a">{age == null ? 'never' : `${age} d`}</span><span class="mono v">{fig(r.cost)}</span></span>;
+          })}
+        </div>
+      )}
+      {nothing && <div class="ow-s-decide-empty"><span><Icon name="check" size={18} stroke={2.4} /></span>Every supplier asked</div>}
+      {!nothing && (
+        <>
+          <Head title="Message" right={edit == null
+            ? <button type="button" class="ow-s-decide-edit" aria-label="Edit the message" onClick={() => setEdit(text)}><Icon name="pen" size={14} stroke={2} />Edit</button>
+            : <button type="button" class="ow-s-decide-edit" aria-label="Write the message again" onClick={() => setEdit(null)}><Icon name="undo" size={14} stroke={2} />Reset</button>} />
+          {edit == null
+            ? <Bubble text={text} names={fresh.map((a) => a.name)} />
+            : <textarea class="ow-s-decide-msg" aria-label={`The message to ${firstWord(s.name)}`} value={edit} rows={7} onInput={(e) => setEdit((e.target as HTMLTextAreaElement).value)} />}
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+/** The message as WhatsApp will show it: the item names bold. */
+function Bubble(p: { text: string; names: string[] }): JSX.Element {
+  return (
+    <div class="ow-s-decide-bubble">
+      {p.text.split('\n').map((l, i) => {
+        const n = p.names.find((x) => l.includes(x));
+        const parts = n ? l.split(n) : [l];
+        return <span key={i}>{n ? <>{parts[0]}<b>{n}</b>{parts.slice(1).join(n)}</> : l}</span>;
+      })}
+    </div>
+  );
+}
+
+/** A sheet opened for something that is no longer there (a push from earlier, a reload). */
+export function Missing(p: { what: string }): JSX.Element {
+  return (
+    <Sheet label="Gone" tile={{ icon: 'check' }} title="Nothing to do" sub={`${p.what} is done or gone`} foot={<Foot><Button kind="white" class="ow-s-decide-pill" onClick={() => nav.back()}>Back</Button></Foot>}>
+      <div class="ow-s-decide-empty"><span><Icon name="check" size={18} stroke={2.4} /></span>{`${p.what} is done or gone`}</div>
+    </Sheet>
+  );
+}

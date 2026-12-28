@@ -1,0 +1,167 @@
+/*
+ * The List sheet (route `decide/list`, { ask, hold }; boards Decide p2 = Pipeline p3): the name, aisle and photo
+ * already filled in, the cost from each supplier against a rival shop's price, a markup idea for Ruth, and the
+ * dock: Per client · Stock it, the cost, and the one slide "List it · Ruth sets the markup".
+ *
+ * Moses never sets a selling price (docs/decision-rights.md: the Manager prices it). The slide is sent now
+ * and never kept on the phone; it opens Listed (decide/end kind listed).
+ *
+ * States (Decide board): no price yet → "Price first"; no name → "Name it to list"; sending → "Listing…";
+ * no signal → "List it needs signal"; refused → amber "Not listed · 11:42" and the slide says Try again.
+ */
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { orderNo } from '../../../core/names.ts';
+import { closestItem } from '../../../core/sourcing/match.ts';
+import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
+import type { Ask } from '../../../core/sourcing/types.ts';
+import { Icon, type IconName } from '../../../ui/icons.tsx';
+import { fig } from '../../../ui/Money.tsx';
+import { Slide } from '../../../ui/Slide.tsx';
+import type { Params } from '../../../ui/stack.ts';
+import { toast } from '../../../ui/toast.tsx';
+import { cx } from '../../../ui/util.tsx';
+import { nav } from '../shell/nav.ts';
+import { books, now, online, slideNow } from '../shell/store.ts';
+import { Missing } from './Ask.tsx';
+import { focusFirst, Head, Sheet } from './parts.tsx';
+import { dayShort, hm, initialsOf, managerName, qtyWord, unitOne } from './rules.ts';
+
+type Hold = 'client' | 'stock';
+
+export function ListSheet(p: { params: Params }): JSX.Element | null {
+  const b = books.value;
+  const a = b ? b.asks.find((x) => x.id === p.params.ask) : null;
+  const [name, setName] = useState<string | null>(null);
+  const [aisle, setAisle] = useState<string | null>(null);
+  const [field, setField] = useState<'name' | 'aisle' | 'idea' | null>(null);
+  const [hold, setHold] = useState<Hold | null>(null);
+  const [idea, setIdea] = useState<number | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<number | null>(null);
+  if (!b || !a || a.status === 'listed' || a.dropped) return <Missing what="That ask" />;
+  const t = now.value;
+  const nm = name ?? a.name;
+  const ai = aisle ?? (a.aisle || closestItem(b, a.name)?.aisle || '');
+  const h: Hold = hold ?? ((p.params.hold as Hold) || a.hold || (clients(a).length ? 'client' : 'stock'));
+  const id = idea === undefined ? a.idea : idea;
+  const priced = pricesIn(a), best = priced[0] || null;
+  const ruth = managerName(b);
+  const one = unitOne(best ? (best.unit !== 'pc' ? best.unit : a.unit) : a.unit);
+  const sales = a.askers.find((x) => x.orderId != null);
+  const sub = [a.name, sales && sales.orderId != null ? orderNo(sales.orderId) : qtyWord(a)].filter(Boolean).join(' · ');
+  const aisles = [...new Set(b.items.map((x) => x.aisle).filter(Boolean))].sort();
+
+  const list = async () => {
+    setBusy(true); setErr(null);
+    try {
+      await slideNow('list', a.id, { name: nm.trim(), aisle: ai, hold: h, idea: id ?? null });
+      nav.replace('decide/end', { kind: 'listed', id: a.id });
+    } catch (e) {
+      setBusy(false);
+      if (!online.value) toast.show('List it needs signal', { kind: 'warn' });
+      else { setErr(t); toast.show('Not listed', { kind: 'error', sub: String((e as Error).message || e) }); }
+    }
+  };
+
+  const max = Math.max(...priced.map((q) => q.price as number), a.rival || 0, 1);
+  const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' } : undefined;
+
+  return (
+    <Sheet tall label="List it" tile={{ icon: 'tag' }} title="List it" sub={sub}
+      foot={(
+        <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one}>
+          <Slide label={err ? 'Try again' : `List it · ${ruth} sets the markup`} onCommit={list} lock={lock}
+            state={busy ? 'sending' : !online.value ? 'offline' : 'ready'} sendWord="Listing…" offlineLabel="List it needs signal"
+            onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
+        </ListDock>
+      )}>
+      {err != null && <div class="ow-s-decide-err" role="alert"><Icon name="warning" size={16} stroke={2.2} /><b>{`Not listed · ${hm(err)}`}</b></div>}
+      <div class="ow-s-decide-fields">
+        <FieldRow icon="pen" k="Name" v={nm} empty={!nm.trim()} on={() => setField(field === 'name' ? null : 'name')} />
+        {field === 'name' && <input class="ow-s-decide-in" aria-label="Name" value={nm} ref={focusFirst} onInput={(e) => setName((e.target as HTMLInputElement).value)} />}
+        <FieldRow icon="pin" k="Aisle" v={ai || 'Pick an aisle'} empty={!ai} on={() => setField(field === 'aisle' ? null : 'aisle')} />
+        {field === 'aisle' && (
+          <div class="ow-s-decide-chips" role="radiogroup" aria-label="Aisle">
+            {aisles.map((x) => <button key={x} type="button" role="radio" aria-checked={x === ai} class={cx(x === ai && 'on')} onClick={() => { setAisle(x); setField(null); }}>{x}</button>)}
+          </div>
+        )}
+        <div class="ow-s-decide-field last">
+          <span class="i"><Icon name="camera" size={18} stroke={2} /></span>
+          <span class="t"><span>Photo</span><b>{a.image ? '1' : 'None yet'}</b></span>
+        </div>
+      </div>
+      <Head title="Cost" count={`a ${one}`} />
+      <CostCard a={a} max={max} now={t} b={b} />
+      <div class="ow-s-decide-idea">
+        <span>{`A markup idea for ${ruth}`}</span>
+        {field === 'idea'
+          ? <label class="ow-s-decide-ideain"><input class="mono" inputMode="numeric" ref={focusFirst} aria-label={`Markup idea for ${ruth}, percent`} value={id ?? ''}
+              onInput={(e) => { const v = Number((e.target as HTMLInputElement).value.replace(/\D/g, '')); setIdea(v ? Math.min(v, 300) : null); }} onBlur={() => setField(null)} /><span>%</span></label>
+          : <button type="button" class="ow-s-decide-ghost" onClick={() => setField('idea')}><Icon name={id ? 'pen' : 'plus'} size={16} stroke={2.2} />{id ? `My idea · ${id}%` : 'My idea'}</button>}
+      </div>
+    </Sheet>
+  );
+}
+
+function FieldRow(p: { icon: IconName; k: string; v: string; empty?: boolean; on: () => void }): JSX.Element {
+  return (
+    <button type="button" class={cx('ow-s-decide-field', p.empty && 'empty')} onClick={p.on} aria-label={`${p.k}: ${p.v}`}>
+      <span class="i"><Icon name={p.icon} size={18} stroke={2} /></span>
+      <span class="t"><span>{p.k}</span><b>{p.v}</b></span>
+      <Icon name="chevron-right" size={18} stroke={2} style={{ color: '#9AA1AE' }} />
+    </button>
+  );
+}
+
+/** Each supplier's cost a unit, the best first, against a rival shop's price: bars on one scale. */
+function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof books.value> }): JSX.Element {
+  const priced = pricesIn(p.a);
+  const waiting = p.a.quotes.filter((q) => q.askedAt != null && q.price == null && !q.no);
+  const sup = (id: string) => p.b.suppliers.find((s) => s.id === id)?.name || 'A supplier';
+  const w = (n: number) => `${Math.max(4, Math.round((n / p.max) * 100))}%`;
+  return (
+    <div class="ow-s-decide-cost">
+      {priced.map((q, i) => (
+        <div key={q.supplierId} class="r">
+          <span class="h"><span aria-hidden="true" class="s">{initialsOf(sup(q.supplierId))}</span><b>{sup(q.supplierId)}</b>
+            {i === 0 && priced.length > 1 && <span class="best">Best</span>}
+            <span class="mono d">{q.answeredAt ? dayShort(q.answeredAt, p.now) : ''}</span><span class="mono v">{fig(q.price as number)}</span></span>
+          <i style={{ width: w(q.price as number), background: i === 0 ? '#0F6B43' : '#8C8474' }} />
+        </div>
+      ))}
+      {waiting.map((q) => (
+        <div key={q.supplierId} class="r">
+          <span class="h"><span aria-hidden="true" class="s">{initialsOf(sup(q.supplierId))}</span><b class="soft">{sup(q.supplierId)}</b><span class="mono nr">No reply</span></span>
+        </div>
+      ))}
+      {p.a.rival != null && (
+        <div class="r">
+          <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>A rival shop sells at</b><span class="mono v">{fig(p.a.rival)}</span></span>
+          <i style={{ width: w(p.a.rival), background: '#95530C' }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The List sheet's dock: how we hold it, the cost a unit, the slide (P15's dock, with Per client · Stock it). */
+function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | null; unit: string; children: JSX.Element }): JSX.Element {
+  const seg = (h: Hold, word: string, icon: IconName) => (
+    <button type="button" role="radio" aria-checked={p.hold === h} class={cx('ow-s-decide-hold', p.hold === h && 'on')} onClick={() => p.onHold(h)}>
+      <span><Icon name={icon} size={16} stroke={2} />{word}</span>
+    </button>
+  );
+  return (
+    <div class="ow-s-decide-navy dock">
+      <div class="ow-s-decide-dtop">
+        <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'shelf')}</div>
+        <span class="ow-s-decide-dsum">
+          {p.cost != null ? <span class="mono">{fig(p.cost)}</span> : <span class="ow-s-decide-none" aria-label="No price yet"><i /><i /><i /><b>—</b></span>}
+          <span>{`cost a ${p.unit}`}</span>
+        </span>
+      </div>
+      {p.children}
+    </div>
+  );
+}

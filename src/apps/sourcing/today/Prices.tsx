@@ -1,0 +1,69 @@
+/*
+ * Today's prices (board Prices p1 "Today’s prices · 2 of 6"): drawn as a sheet over Today, as the board draws it.
+ * Three parts, each the same row as on Today:
+ *
+ *   To ask             suppliers with prices due today not asked yet: Ask (WhatsApp, one message with their asks)
+ *   Waiting on others  suppliers asked for prices: All same (10 s Undo) · Some changed, or Price for a new ask
+ *   Done               suppliers whose prices were confirmed today, how many
+ *
+ * Nothing left to ask or wait on: "Every price confirmed  6 of 6".
+ */
+import type { JSX } from 'preact';
+import { share } from '../../../core/sourcing/prices.ts';
+import { needsYou, waitingOn, WORD } from '../../../core/sourcing/rules.ts';
+import { Icon } from '../../../ui/icons.tsx';
+import { LightSheet } from '../../../ui/sheet.tsx';
+import { nav, type Params } from '../shell/nav.ts';
+import { books, now } from '../shell/store.ts';
+import { hidden } from './actions.ts';
+import { Head, Lead, Mono, Row } from './Row.tsx';
+import { NeedView, WaitView } from './Rows.tsx';
+import { doneSuppliers } from './rules.ts';
+import { Today } from './Today.tsx';
+import './prices.css';
+
+function Sheet(): JSX.Element | null {
+  const b = books.value, n = now.value;
+  if (!b) return null;
+  const off = new Set(hidden.value);
+  const s = share(b, n);
+  const toAsk = needsYou(b, n).filter((r) => r.kind === 'ask' && r.prices.length > 0 && !off.has(r.key));
+  const waits = waitingOn(b, n).filter((r) => r.prices.length > 0 && !off.has(r.key));
+  const done = doneSuppliers(b, n);
+  const sup = (id: string) => b.suppliers.find((x) => x.id === id)?.name || 'A supplier';
+  return (
+    <LightSheet ground title={WORD.todaysPrices} onClose={() => nav.back()} pad="0 16px 16px" gap={8}
+      lead={<span class="ow-s-prices-tile" aria-hidden="true"><Icon name="tag" size={20} stroke={2} /></span>}
+      extra={<span class="mono ow-s-prices-n">{`${s.done} of ${s.perDay}`}</span>}>
+      {toAsk.length > 0 && <><Head title="To ask" n={toAsk.length} />{toAsk.map((r) => <NeedView key={r.key} b={b} r={r} />)}</>}
+      {waits.length > 0 && <><Head title={WORD.waiting} n={waits.length} />{waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}</>}
+      {!toAsk.length && !waits.length && (
+        <div class="ow-s-today-none"><span class="ok" aria-hidden="true"><Icon name="check" size={18} stroke={2.4} /></span>
+          <span class="ow-s-prices-every">Every price confirmed</span><span class="mono ow-s-prices-of">{`${s.done} of ${s.perDay}`}</span></div>
+      )}
+      {done.length > 0 && (
+        <>
+          <Head title="Done" n={done.length} />
+          {done.map((d) => (
+            <Row key={d.supplierId} k={'pdone:' + d.supplierId} lead={<Lead icon="check" tone="good" />} title={sup(d.supplierId)}
+              label={`${sup(d.supplierId)}: ${d.rows.length} prices confirmed today`}
+              aside={<span class="mono ow-s-prices-count">{d.rows.length}</span>}
+              sub={<Mono>{d.rows.map((r) => r.item).join(' · ')}</Mono>} />
+          ))}
+        </>
+      )}
+    </LightSheet>
+  );
+}
+
+export function TodaysPrices(_p: { params: Params }): JSX.Element {
+  return (
+    <>
+      <div aria-hidden="true" class="ow-s-prices-under"><Today params={{}} /></div>
+      <div class="ow-sheet-layer">
+        <div class="ow-scrim" onClick={() => nav.back()} />
+        <div class="ow-sheet ow-s-prices-sheet" role="dialog" aria-modal="true" aria-label={WORD.todaysPrices}><Sheet /></div>
+      </div>
+    </>
+  );
+}

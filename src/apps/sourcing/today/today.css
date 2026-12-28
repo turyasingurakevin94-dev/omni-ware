@@ -1,0 +1,44 @@
+/* Today's page (board Today), value for value: the ground, the Decide card, + N more, the done card. */
+.ow-s-today-main { padding: 8px 16px 100px; display: flex; flex-direction: column; gap: 8px; }
+.ow-s-today-main > .ow-s-today-prices { margin-bottom: 2px; }
+
+.ow-s-today-decide {
+  position: relative; display: flex; flex-direction: column; gap: 5px; padding: 8px 14px 8px 10px; border-radius: 16px; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line);
+}
+.ow-s-today-decide-top { display: flex; align-items: flex-start; gap: 10px; }
+.ow-s-today-decide-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.ow-s-today-decide-t > .ow-s-today-row-name { text-align: left; }
+.ow-s-today-decide-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; position: relative; }
+.ow-s-today-decide-pills { display: flex; align-items: center; justify-content: flex-end; gap: 6px; position: relative; z-index: 1; }
+.ow-s-today-bars { display: flex; flex-direction: column; gap: 3px; position: relative; }
+.ow-s-today-bar { display: grid; grid-template-columns: 104px 1fr 78px; align-items: center; gap: 6px; height: 14px; }
+.ow-s-today-bar.none { grid-template-columns: 104px 1fr; }
+.ow-s-today-bar > .n { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-today-bar > i { display: block; height: 6px; border-radius: 9px; background: #D9D2C5; }
+.ow-s-today-bar > i.best { background: var(--good); }
+.ow-s-today-bar > .v { font-size: 11px; font-weight: 600; text-align: right; color: var(--ink-soft); white-space: nowrap; }
+.ow-s-today-bar > .v.best { color: var(--good); }
+.ow-s-today-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.ow-s-today-more {
+  align-self: center; height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--tile); color: var(--navy);
+  font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; margin: -6px 0;
+}
+.ow-s-today-more:active { background: var(--line); }
+.ow-s-today-none {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 16px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; font-weight: 700;
+}
+.ow-s-today-none > .ok { width: 36px; height: 36px; border-radius: 999px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
+
+.ow-s-today-done { display: flex; flex-direction: column; gap: 2px; padding: 5px 12px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.ow-s-today-done-h { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 16px; font-weight: 700; }
+.ow-s-today-done-h > .ok { width: 22px; height: 22px; flex: none; border-radius: 999px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
+.ow-s-today-done-sep { display: block; height: 1px; background: var(--tile); margin: 2px 0; }
+.ow-s-today-done-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 8px; row-gap: 1px; align-items: center; padding: 2px 0; }
+.ow-s-today-done-row > .ic { grid-row: 1 / span 2; width: 26px; height: 26px; border-radius: 999px; background: var(--tile); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; }
+.ow-s-today-done-row > .ic.ok { background: var(--good-soft); color: var(--good); }
+.ow-s-today-done-row > .name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ow-s-today-done-row > .at { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.ow-s-today-done-row > .more { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-width: 0; }

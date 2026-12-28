@@ -1,0 +1,188 @@
+/*
+ * The price sheet (route `decide/price`, { supplier, ask? }; boards Pipeline p2 "Price · Owino", Prices p3
+ * "Kiseka's prices"): what one supplier answered on WhatsApp, typed in. Each ask they owe: their price
+ * (a tin · a carton when they sell by the pack); each of their prices due today: Same or New price (a
+ * moved figure says Price up / down, and Price up tells Ruth). One Save.
+ *
+ *   Save, a price for a client-waits ask   → Found · handed to Denis (decide/end kind handed)
+ *   Save that makes today's prices 6 of 6  → Done for today (decide/end kind prices)
+ *   else                                    → back, "Found · 09:40" (or "Saved · 10:06") with a 10 s Undo
+ */
+import type { JSX } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { counted, firstWord } from '../../../core/names.ts';
+import { ageDays, dueFor, moved, share } from '../../../core/sourcing/prices.ts';
+import type { PriceCheck, PriceIn } from '../../../core/sourcing/source.ts';
+import { leadAsker } from '../../../core/sourcing/rules.ts';
+import type { Ask, PriceRow } from '../../../core/sourcing/types.ts';
+import { Button } from '../../../ui/Button.tsx';
+import { Icon } from '../../../ui/icons.tsx';
+import { fig } from '../../../ui/Money.tsx';
+import type { Params } from '../../../ui/stack.ts';
+import { cx } from '../../../ui/util.tsx';
+import { nav } from '../shell/nav.ts';
+import { act, books, now, tap } from '../shell/store.ts';
+import { Missing } from './Ask.tsx';
+import { AskRow, backThen, Foot, FromChip, Head, Sees, Seg, Sheet } from './parts.tsx';
+import { hm, initialsOf, managerName, owed, unitOne } from './rules.ts';
+import { lastSave } from './state.ts';
+
+interface Typed { open: boolean; text: string; pack: boolean }
+interface Check { mode: 'same' | 'new'; text: string }
+const num = (s: string): number => Number(s.replace(/\D/g, '')) || 0;
+const digits = (s: string): string => { const n = num(s); return n ? fig(n) : ''; };
+
+export function PriceSheet(p: { params: Params }): JSX.Element | null {
+  const b = books.value, t = now.value;
+  const s = b ? b.suppliers.find((x) => x.id === p.params.supplier) : null;
+  const [typed, setTyped] = useState<Record<string, Typed>>({});
+  const [checks, setChecks] = useState<Record<string, Check>>({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  if (!b || !s) return <Missing what="That supplier" />;
+  const first = p.params.ask ? b.asks.find((a) => a.id === p.params.ask) : null;
+  const asks = owed(b, s.id);
+  if (first && !asks.includes(first) && !first.dropped && first.status !== 'listed') asks.unshift(first);
+  const due = dueFor(b, t, s.id);
+  if (!asks.length && !due.length) return <Missing what={`${s.name}’s answer`} />;
+  // An ask's field is open when it was asked for, or when it is the only thing to enter.
+  const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), text: '', pack: false };
+  const cOf = (r: PriceRow): Check => checks[r.id] || { mode: 'same', text: '' };
+  const setT = (a: Ask, x: Partial<Typed>) => setTyped({ ...typed, [a.id]: { ...tOf(a), ...x } });
+  const setC = (r: PriceRow, x: Partial<Check>) => setChecks({ ...checks, [r.id]: { ...cOf(r), ...x } });
+
+  const quoteOf = (a: Ask) => a.quotes.find((q) => q.supplierId === s.id) || null;
+  const ins: (PriceIn & { ask: Ask })[] = asks.filter((a) => num(tOf(a).text) > 0).map((a) => {
+    const q = quoteOf(a), x = tOf(a), packed = !!(q && q.packUnit && q.packQty > 1);
+    return { ask: a, askId: a.id, price: num(x.text), unit: x.pack && packed && q ? q.packUnit : unitOne(q && q.unit !== 'pc' ? q.unit : a.unit), packUnit: packed && q ? q.packUnit : undefined, packQty: packed && q ? q.packQty : undefined };
+  });
+  const cs: (PriceCheck & { row: PriceRow })[] = due.map((r) => ({ row: r, priceId: r.id, price: cOf(r).mode === 'new' ? num(cOf(r).text) || null : null }));
+  const waitsFigure = due.some((r) => cOf(r).mode === 'new' && !num(cOf(r).text));
+  const newN = ins.length + cs.filter((c) => c.price != null).length, sameN = cs.filter((c) => c.price == null).length;
+  const sh = share(b, t), after = Math.min(sh.perDay, sh.done + cs.length);
+  const ups = cs.filter((c) => c.price != null && moved(c.row.cost, c.price) === 'up');
+  const ruth = managerName(b);
+  const nothing = !ins.length && !cs.length;
+
+  const save = async () => {
+    if (nothing || waitsFigure || busy) return;
+    setBusy(true); setErr(null);
+    const handed = ins.find((x) => x.ask.clientWaits);
+    const allDone = cs.length > 0 && after >= sh.perDay;
+    const priceArgs: PriceIn[] = ins.map(({ ask: _a, ...x }) => x), checkArgs: PriceCheck[] = cs.map((c) => ({ priceId: c.priceId, price: c.price }));
+    lastSave.value = { supplierId: s.id, at: t, ups: ups.map((c) => ({ item: c.row.item, was: c.row.cost, now: c.price as number })) };
+    try {
+      if (handed || allDone) {
+        if (checkArgs.length) await act('pricesChecked', s.id, checkArgs);
+        if (priceArgs.length) await act('pricesIn', s.id, priceArgs);
+        nav.replace('decide/end', handed ? { kind: 'handed', id: handed.askId } : { kind: 'prices' });
+        return;
+      }
+      // The checks go now; a price for an ask is the tap with Undo (it moves the ask and tells who asked).
+      if (checkArgs.length && priceArgs.length) await act('pricesChecked', s.id, checkArgs);
+      backThen(() => {
+        if (priceArgs.length) tap(`Found · ${hm(t)}`, 'pricesIn', [s.id, priceArgs]);
+        else tap(`Saved · ${hm(t)}`, 'pricesChecked', [s.id, checkArgs]);
+      });
+    } catch (e) {
+      setBusy(false);
+      setErr(String((e as Error).message || e));
+    }
+  };
+
+  const told = ins.map((x) => leadAsker(x.ask)).filter((x): x is NonNullable<typeof x> => !!x && (x.kind === 'sales' || x.kind === 'buyer'));
+  const words = nothing ? 'No figure yet' : (
+    <>
+      {[newN ? counted(newN, 'new price') : '', sameN ? `${sameN} same` : '', cs.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
+      {told.length > 0 && <>{' · '}<Sees kind="bell" who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
+    </>
+  );
+  const askedAt = Math.min(...asks.map((a) => quoteOf(a)?.askedAt || Infinity), b.pricesAsked[s.id] || Infinity);
+  const sub = !p.params.ask && due.length && Number.isFinite(askedAt) ? `Asked · ${hm(askedAt)}${asks.length ? ` · ${counted(asks.length, 'new ask')}` : ''}` : asks.map((a) => a.name.split(' ').slice(0, 2).join(' ')).concat(due.map((r) => r.item.split(' ').slice(0, 2).join(' '))).join(' · ');
+  const compact = asks.some((a) => tOf(a).open);
+
+  const askView = (a: Ask): JSX.Element => {
+    const x = tOf(a), q = quoteOf(a), who = leadAsker(a);
+    const packed = !!(q && q.packUnit && q.packQty > 1);
+    const one = unitOne(q && q.unit !== 'pc' ? q.unit : a.unit);
+    if (!x.open) {
+      return <AskRow key={a.id} icon="message" name={a.name} right={<span class="mono nr">No reply</span>} on={() => setT(a, { open: true })} label={`${a.name}: type ${s.name}’s price`}
+        marks={who && <FromChip x={who} />} />;
+    }
+    const n = num(x.text);
+    return (
+      <div key={a.id} class="ow-s-decide-card">
+        <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && <FromChip x={who} />}</span>
+        <div class="ow-s-decide-figrow">
+          <label class={cx('ow-s-decide-fig', !n && 'empty')}>
+            <FigInput focus={a.id === p.params.ask || x.text === ''} label={`${s.name}’s price for ${a.name}, a ${x.pack ? q?.packUnit : one}`} value={x.text} on={(v) => setT(a, { text: v })} />
+            <span>UGX</span>
+          </label>
+          {packed && q
+            ? <Seg label="Price is for" value={x.pack ? 'pack' : 'one'} items={[{ id: 'one', word: `a ${one}` }, { id: 'pack', word: `a ${q.packUnit}` }]} on={(v) => setT(a, { pack: v === 'pack' })} />
+            : <span class="ow-s-decide-unit">{`a ${one}`}</span>}
+        </div>
+        {packed && q && (
+          <span class="ow-s-decide-pack"><Icon name="layers" size={14} stroke={2} /><span>{`${q.packQty} ${one}s in a ${q.packUnit}`}</span>
+            <span class="mono">{n ? `${fig(x.pack ? Math.round(n / q.packQty) : n * q.packQty)} a ${x.pack ? one : q.packUnit}` : `— a ${x.pack ? one : q.packUnit}`}</span></span>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <Sheet label={`${s.name}, ${due.length ? 'prices' : 'price'}`} tile={initialsOf(s.name)} title={s.name} sub={sub}
+      foot={(
+        <Foot words={words}>
+          <Button kind="white" icon="check" stroke={2.4} class="ow-s-decide-pill" label={`Save ${s.name}’s ${due.length ? 'prices' : 'reply'}`}
+            state={busy ? 'sending' : nothing || waitsFigure ? 'disabled' : 'idle'} onClick={() => { void save(); }}>
+            {busy ? 'Sending…' : nothing || waitsFigure ? 'Type the price' : 'Save'}
+          </Button>
+        </Foot>
+      )}>
+      {err && <div class="ow-s-decide-err" role="alert"><Icon name="warning" size={16} stroke={2.2} /><b>Not saved</b><span>{err}</span></div>}
+      {asks.filter((a) => tOf(a).open).map(askView)}
+      {due.map((r) => {
+        const c = cOf(r), n = num(c.text), m = c.mode === 'new' && n ? moved(r.cost, n) : null, age = ageDays(r, t);
+        const seg = <Seg label={r.item} value={c.mode} items={[{ id: 'same', word: 'Same' }, { id: 'new', word: 'New price' }]} on={(v) => setC(r, { mode: v })} wide={!compact} small={compact} />;
+        if (compact && c.mode === 'same') {
+          return (
+            <div key={r.id} class="ow-s-decide-duec">
+              <span class="t"><b>{r.item}</b><span class="mono">{`${fig(r.cost)} · ${age == null ? 'never' : age + ' d'}`}</span></span>
+              {seg}
+            </div>
+          );
+        }
+        return (
+          <div key={r.id} class={cx('ow-s-decide-card', c.mode === 'new' && 'on')}>
+            <span class="ow-s-decide-cardt"><b>{r.item}</b>{c.mode === 'new' && n ? <s class="mono">{fig(r.cost)}</s> : <span class="mono v">{fig(r.cost)}</span>}</span>
+            {seg}
+            {c.mode === 'new' && (
+              <label class={cx('ow-s-decide-fig', 'sm', !n && 'empty')}>
+                <FigInput focus label={`New price for ${r.item}`} value={c.text} on={(v) => setC(r, { text: v })} />
+                <span>{`UGX a ${r.unit === 'pc' ? 'piece' : r.unit}`}</span>
+              </label>
+            )}
+            {m && <span class={cx('ow-s-decide-move', m)}><Icon name={m === 'up' ? 'arrow-up' : 'arrow-down'} size={16} stroke={2.2} /><b>{m === 'up' ? 'Price up' : 'Price down'}</b><span class="mono">{`${m === 'up' ? '+' : '−'}${fig(Math.abs(n - r.cost))}`}</span></span>}
+          </div>
+        );
+      })}
+      {asks.filter((a) => !tOf(a).open).map(askView)}
+      {ups.length > 0 && (
+        <>
+          <Head title="After Save" />
+          <div class="ow-s-decide-card">
+            {ups.map((c) => <Sees key={c.priceId} kind="bell" who={ruth} word={`Cost up · ${c.row.item} · ${fig(c.row.cost)} → ${fig(c.price as number)}`} tone="ink" wrap />)}
+          </div>
+        </>
+      )}
+    </Sheet>
+  );
+}
+
+/** A figure field: digits only, written with commas, focused when it opens. */
+function FigInput(p: { focus?: boolean; label: string; value: string; on: (v: string) => void }): JSX.Element {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (p.focus && ref.current) ref.current.focus(); }, []);
+  return <input ref={ref} class="mono" inputMode="numeric" aria-label={p.label} placeholder="—" value={digits(p.value)} onInput={(e) => p.on((e.target as HTMLInputElement).value)} />;
+}
