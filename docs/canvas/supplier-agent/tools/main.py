@@ -49,7 +49,7 @@ def main():
     assert seen == len(h.H)
     c = lambda n, t, col=k.INK: k.card(k.row(k.mono(n, 28, 600, col), k.txt(t, 14, 700), gap=12), extra="flex: 1", pad="12px 18px")
     wp = [p for p in h.WORDP if p.startswith("supplier")]
-    foot = k.row(c(len(h.H), "hand-offs, one word each"), c(len(h.NEWP), "pushes to add, one migration · 0198", k.BAD), c(len(wp), "pushes that change their words", k.WARN), c(0, "customers, selling prices or margins shown", k.GOOD), gap=16)
+    foot = k.row(c(len(h.H), "hand-offs, the same words on both sides"), c(len(h.NEWP), "pushes to add, one migration · 0198", k.BAD), c(len(wp), "pushes that change their words", k.WARN), c(0, "customers, selling prices or margins shown", k.GOOD), gap=16)
     dead = k.card(k.row(k.ic("chat", 20), k.txt("Not in the app, or no signal for a push:", 14, 700), k.txt("the same words go on WhatsApp, with the link that opens the same ask", 14, 600, k.SOFT), gap=10), pad="12px 18px")
     k.board("Main", "Every hand-off, one flow", "who sends it → what reaches the supplier → one answer → what reaches the shop", out + dead + foot, h=2165,
             top=k.row(k.chip("New", "bad"), k.txt("nothing is sent today", 13, 600, k.SOFT), k.chip("New words", "warn"), k.txt("sent today, says it differently", 13, 600, k.SOFT), gap=8))

@@ -20,6 +20,15 @@ akit.I.update({
  "call": '<path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
  "ban": '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>', "hand": '<path d="M8 12V5a1.500 1.500 0 0 1 3 0v6M11 10V4a1.500 1.500 0 0 1 3 0v7M14 11V6a1.500 1.500 0 0 1 3 0v8a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4l-2-4a1.500 1.500 0 0 1 2.600-1.500L8 14"/>',
 })
+
+
+def av(i, s=28, ring=""):
+    """A face. Initials never under 12px; one tint each, as everywhere."""
+    bg, fg = akit.PEOPLE[i][:2]
+    r = f"box-shadow: 0 0 0 2px {ring};" if ring else ""
+    return (f'<span aria-hidden="true" style="width: {s}px; height: {s}px; flex: none; border-radius: 999px; background: {bg}; color: {fg}; display: flex; align-items: center; '
+            f'justify-content: center; font-size: {max(12, round(s * .36))}px; font-weight: 700; {"letter-spacing: -.04em;" if s < 30 else ""} {r}">{i}</span>')
+akit.av = av
 TABS = [("Today", "sun"), ("Prices", "tag"), ("Money", "wallet")]
 
 
@@ -34,9 +43,9 @@ def tabbar(on="Today", badge=None):
     badge = badge or {}
     def t(name, i):
         a = name == on; b = badge.get(name)
-        dot = f'<span style="position: absolute; top: -5px; left: 14px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{b}</span>' if b else ""
+        dot = f'<span style="position: absolute; top: -5px; left: 14px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{b}</span>' if b else ""
         return (f'<button type="button" style="border: 0; background: none; padding: 0; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; '
-                f'color: {NAVY if a else FAINT}; font-size: 12px; font-weight: {700 if a else 600}"{" aria-current=page" if a else ""}><span style="position: relative; display: flex">{ic(i, 24, 2.4 if a else 1.8)}{dot}</span>{name}</button>')
+                f'color: {NAVY if a else SOFT}; font-size: 12px; font-weight: {700 if a else 600}"{" aria-current=page" if a else ""}><span style="position: relative; display: flex">{ic(i, 24, 2.4 if a else 1.8)}{dot}</span>{name}</button>')
     return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: repeat(3,1fr); align-items: start; padding: 4px 8px 0; box-sizing: border-box">{"".join(t(*x) for x in TABS)}</div>')
 akit.hello, akit.tabbar = hello, tabbar
 

@@ -224,3 +224,33 @@ Same language, for a treasurer's work the Agent app does not have: a cash book, 
 - **Quiet +**: on a tab that holds a slide, the + is navy and flat, so the knob is the one red thing.
 
 **Reasons are the button**: Entered twice · Returned · Damaged · Wrong price each send the ask in one tap, with Undo · Change sheet.
+
+## 11. Parts added by the Supplier redesign (28 Dec 2026)
+
+Same language, for someone outside the shop who mostly answers. Drawn on the "Supplier — Agent language" canvas; every part is a function in `docs/canvas/supplier-agent/tools/`. After the dash: the Agent part it grows from.
+
+**Being asked**
+- **Three tabs, no +**: a supplier starts almost nothing, so the one red thing on a screen is the slide's knob · `.ax-tabs`.
+- **Ask card**: the face of who waits and for how long, the lines, and a navy foot that holds what they will hear, the money and the slide. Every line starts at the usual answer · Client pays card + dock.
+- **Answer pill**: the line's answer is itself the button (Yes, Same, the new price). Tap it only when it is different · `.ax-pill`.
+- **Line edit in place**: the touched line opens where it stands: Out, how many, price, was → now. No second screen · Change sheet.
+- **Lock-screen notice**: a push with its own answer on it (Yes · all 2, All same, Ready) · Bell line.
+
+**What happens next**
+- **Step track**: the agreed words as steps, done solid, now ringed, later dashed. The money's step is always on it · Track.
+- **Count cells**: one cell per piece asked; empty cells are what is short · Goal bar.
+- **Counts at each hand**: the same goods as they said, as collected, as checked in; bars that end level agree · Order money bar.
+
+**Prices and goods**
+- **Shelf**: one cell per item they sell: Have it, Asked, Out · Week strip.
+- **Have it / Out**: a two-word switch; the word that is on is the state · Pay method tiles.
+- **Unit cells**: one cell per piece left with the shop, green with a tick once sold · Goal bar.
+
+**Money**
+- **Calendar leaf**: the day the money comes, as a page off the wall calendar, beside the amount · Date chip.
+- **Day cells to pay day**: from the bill to the day it is paid, the money on its day; late days follow it in amber · Days track.
+- **Not right**: a quiet outlined button. It opens the reasons, and a reason is the send, to the one person who can fix it, named with a face · Reasons are the button (section 10).
+
+**Coming in**
+- **Invite**: a glimpse of what waits, blurred until they open it, and one red Open · Sign in.
+- **PIN pad**: 62px keys, dots that say how many are left to type · Number pad.

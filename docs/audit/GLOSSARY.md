@@ -107,7 +107,7 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Closed · Not closed | A day whose three counts are in, or not | never closed; balanced | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Bill to send → Bill sent | A customer's bill waiting to go out, then shared | Invoiced — send it; INV-0548 | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Bill to record → Bill recorded | Goods the yard counted from a supplier, then on the books | a paper bill to record | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
-| Goods left with us | A supplier's goods paid for only when they sell | consignor; consignment | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Goods left with us | A supplier's goods paid for only when they sell. On the supplier's own screen: Goods left with Mukasa | consignor; consignment | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Refund → Refund given | Due when Ruth voids or cancels; booked when the cash leaves | paid back; to pay back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Correct → Corrected · Kept as it was | Accounts' two answers to an ask about a payment | Payment left as it is; the fix | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Change given | The answer to Give change | Change given back | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
@@ -129,6 +129,7 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Coming → Ready → Collected → Checked in | A pickup as the supplier sees it: the buyer set off, the goods are ready, the buyer took them, the yard counted them | Rider; Counted at the shop (for the buyer's count); Have it ready | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Not right | A supplier disputes a count, a bill or a payment; the one who holds it answers Corrected or Kept as it was | query; Tell the shop | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Taken off | Money the shop holds back from a supplier's next bill | a bill of 0; credit (to a supplier) | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Listed · Not listed | Sourcing's answer to an item a supplier offers | accepted; declined | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Price saved | Sourcing took a supplier's new price; “Old price kept” when not | accepted; approved; declined | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Bill 2207 | A supplier's bill, by the number on the paper | PINV-0405 to a supplier | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 

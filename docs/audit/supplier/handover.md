@@ -20,21 +20,21 @@ One word per hand-off, the same on both sides. **(new)** = nothing is sent today
 | 6 | Denis, Buyer: changes it, drops it or buys elsewhere | **Not needed** | `supplier.ask.changed` **(new)** Not needed · Ridge cap 3 m | nothing | nothing waits | Nobody tells them; it just goes |
 | 7 | Denis, Buyer: sets off | **Coming** | `supplier.pickup` **(new)** Denis is coming · Iron sheet G28 60 | slide · Ready | Denis: `supplier.ready` **(new)** Namanve Sheets · Ready · 56 of 60 | Nothing; the trip is written after the first stop |
 | 8 | Denis, Buyer: puts the pickup off | **Not today** | `supplier.pickup` **(new)** Not today · Iron sheet G28 60 | nothing | nothing waits | A phone call, or nothing |
-| 9 | Denis, Buyer: loads and pays at the stall | **Collected · Paid** | `supplier.collected` **(new)** Collected 56 · Paid 2,128,000 · Cash | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · paid 2,128,000 | Nothing |
-| 10 | Musa, Store: counts it into the yard | **Checked in** | `supplier.checked_in` **(new)** Checked in · 56 · agrees | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · 54 of 56 checked in | The app shows Denis's count and calls it the shop's |
+| 9 | Denis, Buyer: loads and pays at the stall | **Collected · Paid** | `supplier.collected` **(new)** Collected 56 · Paid 2,128,000 · Cash | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · how much · paid 2,128,000 | Nothing |
+| 10 | Musa, Store: counts it into the yard | **Checked in** | `supplier.checked_in` **(new)** Checked in · 56 · agrees | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · how many · 56 checked in | The app shows Denis's count and calls it the shop's |
 | 11 | Ruth, Manager: sends an extra back | **Goes back to you** | `supplier.goes_back` **(new)** Goes back to you · 2 Ridge cap 3 m · next trip | nothing | nothing waits | A phone call |
 | 12 | Moses, Sourcing: checks prices | **Asked** | `supplier.prices.ask` **(new)** Moses asks · 3 prices | slide · All same | Moses: `supplier.priced` *(new words)* Namanve Sheets · All same · 3 | WhatsApp; the app picks its own 3 and tells nobody “still” |
-| 13 | Moses, Sourcing: one has changed | **New price** | the same ask | tap · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley gutter 43,000 (41,000) | Pushes Moses; his app has no screen for it |
+| 13 | Moses, Sourcing: one has changed | **New price** | the same ask | tap · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley gutter 2.4 m 43,000 (41,000) | Pushes Moses; his app has no screen for it |
 | 27 | The supplier: is cheaper for many | **New price** | — | slide · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Flashing 2.4 m 17,500 from 20 | Pushes Moses; his app has no screen for it |
-| 14 | Moses, Sourcing: decides a new price | **Price saved** | `supplier.price.decided` **(new)** Price saved · Valley gutter 43,000 | nothing | nothing waits | Only the old console decides; they hear nothing |
+| 14 | Moses, Sourcing: decides a new price | **Price saved · Old price kept** | `supplier.price.decided` **(new)** Price saved · Valley gutter 2.4 m 43,000, or Old price kept · Valley gutter 2.4 m 41,000 | nothing | nothing waits | Only the old console decides; they hear nothing |
 | 15 | Moses, Sourcing: asks for an item we don't have | **Asked** | `supplier.item.ask` **(new)** Moses asks · Valley flashing 3 m · 15 pcs | slide · New price / Out | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley flashing 3 m 28,000 | WhatsApp; the answer is typed in by Moses |
 | 16 | The supplier: runs out, or has it again | **Out** | — | tap · Out / Have it | Moses: `supplier.priced` *(new words)* Namanve Sheets · Out · Gutter 4 in | Changes the price list, tells nobody |
 | 17 | The supplier: offers something they sell | **Offered** | — | slide · Offer | Moses: `supplier.priced` *(new words)* Namanve Sheets · Offers Flashing 3 m · 21,000 | Saved, tells nobody |
-| 18 | Moses, Sourcing: answers an offer | **Listed** | `supplier.price.decided` **(new)** Listed · Flashing 3 m 21,000 | nothing | nothing waits | Only the old console decides |
+| 18 | Moses, Sourcing: answers an offer, or an item priced | **Listed · Not listed** | `supplier.price.decided` **(new)** Listed · Flashing 3 m 21,000, or Not listed | nothing | nothing waits | Only the old console decides |
 | 19 | Esther, Accounts: records their bill | **Bill recorded** | `supplier.bill` **(new)** Bill 2207 · 2,660,000 · due Sat 24 Oct | nothing · Not right | Esther: `supplier.question` **(new)** Namanve Sheets · Not right · Bill 2207 · how many | Nothing; the app calls it PINV-0405 |
 | 20 | Esther, Accounts: answers not right | **Corrected · Kept as it was** | `supplier.question.decided` **(new)** Corrected · Bill 2207 · 2,736,000 | nothing | nothing waits | A phone call |
 | 21 | Esther, Accounts: pays | **Paid** | `supplier.paid` **(new)** Paid 2,660,000 · Bank · Bill 2207 | nothing · Not right | Esther: `supplier.question` **(new)** Namanve Sheets · Not right · not in the bank | Nothing; they phone to ask |
-| 22 | Esther, Accounts: takes off what never came | **Taken off** | `supplier.bill` **(new)** 28,000 taken off your next bill · 1 never came | nothing · Not right | Esther: `supplier.question` **(new)** Owino Plumbing · Not right · taken off 28,000 | Shown as a bill of 0 |
+| 22 | Esther, Accounts: takes off what never came | **Taken off** | `supplier.bill` **(new)** 28,000 taken off your next bill · 1 PVC pipe never came | nothing · Not right | Esther: `supplier.question` **(new)** Owino Plumbing · Not right · taken off 28,000 | Shown as a bill of 0 |
 | 23 | Esther, Accounts: sells goods left with us | **Goods left with us** | `supplier.paid` **(new)** Paid 380,000 · Mobile · 4 Wheelbarrow sold | nothing · Not right | Esther: `supplier.question` **(new)** Katwe Fabricators · Not right · sold 4 | Sold is not in what they are owed |
 | 24 | Esther, Accounts: commission, where a supplier pays one | **Commission** | — | nothing | nothing waits | Sent to the app, never drawn |
 | 25 | Moses, Sourcing: invites them | **Open** | `WhatsApp link` *(new words)* Mukasa Hardware · open your app: link | tap · Open | Moses: `supplier.joined` **(new)** Namanve Sheets · In the app | Only the old console; a link and a PIN to type |
@@ -59,7 +59,11 @@ Moses send today, with the link that opens the same ask. The shop's button is on
 | Not right + why | Not right → Corrected · Kept as it was | Tell the shop · query |
 
 What the shop says to them: Asked · Asked again · Not needed · Coming · Not today · Collected · Checked in · Goes back to you ·
-Price saved · Listed · Bill 2207 (never PINV-0405) · due Sat 24 Oct · late 3 days · Paid · Cash / Mobile / Bank · Taken off · Goods left with us.
+Price saved · Old price kept · Listed · Not listed · Bill 2207 (never PINV-0405) · due Sat 24 Oct · late 3 days · Paid · Cash / Mobile / Bank · Taken off · Goods left with us.
+
+Small words that sit beside those and name no new state: With Denis, With Esther (who has it now), Have it / Out (the switch on an item), Fewer (sets how many
+are Ready), On the shelf / Sold (goods left with us), Agrees (the counts are level), and Wrong PIN, PIN locked, This link is old (coming in).
+A count is "Collected · 56" from Musa, and "Checked in · 56" from the yard; never "Counted at the shop" for Musa's figure.
 
 On the order's line in the Buyer, Sales and the Manager nothing changes: Yes makes it **Found**, Out makes it **Not found**.
 Those are the line's state in the shop; the supplier's answer is Yes, Short, Out or New price.

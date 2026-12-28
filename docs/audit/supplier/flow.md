@@ -42,7 +42,7 @@ taps, because a call ends with someone at the shop typing the answer in. WhatsAp
 | Job | WhatsApp (them + shop) | A call (them + shop) | The app today | New (them + shop) | How |
 |---|---|---|---|---|---|
 | Yes to everything | 4 + 3 = 7 | 2 + 3 = 5 | 7 | **1 + 1 = 2** | Yes on the notification, or open and slide |
-| One item is out | 4 + 5 = 9 | 2 + 5 = 7 | 5 | **3 + 1 = 4** | open · tick to Out · slide |
+| One item is out | 4 + 5 = 9 | 2 + 5 = 7 | 5 | **3 + 1 = 4** | open · tap Out · slide |
 | Not all of it | 4 + 5 = 9 | 2 + 5 = 7 | can’t | **4 + 1 = 5** | open · tap 60 · type 40 · slide |
 | One price changed | 4 + 5 = 9 | 2 + 5 = 7 | 6 | **4 + 1 = 5** | open · tap the price · type · slide |
 | 3 prices still right | 4 + 3 = 7 | 2 + 3 = 5 | 6 | **1 + 1 = 2** | All same on the notification |
