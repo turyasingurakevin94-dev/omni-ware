@@ -100,15 +100,18 @@ function ask(x: Partial<Ask> & { id: string; name: string; createdAt: number }):
 const q = (supplierId: string, askedAt: number, price: number | null = null, answeredAt: number | null = null, unit = 'pc') =>
   ({ supplierId, askedAt, price, unit, packUnit: '', packQty: 0, answeredAt, no: false });
 
+/** The asker's photo (Grace's and Aisha's, Decide p2 "Photo 1"); the demo has no image store. */
+const PHOTO = 'demo:photo';
+
 /** The asks before 09:00 (BRIEF "Requests"); Valley flashing comes at 09:05 (day.ts). */
 function asks(b: { team: Member[]; agents: SourcingBooks['agents'] }): Ask[] {
   const mon = '2026-10-12', tue = '2026-10-13', wed = '2026-10-14', thu = '2026-10-15';
   return [
-    ask({ id: ASK.crane, name: 'Crane filler 20 L', qty: 4, unit: 'tins', createdAt: tb('8:40'), like: [SUP.owino, SUP.katwe],
+    ask({ id: ASK.crane, name: 'Crane filler 20 L', qty: 4, unit: 'tins', createdAt: tb('8:40'), like: [SUP.owino, SUP.katwe], aisle: 'Paint & fillers', image: PHOTO,
       askers: [asker(b, GRACE, { client: 'Kato Construction', customerId: 'c-kato', orderId: 550, qty: 4, at: tb('8:40') })] }),
     ask({ id: ASK.hinge, name: 'Butterfly hinge 4 in', qty: 20, unit: 'pairs', createdAt: tb('8:50'), like: [SUP.kiseka, SUP.katwe], agentAsk: 'ar-12',
       askers: [asker(b, AGENT.peter, { client: 'Nansana Hardware', qty: 20, at: tb('8:50') })] }),
-    ask({ id: ASK.closer, name: 'Door closer medium', qty: 2, unit: 'pcs', createdAt: on(mon, '15:10'), status: 'priced', stageAt: on(tue, '14:00'), rival: 110000,
+    ask({ id: ASK.closer, name: 'Door closer medium', qty: 2, unit: 'pcs', createdAt: on(mon, '15:10'), status: 'priced', stageAt: on(tue, '14:00'), rival: 110000, aisle: 'Doors & locks', image: PHOTO,
       like: [SUP.katwe, SUP.kiseka], askers: [asker(b, AGENT.aisha, { client: 'Lubowa Builders', qty: 2, at: on(mon, '15:10') })],
       quotes: [q(SUP.katwe, on(mon, '15:30'), 85000, on(tue, '11:20')), q(SUP.kiseka, on(mon, '15:32'), 92000, on(tue, '14:00'))] }),
     ask({ id: ASK.solar, name: 'Solar floodlight 100 W', qty: 3, createdAt: on('2026-10-13', '9:00'), status: 'listed', listedAt: on(thu, '11:05'), productId: idOf('Solar floodlight 100 W'),

@@ -8,7 +8,6 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { waLink } from '../../../core/buyer/rules.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import { ageDays, dueFor, message } from '../../../core/sourcing/prices.ts';
 import { leadAsker, stageOf, STAGE_WORD } from '../../../core/sourcing/rules.ts';
@@ -17,7 +16,8 @@ import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
-import { books, now, session, tap } from '../shell/store.ts';
+import { books, now, session } from '../shell/store.ts';
+import { askOnWhatsApp } from '../suppliers/ask.ts';
 import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { EyeLine, FromChip } from '../parts/marks.tsx';
@@ -36,19 +36,15 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
   const nothing = !fresh.length && !prices.length;
   const words = nothing ? 'Every supplier asked' : [fresh.length ? counted(fresh.length, 'new ask') : '', prices.length ? counted(prices.length, 'price') : ''].filter(Boolean).join(' · ');
 
-  const send = () => {
-    // Inside the tap, before any wait: a phone blocks a window opened later.
-    window.open(waLink(s.phone, text), '_blank');
-    const ids = fresh.map((a) => a.id);
-    backThen(() => tap(`Asked · ${hm(t)}`, 'ask', [s.id, ids]));
-  };
+  // The one Ask (suppliers/ask.ts): WhatsApp inside the tap, then booked with its Undo once the sheet has gone.
+  const send = () => { askOnWhatsApp(b, t, s.id, { text, ids: fresh.map((a) => a.id), then: backThen }); };
 
   return (
     <Sheet label={`${s.name}, one message`} tile={initialsOf(s.name)} title={s.name} sub={`${s.phone} · ${s.whatsapp ? 'WhatsApp' : 'call'}`}
       extra={<a class="ow-x-tile ow-s-decide-call" href={`tel:${s.phone.replace(/\s/g, '')}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={18} stroke={2} /></a>}
       foot={(
         <Foot words={words}>
-          <Button kind="white" icon="message" class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} on WhatsApp`}>Ask on WhatsApp</Button>
+          <Button kind="white" icon="bubble" class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} on WhatsApp`}>Ask on WhatsApp</Button>
         </Foot>
       )}>
       {rows.length > 0 && <Head title="Their asks" count={rows.length} />}

@@ -148,6 +148,8 @@ export interface LightSheetProps {
   ground?: boolean;
   /** Beside the × (a chat's sheet: the customer's chip; Today's Tell: its progress dots). */
   extra?: ComponentChildren;
+  /** Under the title (Sourcing's Today's prices: "2 of 6"). */
+  sub?: ComponentChildren;
   /** The title's size when not 22 (Today's sheets draw 21). */
   titleSize?: number;
   /** Before the eyebrow and title: who it is about (the Buyer's Tell Ruth why: Musa's face). */
@@ -166,6 +168,7 @@ export function LightSheet(p: LightSheetProps): JSX.Element {
         <div class="ow-lsheet-ht">
           {p.eyebrow && <span class="ow-lsheet-eye">{p.eyebrow}</span>}
           <h2 style={p.titleSize ? { fontSize: `${p.titleSize}px` } : undefined}>{p.title}</h2>
+          {p.sub}
         </div>
         {p.extra
           ? <span class="ow-lsheet-x">{p.extra}<button type="button" class="ow-x-tile" aria-label="Close" onClick={p.onClose}><Icon name="close" size={16} stroke={2.2} /></button></span>

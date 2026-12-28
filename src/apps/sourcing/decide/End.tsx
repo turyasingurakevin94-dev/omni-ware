@@ -23,7 +23,10 @@ import { dayShort, hm, manager, qtyWord, unitOne } from './rules.ts';
 type Kind = 'listed' | 'handed' | 'prices' | 'dropped';
 interface View { title: string; sub: string[]; at: number | null; pushed: JSX.Element[]; rest: JSX.Element | null }
 
-const forWord = (x: Asker, a: Ask): string => [x.client ? `For ${x.client}` : '', x.orderId != null ? orderNo(x.orderId) : '', x.qty ? `${x.qty}${a.unit ? ' ' + a.unit : ''}` : qtyWord(a)].filter(Boolean).join(' · ');
+/** Who it was for: "Kato Construction · #0550" on an order, else "For Lubowa Builders · 2 pcs" (Pipeline p4, Decide p3). */
+const forWord = (x: Asker, a: Ask): string => (x.orderId != null
+  ? [x.client || '', orderNo(x.orderId)]
+  : [x.client ? `For ${x.client}` : '', x.qty ? `${x.qty}${a.unit ? ' ' + a.unit : ''}` : qtyWord(a)]).filter(Boolean).join(' · ');
 const pushed = (x: Asker): boolean => x.kind === 'sales' || x.kind === 'buyer' || x.kind === 'agent';
 
 function view(b: SourcingBooks, kind: Kind, a: Ask | null, t: number): View | null {
@@ -70,8 +73,9 @@ function view(b: SourcingBooks, kind: Kind, a: Ask | null, t: number): View | nu
   }
   if (kind === 'dropped') {
     const cl = clients(a).filter(pushed);
+    // The title on one line; the item and its reason once, under it.
     return {
-      title: `${WORD.dropped} · ${a.name}`, sub: [a.dropped ? a.dropped.reason : ''], at: a.dropped ? a.dropped.at : t,
+      title: WORD.dropped, sub: [[a.name, a.dropped ? a.dropped.reason : ''].filter(Boolean).join(' · ')], at: a.dropped ? a.dropped.at : t,
       pushed: cl.map((x, i) => <PushRow key={i} initials={x.initials} tint={x.tint} who={roleWord(x)} sub={forWord(x, a)} word={WORD.dropped} />),
       rest: null,
     };
@@ -113,14 +117,13 @@ export function End(p: { params: Params }): JSX.Element | null {
   return (
     <main class="ow-s-decide-end">
       <div class="ow-s-decide-endhero">
-        <span aria-hidden="true" class="d"><Icon name="check" size={36} stroke={2.6} /></span>
+        <span aria-hidden="true" class={kind === 'dropped' ? 'd off' : 'd'}><Icon name={kind === 'dropped' ? 'close' : 'check'} size={36} stroke={2.6} /></span>
         <h1>{v.title}</h1>
         {v.sub.filter(Boolean).map((s, i) => <span key={i} class="mono s">{s}</span>)}
       </div>
       <div class="ow-s-decide-endbody">
         {v.pushed.length > 0 && <Head title="Pushed" count={v.at ? hm(v.at) : undefined} />}
         {v.pushed.length > 0 && <div class="ow-s-decide-pushes">{v.pushed}</div>}
-        {kind === 'dropped' && !v.pushed.length && <div class="ow-s-decide-empty quiet"><span><Icon name="check" size={18} stroke={2.4} /></span>Nobody asked for it · nobody is told</div>}
         {v.rest}
         <Button kind="navy" class="ow-s-decide-pill" onClick={() => nav.home()}>{WORD.back}</Button>
       </div>

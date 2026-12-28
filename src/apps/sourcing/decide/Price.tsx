@@ -94,7 +94,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const told = ins.map((x) => leadAsker(x.ask)).filter((x): x is NonNullable<typeof x> => !!x && (x.kind === 'sales' || x.kind === 'buyer'));
   const words = nothing ? 'No figure yet' : (
     <>
-      {[newN ? counted(newN, 'new price') : '', sameN ? `${sameN} same` : '', cs.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
+      {[newN ? counted(newN, 'new price') : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
       {told.length > 0 && <>{' · '}<Sees bell who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
     </>
   );
@@ -113,7 +113,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
     const n = num(x.text);
     return (
       <div key={a.id} class="ow-s-decide-card">
-        <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && <FromChip x={who} />}</span>
+        {/* The ask it was opened on is named in the sheet's head (board Pipeline p2): no second title. */}
+        {a.id !== p.params.ask && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && <FromChip x={who} />}</span>}
         <div class="ow-s-decide-figrow">
           <label class={cx('ow-s-decide-fig', !n && 'empty')}>
             <FigInput focus={a.id === p.params.ask || x.text === ''} label={`${s.name}’s price for ${a.name}, a ${x.pack ? q?.packUnit : one}`} value={x.text} on={(v) => setT(a, { text: v })} />
@@ -124,7 +125,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
             : <span class="ow-s-decide-unit">{`a ${one}`}</span>}
         </div>
         {packed && q && (
-          <span class="ow-s-decide-pack"><Icon name="layers" size={14} stroke={2} /><span>{`${q.packQty} ${one}s in a ${q.packUnit}`}</span>
+          <span class="ow-s-decide-pack"><Icon name="box" size={14} stroke={2} /><span>{`${q.packQty} ${one}s in a ${q.packUnit}`}</span>
             <span class="mono">{n ? `${fig(x.pack ? Math.round(n / q.packQty) : n * q.packQty)} a ${x.pack ? one : q.packUnit}` : `— a ${x.pack ? one : q.packUnit}`}</span></span>
         )}
       </div>

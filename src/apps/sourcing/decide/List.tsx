@@ -68,7 +68,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' } : undefined;
 
   return (
-    <Sheet tall label="List it" tile={{ icon: 'tag' }} title="List it" sub={sub}
+    <Sheet tall label="List it" tile={{ icon: 'box' }} title="List it" sub={sub}
       foot={(
         <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one}>
           <Slide label={err ? 'Try again' : `List it · ${ruth} sets the markup`} onCommit={list} lock={lock}
@@ -155,7 +155,7 @@ function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | nul
   return (
     <div class="ow-s-decide-navy dock">
       <div class="ow-s-decide-dtop">
-        <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'shelf')}</div>
+        <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'box')}</div>
         <span class="ow-s-decide-dsum">
           {p.cost != null ? <span class="mono">{fig(p.cost)}</span> : <span class="ow-s-decide-none" aria-label="No price yet"><i /><i /><i /><b>—</b></span>}
           <span>{`cost a ${p.unit}`}</span>

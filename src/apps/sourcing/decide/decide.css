@@ -179,3 +179,6 @@
 .ow-s-decide-list .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ow-s-decide-list .t > b { font-size: 13px; }
 .ow-s-decide-list .t > .mono { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The List sheet's slide (board Decide p2): 15 px words in the room right of the knob, as the board draws them. */
+.ow-s-decide-navy.dock .ow-slide-l, .ow-s-decide-navy.dock .ow-lslide-l { font-size: 15px; padding: 0 44px 0 62px; }
+.ow-s-decide-endhero > .d.off { background: rgba(255,255,255,.1); color: var(--on-navy); }

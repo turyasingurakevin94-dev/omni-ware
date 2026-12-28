@@ -20,7 +20,7 @@ import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { clock, dayLabel, weekday } from '../../../core/time.ts';
 import { Button } from '../../../ui/Button.tsx';
-import { AisleIcon, Icon } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import { hasSpeech, ListenSheet } from '../../../ui/Listen.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { Search } from '../../../ui/Search.tsx';
@@ -31,7 +31,7 @@ import { nav } from '../shell/nav.ts';
 import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
-import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
+import { CaptureSheet, Dock, Head, ItemTile, Pick, Tile } from './parts.tsx';
 import { askName, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
@@ -125,7 +125,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       </button>
       <div class="ow-s-capture-find" ref={field}>
         <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
-          value={words} onInput={edit} onMic={listen} autoFocus={!words} />
+          value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
         <button type="button" class="ow-s-capture-cam" aria-label="Add a photo" onClick={() => toast.show('Photos come with the next update', { kind: 'warn' })}>
           <Icon name="camera" size={22} stroke={2} />
         </button>
@@ -153,7 +153,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
         <>
           <Head title="We sell it" n={sold.length} />
           {sold.map((x) => (
-            <Pick key={x.id} lead={<Tile><AisleIcon aisle={x.aisle} size={20} color="#1C2233" /></Tile>} title={x.name} selected={x.id === (item as Item).id}
+            <Pick key={x.id} lead={<ItemTile item={x} />} title={x.name} selected={x.id === (item as Item).id}
               sub={`${x.aisle ? `${x.aisle} · ` : ''}${x.stock} on the shelf`} on={() => setItemId(x.id)} label={`${x.name}, ${x.stock} on the shelf`}
               foot={x.id === (item as Item).id && client && seller
                 ? <Sees bell who={firstWord(seller.name)} word={`${firstWord(client.name)} wants ${x.name}`} />

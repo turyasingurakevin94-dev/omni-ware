@@ -57,7 +57,7 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | 3. The Sourcing day from first principles | done · `flow.md`: Today · red + · Suppliers (Pipeline and Prices become views); taps 133 → 55 over five jobs; 10 open questions |
 | 4–5. Pages on the new canvas | done · canvas "Sourcing — Agent language" (https://claude.ai/artifact/DQKdydNEMCd4JiaajwrBZb): Main (hand-offs), Flow (taps), Today, Pipeline, Decide, Capture, Prices, Suppliers, Clean (28 phones, 8 states each), Scores; files and PNGs in `docs/canvas/sourcing-agent/`; one shared day in `BRIEF.md` |
 | 6. Scores | 8 independent rounds (a fresh reviewer each time, `docs/canvas/sourcing-agent/review/round1–8.json`). New: 7.6 → 7.5 → 8.0 → 8.46 → 8.58 → 8.54 → 8.50 → **8.47**; Agent 8.2–8.5; today 3.9–4.4. Pages at or above the Agent on all five: 0 → 0 → 0 → 3 → 12 → 12 → 9 → **15 of 28**. Stopped here for Kevin: the gap left is one point of polish on 13 pages and moves from reviewer to reviewer |
-| 7. Build (after approval) | **canvas approved by Kevin, 28 Dec 2026** · in progress: spec chapter → migration 0194 → core and shell → tabs → `next/sourcing.html` |
+| 7. Build (after approval) | **canvas approved by Kevin, 28 Dec 2026** · in progress: spec chapter → migration 0194 → core and shell → tabs → `next/sourcing.html` · canvas match pass (28 Dec): the 15 differing pages fixed but 3 open points (see `docs/rebuild.md` Log) |
 
 ## Waiting on Kevin
 

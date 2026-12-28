@@ -75,6 +75,14 @@ const S = {
   tag: "<path d='M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z'/><circle cx='8' cy='8' r='1.4'/>",
   return: "<path d='M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3'/>",
   undo: "<path d='M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4'/>",
+  /** ↶ Undo on the bottom toast (the Sourcing boards). */
+  revert: "<path d='M9 14L4 9l5-5'/><path d='M4 9h11a5 5 0 0 1 0 10h-3'/>",
+  /** A round chat bubble (Ask on WhatsApp, a new ask: the Sourcing boards). */
+  bubble: "<path d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/>",
+  /** A wall plug (the Sourcing Capture board's item tile). */
+  plug: "<path d='M8 3h8l-1 4H9z'/><path d='M9 7l1 14h4l1-14'/><path d='M10 11h4M10 15h4'/>",
+  /** A box (a pack, Stock it, List it: the Sourcing boards). */
+  box: "<path d='M4 8l8-4 8 4v8l-8 4-8-4z'/><path d='M4 8l8 4 8-4'/><path d='M12 12v8'/>",
   person: "<circle cx='12' cy='8' r='4'/><path d='M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8'/>",
   'person-plus': "<circle cx='10' cy='8' r='4'/><path d='M3 21c0-3.9 3.1-7 7-7 1.4 0 2.7.4 3.8 1.1M18 14v6M15 17h6'/>",
   filter: "<path d='M4 6h16M7 12h10M10 18h4'/>",

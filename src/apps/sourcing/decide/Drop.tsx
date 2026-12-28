@@ -45,7 +45,7 @@ export function DropSheet(p: { params: Params }): JSX.Element | null {
   };
 
   return (
-    <Sheet label={`Drop ${a.name}`} tile={{ icon: 'close' }} title={a.name} sub={[sup && best ? `${sup.name.split(' ')[0]} ${fig(best.price as number)}` : 'No price', `${cl.length} ${cl.length === 1 ? 'client' : 'clients'}`].join(' · ')}
+    <Sheet label={`Drop ${a.name}`} tile={{ icon: 'void' }} title={a.name} sub={[sup && best ? `${sup.name.split(' ')[0]} ${fig(best.price as number)}` : 'No price', `${cl.length} ${cl.length === 1 ? 'client' : 'clients'}`].join(' · ')}
       foot={(
         <div class="ow-s-decide-navy">
           <span class="ow-s-decide-why"><b>Why drop it?</b>{sup && best && <span class="mono">{`${sup.name.split(' ')[0]} ${fig(best.price as number)}`}</span>}</span>
@@ -61,10 +61,9 @@ export function DropSheet(p: { params: Params }): JSX.Element | null {
         </div>
       )}>
       {err != null && <div class="ow-s-decide-err" role="alert"><Icon name="warning" size={16} stroke={2.2} /><b>{`Not dropped · ${hm(err)}`}</b></div>}
-      <Head title="Who is told" count={cl.length} />
-      {cl.length
-        ? <div class="ow-s-decide-card">{cl.map((x, i) => <span key={i} class="ow-s-decide-told"><FromChip x={x} />{(x.kind === 'sales' || x.kind === 'buyer' || x.kind === 'agent') && <Sees bell who={firstWord(x.name)} word="Not found" tone="ink" />}</span>)}</div>
-        : <div class="ow-s-decide-empty quiet"><span><Icon name="check" size={18} stroke={2.4} /></span>Nobody asked for it · nobody is told</div>}
+      {/* Who is told, only when someone is (Round 7: no note for nobody). */}
+      {cl.length > 0 && <Head title="Who is told" count={cl.length} />}
+      {cl.length > 0 && <div class="ow-s-decide-card">{cl.map((x, i) => <span key={i} class="ow-s-decide-told"><FromChip x={x} />{(x.kind === 'sales' || x.kind === 'buyer' || x.kind === 'agent') && <Sees bell who={firstWord(x.name)} word="Not found" tone="ink" />}</span>)}</div>}
     </Sheet>
   );
 }

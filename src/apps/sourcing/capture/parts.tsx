@@ -10,7 +10,8 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
-import { Icon, type IconName } from '../../../ui/icons.tsx';
+import type { Item } from '../../../core/sourcing/types.ts';
+import { AisleIcon, Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
 
@@ -51,6 +52,13 @@ export function Tile(p: { icon?: IconName; letters?: string; navy?: boolean; ton
       {p.children || (p.icon ? <Icon name={p.icon} size={p.navy ? 22 : 20} stroke={2} /> : p.letters)}
     </span>
   );
+}
+
+/** An item's tile: the wall plug its own plug (Capture p1, p3), else its aisle's duotone. */
+export function ItemTile(p: { item: Item }): JSX.Element {
+  return /\b(wall ?plug|rawl ?plug|anchor)/i.test(p.item.name)
+    ? <Tile icon="plug" />
+    : <Tile><AisleIcon aisle={p.item.aisle} size={20} color="#1C2233" /></Tile>;
 }
 
 export interface PickProps {

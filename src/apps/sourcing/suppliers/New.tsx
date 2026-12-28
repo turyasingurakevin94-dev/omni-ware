@@ -5,13 +5,15 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { phoneOk } from '../../../core/names.ts';
+import { phoneOk, phoneText } from '../../../core/names.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
+import { moves } from '../shell/daylog.ts';
 import { act, books, now } from '../shell/store.ts';
+import { hm } from './rules.ts';
 import { SupTile, TheirAskRow } from './parts.tsx';
 import { theirAsks, twinFor } from './rules.ts';
 import './new.css';
@@ -30,6 +32,8 @@ export function NewSupplier(p: { params: Record<string, unknown> }): JSX.Element
   const asks = twin ? theirAsks(b, t, twin.s.id) : [];
   const n = twin ? b.prices.filter((r) => r.supplierId === twin.s.id).length : 0;
   const badPhone = phone.trim().length > 0 && !phoneOk(phone);
+  // A merge made today into them (this phone's day log): "Merged · 10:45" (Suppliers p3).
+  const merged = twin ? moves.value.find((m) => m.kind === 'clean' && m.key.startsWith(`merge:${twin.s.id}:`)) : undefined;
   const ready = name.trim().length > 0 && !badPhone && !busy;
   const close = () => nav.back();
 
@@ -61,7 +65,7 @@ export function NewSupplier(p: { params: Record<string, unknown> }): JSX.Element
           </label>
           <label class={cx('ow-s-new-field', (twin && twin.why === 'phone' || badPhone) && 'warn')}>
             <span>Phone</span>
-            <input class="mono" type="tel" inputMode="tel" value={phone} autoComplete="off" aria-label="Their phone"
+            <input class="mono" type="tel" inputMode="tel" value={phoneOk(phone) ? phoneText(phone) : phone} autoComplete="off" aria-label="Their phone"
               onInput={(e) => { setPhone((e.target as HTMLInputElement).value); setErr(null); }} />
             {(twin && twin.why === 'phone' || badPhone) && <span class="ow-s-new-warn" aria-hidden="true"><Icon name="warning" size={20} stroke={2} /></span>}
           </label>
@@ -73,7 +77,7 @@ export function NewSupplier(p: { params: Record<string, unknown> }): JSX.Element
                 <SupTile name={twin.s.name} size={40} />
                 <span class="t">
                   <b>{twin.why === 'phone' ? `${twin.s.name} has this phone` : `${twin.s.name} is on the list`}</b>
-                  <span class="mono">{`${n} price${n === 1 ? '' : 's'}`}</span>
+                  <span class="mono">{[`${n} price${n === 1 ? '' : 's'}`, merged ? `Merged · ${hm(merged.at)}` : ''].filter(Boolean).join(' · ')}</span>
                 </span>
               </div>
               {asks.length > 0 && (

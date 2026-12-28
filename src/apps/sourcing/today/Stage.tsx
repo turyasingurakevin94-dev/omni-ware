@@ -45,7 +45,7 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
         {a.askers.filter((x) => x.kind !== 'me').map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} x={x} />)}
       </div>
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
-      {waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}
+      {waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
       {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? 'Seen at a rival shop · nobody asked yet' : 'Nothing waits on you'}</Mono></div>}
     </section>
   );

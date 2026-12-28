@@ -129,19 +129,17 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
 }
 
 /** Waiting on others: what Moses asked a supplier, and the pills to enter their WhatsApp answer when it comes. */
-export function WaitView(p: { b: SourcingBooks; r: WaitRow }): JSX.Element {
+export function WaitView(p: { b: SourcingBooks; r: WaitRow; ask?: string }): JSX.Element {
   const { b, r } = p;
   const name = supName(b, r.supplierId);
   const asked = `${WORD.asked} · ${whenShort(r.askedAt, now.value)}${r.pills ? '' : ` · ${WORD.noReply}`}`;
   const lines = [
-    ...r.asks.map((a) => {
-      const st = stageOf(a);
-      return `${a.name} · ${st === 'looking' ? WORD.newAsk : (st === 'listed' && a.listedAt ? `${WORD.listed} · ${whenShort(a.listedAt, now.value)}` : WORD[st === 'found' ? 'found' : 'priced'])}`;
-    }),
+    // What this supplier still owes: a new ask to them (another's price does not answer it), or it is listed.
+    ...r.asks.map((a) => `${a.name} · ${stageOf(a) === 'listed' && a.listedAt ? `${WORD.listed} · ${whenShort(a.listedAt, now.value)}` : WORD.newAsk}`),
     ...(r.prices.length ? [priceLine(r.prices)] : []),
   ];
   const pills = r.pills === 'price'
-    ? [{ word: WORD.price, label: `Price: type what ${name} said`, on: () => nav.push('decide/price', { supplier: r.supplierId }) }]
+    ? [{ word: WORD.price, label: `Price: type what ${name} said`, on: () => nav.push('decide/price', p.ask ? { supplier: r.supplierId, ask: p.ask } : { supplier: r.supplierId }) }]
     : r.pills === 'prices'
       ? [{ word: WORD.allSame, label: `All same: ${name}'s ${r.prices.length} prices are still right, undo 10 seconds`, on: () => held(r.key, `${WORD.allSame} · ${name}`, 'pricesSame', [r.supplierId]) },
         { word: WORD.someChanged, label: `Some changed: type ${name}'s new prices`, outline: true, on: () => nav.push('decide/price', { supplier: r.supplierId }) }]

@@ -18,7 +18,6 @@ import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet } from '../../../ui/sheet.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
-import { hidden } from './actions.ts';
 import { Head, Lead, Mono, Row } from './Row.tsx';
 import { NeedView, WaitView } from './Rows.tsx';
 import { doneSuppliers } from './rules.ts';
@@ -27,16 +26,15 @@ import './prices.css';
 function Sheet(): JSX.Element | null {
   const b = books.value, n = now.value;
   if (!b) return null;
-  const off = new Set(hidden.value);
   const s = share(b, n);
-  const toAsk = needsYou(b, n).filter((r) => r.kind === 'ask' && r.prices.length > 0 && !off.has(r.key));
-  const waits = waitingOn(b, n).filter((r) => r.prices.length > 0 && !off.has(r.key));
+  const toAsk = needsYou(b, n).filter((r) => r.kind === 'ask' && r.prices.length > 0);
+  const waits = waitingOn(b, n).filter((r) => r.prices.length > 0);
   const done = doneSuppliers(b, n);
   const sup = (id: string) => b.suppliers.find((x) => x.id === id)?.name || 'A supplier';
   return (
     <LightSheet ground title={WORD.todaysPrices} onClose={() => nav.back()} pad="0 16px 16px" gap={8}
       lead={<span class="ow-s-prices-tile" aria-hidden="true"><Icon name="tag" size={20} stroke={2} /></span>}
-      extra={<span class="mono ow-s-prices-n">{`${s.done} of ${s.perDay}`}</span>}>
+      sub={<span class="mono ow-s-prices-n">{`${s.done} of ${s.perDay}`}</span>}>
       {toAsk.length > 0 && <><Head title="To ask" n={toAsk.length} />{toAsk.map((r) => <NeedView key={r.key} b={b} r={r} />)}</>}
       {waits.length > 0 && <><Head title={WORD.waiting} n={waits.length} />{waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}</>}
       {!toAsk.length && !waits.length && (

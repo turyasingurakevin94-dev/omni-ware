@@ -20,7 +20,6 @@ import { nav } from '../shell/nav.ts';
 import { books, kept, now, online } from '../shell/store.ts';
 import type { CleanMove } from '../../../core/sourcing/moves.ts';
 import { moves } from '../shell/daylog.ts';
-import { hidden } from './actions.ts';
 import { CleanDoneCard, DoneCard } from './Done.tsx';
 import { Hero, MoveTiles, PricesLine } from './Hero.tsx';
 import { Fold, Head } from './Row.tsx';
@@ -32,15 +31,9 @@ import './today.css';
 const SHOWN = 3;
 const TITLE: Record<Section, string> = { needs: WORD.needsYou, clean: WORD.cleanUp, waiting: WORD.waiting, done: 'Done today' };
 
-/** The day's lists, less the rows whose one-tap move waits its 10 s. */
+/** The day's lists (a one-tap move waiting its 10 s is already made in the books shown: shell/store.ts tap). */
 export function lists(b: SourcingBooks, n: number) {
-  const off = new Set(hidden.value);
-  return {
-    needs: needsYou(b, n).filter((r) => !off.has(r.key)),
-    clean: cleanUp(b).filter((r) => !off.has(r.key)),
-    waiting: waitingOn(b, n).filter((r) => !off.has(r.key)),
-    done: doneToday(b, n),
-  };
+  return { needs: needsYou(b, n), clean: cleanUp(b), waiting: waitingOn(b, n), done: doneToday(b, n) };
 }
 
 /** The folded parts in a row: two to a line, Done today always on its own. */
@@ -80,6 +73,8 @@ export function Today(p: { params: Params }): JSX.Element {
     // Nothing waits on Moses: the all-clear card holds what was done today.
     if (s === 'needs' && clear && open !== 'clean') { flush(); parts.push(<DoneCard key="clear" b={b} now={n} head={WORD.nothingWaits} />); return; }
     if (s === 'done' && clear && open !== 'clean') return;
+    // Clean-up open (board Clean): its own Done list says what was done; no Done today fold under it.
+    if (s === 'done' && open === 'clean') return;
     if (s !== open) { if (counts[s]) folds.push({ s, n: counts[s] }); return; }
     flush();
     parts.push(<Open key={s} s={s} b={b} n={n} L={L} more={more} setMore={setMore} />);

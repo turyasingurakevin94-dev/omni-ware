@@ -1,21 +1,20 @@
 /*
  * What Today's rows do (BUILD.md "Writes"), and each row's state while it does it:
  *
- *   askSupplier(key, sid, askIds)   Ask: WhatsApp opens with the one message (inside the tap), then the ask is
- *                                   booked (`act('ask')`); no WhatsApp: the ask sheet (decide/ask) opens instead
- *   held(key, label, kind, args)    the one-tap moves with a 10 s Undo (All same, Same, Same item, Apply, Move to …)
+ *   askSupplier(key, sid, askIds)   Ask: the one Ask (suppliers/ask.ts: WhatsApp inside the tap, then booked with
+ *                                   its 10 s Undo); no WhatsApp: the ask sheet (decide/ask) opens instead
+ *   held(key, label, kind, args)    the one-tap moves with a 10 s Undo (All same, Same, Same item, Apply, Move to …);
+ *                                   the new state shows at once (shell/store.ts tap)
  *   rowState                        per row: sending · error (the refused reason, Try again) · kept (no signal)
  *
  * Nothing here works a rule out: the message is core/sourcing/prices.ts's, the rows are core/sourcing/rules.ts's.
  */
-import { effect, signal } from '@preact/signals';
-import { waLink } from '../../../core/buyer/rules.ts';
-import { dueFor, message } from '../../../core/sourcing/prices.ts';
+import { signal } from '@preact/signals';
+import { dueFor, message, share } from '../../../core/sourcing/prices.ts';
 import type { WriteName } from '../../../core/sourcing/source.ts';
-import { whenShort } from '../../../core/time.ts';
-import { toast } from '../../../ui/toast.tsx';
-import { nav } from '../shell/nav.ts';
-import { act, books, held as heldNow, kept, now, session, tap } from '../shell/store.ts';
+import { isSheet, nav } from '../shell/nav.ts';
+import { books, kept, now, session, tap } from '../shell/store.ts';
+import { askOnWhatsApp } from '../suppliers/ask.ts';
 
 export interface RowState { state: 'sending' | 'error' | 'kept'; msg?: string; retry?: () => void }
 export const rowState = signal<Record<string, RowState>>({});
@@ -42,7 +41,7 @@ export async function onRow(key: string, run: () => Promise<{ kept: boolean }>, 
   }
 }
 
-/** Ask a supplier for every ask in their one message (and their prices due today). */
+/** Ask a supplier for every ask in their one message (and their prices due today): the one Ask (suppliers/ask.ts). No WhatsApp: the ask sheet. */
 export function askSupplier(key: string, sid: string, askIds: string[]): void {
   const b = books.value;
   const s = b && b.suppliers.find((x) => x.id === sid);
@@ -52,24 +51,19 @@ export function askSupplier(key: string, sid: string, askIds: string[]): void {
   const asks = b.asks.filter((a) => askIds.includes(a.id));
   const prices = b.pricesAsked[sid] ? [] : dueFor(b, now.value, sid);
   const text = message(s, asks, prices, b.me.name, session.value ? session.value.shopName : '');
-  // Inside the tap, before any wait, or the phone may block it.
-  if (typeof window !== 'undefined') window.open(waLink(s.phone, text), '_blank', 'noopener');
-  void onRow(key, () => act('ask', sid, askIds), () => askSupplier(key, sid, askIds)).then((done) => {
-    if (done) toast.show(`Asked · ${whenShort(now.value, now.value)}`, { kind: 'ok' });
-  });
+  askOnWhatsApp(b, now.value, sid, { text, ids: askIds });
 }
 
-/** Rows whose one-tap move waits its 10 s: off the list at once, back on Undo or if the books still hold them. */
-export const hidden = signal<string[]>([]);
-let seen: unknown = null;
-effect(() => {
-  const b = books.value, h = heldNow.value;
-  if (b !== seen && !h && hidden.peek().length) hidden.value = [];
-  seen = b;
-});
-
-/** A one-tap move with Undo: the row is off the list at once, the toast shows by itself; Undo brings it back. Once sent, its move joins the day's log (shell/daylog.ts). */
-export function held(key: string, label: string, kind: WriteName, args: unknown[]): void {
-  hidden.value = [...hidden.value, key];
-  tap(label, kind, args, () => { hidden.value = hidden.value.filter((k) => k !== key); });
+/**
+ * A one-tap move with Undo (shell/store.ts tap: its new state shows at once, Undo puts the old back).
+ * All same that confirms the day's last price opens Done for today by itself (Prices p4), as Save does.
+ */
+export function held(_key: string, label: string, kind: WriteName, args: unknown[]): void {
+  const b = books.peek(), t = now.peek();
+  const before = b ? share(b, t).done : 0;
+  tap(label, kind, args);
+  const a = books.peek();
+  if (kind === 'pricesSame' && a && before < a.perDay && share(a, t).done >= a.perDay) {
+    if (isSheet.peek()) nav.replace('decide/end', { kind: 'prices' }); else nav.push('decide/end', { kind: 'prices' });
+  }
 }

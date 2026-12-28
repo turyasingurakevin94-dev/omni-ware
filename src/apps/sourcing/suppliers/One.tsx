@@ -125,7 +125,7 @@ function AskDock(p: { sid: string }): JSX.Element | null {
   const fresh = m.asks.length + m.prices.length > 0;
   if (!fresh && !w && !st) return null;
   const again = !fresh && w ? w.asks.map((a) => a.id) : [];
-  const go = () => { clearAsk(p.sid); askOnWhatsApp(b, t, p.sid, again); };
+  const go = () => { clearAsk(p.sid); askOnWhatsApp(b, t, p.sid, { again }); };
   const opens = w ? w.askedAt + AGAIN_MS : 0;
 
   let words: JSX.Element | string = fresh ? messageWords(m) : w ? `Asked · ${hm(w.askedAt)}` : '';

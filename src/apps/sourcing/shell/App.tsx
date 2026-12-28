@@ -1,7 +1,7 @@
 /*
  * Sourcing's frame (the canvas, BRIEF "The app shape"): the top screen (a sheet drawn over the page under
  * it), the bar Today · red + · Suppliers (the + opens Capture), the offline band, the sheet host and the
- * toast host (a tap's 10 s Undo shows there).
+ * toast host at the bottom (a tap's 10 s Undo shows there, with its ring).
  *
  * The + carries no count: Capture is a new thing heard, never a queue (Today's badges say what waits).
  */
@@ -59,8 +59,8 @@ export function App(): JSX.Element {
           onTab={(x) => nav.tab(x)} onPlus={() => nav.push('capture')} />
       )}
       <SheetHost />
-      {/* A toast sits under the page's head, never over the back button and title. */}
-      <ToastHost above={bar ? 84 : 0} below=".ow-frame > main > :first-child" twoLine />
+      {/* A toast sits at the bottom, above the tab bar (the boards), never over the head or the tiles. */}
+      <ToastHost bottom above={bar ? 84 : 0} />
     </div>
   );
 }

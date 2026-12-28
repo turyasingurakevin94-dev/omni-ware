@@ -183,7 +183,7 @@ export function waitingOn(b: SourcingBooks, now: number): WaitRow[] {
   });
   return [...out.values()].map((r): WaitRow => ({
     ...r, pills: r.asks.some((a) => stageOf(a) === 'looking') ? 'price' : r.prices.length ? 'prices' : null,
-  })).sort((x, y) => x.askedAt - y.askedAt);
+  })).sort((x, y) => y.askedAt - x.askedAt); // newest asked first (Today p4, Prices p1–p2; BRIEF round 5)
 }
 
 /* ---------- the hero, the evening ---------- */

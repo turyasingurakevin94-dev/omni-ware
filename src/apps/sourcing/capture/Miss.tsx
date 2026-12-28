@@ -11,16 +11,17 @@ import { counted } from '../../../core/names.ts';
 import { closestItem, missGroups, sellsLike, type MissGroup } from '../../../core/sourcing/match.ts';
 import { seesWord, WORD } from '../../../core/sourcing/rules.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
-import { AisleIcon, Icon } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
-import { Face, FromChip } from '../parts/marks.tsx';
-import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
+import { Face, FromChip, Sees } from '../parts/marks.tsx';
+import { CaptureSheet, Dock, Head, ItemTile, Pick, Tile } from './parts.tsx';
 import { askName, likeWhy, missAskers, missWho, weekBars, type Bar } from './rules.ts';
 import './capture.css';
 
+const FRESH_MS = 3600000;
 const COL = { sales: '#16203C', agent: '#95530C', web: '#8C8474' } as const;
 
 function Week(p: { g: MissGroup; now: number }): JSX.Element {
@@ -28,7 +29,8 @@ function Week(p: { g: MissGroup; now: number }): JSX.Element {
   const unit = Math.min(20, Math.floor(48 / most));
   const sum = (k: keyof typeof COL) => bars.reduce((s, x) => s + x[k], 0);
   const legend = ([['sales', 'Sales'], ['agent', 'Agent'], ['web', 'Website']] as const).filter(([k]) => sum(k) > 0);
-  const lastToday = dayOf(p.g.last) === dayOf(p.now);
+  // "last 17:36": a search in the past hour (Capture p4), not one from earlier in the day (p3, 08:30 at 09:33).
+  const lastToday = dayOf(p.g.last) === dayOf(p.now) && p.now - p.g.last <= FRESH_MS;
   const bar = (x: Bar) => (
     <div class="ow-s-capture-day" key={x.day}>
       <div class="ow-s-capture-stack">
@@ -113,20 +115,18 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
             <Head title="What they typed" n={g.misses.length} />
             <Typed b={b} g={g} />
             <Head title="Closest we sell" n={1} />
-            <Pick lead={<Tile><AisleIcon aisle={item.aisle} size={20} color="#1C2233" /></Tile>} title={`${item.name}?`}
+            <Pick lead={<ItemTile item={item} />} title={`${item.name}?`}
               sub={`${item.aisle || 'No aisle'} · ${item.stock} on the shelf`} label={`Closest: ${item.name}`} />
           </>
         ) : (
           <>
             <Pick lead={<Tile icon="found" />} title="Nothing close" sub="we sell no item like it" label="Nothing close" />
             <Head title="The new ask" n={1} />
-            <Pick lead={<Tile icon="message" />} title={name} sub={`${counted(askers.length, 'asker')} · ${g.misses.length} ${g.misses.length === 1 ? 'search' : 'searches'}`}
+            <Pick lead={<Tile icon="bubble" />} title={name} sub={`${counted(askers.length, 'asker')} · ${g.misses.length} ${g.misses.length === 1 ? 'search' : 'searches'}`}
               label={`${name}, ${counted(askers.length, 'asker')}`}
               foot={<>
                 {askers.map((x) => <FromChip key={x.key} words={x.kind === 'web' ? 'From the website' : `From ${x.word}`} mono={`${x.n}×`} face={{ initials: x.initials, tint: x.tint, web: x.kind === 'web' }} />)}
-                {sees && <span class="ow-s-capture-told" role="note" aria-label={`${sees}, no push`}>
-                  <Icon name="eye" size={13} stroke={2} />{sees.slice(0, sees.lastIndexOf(' · '))} · <b>{sees.slice(sees.lastIndexOf(' · ') + 3)}</b>
-                </span>}
+                {sees && <Sees who={sees.slice(0, sees.lastIndexOf(' · '))} word={sees.slice(sees.lastIndexOf(' · ') + 3)} />}
               </>} />
             <Head title="Who sells like it" n={like.length} />
             {like.length

@@ -2,8 +2,9 @@
  * The Sourcing app's state: signals over the SourcingSource. Screens read these and write with:
  *
  *   await act('pricesIn', sid, prices)     a Save or a button: through the outbox (no signal: kept, sent once)
- *   tap('All same · Kiseka Steel', 'pricesSame', [sid], undo?)   a one-tap move with a 10 s Undo (src/core/held.ts),
- *                                          then `act`; leaving the screen sends it at once
+ *   tap('All same · Kiseka Steel', 'pricesSame', [sid], undo?)   a one-tap move with a 10 s Undo (src/core/held.ts):
+ *                                          its new state shows at once (core/sourcing/preview.ts), then `act`
+ *                                          after 10 s; leaving the screen sends it at once; Undo puts the old back
  *   await slideNow('list', askId, form)    a slide (List it, Merge, Drop): now, never kept on the phone
  *                                          ("… needs signal" with no signal)
  *
@@ -21,11 +22,12 @@ import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { moveOf } from '../../../core/sourcing/moves.ts';
+import { ahead } from '../../../core/sourcing/preview.ts';
 import type { SourcingSource, WriteName } from '../../../core/sourcing/source.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
-import { keepMove, openLog } from './daylog.ts';
+import { keepMove, openLog, showMove } from './daylog.ts';
 import { top } from './nav.ts';
 
 declare global {
@@ -82,10 +84,15 @@ async function openOutbox(userId: string): Promise<void> {
 }
 
 let readOkAt = 0;
+/** The books as last read, and the tap in front of them (its new state shown until it is sent or undone). */
+let raw: SourcingBooks | null = null;
+let front: { kind: WriteName; args: unknown[] } | null = null;
+const shown = (b: SourcingBooks): SourcingBooks => (front && ahead(b, src().now(), front.kind, front.args)) || b;
 /** Read the books again. A failed read keeps the last copy on screen and says why. */
 export async function refresh(): Promise<void> {
   try {
-    books.value = await src().books();
+    raw = await src().books();
+    books.value = shown(raw);
     readError.value = null;
     readOkAt = src().now();
     online.value = src().online();
@@ -162,7 +169,8 @@ export async function registerPush(): Promise<void> {
 }
 
 /** The move a write makes (a price check's old figures, a clean-up's time), from the books before it. */
-const madeBy = (kind: WriteName, args: unknown[]) => (books.peek() ? moveOf(books.peek() as SourcingBooks, src().now(), kind, args) : null);
+/** From the books as read, never a tap's new state shown in front of them. */
+const madeBy = (kind: WriteName, args: unknown[]) => { const b = raw || books.peek(); return b ? moveOf(b, src().now(), kind, args) : null; };
 
 /** A write now: through the outbox, then a fresh read. Rejects only when the server refused it (said in a toast). */
 export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: boolean }> {
@@ -194,9 +202,24 @@ export async function slideNow(kind: WriteName, ...args: unknown[]): Promise<voi
   await refresh();
 }
 
-/** A one-tap move with Undo (All same, Same, Same item, Apply, Move to …): waits 10 s, then `act`. */
+/**
+ * A one-tap move with Undo (All same, Same, Same item, Apply, Move to …, Ask): the new state shows at once,
+ * the write waits 10 s, then `act`; Undo puts the old state back.
+ */
 export function tap(label: string, kind: WriteName, args: unknown[], undo?: () => void): void {
-  holder.hold({ label, undo, send: () => act(kind, ...args).catch(() => undefined) });
+  const mine = { kind, args };
+  holder.hold({
+    label,
+    undo: () => { if (front === mine) { front = null; showMove(null); } if (raw) books.value = shown(raw); if (undo) undo(); },
+    send: () => {
+      if (front === mine) front = null;
+      return act(kind, ...args).catch(() => undefined).finally(() => { if (!front) showMove(null); });
+    },
+  });
+  const was = books.peek();
+  showMove(madeBy(kind, args));
+  front = mine;
+  if (was) books.value = (ahead(was, src().now(), kind, args)) || was;
   heldOn = top.peek().key;
 }
 let heldOn = 0;

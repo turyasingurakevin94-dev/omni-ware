@@ -24,7 +24,12 @@ const EVENTS: Ev[] = [
       quotes: [], like: [SUP.namanve], clientWaits: { by: den ? den.id : null, orderId: 556, client: 'Mukono Roofing', at: t }, rival: null, seen: false, hold: null, idea: null, aisle: 'Roofing', agentAsk: null,
     });
   }],
-  ['9:10', (b, t) => { O.ask(b, t, SUP.owino, [ASK.crane]); O.ask(b, t, SUP.katwe, [ASK.crane]); }],
+  ['9:10', (b, t) => {
+    O.ask(b, t, SUP.owino, [ASK.crane]); O.ask(b, t, SUP.katwe, [ASK.crane]);
+    // Owino sells Crane filler by the tin, 4 tins in a carton (board Pipeline p2's "a tin | a carton").
+    const q = b.asks.find((a) => a.id === ASK.crane)?.quotes.find((x) => x.supplierId === SUP.owino);
+    if (q) Object.assign(q, { unit: 'tin', packUnit: 'carton', packQty: 4 });
+  }],
   ['9:12', (b, t) => O.ask(b, t, SUP.kiseka, [ASK.hinge])],
   ['9:15', (b, t, rec) => { rec('pricesSame', [SUP.namanve]); O.pricesSame(b, t, SUP.namanve); }],
   ['9:35', (b) => O.missSame(b, ['rawl plug 6', 'rawl plug 6mm', 'rawlplug 6', 'rawl plugs 6'], ITEM.wallplug6)],

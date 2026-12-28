@@ -5,7 +5,7 @@
  *   soldAsYouType(b, words)     the items we sell whose names hold every word typed (the last may be half typed)
  *   openAskFor(b, words)        the open ask these words would join (match.ts sameAsk: capture joins it)
  *   askName(words)              "pvc glue" → "PVC glue": the new ask's name, as the canvas writes it
- *   likeWhy(b, sid, words)      "sells tile tools": what a supplier on Who sells like it sells that is near the words
+ *   likeWhy(b, sid, words)      "sells PVC pipe": what a supplier on Who sells like it sells that is near the words
  *   weekBars(g, now)            Sun…Sat this week, each day's searches by Sales · Agent · Website
  *   missWho(b, m)               who made a search: their face and "Grace", "Peter · agent", "Website"
  *   missAskers(b, g)            the people (and the website) behind a group, with how many times each
@@ -55,7 +55,8 @@ export function likeWhy(b: SourcingBooks, sid: string, words: string): string {
     const h = want.filter((w) => tokens(p.name).some((x) => near(w, x))).length;
     if (h > hit) { hit = h; best = p; }
   });
-  if (best) return `sells ${(best as Item).name}`;
+  // Its kind, not its size: "sells PVC pipe" (Capture p4), not "PVC pipe 4 in".
+  if (best) return `sells ${(best as Item).name.replace(/\s+\d[\d./]*\s*[a-z]{0,3}(\s.*)?$/i, '')}`;
   const top = Object.keys(aisles).sort((x, y) => aisles[y] - aisles[x])[0];
   return top ? `sells ${top.toLowerCase()}` : 'a supplier';
 }
