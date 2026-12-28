@@ -50,7 +50,7 @@ taps, because a call ends with someone at the shop typing the answer in. WhatsAp
 | Price an item Moses asks for | 4 + 4 = 8 | 2 + 4 = 6 | can’t | **3 + 2 = 5** | open · type · slide; Moses lists it |
 | The goods are ready | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **1 + 0 = 1** | Ready on the notification |
 | Ready, but not all of it | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **3 + 0 = 3** | Fewer on the notification · type 56 · slide |
-| Out of an item | 4 + 4 = 8 | 3 + 4 = 7 | 4 | **4 + 0 = 4** | open · Prices · the item · Out |
+| Out of an item | 4 + 4 = 8 | 3 + 4 = 7 | 4 | **3 + 0 = 3** | open · Prices · Out |
 | When am I paid? | 4 + 3 = 7 | 3 + 3 = 6 | 1 | **1 + 0 = 1** | open: it is the first figure |
 | A bill is not right | 4 + 4 = 8 | 3 + 4 = 7 | can’t | **3 + 1 = 4** | open · the bill · why |
 | First time in | — | — | 3 | **2 + 1 = 3** | the link · Open |

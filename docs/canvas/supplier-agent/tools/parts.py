@@ -55,12 +55,12 @@ def face_head(who, title, sub, mins=None, lead="", s=48):
     return row(lead, k.av(who, s), grow(txt(title, 20 if len(title) < 12 else 18, 700, INK, "letter-spacing: -.01em; white-space: nowrap"), txt(sub, 13, 600, SOFT, "white-space: nowrap"), gap=0), clock(mins) if mins is not None else "", gap=10)
 
 
-TONE = {"Yes": (GOOD, "#fff", "check"), "Have it": (GOOD, "#fff", "check"), "Same": (GOOD, "#fff", "check"), "New price": (NAVY, "#fff", "tag"), "Short": (WARN, "#fff", "minus"), "Out": (REDSOFT, REDDEEP, "ban")}
+TONE = {"Yes": (GOOD, "#fff", "check"), "Have it": (GOOD, "#fff", "check"), "Same": (GOOD, "#fff", "check"), "New price": (NAVY, "#fff", "tag"), "Price": (NAVY, "#fff", "tag"), "Short": (WARN, "#fff", "minus"), "Out": (REDSOFT, REDDEEP, "ban")}
 
 
 def switch(on="Yes", words=("Yes", "Out"), wide=False, state=""):
     """One tap: the answer | Out, one size everywhere, a picture on both halves. The lit half says the answer itself: Yes and Same green,
-    New price navy, Short amber, Out red-soft. wide = the same switch across its own row. state: '' | pressed | off | busy."""
+    New price navy (Price when the item had none), Short amber, Out red-soft. wide = the same switch across its own row. state: '' | pressed | off | busy."""
     words = (on if on in TONE and on != "Out" else words[0], words[1])
     def b(w):
         a = w == on; bg, fg, icn = TONE[w]
@@ -88,14 +88,14 @@ def line(name, icon, qty, unit, price, on=None, new=None, have=None, right=None,
 def editor(name, icon, qty, unit, price, new=None, have=None, focus="price", on=None, only_price=False, h=70, words=("Yes", "Out"), labels=("How many", "Price"), sw=True):
     """The line opened where it stands, one drawing for Today and Prices. The name; the switch; a box each for How many and Price.
     The old figure stands struck beside its label, the new one is said once, in the box. The box the pad types into has the navy ring,
-    the other a pencil. only_price = Prices: one box, with the switch beside it, so the card is one row shorter.
+    the other a pencil. only_price = Prices: the Price box alone, across the row.
     new = '' is rubbed out. on = the lit answer; left out, it follows what was touched. sw=False: no switch."""
     short = have not in (None, qty)
     on = on or ("New price" if new is not None else "Short" if short else words[0])
     def f(key, label, val, tail, was=""):
         a = key == focus
         cur = f'<span style="width: 2px; height: 30px; border-radius: 2px; background: {NAVY}; margin-right: 4px"></span>' if a else ""
-        edge = f"border: 1px solid {NAVY}; box-shadow: 0 0 0 1.5px {NAVY}" if a else f"border: 1px solid {DASH}"
+        edge = f"border: 1px solid {NAVY}; box-shadow: inset 0 0 0 1.5px {NAVY}" if a else f"border: 1px solid {DASH}"
         old = mono(was, 14, 500, SOFT, "text-decoration: line-through") if was else ""
         return (f'<button type="button" aria-label="{label}" style="flex: {"1.2" if key == "price" else "1"}; min-width: 0; height: {h}px; box-sizing: border-box; {edge}; border-radius: 14px; background: #fff; color: {INK}; text-align: left; padding: 7px 11px; display: flex; flex-direction: column; justify-content: space-between">'
                 f'<span style="width: 100%; display: flex; align-items: center; gap: 7px; height: 18px; white-space: nowrap">{txt(label, 13, 600, SOFT)}{old}{f"<span style={chr(34)}margin-left: auto; display: flex{chr(34)}>{ic('edit', 15, 2.4)}</span>" if focus and not a else ""}</span>'
@@ -103,10 +103,9 @@ def editor(name, icon, qty, unit, price, new=None, have=None, focus="price", on=
     fq = f("qty", labels[0], mono(qty if have is None else have, 28), txt(unit, 13, 600, SOFT), str(qty) if short else "")
     fp = f("price", labels[1], mono(n(new) if new else "" if new == "" else n(price), 28), "", n(price) if new is not None and price else "")
     head = row(tile(icon, "plain" if on == "Out" else "blue", 40), grow(txt(name, 16, 700, INK, "white-space: nowrap")), gap=9)
-    side = sw and only_price and on != "Out"
-    own = f'<div style="display: flex">{switch(on, words, True)}</div>' if sw and not side else ""
+    own = f'<div style="display: flex">{switch(on, words, True)}</div>' if sw else ""
     return (f'<div style="background: #fff; border-radius: 20px; box-shadow: 0 6px 20px rgba(27,36,56,.12); padding: 10px; display: flex; flex-direction: column; gap: 8px">'
-            f'{head}{own}{"" if on == "Out" else row("" if only_price else fq, fp, switch(on, words) if side else "", gap=8)}</div>')
+            f'{head}{own}{"" if on == "Out" else row("" if only_price else fq, fp, gap=8)}</div>')
 
 
 def quick(words, on=None, top=44):
@@ -154,9 +153,11 @@ def steps(done=0, now=None, times=(), dark=False, chain=None):
     done = how many the server has. now = the one going on. Being with someone ('With Moses') is always a solid ring; a step that
     happened and still goes on (Coming) is lit with its own picture. Every step still to come is a dashed outline, the next one too."""
     ch, out = chain or CHAIN, ""
-    last, half = len(ch) - 1, lambda w: max(18, len(w) * 2.85)
-    a, z = half(ch[0][0]) + 8, half(ch[-1][0]) + 8
-    at = lambda i: f"{a:.1f}px + (100% - {a + z:.1f}px) * {i / last:.4f}"
+    # each place is halfway between even circles and even gaps between the words, so the words never crowd and the circles look even
+    last, wd = len(ch) - 1, [max(36, len(w) * 5.7) for w, _ in ch]
+    a, z, tot = wd[0] / 2 + 8, wd[-1] / 2 + 8, sum(wd) + 16
+    px = lambda i: ((a - (a + z) * i / last) + (8 + sum(wd[:i]) + wd[i] / 2 - tot * i / last)) / 2
+    at = lambda i: f"{100 * i / last:.4f}% + {px(i):.1f}px"
     for i, (w, icn) in enumerate(ch):
         held_ = i == now and w.startswith("With "); d = i < done and not held_; on = d and i == now
         if held_: s = f"border: 2px solid {'#fff' if dark else NAVY}; color: {'#fff' if dark else NAVY}; box-sizing: border-box"
@@ -164,7 +165,7 @@ def steps(done=0, now=None, times=(), dark=False, chain=None):
         elif d: s = f"background: {'rgba(111,220,176,.18)' if dark else GOODBG}; color: {MINT if dark else GOOD}"
         else: s = f"border: 1.5px dashed {'#6C789A' if dark else '#A39E93'}; color: {ON if dark else SOFT}; box-sizing: border-box"
         lit = d or held_
-        ln = f'<span style="position: absolute; top: 17px; left: calc({at(i - 1)} + 23px); width: calc((100% - {a + z:.1f}px) / {last} - 46px); height: 2px; border-radius: 2px; background: {(MINT if dark else GOOD) if lit else ("rgba(255,255,255,.2)" if dark else LINE)}"></span>' if i else ""
+        ln = f'<span style="position: absolute; top: 17px; left: calc({at(i - 1)} + 23px); width: calc({100 / last:.4f}% + {px(i) - px(i - 1) - 46:.1f}px); height: 2px; border-radius: 2px; background: {(MINT if dark else GOOD) if lit else ("rgba(255,255,255,.2)" if dark else LINE)}"></span>' if i else ""
         c = (MINT if on else "#fff" if lit else ON) if dark else (INK if held_ else GOOD if d else SOFT)
         t = times[i] if i < len(times) else ""
         out += (f'{ln}<span style="position: absolute; top: 0; left: calc({at(i)}); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 5px"><span style="width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; {s}">{ic("check" if d and not (on and i < last) else icn, 18, 2.4)}</span>'

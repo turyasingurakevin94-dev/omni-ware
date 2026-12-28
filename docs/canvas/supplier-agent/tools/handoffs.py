@@ -46,7 +46,7 @@ T = [
  ("item", "Price an item Moses asks for", (4, 4), (2, 4), None, (3, 2), "open · type · slide; Moses lists it"),
  ("ready", "The goods are ready", (4, 1), (2, 2), None, (1, 0), "Ready on the notification"),
  ("fewer", "Ready, but not all of it", (4, 1), (2, 2), None, (3, 0), "Fewer on the notification · type 56 · slide"),
- ("stock", "Out of an item", (4, 4), (3, 4), 4, (4, 0), "open · Prices · the item · Out"),
+ ("stock", "Out of an item", (4, 4), (3, 4), 4, (3, 0), "open · Prices · Out"),
  ("paid", "When am I paid?", (4, 3), (3, 3), 1, (1, 0), "open: it is the first figure"),
  ("bill", "A bill is not right", (4, 4), (3, 4), None, (3, 1), "open · the bill · why"),
  ("open", "First time in", None, None, 3, (2, 1), "the link · Open"),

@@ -115,6 +115,8 @@ Those are the line's state in the shop; the supplier's answer is Yes, Short, Out
 | h | `ask_pin` pushes `supplier.pin.asked`; the first sign-in pushes `supplier.joined` | To `supplier.edit` (Moses), if Q1 is yes |
 | i | The invite link carries the one-time code after `#` | Same message, same secrecy as the PIN sent today; used once, 7 days |
 
+Every answer has 10 s of Undo in the app; its push leaves when the Undo runs out, so a stray tap reaches nobody.
+
 Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplier.proposal` → `supplier.priced`, and the WhatsApp texts. Nothing reaches the supplier for 16, 17, 26 and 27 (they start it) or 24 (nothing waits).
 
 ## 5. Changes the other apps need (for their sessions)
