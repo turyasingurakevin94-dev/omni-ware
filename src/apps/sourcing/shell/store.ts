@@ -25,6 +25,7 @@ import { moveOf } from '../../../core/sourcing/moves.ts';
 import { ahead } from '../../../core/sourcing/preview.ts';
 import type { SourcingSource, WriteName } from '../../../core/sourcing/source.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
+import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { keepMove, openLog, showMove } from './daylog.ts';
@@ -117,6 +118,7 @@ export async function refresh(): Promise<void> {
 let timers = false;
 async function ready(s: Session): Promise<void> {
   session.value = s;
+  keepShopName(s.shopName);
   await openOutbox(s.userId);
   if (left && left.all().length) { await refresh(); await sendLeft(); }
   await refresh();
