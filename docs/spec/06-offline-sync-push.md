@@ -28,6 +28,10 @@ Status: **decided — Kevin took every recommended answer in §7 on 2026-10-28**
 
 What a copy holds: the shop's live data as the app last read it, and when (`at`). Store says "Updating · saved HH:MM" once it is over 10 minutes old (2963); Sales says "No connection · prices from HH:MM · lines kept" (5100-5109); the others say only "Offline — showing what you last saw".
 
+**The shop's name before the books are open** (sign in, opening, no signal; Manager, Buyer, Accounts, Sourcing): the
+shop last signed in to on this phone (`ow-shop-name`, kept after sign-out), or "Omni-Ware" when there is none. Never
+the sample shop's name outside `?demo`. One place: `src/core/shop-name.ts`; test: `test/shop-name.test.js`.
+
 localStorage holds about 5 MB and fails silently when full; only Sales makes room, by dropping the other apps' copies (`sales.html:4020-4026`).
 
 ---
