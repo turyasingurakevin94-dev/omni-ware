@@ -6,6 +6,7 @@
  *   1. Signing out, or a login typed in the wrong app, signs out this device only.
  *   2. A Buyer with no staff row is refused before the shop's cash is asked for, not at the first supplier.
  *   3. A pickup is saved as a pickup, and the Store never sends it to the customer's address (0196).
+ *   5. A new customer's order never takes a stranger's WhatsApp chat, and carries their name, not Walk-in.
  *   4. A new Sales build takes over once it is on the phone; a page left on the old one reloads itself.
  *
  * Run: node test/simulation-fixes.test.js
@@ -71,6 +72,16 @@ async function main() {
   t.eq(reloads, 2, 'and again when the next build comes the same day');
   C.reloadOnce('sales', new Error('The orders file did not load'));
   t.eq(reloads, 2, 'no signal is not another build');
+
+  /* ---- 5. a new customer's order ---- */
+  const D = load("export { theirChat } from './src/apps/sales/customers/data.ts';");
+  const stranger = { id: 4, phone: '0750 000 001' }, theirs = { id: 5, phone: '+256 704 000 002' };
+  t.eq(D.theirChat(null, stranger, '704000002'), null, 'the chat offered to fill from is not theirs when the number is another');
+  t.eq(D.theirChat(null, theirs, '704000002'), theirs, 'it is theirs when the number is the chat\'s');
+  t.eq(D.theirChat(stranger, stranger, '704000002'), stranger, 'opened from a chat, the order belongs to that chat');
+  t.eq(D.theirChat(null, null, '704000002'), null, 'no chat, none');
+  t.check(/theirChat\(fromChat, chat, phone\)/.test(read('src/apps/sales/customers/New.tsx')) && !/\.\.\.\(chat \?/.test(read('src/apps/sales/customers/New.tsx')), 'New customer hands over only that chat');
+  t.check(/name: name\.trim\(\), phone:/.test(read('src/apps/sales/customers/New.tsx')) && /client: just/.test(read('src/apps/sales/sell/Order.tsx')), 'and their name, for the order made before the books come back');
 
   /* ---- 3 on a real database ---- */
   const conn = process.env.OW_PG;
