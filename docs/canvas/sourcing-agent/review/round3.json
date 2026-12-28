@@ -1,0 +1,971 @@
+{
+ "pages": [
+  {
+   "board": "Today",
+   "page": 1,
+   "name": "Today 09:30",
+   "agent_match": "RefMain (Agent Today)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Hero bar sits under the big '2' (LISTED THIS WEEK) but measures 'Today's prices \u00b7 2 of 6' - the bar reads as progress of the listed count",
+    "Door closer medium row carries two buttons ('Per client' filled navy + 'Stock it' outline) and two price bars; Agent rows carry one pill",
+    "'From Denis \u00b7 #0556' / 'From Aisha \u00b7 agent' use a hollow tinted ring, not the two-letter avatar the brief requires everywhere",
+    "'Needs you' head uses a black dot; Agent uses the red dot",
+    "Scrolled list (states row): 'rawl plug 6 \u00b7 5\u00d7' drops the agreed 'Found nothing'; 'Wall plug 6 mm? \u00b7 140 in stock' (agreed: 'on the shelf'); 'Kiseka Steel = Steels?' truncates the name"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 2,
+   "name": "The ask sheet 09:12",
+   "agent_match": "RefClient (Agent client sheet)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Same Kiseka sheet is drawn differently on Suppliers p2 ('NEW ASK' here vs 'THEIR ASKS', no call button here, no price-list chips here, message preview only here)",
+    "Eye line 'Peter's app \u00b7 Looking' here vs 'Peter's app \u00b7 Asked' on Suppliers p2 for the same 09:11-09:12 moment",
+    "Dimmed hero behind the scrim still shows the prices line peeking under the sheet edge ('Today's prices \u00b7 0 of 6 \u2026' clipped)"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 3,
+   "name": "Today midday 13:10",
+   "agent_match": "RefMain (Agent Today)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Crane filler 20 L row: filled navy is 'Stock it' while the Door closer row (p1) fills 'Per client' - the pre-pick is unexplained on the row",
+    "Two red need badges (Found 1, Priced 1) + red FAB = 3 red things; within the rule but busy",
+    "Katwe Fabricators 'no reply' drawn as an empty dashed bar next to a filled bar - reads as a zero price at a glance",
+    "Tile cutter 600 mm row: 'Drop' is an outline pill while its sheet ends in a slide; fine, but 'Drop' is the only move offered (no List) without saying why"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 4,
+   "name": "Today all clear 17:30",
+   "agent_match": "RefMain (Agent Today)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Waiting on others' head is 14px inside a card, not the 17/700 section head used for 'Needs you'",
+    "'Kiseka Steel \u00b7 Butterfly hinge 4 in \u2026 Asked \u00b7 no reply yet' - 'Asked' is also a stage name meaning nobody asked yet; the row is at Looking",
+    "Log rows end with two bell lines each ('Grace \u00b7 Listed', 'Ruth \u00b7 New item to price') at ~11px; dense"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 1,
+   "name": "On the move \u00b7 Found 09:40",
+   "agent_match": "RefClients (Agent Clients list)",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Owino \u00b7 replied 09:40' - short name and lowercase 'replied'; agreed form is 'Found \u00b7 09:40' and the full name 'Owino Plumbing'",
+    "Bottom half of the phone is empty paper (rows end at ~y550)",
+    "Compact navy header ('On the move \u00b7 5 asks \u00b7 1 waits on you') repeats the section head 'On the move 5 asks' right under it"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 2,
+   "name": "Owino's reply 09:40",
+   "agent_match": "RefMoveBasket (Agent dock/sheet)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Full custom keypad takes half the sheet for one figure; the system numeric keyboard would do",
+    "Bell line 'Grace \u00b7 Found \u00b7 Owino Plumbing' floats above the button, detached from any row"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 3,
+   "name": "The List sheet 14:20",
+   "agent_match": "RefMoveBasket (Agent dock + slide)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Scrim header shows an empty dark circle where the back button/avatar was",
+    "~120px empty gap between 'Ruth sets the markup \u00b7 My idea' and the dock",
+    "Slide label 'List it \u00b7 Ruth sets the markup' is long for a 16/700 slide label at 360px",
+    "Aisle 'Plumbing' for Crane filler 20 L (a wood filler) looks wrong"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 4,
+   "name": "Listed 14:20",
+   "agent_match": "RefMoveBasket end screen",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Role labels 'Grace \u00b7 Sales', 'Ruth \u00b7 Manager' vs Decide p3 'Aisha \u00b7 agent' (lowercase) - casing differs",
+    "Hero 'PRICES TODAY 6 of 6' on a Listed screen is unrelated to the job just done"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 1,
+   "name": "Decide \u00b7 Door closer 11:42",
+   "agent_match": "RefClient (Agent client detail)",
+   "scores": {
+    "new": [
+     7,
+     8,
+     8,
+     7,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Best cost under the rival \u00b7 25,000 less' is a margin figure; Round 3: Sourcing shows cost and a rival's price, never a margin",
+    "Stage bar label 'Listed' on navy is ~2.5:1 contrast (rule: >= 4.5:1)",
+    "Eye line 'Aisha's app \u00b7 Priced' floats alone above 'Prices', tied to nothing",
+    "~90px empty gap above 'How we hold it'; the Per client / Stock it choice is a second way to do what the Today row already does",
+    "Back arrow + tab bar + FAB on the same detail page"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 2,
+   "name": "The List sheet 11:42",
+   "agent_match": "RefMoveBasket (Agent dock + slide)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Scrim header shows an empty dark circle (same ghost as Pipeline p3)",
+    "Sub 'Door closer medium \u00b7 Lubowa' truncates the client name; Pipeline p3 uses '#0550' there",
+    "Cost card shows Katwe + 'A rival shop' but drops Kiseka Steel 92,000 that p1 showed"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 3,
+   "name": "Listed \u00b7 Door closer 11:42",
+   "agent_match": "RefMoveBasket end screen",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Aisha \u00b7 agent' lowercase role vs 'Grace \u00b7 Sales' on Pipeline p4",
+    "~110px empty paper above 'Back to Today'"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 4,
+   "name": "Client waits \u00b7 handed to Denis 10:25",
+   "agent_match": "RefMoveBasket end screen",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Hero shows 'ON THE MOVE 4 -1' where the other end screens show LISTED THIS WEEK - the same hero part with a different first figure",
+    "'Supplier prices \u00b7 +1 Namanve row' is system-speak for a low-literacy user",
+    "'On #0556 \u00b7 Mukono Roofing 15 \u00d7 28,000 = 420,000' totals a selling line for the Buyer; fine, but '420,000' in Sourcing nears a sales figure"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 1,
+   "name": "Capture \u00b7 we sell it 12:15",
+   "agent_match": "RefFind (Agent search)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     9,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Fixings \u00b7 140 in stock \u00b7 100 a box' - agreed word is 'on the shelf' (Main push says '140 on the shelf')",
+    "Dimmed greeting 'Good afternoon, Moses' at 12:15 (other boards: morning before 12:00 ok) - fine; but the sheet title 'What did you hear?' + 4 source chips + search + client + result is dense"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 2,
+   "name": "Capture \u00b7 seen at a shop Wed 15:20",
+   "agent_match": "RefFind (Agent search)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     9,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Status bar reads 'Wed 15:20' while the hero under it says 'Wed 14 Oct' - fine, but it is the only board off the shared Saturday",
+    "'From Moses \u00b7 seen' chip uses a solid navy dot, unlike the tinted asker rings elsewhere"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 3,
+   "name": "Found nothing \u00b7 rawl plug 6 09:33",
+   "agent_match": "RefFindNone (Agent nothing-found)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     9,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Scrim shows only the status bar - no dimmed greeting, unlike Capture p1/p2/p4 sheets",
+    "Dock reads 'Same \u2192 Wall plug 6 mm \u00b7 Undo 10 s' before anything is tapped",
+    "'Wall plug 6 mm? \u00b7 Furniture \u00b7 140 in stock' - 'in stock' vs agreed 'on the shelf'"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 4,
+   "name": "Found nothing \u00b7 pvc glue 17:40",
+   "agent_match": "RefFindNone (Agent nothing-found)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     9,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Owino Plumbing sells like it' sits inside the ask card at the same weight as the askers; who-sells is a separate concept",
+    "'Ask for it makes' head is awkward wording"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 1,
+   "name": "Today's prices sheet 09:30",
+   "agent_match": "RefClient (Agent sheet)",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Overline 'ASKED \u00b7 NO REPLY YET' mixes the stage word 'Asked' with supplier asking",
+    "Hollow asker rings 'From Peter \u00b7 agent' / 'From Grace \u00b7 #0550' again instead of initials"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 2,
+   "name": "Today 10:05 \u00b7 Kiseka answers",
+   "agent_match": "RefMain (Agent Today)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     7,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Inner price card in the Kiseka row stops ~70px short of the row's right edge - unbalanced",
+    "'Answered \u00b7 10:05 \u00b7 2 prices' - not the agreed time form",
+    "Two red need badges + FAB"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 3,
+   "name": "Some changed 10:06",
+   "agent_match": "RefMoveBasket (Agent dock)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'AFTER SAVE \u00b7 Ruth \u00b7 Cost up \u2026 \u00b7 quiet \u00b7 no sound' - 'quiet \u00b7 no sound' is a designer note on a phone",
+    "Message bubble time '10:05' with sheet sub 'Some changed \u00b7 10:05' while the status bar says 10:06 - ok but repeated"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 4,
+   "name": "Done for today 10:40",
+   "agent_match": "RefMoveBasket end screen",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Kiseka Steel log row uses an amber check while the line says 'Cost up' - colour carries meaning only partly",
+    "'Tomorrow \u00b7 6 prices' restates Prices a day, which Round 3 says is drawn once on You"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 1,
+   "name": "Suppliers 09:30",
+   "agent_match": "RefClients (Agent Clients list)",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Hero bar under '132' measures today's prices (2 of 6), not the 132 above it",
+    "'Suppliers 6' count sits inline after the title; every other section head puts the count right",
+    "Rows have no action pill ('To ask' is an amber chip) - Agent Clients puts 'Reply' on the row"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 2,
+   "name": "Kiseka Steel 09:11",
+   "agent_match": "RefClient (Agent client sheet)",
+   "scores": {
+    "new": [
+     7,
+     9,
+     8,
+     8,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Eye line 'Peter's app \u00b7 Asked' contradicts Today p2 'Peter's app \u00b7 Looking' for the same ask at the same minute (rule: say what they see AFTER)",
+    "A second drawing of the ask sheet (Round 3: one drawing per part): 'THEIR ASKS' + call button + 'SUPPLIER PRICES 14' chips vs Today p2's 'NEW ASK' + message preview",
+    "Dock says '1 ask \u00b7 2 prices' while the sheet lists 'THEIR ASKS 2'"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 3,
+   "name": "New supplier 11:00",
+   "agent_match": "none close (Agent new-client)",
+   "scores": {
+    "new": [
+     7,
+     9,
+     8,
+     7,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "No status bar - the only phone on the seven boards without one",
+    "'Kiseka Steel has this phone \u00b7 16 prices \u00b7 1 ask' at 11:00 - Door closer medium is still Priced with Kiseka's 92,000 until 11:42, and Suppliers p2 says 2 asks",
+    "Two-line dock (white 'Open Kiseka Steel' + text 'Save as new') with ~330px empty paper above"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 4,
+   "name": "You \u00b7 Moses 17:30",
+   "agent_match": "RefMain hero / Agent profile",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Hero copies the Today hero exactly (Listed this week 4, prices 6 of 6) - no new information on You",
+    "'Who does what' chips: Moses's chips green, others grey - colour implies status, not ownership"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 1,
+   "name": "Two suppliers \u00b7 Merge 10:45",
+   "agent_match": "RefMoveBasket (Agent dock + slide)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     9,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Dock 'Kiseka Steel \u00b7 1 ask' - Kiseka also holds the Door closer medium price (Priced until 11:42); Suppliers p2 says 2",
+    "'Different' outline button floats mid-sheet, far from the dock"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 2,
+   "name": "Two items \u00b7 Same item 10:47",
+   "agent_match": "RefMain (Agent Needs you)",
+   "scores": {
+    "new": [
+     7,
+     9,
+     8,
+     7,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Today drawn without On the move tiles (Today p1/Prices p2 show them under the hero) - Round 3 'one drawing per part'",
+    "'Needs you 6' but 4 rows drawn with ~90px empty under them",
+    "Door closer medium row here: '2 prices \u00b7 best 85,000' + one 'Per client' pill; on Today p1 the same row has bars + two buttons",
+    "Crane filler 20 L (Found since 09:40) missing here but present on p3 a minute later"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 3,
+   "name": "The Buyer's fix 10:48",
+   "agent_match": "RefMain (Agent Needs you)",
+   "scores": {
+    "new": [
+     7,
+     9,
+     8,
+     7,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Needs you 5' with 4 rows; no On the move tiles",
+    "Crane filler 20 L row: 'Owino 45,000 a tin' + 'Stock it' only - Today p3 draws it with bars + Per client/Stock it",
+    "'12 of 14 like it are in Fixings' sub not in the mono 11 style of the other subs"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 4,
+   "name": "Wrong aisle 10:49",
+   "agent_match": "RefMain (Agent Needs you)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Log row 'In Fixings \u00b7 Wall plug 6 mm \u00b7 140 on the shelf \u00b7 Undo 10 s' repeats the toast's Undo inside the log",
+    "'Needs you 3' with one row visible (toast covers the rest)",
+    "'Merged \u00b7 Kiseka Steel \u00b7 16 prices \u00b7 1 ask' - same 1-vs-2 asks question"
+   ]
+  }
+ ],
+ "cross_board": [
+  "Kiseka Steel's asks: Suppliers p2 (09:11) 'THEIR ASKS 2' (Butterfly hinge + Door closer) vs Clean p1 dock (10:45), Clean p4 log and Suppliers p3 (11:00) '1 ask' while Door closer stays Priced until 11:42",
+  "Same Kiseka ask sheet drawn twice: Today p2 ('NEW ASK', message preview, eye 'Peter's app \u00b7 Looking') vs Suppliers p2 ('THEIR ASKS', call button, price-list chips, eye 'Peter's app \u00b7 Asked')",
+  "Needs-you rows drawn two ways: Door closer medium on Today p1 (bars + Per client/Stock it) vs Clean p2-p4 ('2 prices \u00b7 best 85,000' + Per client); Crane filler 20 L on Today p3 (bars + two buttons) vs Clean p3 ('Owino 45,000 a tin' + Stock it)",
+  "Today with vs without On the move: Today p1/p3/p4 and Prices p2 show the 4 tiles; Clean p2-p4 go straight to Needs you",
+  "Needs-you counts vs rows on Clean (6 \u2192 4 rows, 5 \u2192 4 rows); Crane filler absent at 10:47, present at 10:48",
+  "'140 in stock' (Today scrolled row, Capture p1, Capture p3) vs '140 on the shelf' (Clean p4, Main push 'Kato wants Wall plug 6 mm \u00b7 140 on the shelf')",
+  "Found-nothing row: Today scrolled 'rawl plug 6 \u00b7 5\u00d7' vs Capture/Main 'Found nothing \u00b7 5\u00d7'",
+  "Reply time words: agreed 'Found \u00b7 09:40'; Pipeline p1 'Owino \u00b7 replied 09:40', Prices p2 'Answered \u00b7 10:05'",
+  "Main and Flow use their own Never words: Main 'A new request \u00b7 Grace asks\u2026', 'A new request \u00b7 Peter (agent) asks\u2026'; Flow 'A request \u2192 the asker is told', 'A new request lands', and 'Hunt it' (job 3)",
+  "Decide p1 'Best cost under the rival \u00b7 25,000 less' is a margin; Round 3 forbids margins on Sourcing",
+  "Sheet scrims differ: Capture p3 shows only a status bar; Pipeline p3/Decide p2 show a blank dark circle; others show the dimmed greeting",
+  "Suppliers p3 has no status bar; every other phone does",
+  "Role labels: 'Grace \u00b7 Sales', 'Ruth \u00b7 Manager', 'Denis \u00b7 Buyer' vs 'Aisha \u00b7 agent' / 'Peter \u00b7 agent'",
+  "Hero progress bar: under 'LISTED THIS WEEK 2' (Today p1, Prices p2) and under 'SUPPLIER PRICES 132' (Suppliers p1) it measures today's prices, a different figure from the number above it",
+  "End-screen hero figures differ: Listed screens show LISTED THIS WEEK + PRICES TODAY; Decide p4 shows ON THE MOVE + PRICES TODAY",
+  "Bell lines checked against Main: Grace Found/Listed, Aisha/Peter Listed, Ruth New item to price/Cost up, Denis Found, Grace 'Kato wants\u2026' all have Main rows; Same item/Apply/Ask for it correctly use eye lines (Main: no push). No contradiction found here.",
+  "Main row 'Musa \u00b7 Store' and 'Esther' on You are in canvas-cast.md - OK"
+ ]
+}

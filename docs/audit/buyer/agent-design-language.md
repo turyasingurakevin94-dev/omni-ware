@@ -132,3 +132,14 @@ Colour always comes with a word or number.
   started"; red badge for "waits on you".
 - Don't: rings, torn-paper slips, stamps, radial hero glows, three-plus
   coloured chips on one row, explanation sentences, more than one red thing.
+
+## 8. Parts added by the Sourcing redesign (28 Dec 2026)
+
+Same language, for work the Agent app does not have. Drawn on the "Sourcing — Agent language" canvas (`docs/canvas/sourcing-agent/`).
+
+- **Waiting on others** — a section under Needs you for people outside the app who owe an answer (a supplier asked on WhatsApp). Row: name · "Asked · 09:12" · one line per thing asked · its pills (Price, or All same / Some changed), so the answer can be entered whenever it comes. The app never shows an answer it cannot see. "No reply" only on a row with nothing left to enter.
+- **Clean-up** — a second section under Needs you for one-tap tidy jobs (merge, same item, a fix, an aisle), each with a 10 s Undo; Merge keeps a slide.
+- **Folded section** — a long section shrinks to one 44px line "Title N ›" (two can sit side by side), so nothing runs under the tab bar.
+- **Ask dock** — the navy dock with one line ("1 new ask · 2 prices") and one white button ("Ask on WhatsApp") that opens the message; no second sheet.
+- **End screen** — one drawing for every finished flow: a 360px navy hero (check, title, one fact), the pushed rows (avatar, name · role, bell word), one "Back to Today".
+- **Eye line vs bell line** — a bell line is a real push and says what the person gets after this action; an eye line ("Grace's app · Looking") is what another app only shows, no push.

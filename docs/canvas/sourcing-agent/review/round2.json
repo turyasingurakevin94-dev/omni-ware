@@ -1,0 +1,1000 @@
+{
+ "pages": [
+  {
+   "board": "Today",
+   "page": 1,
+   "name": "Today 09:30",
+   "agent_match": "Agent Today",
+   "scores": {
+    "new": [
+     8,
+     8,
+     7,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "On the move shows 'Found 1' (Tile cutter 600 mm, navy dot) at 09:30, but by the stage rule Katwe was the only supplier asked and replied 210,000, so it is Priced (Prices 10:05 shows Priced 2, Today 13:10 shows it Priced)",
+    "The hero bar sits under the big '2' (listed this week) but measures '2 of 6 prices · 4 to go' — one bar, two meanings",
+    "'Needs you 10' but only 3 rows + 5 scrolled rows are drawn (8); the 'pvc glue · Found nothing · 3×' row never appears in the scrolled list",
+    "Door closer rows name suppliers 'Katwe' / 'Kiseka' while every other row writes 'Katwe Fabricators' / 'Kiseka Steel'",
+    "The Door closer card's lower edge (Per client / Stock it) runs into the FAB halo — nothing should sit under the floating +",
+    "Valley flashing row is 3 sub-lines tall (Ask Namanve Sheets · 15 pcs / From Denis · #0556 + Client waits / Denis's app · Looking): heavier than the Agent's 60px Needs-you row",
+    "Scrolled list pill says 'Move' while the agreed word is 'Move to Fixings' (Clean board uses 'Move to Fixings')",
+    "Scrolled list row titled 'Same item?' with a pill 'Same item' — the same words twice in one row"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 2,
+   "name": "The ask sheet 09:12",
+   "agent_match": "Agent order sheet + dock",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "The green message bubble's right side is square and runs to the sheet edge — it reads as clipped",
+    "Message text 'Please send me your price for Butterfly hinge 4 in · 20 pairs.' differs from the Suppliers Sending state ('Do you have Butterfly hinge 4 in? We need 20 pairs. Your price?') — the same message is worded two ways",
+    "The dock's white 'Ask on WhatsApp' pill is not the Agent dock pattern (red slide / white Done); acceptable but a third button style",
+    "Sheet path is open + Ask + send = 3; only the row pill reaches the 2-tap target (caption admits it)"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 3,
+   "name": "Today midday 13:10",
+   "agent_match": "Agent Today",
+   "scores": {
+    "new": [
+     8,
+     8,
+     7,
+     6,
+     5
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Per client' outline button overflows the card's right edge on the Crane filler row; '45,000 a tin' butts the card edge",
+    "'Needs you 2' at 13:10, yet the Capture board shows 'rawl plug 6 · Found nothing · 5×' still undecided at 13:12 and 'pvc glue' at 17:40 — they should be in Needs you",
+    "'Done today 2 ›' lists only one row (Door closer medium); Valley flashing (found 10:25) and the 10:45–10:49 clean-up are not shown",
+    "Two navy pills of equal weight (Stock it, Drop) plus an outline Per client: no single obvious next move",
+    "Tile cutter icon is a diagonal arrow — reads as 'expand', not a tool",
+    "The bell line 'Grace · Listed' sits on a row whose move (Stock it) only opens the List sheet; Listed needs the slide after it"
+   ]
+  },
+  {
+   "board": "Today",
+   "page": 4,
+   "name": "Today all clear 17:30",
+   "agent_match": "Agent Today",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Tile cutter row says 'Dropped · 16:00' and 'Not found · Nobody asked for it' — two words for one state (agreed word is Not found · {reason}; Main's push says 'No supplier has it')",
+    "'Nothing waits on you' at 17:30 contradicts Capture p4, where 'pvc glue · Found nothing · 3×' waits at 17:40",
+    "Done list omits Valley flashing 3 m (Found 10:25 for Denis) and the clean-up — the day's record is incomplete",
+    "Katwe Fabricators row's last line 'Crane filler 20 L · listed with Owino' sits just above the FAB halo"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 1,
+   "name": "Asks · Looking 09:40",
+   "agent_match": "Agent Clients (stage tiles + list)",
+   "scores": {
+    "new": [
+     7,
+     8,
+     8,
+     8,
+     6
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "The Today tab icon is a house here (and on Decide) but a sunrise on Today, Prices, Suppliers and Clean",
+    "Tiles 'Asked 1 · Looking 2 · Found 1 · Priced 1' repeat Today 09:30's Tile-cutter-as-Found error; Prices 10:05 shows Priced 2",
+    "A drilled page with a back arrow still shows the tab bar with Today active — two ways back",
+    "The compact navy title bar ('Asks · 5 open · 1 waits on you') is not the Agent hero; no figure to glance at",
+    "'30m' / '28m' clock chips are unlabelled (since asked? overdue?)"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 2,
+   "name": "Price sheet 09:40",
+   "agent_match": "Agent order sheet",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     7,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "The push is drawn as a card 'Grace · Found · Owino Plumbing / after Save · 45,000 a tin' with a bell on the right; Today draws pushes as inline '🔔 Grace · Listed' lines — two push styles",
+    "Header sub 'Replied · 09:40 · Crane filler' drops '20 L'",
+    "~100px empty band above 'Not found / Save'",
+    "'Not found' sits as the secondary button of a price sheet where the supplier just gave a price — easy mis-tap with no Undo shown"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 3,
+   "name": "Decide + List sheet 14:20",
+   "agent_match": "Agent basket + dock (slide)",
+   "scores": {
+    "new": [
+     7,
+     8,
+     7,
+     6,
+     5
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Stage strip highlights 'Priced' while the header says 'Asked · 09:10 · Found · 09:40' and Katwe never replied — by the stage rule Crane filler is Found (Today 13:10 says Found)",
+    "Designer annotation '✓ Tapped' leaks onto the Stock it card",
+    "Stock it / Per client chosen twice: the Decide cards behind and the dock's segmented control — two controls for one choice",
+    "This List sheet (three small Name/Aisle/Photo tiles, no cost bar, icon-only Per client segment) differs from Decide p2's List sheet (list rows, Cost/Sells/Earn bar, labelled segments)",
+    "Grey stage labels 'Listed' on navy and the dimmed backdrop text are under 4.5:1",
+    "'25%' green chip and 'at 25%' look like Moses' markup; nothing says it is the shop default Ruth will change",
+    "~110px dead space between 'my idea' and the dock"
+   ]
+  },
+  {
+   "board": "Pipeline",
+   "page": 4,
+   "name": "Listed 14:20",
+   "agent_match": "Agent order sent",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Strip stamps 'Priced 09:40' although Katwe (asked 09:10) never replied — contradicts the stage rule and Today 13:10 (Found)",
+    "End-screen layout differs from Decide p3 (stage strip + one figure here; two stat blocks there) for the same 'Listed' moment",
+    "Pushes drawn as cards with a right bell; Today draws them as inline bell lines",
+    "'Sales sees · Plumbing … 25%' repeats the List sheet — filler on an end screen"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 1,
+   "name": "Door closer · Decide 11:42",
+   "agent_match": "Agent Needs-you row opened",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     7,
+     6
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "No action button on screen: the Decide cards are the only controls and ~170px is empty above the tab bar",
+    "'as on the Today row' reads as a designer note shown to the user",
+    "Hero chip 'AN agent' never names Aisha",
+    "'-3,750 vs rival' in good-green with a minus sign — is cheaper good or bad? ambiguous",
+    "Amber 'Pick' chip on Per client reads as an instruction, not 'suggested'",
+    "Today 09:30 offers Per client / Stock it on the row; this page repeats the same choice (two ways)"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 2,
+   "name": "List sheet 11:42",
+   "agent_match": "Agent basket + dock (slide)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     7,
+     5
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Differs from Pipeline p3's List sheet (rows vs tiles, Cost/Sells/Earn bar present here, absent there)",
+    "'Earn a pc +21,250' borrows the Agent's commission word for the shop's margin — and Sourcing showing margin edges into Ruth's job",
+    "'+ my idea' chip drawn with a heavy dotted focus ring — looks like a selection artefact",
+    "~150px dead space above the dock"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 3,
+   "name": "Listed · Door closer 11:42",
+   "agent_match": "Agent order sent",
+   "scores": {
+    "new": [
+     7,
+     9,
+     8,
+     6,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "No 'Back to Today' button on screen (rule 7); only the caption says '1 tap · Back to Today'",
+    "Hero differs from Pipeline p4's end screen",
+    "'Aisha · Listed / Listed · Door closer medium · Lubowa' says Listed twice",
+    "Ruth's push wraps so '110,000' sits alone on a line",
+    "'Sales app · on the list now' for a Per client item that only Lubowa Builders wants is misleading"
+   ]
+  },
+  {
+   "board": "Decide",
+   "page": 4,
+   "name": "Valley flashing · client waits 10:25",
+   "agent_match": "Agent Needs-you row opened",
+   "scores": {
+    "new": [
+     7,
+     8,
+     7,
+     6,
+     5
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Asked of Moses · 10:00' but the ask is already on Today at 09:30",
+    "Strip shows 'Found' while '1 of 1 replied' — by the stage rule that is Priced (Tile cutter, same case, is Priced)",
+    "Caption says 'no Decide, no List' yet a 'Per client / Stock it' choice card is drawn",
+    "'1 Found' green tile beside 'Undo 10' is cryptic",
+    "Uneven gaps: ~60px between 'Supplier prices · +1 Namanve row' and 'Denis tells Mukono Roofing'",
+    "Today tab icon is a house (sunrise elsewhere)"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 1,
+   "name": "Capture · we sell it 12:15",
+   "agent_match": "Agent Find",
+   "scores": {
+    "new": [
+     8,
+     9,
+     7,
+     7,
+     8
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Three of the four mode chips are icon-only (eye, truck, tag) — no word for low-literacy users",
+    "Bell line 'Grace · Kato wants Wall plug 6 mm' is set at ~10-11px with a tiny bell, under the size floor",
+    "The keyboard takes the lower half; 'Not this · a new ask' is the last visible control"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 2,
+   "name": "Capture · seen at a shop (Wed)",
+   "agent_match": "Agent Find",
+   "scores": {
+    "new": [
+     8,
+     8,
+     7,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Tile cutter icon is a triangle that reads as a warning sign",
+    "Status bar 'Wed 15:20' — the board is meant to be the shared Saturday; fine as a past event but the success state 'Asked · 15:20' then disagrees with Today's 'Found · Katwe 210,000'",
+    "~170px empty above 'Start the ask'"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 3,
+   "name": "Found nothing · rawl plug 6 13:12",
+   "agent_match": "Agent Needs-you row opened",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     7,
+     5
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Internal code leaks: 'Search finds it here · Sales and web after S21'",
+    "Still undecided at 13:12, but Today 13:10 lists only 2 in Needs you and Today's scrolled caption says 'all done by 10:49'",
+    "'× Not ours' is a bare text link beneath the card, far from Same / Ask for it"
+   ]
+  },
+  {
+   "board": "Capture",
+   "page": 4,
+   "name": "Found nothing · pvc glue 17:40",
+   "agent_match": "Agent Needs-you row opened",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     7,
+     5
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     4,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Pending at 17:40, contradicting Today 17:30 'Nothing waits on you'",
+    "'The new ask' card already wears an 'Asked' chip before Ask for it is tapped",
+    "Side state 'Already an ask · Crane filler 20 L · Priced' — Crane filler is never Priced (Katwe never replied)",
+    "~110px empty space above the buttons"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 1,
+   "name": "Today's prices sheet 09:30",
+   "agent_match": "Agent order sheet",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Nakawa row's move is 'Ask' here but 'Call' on Suppliers p1 — two moves for the same row",
+    "Age bars (orange) beside '41 d' have no scale; 26 d and 41 d bars look alike",
+    "'+ Butterfly hinge 4 in · PS From Peter · agent' chip is crammed at the row end"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 2,
+   "name": "Today 10:05 · Kiseka answers",
+   "agent_match": "Agent Today",
+   "scores": {
+    "new": [
+     8,
+     8,
+     7,
+     6,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Valley flashing row is cut by the tab bar: 'Client waits 15 pcs · Denis's app · Looking' half hidden",
+    "The green WhatsApp badge sits on the 'KS' initials, clipping the S",
+    "The same Valley flashing row is a warning triangle here and an 'NS' tile on Today 09:30",
+    "'15 pcs' jammed between the amber chip and the eye line"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 3,
+   "name": "Some changed 10:06",
+   "agent_match": "Agent order sheet",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Push line says 'Ruth · Y12 rebar costs more'; Main's push is 'Cost up · Y12 rebar 12 m · 42,000 → 43,500'",
+    "~200px empty between the Y10 row and the push line",
+    "'1 pc · 12 m kept' packing chip is cryptic"
+   ]
+  },
+  {
+   "board": "Prices",
+   "page": 4,
+   "name": "Done for today 10:40",
+   "agent_match": "Agent order sent",
+   "scores": {
+    "new": [
+     8,
+     9,
+     7,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     3,
+     3,
+     4,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Change on You ›' is garbled copy",
+    "'Prices a day 6' is a setting nobody will change (CLAUDE.md push-back) and appears again on Suppliers p4",
+    "The Mon–Sat stacked chart has no legend for green/orange; '8 ↓10 old' is cryptic"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 1,
+   "name": "Suppliers 09:30",
+   "agent_match": "Agent Clients",
+   "scores": {
+    "new": [
+     8,
+     8,
+     8,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Nakawa row pill 'Call' vs 'Ask' on Today and Prices",
+    "Ring colours on supplier tiles (orange / navy / dashed) carry meaning with no word on the tile",
+    "Two navy pills (Call, Ask) stacked at the top of the list"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 2,
+   "name": "Kiseka Steel 09:11",
+   "agent_match": "Agent Client page",
+   "scores": {
+    "new": [
+     8,
+     8,
+     7,
+     7,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "The 14-block price strip's last orange block is larger and misaligned",
+    "'Had it 6 of 10' is cryptic",
+    "Sending-state message wording differs from Today p2's sheet",
+    "Dock line 'Peter's app · Looking' sits on its own over the button, small"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 3,
+   "name": "New supplier 11:00",
+   "agent_match": "Agent Client page",
+   "scores": {
+    "new": [
+     7,
+     8,
+     7,
+     7,
+     5
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Typing 'Kiseka Steels' with 0772 318 400 at 11:00, 15 minutes after the 10:45 merge removed it — the day's story is odd",
+    "Two navy buttons (Open, Save) on one screen",
+    "Card / Contact / Type segmented control adds three ways to make a supplier"
+   ]
+  },
+  {
+   "board": "Suppliers",
+   "page": 4,
+   "name": "You · Moses 17:30",
+   "agent_match": "Agent account",
+   "scores": {
+    "new": [
+     7,
+     8,
+     7,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     8,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Prices a day' − 6 + stepper is a setting nobody will change",
+    "The hero carries no figure (Agent hero shows one number)",
+    "'In my messages' greeting preview is tiny and unexplained"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 1,
+   "name": "Two suppliers 10:45",
+   "agent_match": "Agent basket + dock (slide)",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     8
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     8,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'KEEP' / 'MERGE IN' in caps tags; the rest of the app uses sentence case",
+    "'Different' outline button floats far from the slide"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 2,
+   "name": "Two items 10:47",
+   "agent_match": "Agent Needs-you",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     6
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Result word 'One item' (Denis's app · One item) vs Main's 'Denis's app shows: Same item · Applied'",
+    "Clean-up is its own section here; on Today 09:30 the same rows are mixed into Needs you with different titles ('Same item?', 'Same supplier?') and a 'Move' pill"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 3,
+   "name": "The Buyer's fix 10:48",
+   "agent_match": "Agent Needs-you",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "Compact 'Today 10:48 · 2 listed · 6 of 6 prices' bar differs from the Today hero",
+    "Wall plug card bottom close to the FAB halo"
+   ]
+  },
+  {
+   "board": "Clean",
+   "page": 4,
+   "name": "Wrong aisle 10:49",
+   "agent_match": "Agent Needs-you",
+   "scores": {
+    "new": [
+     8,
+     9,
+     8,
+     8,
+     7
+    ],
+    "agent": [
+     9,
+     9,
+     8,
+     9,
+     7
+    ],
+    "today": [
+     4,
+     4,
+     5,
+     6,
+     4
+    ]
+   },
+   "defects": [
+    "'Done 3' then 'Waiting on others 2' — the moved Wall plug never shows as done in this frame",
+    "'12 of 14 like it' grey mono line is small"
+   ]
+  }
+ ],
+ "cross_board": [
+  "Crane filler 20 L: Today 13:10 = Found (Katwe no reply) but Pipeline p3/p4 strip = Priced 09:40 and Capture side state = Priced",
+  "Tile cutter 600 mm: Found on Today 09:30 and Pipeline 09:40, Priced on Prices 10:05 and Today 13:10, with no new reply in between",
+  "Valley flashing 3 m: on Today at 09:30 but 'Asked of Moses · 10:00' on Decide p4; stage Found with 1 of 1 replied (rule says Priced)",
+  "rawl plug 6 (13:12) and pvc glue (17:40) are still pending on Capture while Today 13:10 says Needs you 2, Today 17:30 says 'Nothing waits on you', and Today's scrolled caption says 'all done by 10:49'",
+  "Two different List sheets: Pipeline p3 (tiles, no cost bar, icon-only segment) vs Decide p2 (rows, Cost/Sells/Earn bar, labelled segment); two different 'Listed' end screens, and Decide p3 has no Back to Today",
+  "Pushes drawn two ways: inline bell lines (Today, Capture, Prices p3) vs cards with a right-hand bell (Pipeline, Decide)",
+  "Today tab icon: house on Pipeline/Decide, sunrise on Today/Prices/Suppliers/Clean",
+  "The Kiseka message is worded two ways (Today p2 vs Suppliers Sending state)",
+  "Nakawa row move: Ask (Today, Prices) vs Call (Suppliers)",
+  "Drop result: 'Dropped · 16:00 / Not found · Nobody asked for it' (Today) vs Main's push 'Not found · {item} · No supplier has it'",
+  "Cost-up push: 'Ruth · Y12 rebar costs more' (Prices) vs 'Cost up · Y12 rebar 12 m · 42,000 → 43,500' (Main)",
+  "Clean result: 'One item' (Clean) vs 'Same item' (Main); 'Move' (Today scrolled) vs 'Move to Fixings' (Clean, agreed words)",
+  "Main's Denis row says 'red row first' and Flow job 5 says 'Red row', against rule 3 (Client waits is the amber chip, not a red row)",
+  "Main's 'Removed at Checking · Y12 rebar · Ggaba Stores' pushes back 'Listed · Y12 rebar 12 m' for an item that is already on the price list (Kiseka 42,000)",
+  "The same Valley flashing row has an NS tile on Today 09:30 and a warning-triangle tile on Prices 10:05",
+  "'Prices a day' setting appears on Prices p4 ('Change on You ›') and Suppliers p4 (stepper): a setting nobody changes, drawn twice"
+ ]
+}

@@ -39,12 +39,12 @@ A request, from the moment someone asks to the moment they are told it is listed
 
 ## Done when
 
-- [ ] every Sourcing page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens;
-- [ ] the hand-off board names a push and one agreed word for every hand-off, and the Sourcing pages use only those words;
-- [ ] every push that doesn't exist yet is listed, ready for one migration after approval (Sourcing's reserved number: **0194**, in `docs/decision-rights.md`);
-- [ ] every change the other apps need to reach the same words is listed for their sessions;
-- [ ] each job takes fewer taps than it does today (counted before and after);
-- [ ] this progress table is up to date.
+- [~] every Sourcing page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens; — **partly**: all 28 pages are on the canvas; round 8 (independent, from the renders): New 8.47 · Agent 8.24 · today 4.39; **15 of 28** pages at or above their Agent screen on all five measures, the other 13 one point short (12 on polish). Averages flat at about 8.5 for five rounds; each new reviewer finds new one-point polish items. Scores board on the canvas.
+- [x] the hand-off board names a push and one agreed word for every hand-off (14 rows), and the Sourcing pages use only those words — except a few the last review found ("In Fixings", offline worded three ways), listed for the build;
+- [x] every push that doesn't exist yet is listed, ready for one migration after approval (Sourcing's reserved number: **0194**, in `docs/decision-rights.md`) — `handover.md` "0194 · the final list";
+- [x] every change the other apps need to reach the same words is listed for their sessions — `handover.md` "Changes the other apps need" (Sales 9, Buyer 4, Agent 2, Manager 2, Website 1);
+- [x] each job takes fewer taps than it does today (counted before and after) — `flow.md`: 53→16, 34→21, 12→4, 18→8, 16→6 = **133 → 55**;
+- [x] this progress table is up to date.
 
 Then stop and ask Kevin to approve the canvas. No code, migrations or changes to the other apps until then. After approval, build following `docs/rebuild.md` (spec first, `next/sourcing.html`, small files).
 
@@ -52,13 +52,14 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 
 | Step | State |
 | --- | --- |
-| 1. Agent app design language | reuse `docs/audit/buyer/agent-design-language.md` |
-| 2. Hand-off map | not started · `handover.md` |
-| 3. The Sourcing day from first principles | not started · `flow.md` |
-| 4–5. Pages on the new canvas | not started |
-| 6. Scores | not started |
+| 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; six Sourcing parts added as its §8 (Waiting on others, Clean-up, folded section, ask dock, end screen, eye vs bell line) |
+| 2. Hand-off map | done · `handover.md`: pushes P1–P9, 28 mismatches (9 high), design-round needs D1–D8; Main board on the canvas (14 hand-offs: 5 pushes exist, 7 new, 5 change in 0194) |
+| 3. The Sourcing day from first principles | done · `flow.md`: Today · red + · Suppliers (Pipeline and Prices become views); taps 133 → 55 over five jobs; 10 open questions |
+| 4–5. Pages on the new canvas | done · canvas "Sourcing — Agent language" (https://claude.ai/artifact/DQKdydNEMCd4JiaajwrBZb): Main (hand-offs), Flow (taps), Today, Pipeline, Decide, Capture, Prices, Suppliers, Clean (28 phones, 8 states each), Scores; files and PNGs in `docs/canvas/sourcing-agent/`; one shared day in `BRIEF.md` |
+| 6. Scores | 8 independent rounds (a fresh reviewer each time, `docs/canvas/sourcing-agent/review/round1–8.json`). New: 7.6 → 7.5 → 8.0 → 8.46 → 8.58 → 8.54 → 8.50 → **8.47**; Agent 8.2–8.5; today 3.9–4.4. Pages at or above the Agent on all five: 0 → 0 → 0 → 3 → 12 → 12 → 9 → **15 of 28**. Stopped here for Kevin: the gap left is one point of polish on 13 pages and moves from reviewer to reviewer |
 | 7. Build (after approval) | not started |
 
 ## Waiting on Kevin
 
-- Approve the canvas before any code.
+- Approve the canvas before any code (or ask for more polish rounds on the 13 pages one point short).
+- The open questions in `flow.md` (10) and `handover.md`.
