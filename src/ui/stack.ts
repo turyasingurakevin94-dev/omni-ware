@@ -32,8 +32,6 @@ export interface StackConfig {
   home: string;
   /** The kind of a route id, or null when the id is unknown. */
   kindOf: (id: string) => RouteKind | null;
-  /** Closing a sheet leaves the page under it where it was scrolled (its sheets lie over the page). */
-  keepUnder?: boolean;
   /** What an entry is called on a way-back strip ("Back to Orders"), or null. */
   nameOf?: (e: Entry) => string | null;
 }
@@ -90,12 +88,11 @@ export function createStack(cfg: StackConfig): Stack {
   });
 
   const setStack = (next: Entry[], pushHistory: boolean): void => {
-    const was = stack.peek(), closed = !!cfg.keepUnder && next.length < was.length && cfg.kindOf(was[was.length - 1].id) === 'sheet' && was[next.length - 1].key === next[next.length - 1].key;
     stack.value = next;
     if (typeof window === 'undefined') return;
     try { sessionStorage.setItem(cfg.key, JSON.stringify(next.map((e) => ({ id: e.id, params: e.params })))); } catch (_e) { /* private mode */ }
     if (pushHistory) history.pushState({ depth: next.length }, '');
-    if (cfg.kindOf(next[next.length - 1].id) !== 'sheet' && !closed) window.scrollTo(0, 0);
+    if (cfg.kindOf(next[next.length - 1].id) !== 'sheet') window.scrollTo(0, 0);
   };
   const known = (id: string) => { if (!cfg.kindOf(id) && !screen(id)) throw new Error(`No screen "${id}"`); };
   let pending = 0, pendingTimer = 0, sheetEntry = false, ours = 0;
