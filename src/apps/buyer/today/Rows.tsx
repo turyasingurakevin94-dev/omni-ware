@@ -15,7 +15,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { LineRef, SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitsOf } from '../../../core/names.ts';
 import { TINTS } from '../../../core/names.ts';
 import type { Member } from '../../../core/types.ts';
 import { IconTile } from '../../../ui/ActRow.tsx';
@@ -163,7 +163,7 @@ export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element 
         <IconTile tone="warn" icon="search" />
         <div class="ow-b-today-row-t">
           <span class="ow-b-today-row-name">{line.name}</span>
-          <span class="mono ow-b-today-row-at">{`${line.qty} ${line.unit} · ${orderNo(order.id)} · ${order.client}`}</span>
+          <span class="mono ow-b-today-row-at">{`${line.qty} ${unitsOf(line.qty, line.unit)} · ${orderNo(order.id)} · ${order.client}`}</span>
         </div>
         <button type="button" class="ow-b-today-pill" aria-label={`${line.name} for order ${orderNo(order.id).slice(1)} needs a supplier: pick one`}
           onClick={() => openNotFound(order.id, line.key)}>Pick ›</button>

@@ -46,16 +46,17 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
             <span>{s.place}{s.phone && <> · <span class="mono">{phoneText(s.phone)}</span></>}</span>
           </span>
         </div>
-        <div class="ow-b-suppliers-hero-stats">
+        {(rec || s.replyMins != null) && <div class="ow-b-suppliers-hero-stats">
           {rec && <div><span>Said yes · 30 days ›</span><span class="ow-b-suppliers-big"><b class="mono">{rec.yes}</b><span class="mono">{`of ${counted(rec.asks, UNIT.record)}`}</span></span></div>}
-          <div>
+          {/* No reply on file: the stat goes, never a lone dash. */}
+          {s.replyMins != null && <div>
             <span>Reply</span>
             <span class="ow-b-suppliers-big">
-              {s.replyMins != null ? <><b class="mono">{s.replyMins < 60 ? s.replyMins : Math.round(s.replyMins / 60)}</b><span class="mono">{s.replyMins < 60 ? 'min' : 'h'}</span></> : <b class="mono">—</b>}
+              {s.replyMins != null ? <><b class="mono">{s.replyMins < 60 ? s.replyMins : Math.round(s.replyMins / 60)}</b><span class="mono">{s.replyMins < 60 ? 'min' : 'h'}</span></> : null}
               {isFast(s) && <span class="ow-b-suppliers-fast">Fast</span>}
             </span>
-          </div>
-        </div>
+          </div>}
+        </div>}
         {rec && (
           <div class="ow-b-suppliers-segs" role="img" aria-label={`${recordWord(rec)} in 30 days`}>
             {Array.from({ length: rec.asks }, (_, i) => <i key={i} class={i < rec.yes ? 'on' : undefined} />)}

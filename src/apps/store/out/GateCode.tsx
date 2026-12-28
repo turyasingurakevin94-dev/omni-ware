@@ -38,12 +38,12 @@ export function GateCode(p: { params: Params }): JSX.Element {
     return (
       <Done mark="hand-over" title="Handed over" chip={{ face: orderFace(o, b), name: o.client.name, sub: `${orderNo(o.id)} · code ${codeOf(o)}` }}
         sees={[...(from ? [{ face: yardFace(b, from), who: firstWord(from.name), what: 'Delivered · collected' }] : []), { face: orderFace(o, b), who: name, what: 'Delivered · collected' }]}
-        next={[{ icon: 'delivered', title: 'Delivered · collected', sub: `${clock(n)} · by his code` }, { icon: 'receipt', title: 'The bill', sub: 'goes by itself after 24 h' }]}
+        next={[{ icon: 'delivered', title: 'Delivered · collected', sub: `${clock(n)} · by their code` }, { icon: 'receipt', title: 'The bill', sub: 'goes by itself after 24 h' }]}
         undo={`Collected ${clock(n)} · ${name}`} />
     );
   }
   const lines = o.lines.filter((l) => !l.dropped);
-  const hint = says === 'wrong' || says === 'short' ? { icon: 'lock' as const, text: 'His code = his order number' }
+  const hint = says === 'wrong' || says === 'short' ? { icon: 'lock' as const, text: 'Their code = the order number' }
     : { icon: 'bell' as const, text: `${[from ? firstWord(from.name) : null, name].filter(Boolean).join(' and ')} see: Delivered · collected`, iconTone: 'mint' as const };
   // Under the scrim, the gate it was opened from (OU11 draws Ready to collect dimmed under the code), inert; after
   // the code in the page so the code is read first, under it by .gc's z-index.

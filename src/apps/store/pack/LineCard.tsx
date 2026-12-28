@@ -5,7 +5,7 @@
  * ordered. Red packs the whole line, Short is amber. The dock is the body's last child.
  */
 import type { JSX } from 'preact';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitsOf } from '../../../core/names.ts';
 import { whoIs, personFace } from '../../../core/store/faces.ts';
 import { aisleOf, dropped, unitWord, whereOf } from '../../../core/store/pack.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
@@ -119,7 +119,7 @@ export function LineView(p: LineViewProps): JSX.Element {
           <span class="mono pk-pic-x">{`×${l.qty}`}</span>
           {stamp && <span class={cx('pk-stamp', p.busy === 'failed' && !p.kept && 'bad')}><Icon name="clock" size={16} stroke={2.4} />{stamp}</span>}
         </Tap>
-        <div class="pk-line-f"><Name name={l.name} /><span class="pk-line-q"><span class="mono">{l.qty}</span><span>{l.unit}</span></span></div>
+        <div class="pk-line-f"><Name name={l.name} /><span class="pk-line-q"><span class="mono">{l.qty}</span><span>{unitsOf(l.qty, l.unit)}</span></span></div>
       </div>
       <WhereCard where={whereOf(o, b)} name={o.client.name} />
       {!p.kept && p.busy !== 'failed' && <Dropped b={b} o={o} taker={p.taker} />}
@@ -128,7 +128,7 @@ export function LineView(p: LineViewProps): JSX.Element {
           <div class="pk-dock">
             <button type="button" class="pk-btn white" disabled={p.busy === 'sending'} onClick={p.onShort}><Icon name="minus" size={18} stroke={2.4} />Short</button>
             <button type="button" class="pk-btn red" disabled={p.busy === 'sending'} aria-busy={p.busy === 'sending'} onClick={p.onPacked}>
-              {p.busy === 'sending' ? <><span aria-hidden="true" class="pk-spin" />Sending…</> : <><Icon name="check" size={18} stroke={2.6} />{'Packed · '}<span class="mono">{l.qty}</span>{` ${l.unit}`}</>}
+              {p.busy === 'sending' ? <><span aria-hidden="true" class="pk-spin" />Sending…</> : <><Icon name="check" size={18} stroke={2.6} /><span class="pk-btn-w">{'Packed · '}<span class="mono">{l.qty}</span>{` ${unitsOf(l.qty, l.unit)}`}</span></>}
             </button>
           </div>
         )}
@@ -159,32 +159,32 @@ export function ShortView(p: ShortViewProps): JSX.Element {
         <div class="pk-line-h">
           <AisleTile b={b} l={l} />
           <span class="pk-line-e"><span>{`${no(b, l, o)}${a ? ` · aisle ${a.letter}` : ''}`}</span><b>{l.name}</b>
-            <span class="pk-asks">the order asks <b class="mono">{q}</b>{` ${l.unit}`}</span></span>
+            <span class="pk-asks">the order asks <b class="mono">{q}</b>{` ${unitsOf(q, l.unit)}`}</span></span>
         </div>
         <span class="pk-q">{`How many ${unitWord(l.unit)} are here?`}</span>
         <div class="pk-tiles" style={{ gridTemplateColumns: `repeat(${opts.length}, minmax(0, 1fr))` }}>
           {opts.map((x) => (
             <button key={x} type="button" aria-pressed={x === n} class={cx('pk-tile', x === n && 'on')} disabled={p.busy === 'sending'} onClick={() => p.onN(x)}>
-              <span class="mono">{x}</span><span>{x === q ? `${l.unit} · all` : l.unit}</span>
+              <span class="mono">{x}</span><span>{x === q ? `${unitsOf(x, l.unit)} · all` : unitsOf(x, l.unit)}</span>
               {x === n && <span class="pk-tile-k"><Icon name="check" size={12} stroke={3.2} /></span>}
             </button>
           ))}
         </div>
         <div role="img" aria-label={`${n} of ${q} ${unitWord(l.unit)} here, ${q - n} short`} class="pk-goes">
           <Boxes have={n} of={q} size={38} />
-          <span><b class="good"><span class="mono">{n}</span>{` ${l.unit} goes`}</b><b class="warn"><span class="mono">{q - n}</span>{` ${l.unit} short`}</b></span>
+          <span><b class="good"><span class="mono">{n}</span>{` ${unitsOf(n, l.unit)} ${n === 1 ? 'goes' : 'go'}`}</b><b class="warn"><span class="mono">{q - n}</span>{` ${unitsOf(q - n, l.unit)} short`}</b></span>
         </div>
       </div>
       <div class="pk-card pk-who2">
-        {ruth && <div><Avatar {...personFace(ruth)} size={32} /><span><b>{`${rn} settles the short`}</b><span>she decides what goes</span></span><span class="pk-tag info">{`${rn} decides`}</span></div>}
-        {t && <div><Avatar {...personFace(t)} size={32} /><span><b>{`${tn} is told`}</b><span>{`she sees “${q - n} short · ${rn} settles”`}</span></span><span class="pk-tag"><Icon name="bell" size={13} stroke={2.4} />push</span></div>}
+        {ruth && <div><Avatar {...personFace(ruth)} size={32} /><span><b>{`${rn} settles the short`}</b><span>and decides what goes</span></span><span class="pk-tag info">{`${rn} decides`}</span></div>}
+        {t && <div><Avatar {...personFace(t)} size={32} /><span><b>{`${tn} is told`}</b><span>{`sees “${q - n} short · ${rn} settles”`}</span></span><span class="pk-tag"><Icon name="bell" size={13} stroke={2.4} />push</span></div>}
       </div>
       {p.busy !== 'failed' && <WhereCard where={whereOf(o, b)} name={o.client.name} />}
       {p.busy === 'failed' && p.retry ? <NotDoneCard what={`Pack short ${orderNo(o.id)} · your count is kept`} onRetry={p.retry} onClose={p.onClose} />
         : (
           <div class="pk-dock one">
             <button type="button" class="pk-btn amber" disabled={p.busy === 'sending'} aria-busy={p.busy === 'sending'} onClick={p.onSend}>
-              {p.busy === 'sending' ? <><span aria-hidden="true" class="pk-spin" />Sending…</> : <><Icon name="minus" size={18} stroke={2.4} />{`Pack short · ${n} of ${q} ${l.unit}`}</>}
+              {p.busy === 'sending' ? <><span aria-hidden="true" class="pk-spin" />Sending…</> : <><Icon name="minus" size={18} stroke={2.4} />{`Pack short · ${n} of ${q} ${unitsOf(q, l.unit)}`}</>}
             </button>
           </div>
         )}
@@ -196,8 +196,8 @@ export function ShortView(p: ShortViewProps): JSX.Element {
 export function SentView(p: { b: YardBooks; o: YardOrder; l: YardLine; n: number; at: number; taker: string; onFinish: () => void }): JSX.Element {
   const { b, o, l, n } = p, a = aisleOf(b, l), ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? ruth.name.split(' ')[0] : 'Ruth';
   const steps: [string, string, boolean][] = [
-    [`Sent to ${rn}`, `${n} of ${l.qty} ${l.unit} packed · ${clock(now.value)}`, true],
-    [`${p.taker} told`, `she sees “${l.qty - n} short · ${rn} settles”`, true],
+    [`Sent to ${rn}`, `${n} of ${l.qty} ${unitsOf(l.qty, l.unit)} packed · ${clock(now.value)}`, true],
+    [`${p.taker} told`, `sees “${l.qty - n} short · ${rn} settles”`, true],
     [`${rn} settles the short`, 'her answer comes back here as a push', false],
   ];
   return (
@@ -208,7 +208,7 @@ export function SentView(p: { b: YardBooks; o: YardOrder; l: YardLine; n: number
           <span class="pk-line-e"><span>{`${no(b, l, o)}${a ? ` · aisle ${a.letter}` : ''}`}</span><b>{l.name}</b></span>
         </div>
         <div role="img" aria-label={`${n} ${unitWord(l.unit, n)} packed, ${l.qty - n} short`} class="pk-pic small"><Boxes have={n} of={l.qty} size={72} max={2} /></div>
-        <div class="pk-sent-f"><span>packed</span><span><span class="mono">{n}</span>{` of ${l.qty} ${l.unit}`}</span></div>
+        <div class="pk-sent-f"><span>packed</span><span><span class="mono">{n}</span>{` of ${l.qty} ${unitsOf(l.qty, l.unit)}`}</span></div>
         <span class="pk-stamp warn">{`${l.qty - n} short`}</span>
       </div>
       <div class="pk-card pk-steps">

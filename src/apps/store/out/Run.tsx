@@ -11,7 +11,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { firstWord, orderNo, plural } from '../../../core/names.ts';
+import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
 import { droveLast, driverOf, driversOf, etaMins, packWords, runHeld, runOf, trackTimes, type Direction } from '../../../core/store/load.ts';
 import type { CarrierPick } from '../../../core/store/source.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
@@ -59,7 +59,7 @@ function Lines(p: { b: YardBooks; d: Direction; off: Set<string>; dim: boolean; 
         const it = p.b.items.find((x) => x.key === l.key), q = l.pickedQty ?? l.qty;
         return (
           <button key={k} type="button" class="rn-line" aria-pressed={!p.off.has(k)} disabled={p.dim} onClick={() => p.onTick(k)}
-            aria-label={`${l.name}, ${q} ${l.unit}${p.d.drops.length > 1 ? `, ${orderNo(o.id)}` : ''}: ${p.off.has(k) ? 'stays' : 'on'}`}>
+            aria-label={`${l.name}, ${q} ${unitsOf(q, l.unit)}${p.d.drops.length > 1 ? `, ${orderNo(o.id)}` : ''}: ${p.off.has(k) ? 'stays' : 'on'}`}>
             <ItemSquare aisle={(it && it.category) || 'Tools'} size={34} radius={9} icon={20} />
             <span class="rn-line-t"><span>{l.name}</span><span class="mono">{q} <span class="rn-u">{packWords(q, l.unit, l.packQty, l.packUnit)}</span></span></span>
             {p.off.has(k) ? <span aria-hidden="true" class="rn-tick off" /> : <span aria-hidden="true" class="rn-tick"><Icon name="check" size={13} stroke={3.2} /></span>}

@@ -8,6 +8,7 @@
  *   <Money n="1.9M" />                     a string is drawn as given
  *   fig(1810000)  fig(1900000, true)       the same, as text, for a label
  */
+import { unitsOf } from '../core/names.ts';
 import type { JSX } from 'preact';
 import { NOT_KNOWN, linePriced, money, short } from '../core/money.ts';
 import type { Line } from '../core/types.ts';
@@ -51,5 +52,5 @@ export function Money(p: MoneyProps): JSX.Element {
 
 /** "40 bag × 33,500": the count and price in mono, the unit word in Figtree (P12, P20). */
 export function QtyLine(p: { qty: Fig; unit: string; tail: string; class?: string; style?: JSX.CSSProperties }): JSX.Element {
-  return <span class={'mono' + (p.class ? ' ' + p.class : '')} style={p.style}>{`${fig(p.qty)} `}<span class="ow-word">{p.unit}</span>{` ${p.tail}`}</span>;
+  return <span class={'mono' + (p.class ? ' ' + p.class : '')} style={p.style}>{`${fig(p.qty)} `}<span class="ow-word">{unitsOf(p.qty, p.unit)}</span>{` ${p.tail}`}</span>;
 }

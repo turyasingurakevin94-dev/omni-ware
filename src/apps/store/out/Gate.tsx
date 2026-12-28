@@ -2,7 +2,7 @@
  * The gate (out/gate { id? }; OU10 default at 10:47, OU08 handing over, OU12 handed over, OU13 not paid
  * yet, OU15 nobody to hand over, OU16 no signal). Ready to collect, the oldest first: its card (since
  * when, what to read out, who collects, prefilled from the order and editable), the rest "Next at the
- * gate" (an agent by his code, out/gate-code), and what was collected today. The slide hands over
+ * gate" (an agent by their code, out/gate-code), and what was collected today. The slide hands over
  * (W9): Delivered · collected, 10 s with Undo on the end screen. An order Not paid yet opens as its
  * own sheet (OU13): it stays; Grace takes the money, Ruth may let it go; the slide is locked.
  */
@@ -79,7 +79,7 @@ function Empty(p: { b: YardBooks; children?: ComponentChildren }): JSX.Element {
           <span class="ou-list-k">Coming to the gate</span>
           <Card>{coming.map((o) => (
             <MiniOrder key={o.id} h={52} face={orderFace(o, b)} name={isAgent(o) ? `${o.client.name} · agent` : o.client.name} on={() => nav.replace('pack')}
-              sub={`${orderNo(o.id)} · ${isAgent(o) ? 'by his code' : 'they collect'}`}
+              sub={`${orderNo(o.id)} · ${isAgent(o) ? 'by their code' : 'they collect'}`}
               pill={o.pickingStatus === 'in_progress' ? <SoftPill tone="warn" icon={<Icon name="clock" size={12} stroke={2.4} />}>Coming</SoftPill> : <SoftPill tone="info" icon={<Icon name="orders" size={12} stroke={2.6} />}>To pack</SoftPill>} />
           ))}</Card>
         </div>
@@ -119,7 +119,7 @@ export function Gate(p: { params: Params }): JSX.Element {
         next={[
           { icon: 'delivered', title: 'Delivered · collected', sub: `${clock(n)} · off the shelf` },
           { icon: 'receipt', title: 'The bill', sub: 'goes by itself after 24 h' },
-          ...(nextUp ? [{ icon: 'store' as const, title: 'Next at the gate', sub: `${orderNo(nextUp.id)} · ${isAgent(nextUp) ? `${firstWord(nextUp.client.name)} brings his code` : nextUp.client.name}` }] : []),
+          ...(nextUp ? [{ icon: 'store' as const, title: 'Next at the gate', sub: `${orderNo(nextUp.id)} · ${isAgent(nextUp) ? `${firstWord(nextUp.client.name)} brings the code` : nextUp.client.name}` }] : []),
         ]}
         undo={`Collected ${clock(n)} · ${who.split(' · ')[0]}`} />
     );
@@ -150,7 +150,7 @@ export function Gate(p: { params: Params }): JSX.Element {
   const paidBy = o ? whoIs(b, o.paidBy) : null;
   const next = rest.length > 0 && (
     <>
-      <DotHead dot="#C9C4BA" title="Next at the gate" count={rest.length} right={rest.every(isAgent) && !dim ? <span class="gt-by">by his code</span> : null} />
+      <DotHead dot="#C9C4BA" title="Next at the gate" count={rest.length} right={rest.every(isAgent) && !dim ? <span class="gt-by">by their code</span> : null} />
       <Card>{rest.map((x) => (
         <div key={x.id} class="gt-next">
           <Avatar {...orderFace(x, b)} size={36} font={13} style={{ letterSpacing: '-.02em' }} />

@@ -8,6 +8,7 @@
  *
  * The words typed stay in the route's params, so Back lands on the search (routes §2).
  */
+import { unitsOf, counted } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { closestTo, findShelf, nearWord, PAGE } from '../../../core/store/find.ts';
@@ -85,7 +86,7 @@ export function Find(p: { params: Params }): JSX.Element {
                       {f.items.slice(1, PAGE * more).map((it) => { const s = itemState(b, it, at); return <ItemRow key={it.key} b={b} it={it} s={s} q={q} line={stateLine(b, it, s, at)} on={() => openItem(b, it, s)} />; })}
                     </div>
                   )}
-                  {f.items.length > PAGE * more && <button type="button" class="sh-more" onClick={() => setMore(more + 1)}>Show 30 more<Icon name="chevron-down" size={16} stroke={2.2} /></button>}
+                  {f.items.length > PAGE * more && <button type="button" class="sh-more" onClick={() => setMore(more + 1)}>{`Show ${Math.min(30, f.items.length - PAGE * more)} more`}<Icon name="chevron-down" size={16} stroke={2.2} /></button>}
                 </>
               )}
               {kind !== 'items' && f.orders.length > 0 && (
@@ -95,7 +96,7 @@ export function Find(p: { params: Params }): JSX.Element {
                   <div class="sh-list">
                     {f.orders.map((o) => {
                       const l = o.lines.find((x) => f.items.some((it) => it.key === x.key));
-                      return <OrderRow key={o.id} b={b} o={o} what={l ? `${l.qty} ${l.unit}` : ''} me={me.value} now={at} on={() => openOrder(b, o, me.value, at, (id, pp) => nav.push(id, pp as Params))} />;
+                      return <OrderRow key={o.id} b={b} o={o} what={l ? `${l.qty} ${unitsOf(l.qty, l.unit)}` : ''} me={me.value} now={at} on={() => openOrder(b, o, me.value, at, (id, pp) => nav.push(id, pp as Params))} />;
                     })}
                   </div>
                 </>
@@ -179,13 +180,13 @@ function Aisles(p: { b: YardBooks; first: string | null; at: number }): JSX.Elem
         {near.map((a) => (
           <Tap key={a.name} on={() => nav.push('shelf/aisle', { aisle: a.name })} class="sh-open-t" label={`Aisle ${a.letter}, ${a.name}`}>
             <span><ItemSquare aisle={a.name} size={34} radius={10} icon={20} /><b class="mono">{letterOf(p.b, a.name)}</b></span>
-            <span><span>{a.name}</span><span class="mono">{`${a.items.length} items`}</span></span>
+            <span><span>{a.name}</span><span class="mono">{counted(a.items.length, 'item')}</span></span>
           </Tap>
         ))}
         {p.first == null && (noAisle(p.b).length > 0 || p.b.items.some((x) => x.listedAt != null && p.at - x.listedAt < 864e5)) && (
           <Tap on={() => nav.push('shelf/aisle', { aisle: '' })} class="sh-open-t" label="No aisle yet">
             <span><span aria-hidden="true" class="sh-open-q mono">?</span></span>
-            <span><span>No aisle yet</span><span class="mono">{`${noAisle(p.b).length} items`}</span></span>
+            <span><span>No aisle yet</span><span class="mono">{counted(noAisle(p.b).length, 'item')}</span></span>
           </Tap>
         )}
         <Tap on={() => nav.tab('shelf')} class="sh-open-t all" label="All aisles">

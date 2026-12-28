@@ -15,7 +15,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
@@ -108,7 +108,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
           <span aria-hidden="true" class="x"><Icon name="close" size={22} stroke={2.2} /></span>
           <span class="t">
             <span class="n">{l.name}</span>
-            <span class="mono q">{`${l.qty} ${l.unit} × ${fig(l.cost)}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
+            <span class="mono q">{`${l.qty} ${unitsOf(l.qty, l.unit)}${l.cost > 0 ? ` × ${fig(l.cost)}` : ' · no cost yet'}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
           </span>
           <StateWord state={x.state} at={x.at} h={30} />
         </div>

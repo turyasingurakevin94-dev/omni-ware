@@ -14,7 +14,7 @@
 .sl-who-q.on input { font-size: 16px; }
 .sl-who-q input::-webkit-search-cancel-button { display: none; }
 .sl-who-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.sl-who-tile { min-height: 56px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--ink); }
+.sl-who-tile { min-height: 56px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); display: flex; align-items: center; gap: 8px; padding: 0 8px; color: var(--ink); }
 .sl-who-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 .sl-who-ic.good { background: #E4F4EA; }
 .sl-who-ic.slate { background: #E8EBF0; }

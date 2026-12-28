@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { personFace, shortName, whoIs } from '../../../core/store/faces.ts';
 import { baysTonight, canClose, checksDone, closeChecks, closeFigures, closePayload, YARD_OPENS, type CloseCheck } from '../../../core/store/shift.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
@@ -35,7 +35,7 @@ function Check(p: { c: CloseCheck; b: YardBooks; n: number; onAside: (id: string
   let title = '', sub = '', tail: JSX.Element | null = null;
   if (c.kind === 'half') { title = c.tone === 'ok' ? 'Nothing half done' : `Finish ${c.orders.map((o) => orderNo(o.id)).join(', ') || 'the check-in'} first`; sub = 'every pack and check-in finished'; }
   if (c.kind === 'return' && c.ret) {
-    const o = c.orders[0], q = c.ret.lines.map((l) => `${l.qty} ${l.unit} ${l.condition}`).join(' · ');
+    const o = c.orders[0], q = c.ret.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.condition}`).join(' · ');
     if (c.tone === 'ok') { title = `Return ${o ? orderNo(o.id) : ''} set aside`; sub = `${q} · ${ruth ? firstWord(ruth.name) : 'Ruth'} took it back`; }
     else { title = `Set aside ${o ? orderNo(o.id) : ''}`; sub = `${q} · gate`; tail = <button type="button" class="st-aside" onClick={() => p.onAside(c.ret!.id)}>It's set aside</button>; }
   }
@@ -66,7 +66,7 @@ export function CloseYard(): JSX.Element {
       <div class="st-moment-wrap">
         <Moment title="The yard is closed" mark="moon" nowAt={1} onClose={() => nav.home()} who={{ face: ruth ? personFace(ruth) : { initials: 'RN', tint: 't2' }, name: `In ${rn}'s log`, ref: clock(done) }}
           next={[
-            { icon: 'check', title: `${rn}'s log · The yard is closed`, sub: `nothing for her to answer` },
+            { icon: 'check', title: `${rn}'s log · The yard is closed`, sub: `nothing to answer` },
             { icon: 'clock', title: `Tomorrow · ${YARD_OPENS}`, sub: stays && stays.order ? `${orderNo(stays.order.id)} waits on bay ${stays.bay}` : 'every bay free' },
             { icon: 'bell', title: 'Alerts stay on', sub: 'a buzz if a trip comes back' },
           ]}
@@ -117,7 +117,7 @@ export function CloseYard(): JSX.Element {
           </span>
         ))}
       </div>
-      {ruth && <AfterSlide face={<span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 28 })}>{ruth.initials}</span>} who={rn} says="The yard is closed" tail="in her log" />}
+      {ruth && <AfterSlide face={<span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 28 })}>{ruth.initials}</span>} who={rn} says="The yard is closed" tail="in the log" />}
       {stays && stays.order && <span class="st-sr">{`${shortName(stays.order)} stays the night · ${counted(1, 'order')}`}</span>}
     </YardSheet>
   );

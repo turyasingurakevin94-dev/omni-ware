@@ -9,7 +9,7 @@ import { useState } from 'preact/hooks';
 import { arrivals, backNow, coming, nextDue, stopsOf, tripName, type Arrival } from '../../../core/store/arrivals.ts';
 import type { CheckTrip } from '../../../core/store/checkin.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
-import { counted, orderNo, firstWord } from '../../../core/names.ts';
+import { counted, orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -180,7 +180,7 @@ export function ComingIn(): JSX.Element {
               const bringer = o && o.carrier && o.carrier.kind === 'staff' ? o.carrier.name : null;
               return (
                 <Row key={r.id} lead={<Avatar {...orderFace(o || { client: { name, phone: '' }, customerId: null }, b)} size={32} />} title={`${name} · return`}
-                  sub={`${orderNo(r.orderId)} · ${bags} ${unit}${bringer ? ` · with ${firstWord(bringer)}` : ''}`}
+                  sub={`${orderNo(r.orderId)} · ${bags} ${unitsOf(bags, unit)}${bringer ? ` · with ${firstWord(bringer)}` : ''}`}
                   pill={a.due ? <span class="ci-time mono amber">{`~${clock(a.due)}`}</span> : undefined} on={() => nav.push('in/return', { order: r.orderId })} />
               );
             })}

@@ -11,7 +11,7 @@
  */
 import { orderFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { countDue, recountOf } from '../../../core/store/counts.ts';
 import { aislesOf, lastDecided, letterOf, lookOf, moved, onShelf, packedFor } from '../../../core/store/shelf.ts';
@@ -55,7 +55,7 @@ function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typ
   const offPart = n && n.kind === 'off' && per > 1 ? Math.min(n.r.qty / per, 1 - part) : 0;
   const blocks = per > 1 || shelf + ask + (old && old > shelf ? old - shelf : 0) <= 24;
   const label = per > 1 ? `${shelf} pieces on the shelf: ${full} ${it.packUnit}s of ${per} and ${shelf % per} loose.${pk ? ` ${pk} more packed for order ${packed.map((x) => x.order.id).join(', ')}.` : ''}`
-    : `${shelf} ${it.unit} on the shelf${old != null ? `; the shelf had ${old}` : ''}${ask ? `, about ${ask} more on the next trip` : ''}`;
+    : `${shelf} ${unitsOf(shelf, it.unit)} on the shelf${old != null ? `; the shelf had ${old}` : ''}${ask ? `, about ${ask} more on the next trip` : ''}`;
   return (
     <div role="img" aria-label={label} class="sh-pict">
       <div class={cx('sh-pict-r', low && 'low')}>
@@ -106,19 +106,19 @@ export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
   const joseph = b.people.find((x) => x.role === 'owner'), grace = person(b, 'sales', 'Grace Akello'), denis = person(b, 'buyer', 'Denis Okello');
   return (
     <ItemSheet back={back} backLabel={backTo.value} head={head}>
-      {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${it.unit}`} /></>} />}
-      {n && n.kind === 'off' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} wrote off ${n.r.qty} ${it.unit} · ${n.r.note || n.r.why}`} sub={<>just now · the shelf moved <Nums text={`${shelf + n.r.qty} → ${shelf}`} /></>} />}
+      {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${unitsOf(n.line.counted, it.unit)}`} /></>} />}
+      {n && n.kind === 'off' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} wrote off ${n.r.qty} ${unitsOf(n.r.qty, it.unit)} · ${n.r.note || n.r.why}`} sub={<>just now · the shelf moved <Nums text={`${shelf + n.r.qty} → ${shelf}`} /></>} />}
       {n && n.kind === 'kept' && <Banner tone="info" who={ruth} title={`${ruth.name.split(' ')[0]} kept the ${n.r.qty} on the shelf`} sub={<>just now · the shelf stays <Nums text={String(shelf)} /> · put them back</>} />}
       {n && n.kind === 'ask' && (
         <>
-          <Banner tone="info" who={denis} title={`${denis.name.split(' ')[0]}: ${String(n.a.payload.answer || 'On the restock list')}`} sub={<>just now · your ask of <Nums text={clock(n.a.createdAt)} /> · about {`${n.a.payload.qty} ${n.a.payload.unit}`}</>} />
+          <Banner tone="info" who={denis} title={`${denis.name.split(' ')[0]}: ${String(n.a.payload.answer || 'On the restock list')}`} sub={<>just now · your ask of <Nums text={clock(n.a.createdAt)} /> · about {`${n.a.payload.qty} ${unitsOf(n.a.payload.qty, String(n.a.payload.unit || ''))}`}</>} />
           <div class="sh-info"><span aria-hidden="true"><Icon name="truck" size={20} stroke={1.9} /></span><span><span>You check it in when it's back at the yard</span><span>the trip after this one · Coming in shows it</span></span></div>
         </>
       )}
       {found && (
-        <Tap on={() => nav.push('shelf/report', { key: it.key })} class="sh-found" label={`${found.qty} ${it.unit} ${found.note} · not reported. Report`}>
+        <Tap on={() => nav.push('shelf/report', { key: it.key })} class="sh-found" label={`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} · not reported. Report`}>
           <span aria-hidden="true"><Icon name="warning" size={19} stroke={2} /></span>
-          <span><span>{`${found.qty} ${it.unit} ${found.note} · not reported`}</span><span>found <span class="mono">{clock(found.at)}</span>{found.orderId ? ` · packing ${orderNo(found.orderId)}` : ''}</span></span>
+          <span><span>{`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} · not reported`}</span><span>found <span class="mono">{clock(found.at)}</span>{found.orderId ? ` · packing ${orderNo(found.orderId)}` : ''}</span></span>
           <span class="sh-found-b">Report</span>
         </Tap>
       )}
@@ -134,7 +134,7 @@ export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
                 <Tap key={x.order.id} on={() => nav.push(x.order.pickingStatus === 'done' ? 'out/load' : 'pack/order', x.order.pickingStatus === 'done' ? {} : { id: x.order.id })} class="sh-pk" label={`${x.order.client.name}, ${orderNo(x.order.id)}`}>
                   <Avatar {...orderFace(x.order, b)} size={34} font={12} />
                   <span class="sh-pk-t"><span>{x.order.client.name}</span><span class="mono">{[orderNo(x.order.id), when, x.bay ? `bay ${x.bay}` : ''].filter(Boolean).join(' · ')}</span></span>
-                  <span class="sh-pk-q mono">{`${x.qty} ${it.unit}`}</span>
+                  <span class="sh-pk-q mono">{`${x.qty} ${unitsOf(x.qty, it.unit)}`}</span>
                   <span aria-hidden="true" class="sh-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
                 </Tap>
               );

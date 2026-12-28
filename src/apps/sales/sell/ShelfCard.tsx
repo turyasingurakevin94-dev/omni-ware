@@ -6,6 +6,7 @@
  * app's Pcs | Bundle (SL43: the bundle first, priced as 10 pcs); once in the
  * order, a green outline, "In order" and its count on a navy stepper. To move into src/ui with the Sell boards.
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Item, Line } from '../../../core/types.ts';
@@ -75,8 +76,8 @@ export function ShelfCard(p: { card: Card; kind: string; line: Line | null; usua
             )}
             {/* One unit: no choice to make, so the + takes the width and says what it adds (SL33). */}
             {units.length > 1
-              ? <button type="button" class="sl-card2-add" aria-label={p.usual ? `Add ${p.usual.qty} ${it.unit}, ${p.usual.who} usual` : 'Add'} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={16} stroke={2.6} /></button>
-              : <button type="button" class="sl-card2-add wide" aria-label={`Add ${p.usual ? p.usual.qty : 1} ${it.unit}${p.usual ? `, ${p.usual.who} usual` : ''}`} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={14} stroke={2.6} /><span class="mono">{p.usual ? p.usual.qty : 1}</span><span class="ow-word">{it.unit}</span></button>}
+              ? <button type="button" class="sl-card2-add" aria-label={p.usual ? `Add ${p.usual.qty} ${unitsOf(p.usual.qty, it.unit)}, ${p.usual.who} usual` : 'Add'} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={16} stroke={2.6} /></button>
+              : <button type="button" class="sl-card2-add wide" aria-label={`Add ${p.usual ? p.usual.qty : 1} ${unitsOf(p.usual ? p.usual.qty : 1, it.unit)}${p.usual ? `, ${p.usual.who} usual` : ''}`} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={14} stroke={2.6} /><span class="mono">{p.usual ? p.usual.qty : 1}</span><span class="ow-word">{it.unit}</span></button>}
           </div>
         )}
       </div>

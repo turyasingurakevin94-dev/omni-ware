@@ -156,3 +156,26 @@ export function personName(names: (string | null | undefined)[], roleWord: strin
   const hit = names.map((n) => String(n || '').trim()).find((n) => n && !looksHandle(n));
   return hit || roleWord || 'A colleague';
 }
+
+const UNIT_ONE: Record<string, string> = { pc: 'piece', pcs: 'piece', pieces: 'piece', piece: 'piece', ctn: 'carton', ctns: 'carton', sht: 'sheet', shts: 'sheet', doz: 'dozen' };
+const UNIT_MANY = /^(bag|box|pair|tin|sheet|bundle|roll|set|pack|packet|carton|jerrycan|bucket|bar|length|tube|bottle|drum)$/i;
+
+/** One of a unit, as a price says it: "13,000 a piece", "34,000 a bag" (never "a pcs"; the shop's list writes Pcs, Sheets, Ctn). */
+export function unitA(unit: string): string {
+  const u = String(unit || '').trim(), low = u.toLowerCase();
+  if (!low) return 'piece';
+  if (UNIT_ONE[low]) return UNIT_ONE[low];
+  if (/^boxes$/i.test(low)) return 'box';
+  return UNIT_MANY.test(low.replace(/s$/, '')) ? low.replace(/s$/, '') : u;
+}
+
+/** The unit after a count, as the shop writes it: "1 pc", "2 pcs", "20 bags", "1 Sheet"; ctn, kg and any other short form stay. */
+export function unitsOf(count: unknown, unit: string): string {
+  const n = typeof count === 'number' ? count : Number(String(count ?? '').replace(/,/g, ''));
+  const u = String(unit || '').trim();
+  if (/^(pc|pcs)$/i.test(u)) return n === 1 ? u.replace(/s$/i, '') : /s$/i.test(u) ? u : `${u}s`;
+  if (/^box(es)?$/i.test(u)) return n === 1 ? u.replace(/es$/i, '') : /es$/i.test(u) ? u : `${u}es`;
+  const one = u.replace(/s$/i, '');
+  if (!UNIT_MANY.test(one)) return u;
+  return n === 1 ? one : `${one}s`;
+}

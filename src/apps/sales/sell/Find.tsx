@@ -24,7 +24,7 @@ import { add, cur, lineFor, openId, query } from './model.ts';
 import { sourcing } from './people.ts';
 import { openPriceComing } from './sheets.tsx';
 import './find.css';
-import { sayItem } from '../../../core/names.ts';
+import { sayItem, unitA, unitsOf } from '../../../core/names.ts';
 import { sellsByPack } from '../../../core/units.ts';
 
 /** The count on the first answer (its stepper). */
@@ -90,14 +90,14 @@ export function Find(p: { b: Books; c: Customer | null }): JSX.Element {
         <div class="sl-top one">
           <ItemSquare aisle={top.aisle} size={44} />
           <button type="button" class="sl-top-t" aria-expanded="false" aria-label={`${sayItem(top.name)}: open the count and price`} onClick={open}><span><Mark name={top.name} words={a.words} /></span><span>{priceShelf}</span></button>
-          <button type="button" class="mono sl-more-add" aria-label={`Add ${q} ${top.unit}`} onClick={() => addAsked(b, top, { ...a, qty: q }, c)}>{`+${q}`}</button>
+          <button type="button" class="mono sl-more-add" aria-label={`Add ${q} ${unitsOf(q, top.unit)}`} onClick={() => addAsked(b, top, { ...a, qty: q }, c)}>{`+${q}`}</button>
           <button type="button" class="sl-top-x" aria-label="Open the count and price" onClick={open}><Icon name="chevron-down" size={18} stroke={2.4} /></button>
         </div>
       ) : (
       <div class="sl-top">
         <div class="sl-top-h">
           <ItemSquare aisle={top.aisle} size={44} />
-          <div class="sl-top-t"><span><Mark name={top.name} words={a.words} /></span><span>{isPriced(top.price) ? <><span class="mono">{fig(top.price)}</span><span>{`/${top.unit}`}</span></> : <span>{PRICE_COMING}</span>}{(top.onShelf || 0) > 0 && <span class="sl-shelf5"><b class="mono">{fig(top.onShelf as number)}</b> on shelf</span>}</span></div>
+          <div class="sl-top-t"><span><Mark name={top.name} words={a.words} /></span><span>{isPriced(top.price) ? <><span class="mono">{fig(top.price)}</span><span>{`/${unitA(top.unit)}`}</span></> : <span>{PRICE_COMING}</span>}{(top.onShelf || 0) > 0 && <span class="sl-shelf5"><b class="mono">{fig(top.onShelf as number)}</b> on shelf</span>}</span></div>
           {c && theirs.has(itemKey(top)) && <span class="sl-buys"><Duo i={phAgain} size={12} color="#0F6B43" />{`${first(c.name)} buys`}</span>}
           <button type="button" class="sl-top-x up" aria-label={`Close ${sayItem(top.name)}: one line`} onClick={shut}><Icon name="chevron-up" size={18} stroke={2.4} /></button>
         </div>
@@ -116,7 +116,7 @@ export function Find(p: { b: Books; c: Customer | null }): JSX.Element {
               return (
                 <div class="sl-more-r" key={itemKey(it)}>
                   <ItemSquare aisle={it.aisle} size={40} />
-                  <span class="sl-more-t"><span><Mark name={it.name} words={a.words} /></span><span>{isPriced(it.price) ? <><span class="mono">{fig(it.price)}</span><span>{`/${it.unit}`}</span></> : <span>{PRICE_COMING}</span>}
+                  <span class="sl-more-t"><span><Mark name={it.name} words={a.words} /></span><span>{isPriced(it.price) ? <><span class="mono">{fig(it.price)}</span><span>{`/${unitA(it.unit)}`}</span></> : <span>{PRICE_COMING}</span>}
                     {out ? <span class="sl-tag bad">Out</span> : it.orderIn && !(it.onShelf || 0) ? <span class="sl-tag info">Order in</span> : <span class="sl-shelf5"><b class="mono">{fig(it.onShelf as number)}</b> on shelf</span>}</span></span>
                   {out
                     ? <a href="#" class="sl-more-ask" onClick={(e) => { e.preventDefault(); asking.value = { q: query.value, name: it.name }; }}>{`Ask ${sourcing(b).first}`}</a>
@@ -153,7 +153,7 @@ function Nothing(p: { b: Books; c: Customer | null; a: Asked }): JSX.Element {
           {near.map((it) => (
             <div class="sl-near-r" key={itemKey(it)}>
               <ItemSquare aisle={it.aisle} size={40} />
-              <span class="sl-more-t"><span>{it.name}</span><span>{isPriced(it.price) ? <><span class="mono b">{fig(it.price)}</span><span>{`/${it.unit}`}</span></> : <span>{PRICE_COMING}</span>}{(it.onShelf || 0) > 0 && <span class="sl-shelf"><b class="mono">{fig(it.onShelf as number)}</b> on shelf</span>}</span></span>
+              <span class="sl-more-t"><span>{it.name}</span><span>{isPriced(it.price) ? <><span class="mono b">{fig(it.price)}</span><span>{`/${unitA(it.unit)}`}</span></> : <span>{PRICE_COMING}</span>}{(it.onShelf || 0) > 0 && <span class="sl-shelf"><b class="mono">{fig(it.onShelf as number)}</b> on shelf</span>}</span></span>
               <button type="button" class="sl-near-add" aria-label={`Add ${sayItem(it.name)}`} onClick={() => addAsked(b, it, { ...a, qty: 1, unit: null }, c)}><Icon name="plus" size={16} stroke={2.6} /></button>
             </div>
           ))}

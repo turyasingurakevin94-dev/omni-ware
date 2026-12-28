@@ -11,7 +11,7 @@
  * (each line Stopped, "Not on To ask", "Not on the trip"), or Kept · Ruth (back at its stage).
  */
 import type { JSX } from 'preact';
-import { firstWord, initials, orderNo } from '../../../core/names.ts';
+import { firstWord, initials, orderNo, unitsOf } from '../../../core/names.ts';
 import type { Member } from '../../../core/types.ts';
 import { FullSheet, TitleHead } from '../../../ui/FullSheet.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
@@ -48,7 +48,7 @@ function LineRow(p: { x: LineView; onNotFound: () => void; stopped?: boolean }):
       <span aria-hidden="true" class="tile" style={{ background: bg, color: ink }}><Icon name={p.stopped ? 'close' : TILE[x.state] || 'clock'} size={20} stroke={2.2} /></span>
       <span class="t">
         <span class="n">{l.name}</span>
-        <span class="mono q">{`${l.qty} ${l.unit} × ${fig(l.cost)}${was}`}<br />{`= ${fig(x.total)}${p.stopped ? ' · Cancelled' : ''}`}</span>
+        <span class="mono q">{l.cost > 0 ? <>{`${l.qty} ${unitsOf(l.qty, l.unit)} × ${fig(l.cost)}${was}`}<br />{`= ${fig(x.total)}${p.stopped ? ' · Cancelled' : ''}`}</> : `${l.qty} ${unitsOf(l.qty, l.unit)} · no cost yet${p.stopped ? ' · Cancelled' : ''}`}</span>
         {x.supplier && <span class="s">{x.supplier.name}</span>}
       </span>
       {p.stopped ? <StateWord state="removed" word="Stopped" /> : <StateWord state={x.state} at={x.state === 'removed' ? null : x.at} />}

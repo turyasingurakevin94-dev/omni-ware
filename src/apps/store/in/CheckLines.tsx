@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { counted } from '../../../core/names.ts';
+import { counted, unitsOf } from '../../../core/names.ts';
 import { differs, quickTiles, whyChips, type CheckLine } from '../../../core/store/checkin.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -37,7 +37,7 @@ export function LineRow(p: { l: CheckLine; count?: number; sub?: string; who?: F
   return (
     <button type="button" class="in-line" aria-label={c == null ? `${p.l.name.split(' · ')[0]}, not counted yet` : undefined} onClick={p.on}>
       <ItemArt name={p.l.name} size={40} />
-      <span class="in-line-t"><span>{p.l.name}</span><span class="mono">{p.sub ?? (c != null && p.who ? `${c} ${p.l.unit}` : p.l.supplier)}</span></span>
+      <span class="in-line-t"><span>{p.l.name}</span><span class="mono">{p.sub ?? (c != null && p.who ? `${c} ${unitsOf(c, p.l.unit)}` : p.l.supplier)}</span></span>
       {right}
     </button>
   );
@@ -48,7 +48,7 @@ export function GoneRow(p: { l: CheckLine; tells: string }): JSX.Element {
   return (
     <div class="in-gone">
       <span aria-hidden="true" class="in-gone-sq"><Icon name="close" size={16} stroke={2.4} /></span>
-      <span class="in-line-t"><span>{`${p.l.name.split(' · ')[0]} · ${p.l.asked} ${p.l.unit}`}</span><span>{`not found · ${p.tells}`}</span></span>
+      <span class="in-line-t"><span>{`${p.l.name.split(' · ')[0]} · ${p.l.asked} ${unitsOf(p.l.asked, p.l.unit)}`}</span><span>{`not found · ${p.tells}`}</span></span>
       <Mark kind="no" label="Not found" />
     </div>
   );
@@ -82,12 +82,12 @@ export function OpenLine(p: {
       <div class="in-card open-amber">
         <div class="in-open-h">
           <ItemArt name={l.name} size={56} radius={14} />
-          <div class="in-open-t"><span>{l.name}</span><span class="in-open-s warn">{`${diff} ${l.unit} differ · why?`}</span></div>
-          <span class="in-pill t-warn mono in-cnt">{`${c} ${l.unit}`}</span>
+          <div class="in-open-t"><span>{l.name}</span><span class="in-open-s warn">{`${diff} ${unitsOf(diff, l.unit)} differ · why?`}</span></div>
+          <span class="in-pill t-warn mono in-cnt">{`${c} ${unitsOf(c, l.unit)}`}</span>
         </div>
         <div class="in-cmp" role="img" aria-label={`You counted ${counted(c, l.unit)}. ${p.denisName} bought ${counted(l.expected, l.unit)}. ${diff} differ`}>
-          <b>You</b><i><i style={{ width: `${(c / max) * 100}%` }} /></i><span class="mono">{`${c} ${l.unit}`}</span>
-          <b class="d">{p.denisName}</b><i class="d" style={{ width: `${(l.expected / max) * 100}%` }} /><span class="mono d">{`${l.expected} ${l.unit}`}</span>
+          <b>You</b><i><i style={{ width: `${(c / max) * 100}%` }} /></i><span class="mono">{`${c} ${unitsOf(c, l.unit)}`}</span>
+          <b class="d">{p.denisName}</b><i class="d" style={{ width: `${(l.expected / max) * 100}%` }} /><span class="mono d">{`${l.expected} ${unitsOf(l.expected, l.unit)}`}</span>
         </div>
         <div class="in-why" role="group" aria-label="Why it differs">
           {whyChips(c, l.expected).map((w) => <button key={w} type="button" class="in-chip" aria-pressed={p.why === w} onClick={() => p.onWhy(w)}>{w}</button>)}
@@ -96,7 +96,7 @@ export function OpenLine(p: {
       </div>
     );
   }
-  const unitWord = (n: number) => `${n} ${l.unit}`;
+  const unitWord = (n: number) => `${n} ${unitsOf(n, l.unit)}`;
   return (
     <div class="in-card open-navy">
       <div class="in-open-h">
@@ -108,18 +108,18 @@ export function OpenLine(p: {
         {p.of > 1 ? <span class="mono in-of">{`line ${p.nth} of ${p.of}`}</span> : p.aside}
       </div>
       {t.kind === 'few' ? (
-        <div class="in-tiles" role="group" aria-label={`How many ${l.unit}s`}>
+        <div class="in-tiles" role="group" aria-label={`How many ${unitsOf(2, l.unit)}`}>
           {t.values.map((v) => (
             <button key={v} type="button" class={cx('in-tile', c === v && !other && 'on')} aria-label={unitWord(v)} aria-pressed={c === v && !other ? 'true' : undefined} onClick={() => { setOther(false); p.onCount(v, true); }}>
-              <span class="mono">{v}</span><span>{l.unit}</span>
+              <span class="mono">{v}</span><span>{unitsOf(v, l.unit)}</span>
             </button>
           ))}
           <button type="button" class="in-tile other" aria-pressed={other} onClick={() => { setOther(true); p.onCount(c ?? 5, false); }}><Icon name="plus" size={16} stroke={2.4} /><span>Other</span></button>
         </div>
       ) : (
-        <div class="in-tiles stack" role="group" aria-label={`${l.unit}s in stacks of ${t.step}`}>
+        <div class="in-tiles stack" role="group" aria-label={`${unitsOf(2, l.unit)} in stacks of ${t.step}`}>
           {t.values.map((v) => (
-            <button key={v} type="button" class={cx('in-stk', c != null && v < c && 'under', c === v && 'on')} aria-label={`${v} ${l.unit}s`} aria-pressed={c === v ? 'true' : undefined} onClick={() => p.onCount(v, false)}>
+            <button key={v} type="button" class={cx('in-stk', c != null && v < c && 'under', c === v && 'on')} aria-label={`${v} ${unitsOf(v, l.unit)}`} aria-pressed={c === v ? 'true' : undefined} onClick={() => p.onCount(v, false)}>
               <span class="mono">{v}</span>
             </button>
           ))}
@@ -127,8 +127,8 @@ export function OpenLine(p: {
       )}
       {(t.kind === 'stack' || other) && (
         <div class="in-loose">
-          <span>{t.kind === 'stack' ? `Loose ${l.unit}s on top` : 'How many'}</span>
-          <Stepper value={c ?? 0} unit={l.unit} what={`${l.unit}s`} onChange={(n) => p.onCount(n, false)} />
+          <span>{t.kind === 'stack' ? `Loose ${unitsOf(2, l.unit)} on top` : 'How many'}</span>
+          <Stepper value={c ?? 0} unit={l.unit} what={`${unitsOf(2, l.unit)}`} onChange={(n) => p.onCount(n, false)} />
         </div>
       )}
     </div>

@@ -105,7 +105,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   if (phase.k === 'done') return <Done b={b} title={title} sub={sub} lead={lead} kept={phase.kept} join={phase.joined} name={phase.name} chosen={phase.chosen} n={client ? 1 : 0} />;
 
   const sending = phase.k === 'sending';
-  const dockWords = kind === 'none' ? 'Nothing yet · 0' : kind === 'item' ? '1 item · Sales takes it from here'
+  const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
     : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : `${name} · ${counted(chosen.length, 'supplier')}`;
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }

@@ -14,7 +14,7 @@ import { AFTER_WORDS, ANSWER, hm, inStage, limitWord, ROLE, STAGE } from '../../
 import { tripOf } from '../../../core/manager/jobs.ts';
 import { money } from '../../../core/money.ts';
 import { whenShort } from '../../../core/time.ts';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { IconTile } from '../../../ui/ActRow.tsx';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -64,7 +64,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
         {l && (
           <div class="ln">
             <IconTile tone="warn" icon="clock" size={38} iconSize={18} />
-            <div class="mid"><span class="t">{o.lines.length === 1 ? `${l.name} · ${l.qty} ${l.unit}` : whatItIs(o)}</span><span class="mono s">{`${whatItIs(o).split(' · ').slice(1).join(' · ') || l.supplierName} · ${whenShort(o.stageAt, t)}`}</span></div>
+            <div class="mid"><span class="t">{o.lines.length === 1 ? `${l.name} · ${l.qty} ${unitsOf(l.qty, l.unit)}` : whatItIs(o)}</span><span class="mono s">{`${whatItIs(o).split(' · ').slice(1).join(' · ') || l.supplierName} · ${whenShort(o.stageAt, t)}`}</span></div>
           </div>
         )}
         <i class="hr" />

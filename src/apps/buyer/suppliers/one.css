@@ -6,7 +6,7 @@
 .ow-b-suppliers-back { width: 44px; height: 44px; flex: none; border: none; padding: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .ow-b-suppliers-back:active { background: rgba(255,255,255,.18); }
 .ow-b-suppliers-hero-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ow-b-suppliers-hero-n h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-b-suppliers-hero-n h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
 .ow-b-suppliers-hero-n > span { font-size: 13px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
 .ow-b-suppliers-hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ow-b-suppliers-hero-stats > div { display: flex; flex-direction: column; gap: 4px; }

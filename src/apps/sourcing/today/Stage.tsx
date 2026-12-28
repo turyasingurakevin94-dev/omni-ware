@@ -5,6 +5,7 @@
  * Last, "Listed this week  N ›". `stage: 'listed'` is that week's list (the hero's figure opens it).
  * `ask` scrolls to that ask.
  */
+import { Calm } from '../../../ui/Calm.tsx';
 import { useEffect } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { listedThisWeek, needsYou, onTheMove, STAGE_WORD, waitingOn, WORD } from '../../../core/sourcing/rules.ts';
@@ -70,7 +71,8 @@ function Listed(p: { b: SourcingBooks; n: number }): JSX.Element {
     <>
       <Top title="Listed this week" sub={asksWord(list.length)} />
       <main class="ow-s-stage-main">
-        <div class="ow-s-stage-week" role="list">
+        {!list.length && <Calm icon="tag" title="Nothing listed yet this week" sub="An ask lands here when you list it" />}
+        <div class="ow-s-stage-week" role="list" hidden={!list.length}>
           {list.map((a) => {
             const x = a.askers.find((y) => y.kind !== 'me') || a.askers[0];
             return (
@@ -81,7 +83,6 @@ function Listed(p: { b: SourcingBooks; n: number }): JSX.Element {
               </div>
             );
           })}
-          {!list.length && <Mono>Nothing listed yet this week</Mono>}
         </div>
       </main>
     </>
@@ -105,7 +106,7 @@ export function Stage(p: { params: Params }): JSX.Element {
       <main class="ow-s-stage-main">
         <MoveTiles b={b} now={n} on={stage} go={(s) => nav.replace('today/stage', { stage: s })} />
         {asks.map((a) => <AskBlock key={a.id} b={b} a={a} n={n} focus={a.id === focus} />)}
-        {!asks.length && <div class="ow-s-stage-none"><Mono>{`Nothing ${STAGE_WORD[stage as MoveStage]} now`}</Mono></div>}
+        {!asks.length && <Calm title={{ asked: 'Nothing left to ask', looking: 'No supplier is looking', found: 'Nothing found to price', priced: 'Nothing waits to be listed' }[stage as MoveStage] || 'Nothing here now'} />}
         <ListedLink list={listedThisWeek(b, n)} />
       </main>
     </>

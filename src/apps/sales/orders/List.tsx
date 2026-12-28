@@ -5,10 +5,11 @@
  *   OR03 Find "kato": the customer, Take 420k, their orders on the move and delivered
  *   OR04 nothing on the move: the ghost, Get going, New order
  */
+import { Calm } from '../../../ui/Calm.tsx';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { orderOwes, orderTotal, short } from '../../../core/money.ts';
-import { counted, orderNo, STAGE_WORD, STAGES } from '../../../core/names.ts';
+import { counted, orderNo, plural, STAGE_WORD, STAGES } from '../../../core/names.ts';
 import { dayOf, daysApart, dayLabel, weekday, clock } from '../../../core/time.ts';
 import type { Books, Order, Stage } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -77,7 +78,7 @@ export function OrdersList(p: ScreenProps): JSX.Element {
         </div>
         {stages.filter((s) => (filter === 'all' ? s !== 'delivered' || counts[s] : true)).map((s) => {
           const rows = list(s), shown = open.includes(s) ? rows : shownRows(rows, filter === 'all'), folded = rows.filter((o) => !shown.includes(o));
-          if (!rows.length) return null;
+          if (!rows.length) return filter === 'all' ? null : <Calm key={s} icon={STAGE_ICON[s]} title={NONE_IN[s]} sub={`${total} other ${plural(total, 'order')} under All`} />;
           return (
             <div key={s} class="ow-sgroup">
               <GroupHead dot={STAGE_DOT[s]} title={s === 'delivered' ? 'Delivered this week' : STAGE_WORD[s]} count={rows.length} sum={rows.reduce((a, o) => a + orderTotal(o), 0)} />
@@ -92,6 +93,9 @@ export function OrdersList(p: ScreenProps): JSX.Element {
     </>
   );
 }
+
+/** A stage with no order in it, said plainly (the chip was tapped: never a blank page). */
+const NONE_IN: Record<Stage, string> = { checking: 'Nothing in Checking', buying: 'Nothing is being bought', packing: 'Nothing to pack', road: 'Nothing on the road', delivered: 'Nothing delivered this week' };
 
 function uniqueFaces(b: Books, l: Order[]) {
   const seen = new Set<string>();

@@ -125,7 +125,7 @@ export function Passed(p: { ask: StoreAsk; b: YardBooks; n: number; jobs: Job[] 
         from={from ? { face: personFace(from), text: `From ${fn} · ${clock(p.ask.createdAt)}` } : undefined}
         ring={{ pair: [from ? personFace(from) : { initials: '?', tint: 't4' }, personFace(p.b.me)] }}
         name="The yard" big={counted(jobsLeft(p.jobs), 'job')} bigTone="mint" bigSub={counted(asks, 'ask')}
-        legend={<span>{`${fn} ends his shift`}</span>}
+        legend={<span>{`${fn} ends the shift`}</span>}
         tiles={moves.map((j) => {
           const r = rowOf(j, p.b, p.n), o = j.orderId != null ? p.b.orders.find((x) => x.id === j.orderId) : null;
           if (j.kind === 'carry-on' && o) { const ls = o.lines.filter((l) => !l.dropped), it = ls[0] && p.b.items.find((i) => i.key === ls[0].key); return { aisle: (it && it.category) || 'other', text: orderNo(o.id), sub: `${ls.filter((l) => l.pickStatus === 'done').length} of ${ls.length}` }; }

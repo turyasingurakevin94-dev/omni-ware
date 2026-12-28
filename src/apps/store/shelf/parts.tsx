@@ -16,7 +16,7 @@
  */
 import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, weekday } from '../../../core/time.ts';
 import type { Ms } from '../../../core/types.ts';
 import type { Moved as Row } from '../../../core/store/shelf.ts';
@@ -125,7 +125,7 @@ export function Moved(p: { rows: Row[]; now: Ms; ruth: string; max?: number }): 
           <div key={i} class="sh-mv">
             <span aria-hidden="true" class="sh-mv-i" style={{ background: bg, color: ink }}><Icon name={ic} size={16} stroke={2} /></span>
             <span class="sh-mv-t"><span>{t}</span><span class="mono">{s}</span></span>
-            {r.kind === 'ask' ? <b class="mono sh-mv-ask">{`${r.asked} ${r.unit}`}</b>
+            {r.kind === 'ask' ? <b class="mono sh-mv-ask">{`${r.asked} ${unitsOf(r.asked, r.unit)}`}</b>
               : r.delta == null ? <span aria-label="no change" class="sh-mv-ok"><Icon name="check" size={13} stroke={3} /></span>
               : <b class={cx('mono', r.delta > 0 && 'up', r.delta < 0 && (r.kind === 'count' || r.kind === 'writeoff') && 'down', r.delta === 0 && 'zero')}>{minus(r.delta)}</b>}
           </div>

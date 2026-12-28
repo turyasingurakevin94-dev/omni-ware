@@ -5,6 +5,7 @@
  * out, prefilled), about how many (prefilled, a guess: Denis decides), what Denis will answer, navy "Send to
  * Denis" with Undo 10 s (restock.ts; W16). Then the Sent screen: on the restock list · comes on a trip.
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock } from '../../../core/time.ts';
@@ -29,10 +30,10 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
   const s = useSend(), denis = person(b, 'buyer', 'Denis Okello'), ruth = person(b, 'manager', 'Ruth Nakato'), sentAt = useState(at)[0];
   if (s.phase === 'sent') {
     return (
-      <SentMoment title={`Sent to ${denis.name.split(' ')[0]}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unit}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
+      <SentMoment title={`Sent to ${denis.name.split(' ')[0]}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unitsOf(Number(qty), unit)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
         steps={[
-          { icon: 'send', title: `Sent to ${denis.name.split(' ')[0]}`, sub: `${clock(sentAt)} · ${when === 'out' ? 'we’re out' : 'running low'} · about ${qty} ${unit}` },
-          { icon: 'cart', title: 'On the restock list · next trip', sub: 'now · his answer comes back', on: () => nav.replace('shelf/item', { key: it.key }) },
+          { icon: 'send', title: `Sent to ${denis.name.split(' ')[0]}`, sub: `${clock(sentAt)} · ${when === 'out' ? 'we’re out' : 'running low'} · about ${qty} ${unitsOf(Number(qty), unit)}` },
+          { icon: 'cart', title: 'On the restock list · next trip', sub: 'now · the answer comes back', on: () => nav.replace('shelf/item', { key: it.key }) },
           { icon: 'arrow-down', title: 'It comes in on a trip', sub: 'you check it in when it’s back at the yard' },
         ]}
         hears={[[denis, 'gets a push', true], [ruth, 'sees the list', false]]} />

@@ -4,7 +4,7 @@
  * "Ask Ruth": she keeps it on the shelf or sends it back (IM-17). Not one of ours: a new item for
  * Sourcing, with a photo. The write: W15 notOnList.
  */
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -85,7 +85,7 @@ function Sheet(p: { tripId: string }): JSX.Element {
         <h3>How many came off?</h3>
         <div class="in-tiles" role="group" aria-label={`How many ${unit}s`}>
           {[1, 2, 3, 4].map((v) => (
-            <button key={v} type="button" class={cx('in-tile', qty === v && 'on')} aria-label={`${v} ${unit}`} aria-pressed={qty === v ? 'true' : undefined} onClick={() => setQty(v)}>
+            <button key={v} type="button" class={cx('in-tile', qty === v && 'on')} aria-label={`${v} ${unitsOf(v, unit)}`} aria-pressed={qty === v ? 'true' : undefined} onClick={() => setQty(v)}>
               <span class="mono">{v}</span><span>{unit}</span>
             </button>
           ))}

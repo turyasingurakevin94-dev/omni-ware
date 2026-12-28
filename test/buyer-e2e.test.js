@@ -199,7 +199,7 @@ const small = new Set();
     await s.tap('Ask Nakawa Cement Depot, 1 line');
     await s.p.getByRole('button', { name: /^Not found: / }).click();
     await s.p.waitForTimeout(700);
-    t.check(/Cement 50 kg 20 bag × 34,000.*Client waits/.test(await s.text()), 'Ask sheet Not found: the Not found sheet opens, as Replies "No" does');
+    t.check(/Cement 50 kg 20 bags × 34,000.*Client waits/.test(await s.text()), 'Ask sheet Not found: the Not found sheet opens, as Replies "No" does');
 
     /* ---- Orders: the way in and the chip ---- */
     s = await open(b, '?demo&state=midday');
@@ -380,7 +380,7 @@ const small = new Set();
     s = await open(b, '?demo&state=cash');
     await s.tap('The trip, 3 stops to buy');
     txt = await s.text();
-    t.check(txt.includes('Waiting · Esther') && txt.includes("Esther's ask goes · she is told") && await s.btn('Take back the ask').isVisible(), 'the ask waits: the slide is named Take back the ask');
+    t.check(txt.includes('Waiting · Esther') && txt.includes("Esther's ask goes · Esther is told") && await s.btn('Take back the ask').isVisible(), 'the ask waits: the slide is named Take back the ask');
     await s.slide('Take back the ask');
     txt = await s.text();
     t.check(/Ask taken back · Esther told 11:32/.test(txt) && await s.btn('Send cash ask to Esther').isVisible(), 'taken back: Esther told, the plan open again with Send cash ask');

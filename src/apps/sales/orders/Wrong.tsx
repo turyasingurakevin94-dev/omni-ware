@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { creditBack, orderOwes, orderTotal } from '../../../core/money.ts';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, weekday, daysApart, when as at } from '../../../core/time.ts';
 import type { Books, Line, Method, Order } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -121,7 +121,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
             <button type="button" aria-pressed={n > 0} class="or-back-r" onClick={() => pick(l)}>
               <span aria-hidden="true" class={'or-box' + (n ? ' on' : '')}>{n > 0 && <Icon name="check" size={14} stroke={3} />}</span>
               <ItemSquare aisle={aisle} size={34} radius={9} icon={20} />
-              <span class="ow-chk-t"><span class="ow-chk-n">{l.name}</span><span class="mono ow-chk-s or-chk-s">{`${l.qty} `}<span class="ow-word or-unit">{l.unit}</span>{` · ${(l.price as number).toLocaleString('en-US')}${l.qty > 1 ? ' each' : ''}`}</span></span>
+              <span class="ow-chk-t"><span class="ow-chk-n">{l.name}</span><span class="mono ow-chk-s or-chk-s">{`${l.qty} `}<span class="ow-word or-unit">{unitsOf(l.qty, l.unit)}</span>{` · ${(l.price as number).toLocaleString('en-US')}${l.qty > 1 ? ' each' : ''}`}</span></span>
             </button>
           );
           if (!n) return <div key={l.lineId} class="or-back-i">{row}</div>;
@@ -131,7 +131,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
               <div class="or-back-s">
                 <div class="or-stp">
                   <button type="button" aria-label="Fewer back" onClick={() => step(l, -1)}><Icon name="minus" size={18} stroke={2.2} /></button>
-                  <span class="mono">{n}<span>{`of ${l.qty} ${l.unit}`}</span></span>
+                  <span class="mono">{n}<span>{`of ${l.qty} ${unitsOf(l.qty, l.unit)}`}</span></span>
                   <button type="button" aria-label="More back" onClick={() => step(l, 1)}><Icon name="plus" size={18} stroke={2.2} /></button>
                 </div>
                 <span class="mono">{(n * (l.price as number)).toLocaleString('en-US')}</span>

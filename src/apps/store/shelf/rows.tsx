@@ -8,7 +8,7 @@
  */
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { countDue, daysSince, recountOf, spotPlace, waitingFor } from '../../../core/store/counts.ts';
 import { letterOf, lookOf, onShelf, orderIn } from '../../../core/store/shelf.ts';
@@ -46,7 +46,7 @@ export function StateChips(p: { b: YardBooks; it: ShelfItem; s: ItemState; ruth:
 /** The line after the chips: "you counted 9:21", "C · by the kg", "4 box · for #0549", "new today". */
 export function stateLine(b: YardBooks, it: ShelfItem, s: ItemState, now: number): string {
   if (s.ruth && s.at != null) return `you counted ${clock(s.at)}`;
-  if (s.orderIn.length && !s.shelf) { const o = s.orderIn[0]; return `${o.qty > 1 ? `${o.qty} ${o.unit} · ` : ''}for ${orderNo(o.order.id)}`; }
+  if (s.orderIn.length && !s.shelf) { const o = s.orderIn[0]; return `${o.qty > 1 ? `${o.qty} ${unitsOf(o.qty, o.unit)} · ` : ''}for ${orderNo(o.order.id)}`; }
   if (s.due) return `${letterOf(b, it.category) || '?'} · by the ${unitWord(it.unit)}`;
   if (it.listedAt != null && daysSince(it.listedAt, now) === 0) return 'new today';
   return '';

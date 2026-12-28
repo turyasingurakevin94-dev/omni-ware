@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { money, short } from '../../../core/money.ts';
-import { counted, firstWord } from '../../../core/names.ts';
+import { counted, firstWord, unitA } from '../../../core/names.ts';
 import type { Books, Customer, Item } from '../../../core/types.ts';
 import { GroupCard } from '../../../ui/ActRow.tsx';
 import { Duo, Icon, phSparkle } from '../../../ui/icons.tsx';
@@ -32,7 +32,7 @@ export function PriceRow(p: { it: Item; sub: JSX.Element | string; act: JSX.Elem
     <div class="ch-ad-row">
       <ItemSquare aisle={p.it.aisle} size={38} radius={10} icon={22} />
       <span><span>{p.it.name}</span>{typeof p.sub === 'string' ? <span class="mono">{p.sub}</span> : p.sub}</span>
-      {p.it.price != null && <span class="ch-ad-pr"><b class="mono">{money(p.it.price)}</b><small>{`a ${p.it.unit}`}</small></span>}
+      {p.it.price != null && <span class="ch-ad-pr"><b class="mono">{money(p.it.price)}</b><small>{`a ${unitA(p.it.unit)}`}</small></span>}
       {p.act}
     </div>
   );

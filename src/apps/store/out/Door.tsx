@@ -10,7 +10,7 @@
  */
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { billAt, lineQty, noPhotoWhy, offTheTruck, receiver } from '../../../core/store/door.ts';
 import type { DoorProof } from '../../../core/store/source.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
@@ -144,9 +144,9 @@ export function Door(p: { id: number }): JSX.Element {
         <div class="dr-h"><span>All comes off</span><span class="mono">{`${lines.length} of ${lines.length}`}</span></div>
         <div class="dr-lines">
           {lines.map((l) => (
-            <button key={l.idx} type="button" class="dr-line" aria-label={`${l.name}, ${lineQty(l)} ${l.unit}: comes off`}>
+            <button key={l.idx} type="button" class="dr-line" aria-label={`${l.name}, ${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}: comes off`}>
               <span class="dr-line-ic"><Icon name="check" size={16} stroke={2.8} /></span>
-              <span class="dr-line-t"><span class="mono">{`${lineQty(l)} ${l.unit}`}</span><span>{l.name.split(/ ·|,/)[0]}</span></span>
+              <span class="dr-line-t"><span class="mono">{`${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}`}</span><span>{l.name.split(/ ·|,/)[0]}</span></span>
             </button>
           ))}
         </div>

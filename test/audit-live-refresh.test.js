@@ -78,7 +78,7 @@ t.check(/const waTick = async \(\) => \{ if \(document\.visibilityState !== 'vis
 const fs = require('fs'), path = require('path');
 for (const a of ['sales', 'buyer', 'store', 'manager', 'accounts', 'sourcing', 'owner', 'agent']) {
   // The Buyer, the Store and the Manager ship the built pages (the Buyer's and the Store's old pages went on 2026-12-24): only the transform is checked for them.
-  const built = a === 'buyer' || a === 'store' || a === 'manager', src = built ? '' : read(a + '.html');
+  const built = a === 'buyer' || a === 'store' || a === 'manager' || a === 'sourcing', src = built ? '' : read(a + '.html');
   if (!built) t.check(src.includes('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>') && !/supabase-js@2\/dist/.test(src), `${a}: supabase-js is pinned`);
   if (!built) t.check(src.includes('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>'), `${a}: and preconnected`);
   const tr = require(path.join(__dirname, '..', 'apps', a, 'src', 'transform.js'));

@@ -12,6 +12,7 @@
  * Blind (STORE-TODAY §5): the Buyer's figure is never shown before a line is counted; `expected`
  * is read only to compare. Pure functions over the yard's books; no screen, no money.
  */
+import { unitsOf } from '../names.ts';
 import type { Ms } from '../types.ts';
 import { roundsOf } from './keys.ts';
 import type { CheckInLine } from './source.ts';
@@ -200,5 +201,5 @@ export function draftOf(t: CheckTrip): Draft {
 
 /** "4 box · 1 tin": a group's counted lines, in their units. */
 export function countedWords(ls: CheckLine[], d: Draft): string {
-  return ls.filter((l) => !l.notFound && d.counts[l.id] != null).map((l) => `${d.counts[l.id]} ${l.unit}`).join(' · ');
+  return ls.filter((l) => !l.notFound && d.counts[l.id] != null).map((l) => `${d.counts[l.id]} ${unitsOf(d.counts[l.id], l.unit)}`).join(' · ');
 }

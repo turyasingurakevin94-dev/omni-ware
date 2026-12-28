@@ -107,7 +107,7 @@ function NewChatSheet(p: { q?: string }): JSX.Element {
         <input type="search" placeholder="Customer, or a phone number" aria-label="Customer, or a phone number" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         {q && <ClearButton disc={26} label="Clear the search" on={() => setQ('')} />}
       </label>
-      {!s && <div class="ch-nc-h"><Duo i={phClock} size={18} color="#5F6980" /><span>Wrote lately</span><span><i />24 h to reply</span></div>}
+      {!s && !!lately.length && <div class="ch-nc-h"><Duo i={phClock} size={18} color="#5F6980" /><span>Wrote lately</span><span><i />24 h to reply</span></div>}
       {!s && !!lately.length && <GroupCard pad={14}>{lately.map((v) => <Row key={v.chat.id} v={v} />)}</GroupCard>}
       {!!num && !numChat && !hits.length && <>
         <div class="ch-nc-h"><Icon name="phone" size={18} stroke={1.8} style={{ color: '#5F6980' }} /><span>No chat with this number</span></div>

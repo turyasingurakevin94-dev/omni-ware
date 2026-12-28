@@ -11,7 +11,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { unitOr } from '../../../core/buyer/rules.ts';
 import type { BLine, BOrder, BuyerBooks, Carton } from '../../../core/buyer/types.ts';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { whenShort } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -68,7 +68,7 @@ export function CartonCard(p: CartonProps): JSX.Element {
         {ok && <div class="ow-b-ctn-band good" role="status"><Icon name="check" size={16} stroke={2.4} /><b>Joins the stop</b><span class="mono">{fig(Math.round(c.shelf * c.rate), false, true)}</span></div>}
         {no && (
           <>
-            <div class="ow-b-ctn-band plain"><Icon name="layers" size={16} stroke={2} /><b>{`Buy ${p.line.qty} ${unit} for ${orderNo(p.order.id)}`}</b><span class="mono">{fig(p.line.qty * p.line.cost)}</span></div>
+            <div class="ow-b-ctn-band plain"><Icon name="layers" size={16} stroke={2} /><b>{`Buy ${p.line.qty} ${unitsOf(p.line.qty, unit)} for ${orderNo(p.order.id)}`}</b><span class="mono">{fig(p.line.qty * p.line.cost)}</span></div>
             <span class="mono ow-b-ctn-note">{`if ${sup?.place || 'they'} sells only ${c.packUnit}s: Not found → another supplier`}</span>
           </>
         )}

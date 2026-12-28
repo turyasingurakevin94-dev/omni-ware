@@ -13,7 +13,7 @@ import type { Ask, ManagerBooks, MLine, MOrder } from '../../../core/manager/typ
 import { AFTER_WORDS, askWord, doWord, hm, STAGES, STAGE, waited, whoSee } from '../../../core/manager/words.ts';
 import { money } from '../../../core/money.ts';
 import { whenShort } from '../../../core/time.ts';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { IconTile, type TileTone } from '../../../ui/ActRow.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
@@ -65,9 +65,9 @@ function PriceScale(p: { l: MLine; sells: number | null; shop: number | null }):
       {costAt != null && <span class="tk cost" style={{ left: `${costAt}%` }} />}
       <span class="knob" style={{ left: `calc(${at(shop)}% - 11px)` }} />
       <span class="lbs">
-        {sells != null && <span class="lb mono">{`sells ${money(sells)}`}</span>}
-        {l.cost != null && <span class="lb mono cost">{`cost ${money(l.cost)}`}</span>}
-        <span class="lb mono shop">{`shop's ${money(shop)}`}</span>
+        {/* In the order the marks stand on the bar, so each word is read under its own mark. */}
+        {[{ v: sells, k: 'sells', c: '' }, { v: l.cost, k: 'cost', c: 'cost' }, { v: shop, k: 'shop’s', c: 'shop' }].filter((x): x is { v: number; k: string; c: string } => x.v != null).sort((x, y) => x.v - y.v)
+          .map((x) => <span key={x.k} class={`lb mono ${x.c}`}>{`${x.k} ${money(x.v)}`}</span>)}
       </span>
     </div>
   );
@@ -112,7 +112,7 @@ function WaitCard(p: { a: Ask; o: MOrder; b: ManagerBooks; q: Ask[]; t: number; 
           {asker && <Avatar initials={asker.initials} tint={asker.tint} size={36} font={13} />}
           <div class="mid">
             <span class="t">{asker ? `From ${firstWord(asker.name)} · ${word}` : word}</span>
-            <span class="mono s">{`Asked ${whenShort(a.at, p.t)} · ${firstWord(b.me.name)} decides`}</span>
+            <span class="mono s">{`Asked ${whenShort(a.at, p.t)} · you decide`}</span>
           </div>
           <span class="pills">
             {place && <span class="mg-orders-pill navy">{`${place.n} of ${place.of}`}</span>}
@@ -120,7 +120,7 @@ function WaitCard(p: { a: Ask; o: MOrder; b: ManagerBooks; q: Ask[]; t: number; 
           </span>
         </div>
         {l && safe && <PriceScale l={l} sells={sells} shop={shop} />}
-        {l && under != null && <span class="mono mg-orders-red">{`${l.qty} ${l.unit} · under cost by ${money(under)}`}</span>}
+        {l && under != null && <span class="mono mg-orders-red">{`${l.qty} ${unitsOf(l.qty, l.unit)} · under cost by ${money(under)}`}</span>}
         <div class="acts">
           {safe ? (
             <>
@@ -156,7 +156,7 @@ function LineRow(p: { l: MLine; a: Ask | null }): JSX.Element {
       <IconTile tone={f ? f.tone : 'neutral'} icon={f ? f.icon : 'shelf'} size={38} iconSize={18} />
       <div class="mid">
         <span class="t">{l.name}</span>
-        <span class="mono s">{l.price != null ? `${l.qty} ${l.unit} × ${money(l.price)} = ${money(Math.round(l.qty * l.price))}` : `${l.qty} ${l.unit}`}</span>
+        <span class="mono s">{l.price != null ? `${l.qty} ${unitsOf(l.qty, l.unit)} × ${money(l.price)} = ${money(Math.round(l.qty * l.price))}` : `${l.qty} ${unitsOf(l.qty, l.unit)}`}</span>
         <span class="mono s">{was || l.supplierName}</span>
       </div>
       {f && <span class={'mg-orders-pill ' + f.tone}>{f.word}</span>}
@@ -175,7 +175,7 @@ export function Order(p: { params: Params }): JSX.Element | null {
     <main class="mg-orders">
       <Head o={o} b={b} />
       <div class="mg-orders-body">
-        {kept.rows.length > 0 && <H2 dot title={`Waits on ${firstWord(b.me.name)}`} count={asks.length} />}
+        {kept.rows.length > 0 && <H2 dot title="Waits on you" count={asks.length} />}
         {kept.rows.map((r) => <WaitCard key={r.key} a={r.v} o={o} b={b} q={q} t={now.value} keep={() => kept.keep(r.key, r.v)} />)}
         <MoveOn o={o} b={b} />
         <H2 title="Lines" count={o.lines.length} />

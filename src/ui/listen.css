@@ -6,6 +6,7 @@
 .ow-wave { flex: 1; display: flex; align-items: center; gap: 3px; height: 44px; overflow: hidden; }
 .ow-wave > span { width: 3px; border-radius: 2px; background: #6FDCB0; flex: none; }
 .ow-wave > span.tail { background: #5F6A85; }
+.ow-wave:not(.on) > span { height: 4px !important; background: #5F6A85; }
 .ow-wave.on > span { animation: owWave 1s ease-in-out infinite alternate; }
 .ow-wave.on > span:nth-child(3n) { animation-delay: .2s; }
 .ow-wave.on > span:nth-child(3n+1) { animation-delay: .4s; }

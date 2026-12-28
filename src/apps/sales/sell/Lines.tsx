@@ -24,7 +24,7 @@ import { add, cur, itemOf, openId, orderInRest, remove, restOf, restore, setPric
 import { openPrice, openPriceComing } from './sheets.tsx';
 import { lastPaid } from './insights.ts';
 import './lines.css';
-import { plural, sayItem } from '../../../core/names.ts';
+import { plural, sayItem, unitsOf } from '../../../core/names.ts';
 import { perShown, shown } from '../../../core/units.ts';
 import { UnitSwitch } from './LineUnit.tsx';
 
@@ -55,8 +55,8 @@ export function openLine(id: number): void {
 
 function Sub(p: { l: Line; it?: Item }): JSX.Element {
   const l = p.l, x = cur.value, rest = x ? restOf(x, l) : 0, s = shown(l);
-  if (s.each == null) return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{s.unit}</span>{' · '}<span class="ow-word">Order in</span></span>;
-  return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{s.unit}</span>{` × ${fig(s.each)}${rest > 0 ? ' ' : ''}`}{rest > 0 && <span class="ow-word">{`· ${rest} order in`}</span>}</span>;
+  if (s.each == null) return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{unitsOf(s.n, s.unit)}</span>{' · '}<span class="ow-word">Order in</span></span>;
+  return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{unitsOf(s.n, s.unit)}</span>{` × ${fig(s.each)}${rest > 0 ? ' ' : ''}`}{rest > 0 && <span class="ow-word">{`· ${rest} order in`}</span>}</span>;
 }
 
 /** SL40 · part from our shelf, the rest ordered in: a split bar and who buys it. */

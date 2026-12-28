@@ -2,7 +2,8 @@
  * A job, said on Today: as the Next job card (JobCard) and as a Needs you row. The rule of which job
  * comes first is core/store/jobs.ts; this file only words and draws one (TD01–TD04, TD09, TD32).
  */
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { shortName as shortItem } from '../../../core/store/pack.ts';
+import { counted, firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { aisleLetter, countAge } from '../../../core/store/counts.ts';
 import { customerFace, orderFace, personFace, shortName, supplierFace, whoIs } from '../../../core/store/faces.ts';
 import { CLOSE_FROM, type Job } from '../../../core/store/jobs.ts';
@@ -17,11 +18,7 @@ import { Icon } from '../../../ui/icons.tsx';
 import { Dot, type JobCardProps, type JobTile } from './JobCard.tsx';
 
 /** What a person calls an item on a tile: "Iron sheet G28 · 3m" → "Iron sheet", "Soft close hinge · flat" → "Hinge". */
-export function itemWord(name: string): string {
-  const words = name.split(' · ')[0].split(',')[0].split(/\s+/).filter((w) => w && !/\d|["”]/.test(w));
-  const w = words.length > 2 ? words[words.length - 1] : words.join(' ');
-  return w ? w[0].toUpperCase() + w.slice(1) : name;
-}
+export const itemWord = (name: string): string => shortItem(name) || name;
 
 const aisleOf = (b: YardBooks, key: string): string | null => (b.items.find((i) => i.key === key) || { category: null }).category;
 const live = (o: YardOrder): YardLine[] => o.lines.filter((l) => !l.dropped);
@@ -38,7 +35,7 @@ function lineTiles(b: YardBooks, o: YardOrder, withLetter: boolean): JobTile[] {
   return o.lines.map((l) => {
     const aisle = aisleOf(b, l.key), mark = l.dropped ? 'drop' : l.pickStatus === 'done' ? 'done' : o.pickingStatus === 'in_progress' ? 'wait' : undefined;
     const letter = withLetter ? aisleLetter(b, aisle) : '';
-    return { aisle: aisle || 'other', text: `${l.qty} ${l.unit}`, sub: letter ? `${itemWord(l.name).split(' ')[0]} · ${letter}` : itemWord(l.name), mark, strike: l.dropped } as JobTile;
+    return { aisle: aisle || 'other', text: `${l.qty} ${unitsOf(l.qty, l.unit)}`, sub: letter ? `${itemWord(l.name).split(' ')[0]} · ${letter}` : itemWord(l.name), mark, strike: l.dropped } as JobTile;
   });
 }
 
@@ -76,12 +73,12 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     const missing = j.trips.flatMap((t) => t.lines.filter((l) => l.notFound)).length;
     const orders = new Set(lines.map((l) => l.orderId).filter((x) => x != null));
     const since = j.at ?? now, ride = j.kind === 'ride';
-    const tiles: JobTile[] = lines.map((l) => ({ aisle: aisleOf(b, l.key) || 'other', text: `${l.qty} ${l.unit}`, sub: l.orderId != null ? orderNo(l.orderId) : 'shelf' }));
+    const tiles: JobTile[] = lines.map((l) => ({ aisle: aisleOf(b, l.key) || 'other', text: `${l.qty} ${unitsOf(l.qty, l.unit)}`, sub: l.orderId != null ? orderNo(l.orderId) : 'shelf' }));
     if (ride) {
       const oid = lines[0]?.orderId, ord = oid != null ? b.orders.find((x) => x.id === oid) : null;
       const l0 = lines[0];
       tiles.splice(0, tiles.length,
-        { aisle: aisleOf(b, l0?.key || '') || 'other', text: l0 ? `${l0.qty} ${l0.unit}` : '', sub: l0 ? l0.name.split(' · ')[0].split(' ').slice(1).join(' ') + (l0.name.includes(' · ') ? ' · ' + l0.name.split(' · ')[1] : '') : '' },
+        { aisle: aisleOf(b, l0?.key || '') || 'other', text: l0 ? `${l0.qty} ${unitsOf(l0.qty, l0.unit)}` : '', sub: l0 ? l0.name.split(' · ')[0].split(' ').slice(1).join(' ') + (l0.name.includes(' · ') ? ' · ' + l0.name.split(' · ')[1] : '') : '' },
         { icon: 'pin', text: firstWord(t0.supplierName), sub: j.trips.length === 1 ? 'one stop' : `${j.trips.length} stops` },
         ...(ord ? [{ face: customerFace(ord, b), text: orderNo(ord.id), sub: destinationOf(ord, b.customers) || shortName(ord) }] : []));
     }
@@ -138,15 +135,15 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
   const o = j.orderId != null ? b.orders.find((x) => x.id === j.orderId) : undefined;
   switch (j.kind) {
     case 'return': {
-      const r = j.ret, who = o ? shortName(o) : '', q = r ? r.lines.map((l) => `${l.qty} ${l.unit}`).join(' + ') : '';
+      const r = j.ret, who = o ? shortName(o) : '', q = r ? r.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + ') : '';
       return { icon: 'return', tone: 'info', title: `Coming back · ${orderNo(j.orderId as number)}`, sub: [j.at ? clock(j.at) : '', q, who].filter(Boolean).join(' · '), act: 'Gate',
-        label: `Return from ${who}, ${orderNo(j.orderId as number)}, ${r ? r.lines.map((l) => `${l.qty} ${(r.reason || '').split(' ')[0].toLowerCase()} ${l.unit}s`).join(', ') : ''}, back about ${j.at ? clock(j.at) : ''}` };
+        label: `Return from ${who}, ${orderNo(j.orderId as number)}, ${r ? r.lines.map((l) => `${l.qty} ${(r.reason || '').split(' ')[0].toLowerCase()} ${unitsOf(l.qty, l.unit)}`).join(', ') : ''}, back about ${j.at ? clock(j.at) : ''}` };
     }
     case 'coming': case 'checkin': case 'delivery': {
       const ts = j.trips || [], t0 = ts[0], supplier = t0 && t0.runnerId === '__supplier__';
       const bought = ts.filter((t) => t.status === 'collected' || t.lines.every((l) => l.gotQty != null)).length;
       const lines = ts.flatMap((t) => t.lines.filter((l) => !l.notFound));
-      if (supplier) return { icon: 'tray-in', tone: 'info', title: `${t0.supplierName} · delivery`, sub: `${j.ready ? 'at the gate' : clock(j.at ?? now)} · ${lines.map((l) => `${l.qty} ${l.unit}`).join(' · ')}`, act: j.ready ? 'Check in' : 'Look', label: `${t0.supplierName} delivery, ${j.ready ? 'at the gate' : 'about ' + clock(j.at ?? now)}` };
+      if (supplier) return { icon: 'tray-in', tone: 'info', title: `${t0.supplierName} · delivery`, sub: `${j.ready ? 'at the gate' : clock(j.at ?? now)} · ${lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' · ')}`, act: j.ready ? 'Check in' : 'Look', label: `${t0.supplierName} delivery, ${j.ready ? 'at the gate' : 'about ' + clock(j.at ?? now)}` };
       const name = tripName(b, j);
       return j.ready
         ? { icon: 'tray-in', tone: 'info', title: `${name} back`, sub: `at the yard · ${counted(lines.length, 'line')}`, act: 'Check in', label: `Check in ${name}, ${counted(lines.length, 'line')}` }
@@ -163,7 +160,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
       const days = it ? countAge(it.countedAt, now) : null, letter = aisleLetter(b, j.aisle || null);
       return { icon: 'count', tone: 'warn', title: `Count · aisle ${letter}`, sub: `${j.aisle}${days != null ? ` · ${counted(days, 'day')}` : ''}`, act: 'Count', label: `Count aisle ${letter}, ${j.aisle}${days != null ? `: not counted for ${counted(days, 'day')}` : ''}` };
     }
-    case 'load': return { icon: 'trolley', tone: 'info', title: 'To load', sub: o ? `${orderNo(o.id)} · bay ${o.bay ?? '—'}` : '', act: 'Load', label: 'Open To load' };
+    case 'load': return { icon: 'trolley', tone: 'info', title: 'To load', sub: o ? `${orderNo(o.id)}${o.bay != null ? ` · bay ${o.bay}` : ''}` : '', act: 'Load', label: 'Open To load' };
     case 'door': {
       const where = o ? (o.deliverTo || '').split(',')[0].trim() : '';
       return { icon: 'truck', tone: 'good', title: `At the door · ${orderNo(j.orderId as number)}`, sub: [o ? shortName(o) : '', where].filter(Boolean).join(' · '), act: 'At the door',

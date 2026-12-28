@@ -8,7 +8,7 @@ import { units } from '../../../../core/manager/decide-stock.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../../core/money.ts';
-import { orderNo } from '../../../../core/names.ts';
+import { orderNo, unitA, unitsOf } from '../../../../core/names.ts';
 import { layLabs, scale as scaleOf, underCost } from '../../../../core/manager/price.ts';
 import type { MLine, MOrder, Tint, UGX } from '../../../../core/manager/types.ts';
 import { TINTS } from '../../../../core/names.ts';
@@ -30,7 +30,7 @@ export function ItemCard(p: { l: MLine; price: UGX | null; sub: string }): JSX.E
     <div class="mg-pc-item">
       <div class="t"><b>{p.l.name} · <span class="mg-mono">{`${p.l.qty} ${units(p.l.qty, p.l.unit)}`}</span></b><span>{p.sub}</span></div>
       {p.price != null
-        ? <div class="f"><b class="mg-mono">{money(Math.round(p.price * p.l.qty))}</b><span class="mg-mono">{`${money(p.price)} a ${p.l.unit}`}</span></div>
+        ? <div class="f"><b class="mg-mono">{money(Math.round(p.price * p.l.qty))}</b><span class="mg-mono">{`${money(p.price)} a ${unitA(p.l.unit)}`}</span></div>
         : <div class="f"><b class="soon">{PRICE_COMING}</b></div>}
     </div>
   );
@@ -54,7 +54,7 @@ export function PriceScale(p: { cost: UGX; marks: Mark[]; zone?: boolean; band?:
   const at = scaleOf([p.cost, ...p.marks.map((m) => m.v), ...(p.band || [])]);
   const c = at(p.cost);
   return (
-    <div class="mg-pc-scale" role="img" aria-label={p.label}>
+    <div class={'mg-pc-scale' + (p.zone ? ' z' : '')} role="img" aria-label={p.label}>
       <div class="mg-pc-track">
         <div class="bar">
           <i class="zone" style={{ width: `${c}%` }} />
@@ -81,7 +81,7 @@ export interface Fact { k: string; v: string; tone?: 'good' | 'warn' | 'bad' }
 export function ScaleCard(p: { title?: string; unit?: string; children: JSX.Element; facts?: Fact[] }): JSX.Element {
   return (
     <div class="mg-pc-card">
-      {p.title && <div class="h"><b>{p.title}</b>{p.unit && <span class="mg-mono">{`UGX a ${p.unit}`}</span>}</div>}
+      {p.title && <div class="h"><b>{p.title}</b>{p.unit && <span class="mg-mono">{`UGX a ${unitA(p.unit)}`}</span>}</div>}
       {p.children}
       {p.facts && (
         <div class="facts">
@@ -121,7 +121,7 @@ function Pad(p: PadProps): JSX.Element {
   const v = d ? Number(d) : null;
   const under = p.what === 'price' && v != null && underCost(v, p.floor);
   const diff = v == null ? undefined : under ? `under ${money(p.floor)}` : p.what === 'price' && p.shop != null && v !== p.shop ? signed(v - p.shop) : undefined;
-  const word = p.what === 'cost' ? `Cost, a ${p.l.unit}` : `Price, a ${p.l.unit}`;
+  const word = p.what === 'cost' ? `Cost, a ${unitA(p.l.unit)}` : `Price, a ${unitA(p.l.unit)}`;
   return (
     <LightSheet eyebrow={`${orderNo(p.o.id)} · ${p.o.customerName}`} title={`${p.what === 'cost' ? 'Cost' : 'Price'} · ${p.l.name}`} onClose={sheet.close} pad="10px 16px 20px"
       foot={<Button h={52} fs={15} state={v == null || under ? 'disabled' : 'idle'} icon="check" onClick={() => { if (v != null && !under) { sheet.close(); p.onUse(v); } }}>
@@ -130,7 +130,7 @@ function Pad(p: PadProps): JSX.Element {
       <div class={under ? 'mg-pc-under' : ''}>
         <PriceField label={word} value={v == null ? '—' : v} diff={diff} />
       </div>
-      {p.what === 'price' && v != null && <Outcome words={`${p.l.qty} ${p.l.unit} come to`} was={p.was ?? undefined} now={Math.round(v * p.l.qty)} />}
+      {p.what === 'price' && v != null && <Outcome words={`${p.l.qty} ${unitsOf(p.l.qty, p.l.unit)} come to`} was={p.was ?? undefined} now={Math.round(v * p.l.qty)} />}
       <Keypad value={d} onChange={setD} max={8} />
     </LightSheet>
   );

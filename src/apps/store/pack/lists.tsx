@@ -4,6 +4,7 @@
  * the aisle's square, the name, "2 bag · aisle B", and what the row ends in (a tick, a lock, a box
  * to tick). And the from → to card (PK10 bay → shelf, PK15 bay → To pack).
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { aisleOf } from '../../../core/store/pack.ts';
 import type { YardBooks, YardLine } from '../../../core/store/types.ts';
@@ -25,7 +26,7 @@ export function LinesCard(p: { b: YardBooks; title: string; bar?: ('on' | 'amber
         return (
           <div key={r.l.idx} class="pk-list-r">
             <span aria-hidden="true" class="pk-list-i" style={{ background: `linear-gradient(145deg, ${k.soft} 0%, #FFFFFF 150%)` }}><Duo i={k.i} size={20} color={k.ink} /></span>
-            <span class="pk-list-t"><b>{r.l.name}</b><span class="mono">{`${r.qty ?? r.l.qty} `}<span class="pk-sans">{r.l.unit}</span>{a ? ` · aisle ${a.letter}` : ''}</span></span>
+            <span class="pk-list-t"><b>{r.l.name}</b><span class="mono">{`${r.qty ?? r.l.qty} `}<span class="pk-sans">{unitsOf(r.qty ?? r.l.qty, r.l.unit)}</span>{a ? ` · aisle ${a.letter}` : ''}</span></span>
             {r.end}
           </div>
         );

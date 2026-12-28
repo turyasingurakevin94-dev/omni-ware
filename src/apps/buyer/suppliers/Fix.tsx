@@ -8,7 +8,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { phoneOk, phoneText } from '../../../core/names.ts';
+import { phoneOk, phoneText, unitA } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { AisleIcon, Icon } from '../../../ui/icons.tsx';
@@ -85,7 +85,7 @@ export function Fix(p: { params: Record<string, unknown> }): JSX.Element {
           {price && x ? <span class="ow-b-suppliers-fix-ic"><AisleIcon aisle={x.price.item} size={22} color="#1C2233" /></span> : <SupTile name={s.name} size={44} />}
           <span class="ow-b-suppliers-fix-ht">
             <h2>{price && x ? x.price.item : s.name}</h2>
-            <span>{price && x ? `${s.name} · per ${x.price.unit}` : `${s.place} · supplier`}</span>
+            <span>{price && x ? `${s.name} · per ${unitA(x.price.unit)}` : `${s.place} · supplier`}</span>
           </span>
           <button type="button" class="ow-x-tile" aria-label="Close" onClick={() => nav.back()}><Icon name="close" size={16} stroke={2.2} /></button>
         </div>

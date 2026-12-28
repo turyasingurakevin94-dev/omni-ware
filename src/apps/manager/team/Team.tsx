@@ -53,7 +53,7 @@ function Hero(p: { b: ManagerBooks }): JSX.Element {
         <span class="mg-team-foot">
           {none ? <><span>No goal set · <b class="mg-mono">{pc.daysLeft}</b>{' days left'}</span><b class="down">Set a goal ›</b></> : <>
           <span><b class="mg-mono">{`${Math.round(x.pct * 100)}%`}</b>{' of '}<b class="mg-mono">{short(goal)}</b>{' · '}<b class="mg-mono">{pc.daysLeft}</b>{' days left'}</span>
-          <span class={'mg-mono ' + (x.ahead >= 0 ? 'up' : 'down')}>{x.ahead >= 0 ? `+${inM(x.ahead)} ahead` : `−${inM(-x.ahead)} behind`}</span>
+          <span class={'mg-mono ' + (x.ahead >= 0 ? 'up' : 'down')}>{x.ahead >= 0 ? `+${inM(x.ahead)} ahead` : `${inM(-x.ahead)} behind`}</span>
           </>}
         </span>
       </button>

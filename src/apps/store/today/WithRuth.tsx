@@ -4,7 +4,7 @@
  * Blind: a count shows only what was counted, never the books.
  */
 import type { JSX } from 'preact';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { personFace, shortName, whoIs } from '../../../core/store/faces.ts';
 import { withRuth, type RuthItem } from '../../../core/store/ruth.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
@@ -33,7 +33,7 @@ function say(x: RuthItem, b: YardBooks, n: number): Said {
   const o = x.order, d = (ms: number | null | undefined) => (ms == null ? '' : when(ms, n).split(' ')[0] === when(ms, n) ? clock(ms) : when(ms, n).split(' ')[0]);
   switch (x.kind) {
     case 'return': {
-      const r = x.ret!, s = whoIs(b, r.by), q = r.lines.map((l) => `${l.qty} ${l.unit}`).join(' + '), acc = b.people.find((p) => p.role === 'accounts');
+      const r = x.ret!, s = whoIs(b, r.by), q = r.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + '), acc = b.people.find((p) => p.role === 'accounts');
       return { icon: 'return', tone: 'info', title: `Return · ${orderNo(r.orderId)}${o ? ` ${shortName(o)}` : ''}`, sub: `${when(r.createdAt, n)} · ${q} ${(r.reason || '').split(' ')[0].toLowerCase()}`,
         act: { word: 'Gate', on: () => nav.push('in/return', { order: r.orderId }) },
         steps: [{ word: `${s ? firstWord(s.name) : 'Sales'} asked`, sub: d(r.createdAt), state: 'done', icon: 'check' }, { word: 'You check', sub: r.dueAt ? `~${clock(r.dueAt)}` : 'at the gate', state: 'now', icon: 'gate' },
@@ -116,7 +116,7 @@ export function WithRuth(): JSX.Element {
       <PageHead title={`With ${rn}`} count={wr.length} onBack={() => nav.back()}>
         <div class={cx('st-ruth-who', open ? 'some' : 'none')}>
           {ruth && <span class="st-al-f"><span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 40, font: 13 })}>{ruth.initials}</span><span aria-hidden="true" class="st-on navy" /></span>}
-          <span class="st-al-t"><span class="big w">{ruth ? ruth.name : 'The manager'}</span><span class="on">Manager · on now · she decides</span></span>
+          <span class="st-al-t"><span class="big w">{ruth ? ruth.name : 'The manager'}</span><span class="on">Manager · on now</span></span>
           {ruth && ruth.phone && <Tap href={'tel:' + ruth.phone.replace(/\s/g, '')} label={`Call ${ruth.name}`} class="st-ruth-call"><Icon name="phone" size={20} stroke={2} /></Tap>}
         </div>
         <span aria-hidden="true" class="st-ruth-bar">{[...yours.map(() => 'y'), ...wr.map(() => 'w'), ...ans.map(() => 'a')].map((x, i) => <span key={i} class={x} />)}</span>

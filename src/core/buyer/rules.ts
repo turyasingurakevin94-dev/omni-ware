@@ -17,7 +17,7 @@
  *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
  */
 import { LINE_WORD, lineWord } from '../lineword.ts';
-import { phone9 } from '../names.ts';
+import { phone9, unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
 import type { BLine, BOrder, BuyerBooks, Carton, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
 
@@ -138,9 +138,12 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
  */
 export const UNIT = { tile: 'supplier', checking: 'order', needs: 'job', stop: 'stop', record: 'ask' } as const;
 
+/** Something on it for the Buyer: a line from a supplier (or a hold, or a test, that he is told about). An order all from our shelf is not his. */
+export const buysFor = (o: BOrder): boolean => !!o.hold || !!o.test || !!o.cancelled || o.lines.some((l) => !l.removed);
+
 /** Still in Checking: a draft with a line not found yet, oldest first (Orders' head and Today's "On the move"). */
 export function checking(b: BuyerBooks): BOrder[] {
-  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o)).sort((x, y) => x.placedAt - y.placedAt);
+  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o) && buysFor(o)).sort((x, y) => x.placedAt - y.placedAt);
 }
 
 /** Needs you: one job per row Today draws — each supplier to ask, each line with no supplier, each Not found line. */
@@ -327,7 +330,7 @@ export function intlPhone(p: string): string {
 
 /** The WhatsApp message one Ask sends: every line of that supplier, all orders together. */
 export function askMessage(supplier: Supplier, lines: BLine[], shop: string): string {
-  const rows = lines.map((l) => `- ${l.name}: ${l.qty} ${l.unit}`);
+  const rows = lines.map((l) => `- ${l.name}: ${l.qty} ${unitsOf(l.qty, l.unit)}`);
   return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...rows].join('\n');
 }
 

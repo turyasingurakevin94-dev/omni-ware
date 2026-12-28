@@ -6,6 +6,7 @@
  * waits per item: counting it again replaces the one with Ruth when it is sent (DATA-01; W20, W20a).
  * shelf/count { aisle } is the aisle count (AisleCount.tsx, SH14).
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock } from '../../../core/time.ts';
@@ -71,10 +72,10 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
   };
   if (s.phase === 'sent') {
     return (
-      <SentMoment title={`Sent to ${first(ruth.name)}`} who={ruth} what={`${total} ${it.unit} · ${clock(sentAt)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
+      <SentMoment title={`Sent to ${first(ruth.name)}`} who={ruth} what={`${total} ${unitsOf(total, it.unit)} · ${clock(sentAt)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
         steps={[
           { icon: 'send', title: `Sent to ${first(ruth.name)}`, sub: `${clock(sentAt)} · ${shortName(it.name)} · blind` },
-          { icon: 'clock', title: `${first(ruth.name)} checks it against the shelf`, sub: 'now · she accepts it or asks again' },
+          { icon: 'clock', title: `${first(ruth.name)} checks it against the shelf`, sub: 'now · accepted, or counted again' },
           { icon: 'tally', title: 'The shelf takes your count', sub: 'a push tells you either way' },
         ]}
         hears={[[ruth, 'gets a push', true], ...(joseph ? [[joseph, 'in the log only', false] as [typeof joseph, string, boolean]] : [])]} />
@@ -126,7 +127,7 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
               })}
               <div class="sh-mv">
                 <span aria-hidden="true" class="sh-mv-i" style={{ background: '#F1EEE8', color: '#5F6980' }}><Icon name="tally" size={16} stroke={2} /></span>
-                <span class="sh-mv-t"><span>Your count now</span><span class="mono">{`not sent · ${L.map((l, i) => `${values[i] || 0} ${l.unit}`).join(' + ')}`}</span></span>
+                <span class="sh-mv-t"><span>Your count now</span><span class="mono">{`not sent · ${L.map((l, i) => `${values[i] || 0} ${unitsOf(values[i] || 0, l.unit)}`).join(' + ')}`}</span></span>
                 <Avatar initials={b.me.initials} tint="t4" size={24} font={11} />
               </div>
             </div>
@@ -138,7 +139,7 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
             {s.phase === 'held' && <UndoPill />}
             {s.phase === 'kept' ? <KeptCard to={first(ruth.name)} onRemove={s.remove} />
               : s.phase === 'failed' ? <NotSaved sub={<>Your <Nums text={`${total}`} /> {it.unit} is kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
-              : <SendButton label={any ? `Send to ${first(ruth.name)} · ${total} ${it.unit}` : `Send to ${first(ruth.name)}`} state={s.phase === 'held' ? 'sending' : any ? 'idle' : 'disabled'}
+              : <SendButton label={any ? `Send to ${first(ruth.name)} · ${total} ${unitsOf(total, it.unit)}` : `Send to ${first(ruth.name)}`} state={s.phase === 'held' ? 'sending' : any ? 'idle' : 'disabled'}
                 onClick={() => send(again || (waiting && waiting.status === 'sent') ? waiting : null)} />}
           </>
         )}

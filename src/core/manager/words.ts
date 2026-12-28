@@ -156,6 +156,7 @@ export function whoSee(names: string[]): string {
 /** "1 h 05", "25 m", "3 h", "2 d": how long an ask has waited (the age chip). */
 export function waited(fromMs: number, nowMs: number): string {
   const m = Math.max(0, Math.round((nowMs - fromMs) / 60000));
+  if (m < 1) return 'now';
   if (m < 60) return `${m} m`;
   const h = Math.floor(m / 60), r = m % 60;
   if (h < 24) return r ? `${h} h ${String(r).padStart(2, '0')}` : `${h} h`;

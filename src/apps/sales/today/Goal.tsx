@@ -35,7 +35,7 @@ function Dial(p: { sold: number; move: number; target: number; pace: number; pct
         <circle cx="100" cy="100" r={R} fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round" stroke-dasharray={`${done.toFixed(1)} ${C.toFixed(1)}`} transform="rotate(-90 100 100)" />
         <circle cx="100" cy="100" r="66" fill="rgba(255,255,255,.04)" />
         <line x1={x(72)} y1={y(72)} x2={x(96)} y2={y(96)} stroke="#F5B26B" stroke-width="3" stroke-linecap="round" />
-        <text x={x(105)} y={(Number(y(105)) + 5).toFixed(1)} text-anchor={Math.sin(a) < 0 ? 'end' : 'start'} font-family="Figtree" font-size="14" font-weight="700" fill="#F5B26B">pace</text>
+        <text x={x(105)} y={(Number(y(105)) + 5).toFixed(1)} text-anchor={Math.sin(a) < 0 ? 'end' : 'start'} font-family="Figtree, system-ui, sans-serif" font-size="14" font-weight="700" fill="#F5B26B">pace</text>
       </svg>
       <span class="td-goal-in"><span class="mono">{`${p.pct}%`}</span><span class="mono"><span>{money(p.sold)}</span></span><span class="mono">{`of ${money(p.target)}`}</span></span>
     </div>

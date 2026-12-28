@@ -139,10 +139,7 @@ export function orderView(o: BOrder, b: BuyerBooks, now: Ms): OrderView {
   };
 }
 
-/** Still in Checking: a draft with a line not found yet. Oldest first. */
-export function checking(b: BuyerBooks): BOrder[] {
-  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o)).sort((x, y) => x.placedAt - y.placedAt);
-}
+export { checking } from '../../../core/buyer/rules.ts';
 
 /** Left Checking: every line found (the server moves it to Buying), not yet on a trip. */
 export function buying(b: BuyerBooks): BOrder[] {

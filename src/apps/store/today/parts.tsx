@@ -54,7 +54,7 @@ export function YardHead(p: { jobs: Job[]; done: number; onSince: number | null;
             {!clear && !p.first && <span><span aria-hidden="true" class="dt r" /><b class="mono">{r}</b>ready</span>}
             {!clear && !p.first && <span><span aria-hidden="true" class="dt l" /><b class="mono">{l}</b>later</span>}
           </span>
-          <span class="st-yleg-r">{p.first ? 'day 1' : <>on since <span class="mono">{p.onSince ? clock(p.onSince) : '—'}</span></>}<Icon name="chevron-right" size={14} stroke={2.4} style={{ opacity: 0.7 }} /></span>
+          <span class="st-yleg-r">{p.first ? 'day 1' : !p.onSince ? null : <>on since <span class="mono">{p.onSince ? clock(p.onSince) : '—'}</span></>}<Icon name="chevron-right" size={14} stroke={2.4} style={{ opacity: 0.7 }} /></span>
         </span>
       </Tap>
     </>
@@ -130,7 +130,7 @@ export function DoneRow(p: { d: Done; b: YardBooks }): JSX.Element {
   switch (d.kind) {
     case 'packed': title = `Packed · ${orderNo(o.id)}`; faces = sellers; word = isPickup(o, b.customers) ? 'Ready to collect' : 'Packed'; break;
     case 'checked-in': icon = 'tray-in'; title = d.trips && d.trips[0].runnerId === '__supplier__' ? `Checked in · ${d.trips[0].supplierName}` : 'Checked in · trip'; sub = `${clock(d.at)} · ${counted(d.lines || 0, 'line')}`; faces = runner ? [personFace(runner) as Face] : []; word = 'Checked in'; break;
-    case 'loaded': icon = 'truck'; title = `Loaded · ${d.name}`; sub = `${clock(d.at)} · ${counted(d.orders.length, 'order')}`; faces = sellers; word = 'On the road'; break;
+    case 'loaded': icon = 'truck'; title = d.name ? `Loaded · ${d.name}` : 'Loaded'; sub = sellers.length > 2 ? counted(d.orders.length, 'order') : `${clock(d.at)} · ${counted(d.orders.length, 'order')}`; faces = sellers; word = 'On the road'; break;
     case 'handed-over': icon = 'gate'; title = 'Handed over'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
     case 'delivered': icon = 'truck'; title = `Delivered · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
     case 'counted': icon = 'count'; title = `Counted · ${itemWord(d.name || '').replace(/ G\d+$/, '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? 'Ruth looks' : 'Accepted'; break;
@@ -141,7 +141,7 @@ export function DoneRow(p: { d: Done; b: YardBooks }): JSX.Element {
     <div class="st-done">
       <IconTile tone="good" icon={icon} size={38} iconSize={18} />
       <span class="st-need-t"><span>{title}</span><span class="mono">{sub}</span></span>
-      <span class="st-sees">{faces.length > 0 && <FaceStack faces={faces} ground="#F1EEE8" />}{word}</span>
+      <span class="st-sees">{faces.length > 0 && <FaceStack faces={faces} max={2} ground="#F1EEE8" />}{word}</span>
     </div>
   );
 }

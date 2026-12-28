@@ -6,6 +6,7 @@
  * whose count waits with Ruth says this count replaces it). Keep for later keeps it on this phone; Send to Ruth
  * opens when every item is counted or not found (a partial count rides what could not be found apart, Pre 1).
  */
+import { plural, unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { aislePlace, aisleName, countLine, inLineUnit, levelsOf, spotPlace, waitingFor, type Level } from '../../../core/store/counts.ts';
@@ -42,7 +43,7 @@ function Box(p: { value: number | null; unit: string; label: string; onChange: (
   );
 }
 
-const shown = (L: Level[], v: (number | null)[], unit: string) => (L.length > 1 ? `${L.map((l, i) => `${v[i] || 0} ${l.unit}`).join(' + ')} → ${inLineUnit(L, v)} ${unit}` : `${v[0] || 0} ${unit}`);
+const shown = (L: Level[], v: (number | null)[], unit: string) => (L.length > 1 ? `${L.map((l, i) => `${v[i] || 0} ${unitsOf(v[i] || 0, l.unit)}`).join(' + ')} → ${inLineUnit(L, v)} ${unitsOf(inLineUnit(L, v), unit)}` : `${v[0] || 0} ${unitsOf(v[0] || 0, unit)}`);
 
 export function AisleCount(p: { aisle: string }): JSX.Element {
   const b = books.value as YardBooks, at = now.value, a = aislesOf(b, at).find((x) => x.name === p.aisle);
@@ -67,8 +68,8 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
   };
   if (s.phase === 'sent') {
     return (
-      <SentMoment title={`Sent to ${ruth.name.split(' ')[0]}`} who={ruth} what={`aisle ${a.letter} · ${counted.length} items`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
-        steps={[{ icon: 'send', title: `Sent to ${ruth.name.split(' ')[0]}`, sub: `aisle ${a.letter} · blind` }, { icon: 'clock', title: `${ruth.name.split(' ')[0]} checks it against the shelf`, sub: 'now · she accepts it or asks again' }, { icon: 'tally', title: 'The shelf takes your count', sub: 'a push tells you either way' }]}
+      <SentMoment title={`Sent to ${ruth.name.split(' ')[0]}`} who={ruth} what={`aisle ${a.letter} · ${counted.length} ${plural(counted.length, 'item')}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
+        steps={[{ icon: 'send', title: `Sent to ${ruth.name.split(' ')[0]}`, sub: `aisle ${a.letter} · blind` }, { icon: 'clock', title: `${ruth.name.split(' ')[0]} checks it against the shelf`, sub: 'now · accepted, or counted again' }, { icon: 'tally', title: 'The shelf takes your count', sub: 'a push tells you either way' }]}
         hears={[[ruth, 'gets a push', true]]} />
     );
   }
@@ -81,7 +82,7 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
           <span aria-hidden="true" class="sh-grab" />
           <div class="sh-head-row">
             <span aria-hidden="true" class="sh-ac-l"><b class="mono">{a.letter}</b></span>
-            <div class="sh-head-t"><span class="sh-ac-t">{`Count aisle ${a.letter}`}</span><span>{a.name} · <span class="mono">{items.length}</span> items · blind</span></div>
+            <div class="sh-head-t"><span class="sh-ac-t">{`Count aisle ${a.letter}`}</span><span>{a.name} · <span class="mono">{items.length}</span>{` ${plural(items.length, 'item')} · blind`}</span></div>
             <button type="button" class="sh-x" aria-label="Close" onClick={() => nav.tab('shelf')}><Icon name="close" size={16} stroke={2.2} /></button>
           </div>
           <div role="img" aria-label={`${n.counted} counted, ${n.missing} can't find, ${n.left} to go`} class="sh-ac-tiles">
@@ -129,7 +130,7 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
                   </Tap>
                 );
               })}
-              {toGo.length > (page === 1 ? 1 : 1 + (page - 1) * 30) && <button type="button" class="sh-ac-more" onClick={() => setPage(page + 1)}>Show 30 more <Icon name="chevron-down" size={16} stroke={2.2} /></button>}
+              {toGo.length > (page === 1 ? 1 : 1 + (page - 1) * 30) && <button type="button" class="sh-ac-more" onClick={() => setPage(page + 1)}>{`Show ${Math.min(30, toGo.length - (page === 1 ? 1 : 1 + (page - 1) * 30))} more `}<Icon name="chevron-down" size={16} stroke={2.2} /></button>}
             </div>
           )}
         </div>

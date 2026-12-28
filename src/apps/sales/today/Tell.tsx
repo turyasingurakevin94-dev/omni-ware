@@ -6,7 +6,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { money, orderTotal } from '../../../core/money.ts';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { newPricesSaid, priceUntold } from '../../../core/orders.ts';
 import { clock, replyWindow } from '../../../core/time.ts';
 import type { Books, ChatBooks, Order } from '../../../core/types.ts';
@@ -105,7 +105,7 @@ function TellSheet(p: { i: number }): JSX.Element {
           <div key={l.lineId} class="td-tell-line">
             <ItemSquare aisle={it ? it.aisle : ''} size={40} />
             <span class="td-tell-lt"><span>{l.name}</span>
-              <span class="mono">{`${l.qty} `}<span class="ow-word">{l.unit}</span>{' × '}{r.was ? <s>{money(r.was)}</s> : 'no price'}{' → '}<b>{money(r.price)}</b></span></span>
+              <span class="mono">{`${l.qty} `}<span class="ow-word">{unitsOf(l.qty, l.unit)}</span>{' × '}{r.was ? <s>{money(r.was)}</s> : 'no price'}{' → '}<b>{money(r.price)}</b></span></span>
             {by && <span class="td-tell-by"><Avatar initials={by.initials} tint={by.tint} size={24} style={PLAIN} />{firstWord(by.name)}</span>}
           </div>
         ); })}

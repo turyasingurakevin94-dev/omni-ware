@@ -2,6 +2,7 @@
  * The Customers list's bodies, one per filter (CU01–CU08). Each row acts
  * where it stands: Take payment from the row, WhatsApp from the row.
  */
+import { Calm } from '../../../ui/Calm.tsx';
 import { billNo } from '../../../core/owing.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -90,6 +91,7 @@ export function DueBody(p: { d: ListData; a: Acts; day: Day | null }): JSX.Eleme
           <CustomerRow key={w.c.id} {...face(w)} name={w.c.name} sub={dueSub(w, true)} subTone={w.r.tone === 'late' ? 'late' : w.r.tone === 'due' ? 'due' : null}
             fig={w.m.owes > 0 ? shortMoney(w.m.owes) : null} word="owes" act="wa" on={() => a.open(w.c)} onAct={() => a.wa(w.c)} />
         ))}</Card>}
+        {!reach.length && <Calm icon="calendar" title={p.day ? `Nobody is due on ${weekday(p.day)}` : 'Nobody is due today'} sub={!p.day && comingAll.length ? `${counted(comingAll.length, 'customer')} coming up` : undefined} />}
       </div>
       {!p.day && comingAll.length > 0 && (
         <div class="cu-grp"><Group dot="#9AA1AE" title="Coming up" count={comingAll.length} />
@@ -106,9 +108,12 @@ export function DueBody(p: { d: ListData; a: Acts; day: Day | null }): JSX.Eleme
   );
 }
 
+/** How many names All opens with: enough to scroll through, the rest under Show more. */
+const FIRST = 12;
+
 /** All (CU04): gone quiet first, with one hello for all of them, then everyone A–Z with a letter rail. */
 export function AllBody(p: { d: ListData; a: Acts; onHello: () => void; sending: boolean }): JSX.Element {
-  const { d, a } = p, [show, setShow] = useState(4), [letter, setLetter] = useState<string | null>(null);
+  const { d, a } = p, [show, setShow] = useState(FIRST), [letter, setLetter] = useState<string | null>(null);
   const everyone = d.all.slice().sort((x, y) => x.c.name.localeCompare(y.c.name));
   const letters = [...new Set(everyone.map((w) => w.c.name[0].toUpperCase()))];
   const from = letter ? everyone.findIndex((w) => w.c.name[0].toUpperCase() === letter) : 0;
@@ -126,7 +131,7 @@ export function AllBody(p: { d: ListData; a: Acts; onHello: () => void; sending:
           </Card></div>
           <nav aria-label="Jump to a letter" class="cu-rail">
             {letters.slice(Math.max(0, letters.indexOf(cur || letters[0])), Math.max(0, letters.indexOf(cur || letters[0])) + 5).map((l) => (
-              <button key={l} type="button" aria-label={`Jump to ${l}`} class={l === cur ? 'on' : undefined} onClick={() => { setLetter(l); setShow(4); }}>{l}</button>
+              <button key={l} type="button" aria-label={`Jump to ${l}`} class={l === cur ? 'on' : undefined} onClick={() => { setLetter(l); setShow(FIRST); }}>{l}</button>
             ))}
           </nav>
         </div></div>
@@ -141,7 +146,7 @@ function QuietCard(p: { d: ListData; onHello: () => void; sending: boolean; word
     <div class="cu-grp"><Group dot="#8E2A22" title="Gone quiet" count={d.quiet.length} right="worth a hello" />
       <div class="cu-quiet">
         <div><span aria-hidden="true" class="cu-ghosts s30">{d.quiet.slice(0, 4).map((_, i) => <span key={i} style={{ background: GHOST[i % 4] }} />)}{d.quiet.length > 4 && <span class="more mono">{`+${d.quiet.length - 4}`}</span>}</span>
-          <span>{p.words || `${d.quiet.length} regulars · twice their usual gap or more`}</span></div>
+          <span>{p.words || `${counted(d.quiet.length, 'regular')} · twice their usual gap or more`}</span></div>
         <button type="button" class="cu-hello" disabled={p.sending} onClick={p.onHello}><Duo i={phWhatsapp} size={20} color="#FFFFFF" />{p.sending ? 'Sending…' : `Say hi to all ${d.quiet.length}`}</button>
       </div></div>
   );
@@ -151,9 +156,10 @@ function QuietCard(p: { d: ListData; onHello: () => void; sending: boolean; word
 export function QuietBody(p: { d: ListData; a: Acts; onHello: () => void; sending: boolean }): JSX.Element {
   const { d, a } = p, rows = d.quiet.slice().sort((x, y) => x.r.toDue - y.r.toDue);
   const now = (w: Who) => (w.r.every || 0) - w.r.toDue, scale = Math.max(1, ...rows.map(now));
+  if (!rows.length) return <Calm title="Nobody has gone quiet" sub="Every regular is buying as usual" />;
   return (
     <>
-      <QuietCard d={d} onHello={p.onHello} sending={p.sending} words={`${d.quiet.length} regulars`} />
+      <QuietCard d={d} onHello={p.onHello} sending={p.sending} words={counted(d.quiet.length, 'regular')} />
       <div class="cu-grp"><Group title="Longest gap first" count={rows.length} />
         <Card>{rows.map((w) => <QuietRow key={w.c.id} {...face(w)} name={w.c.name} sub={dueSub(w, false)} subTone="quiet" act="wa" on={() => a.open(w.c)} onAct={() => a.wa(w.c)}
           every={w.r.every || 0} now={now(w)} scale={scale} />)}</Card></div>

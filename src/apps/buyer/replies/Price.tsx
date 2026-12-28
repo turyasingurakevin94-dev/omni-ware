@@ -20,7 +20,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { askGroups, farFromList, replyRows, tiles, WORD, type LineRef } from '../../../core/buyer/rules.ts';
 import type { PriceAnswer } from '../../../core/buyer/source.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
-import { counted, orderNo } from '../../../core/names.ts';
+import { counted, orderNo, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
@@ -56,7 +56,7 @@ function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: 
     <div class={cx('ow-b-replies-pline', (over || far) && 'over')}>
       <div class="ow-b-replies-ptop">
         {m && <Avatar initials={m.initials} tint={m.tint} size={26} />}
-        <span class="ow-b-replies-who"><b>{l.name}</b><span class="mono">{`${orderNo(o.id)} · ${l.qty} ${l.unit} · ${sells}`}</span></span>
+        <span class="ow-b-replies-who"><b>{l.name}</b><span class="mono">{`${orderNo(o.id)} · ${l.qty} ${unitsOf(l.qty, l.unit)} · ${sells}`}</span></span>
         <span class="ow-b-replies-list"><span>{list ? 'List' : 'Cost'}</span><span class="mono">{fig(list ? list.price : l.cost)}</span></span>
       </div>
       <div class="ow-b-replies-prow">

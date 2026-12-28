@@ -32,7 +32,7 @@ async function sell(open) {
   const flat = lines.map((s) => s.replace(/\s+/g, ' '));
   const total = 20 * CEMENT + NAILS_CTN;
   check(flat.length === 2, 'sell: the order has 2 lines', flat.join(' / '));
-  check(flat.some((s) => s.includes('Cement · Hima 50kg') && s.includes('20 bag × 33,500') && s.includes(money(20 * CEMENT))), 'sell: Cement · Hima 50kg 20 bag × 33,500 = 670,000', flat.join(' / '));
+  check(flat.some((s) => s.includes('Cement · Hima 50kg') && s.includes('20 bags × 33,500') && s.includes(money(20 * CEMENT))), 'sell: Cement · Hima 50kg 20 bags × 33,500 = 670,000', flat.join(' / '));
   check(flat.some((s) => s.includes('Wire nails 4" · 25kg ctn') && s.includes('1 ctn × 96,000')), 'sell: Wire nails 4" · 25kg ctn 1 ctn × 96,000 (from the aisle)', flat.join(' / '));
   const before = await text();
   check(before.includes(money(total)), `sell: the foot says ${money(total)}`, before.slice(-300));
@@ -84,7 +84,7 @@ async function sell(open) {
   await u.tap({ text: 'Zawaina hinge, normal 4 inch' });
   await u.tap('By the carton of 50, 85,000 a carton');
   let ut = await u.text();
-  u.check(/2 carton × 85,000/.test(ut) && /170,000/.test(ut) && /1 carton = 50 pair · 100 pair in all/.test(ut.replace(/\s+/g, " ")), 'SL42: 60 pair by the carton is 2 carton × 85,000 = 170,000, "1 carton = 50 pair · 100 pair in all"', ut.slice(0, 500));
+  u.check(/2 cartons × 85,000/.test(ut) && /170,000/.test(ut) && /1 carton = 50 pair · 100 pair in all/.test(ut.replace(/\s+/g, " ")), 'SL42: 60 pair by the carton is 2 carton × 85,000 = 170,000, "1 carton = 50 pair · 100 pair in all"', ut.slice(0, 500));
   await u.tap({ label: 'Fewer cartons' });
   ut = await u.text();
   u.check(/1 carton × 85,000/.test(ut) && (await u.p.locator('.ow-dock-total').innerText()).trim() === '85,000', 'SL42: − makes it 1 carton, and the dock says 85,000', ut.slice(0, 500));

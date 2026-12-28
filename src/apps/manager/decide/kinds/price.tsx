@@ -5,7 +5,7 @@
  * no known cost: "Cost ?" (type it) · Ask Denis, and Price set waits.
  */
 import { money } from '../../../../core/money.ts';
-import { firstWord } from '../../../../core/names.ts';
+import { firstWord, unitA } from '../../../../core/names.ts';
 import { lineAt, markupTicks, oneUnit } from '../../../../core/manager/decide-money.ts';
 import { lineShopPrice, markupOf, pct, priceOutcome, sameGain, shopPriceOf, underCost } from '../../../../core/manager/price.ts';
 import { units } from '../../../../core/manager/decide-stock.ts';
@@ -56,7 +56,7 @@ export function under(c: Ctx<PriceAsk | CounterAsk>, o: MOrder, l: MLine, shop: 
   marks.push({ v: asked, kind: 'their', label: who ? firstWord(who.name) : 'Asked', txt: money(asked), pos: 'up', fill: 'navy', tint: who && who.tint !== 'me' ? who.tint : 'n' });
   if (shop != null) marks.push({ v: shop, kind: 'shop', label: 'Shop\'s', txt: money(shop), pos: 'down', align: 'right' });
   const facts: Fact[] = [
-    { k: `Gain a ${l.unit}`, v: out.gain != null ? money(out.gain) : '?', tone: 'good' },
+    { k: `Gain a ${unitA(l.unit)}`, v: out.gain != null ? money(out.gain) : '?', tone: 'good' },
     { k: 'Under the shop\'s', v: out.underShop != null ? signed(out.underShop) : '?', tone: 'warn' },
     { k: `On ${l.qty} ${units(l.qty, l.unit)}`, v: out.underShopTotal != null ? signed(out.underShopTotal) : '?', tone: 'warn' },
   ];
@@ -190,7 +190,7 @@ function coming(c: C, o: MOrder, l: MLine): KindView {
     { v: hi, kind: 'tick' },
   ];
   const facts: Fact[] = [
-    { k: `Gain a ${l.unit}`, v: money(out.gain), tone: 'good' },
+    { k: `Gain a ${unitA(l.unit)}`, v: money(out.gain), tone: 'good' },
     { k: 'Markup', v: pct(markup) },
     { k: `On ${l.qty} ${units(l.qty, l.unit)}`, v: signed(out.gainTotal || 0), tone: 'good' },
   ];

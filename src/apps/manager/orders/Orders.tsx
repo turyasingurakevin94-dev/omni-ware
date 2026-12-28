@@ -57,7 +57,7 @@ export function Orders(p: { params: Params }): JSX.Element | null {
         <ChipRow label="Show">
           <FilterChip on={f === 'all'} count={all.length} onClick={() => setF('all')}>All</FilterChip>
           <FilterChip on={f === 'stuck'} dot="#8E2A22" count={st.length} onClick={() => setF('stuck')}>Stuck</FilterChip>
-          <FilterChip on={f === 'ruth'} count={all.filter(waits).length} onClick={() => setF('ruth')}>{`${firstWord(b.me.name)} decides`}</FilterChip>
+          <FilterChip on={f === 'ruth'} count={all.filter(waits).length} onClick={() => setF('ruth')}>You decide</FilterChip>
           {lines > 0 && <FilterChip on={f === 'stock'} dot={by ? TINTS[by.tint].fg : undefined} count={lines} onClick={() => setF('stock')}>{by ? `${firstWord(by.name)}'s list` : 'Restock list'}</FilterChip>}
         </ChipRow>
         {f === 'stock' && lines > 0 && (

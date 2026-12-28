@@ -156,9 +156,9 @@ function PaidView(props: { p: Paid }): JSX.Element {
         </div>
       ) : p.fromBooks && p.receipt.state === 'off' ? (p.customerId ? (
         // From the books: the receipt goes when she asks (the old app's "Send the receipt"); a walk-in has no chat to send it to.
-        <div class="cu-rc">
-          <span aria-hidden="true" class="cu-rc-ic"><Icon name="receipt" size={20} stroke={2} /></span>
-          <span class="cu-rc-t"><span>{`Receipt for ${name}`}</span><span>on WhatsApp</span></span>
+        <div class="cu-rc ask">
+          <span class="cu-rc-row"><span aria-hidden="true" class="cu-rc-ic"><Icon name="receipt" size={20} stroke={2} /></span>
+            <span class="cu-rc-t"><span>{`Receipt for ${name}`}</span><span>on WhatsApp</span></span></span>
           <button type="button" class="cu-rc-again" onClick={() => { void sendAgain(); }}><Icon name="send" size={15} stroke={2.2} />Send the receipt</button>
         </div>
       ) : null) : p.receipt.state !== 'off' && p.receipt.state !== 'waiting' && (

@@ -342,7 +342,7 @@ function TeamView(p: { b: Books; cb: ChatBooks; t: number; match: (v: ChatView) 
               <Meter pct={Math.round(Math.min(12, n) / 12 * 100)} w={48} h={6} fill={waiting >= 2 ? '#95530C' : '#0F6B43'} />
               {mgr ? <span>Manager</span> : <span><b class="mono">{n}</b>{` ${plural(n, 'chat')}`}</span>}
               {mgr ? <span>{m.presence === 'on' ? 'on now' : 'away'}</span>
-                : waiting ? <span class="warn"><b class="mono">{waiting}</b>{' waiting'}</span> : <span>none waiting</span>}
+                : waiting ? <span class="warn"><b class="mono">{waiting}</b>{' waiting'}</span> : <span class="clear">all clear</span>}
             </div>
           );
         })}

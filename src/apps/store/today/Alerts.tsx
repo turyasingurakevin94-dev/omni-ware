@@ -44,10 +44,10 @@ export function RuthRow(p: { b: YardBooks; n: number }): JSX.Element {
   const ruth = p.b.people.find((x) => x.role === 'manager'), r = withRuth(p.b, me.value, p.n);
   const yours = r.filter((x) => x.state === 'yours').length, wr = r.filter((x) => x.state === 'with-ruth').length, rn = ruth ? firstWord(ruth.name) : 'Ruth';
   return (
-    <Tap on={() => nav.push('today/with-ruth')} class="st-ruthrow" label={`With ${rn}: ${yours} yours first, ${wr} with her`}>
+    <Tap on={() => nav.push('today/with-ruth')} class="st-ruthrow" label={`With ${rn}: ${yours} yours first, ${wr} to answer`}>
       <span class="st-al-f">{ruth && <span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 40, font: 13, style: { letterSpacing: '-.02em' } })}>{ruth.initials}</span>}<span aria-hidden="true" class="st-on" /></span>
       <span class="st-al-t"><span class="big">{`With ${rn}`}</span>
-        <span>{yours + wr === 0 ? 'nothing waiting on her' : <>{yours > 0 && <span class="w">{`${yours} yours first`}</span>}{yours > 0 && wr > 0 && ' · '}{wr > 0 && `${wr} with her`}</>}</span></span>
+        <span>{yours + wr === 0 ? 'nothing waiting' : <>{yours > 0 && <span class="w">{`${yours} yours first`}</span>}{yours > 0 && wr > 0 && ' · '}{wr > 0 && `${wr} to answer`}</>}</span></span>
       {yours + wr > 0 && <span aria-hidden="true" class="st-ruthbars">{[...Array(yours).fill('y'), ...Array(wr).fill('w')].slice(0, 8).map((x, i) => <span key={i} class={x} />)}</span>}
       <span aria-hidden="true" class="ow-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
     </Tap>
@@ -69,7 +69,9 @@ export function Alerts(): JSX.Element {
   const pos = (ms: number) => `${(Math.max(0, Math.min(1, (ms - t0) / span)) * 100).toFixed(1)}%`;
   const marks = todays.slice().sort((x, y) => x.a.at - y.a.at), xs = spread(marks.map((m) => m.a.at), (ms) => Math.max(0, Math.min(1, (ms - t0) / span)) * w);
   const hours: number[] = [];
-  for (let h = t0 + 3600e3; h < n - 900e3; h += 3600e3) hours.push(h);
+  // At most five marks, whole hours apart: a long day never prints one hour over the next.
+  const step = Math.max(1, Math.ceil((n - t0) / 3600e3 / 5)) * 3600e3;
+  for (let h = t0 + step; h < n - step * 0.6; h += step) hours.push(h);
   return (
     <>
       <PageHead title="Alerts" count={fresh ? `· ${fresh} new` : undefined} onBack={() => nav.back()}>

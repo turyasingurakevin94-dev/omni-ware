@@ -46,7 +46,7 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
         <span class="mg-today-gl">
           {none ? <><span>No goal set · <b>{g.daysLeft}</b> days left</span><span class="mg-today-set">Set a goal ›</span></> : <>
             <span><b>{`${pct}%`}</b> of <b>{short(g.goal)}</b> · <b>{g.daysLeft}</b> days left ›</span>
-            <span class={'mg-today-ahead' + (ahead ? '' : ' behind')}>{`${ahead ? '+' : '−'}${short(Math.abs(g.ahead), 2)} ${ahead ? 'ahead' : 'behind'}`}</span>
+            <span class={'mg-today-ahead' + (ahead ? '' : ' behind')}>{`${ahead ? '+' : ''}${short(Math.abs(g.ahead), 2)} ${ahead ? 'ahead' : 'behind'}`}</span>
           </>}
         </span>
       </button>

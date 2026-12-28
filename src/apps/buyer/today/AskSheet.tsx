@@ -9,6 +9,7 @@
  *
  * Sending shows on the button tapped; the others wait. A refusal shows as a toast with Try again.
  */
+import { unitA } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { SupplierGroup } from '../../../core/buyer/rules.ts';
@@ -78,7 +79,7 @@ function AskSheet(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
               </div>
               <div class="ow-b-today-ask-line-m">
                 <span class="mono">{fig(r.line.cost * r.line.qty)}</span>
-                <span class="mono">{`${fig(r.line.cost)} a ${r.line.unit}`}</span>
+                <span class="mono">{`${fig(r.line.cost)} a ${unitA(r.line.unit)}`}</span>
               </div>
             </div>
           ))}
