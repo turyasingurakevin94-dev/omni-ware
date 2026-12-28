@@ -8,7 +8,7 @@
  * keptLine(k, b) says one kept write (core/outbox.ts Kept); it never reads the books' figures.
  */
 import type { Kept } from '../outbox.ts';
-import { orderNo, plural } from '../names.ts';
+import { orderNo, plural, unitsOf } from '../names.ts';
 import type { YardBooks, YardPerson } from './types.ts';
 
 export type KeptIcon = 'pack' | 'report' | 'count' | 'checkin' | 'return' | 'truck' | 'gate' | 'other';
@@ -30,7 +30,7 @@ export function keptLine(k: Kept, b: YardBooks): KeptLine {
       const id = Number(arg<number>(k, 0)), o = b.orders.find((x) => x.id === id);
       const done = k.kind === 'pick' ? (arg<{ idx: number; status: string; qty: number }[]>(k, 1) || []).filter((a) => a.status === 'done') : [];
       const l = o && done[0] ? o.lines[done[0].idx] : null;
-      return { title: l ? `${orderNo(id)} · ${done[0].qty} ${l.unit} packed` : `${orderNo(id)} · packed`, icon: 'pack', who: sellerOf(id) };
+      return { title: l ? `${orderNo(id)} · ${done[0].qty} ${unitsOf(done[0].qty, l.unit)} packed` : `${orderNo(id)} · packed`, icon: 'pack', who: sellerOf(id) };
     }
     case 'reportLoss': {
       const r = arg<{ name: string; qty: number; note?: string; why: string }>(k, 0);

@@ -14,10 +14,10 @@ import { holdOf } from '../orders/rules.ts';
 import type { BOrder, BuyerBooks, LineState, Trip } from '../../../core/buyer/types.ts';
 import type { Member, Ms } from '../../../core/types.ts';
 
-/** "35m" under an hour, then "2h" (fits the 64 px count box). */
+/** "35m" under an hour, then "2h", from two days on "24d" (fits the 64 px count box). */
 export function waitWord(askedAt: Ms | null, now: Ms): string {
   const m = Math.max(0, Math.floor((now - (askedAt || now)) / 60000));
-  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h`;
+  return m < 60 ? `${m}m` : m < 2880 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d`;
 }
 
 /** The order is (or is about to be) in Buying: every line found or off the bill. */
@@ -26,7 +26,7 @@ export function isBuying(o: BOrder): boolean {
 }
 
 /** The line words that matter most to Sales come first. */
-const PRESS: LineState[] = ['notfound', 'priceup', 'clientwaits', 'toask', 'asked', 'found'];
+const PRESS: LineState[] = ['notfound', 'nosupplier', 'priceup', 'clientwaits', 'toask', 'asked', 'found'];
 
 export interface OrderSees { order: BOrder; word: string; push: boolean }
 

@@ -10,7 +10,7 @@
  * Rules: core/store/checkin.ts (one check-in rule); the write: W14 checkIn, held 10 s (spec §4.9).
  */
 import { letterOf, onShelf } from '../../../core/store/shelf.ts';
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -57,13 +57,13 @@ export function Delivery(p: { trip: string }): JSX.Element {
   const done = lines.every((x) => lineDone(x, draft)) || (counted && tornN > 0);
 
   if (phase === 'done' && l) {
-    const sees = `${n} ${l.unit}`;
+    const sees = `${n} ${unitsOf(n, l.unit)}`;
     return (
       <Done title="Checked in" undo={held.value ? undoHeld : undefined}
         who={<DoneWho lead={<span aria-hidden="true" class="in-truck sm"><Icon name="truck" size={18} stroke={2} /></span>} name={supplier} sub={`${sees} · ${clock(sentAt)}`} />}
         chips={<><NavyChip tone="mint" face={personFace(moses)}>{`${firstWord(moses ? moses.name : 'Sourcing')} told`}</NavyChip>{photo && <NavyChip tone="glass" face={personFace(esther)}>{`${firstWord(esther ? esther.name : 'Accounts')} has the note`}</NavyChip>}</>}>
         <FlowCard head="Where it went" pics={Array.from({ length: 5 }, (_, i) => <span key={i} class="in-bagpic"><BagArt size={26} /></span>)} n={`+${good}`} mint
-          to={<span class="in-to white"><span>{letter}</span>{aisle}</span>} label={`${good} ${l.unit}s to the shelf, aisle ${letter}`}
+          to={<span class="in-to white"><span>{letter}</span>{aisle}</span>} label={`${good} ${unitsOf(good, l.unit)} to the shelf, aisle ${letter}`}
           note={`On the shelf now · ${b.people.filter((x) => x.role === 'sales').slice(0, 2).map((x) => firstWord(x.name)).join(' and ')} can sell it`} />
         <Steps steps={[
           { lead: 'check', state: 'done', title: 'On the shelf', sub: `${clock(sentAt)} · aisle ${letter} · ${firstWord(moses ? moses.name : 'Sourcing')} told` },
@@ -99,7 +99,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
     } catch (e) { lost(e); }
   };
   const locked = phase === 'sending' || phase === 'kept';
-  const came = l && n != null ? `Came in · ${n} ${l.unit}${tornN ? ` · ${tornN} torn` : ''}` : 'Came in';
+  const came = l && n != null ? `Came in · ${n} ${unitsOf(n, l.unit)}${tornN ? ` · ${tornN} torn` : ''}` : 'Came in';
   const second = phase === 'kept' ? <Updating at={clock(keptAt('checkIn', forStops(t.stops.map((s) => s.id))) ?? now.value)} />
     : tornN ? <Sees face={personFace(ruth)} who={firstWord(ruth ? ruth.name : 'Ruth')} what={`${tornN} torn`} />
       : <Sees face={personFace(esther)} who={firstWord(esther ? esther.name : 'Accounts')} what="the delivery note" />;
@@ -128,7 +128,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
   return (
     <Screen head={head} foot={foot}>
       <GroupHead icon="rack" title="The shelf" right={<span class="mono">{`${lines.length} ${lines.length === 1 ? 'line' : 'lines'} · refill`}</span>} />
-      {l && !counting && <Card><LineRow l={l} count={n} sub={`${n} ${l.unit} counted`} /></Card>}
+      {l && !counting && <Card><LineRow l={l} count={n} sub={`${n} ${unitsOf(n, l.unit)} counted`} /></Card>}
       {l && counting && torn == null && (
         <OpenLine l={l} nth={1} of={1} count={n} why={draft.whys[l.id]} ruth={personFace(ruth)} ruthName={firstWord(ruth ? ruth.name : 'Ruth')} denisName={short}
           onCount={(v) => setDraft({ counts: { [l.id]: v }, whys: {} })} onWhy={(w) => setDraft({ counts: { ...draft.counts }, whys: { [l.id]: w } })}
@@ -139,16 +139,16 @@ export function Delivery(p: { trip: string }): JSX.Element {
           <div class="in-open-h">
             <ItemArt name={l.name} size={56} radius={14} torn />
             <div class="in-open-t"><span>{l.name}</span><span class="in-open-s warn">{`${n} came · any torn?`}</span></div>
-            <button type="button" class="in-pill t-plain mono in-cnt dk" aria-label="Count again" onClick={() => setTorn(null)}>{`${n} ${l.unit}`}</button>
+            <button type="button" class="in-pill t-plain mono in-cnt dk" aria-label="Count again" onClick={() => setTorn(null)}>{`${n} ${unitsOf(n, l.unit)}`}</button>
           </div>
-          <div class="in-torn" role="img" aria-label={`${good} good ${l.unit}s, ${tornN} torn`}>
+          <div class="in-torn" role="img" aria-label={`${good} good ${unitsOf(2, l.unit)}, ${tornN} torn`}>
             <span class="in-torn-bar"><i style={{ flex: good }} />{tornN > 0 && <i class="r" style={{ flex: Math.max(tornN, n / 12) }} />}</span>
             <span class="in-torn-w"><span><b class="mono">{good}</b>{` good · aisle ${letter}`}</span><span class="r"><b class="mono">{tornN}</b> torn · set aside</span></span>
           </div>
           <div class="in-torn-row">
             <span aria-hidden="true" class="in-torn-bags">{Array.from({ length: Math.min(tornN, 6) }, (_, i) => <BagArt key={i} size={26} torn />)}</span>
-            <span class="in-flex in-torn-l">{`Torn ${l.unit}s`}</span>
-            <Stepper value={tornN} unit="" what={`torn ${l.unit}s`} max={n} onChange={setTorn} />
+            <span class="in-flex in-torn-l">{`Torn ${unitsOf(2, l.unit)}`}</span>
+            <Stepper value={tornN} unit="" what={`torn ${unitsOf(2, l.unit)}`} max={n} onChange={setTorn} />
           </div>
           <span class="in-by"><Avatar {...personFace(ruth)} size={20} />{`${firstWord(ruth ? ruth.name : 'Ruth')} decides the ${tornN} torn · never on the shelf`}</span>
         </div>
@@ -165,7 +165,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
           <span aria-hidden="true" class="ci-chev"><Icon name="chevron-right" size={14} stroke={2.2} /></span>
         </button>
       ) : item && l && (
-        <div class="in-card in-card16 in-shelfbar" role="img" aria-label={`Aisle ${letter}, ${(aisle || '').toLowerCase()}: the shelf goes from ${was} to ${was + good} ${l.unit}s`}>
+        <div class="in-card in-card16 in-shelfbar" role="img" aria-label={`Aisle ${letter}, ${(aisle || '').toLowerCase()}: the shelf goes from ${was} to ${was + good} ${unitsOf(was + good, l.unit)}`}>
           <div class="in-shelfbar-h">
             <span aria-hidden="true" class="in-letter s">{letter}</span><span class="t">{`Aisle ${letter} · ${aisle}`}</span>
             <span class="mono was">{was}</span><Icon name="arrow-right" size={14} stroke={2.2} /><span class="mono now">{was + good}</span><span class="u">{l.unit}</span>

@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
-import { counted, firstWord, orderNo, phone9, phoneText, shutFor } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, phone9, phoneText, shutFor, unitsOf } from '../../../core/names.ts';
 import { twinOf } from '../../../core/orders.ts';
 import { clock, dayLabel, dayOf, replyWindow } from '../../../core/time.ts';
 import type { Books, Order } from '../../../core/types.ts';
@@ -69,7 +69,7 @@ export function paperOf(b: Books, o: Order): SlipProps & { under: Under | null }
 /** What goes with the picture: the paper in words. */
 function paperText(p: ReturnType<typeof paperOf>): string {
   return [`${p.shop} · ${p.word} ${p.no}${p.stands ? ' · as it stands' : ''}`, `${p.day} · ${p.at} · For: ${p.forName}`,
-    ...p.lines.map((l) => (l.gone ? `${l.qty} ${l.unit} ${l.name} · not found` : `${l.qty} ${l.unit} ${l.name} × ${l.rate} = ${l.amount}`)),
+    ...p.lines.map((l) => (l.gone ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · not found` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} × ${l.rate} = ${l.amount}`)),
     `Total UGX ${p.total}${p.struck ? ' · void' : ''}`, ...p.rows.map(([k, v]) => `${k} ${v}`), p.pill.text].join('\n');
 }
 

@@ -44,6 +44,8 @@
 .cu-slip-o b { font-size: 17px; font-weight: 600; color: var(--good); }
 .cu-rc { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 14px; border-radius: 18px; background: rgba(255,255,255,.06); }
 .cu-rc.failed { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.cu-rc.ask { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.cu-rc.ask .cu-rc-again { align-self: stretch; justify-content: center; background: #FFFFFF; color: var(--navy); }
 .cu-rc-row { display: flex; align-items: center; gap: 12px; }
 .cu-rc-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(111,220,176,.14); color: var(--mint); display: flex; align-items: center; justify-content: center; }
 .cu-rc-ic.warn { background: rgba(245,178,107,.16); color: #F5B26B; }

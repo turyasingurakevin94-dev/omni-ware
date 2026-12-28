@@ -8,7 +8,7 @@
  *   <WaitingOn/>    Waiting on others: Ruth and the suppliers asked, faces and names (opens Replies).
  */
 import type { JSX } from 'preact';
-import { WORD, handIn, lineRefs, planStops, tripPlan, type LineRef } from '../../../core/buyer/rules.ts';
+import { WORD, handIn, lineRefs, planStops, tripCash, tripPlan, type LineRef } from '../../../core/buyer/rules.ts';
 import { whenShort } from '../../../core/time.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { orderNo } from '../../../core/names.ts';
@@ -28,20 +28,21 @@ export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
   const found = lineRefs(b).filter((r) => r.state === 'found').map((r) => r.order);
   const who = sellersOf(b, [...new Set(found)]);
   // The stops the red + counts (BUY-03): a held line is not a stop.
-  const n = planStops(b).length;
+  // The card lists the stops its count says, with their cash (it said "2 stops" over four, 28 Dec 2026).
+  const stops = planStops(b), n = stops.length, cash = tripCash(stops);
   // One chip per item and state: "Iron sheet G28 · #0550 #0552 · Asked" once, though two orders wait on it.
   const same = (x: LineRef, r: LineRef) => itemName(x.line.name) === itemName(r.line.name) && x.state === r.state;
   const held = plan.held.filter((r, i, all) => all.findIndex((x) => same(x, r)) === i);
   const nos = (r: LineRef) => [...new Set(plan.held.filter((x) => same(x, r)).map((x) => orderNo(x.order.id)))].join(' ');
   return (
-    <div class="ow-b-today-next" role="group" aria-label={`Next move: trip, ${n} stop${n === 1 ? '' : 's'}, cash ${fig(plan.cash)}. The red plus starts it.`}>
+    <div class="ow-b-today-next" role="group" aria-label={`Next move: trip, ${n} stop${n === 1 ? '' : 's'}, cash ${fig(cash)}. The red plus starts it.`}>
       <div class="ow-b-today-next-h">
         <span aria-hidden="true" class="ow-b-today-next-ic"><Icon name="truck" size={22} stroke={2} /></span>
         <div class="ow-b-today-next-t"><span>NEXT MOVE</span><span>{`Trip · ${n} stop${n === 1 ? '' : 's'}`}</span></div>
-        <div class="ow-b-today-next-cash"><span>Cash</span><span class="mono">{fig(plan.cash)}</span></div>
+        <div class="ow-b-today-next-cash"><span>Cash</span><span class="mono">{fig(cash)}</span></div>
       </div>
       <div class="ow-b-today-next-stops">
-        {plan.stops.map((s, i) => (
+        {stops.map((s, i) => (
           <div key={s.supplierId} class="ow-b-today-next-stop">
             <span aria-hidden="true" />
             <span><b class="mono">{i + 1}</b>{` ${sup(s.supplierId)?.place || ''}`}</span>

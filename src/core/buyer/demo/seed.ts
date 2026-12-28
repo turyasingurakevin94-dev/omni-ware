@@ -14,6 +14,7 @@
  *             the shelf part (199) is Ruth's to decide (R2Answers B-3). &carton=waiting|ok|no: asked at 11:20, Ruth's answer at 11:32
  *   cancelled 12:06 · midday; Brian asked to cancel #0554 and Ruth cancelled it at 12:05: stop buying (R2Answers B-5)
  *   kept      12:06 · the same, but Ruth kept it: back to its stage
+ *   noprice   9:00 · #0561 wants a size of black screws that is on nobody's list; Kiseka sells three others (R3NoPrice)
  *   taken     15:21 · the same, Denis told Ruth why at 15:10, Ruth took Musa's check-in at 15:20
  */
 import { at } from '../../time.ts';
@@ -22,7 +23,7 @@ import { BRIAN, DENIS, ESTHER, FAITH, GRACE, MOSES, MUSA, RUTH, people } from '.
 import { cartonOf } from '../rules.ts';
 import type { BLine, BOrder, BuyerBooks, Confirm, ListPrice, Supplier } from '../types.ts';
 
-export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept';
+export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept' | 'noprice';
 export type CartonDemo = 'waiting' | 'ok' | 'no' | null;
 
 const DAY = '2026-10-17';
@@ -137,6 +138,14 @@ function wallPlugs(os: BOrder[], answer: CartonDemo): Ms {
   return tb(!answer ? '11:15' : answer === 'waiting' ? '11:21' : '11:33');
 }
 
+/** #0561: 20 boxes of a size not on the list, placed with no price; Kiseka Steel's list has three other sizes. */
+function noPriceYet(b: BuyerBooks): void {
+  const l: BLine = { ...line(0, 'Black screws 6 × 1¼″', 20, 'box', 0, 0, null), productId: 'p-black-screws', variantIdx: 5, priceComing: true };
+  b.orders.push({ id: 561, client: 'Ggaba Stores', customerId: 'c-553', sellerId: GRACE, status: 'draft', placedAt: tb('8:55'), lines: [l], confirms: {} });
+  const p = (item: string, variantIdx: number, price: number, packQty: number): ListPrice => ({ item, productId: 'p-black-screws', variantIdx, supplierId: SUP.kiseka, price, unit: 'box', packUnit: 'Ctn', packQty, at: tb('8:00') });
+  b.prices.push(p('Black screws 8 × ¾″', 14, 11000, 20), p('Black screws 8 × 1½″', 20, 11250, 16), p('Black screws 6 × 1½″', 6, 15400, 12));
+}
+
 export interface Seeded { books: BuyerBooks; now: Ms }
 
 export function seed(state: BuyerDemoState | null, carton: CartonDemo = null): Seeded {
@@ -145,6 +154,7 @@ export function seed(state: BuyerDemoState | null, carton: CartonDemo = null): S
   const me = team().find((m) => m.id === DENIS) as Member;
   const books: BuyerBooks = { me, team: team(), orders: os, suppliers: suppliers(), prices: prices(), trip: null, savedAt: 0 };
   let now = tb('9:00');
+  if (st === 'noprice') noPriceYet(books);
   const back = st === 'in' || st === 'taken';
   if (st === 'midday' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
   if (st === 'carton') now = wallPlugs(os, carton);

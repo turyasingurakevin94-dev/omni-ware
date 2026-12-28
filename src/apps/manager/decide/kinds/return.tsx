@@ -5,6 +5,7 @@
  * damaged; cash back only when money was paid on it); what the customer owes before and after.
  * Slide Credit note raised · 56,250 (creditNote) · Kept as sold (a tap).
  */
+import { unitA } from '../../../../core/names.ts';
 import { money } from '../../../../core/money.ts';
 import { CREDIT_CHARGE } from '../../../../core/money.ts';
 import { firstIn, returnMoney, returnSplit } from '../../../../core/manager/decide-orders.ts';
@@ -42,7 +43,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
             const ln = o.lines[l.idx], [q, setQ] = qtys[i];
             return (
               <div key={l.idx} class="mg-af-line-wrap">
-                <div class="mg-card-h"><b class="mg-af-name">{ln.name}</b><span class="mg-mono mg-soft">{`${money(ln.price || 0)} a ${ln.unit}`}</span></div>
+                <div class="mg-card-h"><b class="mg-af-name">{ln.name}</b><span class="mg-mono mg-soft">{`${money(ln.price || 0)} a ${unitA(ln.unit)}`}</span></div>
                 <div class="mg-af-step">
                   <Stepper value={q} unit="" min={1} max={ln.qty} what={ln.name} onChange={setQ} />
                   <span class="mg-af-credit">

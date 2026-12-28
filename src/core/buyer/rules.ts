@@ -17,7 +17,7 @@
  *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
  */
 import { LINE_WORD, lineWord } from '../lineword.ts';
-import { phone9 } from '../names.ts';
+import { phone9, unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
 import type { BLine, BOrder, BuyerBooks, Carton, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
 
@@ -138,9 +138,12 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
  */
 export const UNIT = { tile: 'supplier', checking: 'order', needs: 'job', stop: 'stop', record: 'ask' } as const;
 
+/** Something on it for the Buyer: a line from a supplier (or a hold, or a test, that he is told about). An order all from our shelf is not his. */
+export const buysFor = (o: BOrder): boolean => !!o.hold || !!o.test || !!o.cancelled || o.lines.some((l) => !l.removed);
+
 /** Still in Checking: a draft with a line not found yet, oldest first (Orders' head and Today's "On the move"). */
 export function checking(b: BuyerBooks): BOrder[] {
-  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o)).sort((x, y) => x.placedAt - y.placedAt);
+  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o) && buysFor(o)).sort((x, y) => x.placedAt - y.placedAt);
 }
 
 /** Needs you: one job per row Today draws — each supplier to ask, each line with no supplier, each Not found line. */
@@ -220,9 +223,12 @@ export function tripPlan(b: BuyerBooks): TripPlan {
       planned: rs.reduce((t, r) => t + r.line.cost * r.line.qty + cartonAdds(r.line.carton), 0), paid: null, done: false, off: false,
     }));
   const planned = b.trip && (b.trip.state === 'planned' || b.trip.state === 'cash') ? b.trip : null;
-  const off = new Set(planned ? planned.stops.filter((s) => s.off).map((s) => s.supplierId) : []);
-  const go = stops.filter((s) => !off.has(s.supplierId));
-  return { stops: go, cash: tripCash(go), held: refs.filter((r) => r.state === 'priceup' || r.state === 'asked') };
+  // Once there is a planned trip its own stops are the plan: they hold what can be bought now (past Checking), and
+  // Today said 760,450 against the plan's 776,000 when it added the lines up for itself (28 Dec 2026).
+  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'asked');
+  const isHeld = new Set(held.map((r) => `${r.order.id}|${r.line.key}`));
+  const go = (planned ? planned.stops : stops).filter((s) => !s.off && s.lines.some((l) => !isHeld.has(`${l.orderId}|${l.key}`)));
+  return { stops: go, cash: tripCash(go), held };
 }
 
 /** A stop's cash: what is planned on it, unless it is off the trip. */
@@ -327,8 +333,13 @@ export function intlPhone(p: string): string {
 
 /** The WhatsApp message one Ask sends: every line of that supplier, all orders together. */
 export function askMessage(supplier: Supplier, lines: BLine[], shop: string): string {
-  const rows = lines.map((l) => `- ${l.name}: ${l.qty} ${l.unit}`);
-  return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...rows].join('\n');
+  const row = (l: BLine): string => `- ${l.name}: ${l.qty} ${unitsOf(l.qty, l.unit)}`.trim();
+  // No price yet (noprice.ts): there is no price to be the same as, so it asks what it costs and how it is packed.
+  const known = lines.filter((l) => l.cost > 0), fresh = lines.filter((l) => !(l.cost > 0));
+  const ask = 'What is your price for 1, and how many come in a carton?';
+  if (!fresh.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row)].join('\n');
+  if (!known.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today? ${ask}`, ...fresh.map(row)].join('\n');
+  return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row), `And these? ${ask}`, ...fresh.map(row)].join('\n');
 }
 
 /** The wa.me link, with the message written when there is one. */

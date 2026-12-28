@@ -21,6 +21,8 @@ const TILES = 54;
 function Photo(p: { r: LossReport; who: string }): JSX.Element {
   const url = p.r.photo && /^(https?:|data:|blob:)/.test(p.r.photo) ? p.r.photo : null;
   const at = url ? null : p.r.photo;
+  // No picture was taken: said, never a drawing that looks like one.
+  if (!url && !at) return <span class="mg-sk-photo none" role="img" aria-label="No photo"><ItemArt name={p.r.name} size={64} /><span>No photo</span></span>;
   return (
     <span class="mg-sk-photo" role="img" aria-label={`${p.who}'s photo of the ${p.r.qty} ${askWord('loss', undefined, p.r.why).toLowerCase()} ${units(p.r.qty, p.r.unit)}`}>
       {url ? <img src={url} alt="" /> : (
@@ -56,7 +58,8 @@ export const kind: Kind<LossAsk> = (c) => {
   const who = c.asker ? c.asker.name.split(' ')[0] : '';
   const first = rs[0];
   const why = first ? askWord('loss', undefined, first.why) : askWord('loss');
-  const unitsOff = units(off.qty, off.unit);
+  // Bags and padlocks together are "items", never one unit over all of them.
+  const unitsOff = new Set(rs.filter((r) => on.includes(r.id)).map((r) => r.unit)).size > 1 ? 'items' : units(off.qty, off.unit);
   const word = `${ANSWER.writtenOff} · ${money(off.total)}`;
   const nothing = !ids.length;
   return {

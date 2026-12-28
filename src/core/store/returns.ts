@@ -11,6 +11,7 @@
  * accepted or waiting (store.html:1128 returnedQty). Damaged never goes back on the shelf (Pre 3).
  * The yard names no credit note and no money: "Ruth checks it" (screens Q6).
  */
+import { unitsOf } from '../names.ts';
 import type { ReturnAsk } from './source.ts';
 import type { StoreReturn, YardBooks, YardLine, YardOrder } from './types.ts';
 
@@ -76,7 +77,7 @@ export const backLines = (r: ReturnAt, d: ReturnDraft): ReturnLine[] => r.lines.
 export function askOf(r: ReturnAt, d: ReturnDraft, photo: Blob | null, gateAt?: number): ReturnAsk {
   const lines = backLines(r, d).map((l) => {
     const qty = d.qty[l.line.idx] || 0, condition = d.condition[l.line.idx] || 'good';
-    return { idx: l.line.idx, name: l.line.name, unit: l.line.unit, qty, shown: `${qty} ${l.line.unit}`, condition };
+    return { idx: l.line.idx, name: l.line.name, unit: l.line.unit, qty, shown: `${qty} ${unitsOf(qty, l.line.unit)}`, condition };
   });
   const damaged = lines.some((l) => l.condition === 'damaged');
   return { orderId: r.order.id, lines, reason: damaged ? 'Damaged' : 'Good', note: r.asked ? r.asked.note : '', photo, ...(gateAt != null ? { gateAt } : {}) };

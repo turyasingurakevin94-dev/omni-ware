@@ -25,3 +25,12 @@
 .ax-quiet-plus .ow-plus:active { background: #0B1224; }
 /* "Drop it" on a write the server refused: a 44 px target around its words. */
 .ax-drop { min-height: 44px; margin: -12px 0; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+/* The bar as the canvas draws it (tools/kit.py tabbar): the open tab is the same outline, bolder, never filled. The Cash book's
+   book is drawn here as a mask, so the icon set every app ships does not change (the icon itself is parts/glyph.tsx 'book'). */
+.ow-tabbar .ow-tab.on > svg { fill: none; stroke-width: 2.4; }
+.ow-tabbar .ow-tab[href='#cash'] > svg { background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 0h14M9 8h7'/%3E%3C/svg%3E"); }
+.ow-tabbar .ow-tab.on[href='#cash'] > svg { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 0 2 0h14M9 8h7'/%3E%3C/svg%3E"); }
+.ow-tabbar .ow-tab[href='#cash'] > svg > * { display: none; }
+/* Wider than a phone, a fixed dock is the frame's own width, its padding inside. */
+.ow-frame .ow-dock { box-sizing: border-box; }

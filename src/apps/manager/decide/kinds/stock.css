@@ -32,6 +32,7 @@
 .mg-sk-stack { display: flex; flex-direction: column; gap: 10px; }
 .mg-card.mg-sk-pc { flex-direction: row; gap: 12px; padding: 12px; }
 .mg-sk-photo { position: relative; width: 132px; height: 150px; flex: none; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #D8D0C2 0%, #B9AF9E 100%); }
+.mg-sk-photo.none { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #F7F5F2; box-shadow: inset 0 0 0 1px #E6E3DD; color: #5F6980; font-size: 12px; font-weight: 600; }
 .mg-sk-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .mg-sk-photo .b1, .mg-sk-photo .b2 { position: absolute; border-radius: 8px 8px 6px 6px; box-shadow: 0 2px 4px rgba(0,0,0,.15); }
 .mg-sk-photo .b1 { left: 18px; top: 34px; width: 62px; height: 78px; background: #EFE9DE; transform: rotate(-8deg); }

@@ -5,7 +5,7 @@
  */
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import { Fragment, type JSX } from 'preact';
-import { orderNo, firstWord } from '../../../core/names.ts';
+import { orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { draftOf, groupsOf, toCount, type CheckTrip, type Draft, type outcome } from '../../../core/store/checkin.ts';
 import type { StoreAsk, YardBooks, YardPerson } from '../../../core/store/types.ts';
@@ -49,13 +49,13 @@ export function CheckedIn(p: { sent: Sent; undo?: () => void }): JSX.Element {
         {t.lines.filter((l) => l.notFound).map((l) => (
           <div key={l.id} class="in-drow">
             <span aria-hidden="true" class="in-dx"><Icon name="close" size={14} stroke={2.6} /></span>
-            <span class="in-line-t"><span>{`${l.name.split(' · ')[0]} · ${l.asked} ${l.unit}`}</span><span>{`not found · ${tellsOf(b, l)}`}</span></span>
+            <span class="in-line-t"><span>{`${l.name.split(' · ')[0]} · ${l.asked} ${unitsOf(l.asked, l.unit)}`}</span><span>{`not found · ${tellsOf(b, l)}`}</span></span>
           </div>
         ))}
         {out.differs.map((d) => (
           <button key={d.line.id} type="button" class="in-drow" onClick={() => nav.push('today/with-ruth')}>
             <Avatar {...personFace(p.sent.ruth)} size={32} />
-            <span class="in-line-t"><span>{`${ruthName} decides the ${Math.abs(d.diff)} ${d.line.unit}`}</span><span>you get a push when she does</span></span>
+            <span class="in-line-t"><span>{`${ruthName} decides the ${Math.abs(d.diff)} ${unitsOf(Math.abs(d.diff), d.line.unit)}`}</span><span>you get a push</span></span>
             <span class="in-dpill amber"><Icon name="hourglass" size={12} stroke={2.2} />Waiting</span>
           </button>
         ))}
@@ -87,7 +87,7 @@ export function SomeoneDid(p: { t: CheckTrip; mine: boolean }): JSX.Element {
           <Card>
             {g.lines.map((l) => (l.notFound ? <GoneRow key={l.id} l={l} tells={tellsOf(b, l)} />
               : <LineRow key={l.id} l={l} count={d.counts[l.id]} who={personFace(who)} label={`Checked in by ${firstWord(who ? who.name : 'someone')}`}
-                sub={`${d.counts[l.id]} ${l.unit}${(l.yard ?? l.expected) !== l.expected && !t.stops.some((s) => s.differenceAcceptedAt) ? ` · with ${firstWord((byRole(b, 'manager') || { name: 'Ruth' }).name)}` : ''}`} />))}
+                sub={`${d.counts[l.id]} ${unitsOf(d.counts[l.id], l.unit)}${(l.yard ?? l.expected) !== l.expected && !t.stops.some((s) => s.differenceAcceptedAt) ? ` · with ${firstWord((byRole(b, 'manager') || { name: 'Ruth' }).name)}` : ''}`} />))}
           </Card>
         </Fragment>
       ))}
@@ -118,7 +118,7 @@ export function Answered(p: { t: CheckTrip; ask: StoreAsk }): JSX.Element {
       <Card>
         <div class="in-line">
           <ItemArt name={name} size={40} />
-          <span class="in-line-t"><span>{name}</span><span class="mono">{`${qty} ${unit} · ${String(x.why || '').toLowerCase()} · asked ${clock(a.createdAt)}`}</span></span>
+          <span class="in-line-t"><span>{name}</span><span class="mono">{`${qty} ${unitsOf(Number(qty), unit)} · ${String(x.why || '').toLowerCase()} · asked ${clock(a.createdAt)}`}</span></span>
         </div>
       </Card>
       <div class="in-card in-card16 in-ans">
@@ -127,7 +127,7 @@ export function Answered(p: { t: CheckTrip; ask: StoreAsk }): JSX.Element {
           <span class="in-who-t"><span>{`${ruthName}: ${keep ? 'keep it' : 'send it back'}`}</span><span class="mono">{`${at} · ${denis} told`}</span></span>
           <Pill tone="good" icon="check" size={11} stroke={3.2}>Decided</Pill>
         </div>
-        <div class="in-ans-flow" role="img" aria-label={keep ? `${qty} ${unit} of ${name.toLowerCase()} goes to the shelf, aisle ${letter}` : `${qty} ${unit} goes back to ${stop.supplierName}`}>
+        <div class="in-ans-flow" role="img" aria-label={keep ? `${qty} ${unitsOf(Number(qty), unit)} of ${name.toLowerCase()} goes to the shelf, aisle ${letter}` : `${qty} ${unitsOf(Number(qty), unit)} goes back to ${stop.supplierName}`}>
           <ItemArt name={name} size={44} />
           <span class="mono in-ans-n">{qty}<span>{` ${unit}`}</span></span>
           <span class="in-ans-arrow"><i /><Icon name="chevron-right" size={14} stroke={2.4} /></span>
@@ -139,7 +139,7 @@ export function Answered(p: { t: CheckTrip; ask: StoreAsk }): JSX.Element {
         <div class={keep ? '' : 'on'}><Icon name="return" size={20} stroke={2} /><span>{`Send it back · ${supplier}`}</span><span>{keep ? 'not chosen' : `${ruthName} chose this`}</span></div>
       </div>
       {keep && (
-        <div class="in-card in-card16 in-shelfto" role="img" aria-label={`Plus ${qty} ${unit} on the shelf, aisle ${letter} ${aisle}`}>
+        <div class="in-card in-card16 in-shelfto" role="img" aria-label={`Plus ${qty} ${unitsOf(Number(qty), unit)} on the shelf, aisle ${letter} ${aisle}`}>
           <span aria-hidden="true" class="in-letter">{letter}</span>
           <span class="in-line-t"><span>{`On the shelf · aisle ${letter} · ${aisle}`}</span><span>{`put it with the ${name.replace(/\s*\d.*$/, '').toLowerCase()}`}</span></span>
           <span class="mono in-plus">{`+${qty}`}</span>

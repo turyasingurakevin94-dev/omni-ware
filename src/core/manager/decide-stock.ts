@@ -4,15 +4,13 @@
  * (src/apps/manager/decide/kinds/loss · carton · checkin · extra · count) and Orders · Stock
  * draw these and never work a figure out again. Every figure is at cost, whole shillings.
  */
+import { unitsOf } from '../names.ts';
 import type { CartonAsk, CheckinAsk, CountAsk, ExtraAsk, LossReport, Ms, RestockLine, UGX } from './types.ts';
 
 const SHORT = ['sht', 'pc', 'pcs', 'm', 'kg', 'l', 'ltr', 'g'];
 
 /** "bag" → "bags"; a unit already plural, or written short (sht, pcs, kg), stays. */
-export function units(n: number, unit: string): string {
-  if (n === 1 || /s$/.test(unit) || SHORT.includes(unit)) return unit;
-  return unit + 's';
-}
+export const units = (n: number, unit: string): string => unitsOf(n, unit);
 
 /** "bags" → "bag": the one-word form ("34,000 a bag"). */
 export function unitOne(unit: string): string {

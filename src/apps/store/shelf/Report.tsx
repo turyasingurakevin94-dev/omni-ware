@@ -9,7 +9,7 @@
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { aislesOf, letterOf, onShelf } from '../../../core/store/shelf.ts';
 import { asPieces, canReport, lossOf, reportMax, REASONS, type Why } from '../../../core/store/report.ts';
@@ -83,11 +83,11 @@ function Form(p: { b: YardBooks; it: ShelfItem; why: Why | null; found: ReturnTy
   if (s.phase === 'sent') {
     const back = order ? `Back to packing ${orderNo(order.id)}` : 'Back to Today';
     return (
-      <SentMoment title={`Sent to ${first(ruth.name)}`} who={ruth} what={`${pieces} ${it.unit} · ${note || why}`} end={back} onEnd={() => (order ? nav.replace('pack/order', { id: order.id }) : nav.home())} onClose={() => nav.home()}
+      <SentMoment title={`Sent to ${first(ruth.name)}`} who={ruth} what={`${pieces} ${unitsOf(pieces, it.unit)} · ${note || why}`} end={back} onEnd={() => (order ? nav.replace('pack/order', { id: order.id }) : nav.home())} onClose={() => nav.home()}
         steps={[
           { icon: 'send', title: `Sent to ${first(ruth.name)}`, sub: `${clock(at)} · ${shortName(it.name)}${photo ? ' · photo' : ''}` },
           { icon: 'clock', title: `${first(ruth.name)} decides`, sub: 'now · write it off or keep it', on: () => nav.replace('shelf/item', { key: it.key }) },
-          { icon: 'orders', title: 'The shelf moves', sub: `${shelf} → ${shelf - pieces} if she writes it off` },
+          { icon: 'orders', title: 'The shelf moves', sub: `${shelf} → ${shelf - pieces} if it is written off` },
         ]}
         hears={[[ruth, 'gets a push', true], ...(joseph ? [[joseph, 'in the log only', false] as [typeof joseph, string, boolean]] : [])]} />
     );
@@ -111,7 +111,7 @@ function Form(p: { b: YardBooks; it: ShelfItem; why: Why | null; found: ReturnTy
         <div class="sh-rp-n">
           <div class="sh-rp-step">
             <button type="button" aria-label="Fewer" disabled={off} onClick={() => set(pieces - (inPack ? per : 1))}><Icon name="minus" size={18} stroke={2.2} /></button>
-            <span class="mono">{shown}<span>{inPack ? it.packUnit : it.unit}</span>{inPack && pieces % per ? <span>{` + ${pieces % per} ${it.unit}`}</span> : null}</span>
+            <span class="mono">{shown}<span>{inPack ? it.packUnit : it.unit}</span>{inPack && pieces % per ? <span>{` + ${pieces % per} ${unitsOf(pieces % per, it.unit)}`}</span> : null}</span>
             <button type="button" aria-label="More" disabled={off} onClick={() => set(pieces + (inPack ? per : 1))}><Icon name="plus" size={18} stroke={2.2} /></button>
           </div>
           {per > 1 && (
@@ -138,7 +138,7 @@ function Form(p: { b: YardBooks; it: ShelfItem; why: Why | null; found: ReturnTy
       {s.phase === 'held' && <UndoPill />}
       {s.phase === 'kept' ? <KeptCard to={first(ruth.name)} onRemove={s.remove} />
         : s.phase === 'failed' ? <NotSaved sub={<>Kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
-        : <SendButton label={`Send to ${first(ruth.name)} · ${pieces} ${it.unit}`} state={s.phase === 'held' ? 'sending' : 'idle'} onClick={send} />}
+        : <SendButton label={`Send to ${first(ruth.name)} · ${pieces} ${unitsOf(pieces, it.unit)}`} state={s.phase === 'held' ? 'sending' : 'idle'} onClick={send} />}
     </>
   );
 }

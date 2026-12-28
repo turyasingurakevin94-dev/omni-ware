@@ -6,6 +6,7 @@
  *                the shelf labels; Scan · Count aisle A
  *   no aisle     the items without a letter yet (or the ghost of one), the last given an aisle, Scan a label
  */
+import { plural } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock, weekday } from '../../../core/time.ts';
@@ -64,7 +65,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
   const all = aisleItems(b, a.name), ink = AISLE[aisleKey(a.name)];
   const packed = all.filter((it) => packedFor(b, it.key).length), report = all.filter((it) => foundFor(it.key));
   const list = show === 'packed' ? packed : show === 'report' ? report : all, page = 4 + more * 30;
-  const days = a.days ?? 0, left = Math.max(0, COUNT_DUE_DAYS - days);
+  const never = a.days == null, days = a.days ?? 0, left = Math.max(0, COUNT_DUE_DAYS - days);
   const last = b.counts.filter((c) => c.place === `aisle:${a.name.toLowerCase()}` && c.status === 'accepted').sort((x, y) => (y.decidedAt || 0) - (x.decidedAt || 0))[0];
   const who = last ? b.people.find((x) => x.userId === last.countedBy) : null, ruth = person(b, 'manager', 'Ruth Nakato');
   const head = (
@@ -72,11 +73,11 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
       <span aria-hidden="true" class="sh-grab" />
       <div class="sh-head-row">
         <span aria-hidden="true" class="sh-al-l" style={{ background: `linear-gradient(145deg, ${ink.soft} 0%, #FFFFFF 150%)` }}><b class="mono" style={{ color: ink.ink }}>{a.letter}</b></span>
-        <div class="sh-head-t"><span class="sh-al-t"><AisleIcon aisle={a.name} size={18} color="#FFFFFF" />{a.name}</span><span><span class="mono">{a.items.length}</span>{` items${holds(a.items) ? ' · ' + holds(a.items) : ''}`}</span></div>
+        <div class="sh-head-t"><span class="sh-al-t"><AisleIcon aisle={a.name} size={18} color="#FFFFFF" />{a.name}</span><span><span class="mono">{a.items.length}</span>{` ${plural(a.items.length, 'item')}${holds(a.items) ? ' · ' + holds(a.items) : ''}`}</span></div>
         <button type="button" class="sh-x" aria-label="Close" onClick={() => nav.to('shelf')}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
       <div class="sh-al-fresh">
-        <span class="sh-al-n"><span class="mono">{days}</span><span>{`${days === 1 ? 'day' : 'days'} since counted · `}{a.due ? 'due now' : <>due in <span class="mono">{left}</span></>}</span></span>
+        <span class="sh-al-n">{never ? <b class="sh-al-never">Never counted</b> : <span class="mono">{days}</span>}<span>{never ? '' : `${days === 1 ? 'day' : 'days'} since counted · `}{a.due ? 'due now' : <>due in <span class="mono">{left}</span></>}</span></span>
         <span role="img" aria-label={`Counted ${days} days ago, due every ${COUNT_DUE_DAYS} days`} class="sh-al-dash">{Array.from({ length: COUNT_DUE_DAYS }, (_, i) => <span key={i} class={cx(i < days && (a.due ? 'over' : 'on'))} />)}</span>
         {last && who && (
           <div class="sh-al-who">
@@ -96,7 +97,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
       </div>
       <div class="sh-al-list">
         {list.slice(0, page).map((it) => <Row key={it.key} b={b} it={it} at={at} />)}
-        {list.length > page && <button type="button" class="sh-al-more" onClick={() => setMore(more + 1)}>Show 30 more <Icon name="chevron-down" size={16} stroke={2.2} /></button>}
+        {list.length > page && <button type="button" class="sh-al-more" onClick={() => setMore(more + 1)}>{`Show ${Math.min(30, list.length - page)} more `}<Icon name="chevron-down" size={16} stroke={2.2} /></button>}
       </div>
       <div class="sh-al-labels">
         <span aria-hidden="true"><Icon name="scan" size={20} stroke={2} /></span>
@@ -121,7 +122,7 @@ function NoAisle(p: { b: YardBooks }): JSX.Element {
       <span aria-hidden="true" class="sh-grab" />
       <div class="sh-head-row">
         <span aria-hidden="true" class="sh-al-q"><b class="mono">?</b></span>
-        <div class="sh-head-t"><span class="sh-al-t">No aisle yet</span><span><span class="mono">{waiting.length}</span>{` items · ${moses.name.split(' ')[0]} gives each an aisle`}</span></div>
+        <div class="sh-head-t"><span class="sh-al-t">No aisle yet</span><span><span class="mono">{waiting.length}</span>{` ${plural(waiting.length, 'item')} · ${moses.name.split(' ')[0]} gives each an aisle`}</span></div>
         <button type="button" class="sh-x" aria-label="Close" onClick={() => nav.to('shelf')}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
     </div>

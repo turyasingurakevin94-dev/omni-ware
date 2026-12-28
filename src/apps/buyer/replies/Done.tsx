@@ -16,6 +16,8 @@ import { SplitBar } from '../../../ui/Bar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
+import { oneOf } from '../../../core/units.ts';
+import { cx } from '../../../ui/util.tsx';
 import { wordInk } from '../orders/rules.ts';
 import { firstName, seesWord, seller } from './rules.ts';
 import { act } from '../shell/store.ts';
@@ -61,6 +63,23 @@ function Sees(p: { b: BuyerBooks; ids: number[]; sid: string }): JSX.Element {
 
 export function DoneCard(p: { b: BuyerBooks; d: Done; now: number }): JSX.Element {
   const { b, d } = p;
+  if (d.first) {
+    const f = d.first;
+    return (
+      <div class="ow-b-replies-done" role="status">
+        <div class="ow-b-replies-dtop">
+          <span class="ow-b-replies-tick"><Icon name="check" size={26} stroke={2.6} /></span>
+          <span class="ow-b-replies-who big"><b>Found</b><span class="mono">{`${d.supplier} · ${f.name}`}</span></span>
+        </div>
+        <div class={cx('ow-b-replies-new', !f.pack && 'one')}>
+          <span><b class="mono">{fig(f.cost)}</b>{`a ${oneOf(f.unit)}`}</span>
+          {f.pack > 0 && <span><b class="mono">{f.pack}</b>{`in a ${oneOf(f.packUnit || 'ctn')}`}</span>}
+        </div>
+        {f.listed && <span class="ow-b-replies-onlist"><Icon name="check" size={16} stroke={2.6} />On the price list now</span>}
+        <Sees b={b} ids={[f.orderId]} sid={d.supplierId} />
+      </div>
+    );
+  }
   const o = d.moved.length ? b.orders.find((x) => x.id === d.moved[0]) : null;
   if (!o) {
     const up = d.lines === 0 && !!d.priceUp;

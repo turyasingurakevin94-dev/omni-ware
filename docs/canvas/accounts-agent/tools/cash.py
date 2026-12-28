@@ -313,6 +313,8 @@ wd = day.with_denis(GONE)
 assert day.drawer(GONE) + wd + day.book(GONE, "momo") + day.book(GONE, "bank") == day.book(GONE)
 denis = f'<div style="display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; border: 1.5px dashed {ON}">{k.av("DO", 30)}{grow(txt("With Denis", 14, 700, "#fff"), mono("Gave · 11:45", 12, 500, ON))}{mono(n(wd), 17, 600, AMBER)}</div>'
 r_denis = piece(f"1 · With Denis · {GONE}", k.hero(inhand(day.book(GONE)), acct_tiles({"cash": day.drawer(GONE), "momo": day.book(GONE, "momo"), "bank": day.book(GONE, "bank")}), denis), note="Cash is the drawer · not spent, so not Out")
+two = f'<div style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 10px; border-radius: 12px; border: 1.5px dashed {AMBER}">{k.av("DO", 28)}{grow(txt("With Denis", 14, 700, "#fff"))}{mono("2 trips", 12, 500, ON)}{mono(n(760000), 16, 600, AMBER)}</div>'
+r_two = piece("1 · Two trips out, one person", f'<div style="background: {NAVY}; padding: 16px 20px">{two}</div>', note="320,000 + 440,000 · one row each person")
 r_type = piece("2 · Typing the cash · 18:05", k.body(
     card(row(k.tile("cash"), grow(txt("Cash counted", 12, 600, SOFT), row(mono("27", 26, 600), f'<span style="width: 2px; height: 26px; background: {NAVY}"></span>', gap=3)), mono("Book " + n(day.book(CLOSE, "cash")), 13, 600, SOFT), gap=12), extra=f"border: 2px solid {NAVY}"),
     k.rows_card([same("momo", day.COUNT["momo"], False), same("bank", day.COUNT["bank"], False)]), k.keypad(48), pad="14px 14px 14px"), note="type · Same · Same · slide")
@@ -332,8 +334,8 @@ scores = '<div style="width: 360px; min-height: 420px; box-sizing: border-box; b
 
 sect = lambda t, s: col(txt(t, 17, 700), s, gap=10)
 left = col(f'<div style="display: flex; gap: 40px">{phones}</div>', sect("The close · phones 2 and 4", S1), sect("Send who owes · phone 3", S2), sect("Correct a line · phone 1", S3), gap=26, extra="width: 1560px; flex: none")
-right = col(scores, r_denis, r_type, r_out, r_sums, r_again, r_first, gap=24, extra="width: 360px; flex: none; padding-top: 22px")
+right = col(scores, r_denis, r_two, r_type, r_out, r_sums, r_again, r_first, gap=24, extra="width: 360px; flex: none; padding-top: 22px")
 J = ["Close the day, all agree", "Find and book a gap", "Send who owes to Sales", "Close a missed day", "Open a closed day again", "Correct a payment", "Opening balance"]
 top = k.ids("Comes in", [(1, "Paid"), (2, "Counter sale"), (18, "Cash back"), (26, "Not closed")], "in") + k.ids("Goes back", [(26, f"Closed · {gapped(GAP)}"), (27, "Corrected")], "out")
 if __name__ == "__main__":
-    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3012, top=top))
+    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3104, top=top))

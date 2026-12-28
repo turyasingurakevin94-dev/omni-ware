@@ -6,7 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { money } from '../../../core/money.ts';
-import { counted, firstWord } from '../../../core/names.ts';
+import { counted, firstWord, unitA } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import type { Item } from '../../../core/types.ts';
 import { Duo, Icon, phSparkle } from '../../../ui/icons.tsx';
@@ -22,7 +22,7 @@ export function WantsCard(p: { who: string; at: number; items: Item[]; onStart: 
       {p.items.map((it) => (
         <div key={it.id} class="ch-cv-line">
           <ItemSquare aisle={it.aisle} size={34} radius={10} icon={20} />
-          <span><span>{it.name}</span><span class="mono">{`${money(it.price)} a ${it.unit}`}</span></span>
+          <span><span>{it.name}</span><span class="mono">{`${money(it.price)} a ${unitA(it.unit)}`}</span></span>
           {(it.onShelf || 0) > 0 ? <span class="ch-cv-shelf mono">{`${it.onShelf} on shelf`}</span> : <span class="ch-cv-shelf">{it.orderIn ? 'Order in' : 'Out'}</span>}
         </div>
       ))}

@@ -84,15 +84,15 @@ export function PassYard(p: { to: string | null }): JSX.Element {
           who={{ face: personFace(to), name: to.name, ref: clock(sentAt) }}
           next={[
             isHeld ? { icon: 'clock', title: `Sends in ${left} s`, sub: 'take it back until then' }
-              : sent ? { icon: 'check', title: 'Sent', sub: `${clock(sentAt)} · his phone buzzed` } : { icon: 'clock', title: 'Kept on this phone', sub: 'it goes when there is signal' },
-            { icon: 'hand-over', title: `${tn} taps “I’ve got it”`, sub: 'on his Today now' },
-            { icon: 'shelf', title: 'The yard is his', sub: `${counted(plan.jobs, 'job')} and ${counted(plan.asks, 'ask')} move` },
+              : sent ? { icon: 'check', title: 'Sent', sub: `${clock(sentAt)} · their phone buzzed` } : { icon: 'clock', title: 'Kept on this phone', sub: 'it goes when there is signal' },
+            { icon: 'hand-over', title: `${tn} taps “I’ve got it”`, sub: 'on their Today now' },
+            { icon: 'shelf', title: `${tn} has the yard`, sub: `${counted(plan.jobs, 'job')} and ${counted(plan.asks, 'ask')} move` },
           ]}
           nowAt={sent ? 1 : 0}
           after={isHeld ? <button type="button" class="ow-end-quiet st-takeback" onClick={takeBack}><Icon name="undo" size={16} stroke={2.2} />Take it back <span class="mono">{`${left} s`}</span></button> : null}
           end={<>
             <div class="st-after dark"><span aria-hidden="true" class="ow-av" style={avatarStyle({ ...yardFace(b, b.me), size: 24 })}>{b.me.initials}</span>
-              <span>When he taps · <b>you see</b>{` “${tn} has it”`}</span></div>
+              <span>After the tap · <b>you see</b>{` “${tn} has it”`}</span></div>
             <EndOfFlow on={() => nav.home()} ms={0} pct={Math.round(((HOLD_S - left) / HOLD_S) * 33)} />
           </>} />
       </div>
@@ -149,7 +149,7 @@ export function PassYard(p: { to: string | null }): JSX.Element {
             if (j.kind === 'count') return moveTile('count', 'warn', `Count aisle ${r.title.slice(-1)}`, r.sub.split(' · ')[1] || '');
             return moveTile(r.icon, r.tone, r.title, r.sub);
           })}
-          {ruth && plan.asks > 0 && moveTile(null, '', `With ${firstWord(ruth.name)}`, `${counted(plan.asks, 'ask')} · she knows`, ruth)}
+          {ruth && plan.asks > 0 && moveTile(null, '', `With ${firstWord(ruth.name)}`, `${counted(plan.asks, 'ask')} · told`, ruth)}
         </div>
         {phase === 'failed' && notDone.value && notDone.value.tone === 'failed' ? (
           <div role="alert" class="st-fail">

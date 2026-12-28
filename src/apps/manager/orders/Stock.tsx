@@ -11,7 +11,7 @@ import { money } from '../../../core/money.ts';
 import { restockPlan, restockValue, weeksTone, WEEKS_OF } from '../../../core/manager/decide-stock.ts';
 import type { RestockLine } from '../../../core/manager/types.ts';
 import { ANSWER, hm } from '../../../core/manager/words.ts';
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { SplitBar } from '../../../ui/Bar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -40,7 +40,7 @@ function Row(p: { r: RestockLine; held: boolean; at: number | null; me: string; 
     <div class="mg-stk-row">
       <ItemArt name={r.name} size={40} />
       <span class="mg-stk-t">
-        <b>{r.name} · <span class="mono">{`${r.qty} ${r.unit}`}</span></b>
+        <b>{r.name} · <span class="mono">{`${r.qty} ${unitsOf(r.qty, r.unit)}`}</span></b>
         <span class="mono s">{sub}</span>
         {p.held
           ? <span class="mg-stk-tag"><span class="mg-stk-pill warn">{p.at != null ? `${ANSWER.notYet} · ${p.me}` : ANSWER.notYet}</span>{p.at != null && <span class="mono">{hm(p.at)}</span>}</span>

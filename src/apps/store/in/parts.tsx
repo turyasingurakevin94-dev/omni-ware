@@ -31,7 +31,7 @@ export function Pill(p: { tone: 'info' | 'good' | 'warn' | 'bad' | 'plain' | 'na
 export function Sees(p: { face: Face; who: string; what: string; light?: boolean }): JSX.Element {
   return (
     <span class={cx('in-sees', p.light && 'light')}>
-      <Avatar {...p.face} size={p.light ? 24 : 20} onNavy={!p.light} />{`${p.who} sees`}<b>{p.what}</b>
+      {p.face.initials !== '?' && <Avatar {...p.face} size={p.light ? 24 : 20} onNavy={!p.light} />}{`${p.who} sees`}<b>{p.what}</b>
     </span>
   );
 }

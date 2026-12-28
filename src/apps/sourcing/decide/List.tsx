@@ -11,7 +11,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, unitA } from '../../../core/names.ts';
 import { closestItem } from '../../../core/sourcing/match.ts';
 import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
 import type { Ask } from '../../../core/sourcing/types.ts';
@@ -158,7 +158,7 @@ function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | nul
         <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'box')}</div>
         <span class="ow-s-decide-dsum">
           {p.cost != null ? <span class="mono">{fig(p.cost)}</span> : <span class="ow-s-decide-none" aria-label="No price yet"><i /><i /><i /><b>—</b></span>}
-          <span>{`cost a ${p.unit}`}</span>
+          <span>{`cost a ${unitA(p.unit)}`}</span>
         </span>
       </div>
       {p.children}

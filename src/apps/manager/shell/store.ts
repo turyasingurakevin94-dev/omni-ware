@@ -19,6 +19,7 @@ import { notDone as wordIt, type NotDone } from '../../../core/manager/errors.ts
 import { queue } from '../../../core/manager/queue.ts';
 import { WHOLE_AFTER, type ManagerSource, type WriteName } from '../../../core/manager/source.ts';
 import type { ManagerBooks, ManagerSession } from '../../../core/manager/types.ts';
+import { keepShopName } from '../../../core/shop-name.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { nav, top } from './nav.ts';
 
@@ -120,6 +121,7 @@ function openDemoPush(): void {
 let timers = false;
 async function ready(s: ManagerSession): Promise<void> {
   session.value = s;
+  keepShopName(s.shopName);
   now.value = src().now();
   await openOutbox(s.userId);
   await refresh(true);

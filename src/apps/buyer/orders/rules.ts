@@ -12,6 +12,7 @@
  *   nextSupplier(b, line)    the next best supplier for a line from the price list
  *   switchOptions(b, l, q)   the price list rows a line can switch to
  */
+import { otherSize, sameItem } from '../../../core/buyer/noprice.ts';
 import { LATE_MS, lineState, readyForBuying, WORD } from '../../../core/buyer/rules.ts';
 import type { BLine, BOrder, BuyerBooks, LineState, ListPrice, Supplier } from '../../../core/buyer/types.ts';
 import { clock } from '../../../core/time.ts';
@@ -139,10 +140,7 @@ export function orderView(o: BOrder, b: BuyerBooks, now: Ms): OrderView {
   };
 }
 
-/** Still in Checking: a draft with a line not found yet. Oldest first. */
-export function checking(b: BuyerBooks): BOrder[] {
-  return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o)).sort((x, y) => x.placedAt - y.placedAt);
-}
+export { checking } from '../../../core/buyer/rules.ts';
 
 /** Left Checking: every line found (the server moves it to Buying), not yet on a trip. */
 export function buying(b: BuyerBooks): BOrder[] {
@@ -179,25 +177,32 @@ export function lineSees(o: BOrder, state: LineState): string {
   return h ? h.word : WORD[state];
 }
 
-const same = (p: ListPrice, l: BLine): boolean => (p.productId && l.productId ? p.productId === l.productId : p.item === l.name);
+const same = sameItem;
 
 /** The list price a line's own supplier has for it (the "list 41,000 · 34 days" under a price). */
 export function listPrice(b: BuyerBooks, l: BLine, supplierId: string): ListPrice | null {
   return b.prices.find((p) => p.supplierId === supplierId && same(p, l)) || null;
 }
 
-export interface Alt { price: ListPrice; supplier: Supplier; days: number }
+const often = (s: Supplier): number => s.found / Math.max(1, s.asked);
+
+/** price null: they sell the item, but this size has no price on the list (No price yet). */
+export interface Alt { price: ListPrice | null; supplier: Supplier; days: number }
 
 /**
  * The next best supplier for a line: the same item on the price list from another supplier, the cheapest
- * first, then the one that finds things more often. null when nobody else has it on the list.
+ * first, then the one that finds things more often. With this size on nobody's list: who sells its other sizes,
+ * with no price (R3NoPrice: another size's price is never shown as this one's). null when nobody sells the item.
  */
 export function nextSupplier(b: BuyerBooks, l: BLine, now: Ms): Alt | null {
   const rows = b.prices.filter((p) => same(p, l) && p.supplierId !== l.supplierId)
     .map((price) => ({ price, supplier: b.suppliers.find((s) => s.id === price.supplierId) as Supplier, days: Math.max(0, Math.floor((now - price.at) / 86400000)) }))
     .filter((x) => !!x.supplier)
-    .sort((x, y) => x.price.price - y.price.price || y.supplier.found / Math.max(1, y.supplier.asked) - x.supplier.found / Math.max(1, x.supplier.asked));
-  return rows[0] || null;
+    .sort((x, y) => x.price.price - y.price.price || often(y.supplier) - often(x.supplier));
+  if (rows.length) return rows[0];
+  const kin = b.prices.filter((p) => otherSize(p, l) && p.supplierId !== l.supplierId).map((p) => b.suppliers.find((s) => s.id === p.supplierId)).filter((s): s is Supplier => !!s)
+    .sort((x, y) => often(y) - often(x));
+  return kin.length ? { price: null, supplier: kin[0], days: 0 } : null;
 }
 
 export interface SwitchRow { price: ListPrice; supplier: Supplier; same: boolean; diff: UGX; ruth: boolean; total: UGX }

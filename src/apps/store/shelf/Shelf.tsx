@@ -10,7 +10,7 @@
  * No signal: the head says "saved 7:52", the bars dim, and a strip says what waits to send (Try again).
  */
 import type { JSX } from 'preact';
-import { counted, plural } from '../../../core/names.ts';
+import { counted, plural, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { aislesOf, lookOf, onShelf, openReports, type Aisle } from '../../../core/store/shelf.ts';
 import { COUNT_DUE_DAYS, countDue, recountOf } from '../../../core/store/counts.ts';
@@ -32,7 +32,7 @@ export function needsLook(b: YardBooks, at: number): Look[] {
   const low = b.items.map((it) => ({ it, w: lookOf(b, it, at) })).filter((x) => x.w === 'low' || x.w === 'out' || x.w === 'short');
   if (low.length) {
     const it = low[0].it, n = onShelf(b, it.key);
-    out.push({ kind: 'low', title: low.some((x) => x.w !== 'low') ? 'Out' : 'Running low', sub: `${shortName(it.name)} · ${n} ${it.unit}`, n: low.length, act: 'Ask', go: () => nav.push('shelf/ask', { key: it.key }) });
+    out.push({ kind: 'low', title: low.some((x) => x.w !== 'low') ? 'Out' : 'Running low', sub: `${shortName(it.name)} · ${n} ${unitsOf(n, it.unit)}`, n: low.length, act: 'Ask', go: () => nav.push('shelf/ask', { key: it.key }) });
   }
   const asked = b.items.filter((it) => recountOf(b, it.key));
   const dueAisles = aislesOf(b, at).filter((a) => a.items.some((it) => countDue(it, b, at) && !recountOf(b, it.key)));
@@ -40,14 +40,14 @@ export function needsLook(b: YardBooks, at: number): Look[] {
     const first = asked[0];
     out.push({
       kind: 'due', title: 'Count due', n: asked.length + dueAisles.length, act: 'Count',
-      sub: first ? `${shortName(first.name)} · Ruth asked` : `aisle ${dueAisles[0].letter} · ${dueAisles[0].days} days`,
+      sub: first ? `${shortName(first.name)} · Ruth asked` : `aisle ${dueAisles[0].letter} · ${dueAisles[0].days == null ? 'never counted' : counted(dueAisles[0].days, 'day')}`,
       go: () => (first ? nav.push('shelf/count', { key: first.key }) : nav.push('shelf/count', { aisle: dueAisles[0].name })),
     });
   }
   const found = foundOpen.value;
   if (found.length) {
     const it = b.items.find((x) => x.key === found[0].key);
-    if (it) out.push({ kind: 'found', title: 'Found damaged', sub: `${shortName(it.name)} · ${found[0].qty} ${it.unit}`, n: found.length, act: 'Report', go: () => nav.push('shelf/report', { key: it.key }) });
+    if (it) out.push({ kind: 'found', title: 'Found damaged', sub: `${shortName(it.name)} · ${found[0].qty} ${unitsOf(found[0].qty, it.unit)}`, n: found.length, act: 'Report', go: () => nav.push('shelf/report', { key: it.key }) });
   }
   const ruth = [...b.counts.filter((c) => c.status === 'sent'), ...b.reports.filter((r) => r.status === 'sent')];
   if (ruth.length) {
@@ -153,7 +153,7 @@ export function Shelf(): JSX.Element {
           </div>
         )}
         <div class="sh-gap" />
-        <div class="sh-sec"><h2>Aisles</h2><span class="mono">{`${aisles.length} · ${total.toLocaleString('en-US')} items`}</span></div>
+        <div class="sh-sec"><h2>Aisles</h2><span class="mono">{`${aisles.length} · ${total.toLocaleString('en-US')} ${plural(total, 'item')}`}</span></div>
         <div class="sh-aisles">
           {aisles.map((a) => {
             const n = aisleNote(b, a, at, found);

@@ -29,7 +29,7 @@ export function shortItem(name: string): string {
 
 /** "20 bags", "1 bag", "40 sht": a unit that is a word (it has a vowel) takes an s; a short form does not. */
 export function unitWord(n: number, unit: string): string {
-  return n === 1 || /s$/i.test(unit) || !/[aeiou]/i.test(unit) ? unit : `${unit}s`;
+  return n === 1 || /s$/i.test(unit) || !/[aeiou]/i.test(unit) ? unit : /(x|ch|sh)$/i.test(unit) ? `${unit}es` : `${unit}s`;
 }
 
 /** An item's name for a chip, whole, without an empty variant's dash ("Expansion Bolts —" → "Expansion Bolts"; BUY-12). */

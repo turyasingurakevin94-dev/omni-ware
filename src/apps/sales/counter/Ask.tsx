@@ -5,6 +5,7 @@
  *   KC11  waiting: Ruth's face glowing, how long, her price against the shop's, the steps further on
  *   KC12  Ruth said yes: in how long, the shop's price struck to hers
  */
+import { unitA } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -38,7 +39,7 @@ export function Struck(p: { was: number; now: number; unit: string; good?: boole
       <s class="mono">{fig(p.was)}</s>
       <span class="kc-struck-a"><Icon name="arrow-right" size={14} stroke={2.2} /></span>
       <span class={'mono kc-struck-n' + (p.good ? ' good' : '')}>{fig(p.now)}</span>
-      <span class="kc-struck-u">{`a ${p.unit}`}</span>
+      <span class="kc-struck-u">{`a ${unitA(p.unit)}`}</span>
     </div>
   );
 }
@@ -50,7 +51,7 @@ export function WaitCard(p: { ruth: Face & { first: string }; waited: string; wa
         <Avatar initials={p.ruth.initials} tint={p.ruth.tint} size={52} class="kc-glow" />
         <span class="kc-waitc-t">
           <b>{`Waiting for ${p.ruth.first}`}</b>
-          <span><Icon name="bell" size={14} stroke={2} />On her phone ·<span class="mono">{p.waited}</span></span>
+          <span><Icon name="bell" size={14} stroke={2} />On the phone ·<span class="mono">{p.waited}</span></span>
         </span>
       </div>
       <Struck was={p.was} now={p.now} unit={p.unit} />

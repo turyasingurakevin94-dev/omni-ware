@@ -64,6 +64,16 @@ export const bookOf = (b: Lines & Trips, day: Day): Split => add(openingOf(b, da
 /** Shop cash in someone's hands now: given, not counted back. */
 export const withBuyer = (b: Trips): TripCash[] => b.trips.filter((t) => t.givenAt != null && t.countedAt == null);
 
+/** Shop cash by person: one entry each, however many trips. `open` is the trip a tap opens: the first handed in and not counted, else the first. */
+export interface Held { who: string; given: UGX; trips: TripCash[]; open: TripCash }
+export function heldBy(trips: TripCash[]): Held[] {
+  const by = new Map<string, TripCash[]>();
+  trips.filter((t) => t.given > 0).forEach((t) => by.set(t.who, [...(by.get(t.who) || []), t]));
+  return [...by].map(([who, ts]) => ({ who, given: ts.reduce((s, t) => s + t.given, 0), trips: ts, open: ts.find(backNow) || ts[0] }));
+}
+/** Handed in, waiting to be counted. */
+export const backNow = (t: TripCash): boolean => t.handedInAt != null && t.countedAt == null;
+
 export interface Hand {
   /** The three books together. */
   total: UGX;
@@ -130,7 +140,18 @@ export function week(b: Lines, day: Day, today: Day): { day: Day; mark: DayMark 
   const dow = (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7, mon = addDays(day, -dow);
   return [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(mon, i))
     .filter((d, i) => i < 6 || d === day || b.lines.some((l) => l.day === d))
-    .map((d) => ({ day: d, mark: isClosed(b, d) ? 'closed' : d === today ? 'now' : d > today ? 'none' : dayRow(b, d) || b.lines.some((l) => l.day === d) ? 'open' : 'none' }));
+    .map((d) => ({ day: d, mark: markOf(b, d, today) }));
+}
+const markOf = (b: Lines, d: Day, today: Day): DayMark => (isClosed(b, d) ? 'closed' : d === today ? 'now' : d > today ? 'none' : dayRow(b, d) || b.lines.some((l) => l.day === d) ? 'open' : 'none');
+
+/** The last working days, today last (You): Sundays only when they have lines, so a Monday still shows the week before. */
+export function lastDays(b: Lines, today: Day, n = 6): { day: Day; mark: DayMark }[] {
+  const out: { day: Day; mark: DayMark }[] = [];
+  for (let d = today; out.length < n; d = addDays(d, -1)) {
+    const sunday = new Date(d + 'T00:00:00Z').getUTCDay() === 0, mark = markOf(b, d, today);
+    if (d === today || !sunday || mark !== 'none') out.unshift({ day: d, mark });
+  }
+  return out;
 }
 
 /** Earlier days left open, oldest first: those after the last close, and any day opened again

@@ -54,6 +54,13 @@ const raw = {
 (async () => {
   const b = booksOf(raw, moveWord);
 
+  /* ---- people and the cash with them ---- */
+  const named = (display_name, staffName) => booksOf({ ...raw, members: [raw.members[0], { user_id: 'DO', role: 'buyer', display_name }], staff: [raw.staff[0], { ...raw.staff[1], name: staffName }] }, moveWord).members.find((m) => m.id === 'DO').name;
+  same([named('denis94', 'Denis'), named('denis94', 'denis94'), named('d@shop.ug', ''), named('Denis O', 'Denis')], ['Denis', 'The buyer', 'The buyer', 'Denis O'], 'a login handle is never a name: the staff record, else the role');
+  const out = (id, who, given, handedInAt = null) => ({ id, who, given, handedInAt, countedAt: null, givenAt: now, askedAt: now });
+  const held = H.heldBy([out('t1', 'DO', 320000), out('t2', 'DO', 440000, now), out('t3', 'MK', 50000), out('t4', 'MK', 0)]);
+  same(held.map((h) => [h.who, h.given, h.trips.length, h.open.id]), [['DO', 760000, 2, 't2'], ['MK', 50000, 1, 't3']], 'cash out is one row a person, and opens the trip handed in');
+
   /* ---- the cash book ---- */
   same(b.lines.map((l) => [l.kind, l.account, l.amount]), [['sale', 'cash', 340000], ['cost', 'momo', -40000], ['cust', 'cash', 100000], ['move', 'cash', -80000], ['move', 'bank', 80000]], 'each row is its kind, its account and its sign; a test payment is left out');
   same([b.lines[2].who, b.lines[2].ref, b.lines[2].customerId], ['Kato Construction', '14829', 'c1'], 'a receipt finds its customer and its transaction ID');

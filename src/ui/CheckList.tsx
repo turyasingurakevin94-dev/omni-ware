@@ -14,6 +14,7 @@
  *   was: the old figure struck before the new; word: a word after the figure ("Order in", "Price coming");
  *   under: a picture under the row (OR12's price ladder).
  */
+import { unitsOf } from '../core/names.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { Avatar, type Face } from './Avatar.tsx';
 import { Icon } from './icons.tsx';
@@ -77,10 +78,10 @@ export function CheckPills(p: { pills: NonNullable<CheckHead['pills']> }): JSX.E
 
 function Sub(l: CheckLine): JSX.Element {
   const rich = l.was != null || !!l.word || !!l.under || l.mark.k === 'face';
-  if (!rich) return <span class="mono ow-chk-s">{`${fig(l.qty)} `}<span class="ow-word">{l.unit}</span>{` · ${l.note || (l.amount != null ? fig(l.amount) : '')}`}</span>;
+  if (!rich) return <span class="mono ow-chk-s">{`${fig(l.qty)} `}<span class="ow-word">{unitsOf(l.qty, l.unit)}</span>{` · ${l.note || (l.amount != null ? fig(l.amount) : '')}`}</span>;
   return (
     <span class="mono ow-chk-s rich">
-      {`${fig(l.qty)} `}<span class="ow-word">{l.unit}</span>{' · '}
+      {`${fig(l.qty)} `}<span class="ow-word">{unitsOf(l.qty, l.unit)}</span>{' · '}
       {l.note ? l.note : <>{l.was != null && <><s>{fig(l.was)}</s>{' '}</>}{l.amount != null && fig(l.amount)}</>}
       {l.word && <>{l.amount != null ? ' · ' : ''}<span class={cx('ow-chk-after', l.word.tone)}>{l.word.text}</span></>}
     </span>

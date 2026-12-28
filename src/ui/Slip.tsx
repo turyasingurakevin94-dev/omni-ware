@@ -8,6 +8,7 @@
  *   <Slip shop="Lubowa Hardware" word="Counter sale" no="#0550" day="17 Oct 2026" at="9:02" forName="Walk-in"
  *     lines={[…]} total="52,000" rows={[['Cash given', '55,000'], ['Change', '3,000']]} pill={{ text: 'Paid · cash', tone: 'good', tick: true }} foot="Sold by Grace" />
  */
+import { unitsOf } from '../core/names.ts';
 import type { JSX } from 'preact';
 import { Icon } from './icons.tsx';
 import './slip.css';
@@ -49,10 +50,10 @@ export function Slip(p: SlipProps): JSX.Element {
       <div>
         <div class="ow-slip-tbl h"><span>QTY</span><span>ITEM</span><span>RATE</span><span>AMOUNT</span></div>
         {p.lines.map((l) => (l.gone
-          ? <div key={l.key} class="ow-slip-tbl gone"><span class="mono b"><s>{l.qty}</s> <span class="ow-word">{l.unit}</span></span><s class="n">{l.name}</s><span class="nf">not found · 0</span></div>
+          ? <div key={l.key} class="ow-slip-tbl gone"><span class="mono b"><s>{l.qty}</s> <span class="ow-word">{unitsOf(l.qty, l.unit)}</span></span><s class="n">{l.name}</s><span class="nf">not found · 0</span></div>
           : (
             <div key={l.key} class="ow-slip-tbl">
-              <span class="mono b">{`${l.qty} `}<span class="ow-word">{l.unit}</span></span>
+              <span class="mono b">{`${l.qty} `}<span class="ow-word">{unitsOf(l.qty, l.unit)}</span></span>
               <span class="n">{l.name}</span>
               <span class="mono soft">{l.rate}</span>
               <span class="mono b">{l.amount}</span>

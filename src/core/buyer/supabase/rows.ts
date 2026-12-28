@@ -16,7 +16,7 @@ import { membersOf } from '../../supabase/rows.ts';
 import { dayOf } from '../../time.ts';
 import type { Member, Ms, Session } from '../../types.ts';
 import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, CheckLine, Confirm, ListPrice, Stop, StopCheck, Supplier, Trip, YardWhy } from '../types.ts';
-import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
+import { gotOf, linePaid, locParts, offNow, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
 import type { Keep } from './keep.ts';
 import { agedOff, buyable, confirmState, createdMs, priceWaits, quoteOf, received, SHELF, type Q } from './order.ts';
 
@@ -82,10 +82,10 @@ function lineOf(q: Q, it: Row, idx: number, products: Row[], trips: Row[]): BLin
   const cw = it.clientWaits && typeof it.clientWaits === 'object' ? it.clientWaits : it.clientWaits ? {} : null;
   return {
     idx, key: String(it.lineId), name: itemName(products, it.productId, it.variantIdx, String(it.productName || 'Item')),
-    productId: it.productId != null ? String(it.productId) : null, qty: Number(it.qty) || 0, unit: String(it.unit || ''),
+    productId: it.productId != null ? String(it.productId) : null, variantIdx: it.variantIdx == null || it.variantIdx === '' ? null : Number(it.variantIdx), qty: Number(it.qty) || 0, unit: String(it.unit || ''),
     cost: Math.round(Number(it.price) || 0), sell: Math.round(Number(it.sellPrice) || 0),
     supplierId: it.supplierId ? String(it.supplierId) : null,
-    priceWas: it.priceWas != null ? Math.round(Number(it.priceWas)) : null, repricedAt: ms(it.repricedAt),
+    priceWas: Number(it.priceWas) > 0 ? Math.round(Number(it.priceWas)) : null, repricedAt: ms(it.repricedAt),
     ruthDecides: priceWaits(it), priceComing: !!it.priceAsk, clientWaits: cw ? { at: ms(cw.at) || 0, via: cw.via === 'sourcing' ? 'sourcing' : null } : null,
     removed: null, switchedFrom: it.switchedFrom && it.switchedFrom.name ? String(it.switchedFrom.name) : null,
     got: gotFor(q, it, trips),
@@ -133,7 +133,7 @@ function supplierOf(s: Row, quotes: Q[], phones: Record<string, string>, now: Ms
 function listPriceOf(r: PriceRow, products: Row[]): ListPrice | null {
   const price = r.wholesale != null ? r.wholesale : r.retail;
   if (price == null) return null;
-  return { item: itemName(products, r.productId, r.variantIdx, 'Item'), productId: r.productId != null ? String(r.productId) : null, supplierId: String(r.supplierId), price: Math.round(price), unit: r.unit, at: ms(r.date) || 0 };
+  return { item: itemName(products, r.productId, r.variantIdx, 'Item'), productId: r.productId != null ? String(r.productId) : null, supplierId: String(r.supplierId), price: Math.round(price), unit: r.unit, variantIdx: r.variantIdx, packUnit: r.packUnit, packQty: r.packQty, at: ms(r.date) || 0 };
 }
 
 /** buyer.html:3841 roundCashAsk: today's open cash ask no round took yet, for these suppliers (any, when none given). */
@@ -223,7 +223,7 @@ export function tripOf(raw: Raw, runs: Run[]): Trip | null {
     };
   }
   if (ordered.length) {
-    const stops = ordered.map((r) => stopOfRun(r, raw.keep.off.includes(r.supplierId)));
+    const off = offNow(ordered, raw.keep, raw.now), stops = ordered.map((r) => stopOfRun(r, off.includes(r.supplierId)));
     return { id: 'plan', state: 'planned', stops, cash: { amount: stops.filter((s) => !s.off).reduce((t, s) => t + s.planned, 0), askedAt: null, givenAt: null, by: null }, handedInAt: null };
   }
   return handedInOf(raw);

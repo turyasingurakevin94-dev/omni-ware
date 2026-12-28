@@ -179,7 +179,7 @@ async function taps(open) {
   const k = await open('&at=1130');
   await job(k, 'checkin', async (c) => {
     await c.tap(NEXT);
-    await c.tap('4 box');
+    await c.tap('4 boxes');
     await c.tap('1 tin');
     await c.tap('18 pcs');
     await c.tap('Never came');

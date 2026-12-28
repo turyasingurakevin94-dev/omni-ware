@@ -46,8 +46,9 @@
 .st-job { position: relative; border-radius: 22px; background: var(--dark-card-ground); color: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 30px rgba(22,32,60,.22); overflow: hidden; }
 .st-job.compact { padding: 10px 16px; gap: 8px; }
 .st-job-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.st-job-from { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
-.st-job-face { border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.st-job-from { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-navy); min-width: 0; }
+.st-job-from > span:last-child { min-width: 0; line-height: 1.2; }
+.st-job-face { flex: none; border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .st-job-face[style*="#16203C"] { box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
 .st-job-who { display: flex; align-items: center; gap: 14px; }
 .st-jring { position: relative; width: 84px; height: 84px; flex: none; }

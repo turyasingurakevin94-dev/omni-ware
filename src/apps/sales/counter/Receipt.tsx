@@ -10,7 +10,7 @@ import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { PRICE_COMING, fig, isPriced } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { lineTotal, orderTotal } from '../../../core/money.ts';
-import { orderNo, phone9, phoneText } from '../../../core/names.ts';
+import { orderNo, phone9, phoneText, unitsOf } from '../../../core/names.ts';
 import { clock, dayOf } from '../../../core/time.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books } from '../shell/store.ts';
@@ -30,7 +30,7 @@ export function Receipt(p: ScreenProps): JSX.Element {
   const seller = b.members.find((m) => m.id === o.placedBy), name = o.client.name || 'Walk-in';
   const text = [
     `${b.shop.name} · Counter sale ${orderNo(id)}`, `${longDay(at)} · ${clock(at)} · For: ${name}`,
-    ...o.lines.map((l) => (isPriced(l.price) ? `${l.qty} ${l.unit} ${l.name} × ${fig(l.price)} = ${fig(lineTotal(l))}` : `${l.qty} ${l.unit} ${l.name} · ${PRICE_COMING}`)),
+    ...o.lines.map((l) => (isPriced(l.price) ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} × ${fig(l.price)} = ${fig(lineTotal(l))}` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · ${PRICE_COMING}`)),
     `Total UGX ${fig(total)}`, ...(change ? [`Cash given ${fig(s.given)} · Change ${fig(change)}`] : []),
     `Paid · ${METHOD[s.method]}${s.ref ? ` · ID ${s.ref}` : ''}`, seller ? `Sold by ${seller.name}` : '',
   ].filter(Boolean).join('\n');

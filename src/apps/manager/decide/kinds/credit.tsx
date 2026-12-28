@@ -79,7 +79,7 @@ export const kind: Kind<CreditAsk> = (c) => {
     const choices = limitChoices(limitNeed(cu, o, c.b.orders), cu.termsDays);
     const [on, setOn] = c.pick<number | null>('limit', 0);
     const pick = on != null ? choices[on] : null;
-    const marks: GMark[] = pick ? [{ v: pick.limit, label: `${limitChip(pick.limit, pick.days).split(' · ')[0]} limit`, tone: 'good' }] : [];
+    const marks: GMark[] = pick ? [{ v: pick.limit, label: `${cu.limit ? '' : 'new '}limit ${limitChip(pick.limit, pick.days).split(' · ')[0]}`, tone: 'good' }] : [];
     const oldest = oldestDays(cu, today);
     return {
       chip,

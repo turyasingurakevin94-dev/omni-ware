@@ -49,7 +49,7 @@ export function Answered(p: { b: BuyerBooks; now: number }): JSX.Element | null 
             <button key={r.supplier.id} type="button" class="ow-b-replies-ansrow" onClick={go}
               aria-label={`${r.supplier.name}: ${WORD[r.state]}. Open ${r.orders.length === 1 ? 'the order' : 'Orders'}`}>
               <span class={'ow-b-replies-anstile mono t-' + tone}>{n}</span>
-              <span class="ow-b-replies-who"><b>{r.supplier.name}</b><span class="mono">{`${WORD[r.state]} · ${r.answeredAt ? clock(r.answeredAt) : '—'} · ${where}`}</span></span>
+              <span class="ow-b-replies-who"><b>{r.supplier.name}</b><span class="mono">{`${WORD[r.state]} · ${r.answeredAt ? `${clock(r.answeredAt)} · ` : ''}${where}`}</span></span>
               <span class={'ow-b-replies-anschip t-' + tone}>{WORD[r.state]}</span>
             </button>
           );

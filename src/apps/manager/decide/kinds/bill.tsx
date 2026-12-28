@@ -7,7 +7,7 @@
 import { money } from '../../../../core/money.ts';
 import type { BillAsk } from '../../../../core/manager/types.ts';
 import { ANSWER, heldWord } from '../../../../core/manager/words.ts';
-import { firstWord, orderNo } from '../../../../core/names.ts';
+import { firstWord, orderNo, unitA } from '../../../../core/names.ts';
 import { nav } from '../../shell/nav.ts';
 import type { Kind } from '../kit.ts';
 import './after.css';
@@ -23,7 +23,7 @@ export const kind: Kind<BillAsk> = (c) => {
         <div class="mg-card-h"><b class="mg-af-name">{o.customerName}</b><span class="mg-mono mg-soft">{orderNo(o.id)}</span></div>
         {o.lines.map((l) => (
           <div class="mg-af-row" key={l.idx}>
-            <span>{`${l.qty} ${l.name}`}<span class="mg-mono mg-soft">{` · ${money(l.price || 0)} a ${l.unit}`}</span></span>
+            <span>{`${l.qty} ${l.name}`}<span class="mg-mono mg-soft">{` · ${money(l.price || 0)} a ${unitA(l.unit)}`}</span></span>
             <span class="mg-mono s">{money(Math.round((l.price || 0) * l.qty))}</span>
           </div>
         ))}

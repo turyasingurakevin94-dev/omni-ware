@@ -4,9 +4,10 @@
  * Moses, each on its own steps. In her first week: the ghost of an ask, one way in, and her searches
  * that found nothing this week. Every ask opens on its own screen (Ask.tsx, today/asks { id }).
  */
+import { Calm } from '../../../ui/Calm.tsx';
 import type { JSX } from 'preact';
 import { money } from '../../../core/money.ts';
-import { firstWord } from '../../../core/names.ts';
+import { counted, firstWord } from '../../../core/names.ts';
 import { clock, dayOf, daysApart, weekday } from '../../../core/time.ts';
 import type { Books, Customer, SourcingAsk } from '../../../core/types.ts';
 import { Avatar, PLAIN } from '../../../ui/Avatar.tsx';
@@ -137,6 +138,12 @@ export function Asks(p: ScreenProps): JSX.Element {
           </>
         ) : (
           <>
+            {!asks.length && (
+              <>
+                <Calm icon="search" title={`Nothing with ${ml ? firstWord(ml.name) : 'Sourcing'}`} sub="Ask when a client wants something we don’t sell" />
+                <Tap on={add} class="td-alerts"><Icon name="plus" size={18} stroke={2.4} />{`Ask ${ml ? firstWord(ml.name) : 'Sourcing'} for something`}</Tap>
+              </>
+            )}
             {ready.length > 0 && (
               <>
                 <div class="td-asks-dot"><span aria-hidden="true" style={{ background: '#0F6B43' }} /><h2>Ready to tell</h2><span class="mono">{ready.length}</span></div>
@@ -150,7 +157,7 @@ export function Asks(p: ScreenProps): JSX.Element {
                 <div class="ow-group p14">
                   {withMl.map((a) => {
                     const c = askCustomer(b, a), at = ASK_STAGES.indexOf(a.status);
-                    const why = a.status === 'found' ? `${rn ? firstWord(rn.name) : 'The Manager'} prices it` : a.status === 'looking' ? `${a.tried.length} suppliers asked`
+                    const why = a.status === 'found' ? `${rn ? firstWord(rn.name) : 'The Manager'} prices it` : a.status === 'looking' ? `${counted(a.tried.length, 'supplier')} asked`
                       : `${dayOf(a.createdAt) === dayOf(n) ? 'today ' : weekday(a.createdAt) + ' '}${clock(a.createdAt)}`;
                     const body = (
                       <>

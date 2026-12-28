@@ -9,7 +9,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
@@ -114,7 +114,7 @@ export function SwitchScreen({ params }: { params: Params }): JSX.Element {
       {none ? null : <div class="was">
         <Icon name="close" size={18} stroke={2.4} />
         <span class="n">{l.name}</span>
-        <span class="mono">{`${l.qty} ${l.unit} × ${fig(l.cost)}`}</span>
+        <span class="mono">{`${l.qty} ${unitsOf(l.qty, l.unit)} × ${fig(l.cost)}`}</span>
       </div>}
       <div class="find">
         <Search placeholder="Find an item" label="Find an item to switch to" value={q} onInput={setQ} autoFocus onMic={hasSpeech() ? listen : undefined} />

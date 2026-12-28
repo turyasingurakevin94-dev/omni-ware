@@ -11,7 +11,7 @@
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { orderNo, firstWord } from '../../../core/names.ts';
+import { orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { askOf, backLines, canSend, clampBack, returnAt, startDraft, type Condition, type ReturnDraft, type ReturnLine } from '../../../core/store/returns.ts';
 import type { StoreReturn, YardBooks } from '../../../core/store/types.ts';
 import { clock, weekday } from '../../../core/time.ts';
@@ -60,11 +60,11 @@ function BackCard(p: { r: ReturnLine; seller: string; d: ReturnDraft; set: (d: R
         <ItemArt name={l.name} size={56} radius={14} torn={cond === 'damaged'} />
         <div class="in-open-t">
           <span class="rt-nw">{l.name}</span>
-          <span class="in-open-s rt-nw">{p.r.asked ? <>{`${p.seller} asked `}<b class="mono rt-b">{`${p.r.asked} of ${of}`}</b>{` ${l.unit}`}</> : `How many came back? · of ${of} ${l.unit}`}</span>
+          <span class="in-open-s rt-nw">{p.r.asked ? <>{`${p.seller} asked `}<b class="mono rt-b">{`${p.r.asked} of ${of}`}</b>{` ${l.unit}`}</> : `How many came back? · of ${of} ${unitsOf(of, l.unit)}`}</span>
         </div>
       </div>
       {tiles ? (
-        <div class="rt-units" role="group" aria-label={`Of ${of} ${l.unit}s, ${of - n} stays and ${n} came back. Tap one to change`}>
+        <div class="rt-units" role="group" aria-label={`Of ${of} ${unitsOf(of, l.unit)}, ${of - n} stays and ${n} came back. Tap one to change`}>
           {Array.from({ length: of }, (_, i) => {
             const back = i >= of - n;
             return (
@@ -102,14 +102,14 @@ export function Return(p: { order: number }): JSX.Element {
     const undo = async () => { try { await act('withdrawReturn', r.mine!.id); setPhase('form'); } catch (_e) { /* the bar says it */ } };
     return (
       <Done title={`Sent to ${ruthName}`} icon="send" tick={88} undo={phase === 'sent' ? () => { void undo(); } : undefined}
-        who={<DoneWho lead={<Avatar {...orderFace(o, b)} size={30} />} name={name} sub={`${orderNo(o.id)} · ${qty} ${unit}`} />}
+        who={<DoneWho lead={<Avatar {...orderFace(o, b)} size={30} />} name={name} sub={`${orderNo(o.id)} · ${qty} ${unitsOf(Number(qty), unit)}`} />}
         chips={<NavyChip tone="glass" face={personFace(sellerP)}>{`${seller} sees Return asked`}</NavyChip>}>
         <FlowCard pics={Array.from({ length: Math.min(qty, 3) }, (_, i) => <Unit key={i} name={ls[0].name} size={30} torn={dmg} />)} n={String(qty)} unit={unit}
           to={<span class={cx('in-to', dmg ? 'amber' : 'mint')}><Icon name={dmg ? 'damaged' : 'rack'} size={15} stroke={2.2} />{dmg ? 'Damaged' : 'Good'}</span>}
           label={`${qty} ${dmg ? 'torn ' : ''}${unit}s put aside in ${dmg ? 'Damaged' : 'Good'}${dmg ? ', not for sale' : ''}`} />
         <Steps steps={[
-          { lead: 'check', state: 'done', title: 'Checked at the gate', sub: `${clock(r.mine.createdAt)} · photo and ${qty} ${unit} ${dmg ? 'damaged' : 'good'}` },
-          { lead: ruth ? ruth.initials : 'RN', state: 'now', title: `${ruthName} checks it`, sub: 'now · you get a push with her answer' },
+          { lead: 'check', state: 'done', title: 'Checked at the gate', sub: `${clock(r.mine.createdAt)} · photo and ${qty} ${unitsOf(Number(qty), unit)} ${dmg ? 'damaged' : 'good'}` },
+          { lead: ruth ? ruth.initials : 'RN', state: 'now', title: `${ruthName} checks it`, sub: 'now · you get a push with the answer' },
           { lead: 'send', state: 'next', title: `${seller} tells ${firstWord(name)}`, sub: `when ${ruthName} has decided` },
         ]} />
       </Done>
@@ -156,9 +156,9 @@ export function Return(p: { order: number }): JSX.Element {
         {r.lines.filter((l) => !shown.includes(l)).length > 0 && (
           <Card>
             {r.lines.filter((l) => !shown.includes(l)).map((l) => (
-              <button key={l.line.idx} type="button" class="in-line" aria-label={`${l.line.name}: ${l.line.qty} ${l.line.unit}, not asked back. Tap if it came back`} onClick={() => setOpen([...open, l.line.idx])}>
+              <button key={l.line.idx} type="button" class="in-line" aria-label={`${l.line.name}: ${l.line.qty} ${unitsOf(l.line.qty, l.line.unit)}, not asked back. Tap if it came back`} onClick={() => setOpen([...open, l.line.idx])}>
                 <ItemArt name={l.line.name} size={40} />
-                <span class="in-line-t"><span>{l.line.name}</span><span class="mono">{`${l.line.qty} ${l.line.unit} · not asked back`}</span></span>
+                <span class="in-line-t"><span>{l.line.name}</span><span class="mono">{`${l.line.qty} ${unitsOf(l.line.qty, l.line.unit)} · not asked back`}</span></span>
                 <Pill tone="plain">stays</Pill>
               </button>
             ))}
@@ -173,7 +173,7 @@ export function Return(p: { order: number }): JSX.Element {
           <button type="button" class="nl-cam" aria-label={photo ? 'Take another photo' : 'Take a photo'} onClick={async () => { const x = await takePhoto(now.value); if (x) setPhoto(x); }}><Icon name="camera" size={18} stroke={2} /></button>
         </div>
         <div class="rt-who">
-          <span><Avatar {...personFace(ruth)} size={22} /><b>{`${ruthName} checks it`}</b>· she gets a push</span>
+          <span><Avatar {...personFace(ruth)} size={22} /><b>{`${ruthName} checks it`}</b>· gets a push</span>
           <span><Avatar {...personFace(sellerP)} size={22} />{`${seller} sees`}<b>Return asked</b></span>
         </div>
       </fieldset>
@@ -206,7 +206,7 @@ function Decided(p: { b: YardBooks; mine: StoreReturn }): JSX.Element {
           <span class="in-who-t"><span>{took ? `${ruthName} took it back` : `${ruthName} did not take it back`}</span><span class="mono">{`${at} · ${seller} told`}</span></span>
           <Pill tone="good" icon="check" size={11} stroke={3.2}>Decided</Pill>
         </div>
-        <div class="in-ans-flow" role="img" aria-label={`${qty} ${unit}s of ${mine.lines[0] ? mine.lines[0].name.split(' · ')[0].toLowerCase() : ''} go to ${dmg ? 'damaged, not for sale' : 'the shelf'}`}>
+        <div class="in-ans-flow" role="img" aria-label={`${qty} ${unitsOf(qty, unit)} of ${mine.lines[0] ? mine.lines[0].name.split(' · ')[0].toLowerCase() : ''} go to ${dmg ? 'damaged, not for sale' : 'the shelf'}`}>
           <ItemArt name={mine.lines[0] ? mine.lines[0].name : ''} size={44} torn={dmg} />
           <span class="mono in-ans-n">{qty}<span>{` ${unit}`}</span></span>
           <span class="in-ans-arrow"><i /><Icon name="chevron-right" size={14} stroke={2.4} /></span>
@@ -217,7 +217,7 @@ function Decided(p: { b: YardBooks; mine: StoreReturn }): JSX.Element {
       {dmg && (
         <div class="in-card in-card16 in-shelfto">
           <span aria-hidden="true" class="rt-dmg"><Icon name="damaged" size={22} stroke={2} /></span>
-          <span class="in-line-t"><span>The damaged place</span><span class="mono">{`${qty} ${unit} · back wall`}</span></span>
+          <span class="in-line-t"><span>The damaged place</span><span class="mono">{`${qty} ${unitsOf(Number(qty), unit)} · back wall`}</span></span>
           <Pill tone="bad">not for sale</Pill>
         </div>
       )}
@@ -226,13 +226,13 @@ function Decided(p: { b: YardBooks; mine: StoreReturn }): JSX.Element {
           {stayed.map((l) => (
             <div key={l.idx} class="in-line">
               <ItemArt name={l.name} size={40} />
-              <span class="in-line-t"><span>{l.name}</span><span class="mono">{`${l.qty} ${l.unit} · stayed with ${firstWord(name)}`}</span></span>
+              <span class="in-line-t"><span>{l.name}</span><span class="mono">{`${l.qty} ${unitsOf(l.qty, l.unit)} · stayed with ${firstWord(name)}`}</span></span>
               <Pill tone="plain">stayed</Pill>
             </div>
           ))}
         </Card>
       )}
-      <div class="rt-who one"><span><Avatar {...personFace(byLogin(b, o.takenBy))} size={22} />{`${seller} sees`}<b>{took ? `Taken back · ${qty} ${unit}` : 'Not taken back'}</b></span></div>
+      <div class="rt-who one"><span><Avatar {...personFace(byLogin(b, o.takenBy))} size={22} />{`${seller} sees`}<b>{took ? `Taken back · ${qty} ${unitsOf(Number(qty), unit)}` : 'Not taken back'}</b></span></div>
       <BackToToday />
     </Screen>
   );

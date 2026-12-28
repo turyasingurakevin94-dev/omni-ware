@@ -145,19 +145,19 @@ async function collect(open) {
 // Goods in. FACTS §3, §4, §8: Denis's trip back at 11:30 (#0549: Concrete nails 2" 4 box, Emulsion 1 tin; #0546:
 // Iron sheet G30 20 pc; Gutter bracket not found); #0548's 2 torn bags of Cement back at the gate with Ssali.
 
-/** Denis's trip to the check-in and through it, blind: 4 box · 1 tin · 18 pcs · Never came · the slide (IN02, IN03, IN06). */
+/** Denis's trip to the check-in and through it, blind: 4 boxes · 1 tin · 18 pcs · Never came · the slide (IN02, IN03, IN06). */
 async function checkinTo(ph) {
   await ph.tap(NEXT);
   let s = await ph.text();
   ph.check(/Denis's trip/.test(s) && /back at the yard/.test(s) && /line 1 of 3/.test(s), 'check-in: the Next job opens Denis\'s trip, back at the yard, line 1 of 3 (IN02)', s.slice(0, 500));
   ph.check(!/Denis\s*20 pc/.test(s) && !/\b20 pc\b/.test(s), 'check-in: blind: Denis\'s 20 pc is not shown before the count', s);
-  await ph.tap('4 box');
+  await ph.tap('4 boxes');
   await ph.tap('1 tin');
   s = await ph.text();
-  ph.check(/#0549 Ggaba Stores\s*4 box · 1 tin/.test(s), 'check-in: #0549 reads 4 box · 1 tin', s.slice(0, 600));
+  ph.check(/#0549 Ggaba Stores\s*4 boxes · 1 tin/.test(s), 'check-in: #0549 reads 4 boxes · 1 tin', s.slice(0, 600));
   await ph.tap('18 pcs');
   s = await ph.text();
-  ph.check(/2 pc differ · why\?/.test(s) && /Ruth decides the difference/.test(s), 'check-in: 18 of 20 asks why on that line only: 2 pc differ · why? (IN03)', s.slice(0, 900));
+  ph.check(/2 pcs differ · why\?/.test(s) && /Ruth decides the difference/.test(s), 'check-in: 18 of 20 asks why on that line only: 2 pcs differ · why? (IN03)', s.slice(0, 900));
   ph.check(await ph.p.locator('button.in-chip').count() === 4, 'check-in: four why chips, on the one line', await ph.p.locator('button.in-chip').count());
   ph.check(/Say why first/.test(s) && await ph.p.locator('.ow-knob').count() === 0, 'check-in: the slide waits: Say why first', s.slice(-300));
   await ph.tap('Never came');
@@ -172,7 +172,7 @@ async function checkin(open) {
   await ph.wait('Checked in');
   const s = await ph.text();
   ph.check(/^Checked in$/m.test(s) && /Sent to Ruth · 1 differs/.test(s) && /Denis told/.test(s), 'check-in: Checked in · Sent to Ruth · 1 differs · Denis told (IN06)', s.slice(0, 500));
-  ph.check(/#0549 · pack it now/.test(s) && /pack 18 of 20/.test(s) && /Ruth decides the 2 pc/.test(s), 'check-in: #0549 pack it now, #0546 pack 18 of 20, Ruth decides the 2 pc', s.slice(0, 900));
+  ph.check(/#0549 · pack it now/.test(s) && /pack 18 of 20/.test(s) && /Ruth decides the 2 pcs/.test(s), 'check-in: #0549 pack it now, #0546 pack 18 of 20, Ruth decides the 2 pc', s.slice(0, 900));
   ph.check(/Undo/.test(s), 'check-in: Undo shows while it waits its 10 s (IN06)', s.slice(0, 200));
   await ph.tap('Back to Today');
   await ph.p.waitForTimeout(600);

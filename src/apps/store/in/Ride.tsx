@@ -11,7 +11,7 @@
 import { orderFace, personFace, yardFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { orderNo, firstWord } from '../../../core/names.ts';
+import { orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { allOn, rideOf, rideStops, ticksFor, type Ticks } from '../../../core/store/ride.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { clock } from '../../../core/time.ts';
@@ -51,7 +51,7 @@ export function Ride(p: { trip?: string }): JSX.Element {
       <Done title="Handed in" undo={held.value ? undoHeld : undefined}
         who={<DoneWho lead={<span class="in-faces2 ri-two"><Avatar {...yardFace(b, b.me)} size={30} />{r.driver && <Avatar {...personFace(r.driver)} size={30} />}</span>} name={stop.supplierName} sub={`${lineWord} · ${clock(handedAt)}`} />}>
         {l && (
-          <div class="in-flow ri-flow" role="img" aria-label={`${ticks[l.id] ?? l.expected} ${l.unit} back at the yard`}>
+          <div class="in-flow ri-flow" role="img" aria-label={`${ticks[l.id] ?? l.expected} ${unitsOf(ticks[l.id] ?? l.expected, l.unit)} back at the yard`}>
             <div class="in-flow-r">
               <ItemArt name={l.name} size={44} />
               <span class="mono in-flow-n">{ticks[l.id] ?? l.expected}<span>{l.unit}</span></span>
@@ -149,7 +149,7 @@ export function Ride(p: { trip?: string }): JSX.Element {
             );
           })}
         </div>
-        <div class="ri-money"><span aria-hidden="true"><Icon name="lock" size={18} stroke={2} /></span><span><b>{`${denis} pays ${short} from his phone`}</b><span>you load it · no money on this phone</span></span></div>
+        <div class="ri-money"><span aria-hidden="true"><Icon name="lock" size={18} stroke={2} /></span><span><b>{`${denis} pays ${short} from the phone`}</b><span>you load it · no money on this phone</span></span></div>
         {order && (
           <div class="in-who ri-order">
             <Avatar {...orderFace(order, b)} size={36} />
@@ -192,8 +192,8 @@ export function Ride(p: { trip?: string }): JSX.Element {
           );
         })}
       </div>
-      <div class="in-who"><Avatar {...personFace(okello)} size={36} /><span class="in-who-t"><span class="sm">{`${firstWord(okello ? okello.name : 'The yard')} checks it in`}</span><span class="w">blind · you loaded it, so he counts</span></span><Pill tone="info">next</Pill></div>
-      <div class="ri-money"><span aria-hidden="true"><Icon name="lock" size={18} stroke={2} /></span><span><b>{`${denis} paid ${short}`}</b><span>{`${firstWord(esther ? esther.name : 'Accounts')} checks his receipt · no money here`}</span></span></div>
+      <div class="in-who"><Avatar {...personFace(okello)} size={36} /><span class="in-who-t"><span class="sm">{`${firstWord(okello ? okello.name : 'The yard')} checks it in`}</span><span class="w">blind · you loaded it, so they count</span></span><Pill tone="info">next</Pill></div>
+      <div class="ri-money"><span aria-hidden="true"><Icon name="lock" size={18} stroke={2} /></span><span><b>{`${denis} paid ${short}`}</b><span>{`${firstWord(esther ? esther.name : 'Accounts')} checks the receipt · no money here`}</span></span></div>
     </Screen>
   );
 }

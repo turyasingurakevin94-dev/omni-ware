@@ -25,6 +25,13 @@ const who = (d, id) => O.owerOf(d.shop, d.shop.customers.find((c) => c.id === id
 const split = (cash, momo, bank) => ({ cash, momo, bank });
 
 (async () => {
+  /* ---- You: the last working days (board You) ---- */
+  {
+    const b = at('1645').shop, marks = (x, d) => H.lastDays(x, d).map((y) => [y.day.slice(8), y.mark]);
+    eq(marks(b, TODAY), [['12', 'closed'], ['13', 'closed'], ['14', 'closed'], ['15', 'closed'], ['16', 'closed'], ['17', 'now']], 'You: Mon to Fri closed, today last');
+    eq(marks(b, '2026-10-19').map((x) => x[0]), ['13', '14', '15', '16', '17', '19'], 'You on a Monday: the week before, without the empty Sunday');
+  }
+
   /* ---- the day, moment by moment: day.py's figures ---- */
   // time: in hand, drawer, mobile, bank, with Denis, in, out, owed, to pay, needs, done
   const DAY = {

@@ -10,6 +10,7 @@
  *     <div class="ow-row"><Stepper value={40} unit="pc" onChange={…} /><LineNote>Ruth says yes<br />before it is packed</LineNote></div>
  *   </LineCard>
  */
+import { unitsOf } from '../core/names.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { Icon } from './icons.tsx';
 import { ItemSquare } from './ItemSquare.tsx';
@@ -53,7 +54,7 @@ export function LineCard(p: LineCardProps): JSX.Element {
       <ItemSquare aisle={p.aisle} photo={p.photo} size={40} />
       <span class="ow-line-t">
         <span class="ow-line-n">{p.name}</span>
-        <span class="mono ow-line-s">{`${fig(p.qty)} `}<span class="ow-word">{p.unit}</span>{` × ${p.price == null ? '…' : fig(p.price)}`}</span>
+        <span class="mono ow-line-s">{`${fig(p.qty)} `}<span class="ow-word">{unitsOf(p.qty, p.unit)}</span>{` × ${p.price == null ? '…' : fig(p.price)}`}</span>
       </span>
       {p.chip && <LineChip {...p.chip} />}
     </>
@@ -101,7 +102,7 @@ function HeadWords(p: { name: string; qty: Fig; unit: string; price: Fig | null 
   return (
     <span class="ow-lh-t">
       <span class="ow-lh-n">{p.name}</span>
-      <span class="ow-lh-s mono">{`${fig(p.qty)} `}<span class="ow-word">{p.unit}</span>{` × ${p.price == null ? '…' : fig(p.price)}`}</span>
+      <span class="ow-lh-s mono">{`${fig(p.qty)} `}<span class="ow-word">{unitsOf(p.qty, p.unit)}</span>{` × ${p.price == null ? '…' : fig(p.price)}`}</span>
     </span>
   );
 }
@@ -120,7 +121,7 @@ export function LineHead(p: LineHeadProps): JSX.Element {
 /** Closed: the whole row is a link that opens it. */
 export function LineLink(p: LineHeadProps & { on: () => void }): JSX.Element {
   return (
-    <a href="#" class="ow-line" aria-label={`${p.name}, ${p.qty} ${p.unit}. Change it`} onClick={(e) => { e.preventDefault(); p.on(); }}>
+    <a href="#" class="ow-line" aria-label={`${p.name}, ${p.qty} ${unitsOf(p.qty, p.unit)}. Change it`} onClick={(e) => { e.preventDefault(); p.on(); }}>
       <LineHead {...p} onChip={undefined} />
     </a>
   );
@@ -145,7 +146,7 @@ export function OpenLine(p: OpenLineProps): JSX.Element {
   return (
     <div class="ow-oline">
       <div class="ow-lh" style={{ cursor: 'default' }}>
-        <button type="button" class="ow-lh" style={{ flex: 1, minWidth: 0 }} aria-label={`${p.name}, ${p.qty} ${p.unit}. Close it`} onClick={p.onHead}>
+        <button type="button" class="ow-lh" style={{ flex: 1, minWidth: 0 }} aria-label={`${p.name}, ${p.qty} ${unitsOf(p.qty, p.unit)}. Close it`} onClick={p.onHead}>
           <ItemSquare aisle={p.aisle} size={40} />
           <HeadWords {...p} />
         </button>

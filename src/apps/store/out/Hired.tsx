@@ -38,7 +38,7 @@ function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; o
   const o = p.d.drops[0].o, from = seller(p.b, o);
   const go = () => {
     if (!sel) return;
-    if (!hiredPhoneOk(sel.phone)) { toast.show('His phone is not a mobile number', { kind: 'warn' }); return; }
+    if (!hiredPhoneOk(sel.phone)) { toast.show('That phone is not a mobile number', { kind: 'warn' }); return; }
     p.onPick({ name: sel.name, phone: sel.phone, what: sel.what });
     sheet.close();
   };

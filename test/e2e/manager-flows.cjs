@@ -222,7 +222,7 @@ async function messy(open) {
   await k.tap({ sel: "nav a[href='#money']" });
   await k.tap({ sel: '.mg-mk-way' });
   s = await k.all();
-  k.check(/\+20,000 a Ctn/.test(s) && /11,000 → 11,556/.test(s) && !/Every item has a markup/.test(s), 'an amount markup is shown as the amount, and items with none are said');
+  k.check(/\+20,000 a carton/.test(s) && /11,000 → 11,556/.test(s) && !/Every item has a markup/.test(s), 'an amount markup is shown as the amount, and items with none are said');
   await k.p.locator('.mg-mk-fix').first().tap();
   await k.p.waitForTimeout(400);
   k.check(/Save · 1 markup/.test(await k.all()), 'an amount becomes a percent only on a tap, then Save');

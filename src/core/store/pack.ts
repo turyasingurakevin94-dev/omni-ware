@@ -87,8 +87,9 @@ export function canUnpack(o: YardOrder): boolean {
 
 /** The strip's label: the name before its size and kind, two words at most ("Soft close hinge" → "Hinge"). */
 export function shortName(name: string): string {
-  const head = String(name || '').split(/\s*[·,(]\s*/)[0];
-  const words = head.split(/\s+/).filter((w) => w && !/\d/.test(w) && !/["”″]/.test(w));
+  // The live shop writes "Runners — Soft Close / 16\"" and "Cement 50 kg": the kind after a dash, a size and its unit all go.
+  const head = String(name || '').split(/\s*[·,(]\s*|\s+[—–/-]\s+/)[0].replace(/\b\d[\d./x×*]*\s*(kgs?|g|m|mm|cm|ft|in|inch|l|ltrs?)\b/gi, ' ').trim() || String(name || '').trim();
+  const words = head.split(/\s+/).filter((w) => w && !/\d/.test(w) && !/["”″]/.test(w) && /[a-z]/i.test(w));
   if (!words.length) return head.trim();
   if (words.length <= 2) return words.join(' ');
   const last = words[words.length - 1];

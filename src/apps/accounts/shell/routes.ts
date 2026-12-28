@@ -22,7 +22,7 @@ export const ROUTES: Route[] = [
   r('today/give', 'today', 'sheet', '{ trip }', 'Today: Denis asks for cash (11:30), another amount or account'),
   r('today/refund', 'today', 'sheet', '{ id }', 'Today: Give refund (15:05) · states 2'),
   r('today/done', 'today', 'sheet', '', 'Today p4 (Done today · 15, all of it)'),
-  r('today/you', 'today', 'pushed', '', 'The face on the hero: who is signed in, sign out'),
+  r('today/you', 'today', 'sheet', '', 'You (16:45) · behind (08:02) · sign out, its states'),
 
   r('owed', 'owed', 'tab', '{ filter?: all|late|promised }', 'Owed p1 (09:40)'),
   r('owed/one', 'owed', 'pushed', '{ customer, bill? }', 'Owed p2 (Kyaligonza, 09:42) · a bill, opened (14:05)'),

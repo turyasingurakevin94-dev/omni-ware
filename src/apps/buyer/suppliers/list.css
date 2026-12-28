@@ -18,7 +18,7 @@
 .ow-b-suppliers-bar i { display: block; height: 100%; border-radius: 999px; background: #FFFFFF; }
 /* The search with the mic inside it: a white disc, the navy mic (the board's P03 field with Say it). */
 .ow-b-suppliers-find { position: relative; display: flex; }
-.ow-b-suppliers-find .ow-search.navy { flex: 1; height: 52px; padding-right: 52px; }
+.ow-b-suppliers-find .ow-search.navy { flex: 1; min-width: 0; box-sizing: border-box; height: 52px; padding-right: 52px; }
 .ow-b-suppliers-find .ow-search.navy.typed { padding-right: 52px; }
 .ow-b-suppliers-find .ow-mic { position: absolute; right: 4px; top: 4px; margin: 0; }
 .ow-b-suppliers-find .ow-mic > span { width: 44px; height: 44px; background: #FFFFFF; }

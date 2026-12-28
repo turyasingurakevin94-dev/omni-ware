@@ -4,7 +4,7 @@
  * stage of #0552's life comes out as its board draws it.
  */
 import { creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
-import { counted, firstWord, orderNo, plural, STAGES } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, plural, STAGES, unitA } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
 import type { BillAsk, Books, Line, Ms, Order, Stage } from '../../../core/types.ts';
 import type { MoneyTile as Tile } from '../../../ui/MoneyTiles.tsx';
@@ -135,7 +135,7 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
       return { ...base, amount, mark: { k: 'ok', label: 'On the shelf' } };
     }
     if (o.stage === 'buying') {
-      if (l === fresh && rv) return { ...base, amount, was: rv.was != null ? Math.round(rv.was * l.qty) : undefined, mark: { k: 'ok', at: clock(rv.at), label: `${rn} set ${rv.price.toLocaleString('en-US')} a ${l.unit} at ${clock(rv.at)}` } };
+      if (l === fresh && rv) return { ...base, amount, was: rv.was != null ? Math.round(rv.was * l.qty) : undefined, mark: { k: 'ok', at: clock(rv.at), label: `${rn} set ${rv.price.toLocaleString('en-US')} a ${unitA(l.unit)} at ${clock(rv.at)}` } };
       const bw = buyMark(l, base, amount);
       if (bw) return bw;
       if (l.state === 'waiting') return { ...base, amount, word: { text: `on the way${l.stateAt ? ' · ' + clock(l.stateAt) : ''}`, tone: 'info' }, mark: { k: 'wait', label: 'On the way' } };

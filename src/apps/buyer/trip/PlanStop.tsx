@@ -10,7 +10,7 @@ import type { JSX } from 'preact';
 import { unitOr, type LineRef } from '../../../core/buyer/rules.ts';
 import type { BLine, BuyerBooks, Carton, Stop } from '../../../core/buyer/types.ts';
 import { whenShort } from '../../../core/time.ts';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -61,7 +61,7 @@ export function PlanStop(p: PlanStopProps): JSX.Element {
       {p.open && plain.map((r) => (
         <div key={r.order.id + r.line.key} class="ow-b-plan-line">
           <span class="ow-b-plan-lt"><span>{r.line.name}</span>
-            <span class="ow-b-plan-meta"><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /><span class="mono">{`${r.line.qty} ${unitOr(r.line.unit)} × ${fig(r.line.cost)}`}</span></span>
+            <span class="ow-b-plan-meta"><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /><span class="mono">{`${r.line.qty} ${unitsOf(r.line.qty, unitOr(r.line.unit))} × ${fig(r.line.cost)}`}</span></span>
           </span>
           <span class="mono ow-b-plan-lamt">{fig(r.line.qty * r.line.cost)}</span>
         </div>
@@ -87,7 +87,7 @@ export function HeldPrice(p: { b: BuyerBooks; held: LineRef[] }): JSX.Element {
         <div key={r.order.id + r.line.key} class="ow-b-plan-held">
           <div class="ow-b-plan-hrow">
             <span class="ow-b-plan-lt"><span class="dim">{r.line.name}</span>
-              <span class="ow-b-plan-meta"><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /><span class="mono">{`${r.line.qty} ${unitOr(r.line.unit)}`}</span></span>
+              <span class="ow-b-plan-meta"><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /><span class="mono">{`${r.line.qty} ${unitsOf(r.line.qty, unitOr(r.line.unit))}`}</span></span>
             </span>
             <span class="ow-b-plan-was">{r.line.priceWas != null && <span class="mono was">{`was ${fig(r.line.priceWas)}`}</span>}<b class="mono">{fig(r.line.cost)}</b></span>
           </div>

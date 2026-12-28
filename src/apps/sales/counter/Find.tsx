@@ -12,7 +12,7 @@ import type { Item } from '../../../core/types.ts';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { markOf } from './shop.ts';
 import './find.css';
-import { sayItem } from '../../../core/names.ts';
+import { sayItem, unitA } from '../../../core/names.ts';
 
 export interface FindProps {
   qty: number;
@@ -54,7 +54,7 @@ export function Find(p: FindProps): JSX.Element {
             <ItemSquare aisle={top.aisle} size={44} />
             <span class="kc-best-t">
               <span class="kc-best-n">{mark ? <><mark>{mark[0]}</mark>{mark[1]}</> : top.name}</span>
-              <span class="kc-best-s"><span class="mono kc-per">{isPriced(top.price) ? `${fig(top.price)} /${top.unit}` : PRICE_COMING}</span><Shelf it={top} mono11 /></span>
+              <span class="kc-best-s"><span class="mono kc-per">{isPriced(top.price) ? `${fig(top.price)} /${unitA(top.unit)}` : PRICE_COMING}</span><Shelf it={top} mono11 /></span>
             </span>
           </div>
           <div class="kc-best-f">
@@ -84,7 +84,7 @@ function MoreRow(p: { it: Item; qty: number; onAdd: (it: Item, qty: number) => v
       <ItemSquare aisle={it.aisle} size={44} />
       <span class="kc-more-t">
         <span class="kc-row-n">{it.name}</span>
-        {it.price == null ? <span class="kc-pill coming">Price coming</span> : <span class="mono kc-per">{`${fig(it.price)} /${it.unit}`}</span>}
+        {it.price == null ? <span class="kc-pill coming">Price coming</span> : <span class="mono kc-per">{`${fig(it.price)} /${unitA(it.unit)}`}</span>}
         <Shelf it={it} />
       </span>
       {/* Not priced yet (Ruth prices it): never sold at the counter; it goes as an order (KC26). */}

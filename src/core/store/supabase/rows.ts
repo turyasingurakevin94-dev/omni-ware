@@ -162,16 +162,17 @@ export function booksOf(d: Snap, s: StoreSession, at: number): YardBooks {
   const counts = ((d.counts || []) as Row[]).map(countOf);
   const presets = (d.presets || {}) as Row;
   const cats: string[] = Array.isArray(presets.categories) ? presets.categories.map((c: unknown) => (typeof c === 'string' ? c : str((c as Row).name))).filter(Boolean) : [];
-  const { me, people } = peopleOf(d, s);
+  const { me, people } = peopleOf(d, s), items = itemsOf(d, counts);
   return {
     shopName: s.shopName, at, me, onSince: null, people,
     orders: ((d.orders || []) as Row[]).map((q) => orderOf(q, holds)).filter((o) => !putAway(o)),
     trips: ((d.trips || []) as Row[]).map((t) => tripOf(t, suppliers)),
     returns: ((d.returns || []) as Row[]).map(returnOf), counts,
     reports: ((d.reports || []) as Row[]).map(reportOf), asks: ((d.asks || []) as Row[]).map(askOf),
-    items: itemsOf(d, counts),
+    items,
     log: ((d.log || []) as Row[]).map((l) => ({ key: str(l.key), type: str(l.type), delta: num(l.delta), at: msOf(l.at) || msOf(l.date) || 0, note: str(l.note) })),
-    aisles: cats, bays: Math.min(12, Math.max(1, num(presets.bays, 4))),
+    // An aisle an item stands in that the shop's list forgot still gets its letter, after the listed ones.
+    aisles: [...cats, ...[...new Set(items.map((x) => x.category).filter((c): c is string => !!c && !cats.includes(c)))].sort()], bays: Math.min(12, Math.max(1, num(presets.bays, 4))),
     customers: ((d.customers || []) as Row[]).map((c) => ({ id: str(c.id), name: str(c.name), phone: str(c.phone), location: str(c.location) })),
     suppliers: suppliers.map((x) => ({ id: str(x.id), name: str(x.name), location: str(x.location) })),
     agents: ((d.agents || []) as Row[]).map((g) => ({ id: str(g.id), name: str(g.name), terms: g.terms === 'on_delivery' ? 'on_delivery' : 'before' })),

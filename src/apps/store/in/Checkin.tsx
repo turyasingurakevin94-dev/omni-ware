@@ -14,7 +14,7 @@
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { orderNo, firstWord } from '../../../core/names.ts';
+import { orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import {
   differs, groupsOf, lineDone, MISCOUNTED, outcome, payload, progress, ready, toCount, tripOf, countedWords,
@@ -129,7 +129,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
   };
 
   const moving = out.orders.map((o) => orderNo(o.orderId));
-  const seller = sellerOf(b, out.orders.map((o) => o.orderId)), sellerP = b.people.find((x) => firstWord(x.name) === seller && x.role === 'sales') || null;
+  const seller = sellerOf(b, out.orders.length ? out.orders.map((o) => o.orderId) : toCount(t).map((l) => l.orderId)), sellerP = b.people.find((x) => firstWord(x.name) === seller && x.role === 'sales') || null;
   const lineDenis = <Sees face={personFace(runner)} who={denis} what={phase === 'kept' || phase === 'failed' ? 'Back at the yard' : 'Checked in'} />;
   const second = phase === 'kept'
     ? <Updating at={clock(keptAt('checkIn', forStops(t.stops.map((s) => s.id))) ?? now.value)} />
@@ -222,7 +222,7 @@ function Moving(p: { b: YardBooks; t: CheckTrip; draft: Draft; ruthName: string 
       {out.differs.map((d) => (
         <div key={d.line.id} class="in-moving-r">
           <Avatar {...personFace(ruth)} size={32} />
-          <span class="in-line-t"><span class="mono">{`${Math.abs(d.diff)} ${d.line.unit} ${d.line.name.split(' · ')[0].split(' ').pop()}`}</span><span>{`${d.why.toLowerCase()} · she decides`}</span></span>
+          <span class="in-line-t"><span class="mono">{`${Math.abs(d.diff)} ${unitsOf(Math.abs(d.diff), d.line.unit)} ${d.line.name.split(' · ')[0].split(' ').pop()}`}</span><span>{`${d.why.toLowerCase()} · ${ruth ? firstWord(ruth.name) : 'the Manager'} decides`}</span></span>
           <Pill tone="warn" icon="hourglass">{`With ${p.ruthName}`}</Pill>
         </div>
       ))}
@@ -247,7 +247,7 @@ function WhereItGoes(p: { b: YardBooks; t: CheckTrip; draft: Draft; ruthName: st
         ))}
         {out.differs.map((d) => (
           <div key={d.line.id} class="in-goes-t">
-            <Avatar {...personFace(ruth)} size={32} /><span class="mono">{`${Math.abs(d.diff)} ${d.line.unit}`}</span><span class="i r">{p.ruthName}</span><span class="s">decides</span>
+            <Avatar {...personFace(ruth)} size={32} /><span class="mono">{`${Math.abs(d.diff)} ${unitsOf(Math.abs(d.diff), d.line.unit)}`}</span><span class="i r">{p.ruthName}</span><span class="s">decides</span>
           </div>
         ))}
       </div>

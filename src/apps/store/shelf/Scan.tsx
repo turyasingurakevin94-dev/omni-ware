@@ -6,6 +6,7 @@
  * Labels carry "OW1:<item key>" (store.html:5806 shelf labels). The phone reads them with the browser's
  * BarcodeDetector where it has one; the demo reads Iron sheet G28's label, A-3533 (labelShort, spec §4.5).
  */
+import { unitsOf } from '../../../core/names.ts';
 import { personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -87,7 +88,7 @@ export function Scan(_p: { params: Params }): JSX.Element {
           </div>
           {found && (
             <button type="button" class="sh-sc-found" onClick={() => nav.push('shelf/report', { key: it.key })}>
-              <Icon name="warning" size={18} stroke={2} /><span>{`${found.qty} ${it.unit} ${found.note} found `}<span class="mono">{clock(found.at)}</span> · not reported</span><Icon name="chevron-right" size={16} stroke={2.2} />
+              <Icon name="warning" size={18} stroke={2} /><span>{`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} found `}<span class="mono">{clock(found.at)}</span> · not reported</span><Icon name="chevron-right" size={16} stroke={2.2} />
             </button>
           )}
           <div class="sh-sc-acts">{acts.map(([w, i, on], n) => <button key={w} type="button" class={n === 0 ? 'navy' : ''} onClick={on}>{i}{w}</button>)}</div>

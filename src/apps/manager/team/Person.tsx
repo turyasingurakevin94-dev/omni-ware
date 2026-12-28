@@ -13,7 +13,7 @@ import type { ManagerBooks, MOrder, Person as P } from '../../../core/manager/ty
 import { limitsOf, onPace, pace } from '../../../core/manager/watch.ts';
 import { ROLE, STAGE } from '../../../core/manager/words.ts';
 import { money, short } from '../../../core/money.ts';
-import { firstWord, orderNo, TINTS } from '../../../core/names.ts';
+import { firstWord, orderNo, possessive, TINTS } from '../../../core/names.ts';
 import { dayOf, monthName } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -83,7 +83,7 @@ function Owe(p: { b: ManagerBooks; x: P }): JSX.Element | null {
   if (!list.length) return null;
   return (
     <>
-      <SectionHead title={`${p.x.role === 'sales' ? 'Her' : 'Their'} customers owe`} meta={money(list.reduce((s, y) => s + y.c.owes, 0))} after />
+      <SectionHead title={`${possessive(firstWord(p.x.name))} customers owe`} meta={money(list.reduce((s, y) => s + y.c.owes, 0))} after />
       {list.map(({ c, days }) => {
         const scale = Math.max(40, days + 4);
         return (
@@ -112,7 +112,7 @@ export function Person(p: { params: Params }): JSX.Element | null {
   const x = b ? b.team.find((y) => y.id === p.params.staff) : null;
   const [edit, setEdit] = useState<string | null>(null);
   if (!b || !x) return null;
-  const name = firstWord(x.name), her = x.role === 'sales' ? 'Her' : 'Their', month = monthName(t);
+  const name = firstWord(x.name), whose = possessive(firstWord(x.name)), month = monthName(t);
   const goal = x.goal || 0, op = onPace(x.sold, x.goal, t), rate = dayRate(x.sold, x.goal, t), pcx = pace(t);
   const holds = holdsNow(b, x), first = aboutOf(b, x, t)[0], words = edit ?? (goal ? aboutPace(x, t, month) : first ? aboutOrder(first, t, limitsOf(b.shop)) : CALL_ME), id = 'nudge:' + x.id;
   const top = Math.max(rate.soFar, rate.needs, 1);
@@ -133,7 +133,7 @@ export function Person(p: { params: Params }): JSX.Element | null {
         </div>
         {goal > 0 && (
           <div class="mg-tp-goal">
-            <span class="mg-tp-over">{`${her.toUpperCase()} GOAL · ${month.toUpperCase()}`}</span>
+            <span class="mg-tp-over">{`${whose.toUpperCase()} GOAL · ${month.toUpperCase()}`}</span>
             <span class="mg-tp-fig">{money(x.sold)} <small>{`of ${short(goal)}`}</small></span>
             <span class="mg-tp-bar" role="img" aria-label={`${Math.round(op.pct * 100)}% of ${short(goal)}; pace mark at ${Math.round(op.pacePct * 100)}%`}>
               <i style={{ width: pc(op.pct), background: TINTS[x.tint].bg }} /><i class="tick" style={{ left: pc(op.pacePct) }} />
@@ -149,7 +149,7 @@ export function Person(p: { params: Params }): JSX.Element | null {
       <>
         <Sees who={name} word={nudgeTitle(b.me)} />
         {edit != null && <textarea class="mg-ts-words" aria-label={`What ${name} gets`} value={edit} onInput={(e) => setEdit((e.target as HTMLTextAreaElement).value)} />}
-        <DockMove id={id} icon="send" word={`Nudge ${name}`} done="Nudged" off={x.userId ? (words.trim() ? undefined : 'Write the words') : `${name} has no phone`}
+        <DockMove id={id} icon="send" word={`Nudge ${name}`} done="Nudged" off={x.userId ? (words.trim() ? undefined : 'Write the words') : `${name} is not on the app`}
           on={() => tapMove(id, `Nudged ${name}`, 'nudge', [x.id, !goal && first ? first.id : null, words.trim()])}
           before={<button type="button" class="mg-ts-pen" aria-label="Other words" aria-pressed={edit != null} onClick={() => setEdit(edit == null ? words : null)}><Icon name="pen" size={20} stroke={2} /></button>} />
       </>
@@ -159,7 +159,7 @@ export function Person(p: { params: Params }): JSX.Element | null {
       <Owe b={b} x={x} />
       {goal > 0 && (
         <>
-          <SectionHead title={`${her} pace`} meta="a day" after />
+          <SectionHead title={`${whose} pace`} meta="a day" after />
           <div class="mg-tp-pace" role="img" aria-label={`So far ${inM(rate.soFar)} a day; needs ${inM(rate.needs)} a day for ${short(goal)}; at ${inM(rate.soFar)} the month ends near ${short(rate.ends)}`}>
             <span class="mg-tp-pr"><span>So far</span><i><i style={{ width: pc(rate.soFar / top), background: TINTS[x.tint].fg }} /></i><b>{inM(rate.soFar)}</b></span>
             <span class="mg-tp-pr"><span>Needs</span><i><i style={{ width: pc(rate.needs / top), background: 'var(--navy)' }} /></i><b>{inM(rate.needs)}</b></span>

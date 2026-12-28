@@ -13,7 +13,7 @@ import { pct, shopPriceOf } from '../../../core/manager/price.ts';
 import type { MarkupAsk } from '../../../core/manager/types.ts';
 import { ANSWER, JOB } from '../../../core/manager/words.ts';
 import { money } from '../../../core/money.ts';
-import { firstWord } from '../../../core/names.ts';
+import { firstWord, unitA } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
@@ -30,7 +30,7 @@ import './jobs.css';
 const n = (m: number): number => Math.round(m * 100);
 
 /** "+20,000 a Ctn": an item's markup that is an amount. */
-const amount = (f: { amount: number; unit: string }): string => `+${money(f.amount)}${f.unit ? ` a ${f.unit}` : ''}`;
+const amount = (f: { amount: number; unit: string }): string => `+${money(f.amount)}${f.unit ? ` a ${unitA(f.unit)}` : ''}`;
 
 function ToSet(p: { a: MarkupAsk; def: number }): JSX.Element {
   const b = books.value!;

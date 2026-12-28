@@ -1,9 +1,10 @@
 /*
  * A search nobody matches (Suppliers.dc.html phone 4): "Nobody sells it",
  * none of the suppliers lit, the close match from the price list, and the
- * one move: Ask Moses to find it (Sourcing gets it in his Asked list).
+ * one move: Ask Moses to find it (Sourcing gets it in the Asked list).
  * Clear search is the quiet way back.
  */
+import { unitA } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
@@ -55,14 +56,14 @@ export function NoMatch(p: { b: BuyerBooks; q: string; onClear: () => void }): J
           <GroupCard pad={12}>
             {close.map((c) => (
               <button key={c.price.supplierId + c.price.item} type="button" class="ow-b-suppliers-close"
-                aria-label={`${c.price.item} from ${c.supplier.name}, ${fig(c.price.price)} a ${c.price.unit}`}
+                aria-label={`${c.price.item} from ${c.supplier.name}, ${fig(c.price.price)} a ${unitA(c.price.unit)}`}
                 onClick={() => nav.push('suppliers/one', { id: c.supplier.id })}>
                 <SupTile name={c.supplier.name} size={38} />
                 <span class="ow-b-suppliers-close-t">
                   <span>{c.price.item.split(' ').map((w, i) => (
                     <span key={i}>{i ? ' ' : ''}{c.same.has(w.toLowerCase().replace(/×/g, 'x')) ? w : <b>{w}</b>}</span>
                   ))}</span>
-                  <span class="mono">{`${c.supplier.name} · ${fig(c.price.price)} / ${c.price.unit}`}</span>
+                  <span class="mono">{`${c.supplier.name} · ${fig(c.price.price)} / ${unitA(c.price.unit)}`}</span>
                 </span>
                 <span aria-hidden="true" class="ow-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
               </button>
@@ -72,7 +73,7 @@ export function NoMatch(p: { b: BuyerBooks; q: string; onClear: () => void }): J
       )}
       <Button h={52} icon="send" state={sending ? 'sending' : 'idle'} onClick={() => { void ask(); }}>{`Ask ${who} to find it`}</Button>
       <button type="button" class="ow-b-suppliers-quiet" onClick={p.onClear}>Clear search</button>
-      <div class="ow-b-suppliers-told" role="img" aria-label={`${who} is told and gets it in his Asked list`}>
+      <div class="ow-b-suppliers-told" role="img" aria-label={`${who} is told and gets it in the Asked list`}>
         {moses && <Avatar initials={moses.initials} tint={moses.tint} size={30} />}
         {`${who} is told · `}<b>Asked</b><Icon name="bell" size={14} stroke={2} />
       </div>

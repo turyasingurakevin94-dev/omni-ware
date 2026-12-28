@@ -89,6 +89,7 @@ Not routes: the summary boards `IB01Handovers`, `IB02StateWords`, `FL01Taps` (th
 
 ## 3. Rules for links
 
+- **Old orders do not lead the day** (Kevin, 28 Dec 2026; `src/core/time.ts` `OLD_DAYS` = 7): an order left to pack over 7 days comes after every other job, never the Next job while there is another, and stays on the lists.
 - **A control opens THAT order's, THAT trip's or THAT item's own screen** (the Sales ruling, `docs/canvas/sales-agent/BRIEF.md`). A stage sheet opens only from its tile, the Next job, or a push about the list.
 - **An order with nothing to do here opens `pack/look`**: a quote, one waiting on goods, one someone else is packing (NAV-04, `store.html:4069 orderLookOnly`). Find's order rows open the order's own screen by its stage: To pack and Packing → `pack/order` or `pack/look`; Packed → `out/load`'s row; Ready to collect → `out/gate { id }`; On the road → `out/road`; Delivered → `pack/look` (SH02 links stand-ins OU01, OU20, IN01, the designer's note: no order sheet is drawn; see `04-screens-store.md` §2 for drawing one).
 - **A trip of several stops is one check-in.** `in/checkin { trip }` takes any stop's id and gathers the stops of the same trip (the same id stem and runner, `store.html:1569 tripRoundKey`; the server's `ow_trip_round`, 0147).

@@ -7,6 +7,7 @@
  *   <Seen levels={L} values={v} unit="ctn" />            "You see 17 ctn + 0 kg › Ruth gets 17 ctn"
  *   <Pad onKey={k} off={sending} />                       1–9, +1, 0, delete; a key pressed shows its ring a moment (SH19)
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { inLineUnit, type Level } from '../../../core/store/counts.ts';
@@ -33,7 +34,7 @@ function levelWords(it: ShelfItem, L: Level[], i: number): [string, string] {
   const l = L[i], last = i === L.length - 1;
   if (L.length === 1) return [`${unitWord(l.unit, 2)[0].toUpperCase()}${unitWord(l.unit, 2).slice(1)}`, 'count what you see'];
   if (l.per > 1) return [`${unitWord(l.unit, 2)[0].toUpperCase()}${unitWord(l.unit, 2).slice(1)} of ${l.per}`, 'whole, closed'];
-  if (!last) return [`Closed ${unitWord(l.unit === 'ctn' ? 'ctn' : l.unit, 2)}`, it.loose ? `${it.loose.per} ${it.loose.unit} each` : 'whole'];
+  if (!last) return [`Closed ${unitWord(l.unit === 'ctn' ? 'ctn' : l.unit, 2)}`, it.loose ? `${it.loose.per} ${unitsOf(it.loose.per, it.loose.unit)} each` : 'whole'];
   return it.loose ? [`Loose, open ${unitWord(L[0].unit)}`, 'weigh or guess'] : [`Loose ${unitWord(l.unit, 2)}`, 'count them'];
 }
 
@@ -45,7 +46,7 @@ export function Levels(p: { it: ShelfItem; levels: Level[]; values: (number | nu
         // Once a count has begun, a level not touched counts as none (0), not unknown.
         const v = p.values[i] ?? (p.values.some((x) => x != null) ? 0 : null);
         return (
-          <button key={i} type="button" aria-pressed={on} class={cx('sh-level', on && 'on')} onClick={() => p.onPick(i)} aria-label={`${t}: ${v == null ? 'not counted' : `${v} ${l.unit}`}`}>
+          <button key={i} type="button" aria-pressed={on} class={cx('sh-level', on && 'on')} onClick={() => p.onPick(i)} aria-label={`${t}: ${v == null ? 'not counted' : `${v} ${unitsOf(v, l.unit)}`}`}>
             <span class="sh-level-h"><span aria-hidden="true" class="sh-level-i"><Glyph g="carton" size={20} stroke={1.8} /></span><span>{t}</span></span>
             <span class="sh-level-v">{v == null ? <span class="dash" /> : <span class="mono">{v}</span>}{on && p.caret && <span aria-hidden="true" class="caret" />}<span>{l.unit}</span></span>
             <span class="sh-level-s">{s}</span>
@@ -59,11 +60,11 @@ export function Levels(p: { it: ShelfItem; levels: Level[]; values: (number | nu
 /** What you see, and what Ruth gets in the books' unit. Nothing counted: "You counted nothing yet". */
 export function Seen(p: { levels: Level[]; values: (number | null)[]; unit: string }): JSX.Element {
   if (p.values.every((v) => v == null)) return <div class="sh-seen none"><Icon name="tally" size={15} stroke={2} /><span>You counted nothing yet</span></div>;
-  const you = p.levels.map((l, i) => `${p.values[i] || 0} ${l.unit}`).join(' + ');
+  const you = p.levels.map((l, i) => `${p.values[i] || 0} ${unitsOf(p.values[i] || 0, l.unit)}`).join(' + ');
   return (
     <div class="sh-seen">
       <span>You see</span><b class="mono">{you}</b><span aria-hidden="true" class="sh-seen-a"><Icon name="chevron-right" size={14} stroke={2.2} /></span>
-      <span>Ruth gets</span><b class="mono">{`${inLineUnit(p.levels, p.values)} ${p.unit}`}</b>
+      <span>Ruth gets</span><b class="mono">{`${inLineUnit(p.levels, p.values)} ${unitsOf(inLineUnit(p.levels, p.values), p.unit)}`}</b>
     </div>
   );
 }

@@ -83,7 +83,7 @@ export function Nudge(p: { params: Params }): JSX.Element | null {
     ) : (
       <>
         <Sees who={name} word={title} />
-        <DockMove id={nid} icon="send" word={`Nudge ${name}`} done="Nudged" off={x.userId ? (words.trim() ? undefined : 'Write the words') : `${name} has no phone`}
+        <DockMove id={nid} icon="send" word={`Nudge ${name}`} done="Nudged" off={x.userId ? (words.trim() ? undefined : 'Write the words') : `${name} is not on the app`}
           on={() => tapMove(nid, `Nudged ${name}`, 'nudge', [x.id, o ? o.id : null, words.trim()])} />
       </>
     )}>

@@ -23,14 +23,18 @@ import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
+import { sizesOf } from '../../../core/buyer/noprice.ts';
 import { askMessage } from '../../../core/buyer/rules.ts';
+import { oneOf } from '../../../core/units.ts';
 import { askSupplier, openWhatsApp, shopName } from '../shell/ask.ts';
 import { barW } from '../../../ui/util.tsx';
+import { unitWord } from '../today/rules.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books, now } from '../shell/store.ts';
 import { FromChip, KEPT, KEPT_TOAST, RowAct, Sees, StateWord } from './parts.tsx';
 import { byRole, nextSupplier, orderView, overSell, priceComing } from './rules.ts';
 import '../../../ui/dock.css';
+import '../replies/replies.css';
 import './sheets.css';
 
 /** The reason Sales is told when a line comes off for want of a supplier (buyer.html W8). */
@@ -56,7 +60,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
   const l = x.line, seller = v.seller ? firstWord(v.seller.name) : 'Sales';
   // X-2: a line nobody sells yet is picked here (the same sheet): the cheapest on the list is asked, or Sourcing looks.
   const pick = x.state === 'nosupplier';
-  const alt = nextSupplier(b, l, now.value);
+  const alt = nextSupplier(b, l, now.value), size = sizesOf(b, l);
   const moses = byRole(b, 'sourcing');
   const finder = moses ? firstWord(moses.name) : 'Sourcing';
   const only = v.live.length <= 1;
@@ -70,17 +74,17 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
   };
   const other = async () => {
     if (!alt) return;
-    const was = { sid: l.supplierId, cost: l.cost }, to = alt.supplier;
+    const was = { sid: l.supplierId, cost: l.cost }, to = alt.supplier, price = alt.price ? alt.price.price : 0;
     // The one Ask's rule (shell/ask.ts): WhatsApp opens inside the tap, before the writes; no WhatsApp: the call sheet after.
-    if (to.whatsapp) openWhatsApp(to.phone, askMessage(to, [l], shopName()));
+    if (to.whatsapp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price }], shopName()));
     setBusy('other');
     try {
-      const r1 = await act('otherSupplier', o.id, l.key, to.id, alt.price.price);
+      const r1 = await act('otherSupplier', o.id, l.key, to.id, price);
       if (!to.whatsapp && !r1.kept) { sheet.close(); await askSupplier(books.value || b, to.id); return; }
       const r = r1.kept ? r1 : await act('ask', to.id, 'whatsapp');
       sheet.close();
       told(r, `Asked ${alt.supplier.name}`, was.sid ? () => { void act('otherSupplier', o.id, l.key, was.sid, was.cost); } : undefined);
-    } catch (e) { fail(`Switch to ${firstWord(alt.supplier.name)} · ${fig(alt.price.price)}`, () => { void other(); })(e); } finally { setBusy(null); }
+    } catch (e) { fail(`Switch to ${firstWord(alt.supplier.name)}${alt.price ? ` · ${fig(alt.price.price)}` : ''}`, () => { void other(); })(e); } finally { setBusy(null); }
   };
   const wait = async () => {
     setBusy('wait');
@@ -108,7 +112,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
           <span aria-hidden="true" class="x"><Icon name="close" size={22} stroke={2.2} /></span>
           <span class="t">
             <span class="n">{l.name}</span>
-            <span class="mono q">{`${l.qty} ${l.unit} × ${fig(l.cost)}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
+            <span class="mono q">{`${l.qty} ${unitWord(l.qty, size.unit)}${l.cost > 0 ? ` × ${fig(l.cost)}` : ' · no cost yet'}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
           </span>
           <StateWord state={x.state} at={x.at} h={30} />
         </div>
@@ -120,14 +124,22 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
               <span aria-hidden="true" class="tile"><Icon name="store" size={20} stroke={2} /></span>
               <span class="t">
                 <span class="n">{alt.supplier.name}</span>
-                <span class="p"><span class="mono">{fig(alt.price.price)}</span><span class="age">{alt.days === 0 ? "on the list · today" : `on the list · ${alt.days} ${alt.days === 1 ? "day" : "days"}`}</span></span>
+                {alt.price
+                  ? <span class="p"><span class="mono">{fig(alt.price.price)}</span><span class="age">{alt.days === 0 ? "on the list · today" : `on the list · ${alt.days} ${alt.days === 1 ? "day" : "days"}`}</span></span>
+                  : <span class="ow-b-noprice">No price yet</span>}
               </span>
-              <RowAct icon={pick ? 'send' : 'swap'} word={pick ? 'Ask' : 'Switch'} busyWord={pick ? 'Asking' : 'Switching'} busy={busy === 'other'} label={`${pick ? 'Ask' : 'Switch to'} ${alt.supplier.name} at ${fig(alt.price.price)}`} on={() => { void other(); }} />
+              <RowAct icon={pick ? 'send' : 'swap'} word={pick ? 'Ask' : 'Switch'} busyWord={pick ? 'Asking' : 'Switching'} busy={busy === 'other'} label={`${pick ? 'Ask' : 'Switch to'} ${alt.supplier.name}${alt.price ? ` at ${fig(alt.price.price)}` : ', no price yet'}`} on={() => { void other(); }} />
             </div>
-            <div class="pic" role="img" aria-label={coming ? `Cost ${fig(alt.price.price)}, price coming` : `Cost ${fig(alt.price.price)}, the client pays ${fig(l.sell)}`}>
-              <div class="bar"><span style={{ width: barW(coming ? 100 : (alt.price.price / Math.max(1, l.sell)) * 100), background: overSell(l, alt.price.price) ? '#8E2A22' : '#0F6B43' }} /></div>
-              <div class="k"><span>cost <span class="mono">{fig(alt.price.price)}</span></span>{coming ? <span>Price coming</span> : <span>client pays <span class="mono">{fig(l.sell)}</span></span>}</div>
-            </div>
+            {alt.price ? (
+              <div class="pic" role="img" aria-label={coming ? `Cost ${fig(alt.price.price)}, price coming` : `Cost ${fig(alt.price.price)}, the client pays ${fig(l.sell)}`}>
+                <div class="bar"><span style={{ width: barW(coming ? 100 : (alt.price.price / Math.max(1, l.sell)) * 100), background: overSell(l, alt.price.price) ? '#8E2A22' : '#0F6B43' }} /></div>
+                <div class="k"><span>cost <span class="mono">{fig(alt.price.price)}</span></span>{coming ? <span>Price coming</span> : <span>client pays <span class="mono">{fig(l.sell)}</span></span>}</div>
+              </div>
+            ) : (
+              <div class="ow-b-orders-ask2" role="img" aria-label="We ask what it costs and how many come in a carton">
+                <span><b class="mono">?</b>{`a ${oneOf(size.unit)}`}</span><span><b class="mono">?</b>{`in a ${oneOf(size.packUnit || 'ctn')}`}</span>
+              </div>
+            )}
             <div class="f">
               <button type="button" class="more" onClick={otherItem}>Other item<Icon name="chevron-right" size={16} stroke={2.2} /></button>
             </div>

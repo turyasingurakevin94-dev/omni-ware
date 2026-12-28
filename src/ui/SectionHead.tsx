@@ -46,7 +46,9 @@ export function SectionHead(p: SectionHeadProps): JSX.Element {
 }
 
 /** The Play-all pill: navy, 36 visible inside a 44 target, the mint play disc, the sum in mint. */
-export function PlayAll(p: { count: number; amount: string; on: () => void }): JSX.Element {
+export function PlayAll(p: { count: number; amount: string; on: () => void }): JSX.Element | null {
+  // One thing is its own row's button: "Play all 1" said nothing.
+  if (p.count < 2) return null;
   return (
     <Tap on={p.on} label={`Play all ${p.count}${p.amount ? `, ${p.amount}` : ''}`} class="ow-play">
       <span><span aria-hidden="true" class="ow-play-disc"><Duo i={phPlay} size={10} color="#16203C" /></span>{`Play all ${p.count}`}{p.amount && <b class="mono">{p.amount}</b>}</span>

@@ -7,6 +7,8 @@
 .sh-al-fresh { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
 .sh-al-n { display: flex; align-items: baseline; gap: 8px; }
 .sh-al-n > .mono { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.sh-al-never { font-size: 20px; font-weight: 700; }
+.sh-al-n > b + span { font-size: 13px; font-weight: 600; color: #B3BCD2; }
 .sh-al-n > span + span { font-size: 13px; font-weight: 600; color: #B3BCD2; }
 .sh-al-dash { display: flex; gap: 3px; }
 .sh-al-dash > span { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); }

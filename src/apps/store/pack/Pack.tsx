@@ -171,8 +171,8 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   function finish(bay?: number | null): void {
     const args = finishArgs(bay), pick = args[1];
     setMode({ k: 'done', bay: pick, args });
-    hold(`Packed ${orderNo(order.id)}`, 'finishPack', args, () => setMode({ k: 'unpacked', bay: pick }));
-    // The moment says it with its own Undo (PK06): no toast over it.
+    hold(`Packed ${orderNo(order.id)}`, 'finishPack', args, () => setMode({ k: 'unpacked', bay: pick }), { quiet: true });
+    // The moment says it with its own Undo (PK06): no toast over it, now or after the next draw.
     toast.hide();
   }
 

@@ -76,7 +76,7 @@ export function Today(): JSX.Element {
   if (first) return <>{hero}<FirstDay b={b} /></>;
 
   const compact = plain && waiting.length === 1 && !!next && next.kind === 'carry-on';
-  const card = next ? cardOf(next, b, n, go(next), compact) : null;
+  const card = next ? cardOf(next, b, n, go(next), true) : null;
   return (
     <>
       {scrolled && <CompactHead done={done.length} ready={ready.length} later={later.length} on={toTop} />}

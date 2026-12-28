@@ -56,7 +56,7 @@
 .ow-b-orders > .ow-notice { margin: 12px 16px 0; border-radius: 14px; }
 .ow-b-orders-all { margin: 12px 16px 0; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
 .ow-b-orders-chips { padding: 12px 0 2px; }
-.ow-b-orders-chips .ow-chiprow { padding: 0 16px; }
+.ow-b-orders-chips .ow-chiprow { margin: 0; padding: 0 16px; }
 .ow-b-orders-chips .ow-fchip { gap: 6px; }
 .ow-b-orders-chips .ow-fchip-dot { width: 10px; height: 10px; }
 .ow-b-orders-chipic { width: 32px; height: 32px; margin-left: -8px; border-radius: 999px; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; }
@@ -110,7 +110,7 @@
 .ow-b-orders-lwrap.off .n, .ow-b-orders-lwrap.off .s { color: var(--ink-faint); }
 .ow-b-orders-line .tile { width: 38px; height: 38px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 .ow-b-orders-line .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ow-b-orders-line .n { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-b-orders-line .n { font-size: 14px; font-weight: 700; line-height: 1.25; }
 .ow-b-orders-line .q { font-size: 11px; color: var(--ink-faint); line-height: 1.35; }
 .ow-b-orders-line .s { font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-b-orders-coming { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px 6px 8px; box-sizing: border-box; border-radius: 12px; background: #E4E6FA; color: #3A3F9B; font-size: 13px; font-weight: 700; }

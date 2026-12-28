@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { chipAisles } from '../../../core/aisles.ts';
 import { orderTotal, short } from '../../../core/money.ts';
-import { orderNo, sayItem } from '../../../core/names.ts';
+import { orderNo, sayItem, unitA, unitsOf } from '../../../core/names.ts';
 import { heldFor } from '../../../core/orders.ts';
 import { owingOf, takeWithHeld } from '../../../core/owing.ts';
 import { clock, dayOf } from '../../../core/time.ts';
@@ -59,7 +59,7 @@ export function Start(p: { b: Books; c: Customer | null }): JSX.Element {
           <div class="sl-card-h"><span aria-hidden="true" class="sl-card-ic good"><Duo i={phSparkle} size={18} color="#0F6B43" /></span><span class="sl-card-t">{`What ${first(c.name)} asked for is in`}</span><span class="sl-card-m">{`listed ${clock(it.listedAt as number)}`}</span></div>
           <div class="sl-card-i">
             <ItemSquare aisle={it.aisle} size={44} />
-            <span class="sl-card-it"><span>{it.name}</span><span><span class="mono">{`${qty} `}<span class="ow-word">{it.unit}</span>{isPriced(it.price) ? ` × ${fig(it.price)}` : ` · ${PRICE_COMING}`}</span>{it.onShelf ? <span class="sl-shelf"><b class="mono">{it.onShelf}</b> on shelf</span> : null}</span></span>
+            <span class="sl-card-it"><span>{it.name}</span><span><span class="mono">{`${qty} `}<span class="ow-word">{unitsOf(qty, it.unit)}</span>{isPriced(it.price) ? ` × ${fig(it.price)}` : ` · ${PRICE_COMING}`}</span>{it.onShelf ? <span class="sl-shelf"><b class="mono">{it.onShelf}</b> on shelf</span> : null}</span></span>
           </div>
           <button type="button" class="sl-card-add" onClick={() => add(it, qty)}><Icon name="plus" size={18} stroke={2.4} />{`Add ${qty} · `}{isPriced(it.price) ? <span class="mono">{fig(qty * it.price)}</span> : PRICE_COMING.toLowerCase()}</button>
         </div>,
@@ -83,8 +83,8 @@ export function Start(p: { b: Books; c: Customer | null }): JSX.Element {
       cards.push(
         <UsualCard key="usual" title={`${whose(c.name)} usual`.replace('’', "'")}
           items={items.map(({ u, it }) => ({
-            aisle: it.aisle, name: tileName(it.name), qty: `×${u.qty} ${it.unit}`, in: inIt.has(itemKey(u)),
-            note: u.seen === u.of ? 'every order' : `${u.seen} of ${u.of}`, label: `Add ${sayItem(tileName(it.name))}, usual ×${u.qty} ${it.unit}`, on: () => add(it, u.qty),
+            aisle: it.aisle, name: tileName(it.name), qty: `×${u.qty} ${unitsOf(u.qty, it.unit)}`, in: inIt.has(itemKey(u)),
+            note: u.seen === u.of ? 'every order' : `${u.seen} of ${u.of}`, label: `Add ${sayItem(tileName(it.name))}, usual ×${u.qty} ${unitsOf(u.qty, it.unit)}`, on: () => add(it, u.qty),
           }))}
           onAll={() => items.filter(({ u }) => !inIt.has(itemKey(u))).forEach(({ u, it }) => add(it, u.qty))} />,
       );
@@ -107,7 +107,7 @@ export function Start(p: { b: Books; c: Customer | null }): JSX.Element {
             <div class="sl-most" key={it.id}>
               <span class="sl-most-sq"><ItemSquare aisle={it.aisle} size={44} /><span aria-hidden="true" class={'mono sl-rank' + (i === 0 ? ' top' : '')}>{i + 1}</span></span>
               <span class="sl-most-t"><span>{it.name}</span>{it.onShelf ? <span class="sl-shelf"><b class="mono">{it.onShelf}</b> on shelf</span> : null}</span>
-              {isPriced(it.price) ? <span class="ow-often-p"><b class="mono">{fig(it.price)}</b><small>per {it.unit}</small></span> : <span class="ow-often-p"><small>{PRICE_COMING}</small></span>}
+              {isPriced(it.price) ? <span class="ow-often-p"><b class="mono">{fig(it.price)}</b><small>per {unitA(it.unit)}</small></span> : <span class="ow-often-p"><small>{PRICE_COMING}</small></span>}
               <button type="button" class="ow-often-add" aria-label={`Add ${sayItem(it.name)}`} onClick={() => add(it, 1)}><Icon name="plus" size={16} stroke={2.6} /></button>
             </div>
           ))}
@@ -148,7 +148,7 @@ export function LastOrder(p: { b: Books; c: Customer }): JSX.Element | null {
   return (
     <a href="#" class="sl-last" onClick={(e) => { e.preventDefault(); sellAgain(b, last.lines); }}>
       <ItemSquare aisle={(itemOf(b, last.lines[0].itemId, last.lines[0].variantIdx) || { aisle: '' }).aisle} size={36} radius={10} icon={22} />
-      <span class="sl-last-t"><span>Last order <span class="mono">{orderNo(last.id)}</span></span><span class="mono">{`${dayWord(last.placedAt, now.value)} ${clock(last.placedAt)} · ${fig(orderTotal(last))}`}</span></span>
+      <span class="sl-last-t"><span>Last order <span class="mono">{orderNo(last.id)}</span></span><span class="mono">{`${dayWord(last.placedAt, now.value)} · ${fig(orderTotal(last))}`}</span></span>
       <span class="sl-last-again"><Icon name="return" size={15} stroke={2.2} />Sell again</span>
     </a>
   );

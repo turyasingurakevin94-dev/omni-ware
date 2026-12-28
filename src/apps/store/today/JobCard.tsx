@@ -67,7 +67,7 @@ export function JobCard(p: JobCardProps): JSX.Element {
         {p.from && (
           <span class="st-job-from">
             <span aria-hidden="true" class="st-job-face" style={avatarStyle({ ...p.from.face, size: 22, font: 11 })}>{p.from.face.initials}</span>
-            {p.from.text}
+            <span>{p.from.text}</span>
           </span>
         )}
       </div>

@@ -5,10 +5,11 @@
  * due; typing finds a customer by name, phone or place, or the one a letter
  * or two off. Every row starts the order (or opens its own screen).
  */
+import { counted } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cashTotal, orderTotal, short } from '../../../core/money.ts';
-import { addDays, dayLabel, howLong } from '../../../core/time.ts';
+import { addDays, dayLabel, dayOf, daysApart, howLong } from '../../../core/time.ts';
 import type { Books, Customer } from '../../../core/types.ts';
 import { avatarStyle, RingAvatar } from '../../../ui/Avatar.tsx';
 import { Duo, Icon, phArrowR, phBasket, phClock, phSearch, phUserPlus, phWhatsapp } from '../../../ui/icons.tsx';
@@ -94,6 +95,10 @@ export function Who(p: ScreenProps): JSX.Element {
 
 function Lists(p: { b: Books; pick: (x: Pick) => void }): JSX.Element {
   const b = p.b, t = now.value, due = whosDue(b, t), open = drafts.value.slice().sort((x, y) => x.at - y.at);
+  // Nobody due: the last six who bought, so a customer is a tap and not a word to type.
+  const last = new Map<string, number>();
+  b.orders.forEach((o) => { if (o.customerId && !o.qa) last.set(o.customerId, Math.max(last.get(o.customerId) || 0, o.placedAt)); });
+  const lately = b.customers.filter((c) => !c.qa && last.has(c.id)).map((c) => ({ c, at: last.get(c.id) as number })).sort((x, y) => y.at - x.at).slice(0, 6);
   const cb = chats.value, asking = cb ? cb.chats.filter((c) => !c.customerId && !c.ownerId && c.lastInAt && (!c.lastReadAt || c.lastReadAt < c.lastInAt)) : [];
   // Their newest message that has words (a photo with no caption has none: SL01).
   const said = (id: number) => {
@@ -150,6 +155,20 @@ function Lists(p: { b: Books; pick: (x: Pick) => void }): JSX.Element {
               <a key={c.id} href="#" class="sl-who-drow" onClick={(e) => { e.preventDefault(); const d = drafts.value.find((x) => x.customerId === c.id); p.pick(d ? { kind: 'draft', key: d.key } : { kind: 'customer', id: c.id }); }}>
                 <RingAvatar face={{ initials: c.initials, tint: c.tint }} tone={r.late === 0 ? 'due' : 'late'} fill={1} />
                 <span class="sl-who-dt"><span>{c.name}</span><span class={r.late === 0 ? 'due' : 'late'}>{dueWords(r)}</span></span>
+                {c.owes > 0 && <span class="sl-who-owes"><span class="mono">{short(c.owes)}</span><span>owes</span></span>}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+      {!due.length && lately.length > 0 && (
+        <div class="sl-who-g">
+          <div class="sl-who-gh"><Duo i={phClock} size={18} color="#5F6980" /><span>Bought lately</span></div>
+          <div class="sl-who-due">
+            {lately.map(({ c, at }) => (
+              <a key={c.id} href="#" class="sl-who-drow" onClick={(e) => { e.preventDefault(); const d = drafts.value.find((x) => x.customerId === c.id); p.pick(d ? { kind: 'draft', key: d.key } : { kind: 'customer', id: c.id }); }}>
+                <RingAvatar face={{ initials: c.initials, tint: c.tint }} tone="early" fill={0} />
+                <span class="sl-who-dt"><span>{c.name}</span><span>{dayOf(at) === dayOf(t) ? 'today' : `${counted(daysApart(dayOf(at), dayOf(t)), 'day')} ago`}</span></span>
                 {c.owes > 0 && <span class="sl-who-owes"><span class="mono">{short(c.owes)}</span><span>owes</span></span>}
               </a>
             ))}

@@ -9,8 +9,10 @@
  *
  * Sending shows on the button tapped; the others wait. A refusal shows as a toast with Try again.
  */
+import { unitA } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import { noPrice } from '../../../core/buyer/noprice.ts';
 import type { SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { Button } from '../../../ui/Button.tsx';
@@ -26,6 +28,7 @@ import { Chip, FromChip, Sees } from './Rows.tsx';
 import { sellersOf, seeWord, unitWord } from './rules.ts';
 import { openNotFound } from '../orders/NotFound.tsx';
 import { KEPT, KEPT_TOAST } from '../orders/parts.tsx';
+import '../replies/replies.css';
 import './asksheet.css';
 
 type Pick = 'yes' | 'price' | 'no';
@@ -39,7 +42,7 @@ const initialsOf = (name: string) => name.split(' ').slice(0, 2).map((w) => w[0]
 function AskSheet(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
   const { b, g } = p, s = g.supplier, who = sellersOf(b, g.orders);
   const [busy, setBusy] = useState<Pick | null>(null);
-  const asked = g.askedAt != null;
+  const asked = g.askedAt != null, none = g.lines.some((r) => noPrice(r.line));
 
   const run = async (pick: Pick): Promise<void> => {
     setBusy(pick);
@@ -77,8 +80,10 @@ function AskSheet(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
                 <span class="ow-b-today-ask-from">From<FromChip b={b} o={r.order} name navy /></span>
               </div>
               <div class="ow-b-today-ask-line-m">
-                <span class="mono">{fig(r.line.cost * r.line.qty)}</span>
-                <span class="mono">{`${fig(r.line.cost)} a ${r.line.unit}`}</span>
+                {noPrice(r.line) ? <span class="ow-b-noprice">No price yet</span> : <>
+                  <span class="mono">{fig(r.line.cost * r.line.qty)}</span>
+                  <span class="mono">{`${fig(r.line.cost)} a ${unitA(r.line.unit)}`}</span>
+                </>}
               </div>
             </div>
           ))}
@@ -86,12 +91,14 @@ function AskSheet(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
       </div>
       <div class="ow-b-today-ask-body">
         <div class="ow-b-today-ask-q">What did they say?</div>
-        <Button icon="check" stroke={2.4} state={busy === 'yes' ? 'sending' : busy ? 'disabled' : 'idle'} onClick={() => { void run('yes'); }} label="Yes, same price: Found">Yes · same</Button>
-        <div class="ow-b-today-ask-pair">
-          <button type="button" class={cx('ow-b-today-ask-alt', 'warn')} disabled={!!busy} aria-busy={busy === 'price' || undefined}
+        {none
+          ? <Button state={busy === 'price' ? 'sending' : busy ? 'disabled' : 'idle'} onClick={() => { void run('price'); }}>Type price</Button>
+          : <Button icon="check" stroke={2.4} state={busy === 'yes' ? 'sending' : busy ? 'disabled' : 'idle'} onClick={() => { void run('yes'); }} label="Yes, same price: Found">Yes · same</Button>}
+        <div class="ow-b-today-ask-pair" style={none ? { gridTemplateColumns: '1fr' } : undefined}>
+          {!none && <button type="button" class={cx('ow-b-today-ask-alt', 'warn')} disabled={!!busy} aria-busy={busy === 'price' || undefined}
             aria-label="New price: Ruth decides when it is over the selling price" onClick={() => { void run('price'); }}>
             {busy === 'price' ? <span aria-hidden="true" class="ow-spin" /> : <Icon name="trend" size={18} stroke={2} />}New price
-          </button>
+          </button>}
           <button type="button" class={cx('ow-b-today-ask-alt', 'bad')} disabled={!!busy} aria-busy={busy === 'no' || undefined}
             aria-label={`Not found: ${who.map((m) => m.name.split(' ')[0]).join(' and ')} told`} onClick={() => { void run('no'); }}>
             {busy === 'no' ? <span aria-hidden="true" class="ow-spin" /> : <Icon name="close" size={18} stroke={2.2} />}Not found<Icon name="bell" size={14} stroke={2} />

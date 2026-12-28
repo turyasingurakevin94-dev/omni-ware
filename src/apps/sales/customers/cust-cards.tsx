@@ -2,6 +2,7 @@
  * The customer sheet's cards (CU10, CU11, CU13): the bills (each with its
  * one act), the orders on the move, and their rhythm as day blocks.
  */
+import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { fig } from '../../../ui/Money.tsx';
 import { Duo, Icon, phWhatsapp, STAGE_ICON } from '../../../ui/icons.tsx';
@@ -47,12 +48,12 @@ export function BillsHead(p: { title: string; hold?: string; note?: string }): J
 
 /** "On the move 3 · 2,100,000": a tile per live order, the one packing lit. */
 export function OnTheMove(p: { orders: Order[]; onOrder: (id: number) => void; copies?: number[]; onCopy?: (id: number) => void; late?: number[] }): JSX.Element {
-  const sum = p.orders.reduce((s, o) => s + orderTotal(o), 0);
+  const [all, setAll] = useState(false), sum = p.orders.reduce((s, o) => s + orderTotal(o), 0);
   return (
     <div class="cu-move">
       <span class="cu-move-h"><span>On the move <span class="mono">{p.orders.length}</span></span><b class="mono">{fig(sum)}</b></span>
       <div class="cu-move-tiles">
-        {p.orders.slice(0, 3).map((o) => {
+        {(all ? p.orders : p.orders.slice(0, 3)).map((o) => {
           // The copy of an order entered twice opens Entered twice? (OR19); a late one says so, with the late dot.
           const copy = !!p.copies && p.copies.includes(o.id), late = !!p.late && p.late.includes(o.id);
           const word = copy ? `Copy · ${STAGE_WORD[o.stage]}` : late ? `${STAGE_WORD[o.stage]} · 2+ days` : STAGE_WORD[o.stage];
@@ -66,6 +67,7 @@ export function OnTheMove(p: { orders: Order[]; onOrder: (id: number) => void; c
           );
         })}
       </div>
+      {!all && p.orders.length > 3 && <button type="button" class="cu-showmore" onClick={() => setAll(true)}>{`Show ${p.orders.length - 3} more`}<Icon name="chevron-down" size={14} stroke={2.4} /></button>}
     </div>
   );
 }

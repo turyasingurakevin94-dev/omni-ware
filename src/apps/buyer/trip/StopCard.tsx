@@ -4,12 +4,13 @@
  * opens a stepper per line (got N of M) and what was paid. The amount pill
  * opens the paid field alone (paid differently). Done writes the stop.
  */
+import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { StopCount } from '../../../core/buyer/source.ts';
 import { shortWord, unitOr } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks, Stop } from '../../../core/buyer/types.ts';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, unitA } from '../../../core/names.ts';
 import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -47,7 +48,7 @@ export function StopCard(p: StopCardProps): JSX.Element {
   const paid = typed != null ? digits(typed) : mode === 'short' ? auto : p.stop.planned;
   const shorts = rows.filter((r) => got[r.order.id + r.line.key] < r.line.qty);
   // Paid differently hides the lines: the head says what the payment is for (phone 3, "20 bag · #0550").
-  const what = [rows.length === 1 ? `${rows[0].line.qty} ${unitOr(rows[0].line.unit)}` : counted(rows.length, 'line'), ...[...new Set(rows.map((r) => r.order.id))].map(orderNo)].join(' · ');
+  const what = [rows.length === 1 ? `${rows[0].line.qty} ${unitsOf(rows[0].line.qty, unitOr(rows[0].line.unit))}` : counted(rows.length, 'line'), ...[...new Set(rows.map((r) => r.order.id))].map(orderNo)].join(' · ');
 
   const go = async (c: StopCount[], amount: number) => {
     setState('sending'); setWhy('');
@@ -135,7 +136,7 @@ function PaidFacts(p: { planned: number; paid: number | null; inHand: number; pe
       </div>
       {p.paid != null && (
         <div class="ow-b-on-tiles">
-          {p.perUnit && p.perUnit.qty > 0 && <span><b class="mono">{fig(Math.round(p.paid / p.perUnit.qty))}</b><small>{`per ${p.perUnit.unit}`}</small></span>}
+          {p.perUnit && p.perUnit.qty > 0 && <span><b class="mono">{fig(Math.round(p.paid / p.perUnit.qty))}</b><small>{`per ${unitA(p.perUnit.unit)}`}</small></span>}
           <span><b class="mono">{fig(p.inHand - p.paid)}</b><small>left in hand</small></span>
         </div>
       )}

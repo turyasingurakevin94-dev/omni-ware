@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import type { Ask, MOrder, Person } from '../../../core/manager/types.ts';
 import { askWord, ROLE, waited } from '../../../core/manager/words.ts';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { whenShort } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -26,8 +26,8 @@ export function titleOf(a: Ask): string {
 /** The asked line of an ask with no order: what it is about (DecideStock heads). */
 function whereOf(a: Ask): string {
   switch (a.kind) {
-    case 'loss': return a.reports.map((r) => `${r.name} · ${r.qty} ${r.unit}${r.qty === 1 || /s$/.test(r.unit) ? '' : 's'}`).join(', ');
-    case 'carton': return `${a.name} · ${a.forOrder + a.forShelf} ${a.unit}s`;
+    case 'loss': return a.reports.map((r) => `${r.name} · ${r.qty} ${unitsOf(r.qty, r.unit)}`).join(', ');
+    case 'carton': return `${a.name} · ${a.forOrder + a.forShelf} ${unitsOf(a.forOrder + a.forShelf, a.unit)}`;
     case 'extra': return `${a.from}`;
     case 'count': return a.aisle;
     case 'markup': return a.name;
