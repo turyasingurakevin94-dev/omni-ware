@@ -11,7 +11,7 @@ import { ageTone, billName, needsRef, overOf, owedTotal, owerOf, owers, takePlan
 import type { Account, AccountsBooks } from '../../../core/accounts/types.ts';
 import { money } from '../../../core/money.ts';
 import type { OpenBill } from '../../../core/owing.ts';
-import { clock, dayOf } from '../../../core/time.ts';
+import { dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { Search } from '../../../ui/Search.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -22,6 +22,7 @@ import type { Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { takerOf } from './rules.ts';
 import { Commit, Flow, KindHead, Seg, Sheet, useSend } from './Sheet.tsx';
+import { pad } from '../parts/when.ts';
 
 /** What is being paid: one bill, or an amount typed (it goes on the oldest first). */
 interface Pick { customer: string; bill: number | null }
@@ -81,7 +82,7 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
 
   return (
     <Sheet label="Customer pays" zero={!amount} class="cust"
-      failed={used ? { title: 'Already in', sub: `${used.who}, ${clock(used.at).padStart(5, '0')}` } : send.failed}
+      failed={used ? { title: 'Already in', sub: `${used.who}, ${pad(used.at)}` } : send.failed}
       head={find == null
         ? <KindHead name="Customer" sub={list.length ? `${list.length} owe ${money(owedTotal(list))}` : 'In'} mono={list.length > 0} icon="customers" tone="good" right={<button type="button" aria-label="Find another customer" class="ow-a-plus-round" onClick={() => setFind('')}><Mark name="search" size={20} /></button>} />
         : <div class="ow-a-plus-head"><button type="button" aria-label="Back to who owes" class="ow-a-plus-round" onClick={() => setFind(null)}><Mark name="back" size={20} /></button><Search placeholder="Name or phone" label="Find a customer" value={find} onInput={setFind} autoFocus class="ow-a-plus-find" /></div>}

@@ -16,7 +16,8 @@ import { AccountLine, AccountTiles } from '../parts/hand.tsx';
 import { BillRow } from '../parts/owe.tsx';
 import { nav } from '../shell/nav.ts';
 import { discard, kept, now, slideNow } from '../shell/store.ts';
-import { Banner, Foot } from './parts.tsx';
+import { Say } from '../parts/say.tsx';
+import { Foot } from './parts.tsx';
 import { bankFirst, onPhone } from './rules.ts';
 
 /** Bills whose tick was changed by hand, by the day it was done: on the next day the due ones are ticked again. */
@@ -24,7 +25,7 @@ const flipped = signal<{ day: string; keys: string[] }>({ day: '', keys: [] });
 const accounts = signal<Record<string, Account>>({});
 const picking = signal<string | null>(null);
 const sending = signal<string[]>([]);
-export const failed = signal<string | null>(null);
+const failed = signal<string | null>(null);
 
 const flips = (): string[] => (flipped.value.day === dayOf(now.value) ? flipped.value.keys : []);
 /** Due today or before: ticked already. Later: only by hand. */
@@ -59,9 +60,8 @@ export function PayRow(p: { item: PayItem; name?: string }): JSX.Element {
 export function KeptPay(p: { /** Its bills are on this page, marked: no need to say how much. */ shown?: boolean }): JSX.Element | null {
   const k = kept.value.filter((x) => x.kind === 'payBills' && x.state !== 'refused').pop();
   const total = k ? ((k.args as [PayLine[]])[0]).reduce((s, l) => s + l.amount, 0) : 0;
-  return k ? <Banner tone="warn" title="No signal" sub={p.shown ? 'Kept on this phone' : `${fig(total)} · Kept on this phone`} undo={() => { void discard(k.id); }} /> : null;
+  return k ? <Say title="Not sent yet" sub={p.shown ? 'Kept on this phone' : `${fig(total)} · Kept on this phone`} undo={() => { void discard(k.id); }} /> : null;
 }
-export const FailedPay = (): JSX.Element | null => (failed.value ? <Banner tone="bad" title="Not paid. Nothing moved." sub={failed.value} /> : null);
 
 export function PayDock(p: { b: AccountsBooks; items: PayItem[]; inSheet?: boolean; onPaid?: () => void }): JSX.Element {
   const on = p.items.filter(ticked), plan = payPlan(on, accounts.value), have = handOn(p.b, dayOf(now.value)).split;
@@ -77,19 +77,18 @@ export function PayDock(p: { b: AccountsBooks; items: PayItem[]; inSheet?: boole
       if (p.onPaid) p.onPaid();
     } catch (e) {
       failed.value = String((e as Error).message || e);
-      const l = document.querySelector('.ow-a-bills-sheet');
-      if (p.inSheet && l) l.scrollTop = 0; else window.scrollTo(0, 0);
     } finally { sending.value = []; }
   };
   return (
     <Foot inSheet={p.inSheet} bar={!p.inSheet}>
+      {failed.value && <Say bad title="Not paid. Nothing moved" sub={failed.value} />}
       {pick ? (
         <div class="ow-a-bills-from">
           <span>{pick.name} · {fig(pick.amount)} from</span>
           <AccountTiles v={have} on={accountOf(pick)} onPick={(a) => { if (a) accounts.value = { ...accounts.value, [pick.key]: a }; picking.value = null; }} />
         </div>
       ) : <div class="ow-a-bills-accts">{used.map((a) => <AccountLine key={a} account={a} was={have[a]} now={have[a] - plan.out[a]} />)}</div>}
-      <Slide label={failed.value ? 'Try again' : `Pay ${fig(plan.total)}`} state={sending.value.length ? 'sending' : 'ready'} onCommit={pay}
+      <Slide sendWord="Sending" label={failed.value ? 'Try again' : `Pay ${fig(plan.total)}`} state={sending.value.length ? 'sending' : 'ready'} onCommit={pay}
         lock={!on.length ? { icon: 'lock', label: 'Tick a bill' } : low ? { icon: 'lock', label: `${ACCOUNT_WORD[low]} short · ${fig(plan.out[low] - have[low])}`, amber: true } : undefined}
         onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
     </Foot>

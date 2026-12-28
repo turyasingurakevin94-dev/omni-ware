@@ -10,13 +10,14 @@ import type { BookRowView } from '../../../core/accounts/book.ts';
 import type { DayMark, HourBar } from '../../../core/accounts/hand.ts';
 import { ACCOUNT_WORD } from '../../../core/accounts/types.ts';
 import { initials } from '../../../core/names.ts';
-import { clock, dayLabel } from '../../../core/time.ts';
+import { dayLabel } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { LINE_ICON, Mark, Tile } from './glyph.tsx';
 import type { People } from './hand.tsx';
+import { pad } from './when.ts';
 
 const MARK_WORD: Record<DayMark, string> = { closed: 'Closed', open: 'Not closed', now: 'today', none: 'nothing' };
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -53,8 +54,8 @@ export function BookRow(p: BookRowProps): JSX.Element {
   const body = (
     <>
       <Tile size={36} tone={move ? 'blue' : row.amount > 0 ? 'good' : 'plain'} {...(person ? { letters: initials(row.who) } : { what: LINE_ICON[row.kind] })} />
-      <span class="ax-row-t"><b>{row.who}</b><small class="mono">{clock(row.at).padStart(5, '0')}{row.sub && ` · ${row.sub}`}</small></span>
-      {by && <Avatar initials={by.initials} tint={by.tint} size={28} font={11} />}
+      <span class="ax-row-t"><b>{row.who}</b><small class="mono">{pad(row.at)}{row.sub && ` · ${row.sub}`}</small></span>
+      {by && <Avatar initials={by.initials} tint={by.tint} size={28} font={12} />}
       <span class="ax-row-v"><b class={cx('mono', move ? 'move' : row.amount > 0 && 'good')}>{fig(row.amount, false, !move)}</b><small>{move ? 'Moved' : ACCOUNT_WORD[row.account]}</small></span>
       {p.open != null && <Mark name={p.open ? 'chevron-up' : 'chevron-down'} size={16} />}
     </>

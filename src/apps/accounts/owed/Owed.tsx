@@ -18,7 +18,8 @@ import { AgeRing, AgeWord } from '../parts/owe.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now, waitingFor } from '../shell/store.ts';
 import type { TakeIn } from '../../../core/accounts/source.ts';
-import { Big, Nothing, NotSent } from './kit.tsx';
+import { Big, Nothing } from './kit.tsx';
+import { NotSent } from '../parts/say.tsx';
 import './owed.css';
 
 const FILTERS: { id: OwedFilter; word: string; none: string }[] = [{ id: 'all', word: 'All', none: 'Nobody owes' }, { id: 'late', word: 'Late', none: 'Nobody is late' }, { id: 'promised', word: 'Promised', none: 'No promises' }];
@@ -79,7 +80,7 @@ export function Owed(p: { params: Record<string, unknown> }): JSX.Element {
       <header class="ow-a-owed-hero">
         <div class="ow-a-owed-top">
           {find == null
-            ? <><h1>Owed <span class="mono">{all.length}</span></h1><button type="button" class="ow-a-owed-round" aria-label="Find a customer" onClick={() => setFind('')}><Icon name="search" size={20} /></button></>
+            ? <><h1>Owed <span class="mono">{all.length}</span></h1><button type="button" class="ow-a-owed-round" aria-label="Find a customer" onClick={() => { setFind(''); requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.ow-a-owed-find input')?.focus()); }}><Icon name="search" size={20} /></button></>
             : <><Search tone="navy" class="ow-a-owed-find" placeholder="Name" label="Find a customer" value={find} onInput={setFind} autoFocus /><button type="button" class="ow-a-owed-round" aria-label="Close the search" onClick={() => setFind(null)}><Icon name="close" size={20} /></button></>}
         </div>
         <Big v={total} size={36} />

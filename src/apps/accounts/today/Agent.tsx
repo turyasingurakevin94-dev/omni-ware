@@ -13,7 +13,8 @@ import { ThenNow } from '../parts/hand.tsx';
 import { Told } from '../parts/glyph.tsx';
 import { now, retry, slideNow, waitingFor } from '../shell/store.ts';
 import { CountDock } from './CountDock.tsx';
-import { Banner, Frame, None, NotSent, useSlide, Went } from './parts.tsx';
+import { NotSent, Say } from '../parts/say.tsx';
+import { Frame, None, useSlide, Went } from './parts.tsx';
 import { firstOf } from './rules.ts';
 
 export function AgentCount(p: { b: AccountsBooks; id: string }): JSX.Element {
@@ -29,7 +30,7 @@ export function AgentCount(p: { b: AccountsBooks; id: string }): JSX.Element {
   const counted = typed != null ? Number(typed) || 0 : x.amount, over = counted - x.amount, words = x.orderIds.length === 1 ? `Paid · ${orderNo(x.orderIds[0])}` : 'Paid';
   const frame = { title: `${name} brings cash`, sub: `At the counter · ${whenShort(x.at, now.value)}`, lead };
   if (kept && kept.state !== 'refused') {
-    return <Frame {...frame}><Banner title="Not sent yet" sub="Kept on this phone" /><div class="ow-a-today-card keptrow">{lead}<span class="ow-a-today-t"><b>{frame.title}</b><small class="mono">{`${fig(Number((kept.args as unknown[])[3]))} · Counted`}</small></span><NotSent /></div></Frame>;
+    return <Frame {...frame}><Say title="Not sent yet" sub="Kept on this phone" /><div class="ow-a-today-card keptrow">{lead}<span class="ow-a-today-t"><b>{frame.title}</b><small class="mono">{`${fig(Number((kept.args as unknown[])[3]))} · Counted`}</small></span><NotSent /></div></Frame>;
   }
   const bad = s.err || (kept ? kept.reason : null);
   const commit = () => (kept ? retry(kept.id) : s.run(() => slideNow('agent:' + id, 'settleAgent', id, x.orderIds, 'cash', counted), { was: cash, now: cash + counted, counted, words }));

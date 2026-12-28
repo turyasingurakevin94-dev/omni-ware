@@ -12,6 +12,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { BookRow } from '../parts/book.tsx';
 import { ACCOUNT_ICON, Mark, Told } from '../parts/glyph.tsx';
+import { NotSent, useHere } from '../parts/say.tsx';
 import { held, retry, tap, waitingFor } from '../shell/store.ts';
 import { Pill } from './parts.tsx';
 import { paymentOf } from './rules.ts';
@@ -27,6 +28,7 @@ export function Line(p: { b: AccountsBooks; row: BookRowView; split: Split; open
   const [to, setTo] = useState<Account | null>(null);
   /** What was asked of this line, until it is undone: the account it should be in now. */
   const [sent, setSent] = useState<Account | null>(null);
+  const [why, setWhy] = useState(''), here = useHere();
   if (!l) return <div class="ow-a-cash-line"><BookRow row={row} members={b.members} me={b.me.id} /></div>;
 
   const kept = waitingFor('correct', (a) => (a[0] as CorrectIn).paymentId === l.id), keptTo = kept ? (kept.args as [CorrectIn])[0].account || null : null;
@@ -40,7 +42,7 @@ export function Line(p: { b: AccountsBooks; row: BookRowView; split: Split; open
     if (refused && kept) { void retry(kept.id); return; }
     setSent(pick);
     p.onOpen(false);
-    tap(`Corrected · ${ACCOUNT_WORD[pick]}`, 'correct', [{ paymentId: l.id, orderId: l.orderId, account: pick } satisfies CorrectIn], () => { setSent(null); setTo(null); });
+    tap(`Corrected · ${ACCOUNT_WORD[pick]}`, 'correct', [{ paymentId: l.id, orderId: l.orderId, account: pick } satisfies CorrectIn], () => { setSent(null); setTo(null); }, (w) => { setWhy(w); return here.current; });
   };
   return (
     <div class={cx('ow-a-cash-line', open && 'open')}>
@@ -52,10 +54,10 @@ export function Line(p: { b: AccountsBooks; row: BookRowView; split: Split; open
             {ACCOUNTS.map((a) => <button key={a} type="button" role="radio" aria-checked={a === pick} disabled={waits} class={cx(a === pick && 'on')} onClick={() => { setSent(null); setTo(a); }}><Mark name={ACCOUNT_ICON[a]} size={17} />{ACCOUNT_WORD[a]}</button>)}
           </div>
           <div class="ow-a-cash-fix">
-            {refused ? <span class="ow-a-cash-no"><b>Not corrected</b><small class="mono">{kept && kept.reason ? kept.reason : `Still in ${ACCOUNT_WORD[l.account]}`}</small></span>
+            {refused ? <span class="ow-a-cash-no"><b>Not corrected</b><small class="mono">{(kept && kept.reason) || why || `Still in ${ACCOUNT_WORD[l.account]}`}</small></span>
               : same ? <span class="ax-chip ow-a-cash-in"><Mark name={ACCOUNT_ICON[l.account]} size={13} />In {ACCOUNT_WORD[l.account]}</span>
                 : <WasNow was={p.split} from={l.account} to={pick} amount={l.amount} />}
-            {waits ? <span class="ax-chip warn"><Mark name="offline" size={13} />Not sent yet</span>
+            {waits ? <NotSent />
               : <Pill off={same} icon={refused ? 'retry' : undefined} on={correct}>{refused ? 'Try again' : 'Correct'}</Pill>}
           </div>
         </>

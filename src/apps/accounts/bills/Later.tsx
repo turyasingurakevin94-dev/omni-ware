@@ -10,7 +10,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, kept, now } from '../shell/store.ts';
 import { Clear, RouteSheet } from './parts.tsx';
-import { clearPay, FailedPay, KeptPay, PayDock, PayRow } from './pay.tsx';
+import { clearPay, KeptPay, PayDock, PayRow } from './pay.tsx';
 import { onPhone } from './rules.ts';
 
 export function Later(): JSX.Element | null {
@@ -21,7 +21,6 @@ export function Later(): JSX.Element | null {
   items.forEach((x) => { const d = x.due ? dayLabel(x.due) : 'No due day'; days.set(d, [...(days.get(d) || []), x]); });
   return (
     <RouteSheet title={`Later · ${items.length}`} sub={fig(items.reduce((s, x) => s + x.amount, 0))} foot={open.length > 0 && <PayDock b={b} items={open} inSheet onPaid={() => nav.back()} />}>
-      <FailedPay />
       <KeptPay shown={open.length < items.length} />
       {!items.length && <Clear icon="check" title="Nothing later this month" />}
       {items.length > 0 && <div class="ow-a-bills-card">{[...days].map(([d, xs]) => <section key={d}><h3 class="ow-a-bills-day">{d}</h3>{xs.map((x) => <PayRow key={x.key} item={x} />)}</section>)}</div>}

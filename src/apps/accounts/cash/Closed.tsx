@@ -14,7 +14,6 @@ import { FaceStack } from '../../../ui/Avatar.tsx';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
-import { Notice } from '../../../ui/Notice.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { GapChip } from '../parts/count.tsx';
@@ -24,7 +23,9 @@ import { nav, type Params } from '../shell/nav.ts';
 import { books, now, online, retry, slideNow, waitingFor } from '../shell/store.ts';
 import { ClosedCard, DayHero, hint, ownerName, Pill, SayCard, whyNot } from './parts.tsx';
 import { byMoney, oweLine, owePicture, oweText } from './picture.ts';
-import { closedDay, pad, proof, type ClosedDay } from './rules.ts';
+import { Say } from '../parts/say.tsx';
+import { pad } from '../parts/when.ts';
+import { closedDay, proof, type ClosedDay } from './rules.ts';
 import './closed.css';
 
 /** The days whose picture has gone, while the app is open. */
@@ -109,15 +110,15 @@ function Done(p: { b: AccountsBooks; c: ClosedDay }): JSX.Element {
         </section>
         <Sums b={b} c={c} />
         <section class="ow-a-cash-card ow-a-cash-pics">
-          {sales.length > 0 && <FaceStack faces={sales} size={28} ground="#FFFFFF" />}
+          {sales.length > 0 && <FaceStack faces={sales} size={32} ground="#FFFFFF" />}
           <span class="ow-a-cash-say"><b>{names || 'Sales'}</b><small class="mono">{pic.line}</small></span>
           {pic.sent ? <span class="ax-chip good"><Mark name="check" size={13} />Sent</span> : pic.drawing ? <span class="ow-spin" aria-label="Drawing" />
             : <span aria-hidden="true" class="ow-a-cash-thumb"><i />{byMoney(pic.ws).slice(0, 5).map((w) => <b key={w.c.id} style={{ width: `${Math.max(3, Math.round((w.owes / most) * 38))}px` }} />)}</span>}
         </section>
       </div>
       <div ref={foot} class="ow-dockwrap">
-        {off && !pic.sent ? <Notice kind="offline" under><b>Not sent yet</b> · Kept on this phone</Notice> : pic.failed && <Notice kind="failed" under><b>Not sent</b> · WhatsApp did not open</Notice>}
         <div class="ow-dock tight">
+          {off && !pic.sent ? <Say title="Not sent yet" sub="Kept on this phone" /> : pic.failed && <Say bad title="Not sent" sub="WhatsApp did not open" />}
           {pic.sent ? <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>
             : off ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="offline" size={18} />Waiting for signal</button>
               : pic.drawing ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="whatsapp" size={18} />Drawing the picture</button>
@@ -150,8 +151,8 @@ function Again(p: { b: AccountsBooks; day: Day; c: ClosedDay | null }): JSX.Elem
         </section>
       </div>
       <div ref={foot} class="ow-dockwrap">
-        {waits && kept ? <Notice kind="offline" under><b>Not sent yet</b> · Kept on this phone · <span class="mono">{pad(kept.at)}</span></Notice> : failed && <Notice kind="failed" under><b>Not opened</b> · {failed}</Notice>}
         <div class="ow-dock tight">
+          {waits && kept ? <Say title="Not sent yet" sub="Kept on this phone" at={pad(kept.at)} /> : failed && <Say bad title="Not opened" sub={failed} />}
           <Slide label={failed ? 'Try again' : `Open ${dayLabel(day)} again`} onCommit={open} onHint={hint} state={busy ? 'sending' : 'ready'} sendWord="Sending" lock={waits ? { icon: 'offline', label: 'Waiting for signal' } : undefined} />
         </div>
       </div>

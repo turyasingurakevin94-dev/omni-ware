@@ -16,7 +16,8 @@ import { ThenNow } from '../parts/hand.tsx';
 import { AccountPicker, Keys } from '../parts/plus.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, retry, tap, waitingFor } from '../shell/store.ts';
-import { Banner, Frame, None, Pill } from './parts.tsx';
+import { Say } from '../parts/say.tsx';
+import { Frame, None, Pill } from './parts.tsx';
 import { byRole, firstOf, memberOf } from './rules.ts';
 
 export function GiveSheet(p: { params: Params }): JSX.Element | null {
@@ -31,12 +32,12 @@ function Give(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   const [typed, setTyped] = useState<string | null>(null);
   const [acc, setAcc] = useState<Account>(h.split.cash >= t.asked ? 'cash' : ACCOUNTS.find((a) => h.split[a] >= t.asked) || 'cash');
   const amount = typed != null ? Number(typed) || 0 : t.asked, have = h.split[acc], low = amount > have, kept = waitingFor('giveCash', (a) => a[0] === t.id);
-  const lead = (size: number) => (who ? <Avatar initials={who.initials} tint={who.tint} size={size} font={size < 20 ? 8 : undefined} /> : null);
+  const lead = (size: number) => (who ? <Avatar initials={who.initials} tint={who.tint} size={size} font={size < 30 ? 12 : undefined} /> : null);
   const frame = { title: `${name} asks for cash`, sub: `Trip · asked ${whenShort(t.askedAt, now.value)}`, lead: lead(44) };
   if (kept) {
     return kept.state === 'refused'
-      ? <Frame {...frame} dock={<Button kind="white" onClick={() => { void retry(kept.id); }}>Try again</Button>}><Banner bad title="Not given. Cash did not change" sub={kept.reason} /></Frame>
-      : <Frame {...frame}><Banner title="Not sent yet" sub="Kept on this phone" /></Frame>;
+      ? <Frame {...frame} dock={<Button kind="white" onClick={() => { void retry(kept.id); }}>Try again</Button>}><Say bad title="Not given. Cash did not change" sub={kept.reason} /></Frame>
+      : <Frame {...frame}><Say title="Not sent yet" sub="Kept on this phone" /></Frame>;
   }
   // Back on Today first: a tap keeps its Undo only on the screen it was made on (shell/store.ts).
   const give = () => { nav.home(); tap(`Gave · ${fig(amount)}`, 'giveCash', [t.id, amount, acc]); };
@@ -52,7 +53,7 @@ function Give(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
         <Button kind="white" state={!amount || low ? 'disabled' : 'idle'} onClick={give}>{!amount ? 'Type it' : low ? `Only ${fig(have)} in ${ACCOUNT_WORD[acc]}` : 'Give cash'}</Button>
       </>
     )}>
-      {!low && amount > 0 && <div class="ow-a-today-pair"><ThenNow account={acc} was={have} now={have - amount} /><ThenNow label={`With ${name}`} lead={lead(18)} was={h.out} now={h.out + amount} /></div>}
+      {!low && amount > 0 && <div class="ow-a-today-pair"><ThenNow account={acc} was={have} now={have - amount} /><ThenNow label={`With ${name}`} lead={lead(24)} was={h.out} now={h.out + amount} /></div>}
     </Frame>
   );
 }

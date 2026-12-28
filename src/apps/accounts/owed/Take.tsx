@@ -21,6 +21,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Told } from '../parts/glyph.tsx';
 import { Keys } from '../parts/plus.tsx';
+import { Say } from '../parts/say.tsx';
 import { backTo, nav } from '../shell/nav.ts';
 import { books, now, slideNow } from '../shell/store.ts';
 import { Big, hint, Nothing, Raised, WasNow, Who } from './kit.tsx';
@@ -85,7 +86,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
       )}
       foot={(
         <>
-          {failed && !busy && <div role="alert" class="ow-a-owed-failed"><Icon name="warning" size={20} /><span><b>{failed === 'Not saved' ? failed : `Not saved · ${failed}`}</b><small>{`${fig(amount)} · ${ACCOUNT_WORD[account]} is kept here`}</small></span></div>}
+          {failed && !busy && <Say bad title="Not saved" sub={failed === 'Not saved' ? `${fig(amount)} · ${ACCOUNT_WORD[account]} is kept here` : failed} />}
           {seller && !block && <Told who={seller} words="Paid" navy />}
           <Slide {...slide} />
         </>

@@ -18,7 +18,8 @@ import { Mark, Tile, Told } from '../parts/glyph.tsx';
 import { nav } from '../shell/nav.ts';
 import { discard, retry, tap } from '../shell/store.ts';
 import { go, keptFor, sendNow } from './actions.ts';
-import { NotSent, Pill } from './parts.tsx';
+import { NotSent } from '../parts/say.tsx';
+import { Pill } from './parts.tsx';
 import { byRole, customerOf, firstOf, jobOf, memberOf, refundTold, sellerOf } from './rules.ts';
 
 export interface RowProps { b: AccountsBooks; n: Need; now: number }

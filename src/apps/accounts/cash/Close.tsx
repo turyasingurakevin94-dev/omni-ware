@@ -10,21 +10,22 @@ import { handOn, isClosed } from '../../../core/accounts/hand.ts';
 import { ACCOUNT_WORD, type Account, type AccountsBooks, type Split } from '../../../core/accounts/types.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
-import { Dock } from '../../../ui/Dock.tsx';
+import { Dock, useDockHeight } from '../../../ui/Dock.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
-import { Notice } from '../../../ui/Notice.tsx';
 import type { SlideProps } from '../../../ui/Slide.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { CountCard, SameRow } from '../parts/count.tsx';
 import { Mark, Told } from '../parts/glyph.tsx';
 import { Keys } from '../parts/plus.tsx';
+import { Say } from '../parts/say.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, retry, slideNow, waitingFor } from '../shell/store.ts';
 import { ClosedCard, DayHero, hint, ownerName, SayCard, whyNot } from './parts.tsx';
-import { behindWord, closedBefore, closedDay, fallOf, pad, type FallBar } from './rules.ts';
+import { pad } from '../parts/when.ts';
+import { behindWord, closedBefore, closedDay, fallOf, type FallBar } from './rules.ts';
 import './close.css';
 
 /** The counts typed, by day: they outlive the page, a failed slide and a wrong Back. */
@@ -60,6 +61,10 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
   /** The account being typed, and its digits. The cash is first: the page opens on it. */
   const [on, setOn] = useState<Account | null>(typed.cash == null && !kept ? 'cash' : null), [digits, setDigits] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
+
+  // The sheet's own dock tells its height too: the toast sits on it.
+  const foot = useRef<HTMLDivElement>(null);
+  useDockHeight(foot, isToday && !closed);
 
   // Closed while this page was up (its own slide, or one kept for signal that has now gone): the closed page takes its place.
   const wasOpen = useRef(!closed);
@@ -98,11 +103,11 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
     lock: waits ? { icon: 'offline', label: 'Waiting for signal' }
       : missing ? { icon: 'lock', label: missing.account === 'cash' ? 'Count the cash' : `Count ${ACCOUNT_WORD[missing.account]}`, onTap: () => { if (on !== missing.account) type(missing.account); } } : undefined,
   };
-  const notice = waits && kept ? <Notice kind="offline" under><b>Not sent yet</b> · Kept on this phone · <span class="mono">{pad(kept.at)}</span></Notice>
-    : failed ? <Notice kind="failed" under><b>Not closed</b> · {error || (kept && kept.reason)}</Notice> : null;
+  const notice = waits && kept ? <Say title="Not sent yet" sub="Kept on this phone" at={pad(kept.at)} />
+    : failed ? <Say bad title="Not closed" sub={error || (kept && kept.reason) || undefined} /> : null;
   const told = c.ready && <Told who={ownerName(b)} words={`in the log: Closed · ${c.word}`} eye navy />;
   const dock = (inline: boolean) => (
-    <Dock words="Counted" total={c.total} sub={c.ready ? undefined : { text: `${c.done} of ${c.rows.length}`, tone: 'amber' }} tight inline={inline} above={inline ? undefined : notice} slide={slide}>{told}</Dock>
+    <Dock words="Counted" total={c.total} sub={c.ready ? undefined : { text: `${c.done} of ${c.rows.length}`, tone: 'amber' }} tight inline={inline} slide={slide}>{notice}{told}</Dock>
   );
   const counts = (
     <div class={cx('ow-a-cash-counts', cash.count != null && 'counted')}>
@@ -124,7 +129,7 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
               <div><button type="button" class="ow-x-tile" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} stroke={2} /></button><span><h1>Close the day</h1><small class="mono">{dayLabel(day)} · {pad(now.value)}</small></span></div>
             </div>
           )}
-          foot={<>{notice}{dock(true)}</>}>
+          foot={<div ref={foot}>{dock(true)}</div>}>
           {counts}
           {on == null && <Fall bars={fallOf(b, day)} />}
         </FullSheet>

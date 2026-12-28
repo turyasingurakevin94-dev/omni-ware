@@ -17,4 +17,4 @@
 .ow-a-cash-close .ow-dock-top.words { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; }
 .ow-a-cash-close .ow-dock-sum { display: contents; } .ow-a-cash-close .ow-dock-words { font-size: 14px; } .ow-a-cash-close .ow-dock-total { grid-column: 2; grid-row: 1 / span 2; } .ow-a-cash-close .ow-dock-sub { grid-column: 1; grid-row: 2; }
 .ow-a-cash-close .ow-dock-top.words:not(:has(.ow-dock-sub)) .ow-dock-total { grid-row: 1; }
-.ow-a-cash-close .ow-dock.inline { flex: none; padding-bottom: calc(18px + var(--app-bottom)); } .ow-a-cash-close .ow-notice { flex: none; } .ow-a-cash-close .ow-notice b { font-weight: 700; }
+.ow-a-cash-close .ow-dock.inline { flex: none; padding-bottom: calc(18px + var(--app-bottom)); }

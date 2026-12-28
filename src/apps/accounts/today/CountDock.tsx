@@ -10,7 +10,8 @@ import { cx } from '../../../ui/util.tsx';
 import { CountField } from '../parts/count.tsx';
 import { Mark } from '../parts/glyph.tsx';
 import { Keys } from '../parts/plus.tsx';
-import { Banner, Pill } from './parts.tsx';
+import { Say } from '../parts/say.tsx';
+import { Pill } from './parts.tsx';
 
 export interface CountDockProps {
   label: string;
@@ -29,10 +30,10 @@ export interface CountDockProps {
 export function CountDock(p: CountDockProps): JSX.Element {
   const typing = p.typed != null, empty = p.typed === '', v = typing ? Number(p.typed) || 0 : p.expected, gap = v - p.expected;
   const slide: SlideProps = empty ? { label: 'Count the cash', state: 'blocked', onCommit: () => undefined } : p.stop ? { label: p.stop, state: 'blocked', onCommit: () => undefined }
-    : { label: p.err ? 'Try again' : `${fig(v)} counted`, onCommit: p.onCommit };
+    : { label: p.err ? 'Try again' : `${fig(v)} counted`, sendWord: 'Sending', onCommit: p.onCommit };
   return (
     <>
-      {p.err && <Banner bad title={p.err.title} sub={p.err.sub} />}
+      {p.err && <Say bad title={p.err.title} sub={p.err.sub} />}
       {typing
         ? <CountField label="Counted" value={v} hot><span class={cx('ow-a-today-gap', empty ? 'type' : gap === 0 && 'ok')}><Mark name={empty ? 'pen' : gap ? 'warning' : 'check'} size={17} stroke={2.4} />{empty ? 'Type it' : gapWord(gap)}</span></CountField>
         : <CountField label={p.label} value={v} square><Pill tone="ghost" icon="pen" on={() => p.onType('')}>Differs</Pill></CountField>}

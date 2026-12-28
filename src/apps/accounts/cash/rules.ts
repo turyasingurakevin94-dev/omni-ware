@@ -9,10 +9,10 @@ import type { Account, AccountsBooks, BookLine, Split } from '../../../core/acco
 import { firstWord } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import type { Day, Ms, UGX } from '../../../core/types.ts';
+import { pad } from '../parts/when.ts';
 
 /** From this hour the Cash book tab opens on the count (flow.md; BUILD.md). */
 export const COUNT_FROM = 18;
-export const pad = (ms: Ms): string => clock(ms).padStart(5, '0');
 export const hourOf = (ms: Ms): number => Number(clock(ms).split(':')[0]);
 
 /** No line, no opening, no close: a new shop, whose first day opens by hand. */

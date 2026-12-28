@@ -19,7 +19,8 @@ import type { Params } from '../shell/nav.ts';
 import { books, now, retry, slideNow, waitingFor } from '../shell/store.ts';
 import { AgentCount } from './Agent.tsx';
 import { CountDock } from './CountDock.tsx';
-import { Banner, Frame, None, NotSent, useSlide, Went } from './parts.tsx';
+import { NotSent, Say } from '../parts/say.tsx';
+import { Frame, None, useSlide, Went } from './parts.tsx';
 import { byRole, countedWord, firstOf, memberOf } from './rules.ts';
 
 /** Each stop's shade; the bar and its square agree. */
@@ -56,10 +57,10 @@ function Count(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   const [typed, setTyped] = useState<string | null>(null), s = useSlide<Shot>();
   const cash = handOn(b, dayOf(now.value)).split.cash, kept = waitingFor('countTrip', (a) => a[0] === t.id);
   const counted = x.over ? 0 : typed != null ? Number(typed) || 0 : x.back, gap = x.over ? 0 : counted - x.back, after = cash - x.over + counted;
-  const lead = (size: number) => (who ? <Avatar initials={who.initials} tint={who.tint} size={size} font={size < 20 ? 8 : undefined} /> : null);
+  const lead = (size: number) => (who ? <Avatar initials={who.initials} tint={who.tint} size={size} font={size < 30 ? 12 : undefined} /> : null);
   const at = t.handedInAt == null ? '' : ` · handed in ${whenShort(t.handedInAt, now.value)}`;
   const frame = { title: x.over ? `${name} paid over` : t.handedInAt == null ? `With ${name}` : `${name} is back`, sub: `${t.stops.length || t.handedInAt == null ? 'Trip' : 'Not used'}${at}`, lead: lead(44) };
-  const pair = (v: Shot, good = false) => <div class="ow-a-today-pair"><ThenNow account="cash" was={v.was} now={v.now} good={good} /><ThenNow label={`With ${name}`} lead={lead(18)} was={v.given} now={0} /></div>;
+  const pair = (v: Shot, good = false) => <div class="ow-a-today-pair"><ThenNow account="cash" was={v.was} now={v.now} good={good} /><ThenNow label={`With ${name}`} lead={lead(24)} was={v.given} now={0} /></div>;
   const shot: Shot = { was: cash, now: after, given: t.given, counted, over: x.over, gap, at: now.value };
 
   if (s.done || t.countedAt != null) {
@@ -76,7 +77,7 @@ function Count(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   if (kept && kept.state !== 'refused') {
     return (
       <Frame {...frame}>
-        <Banner title="Not sent yet" sub="Kept on this phone" />
+        <Say title="Not sent yet" sub="Kept on this phone" />
         <div class="ow-a-today-card keptrow">{lead(40)}<span class="ow-a-today-t"><b>{frame.title}</b><small class="mono">{`${fig(x.over || Number(kept.args && (kept.args as unknown[])[1]))} · ${x.over ? 'Paid back' : 'Counted'}`}</small></span><NotSent /></div>
       </Frame>
     );
@@ -86,9 +87,9 @@ function Count(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   const commit = () => (kept ? retry(kept.id) : s.run(() => slideNow('trip:' + t.id, 'countTrip', t.id, counted, x.over > 0), shot));
   const dock = x.over ? (
     <>
-      {err && <Banner bad {...err} />}
+      {err && <Say bad {...err} />}
       <div class="ow-a-today-over">{lead(36)}<span><small>Paid over</small><Told who={name} words={`Paid back ${fig(x.over)}`} navy /></span><strong class="mono">{fig(x.over)}</strong></div>
-      {x.over > cash ? <Slide label={`Only ${fig(cash)} in Cash`} state="blocked" onCommit={() => undefined} /> : <Slide key="pay" label={err ? 'Try again' : `Pay ${name} ${fig(x.over)}`} onCommit={commit} />}
+      {x.over > cash ? <Slide label={`Only ${fig(cash)} in Cash`} state="blocked" onCommit={() => undefined} /> : <Slide key="pay" label={err ? 'Try again' : `Pay ${name} ${fig(x.over)}`} sendWord="Sending" onCommit={commit} />}
     </>
   ) : (
     <CountDock label="Cash back" expected={x.back} typed={typed} onType={setTyped} err={err} onCommit={commit}

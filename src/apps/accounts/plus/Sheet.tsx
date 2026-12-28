@@ -14,6 +14,7 @@ import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, type MarkName, type TileTone } from '../parts/glyph.tsx';
+import { Say } from '../parts/say.tsx';
 import { nav } from '../shell/nav.ts';
 import { slideNow } from '../shell/store.ts';
 import './plus.css';
@@ -30,8 +31,7 @@ export function Sheet(p: { label: string; head?: ComponentChildren; children: Co
       {p.head}
       <div class="ow-a-plus-body">{p.children}</div>
       <div ref={foot} class="ow-dockwrap">
-        {p.failed && <div role="alert" class="ow-a-plus-bad"><Icon name="warning" size={20} /><span><b>{p.failed.title}</b><small>{p.failed.sub}</small></span></div>}
-        <div class={cx('ow-dock ow-a-plus-dock', p.zero && 'zero')}>{p.dock}</div>
+        <div class={cx('ow-dock ow-a-plus-dock', p.zero && 'zero')}>{p.failed && <Say bad title={p.failed.title} sub={p.failed.sub} />}{p.dock}</div>
       </div>
     </div>
   );
@@ -81,7 +81,7 @@ export function useSend(slot: string, sig: string): Send {
 
 /** The slide at the dock's foot: grey with what is missing, its own words, or "Try again" after a failure. */
 export function Commit(p: { send: Send; lock: string | null; label: string; go: () => Promise<void> }): JSX.Element {
-  return <Slide label={p.lock || (p.send.failed ? 'Try again' : p.label)} state={p.lock ? 'blocked' : 'ready'} onCommit={p.go} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />;
+  return <Slide label={p.lock || (p.send.failed ? 'Try again' : p.label)} state={p.lock ? 'blocked' : 'ready'} sendWord="Sending" onCommit={p.go} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />;
 }
 
 /** Two or three ways, one picked. navy: inside the dock. */

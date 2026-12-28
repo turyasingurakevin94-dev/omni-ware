@@ -52,13 +52,13 @@ export function CountCard(p: CountCardProps): JSX.Element {
     <section class={cx('ax-count', p.on && 'on')}>
       <button type="button" class="ax-count-h" aria-label={`Type the ${ACCOUNT_WORD[row.account].toLowerCase()} counted`} onClick={p.onTap}>
         <Tile what={ACCOUNT_ICON[row.account]} />{figure}
-        {done && !p.on ? <GapChip gap={row.gap} /> : <span class="ax-count-b">Book <b class="mono">{fig(row.book)}</b></span>}
+        {done && !p.on ? <GapChip gap={row.gap} /> : <span class={cx('ax-count-b', done && Math.max(row.count as number, row.book) >= 1e6 && 'long')}>Book <b class="mono">{fig(row.book)}</b></span>}
       </button>
       {done && !p.on && (
         <>
           {out > 0 && (p.trips || []).filter((t) => t.given > 0).map((t) => {
             const m = (p.members || []).find((x) => x.id === t.who);
-            return <div key={t.id} class="ax-count-w">{m && <Avatar initials={m.initials} tint={m.tint} size={24} />}<b>With {m ? firstWord(m.name) : 'the Buyer'}</b><span class="mono">{fig(t.given)}</span></div>;
+            return <div key={t.id} class="ax-count-w">{m && <Avatar initials={m.initials} tint={m.tint} size={24} font={12} />}<b>With {m ? firstWord(m.name) : 'the Buyer'}</b><span class="mono">{fig(t.given)}</span></div>;
           })}
           <GapBar book={row.book} count={row.count as number} out={out} />
           <div class="ax-pair"><span>Book</span><b class="mono">{fig(row.book + out)}</b></div>

@@ -15,7 +15,8 @@ import { Days } from '../parts/book.tsx';
 import { Mark, Tile, type MarkName, type TileTone } from '../parts/glyph.tsx';
 import { nav } from '../shell/nav.ts';
 import { now } from '../shell/store.ts';
-import { pad, type ClosedDay } from './rules.ts';
+import { pad } from '../parts/when.ts';
+import { type ClosedDay } from './rules.ts';
 import './cash.css';
 
 /** "5,000 short"; two accounts off that cancel out: "10,000 apart" (as count.ts countOf words it). */

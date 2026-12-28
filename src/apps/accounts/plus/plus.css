@@ -1,11 +1,11 @@
 /* The + (docs/canvas/accounts-agent/tools/plus.py), value for value. The parts it shares are ax- (parts/accounts.css). */
-.ow-a-plus { position: fixed; inset: 0; z-index: 30; box-sizing: border-box; max-width: var(--frame-w, 480px); margin: 0 auto; padding: calc(12px + var(--app-top)) 16px 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-bottom: var(--dock-room); background: var(--ground); color: var(--ink); outline: none; display: flex; flex-direction: column; gap: 10px; }
+.ow-a-plus { position: fixed; inset: var(--app-top) 0 0; z-index: 30; box-sizing: border-box; max-width: var(--frame-w, 480px); margin: 0 auto; padding: 12px 16px 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-bottom: var(--dock-room); background: var(--ground); color: var(--ink); outline: none; display: flex; flex-direction: column; gap: 10px; }
 .ow-a-plus > * { flex: none; }
 .ow-a-plus button, .ow-a-plus input { font-family: inherit; }
 .ow-a-plus button.mono, .ow-a-plus input.mono { font-family: 'IBM Plex Mono', monospace; }
 .ow-a-plus button { cursor: pointer; }
 .ow-a-plus-body { display: flex; flex-direction: column; gap: 10px; padding-bottom: var(--dock-room); }
-.ow-a-plus.kinds { padding-top: var(--app-top); }
+.ow-a-plus.kinds { padding-top: 0; }
 .ow-a-plus.kinds .ow-a-plus-body { position: relative; gap: 16px; padding-top: 34px; }
 .ow-a-plus.move .ow-a-plus-body { gap: 18px; padding-top: 8px; } .ow-a-plus.asset .ow-a-plus-body, .ow-a-plus.sold .ow-a-plus-body, .ow-a-plus.loan .ow-a-plus-body { gap: 20px; padding-top: 10px; }
 .ow-a-plus section { display: flex; flex-direction: column; gap: 6px; } .ow-a-plus section .ow-sec { min-height: 24px; align-items: center; }
@@ -66,4 +66,3 @@
 .ow-a-plus-flow { font-size: 12px; font-weight: 600; color: var(--on-navy); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ow-a-plus-flow i { font-style: normal; color: var(--mint); }
 .ow-a-plus-id { height: 46px; box-sizing: border-box; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; padding: 0 14px; display: flex; align-items: center; gap: 12px; } .ow-a-plus-id:focus-within { border-color: #FFFFFF; } .ow-a-plus-id.bad { border-color: #F0A8A0; }
 .ow-a-plus-id span { flex: none; font-size: 13px; font-weight: 600; color: var(--on-navy); } .ow-a-plus-id input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: none; color: #FFFFFF; text-align: right; font-size: 16px; font-weight: 600; }
-.ow-a-plus-bad { margin: 0 14px 10px; min-height: 48px; box-sizing: border-box; border-radius: 16px; padding: 10px 12px; background: var(--bad-soft); color: var(--bad); display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(27,36,56,.18); } .ow-a-plus-bad svg { flex: none; } .ow-a-plus-bad span { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-plus-bad b { font-size: 14px; font-weight: 700; } .ow-a-plus-bad small { font-size: 12px; font-weight: 600; }

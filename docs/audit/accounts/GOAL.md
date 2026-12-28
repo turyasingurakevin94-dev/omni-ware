@@ -59,13 +59,10 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | 3. The treasurer's day from first principles | done · `flow.md`: four tabs and the +; 39 jobs, 158 → 109 taps; the whole close 11 → 7. Give trip cash stays at 1 |
 | 4–5. Pages on the new canvas | done · canvas "Accounts — Agent language" (https://claude.ai/artifact/EKDQdJQheBtx3HXTboreFf): hand-offs, one shilling end to end, the day, Today, Owed, the +, Bills, Cash book, Scores (20 phones, all 8 states per main action). One shared day that adds up, checked by `tools/day.py`. Files in `docs/canvas/accounts-agent/` |
 | 6. Scores | done · four rounds by one independent reviewer, from the rendered screens. Accounts 9.10 → 9.32 → 9.36 → **9.37**, Agent 9.16. Pages at or above their Agent screen: 8 → 17 → 19 → **20 of 20** (Asset bought ties, 9.30). Eleven single measures are still 0.1–0.7 under; the largest is Asset bought's six taps, a rare job. Files: `docs/canvas/accounts-agent/review/` |
-| 7. Build | **started 28 Dec 2026.** Kevin approved the canvas and the suggested answers to Q1–Q9 ("Approve the canvas"). Order: the data contract (`docs/spec/04-screens-accounts-data.md`), the core and shell, the four tabs and the +, migration 0196, proof on the test shop |
+| 7. Build | **built 28 Dec 2026, not switched.** `next/accounts.html` (124 KB of 200): Today, Owed, the +, Bills, Cash book. 0196 written and tested on a local database (348 checks); a whole day through the real source on it (`test/accounts-day-db.test.js`, 241 checks); every screen compared with the canvas at 360 and 320. Not proven until it is live: the real Supabase connection, photo uploads, pushes. Small differences left: slides show » after an error, the Cash book tab's icon, photos open nowhere yet |
 
 ## Waiting on Kevin
 
 - Nothing on the design: the canvas and Q1–Q9 are approved (28 Dec 2026).
-- Later: running 0196 on the live books, and "switch".
-
-## Small things for the build (round 4; none blocks)
-
-Cash book: a shorter chart, so three lines show · Owed: calm Lubowa's row (amount, days, promise, being checked) · one word after an error on every slide: "Try again" · the + sheet: more air under the X · "Who owes" once on Closed.
+- **"Go live"**: 0196 on the live books and the switch, together: with 0196 in, refunds wait for Accounts and the old page cannot give them.
+- To know: once the day is closed, Sales takes no payment until Accounts opens it again (D19).

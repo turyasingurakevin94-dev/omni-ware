@@ -12,12 +12,13 @@ import type { ComponentChildren, JSX } from 'preact';
 import type { Hand } from '../../../core/accounts/hand.ts';
 import { ACCOUNTS, ACCOUNT_WORD, type Account, type Split, type TripCash } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
-import { clock, dayLabel, dayOf } from '../../../core/time.ts';
+import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day, Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark } from './glyph.tsx';
+import { pad } from './when.ts';
 
 export type People = Pick<Member, 'id' | 'name' | 'initials' | 'tint'>[];
 
@@ -32,9 +33,9 @@ export function WithBuyer(p: { trip: TripCash; members: People; today: Day; onTa
   const m = p.members.find((x) => x.id === p.trip.who), at = p.trip.givenAt ?? p.trip.askedAt;
   const body = (
     <>
-      {m && <Avatar initials={m.initials} tint={m.tint} size={28} font={11} />}
+      {m && <Avatar initials={m.initials} tint={m.tint} size={28} font={12} />}
       <b>With {m ? firstWord(m.name) : 'the Buyer'}</b>
-      <span class="mono ax-with-at">{dayOf(at) === p.today ? clock(at) : dayLabel(dayOf(at))}</span>
+      <span class="mono ax-with-at">{dayOf(at) === p.today ? pad(at) : dayLabel(dayOf(at))}</span>
       <span class="mono ax-with-v">{fig(p.trip.given)}</span>
     </>
   );

@@ -1,6 +1,6 @@
 /*
  * What the bills screens share: the navy dock (its height told to the page, the bands and the toast), a route's
- * sheet over the dimmed page, a card of rows, the banner of a slide or a tap that did not go, and a write made
+ * sheet over the dimmed page, a card of rows, and a write made
  * once the sheet under it has closed.
  */
 import type { ComponentChildren, JSX } from 'preact';
@@ -42,16 +42,6 @@ export function Line(p: { icon?: MarkName; letters?: string; tone?: TileTone; ti
   return p.on ? <button type="button" class="ow-a-bills-line" aria-label={p.label} onClick={p.on}>{body}</button> : <div class="ow-a-bills-line">{body}</div>;
 }
 export const Amount = (p: { v: string; under?: string; tone?: 'good' | 'warn' | 'late' }): JSX.Element => <span class="ow-a-bills-lv"><b class="mono">{p.v}</b>{p.under && <small class={p.tone}>{p.under}</small>}</span>;
-
-export function Banner(p: { tone: 'bad' | 'warn'; title: string; sub?: string; undo?: () => void }): JSX.Element {
-  return (
-    <div role={p.tone === 'bad' ? 'alert' : 'status'} class={cx('ow-a-bills-say', p.tone, p.undo && 'kept')}>
-      <Mark name={p.tone === 'bad' ? 'warning' : 'offline'} size={20} />
-      <span><b>{p.title}</b>{p.sub && <small>{p.sub}</small>}</span>
-      {p.undo && <button type="button" class="ow-a-bills-undo" onClick={p.undo}><Mark name="revert" size={16} />Undo</button>}
-    </div>
-  );
-}
 
 export function Clear(p: { icon: MarkName; title: string; sub?: string }): JSX.Element {
   return <div class="ow-a-bills-clear"><Tile what={p.icon} tone="good" size={44} /><span class="ow-a-bills-lt"><b>{p.title}</b>{p.sub && <small class="mono">{p.sub}</small>}</span></div>;

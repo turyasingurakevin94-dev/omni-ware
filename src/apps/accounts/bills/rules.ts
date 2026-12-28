@@ -8,8 +8,9 @@ import type { PayLine } from '../../../core/accounts/source.ts';
 import { ACCOUNTS, type Account, type AccountsBooks, type BillLine, type BookLine, type LineKind, type Split, type SupplierBill } from '../../../core/accounts/types.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { firstWord, plural } from '../../../core/names.ts';
-import { addDays, clock, dayLabel, dayOf, daysApart, monthName, monthOf } from '../../../core/time.ts';
+import { addDays, dayLabel, dayOf, daysApart, monthName, monthOf } from '../../../core/time.ts';
 import type { Day, Ms, UGX } from '../../../core/types.ts';
+import { pad } from '../parts/when.ts';
 
 /** "31 Oct": a day in a line that has said the weekday, or has no room for it. */
 export const shortDay = (day: Day): string => dayLabel(day).split(' ').slice(1).join(' ');
@@ -119,7 +120,7 @@ export const recordedToday = (b: Pick<AccountsBooks, 'bills'>, supplierId: strin
 export function paidWord(x: SupplierBill, today: Day, word: Record<Account, string>): string {
   const p = x.payments[x.payments.length - 1];
   if (!p) return 'Paid';
-  return `Paid ${p.at != null && p.day === today ? clock(p.at) : shortDay(p.day)}${p.account ? ` · ${word[p.account]}` : ''}`;
+  return `Paid ${p.at != null && p.day === today ? pad(p.at) : shortDay(p.day)}${p.account ? ` · ${word[p.account]}` : ''}`;
 }
 
 /* ---- days off ---- */

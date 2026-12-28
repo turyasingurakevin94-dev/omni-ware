@@ -8,17 +8,18 @@ import { dueStrip, toPay } from '../../../core/accounts/pay.ts';
 import { ACCOUNT_WORD, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { thisMonth, wageMonth } from '../../../core/accounts/wages.ts';
 import { firstWord } from '../../../core/names.ts';
-import { clock, dayLabel, dayOf } from '../../../core/time.ts';
+import { dayLabel, dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { ACCOUNT_ICON, Mark, Told, type MarkName } from '../parts/glyph.tsx';
 import { AccountLine } from '../parts/hand.tsx';
 import { DueStrip } from '../parts/owe.tsx';
+import { pad } from '../parts/when.ts';
 import { quietPlus } from '../shell/App.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { isSheet, nav } from '../shell/nav.ts';
 import { books, kept, now } from '../shell/store.ts';
 import { Clear, NewBill, Rows } from './parts.tsx';
-import { clearPay, FailedPay, KeptPay, PayDock, PayRow } from './pay.tsx';
+import { clearPay, KeptPay, PayDock, PayRow } from './pay.tsx';
 import { dayNo, daySpan, lastPaid, onPhone, shortDay, type Paid } from './rules.ts';
 
 function Half(p: { icon: MarkName; title: string; when: string; value: number; on: () => void }): JSX.Element {
@@ -34,7 +35,7 @@ function PaidCard(p: { paid: Paid }): JSX.Element {
   const x = p.paid;
   return (
     <section class="ow-a-bills-card" aria-label={`Paid ${fig(x.total)}`}>
-      <div class="ow-a-bills-paid"><b>Paid</b><span class="mono">{clock(x.at)}</span><strong class="mono">{fig(x.total)}</strong></div>
+      <div class="ow-a-bills-paid"><b>Paid</b><span class="mono">{pad(x.at)}</span><strong class="mono">{fig(x.total)}</strong></div>
       {x.rows.map((r) => (
         <div key={r.key} class="ow-a-bills-done">
           <i><Mark name="check" size={16} stroke={3} /></i>
@@ -68,7 +69,6 @@ function Page(p: { b: AccountsBooks }): JSX.Element {
         {t.due.length > 0 && (
           <>
             <div class="ow-a-bills-h"><h2>Due today</h2><NewBill /></div>
-            <FailedPay />
             <Rows>{t.due.map((x) => <PayRow key={x.key} item={x} />)}</Rows>
           </>
         )}

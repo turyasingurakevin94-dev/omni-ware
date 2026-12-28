@@ -30,19 +30,20 @@ export const AgeWord = (p: { age: number; hold?: number }): JSX.Element => <span
 /** One bar of everything to pay, cut by due day: white is covered by what is in hand, amber is short. */
 export function DueStrip(p: { cuts: DueCut[]; inHand: number; short: number }): JSX.Element {
   const total = p.cuts.reduce((s, c) => s + c.amount, 0) || 1;
-  // A label only where it has room: today always, then any day at least 9% along from the last one named.
-  let last = -100, at = 0;
-  const names = p.cuts.map((c) => {
+  // A label only where it has room: today always; days too close together share one, "19–20".
+  const names: { from: string; to: string; x: number }[] = [];
+  let at = 0, wait = '';
+  p.cuts.forEach((c) => {
     const mid = at + (c.amount / total) * 50; at += (c.amount / total) * 100;
-    const word = c.days === 0 ? 'Today' : c.day ? String(Number(c.day.slice(8))) : 'No date', x = c.days === 0 ? 0 : Math.min(92, mid);
-    if (x - last < (last === 0 ? 16 : 9)) return null;
-    last = x;
-    return { word, x };
+    const word = c.days === 0 ? 'Today' : c.day ? String(Number(c.day.slice(8))) : 'No date', x = c.days === 0 ? 0 : Math.max(5, Math.min(92, mid)), last = names[names.length - 1];
+    if (last && last.x === 0 && x < 16) wait = wait || word;
+    else if (last && last.x > 0 && x - last.x < (last.from === last.to ? 9 : 12)) last.to = word;
+    else { names.push({ from: wait || word, to: word, x: wait ? Math.max(x, 19) : x }); wait = ''; }
   });
   return (
     <div class="ax-due">
       <span aria-hidden="true" class="ax-due-b">{p.cuts.map((c) => <i key={c.days} style={{ flexGrow: c.amount }} class={c.days === 0 ? 'now' : ''}><b style={{ width: `${c.amount ? (c.covered / c.amount) * 100 : 0}%` }} /></i>)}</span>
-      <span aria-hidden="true" class="ax-due-n">{names.map((n, i) => n && <small key={i} class={n.x === 0 ? 'now' : 'mid'} style={{ left: `${n.x}%` }}>{n.word}</small>)}</span>
+      <span aria-hidden="true" class="ax-due-n">{names.map((n, i) => <small key={i} class={n.x === 0 ? 'now' : 'mid'} style={{ left: `${n.x}%` }}>{n.from === n.to ? n.to : `${n.from}–${n.to}`}</small>)}</span>
       <span class="ax-due-s"><span>In hand</span><b class="mono">{fig(p.inHand)}</b>{p.short > 0 && <em><b class="mono">{fig(p.short)}</b> short</em>}</span>
     </div>
   );

@@ -44,7 +44,7 @@ i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { backgro
 .ax-count-h { width: 100%; min-height: 48px; padding: 0; background: none; color: var(--ink); display: flex; align-items: center; gap: 12px; }
 .ax-count-f { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ax-count-f small, .ax-same-f small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .ax-count-f b { font-size: 26px; line-height: 30px; font-weight: 600; white-space: nowrap; }
-.ax-count-b { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-soft); } .ax-count-b b { font-weight: 600; }
+.ax-count-b.long { align-self: flex-start; } .ax-count-b { flex: none; font-size: 13px; font-weight: 600; color: var(--ink-soft); } .ax-count-b b { font-weight: 600; }
 .ax-caret { display: inline-block; width: 2px; height: 24px; margin-left: 2px; vertical-align: -3px; background: var(--ink); animation: ax-caret 1s steps(1) infinite; }
 @keyframes ax-caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ax-caret { animation: none; } }
@@ -70,7 +70,7 @@ i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { backgro
 .ax-hours .in { align-items: flex-end; padding-bottom: 2px; border-bottom: 1px solid var(--dash); } .ax-hours .out { padding-top: 2px; } .ax-hours b { width: 72%; }
 .ax-hours .in b { border-radius: 4px 4px 0 0; background: var(--good); } .ax-hours .out b { border-radius: 0 0 4px 4px; background: var(--navy); } .ax-hours small { height: 14px; font-size: 12px; line-height: 14px; font-weight: 500; color: var(--ink-faint); }
 .ax-row { width: 100%; min-height: 44px; padding: 0; background: none; color: var(--ink); display: flex; align-items: center; gap: 10px; }
-.ax-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .ax-row-t b { font-size: 14px; font-weight: 700; } .ax-row-t small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ax-row-t b, .ax-row-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ax-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .ax-row-t b { font-size: 14px; font-weight: 700; } .ax-row-t small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ax-row-t b, .ax-row-t small { overflow-wrap: anywhere; }
 .ax-row-v { flex: none; min-width: 78px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } .ax-row-v b { font-size: 15px; font-weight: 600; } .ax-row-v b.good { color: var(--good); } .ax-row-v b.move { color: #3A3F9B; } .ax-row-v small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 
 /* Owed and to pay */
@@ -109,3 +109,9 @@ button.ax-kind.on { background: var(--navy); border-color: var(--navy); color: #
 @keyframes ax-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ax-photo-spin { animation-duration: 3s; } }
 .ax-photo-in { position: relative; } .ax-photo-in > .ax-photo { position: absolute; right: 10px; top: 50%; margin-top: -22px; } .ax-photo-in > label { padding-right: 62px; }
+
+/* What a write came to (say.tsx): red in a dock, first in it; amber on the page */
+.ax-say { flex: none; box-sizing: border-box; min-height: 48px; border-radius: 16px; padding: 10px 12px; background: var(--warn-soft); color: var(--warn-ink); display: flex; align-items: center; gap: 10px; } .ax-say.bad { background: var(--bad-soft); color: var(--bad); }
+.ow-dock > .ax-say { order: -1; }
+.ax-say > svg { flex: none; } .ax-say > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; } .ax-say b { font-size: 14px; font-weight: 700; } .ax-say small { font-size: 12px; font-weight: 600; } .ax-say em { flex: none; font-size: 13px; font-style: normal; font-weight: 600; }
+.ax-say button { flex: none; height: 44px; padding: 0 16px; border: 1.5px solid var(--navy); border-radius: 999px; background: #FFFFFF; color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

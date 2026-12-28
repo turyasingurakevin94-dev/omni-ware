@@ -12,7 +12,8 @@ import { Tile, Told } from '../parts/glyph.tsx';
 import { ThenNow } from '../parts/hand.tsx';
 import type { Params } from '../shell/nav.ts';
 import { books, now, retry, slideNow, waitingFor } from '../shell/store.ts';
-import { Banner, Frame, None, NotSent, useSlide, Went } from './parts.tsx';
+import { NotSent, Say } from '../parts/say.tsx';
+import { Frame, None, useSlide, Went } from './parts.tsx';
 import { customerOf, refundTold } from './rules.ts';
 
 export function RefundSheet(p: { params: Params }): JSX.Element | null {
@@ -41,7 +42,7 @@ function Give(p: { b: AccountsBooks; r: Refund }): JSX.Element {
   if (kept && kept.state !== 'refused') {
     return (
       <Frame {...frame}>
-        <Banner title="Not sent yet" sub="Kept on this phone" />
+        <Say title="Not sent yet" sub="Kept on this phone" />
         <div class="ow-a-today-card keptrow"><Tile what="undo" tone="warn" /><span class="ow-a-today-t"><b>{`Refund · ${firstWord(name)}`}</b><small class="mono">{fig(r.amount)}</small></span><NotSent /></div>
       </Frame>
     );
@@ -52,11 +53,11 @@ function Give(p: { b: AccountsBooks; r: Refund }): JSX.Element {
   return (
     <Frame {...frame} dock={(
       <>
-        {err && <Banner bad title={`Not given. ${ACCOUNT_WORD[acc || 'cash']} did not change`} sub={err} />}
+        {err && <Say bad title={`Not given. ${ACCOUNT_WORD[acc || 'cash']} did not change`} sub={err} />}
         <div class="ow-a-today-over"><span><small>Refund</small><b>{`${firstWord(name)}${no ? ` · ${no}` : ''}`}</b></span><strong class="mono white">{fig(r.amount)}</strong></div>
         <MethodPicker navy value={(acc || '') as Account} onChange={setAcc} />
         {!stop && !err && <Told who={told} words="Refund given" navy />}
-        {stop ? <Slide key="stop" label={stop} state="blocked" onCommit={() => undefined} /> : <Slide key="go" label={err ? 'Try again' : 'Give refund'} onCommit={commit} />}
+        {stop ? <Slide key="stop" label={stop} state="blocked" onCommit={() => undefined} /> : <Slide key="go" label={err ? 'Try again' : 'Give refund'} sendWord="Sending" onCommit={commit} />}
       </>
     )}>
       {acc && !low && <div class="ow-a-today-pair"><ThenNow account={acc} was={h.split[acc]} now={h.split[acc] - r.amount} /></div>}

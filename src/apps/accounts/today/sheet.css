@@ -13,7 +13,6 @@
 .ow-dock.ow-a-today-dock { flex: none; gap: 12px; padding: 16px 16px calc(18px + var(--app-bottom)); }
 .ow-a-today-pair { display: flex; gap: 8px; }
 .ow-a-today-gap { display: inline-flex; align-items: center; gap: 5px; padding-right: 6px; color: #F0A8A0; font-size: 14px; font-weight: 700; white-space: nowrap; } .ow-a-today-gap.type { color: var(--on-navy); } .ow-a-today-gap.ok { color: var(--mint); }
-.ow-a-today-banner { background: var(--warn-soft); color: var(--warn-ink); border-radius: 16px; padding: 10px 12px; min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; } .ow-a-today-banner.bad { background: var(--bad-soft); color: var(--bad); } .ow-a-today-banner > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-today-banner b { font-size: 14px; font-weight: 700; } .ow-a-today-banner small { font-size: 12px; font-weight: 600; }
 .ow-a-today-over { display: flex; align-items: center; gap: 8px; } .ow-a-today-over > span:not(.ow-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; } .ow-a-today-over small { font-size: 12px; font-weight: 600; color: var(--on-navy); } .ow-a-today-over > span > b { font-size: 14px; font-weight: 700; } .ow-a-today-over strong { flex: none; font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--amber-on-navy); } .ow-a-today-over strong.white { color: #FFFFFF; }
 
 /* The trip: gave, each stop, paid */

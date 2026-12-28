@@ -4,9 +4,7 @@
 .ow-a-owed-grab { align-self: center; width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.3); }
 .ow-dock.inline.ow-a-owed-foot { padding: 16px 16px calc(18px + var(--app-bottom)); gap: 12px; }
 .ow-a-owed-foot .ow-slide.s-blocked .ow-slide-l { color: var(--on-navy); }
-/* A toast sits above the foot (ToastHost only knows the tab bar's height), and the page ends above the toast: a tap
-   meant for Send never lands on Undo. */
-.ow-frame:has(.ow-a-owed-up) :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, 90px) + 8px) !important; }
+/* The page ends above a toast (shell.css sits it on the foot): a tap meant for Send never lands on Undo. */
 .ow-frame:has(.ow-toast-b, .ow-toast-error) .ow-a-owed-gap { flex: none; height: 68px; }
 .ow-a-owed-who { display: flex; align-items: center; gap: 10px; }
 .ow-a-owed-who-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-who-t h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-a-owed-who-t small { font-size: 12px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }

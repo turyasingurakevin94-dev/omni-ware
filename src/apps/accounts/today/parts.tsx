@@ -20,8 +20,6 @@ export function Pill(p: { children?: ComponentChildren; tone?: PillTone; icon?: 
   );
 }
 
-export const NotSent = (): JSX.Element => <span class="ax-chip warn"><Mark name="clock" size={13} />Not sent yet</span>;
-
 export interface FrameProps {
   title: string;
   sub?: string;
@@ -37,11 +35,6 @@ export function Frame(p: FrameProps): JSX.Element {
   const close = () => nav.back();
   useDragClose(box, close, scrim);
   useDockHeight(foot, !!p.dock);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, []);
   return (
     <div class="ow-sheet-layer">
       <div ref={scrim} class="ow-scrim" aria-hidden="true" onClick={close} />
@@ -64,12 +57,6 @@ export function Went(p: { title: string; sub: string; warn?: boolean }): JSX.Ele
   }, []);
   return (
     <div role="status" class="ow-a-today-card went"><Tile what="check" tone={p.warn ? 'warn' : 'good'} size={44} /><span class="ow-a-today-t"><b class={p.warn ? 'warn' : 'good'}>{p.title}</b><small class="mono">{p.sub}</small></span></div>
-  );
-}
-
-export function Banner(p: { bad?: boolean; title: string; sub?: string }): JSX.Element {
-  return (
-    <div role={p.bad ? 'alert' : 'status'} class={cx('ow-a-today-banner', p.bad && 'bad')}><Mark name={p.bad ? 'warning' : 'offline'} size={20} /><span><b>{p.title}</b>{p.sub && <small>{p.sub}</small>}</span></div>
   );
 }
 

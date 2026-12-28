@@ -36,7 +36,7 @@ function Buy(p: { b: AccountsBooks }): JSX.Element {
       <div class="ow-a-plus-card ow-a-plus-lasts">
         <b>Lasts</b>
         <Seg<number> label="Lasts" value={years} onChange={setYears} items={YEARS.map((y) => ({ id: y, word: `${y} years` }))} />
-        <p><strong class="mono">{money(yearly(amount, years))}</strong> a year, to {Number(day.slice(0, 4)) + years}</p>
+        <p>{amount > 0 && <><strong class="mono">{money(yearly(amount, years))}</strong> a year, </>}to {Number(day.slice(0, 4)) + years}</p>
       </div>
     </Sheet>
   );

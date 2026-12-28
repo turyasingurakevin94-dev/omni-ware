@@ -8,6 +8,7 @@ import { render } from 'preact';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/shell.css';
+import './shell/narrow.css';
 import { accountsSupabase } from '../../core/accounts/supabase.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';

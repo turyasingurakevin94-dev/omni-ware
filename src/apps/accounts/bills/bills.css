@@ -11,8 +11,7 @@
 .ow-a-bills-body { padding: 8px 16px 0; display: flex; flex-direction: column; gap: 8px; } .ow-a-bills-body.calm { padding-top: 14px; gap: 12px; }
 .ow-a-bills-h { min-height: 44px; padding-left: 4px; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ow-a-bills-h h2, .ow-a-bills-h2 h2, .ow-a-bills-wages h2 { font-size: 17px; font-weight: 700; }
 .ow-a-bills-h.next > span { font-size: 14px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.ow-a-bills-soft, .ow-a-bills-undo { flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--tile); color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .ow-a-bills-soft:active { background: var(--line); }
-.ow-a-bills-undo { background: #FFFFFF; border: 1.5px solid var(--navy); }
+.ow-a-bills-soft { flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--tile); color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .ow-a-bills-soft:active { background: var(--line); }
 .ow-a-bills-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; } .ow-a-bills-card > * + *, .ow-a-bills-card > .ow-a-bills-line + .ow-a-bills-line, .ow-a-bills-card section > .ow-a-bills-row + .ow-a-bills-row { border-top: 1px solid var(--line); }
 .ow-a-bills-row { position: relative; padding: 5px 12px; }
 .ow-a-bills-note { position: absolute; right: 12px; bottom: 10px; font-size: 12px; font-weight: 700; color: var(--ink-soft); } .wait > .ow-a-bills-note { color: var(--warn-ink); }
@@ -26,23 +25,15 @@
 .ow-a-bills-paid { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 9px 12px; background: var(--good-soft); color: var(--good); } .ow-a-bills-paid b { font-size: 17px; font-weight: 700; } .ow-a-bills-paid span { flex: 1; font-size: 13px; font-weight: 500; color: var(--ink-soft); } .ow-a-bills-paid strong { font-size: 20px; font-weight: 600; }
 .ow-a-bills-done { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 5px 12px; } .ow-a-bills-done > i { flex: none; width: 24px; height: 24px; border-radius: 999px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
 .ow-a-bills-acct { display: flex; align-items: center; gap: 4px; } .ow-a-bills-then { padding: 9px 12px; display: flex; flex-direction: column; gap: 4px; }
-.ow-a-bills-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-bills-lt > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow-a-bills-lt b { font-size: 15px; font-weight: 700; } .ow-a-bills-lt small { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+.ow-a-bills-lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-bills-lt > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow-a-bills-line .ow-a-bills-lt small { white-space: normal; } .ow-a-bills-lt b { font-size: 15px; font-weight: 700; } .ow-a-bills-lt small { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
 .ow-a-bills-lv { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; } .ow-a-bills-lv > b { font-size: 16px; font-weight: 600; } .ow-a-bills-lv small { font-size: 12px; font-weight: 700; color: var(--ink-soft); } .ow-a-bills-lv small.good { color: var(--good); } .ow-a-bills-lv small.warn { color: var(--warn-ink); } .ow-a-bills-lv small.late { color: var(--warn); }
 .ow-a-bills-line { width: 100%; box-sizing: border-box; min-height: 64px; padding: 10px 12px; border: 0; background: none; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 12px; } button.ow-a-bills-line:active { background: var(--tile); } .ow-a-bills-line > svg { flex: none; color: var(--ink-soft); }
 .ow-a-bills-clear { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; display: flex; align-items: center; gap: 12px; }
-.ow-a-bills-say { box-sizing: border-box; min-height: 48px; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; background: var(--warn-soft); color: var(--warn-ink); } .ow-a-bills-say.bad { background: var(--bad-soft); color: var(--bad); }
-.ow-a-bills-say > svg { flex: none; } .ow-a-bills-say > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-bills-say b { font-size: 14px; font-weight: 700; } .ow-a-bills-say small { font-size: 12px; font-weight: 600; }
 
-/* The dock, and what makes way for it: the shell's band and its toast sit on it, never over it */
+/* The dock (shell.css sits the band and the toast on it) */
 .ow-a-bills-dock { gap: 12px; padding: 16px 16px calc(18px + var(--app-bottom)); }
 .ow-a-bills-dock.bar { bottom: calc(var(--tabbar-h) + var(--app-bottom)); z-index: 18; padding: 14px 16px 38px; }
 .ow-a-bills-dock.inline { flex: none; position: sticky; bottom: 0; z-index: 2; padding-bottom: 18px; }
-.ow-frame:has(.ow-a-bills-dock) .ax-bars { bottom: calc(var(--dock-h, 0px) + var(--app-bottom)); } .ow-frame:has(.ow-a-bills-dock.bar) .ax-bars.above-bar { bottom: calc(var(--dock-h, 0px) + var(--tabbar-h) + var(--app-bottom)); }
-.ow-frame:has(.ow-a-bills-dock) :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, 0px) + 12px) !important; } .ow-frame.with-bar:has(.ow-a-bills-dock) :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, 0px) + var(--tabbar-h) + 12px) !important; }
-/* The last row clears the band too. */
-.ow-frame:has(.ax-bars .ow-notice) :is(.ow-a-bills, .ow-a-bills-one, .ow-a-bills-wages).dock::after { content: ''; display: block; flex: none; height: 72px; }
-/* A write kept by this page says so in its own banner, with Undo: not twice. */
-.ow-frame:has(.ow-a-bills-say.kept) .ax-bars .k-offline { display: none; }
 .ow-a-bills-accts { padding: 0 4px; display: flex; flex-direction: column; gap: 6px; }
 .ow-a-bills-from { display: flex; flex-direction: column; gap: 8px; } .ow-a-bills-from > span { padding: 0 4px; font-size: 14px; font-weight: 700; }
 .ow-a-bills-dock .ow-btn { border-radius: 999px; } .ow-a-bills-dock .ow-btn.k-white:active { background: #DDE2EE; transform: scale(.98); } .ow-a-bills-dock .ow-btn:disabled { opacity: 1; background: rgba(255,255,255,.12); color: var(--on-navy); transform: none; }
@@ -54,7 +45,7 @@
 .ow-a-bills-num { box-sizing: border-box; min-height: 60px; border: 1.5px dashed var(--ink-soft); border-radius: 16px; background: #FFFFFF; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; gap: 1px; } .ow-a-bills-num:focus-within { border: 2px solid var(--navy); padding: 7.5px 13.5px; } .ow-a-bills-num.bad { border: 2px solid var(--bad); }
 .ow-a-bills-num span { font-size: 12px; font-weight: 600; color: var(--ink-soft); } .ow-a-bills-num.bad span { color: var(--bad); } .ow-a-bills-num input { width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font-family: inherit; font-size: 16px; line-height: 22px; font-weight: 600; } .ow-a-bills-num input.mono { font-family: var(--mono); }
 .ow-a-bills-due { display: flex; flex-direction: column; gap: 6px; } .ow-a-bills-due > span { padding: 0 4px; font-size: 14px; font-weight: 700; } .ow-a-bills-due > div { display: flex; gap: 6px; } .ow-a-bills-due button { flex: 1; min-width: 0; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: #FFFFFF; color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; } .ow-a-bills-due button.on { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
-.ow-a-bills-to { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ow-a-bills-to b { font-size: 13px !important; color: #FFFFFF; }
+.ow-a-bills-to { font-size: 12px; flex-wrap: wrap; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; } .ow-a-bills-to b { font-size: 13px !important; color: #FFFFFF; }
 
 /* One supplier */
 .ow-a-bills-one { min-height: calc(100dvh - var(--app-top)); background: var(--navy-3); display: flex; flex-direction: column; }

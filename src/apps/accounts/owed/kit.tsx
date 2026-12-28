@@ -20,6 +20,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Tile } from '../parts/glyph.tsx';
+import { NotSent } from '../parts/say.tsx';
 import { AgeRing } from '../parts/owe.tsx';
 import { kept, retry } from '../shell/store.ts';
 import './sheets.css';
@@ -70,7 +71,6 @@ export function Seg<T extends string | number>(p: { label: string; items: { v: T
   );
 }
 
-export const NotSent = (): JSX.Element => <span class="ax-chip warn"><Icon name="offline" size={13} />Not sent yet</span>;
 export const TryAgain = (p: { on: () => void }): JSX.Element => <button type="button" class="ow-a-owed-pill" onClick={p.on}><Icon name="retry" size={16} />Try again</button>;
 
 /** An answer of Ruth's, or a write that waits: a tile, two lines, what is on the right. */
@@ -93,7 +93,7 @@ export function KeptCards(p: { b: AccountsBooks; customerId: string }): JSX.Elem
     <>
       {rows.map(({ k, title, what }) => (k.state === 'refused'
         ? <Line key={k.id} lead={<Tile what="warning" tone="bad" />} title={title} bad sub={`Not sent · ${what}`} right={<TryAgain on={() => { void retry(k.id); }} />} />
-        : <Line key={k.id} lead={<Tile what="offline" tone="warn" />} title={title} sub={what} right={<span class="ax-chip warn">Not sent yet</span>} />))}
+        : <Line key={k.id} lead={<Tile what="offline" tone="warn" />} title={title} sub={what} right={<NotSent />} />))}
     </>
   );
 }

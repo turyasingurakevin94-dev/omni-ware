@@ -11,8 +11,9 @@ import { waLink } from '../../../core/buyer/rules.ts';
 import { daysLate, lastPaid, owerOf, promisesOf, type Ower } from '../../../core/accounts/owed.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { HOLD_DAYS } from '../../../core/money.ts';
-import { clock, dayLabel, dayOf, weekday } from '../../../core/time.ts';
+import { dayLabel, dayOf, weekday } from '../../../core/time.ts';
 import type { Customer, Day } from '../../../core/types.ts';
+import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -22,10 +23,12 @@ import { Tile, Told } from '../parts/glyph.tsx';
 import { backTo, nav } from '../shell/nav.ts';
 import { books, discard, now, retry, tap, waitingFor } from '../shell/store.ts';
 import { BillCard } from './BillCard.tsx';
-import { Big, KeptCards, Line, Nothing, NotSent, Raised, TryAgain, Who } from './kit.tsx';
+import { Big, KeptCards, Line, Nothing, Raised, TryAgain, Who } from './kit.tsx';
+import { NotSent } from '../parts/say.tsx';
 import { statementText } from '../../../core/statement.ts';
 import { answersOf, managerOf, nextDays, sellerOf, shortDay, track } from './rules.ts';
 import './one.css';
+import { pad } from '../parts/when.ts';
 
 /** A cell for each day since the oldest bill, a white line where the hold ends. */
 function Track(p: { first: Day; age: number; hold: number }): JSX.Element {
@@ -91,7 +94,7 @@ function Statement(p: { b: AccountsBooks; w: Ower; today: Day }): JSX.Element {
   const sub = `${shortDay(w.bills[0].day)} to today`;
   const s = waits && waits.state === 'refused' ? { lead: <Tile what="warning" tone="bad" size={36} />, sub: 'Not sent', tone: 'bad', right: <TryAgain on={() => { void retry(waits.id); }} /> }
     : waits ? { lead: <Tile what="receipt" size={36} />, sub, tone: '', right: <NotSent /> }
-      : sent ? { lead: <Tile what="check" tone="good" size={36} />, sub: 'Statement sent', tone: 'good', right: <span class="ax-chip good"><Icon name="check" size={13} stroke={2.6} />{`Sent ${clock(sent.at).padStart(5, '0')}`}</span> }
+      : sent ? { lead: <Tile what="check" tone="good" size={36} />, sub: 'Statement sent', tone: 'good', right: <span class="ax-chip good"><Icon name="check" size={13} stroke={2.6} />{`Sent ${pad(sent.at)}`}</span> }
         : { lead: <Tile what="receipt" size={36} />, sub, tone: '', right: <button type="button" class="ow-a-owed-pill" disabled={w.checking > 0} onClick={send}><Icon name="send" size={16} />Send</button> };
   return <section class="ow-a-owed-card ow-a-owed-stmt">{s.lead}<span class="ow-a-owed-t"><b>Statement</b><small class={s.tone}>{s.sub}</small></span>{s.right}</section>;
 }
@@ -101,6 +104,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
   const [open, setOpen] = useState<number | null>(p.params.bill == null || p.params.bill === '' ? null : Number(p.params.bill));
   if (!b || !c) return <Raised onBack={nav.back} back={backTo.value} head={<div class="ow-a-owed-who"><span class="ow-a-owed-who-t"><h1>{b ? 'Not on the list' : 'Getting the customer'}</h1></span><button type="button" class="ow-a-owed-round" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} /></button></div>}>{null}</Raised>;
   const t = now.value, today = dayOf(t), hold = b.settings.holdDays || HOLD_DAYS, w = owerOf(b, c, t), late = daysLate(w, hold), manager = managerOf(b), seller = sellerOf(b, c.id);
+  const ruth = b.members.find((m) => m.role === 'manager');
   const owes = w.owes > 0 && w.bills.length > 0, asked = b.limitAsks.some((a) => a.customerId === id && a.status === 'sent');
   return (
     <Raised onBack={nav.back} back={backTo.value}
@@ -120,7 +124,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
       )}>
       <KeptCards b={b} customerId={id} />
       {answersOf(b, c, t).map((a) => (
-        <Line key={a.key} lead={<span aria-hidden="true" class="ow-a-owed-ruth">{b.members.find((m) => m.role === 'manager')?.initials || 'M'}</span>} title={a.title}
+        <Line key={a.key} lead={<Avatar initials={ruth ? ruth.initials : 'M'} tint={ruth ? ruth.tint : 'n'} size={40} />} title={a.title}
           sub={a.was != null && a.now != null ? <span class="mono">{`${fig(a.was)} → ${fig(a.now)}`}</span> : a.sub} right={<Tile what={a.icon} tone={a.good ? 'good' : 'plain'} size={36} />} />
       ))}
       {owes ? (

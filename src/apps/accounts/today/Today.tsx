@@ -15,7 +15,8 @@ import { Mark } from '../parts/glyph.tsx';
 import { books, kept, now, online, readError, refresh } from '../shell/store.ts';
 import { DoneRow, openDone } from './Done.tsx';
 import { Hero } from './Hero.tsx';
-import { Banner, Pill } from './parts.tsx';
+import { Say } from '../parts/say.tsx';
+import { Pill } from './parts.tsx';
 import { NeedRow, PayRow, SendRow } from './Rows.tsx';
 import { steps } from './rules.ts';
 import './today.css';
@@ -26,7 +27,7 @@ const SHOWN = 6, DONE = 5;
 export function Today(): JSX.Element {
   const b = books.value, t = now.value, [more, setMore] = useState(false);
   if (!b) {
-    return <main class="ow-a-today" aria-busy={!readError.value}>{readError.value && <><Banner bad title="The books did not open" sub={readError.value} /><Pill on={() => { void refresh(); }}>Try again</Pill></>}</main>;
+    return <main class="ow-a-today" aria-busy={!readError.value}>{readError.value && <><Say bad title="The books did not open" sub={readError.value} /><Pill on={() => { void refresh(); }}>Try again</Pill></>}</main>;
   }
   const needs = needsYou(b, t), rows = needs.filter((n) => n.kind !== 'send'), sends = needs.length > rows.length;
   const done = doneToday(b, t), pay = toPay(b, dayOf(t)), shown = more ? rows : rows.slice(0, SHOWN), rest = rows.length - shown.length;

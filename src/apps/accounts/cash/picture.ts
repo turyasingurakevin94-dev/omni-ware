@@ -6,7 +6,8 @@ import { ageTone, ageWord, owedTotal, type AgeTone, type Ower } from '../../../c
 import { money } from '../../../core/money.ts';
 import { dayLabel } from '../../../core/time.ts';
 import type { Ms } from '../../../core/types.ts';
-import { pad } from './rules.ts';
+import { pad } from '../parts/when.ts';
+
 
 const SANS = 'Figtree, system-ui, sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
 const INK = '#1C2233', MUTE = '#5F6980', TONE: Record<AgeTone, string> = { good: '#0F6B43', plain: '#5F6980', late: '#95530C', bad: '#8E2A22' };

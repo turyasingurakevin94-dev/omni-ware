@@ -17,7 +17,8 @@ import { Mark } from '../parts/glyph.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, discard, held, now, tap, waitingFor } from '../shell/store.ts';
-import { Banner, Clear, Foot } from './parts.tsx';
+import { Say, useHere } from '../parts/say.tsx';
+import { Clear, Foot } from './parts.tsx';
 import { monthShort, offDays, offWord } from './rules.ts';
 
 interface Sent { person: string; day: string; pay: DayPay }
@@ -26,7 +27,7 @@ function Page(p: { b: AccountsBooks; month: string; person: string }): JSX.Eleme
   const { b } = p, today = dayOf(now.value), months = [...new Set([...wageMonths(b), thisMonth(today)])].sort().slice(-3);
   const [month, setMonth] = useState(months.includes(p.month) ? p.month : thisMonth(today));
   const [picked, setDay] = useState<string | null>(null), [person, setPerson] = useState(p.person);
-  const [pay, setPay] = useState<DayPay | null>(null), [sent, setSent] = useState<Sent | null>(null);
+  const [pay, setPay] = useState<DayPay | null>(null), [sent, setSent] = useState<Sent | null>(null), [why, setWhy] = useState(''), here = useHere();
   const bank = handOn(b, today).split.bank, m = wageMonth(b, month, bank), days = offDays(month, today), day = picked && days.includes(picked) ? picked : days[days.length - 1];
   const who = m.people.find((w) => w.personId === person && w.paidAt == null) || null;
   const offOn = (w: Wage) => w.off.find((d) => d.day === day);
@@ -39,7 +40,7 @@ function Page(p: { b: AccountsBooks; month: string; person: string }): JSX.Eleme
     const w = m.people.find((y) => y.personId === x.person);
     if (!w) return;
     setPerson(''); setPay(null); setSent(x);
-    tap(offWord(w.name, x.day), 'dayOff', [x.person, x.day, x.pay], () => { setSent(null); setPerson(x.person); setPay(x.pay); });
+    tap(offWord(w.name, x.day), 'dayOff', [x.person, x.day, x.pay], () => { setSent(null); setPerson(x.person); setPay(x.pay); }, (w) => { setWhy(w); return here.current; });
   };
   const keptOff = (w: Wage) => !!waitingFor('dayOff', (a) => a[0] === w.personId && a[1] === day);
   const last = sent ? m.people.find((w) => w.personId === sent.person) : null;
@@ -75,13 +76,12 @@ function Page(p: { b: AccountsBooks; month: string; person: string }): JSX.Eleme
                 const on = person === w.personId || !!(last && last.personId === w.personId && sent && sent.day === day && (held.value || back)), off = on || !!offOn(w) || keptOff(w);
                 return (
                   <button key={w.personId} type="button" aria-pressed={on} aria-label={`${w.name}, off`} disabled={w.paidAt != null} class={cx(off && 'off', on && 'on')} onClick={() => pick(w)}>
-                    <span>{off ? <i>Off</i> : <Avatar initials={w.initials} tint={w.tint} size={28} />}<b>{firstWord(w.name)}</b></span><strong class="mono">{fig(wageOf(w))}</strong>
+                    <span>{off ? <i>Off</i> : <Avatar initials={w.initials} tint={w.tint} size={28} font={12} />}<b>{firstWord(w.name)}</b></span><strong class="mono">{fig(wageOf(w))}</strong>
                   </button>
                 );
               })}
             </div>
-            {back && !who && <Banner tone="bad" title="Not saved" sub={`${last ? firstWord(last.name) : 'The person'} is still picked`} />}
-            {wait && wait.state !== 'refused' && <Banner tone="warn" title="Not sent yet" sub="Kept on this phone" undo={() => { setSent(null); void discard(wait.id); }} />}
+            {wait && wait.state !== 'refused' && <Say title="Not sent yet" sub="Kept on this phone" undo={() => { setSent(null); void discard(wait.id); }} />}
           </>
         )}
       </div>
@@ -89,11 +89,11 @@ function Page(p: { b: AccountsBooks; month: string; person: string }): JSX.Eleme
         <Foot>
           {who ? (
             <>
-              <div class="ow-a-bills-off"><Avatar initials={who.initials} tint={who.tint} size={28} /><b>{offWord(who.name, day)}</b><span>{monthName(`${month}-01`)}</span></div>
+              <div class="ow-a-bills-off"><Avatar initials={who.initials} tint={who.tint} size={28} font={12} /><b>{offWord(who.name, day)}</b><span>{monthName(`${month}-01`)}</span></div>
               <div class="ow-a-bills-pays" role="radiogroup" aria-label="That day’s pay">{dayPays(who, day).map((x) => <button key={x.pay} type="button" role="radio" aria-checked={x.pay === choice} class={x.pay === choice ? 'on' : ''} onClick={() => setPay(x.pay)}><span>{x.word}</span><b class="mono">{fig(x.wage)}</b></button>)}</div>
               <Button kind="white" icon="check" onClick={() => save({ person: who.personId, day, pay: choice })}>Save</Button>
             </>
-          ) : back ? <Button kind="white" icon="retry" onClick={() => save(back)}>Try again</Button>
+          ) : back ? <><Say bad title="Not saved" sub={why || `${last ? firstWord(last.name) : 'The person'} is still picked`} /><Button kind="white" icon="retry" onClick={() => save(back)}>Try again</Button></>
             : <Button kind="white" state="disabled">Tap who was off</Button>}
         </Foot>
       )}

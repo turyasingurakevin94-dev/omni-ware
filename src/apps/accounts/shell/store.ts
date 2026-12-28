@@ -228,9 +228,10 @@ export async function slideNow(slot: string, kind: WriteName, ...args: unknown[]
 
 /**
  * A one-tap move with Undo (Matches, Correct, Leave it, Send, Give cash, Record, a promise, a day off): the new
- * state shows at once, the write waits 10 s, then goes; Undo puts the old state back.
+ * state shows at once, the write waits 10 s, then goes; Undo puts the old state back. `refused` gets the reason; true:
+ * the page says it itself (with its own Try again), so no card comes over it.
  */
-export function tap(label: string, kind: WriteName, args: unknown[], undo?: () => void): void {
+export function tap(label: string, kind: WriteName, args: unknown[], undo?: () => void, refused?: (why: string) => boolean): void {
   const all = withKey(kind, args), mine = { kind, args: all }, id = left ? left.add(kind, all, src().now()) : '';
   const answered = () => { if (left && id) left.drop(id); };
   holder.hold({
@@ -238,7 +239,7 @@ export function tap(label: string, kind: WriteName, args: unknown[], undo?: () =
     undo: () => { answered(); if (front === mine) front = null; if (raw) books.value = shown(raw); if (undo) undo(); },
     send: () => {
       if (front === mine) front = null;
-      return sendTap(label, kind, all).finally(answered);
+      return sendTap(label, kind, all, refused).finally(answered);
     },
   });
   const was = books.peek();
@@ -247,8 +248,8 @@ export function tap(label: string, kind: WriteName, args: unknown[], undo?: () =
   heldOn = top.peek().key;
 }
 /** A tap's write; refused, the old state is back and the card says what did not go, with the reason and Try again (the same key). */
-const sendTap = (label: string, kind: WriteName, all: unknown[]): Promise<unknown> => run(kind, all).catch((e) => {
-  if (isDataError(e) && e.kind === 'refused') toast.show(`Not saved · ${label}`, { kind: 'error', sub: e.message, ms: 20000, retry: () => { void sendTap(label, kind, all); } });
+const sendTap = (label: string, kind: WriteName, all: unknown[], shown?: (why: string) => boolean): Promise<unknown> => run(kind, all).catch((e) => {
+  if (isDataError(e) && e.kind === 'refused' && !(shown && shown(e.message))) toast.show('Not saved', { kind: 'error', sub: `${label}. ${e.message}`, ms: 20000, retry: () => { void sendTap(label, kind, all); } });
 });
 let heldOn = 0;
 // Leaving the screen a tap was made on sends it at once.
