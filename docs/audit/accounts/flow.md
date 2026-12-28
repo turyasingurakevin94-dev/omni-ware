@@ -45,24 +45,24 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 | 1 | Take payment, from who owes | 5 | 3 | Owed · Take on the row · slide |
 | 2 | Take payment, from the + | 5 | 4 | + · Customer · who · slide |
 | 3 | Match a mobile payment to its bill | 3 | 1 | Matches, on Today |
-| 4 | Correct a payment | 5 | 4 | Cash book · the line · the right account · Correct |
+| 4 | Correct a payment | 5 | 4 | Cash book · a recent line · the right account · Correct |
 | 5 | Sales asks to correct | 2 | 1 | Correct, on Today |
 | 6 | Sales asks: paid over | 2 | 1 | Give change, on Today |
 | 7 | Being checked (a balance) | 2 | 1 | Put it right, on Today |
 | 8 | Send a bill | 3 | 2 | Send · share |
 | 9 | Send a statement | 3 | 2 | Send · share |
 | 10 | Expense | 4 | 3 | + · amount · slide |
-| 11 | Other income | 5 | 4 | + · Other in · amount · slide |
+| 11 | Other income | 5 | 4 | + · Other · amount · slide |
 | 12 | Move money | 4 | 3 | + · Bank the cash · slide |
 | 13 | Pay a supplier | 4 | 2 | Bills · slide |
 | 14 | Record a delivery's bill | 2 | 1 | Record, on Today |
-| 15 | Record a paper bill by hand | 6 | 5 | Bills · + bill · supplier · amount · Record |
+| 15 | Record a paper bill by hand | 6 | 5 | Bills · New bill · supplier · amount · Record |
 | 16 | Supplier credit | 6 | 5 | Bills · supplier · They owe us · amount · Record |
 | 17 | Pay a bonus | 3 | 2 | Bills · slide |
 | 18 | Cash an agent brings | 3 | 2 | Count · slide |
 | 19 | Goods left with us, sold | 3 | 2 | Bills · slide, on the day |
 | 20 | Wages and rent | 3 | 2 | Bills · slide, on the day |
-| 21 | One person's day off | 6 | 4 | Bills · Wages · the day · Save |
+| 21 | One person's day off | 6 | 4 | Bills · Wages · the person · Save |
 | 22 | Rent alone | 9 | 3 | Bills · Rent · slide |
 | 23 | Loan in | 5 | 4 | + · Loan · amount · slide |
 | 24 | Loan paid back | 3 | 2 | Bills · slide, on the day |

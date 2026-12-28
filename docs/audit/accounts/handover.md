@@ -20,16 +20,16 @@ One word per hand-off, the same on both phones. **NEW**: no push exists today.
 | 7 | Ruth, Manager | Balance and bills disagree | **Being checked** | `payment.ask` *(new words)* "Being checked · Ggaba · 25,000 apart" | Put it right | `ow_correct_payment` | Ruth, Grace · `payment.ask.decided` *(new words)* "Corrected · Kept as it was" |
 | 8 | Ruth, Manager | Bills an order (or it bills itself after 24 h) | **Bill to send** | `order.invoiced` *(new words)* "Bill to send · #0548 · Kato 430,000" | Send | `invoice_order` | Grace · `bill.sent` **NEW** "Bill sent · #0548" |
 | 9 | Ruth, Manager | Voids a bill that has money on it | **Refund** | `refund.due` **NEW** "Refund 200,000 · Kato · #0545 voided" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given · 200,000 cash" |
-| 10 | Ruth, Manager | Cancels an order that has money on it | **Refund** | `refund.due` **NEW** "Refund · Ggaba · #0556 cancelled" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given" |
+| 10 | Ruth, Manager | Cancels an order that has money on it | **Refund** | `refund.due` **NEW** "Refund 150,000 · Mukono · #0523 cancelled" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given · 150,000 cash" |
 | 11 | Ruth, Manager | Credit note | **Credit note raised** | `credit_note.raised` "Lubowa · 5 Timber back · 56,250 off what they owe" | nothing, or Give refund | `raise_credit_note` | Grace, Ruth · `refund.given` **NEW** "Refund given, when it was cash back" |
-| 12 | Esther, Accounts | Takes a payment herself | **Paid** | `payment.taken` **NEW** "to Grace: Kyaligonza paid · 860,000 mobile · owes 1,450,000" | slide | `receive_payment` | — |
-| 27 | Esther, Accounts | Corrects a payment herself | **Corrected** | `payment.ask.decided` *(new words)* "to Faith: Corrected · Ggaba 600,000 · Bank" | Correct | `ow_correct_payment` | — |
+| 12 | Esther, Accounts | Esther takes a payment | **Paid** | `payment.taken` **NEW** "to Grace: Kyaligonza paid · 860,000 mobile · owes 1,450,000" | slide | `receive_payment` | — |
+| 27 | Esther, Accounts | Esther corrects a payment | **Corrected** | `payment.ask.decided` *(new words)* "to Faith: Corrected · Ggaba 600,000 · Bank" | Correct | `ow_correct_payment` | — |
 | 13 | Esther, Accounts | Asks Ruth for a limit | **Credit asked** | `credit.limit.ask` "to Ruth: Credit asked · Ggaba · 3,000,000 · 14 days" | Ask Ruth | `ask_credit_limit` | Esther · `credit.limit.ask.decided` "Limit 3,000,000 · 14 days · Cash only" |
 | 14 | Esther, Accounts | Asks Ruth to void or credit a bill | **Void asked · Return asked** | `invoice.ask` "to Ruth: Void asked · #0545 · entered twice" | Ask Ruth | `ask_invoice` | Esther · `invoice.ask.decided` "Voided · Kept as billed · Credit note raised · Kept as sold" |
 | 15 | Esther, Accounts | Records a promise | **Promise recorded** | `promise.made` "to Ruth: Lubowa promised · Mon 19 Oct" | the day | `record_promise` | — |
 | 16 | Denis, Buyer | Asks for trip cash | **Cash asked** | `trip.cash.ask` "Denis needs 3,500,000 · 3 stops" | Give cash | `give_trip_cash` | Denis · `trip.cash.ready` *(new words)* "Gave 3,500,000 · 11:45" |
 | 17 | Denis, Buyer | Takes the ask back | **Taken back** | `trip.cash.withdrawn` **NEW** "Denis took the cash ask back" | nothing | none: no money moves | — |
-| 18 | Denis, Buyer | Hands in: cash back, or paid over | **Cash back** | `trip.cash` *(new words)* "Denis is back · 182,000 cash back" | slide · 182,000 counted | `trip_cash_count` | Denis; Ruth if it differs · `trip.cash.counted` **NEW** "Counted · agrees · 5,000 short · Paid back 20,000" |
+| 18 | Denis, Buyer | Hands in: cash back, or paid over | **Cash back** | `trip.cash` *(new words)* "Denis is back · 182,000 cash back" | slide · 182,000 counted | `trip_cash_count` | Denis (Ruth if short) · `trip.cash.counted` **NEW** "Counted · agrees, or 5,000 short" |
 | 19 | Denis, Buyer | Cash no trip used | **Cash back** | `trip.cash` *(new words)* "Denis · 500,000 cash back · not used" | slide · 500,000 counted | `trip_cash_count` | Denis · `trip.cash.counted` **NEW** "Counted · agrees" |
 | 20 | Musa, Store | Checks in a supplier's delivery | **Bill to record** | `delivery.checked` *(new words)* "Bill to record · Nakawa · Cement 20 bags" | Record | `record_bill` | Denis · `bill.recorded` **NEW** "Bill recorded · Nakawa 680,000" |
 | 21 | Ruth, Manager | Keeps goods that were extra | **Bill to record** | `store.ask.decided` *(new words)* "Bill to record · Kiseka · 2 Y12 rebar kept" | Record | `record_bill` | Denis · `bill.recorded` **NEW** "Bill recorded · Kiseka 62,000" |
@@ -139,7 +139,7 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 | `refund.given` | the salesperson and the Manager | `pay_refund` |
 | `bill.sent` | the salesperson | Accounts shares the bill |
 | `trip.cash.withdrawn` | Accounts | the Buyer takes the ask back |
-| `trip.cash.counted` | the Buyer always; the Manager when it differs | `trip_cash_count` |
+| `trip.cash.counted` ("Counted · agrees", "5,000 short", "3,000 over", or "Paid back 20,000") | the Buyer always; the Manager when it differs | `trip_cash_count` |
 | `trip.difference.decided` | Accounts as well | goods paid for never came |
 | `bill.recorded` | the Buyer | `record_bill` |
 | `agent.bonus.asked` · `agent.cash.coming` | Accounts | the agent asks, or picks "Cash at the counter" |

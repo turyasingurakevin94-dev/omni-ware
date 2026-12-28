@@ -3,8 +3,8 @@ import kit as k, day, handoffs as h
 GR = [("Every day", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13]), ("The trip and the agents", [26, 27, 28, 29, 16, 17]), ("The close", [33, 34, 35, 36, 37]), ("Now and then", [10, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25, 30, 31, 32, 38])]
 assert sorted(i for _, g in GR for i in g) == list(range(39))
 A, N = sum(t[1] for t in h.T), sum(t[2] for t in h.T)
-M = [("08:00", "sun", "Opens", "Payments matched", "The app"), ("09:40", "bell", "Needs you", "Matches · Correct · Send", "4 taps"), ("10:20", "bill", "Pays what is due", "3 bills, one slide", "2 taps"), ("11:45", "coins", "Gives Denis cash", "3,500,000", "1 tap"), ("12:10", "bill", "Records a bill", "Nakawa 680,000", "1 tap"),
-     ("14:46", "check", "Counts the trip", "182,000 agrees", "2 taps"), ("15:05", "back2", "Refund to Kato", "200,000 · new", "2 taps"), ("15:40", "coins", "Takes a payment", "Kyaligonza 860,000", "6 taps"), ("16:20", "user", "Peter's cash", "#0560 · 210,000", "2 taps"), ("16:40", "bank", "Banks the cash", "800,000", "3 taps"), ("18:05", "lock", "Closes the day", "5,000 short, same slide", "5 taps")]
+M = [("08:00", "sun", "Opens", "Payments matched", "The app"), ("09:40", "bell", "Needs you", "Two answers, 3 to send", "8 taps"), ("10:20", "bill", "Pays what is due", "3 bills, one slide", "2 taps"), ("11:45", "coins", "Gives Denis cash", "3,500,000", "1 tap"), ("12:10", "bill", "Records a bill", "Nakawa 680,000", "1 tap"),
+     ("14:46", "check", "Counts the trip", "182,000 agrees", "2 taps"), ("15:05", "back2", "Refund to Kato", "200,000 · no job before", "2 taps"), ("15:40", "coins", "Takes a payment", "Kyaligonza 860,000", "6 taps"), ("16:20", "user", "Peter's cash", "#0560 · 210,000", "2 taps"), ("16:40", "bank", "Banks the cash", "800,000", "3 taps"), ("18:05", "lock", "Closes the day", "5,000 short, same slide", "5 taps")]
 
 
 def job(i):

@@ -12,13 +12,14 @@ def panel(board):
     import kit as k
     rs = rounds()
     if not rs: return ""
+    tall = board in ("Owed", "Plus", "Bills")
     ps = [p for p in rs[-1]["pages"] if p["page"].startswith(board + "-")]
     def cell(a, b): return f'<span style="width: 38px; text-align: right">{k.mono(f"{a:.1f}", 13, 600, k.GOOD if a >= b else k.BAD)}</span>'
     head = k.row(k.txt("Out of 10", 11, 600, k.SOFT, "flex: 1"), *(f'<span style="width: 38px; text-align: right">{k.mono(i + 1, 12, 600, k.SOFT)}</span>' for i in range(len(ps))), f'<span style="width: 46px; text-align: right">{k.txt("Agent", 11, 600, k.SOFT)}</span>', gap=4)
-    rows = "".join(f'<div style="border-top: 1px solid {k.LINE}; padding: 6px 0">{k.row(k.txt(w, 13, 700, k.INK, "flex: 1; white-space: nowrap"), *(cell(p["scores"][m], p["agentScores"][m]) for p in ps), f"<span style=&#39;width: 46px; text-align: right&#39;>".replace("&#39;", chr(39)) + k.mono(f"{sum(p['agentScores'][m] for p in ps) / len(ps):.1f}", 13, 600, k.SOFT) + "</span>", gap=4)}</div>' for m, w in M)
+    rows = "".join(f'<div style="border-top: 1px solid {k.LINE}; padding: {16 if tall else 6}px 0">{k.row(k.txt(w, 13, 700, k.INK, "flex: 1; white-space: nowrap"), *(cell(p["scores"][m], p["agentScores"][m]) for p in ps), f"<span style=&#39;width: 46px; text-align: right&#39;>".replace("&#39;", chr(39)) + k.mono(f"{sum(p['agentScores'][m] for p in ps) / len(ps):.1f}", 13, 600, k.SOFT) + "</span>", gap=4)}</div>' for m, w in M)
     a, b = sum(avg(p["scores"]) for p in ps) / len(ps), sum(avg(p["agentScores"]) for p in ps) / len(ps)
-    refs = " · ".join(f'{i + 1} {p["agent"].split(",")[0].split(" ")[0]}' for i, p in enumerate(ps))
-    return k.col(k.txt(f'Independent review · round {rs[-1]["round"]}', 12, 700, k.SOFT), k.row(k.mono(f"{a:.1f}", 34, 600, k.GOOD if a >= b else k.BAD), k.txt(f"Agent {b:.1f}", 14, 700, k.SOFT), gap=10, a="baseline"), f"<div>{head}{rows}</div>", f'<div style="white-space: normal; line-height: 1.5">{k.mono(refs, 11, 500, k.SOFT)}</div>', gap=10, extra="padding: 4px")
+    legend = "".join(f'<div style="{"border-top: 1px solid " + k.LINE + ";" if tall else ""} padding: {9 if tall else 2}px 0; display: flex; align-items: baseline; gap: 8px">{k.mono(i + 1, 12, 600, k.SOFT)}<span style="flex: 1; font-size: 13px; font-weight: 700; color: {k.INK}">{p["name"]}</span>{k.mono(f"{avg(p['scores']):.2f}", 13, 600, k.GOOD if avg(p["scores"]) >= avg(p["agentScores"]) else k.BAD)}{k.mono(f"{p['agent'].split(' ')[0].strip(',')} {avg(p['agentScores']):.2f}", 11, 500, k.SOFT)}</div>' for i, p in enumerate(ps))
+    return k.col(k.txt(f'Independent review · round {rs[-1]["round"]}', 12, 700, k.SOFT), k.row(k.mono(f"{a:.1f}", 34, 600, k.GOOD if a >= b else k.BAD), k.txt(f"Agent {b:.1f}", 14, 700, k.SOFT), gap=10, a="baseline"), f"<div>{head}{rows}</div>", f"<div>{legend}</div>", gap=24 if tall else 10, extra="padding: 4px")
 
 
 def board():

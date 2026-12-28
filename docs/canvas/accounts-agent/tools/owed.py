@@ -106,9 +106,12 @@ def bill_row(b):
 
 
 # ---- 1 · the list ---------------------------------------------------------------------
+PROM = f'<span aria-label="Promised {PROMISED[LB]}" style="display: inline-flex; align-items: center; gap: 3px; color: {INK}">{ic("calendar", 12, 2.2)}{txt(PROMISED[LB], 12, 700, INK, "white-space: nowrap")}</span>'
+
+
 def debtor(w, owes, act=None, under=None, d=None):
     d = day.OLDEST[w] if d is None else d
-    sub = row(mono(n(owes), 14), txt(days_(d), 12, 700, tone(d)[1], "white-space: nowrap"), gap=8)
+    sub = row(mono(n(owes), 14), txt(days_(d), 12, 700, tone(d)[1], "white-space: nowrap"), PROM if w in PROMISED and act is None else "", gap=6)
     if under is None:
         under = ""
         if w == LB: under = row(f'<span style="width: 34px; height: 8px; border-radius: 999px; overflow: hidden; display: flex; background: {WARN}"><i style="width: {CHECK / owes * 100:.0f}%; background: repeating-linear-gradient(135deg, {WARN} 0 1.5px, {WARNBG} 1.5px 4px)"></i></span>', txt(f"{n(CHECK)} being checked", 12, 700, WARNINK, "white-space: nowrap"), gap=6)
@@ -154,7 +157,7 @@ def choose(on):
     for name, v, sub in [(b[0], b[1], txt(days_(b[2]), 12, 700, tone(b[2])[1])) for b in KS_BILLS] + [(f"All {len(KS_BILLS)}", KS_OWES, "")]:
         a = name == on
         box = (f'<span style="width: 28px; height: 28px; flex: none; box-sizing: border-box; border-radius: 999px; {"background: " + NAVY if a else "border: 2px solid " + DASH}; color: #fff; display: flex; align-items: center; justify-content: center">{ic("check", 16, 3) if a else ""}</span>')
-        amt = row(mono(n(v), 14, 600, FAINT, "text-decoration: line-through;"), ic("chev", 14, 2, FAINT), mono("0", 17), gap=6) if a else mono(n(v), 15)
+        amt = row(mono(n(v), 14, 600, FAINT, "text-decoration: line-through;"), txt("→", 14, 600, FAINT), mono("0", 17), gap=6) if a else mono(n(v), 15)
         out.append(row(box, grow(txt(name, 15, 700), sub), amt, gap=12, extra="min-height: 44px"))
     return k.rows_card(out)
 
@@ -167,7 +170,7 @@ def ways(on):
 TXN, PART = "14829035517", 500_000
 tick = f'<span style="width: 24px; height: 24px; border-radius: 999px; background: {GOODBG}; color: {GOOD}; display: flex; align-items: center; justify-content: center">{ic("check", 15, 3)}</span>'
 txn = lambda t="line", right=tick: k.field("Transaction ID", mono(TXN, 16), t, right)
-was_now = card(col(row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 14, 600, FAINT, "text-decoration: line-through;"), ic("chev", 14, 2, FAINT), mono(n(AFTER), 20, 600), gap=6), extra="justify-content: space-between"),
+was_now = card(col(row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 14, 600, FAINT, "text-decoration: line-through;"), txt("→", 14, 600, FAINT), mono(n(AFTER), 20, 600), gap=6), extra="justify-content: space-between"),
                    k.bar([(AFTER / KS_OWES, NAVY), (PAY / KS_OWES, GOOD)], 10),
                    row(txt(f"Left {AFTER / KS_OWES * 100:.0f}%", 12, 600, SOFT), txt(f"Pays {PAY / KS_OWES * 100:.0f}%", 12, 700, GOOD), extra="justify-content: space-between"), gap=7), pad="10px 14px")
 SLIDE = f"Take {n(PAY)}"
@@ -205,7 +208,7 @@ def reasons(b, on="", state="", note=""):
     out = {}
     for w in WHY:
         t = {"pressed": "pressed", "busy": "busy"}[state] if w == on else ("off" if state in ("off", "busy") else "soft")
-        out[w] = pill("" if t == "busy" else w, t, "spin" if t == "busy" else "", extra="padding: 0 4px; flex: 1", label=w)
+        out[w] = pill("Sending" if t == "busy" else w, t, "spin" if t == "busy" else "", extra="padding: 0 4px; flex: 1", label=w)
     return card(col(row(k.tile("bill", "plain", 36), grow(txt(b[0], 15, 700), note or txt(days_(b[2]), 12, 700, tone(b[2])[1])), mono(n(b[1]), 15), gap=10),
                     k.told("Ruth", "Void asked"), row(out[WHY[0]]), k.told("Ruth", "Return asked"), row(*[out[w] for w in WHY[1:]], gap=6), gap=8), pad="10px 12px 12px")
 
@@ -226,7 +229,7 @@ S1 = dict(
     default=dr(KS, KS_OWES) + d_(who_told, k.slide(SLIDE)),
     pressed=dr(KS, KS_OWES, pill("Take", "pressed")) + d_(who_told, k.slide(SLIDE, "pressed")),
     disabled=txn("bad", chip(f"Already in · Ggaba {SEEN[0]}", "bad")) + d_(k.slide("Another transaction ID", "off")),
-    sending=dr(KS, KS_OWES, pill("", "busy", "spin", label="Sending")) + d_(who_told, k.slide(f"Taking {n(PAY)}", "busy")),
+    sending=dr(KS, KS_OWES, pill("Sending", "busy", "spin", extra="padding: 0 12px")) + d_(who_told, k.slide("Sending", "busy")),
     success=dr(KS, AFTER) + k.toast(f"Paid · {n(PAY)} · {ACCT}", undo=False) + row(k.told("Grace", "Paid", done=True), extra="padding: 0 4px"),
     error=k.banner("Not saved", f"{n(PAY)} · {ACCT} is kept here", "bad", "alert") + d_(k.slide("Try again", icon="retry")),
     offline=dr(KS, KS_OWES, chip("Not sent yet", "warn", "wifi")) + k.toast(f"{n(PAY)} · kept on this phone", undo=False, icon="wifi", tone="warn"),
@@ -235,7 +238,7 @@ S2 = dict(
     default=promise() + statement(),
     pressed=promise("Mon 19", "pressed") + statement(pill("Send", "pressed", "send")),
     disabled=promise("", "off", chip("Being checked", "warn")) + statement(pill("Send", "off", "send")),
-    sending=promise("Mon 19", "busy") + statement(pill("", "busy", "spin", label="Sending")),
+    sending=promise("Mon 19", "busy", txt("Sending", 13, 700, SOFT)) + statement(pill("Sending", "busy", "spin", extra="padding: 0 12px")),
     success=k.toast("Promise recorded") + row(k.told("Ruth", "Promise recorded", done=True), extra="padding: 0 4px") + statement(chip("Sent 09:43", "good", "check"), txt("Statement sent", 12, 700, GOOD), "good", "check"),
     error=promise("Mon 19", "bad", txt("Not saved", 13, 700, BAD)) + statement(pill("Try again", icon="retry"), txt("Not sent", 12, 700, BAD), "bad", "alert"),
     offline=promise("Mon 19", "warn", chip("Not sent yet", "warn", "wifi")) + statement(chip("Not sent yet", "warn", "wifi")),
@@ -246,7 +249,7 @@ S3 = dict(
     default=reasons(KB) + d_(rt, k.white_btn(ASKBTN)),
     pressed=reasons(KB, "Entered twice", "pressed") + d_(rt, k.white_btn(ASKBTN, state="pressed")),
     disabled=reasons(KB, "", "off", note=txt("Void asked", 12, 700, WARN)) + d_(rt, k.white_btn("Pick a limit", state="off")),
-    sending=reasons(KB, "Entered twice", "busy") + d_(rt, k.white_btn("Asking Ruth", state="busy")),
+    sending=reasons(KB, "Entered twice", "busy") + d_(rt, k.white_btn("Sending", state="busy")),
     success=k.toast("Void asked · #0545") + k.toast("Credit asked") + row(k.told("Ruth", "Void asked", done=True), k.told("Ruth", "Credit asked", done=True), gap=14, extra="padding: 0 4px"),
     error=k.need(k.tile("alert", "bad"), "Void asked", "", pill("Try again", icon="retry"), txt("Not sent · #0545", 12, 700, BAD)) + k.need(k.tile("alert", "bad"), "Credit asked", "", pill("Try again", icon="retry"), txt(f"Not sent · {n(ASKED)}", 12, 700, BAD)),
     offline=k.need(k.tile("wifi", "warn"), "Void asked · #0545", "", chip("Not sent yet", "warn"), txt("Kept on this phone", 12, 600, SOFT)) + k.need(k.tile("wifi", "warn"), "Credit asked", "", chip("Not sent yet", "warn"), txt(f"{n(ASKED)} · {TERMS}", 12, 600, SOFT)),
@@ -275,7 +278,7 @@ right = col(
           answers("Voided · #0545", "good", "check", mono(f"{n(day.owes(KC, '14:05'))} → {n(day.owes(KC, '14:20'))}", 12, 600, SOFT)), answers("Kept as billed", "plain", "bill", txt("the other answer", 12, 600, SOFT)), note="Kato owes · 200,000 refund goes to Today"),
     piece("1 · the list after · 15:40", k.rows_card([debtor(w, OWES4[w], "", "", OLD4[w]) for w in sorted(WHO, key=lambda w: -OLD4[w])]), row(txt("Owed", 13, 600, SOFT), mono(n(day.owed(M3)), 16), extra="justify-content: space-between; padding: 0 4px"), note="Lubowa's Tue 22 Sep is paid: 11 days now"),
     piece("3 · as it opens", choose(KS_BILLS[0][0]), ways("Cash"), d_(who_told, k.slide(f"Take {n(KS_BILLS[0][1])}")), note="oldest bill, Cash: 3 taps from Today"),
-    piece("3 · another amount", k.field("Amount", mono(n(PART), 22), "on"), k.keypad(44), row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 13, 600, FAINT, "text-decoration: line-through;"), ic("chev", 14, 2, FAINT), mono(n(KS_OWES - PART), 16), gap=6), extra="justify-content: space-between; padding: 0 4px"), note="goes on the oldest bill first"), gap=22)
+    piece("3 · another amount", k.field("Amount", mono(n(PART), 22), "on"), k.keypad(44), row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 13, 600, FAINT, "text-decoration: line-through;"), txt("→", 14, 600, FAINT), mono(n(KS_OWES - PART), 16), gap=6), extra="justify-content: space-between; padding: 0 4px"), note="goes on the oldest bill first"), gap=22)
 if __name__ == "__main__":
     inner = (f'<div style="display: flex; gap: 40px; align-items: flex-start">' + col(phones, block("Take payment · phones 1, 2 and 3", S1, {"disabled": "an ID is used once", "error": "nothing moved · slide again", "offline": "sends itself", "success": f"owes {n(AFTER)} in both apps"}),
              block("Promise and statement · phone 2", S2, {"default": "the day is the button", "error": "tap the day again", "offline": "sends itself", "success": "Undo 10 s", "disabled": "until the balance is put right"}),

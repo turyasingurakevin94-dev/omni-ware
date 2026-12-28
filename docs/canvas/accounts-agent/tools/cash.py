@@ -63,11 +63,11 @@ def hours(at):
     i = {h: sum(x[2] for x in day.LINES if x[0] <= at and int(x[0][:2]) == h and x[2] > 0 and x[4] != "move") for h in hs}
     o = {h: -sum(x[2] for x in day.LINES if x[0] <= at and int(x[0][:2]) == h and x[2] < 0 and x[4] != "move") for h in hs}
     assert sum(i.values()) == day.money_in(at) and sum(o.values()) == day.money_out(at)
-    m = max(*i.values(), *o.values()); up = round(max(i.values()) / m * 48) + 4
-    px = lambda v: max(6, round(v / m * 48)) if v else 0
+    m = max(*i.values(), *o.values()); up = round(max(i.values()) / m * 66) + 4
+    px = lambda v: max(6, round(v / m * 66)) if v else 0
     c = "".join(f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center"><div style="height: {up}px; width: 100%; display: flex; align-items: flex-end; padding-bottom: 2px; box-sizing: border-box; border-bottom: 1px solid {DASH}">'
                 f'<span style="width: 72%; margin: 0 auto; height: {px(i[h])}px; border-radius: 4px 4px 0 0; background: {GOOD}"></span></div>'
-                f'<div style="height: 52px; width: 100%; padding-top: 2px; box-sizing: border-box"><span style="display: block; width: 72%; margin: 0 auto; height: {px(o[h])}px; border-radius: 0 0 4px 4px; background: {NAVY}"></span></div>'
+                f'<div style="height: 70px; width: 100%; padding-top: 2px; box-sizing: border-box"><span style="display: block; width: 72%; margin: 0 auto; height: {px(o[h])}px; border-radius: 0 0 4px 4px; background: {NAVY}"></span></div>'
                 f'{mono(f"{h:02d}" if h % 4 == 0 else "&nbsp;", 12, 500, FAINT, "line-height: 14px")}</div>' for h in hs)
     return f'<div role="img" aria-label="In {n(day.money_in(at))}, out {n(day.money_out(at))}, by hour" style="display: flex">{c}</div>'
 
@@ -156,7 +156,7 @@ def close_dock(total, label, state="ready", inline=True, under="", icon="dbl", g
 # ---------- the four phones ----------
 MARKS = {12: "done", 13: "done", 14: "done", 15: "done", 16: "done", 17: "now"}
 LS = book_lines(NOW)
-SHOW, REST = LS[:3], LS[3:]
+SHOW, REST = LS[:2], LS[2:]
 ri, ro = sum(x[2] for x in REST if x[2] > 0), -sum(x[2] for x in REST if x[2] < 0)
 assert ri + sum(x[2] for x in SHOW if x[2] > 0) == day.money_in(NOW) and ro - sum(x[2] for x in SHOW if x[2] < 0 and x[4] != "move") == day.money_out(NOW)
 assert all(x[4] != "move" for x in REST)
@@ -209,11 +209,16 @@ def pic():
     return f'<span aria-hidden="true" style="width: 52px; height: 56px; flex: none; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgba(27,36,56,.12); display: flex; flex-direction: column; gap: 4px; overflow: hidden">{inner}</span>'
 
 
+OWERS = [w for w in day.DEBT if day.owes(w, DONE) > 0]
+OWE = f"{len(OWERS)} owe {n(day.owed(DONE))}"
+assert len(OWERS) == 5 and sum(day.owes(w, DONE) for w in OWERS) == day.owed(DONE) == 5_196_750
+
+
 def pics(right=""):
     """Who gets the picture: their faces, what it is, the picture itself (or how it went)."""
     ids = ("GA", "BO", "FN")
     f = "".join(f'<span style="display: flex; border-radius: 99px; {"margin-left: -3px;" if i else ""}">{k.av(x, 28, "#fff")}</span>' for i, x in enumerate(ids))
-    return card(row(f'<span style="flex: none; display: flex">{f}</span>', grow(txt(", ".join(k.PEOPLE[x][2] for x in ids), 14, 700, INK, "white-space: nowrap"), txt("Who owes", 12, 600, SOFT)), right or pic(), gap=10, extra="min-height: 56px"))
+    return card(row(f'<span style="flex: none; display: flex">{f}</span>', grow(txt(", ".join(k.PEOPLE[x][2] for x in ids), 14, 700, INK, "white-space: nowrap"), txt("Who owes", 12, 600, SOFT), mono(OWE, 13, 600)), right or pic(), gap=10, extra="min-height: 56px"))
 
 
 def acct_row(a, count, g):
@@ -264,7 +269,7 @@ S1 = k.states({
     "default": mini(CC) + close_dock(tot, CL),
     "pressed": mini(CC) + close_dock(tot, CL, "pressed"),
     "disabled": mini("–") + close_dock(part, "Count the cash", "off", under=mono("2 of 3", 13, 600, AMBER)),
-    "sending": mini(CC) + close_dock(tot, "Closing", "busy"),
+    "sending": mini(CC) + close_dock(tot, "Sending", "busy"),
     "success": mini(CC) + close_dock(tot, "Closed · 18:12", "done"),
     "error": k.banner("Not closed", "No answer · counts kept", "bad", "alert") + close_dock(tot, "Try again", icon="retry"),
     "offline": k.banner("Not sent yet", "Kept on this phone", act=mono("18:06", 13, 600, WARNINK)) + k.dock(k.dock_total(txt("Counted", 14, 600, ON), n(tot)), k.sees("Joseph", f"{LOG}: Closed · {gapped(GAP)}", True), k.white_btn("Waiting for signal", "wifi", "off"), inline=True),
@@ -292,7 +297,7 @@ def fix(on="Bank", p="", foot="", top=""):
 
 
 S3 = k.states({
-    "default": fix(), "pressed": fix(p=k.pill("Correct", "pressed")), "disabled": fix("Mobile", k.pill("Correct", "off")), "sending": fix(p=k.pill("Correct", "busy", "spin")),
+    "default": fix(), "pressed": fix(p=k.pill("Correct", "pressed")), "disabled": fix("Mobile", k.pill("Correct", "off")), "sending": fix(p=k.pill("Sending", "busy", "spin")),
     "success": card(lrow((GX[0], "bank", *GX[2:])), row(k.told("Faith", "Corrected", done=True), extra="margin-top: 4px")) + k.toast("Corrected · Bank"),
     "error": fix(foot=row(grow(txt("Not corrected", 14, 700, BAD), mono("Still in Mobile", 12, 500, BAD)), k.pill("Try again", icon="retry"))),
     "offline": fix(foot=row(grow(wasnow), k.chip("Not sent yet", "warn", "wifi"), extra="min-height: 44px")),

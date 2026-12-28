@@ -6,12 +6,12 @@ n, mono, txt, row, col, ic = k.n, k.mono, k.txt, k.row, k.col, k.ic
 # icons this board needs beside the kit's
 k.I.update({"drop": '<path d="M12 3s6.500 7 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/>', "dots": '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/>',
             "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>', "tool": '<path d="M14.500 6.500a4 4 0 0 0-5.300 5.200L3.500 17.400l3.100 3.100 5.700-5.700a4 4 0 0 0 5.200-5.300l-2.600 2.600-2.500-.500-.500-2.500z"/>',
-            "downarrow": '<path d="M12 5v14M6 13l6 6 6-6"/>'})
+            "up": '<path d="M6 15l6-6 6 6"/>', "downarrow": '<path d="M12 5v14M6 13l6 6 6-6"/>'})
 AICON = {"cash": "cash", "momo": "phone", "bank": "bank"}
 SHADE = {"cash": "#FFFFFF", "momo": "#8FA0CC", "bank": "#4F5F8E"}  # one colour per account, as on Today's hero bar
 IN = [("Customer", "people"), ("Loan", "coins"), ("Asset sold", "box"), ("Other", "dots")]  # Owner puts in is inside Other
 OUT = [("Fuel", "fuel"), ("Transport", "truck"), ("Casual", "tool")]  # the three used most, then More
-MORE = [("Airtime", "phone"), ("Power, water", "bolt"), ("Asset", "box"), ("Owner takes out", "user"), ("Other", "dots")]
+MORE = [("Airtime", "phone"), ("Power, water", "bolt"), ("Asset", "box"), ("Owner", "user"), ("Other", "dots")]
 MOVE = [("Bank the cash", "cash", "bank"), ("Mobile to Bank", "phone", "bank"), ("Bank to Cash", "bank", "cash")]
 KINDS = len(IN + OUT + MORE + MOVE); assert (len(IN), len(OUT), len(MORE), len(MOVE)) == (4, 3, 5, 3)
 
@@ -58,29 +58,35 @@ KO0, KO1 = day.owes("Kyaligonza & Sons", KT), day.owes("Kyaligonza & Sons", "15:
 
 
 # ---- parts the kit lacks -------------------------------------------------------------------------------------
-def kind(label, icon, tint, on=False, span=1):
+def kind(label, icon, tint, on=False, h=64):
     """A kind of money: its icon on the group's ground, its word under it. The Agent's aisle tile, small."""
     bg, fg = ("rgba(255,255,255,.14)", "#fff") if on else tint
     ics = f'<span style="height: 28px; min-width: 28px; box-sizing: border-box; padding: 0 {6 if len(icon) > 1 else 0}px; border-radius: 9px; background: {bg}; color: {fg}; display: flex; align-items: center; justify-content: center; gap: 4px">{"".join(ic(i, 16 if i != "arrow" else 12, 2) for i in icon)}</span>'
-    st = f"background: {k.NAVY}; color: #fff; border: 1px solid {k.NAVY}; box-shadow: 0 4px 12px rgba(22,32,60,.28)" if on else f"background: #fff; color: {k.INK}; border: 1px solid {k.LINE}"
-    return (f'<button type="button" aria-pressed="{"true" if on else "false"}" style="grid-column: span {span}; min-width: 0; height: 64px; border-radius: 14px; padding: 0; {st}; font-size: 13px; font-weight: 600; '
-            f'line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap">{ics}<span data-word>{label}</span></button>')
+    tick = f'<span style="position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 999px; background: {k.MINT}; color: {k.NAVY}; border: 2px solid {k.BG}; box-sizing: border-box; display: flex; align-items: center; justify-content: center">{ic("check", 11, 3.6)}</span>'
+    st = f"background: {k.NAVY}; color: #fff; border: 1px solid {k.NAVY}; box-shadow: 0 6px 16px rgba(22,32,60,.34)" if on else f"background: #fff; color: {k.INK}; border: 1px solid {k.LINE}"
+    return (f'<button type="button" aria-pressed="{"true" if on else "false"}" style="position: relative; min-width: 0; height: {h}px; border-radius: 14px; padding: 0; {st}; font-size: 13px; font-weight: {700 if on else 600}; '
+            f'line-height: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; white-space: nowrap">{ics}<span data-word>{label}</span>{tick if on else ""}</button>')
 
 
 def group(label, tiles, cols=4):
     return col(k.sec(label), "" if not tiles else f'<div style="display: grid; grid-template-columns: repeat({cols}, 1fr); gap: 8px">{"".join(tiles)}</div>', gap=6)
 
 
-AMB, VIO, GRN = (k.WARNBG, k.WARN), ("#E4E6FA", "#3A3F9B"), (k.GOODBG, k.GOOD)
-def more(on): return kind("More", ["down"], (k.TILE, k.SOFT), on)
+AMB, VIO, GRN = ("#FBF4EC", k.WARN), ("#F1F2FB", "#3A3F9B"), ("#F0F7F3", k.GOOD)
+XB = f'<span style="position: absolute; right: 16px; top: 8px">{k.round_btn("x", "white")}</span>'
 
 
 def kinds(on):
     a = [kind(w, [i], GRN, on == ("in", w)) for w, i in IN]
-    b = [kind(w, [i], AMB, on == ("out", w)) for w, i in OUT] + [more(False)]
+    b = [kind(w, [i], AMB, on == ("out", w)) for w, i in OUT] + [kind("More", ["down"], (k.TILE, k.SOFT))]
     c = [kind(w, [x, "arrow", y], VIO, on == ("move", w)) for w, x, y in MOVE]
-    x = f'<span style="position: absolute; right: 16px; top: 8px">{k.round_btn("x", "white")}</span>'
-    return x + f'<div style="padding-top: 26px; display: flex; flex-direction: column; gap: 16px">{group("In", a)}{group("Out", b)}{group("Move", c, 3)}</div>'
+    return XB + f'<div style="padding-top: 30px; display: flex; flex-direction: column; gap: 16px">{group("In", a)}{group("Out", b)}{group("Move", c, 3)}</div>'
+
+
+def kinds_more(on):
+    """More opened: every Out kind stands where In and Move stood. The dock does not move."""
+    b = [kind(w, [i], AMB, on == w, 82) for w, i in OUT + MORE] + [kind("Less", ["up"], (k.TILE, k.SOFT), False, 82)]
+    return XB + f'<div style="padding-top: 30px">{group("Out", b, 3)}</div>'
 
 
 def picker(name, sub, icon, tone, right=""):
@@ -90,7 +96,8 @@ def picker(name, sub, icon, tone, right=""):
     return row(k.round_btn("x", "white"), pill, right, gap=10)
 
 
-def dot(a, s=9):
+def dot(a, s=9, paper=False):
+    if paper: return f'<span style="width: {s}px; height: {s}px; flex: none; border-radius: 3px; background: {PAPER[a]}"></span>'
     return f'<span style="width: {s}px; height: {s}px; box-sizing: border-box; flex: none; border-radius: 3px; background: {SHADE[a]}; border: 1px solid {k.FAINT if a == "cash" else SHADE[a]}"></span>'
 
 
@@ -139,8 +146,8 @@ def full(*x, gap=10):
 
 
 # ---- 1 money out ---------------------------------------------------------------------------------------------
-p1 = k.phone(full(kinds(("out", "Fuel"))).replace("12px 16px 0", "0 16px 0"),
-             dock(total("", FUELNOTE, n(-FUEL)), acct("cash", FT, F1), k.keypad(44, True), k.slide(f"Pay {n(FUEL)}")))
+DOCK1 = dock(total("", FUELNOTE, n(-FUEL)), acct("cash", FT, F1), k.keypad(44, True), k.slide(f"Pay {n(FUEL)}"))
+p1 = k.phone(full(kinds(("out", "Fuel"))).replace("12px 16px 0", "0 16px 0"), DOCK1)
 
 
 # ---- 2 a customer pays ---------------------------------------------------------------------------------------
@@ -175,10 +182,10 @@ p2 = k.phone(full(picker("Customer", mono(f"{len(BILLS)} owe {n(day.owed(KT))}",
 
 
 # ---- 3 bank the cash -----------------------------------------------------------------------------------------
-def track(parts, h=12):
-    """An account bar on the pale track. White (Cash) keeps a thin line; a piece just landed is hatched."""
-    out = "".join(f'<span style="width: {p * 100:.2f}%; box-sizing: border-box; background: {c}; {"border: 1px solid " + k.FAINT + "; border-radius: 999px;" if c == SHADE["cash"] else ""}"></span>' for p, c in parts)
-    return f'<div style="height: {h}px; border-radius: 999px; background: {k.TILE}; box-shadow: inset 0 0 0 1px {k.LINE}; overflow: hidden; display: flex; gap: 1px">{out}</div>'
+PAPER = SHADE | {"cash": k.NAVY}  # white Cash can't be seen on a pale track: navy on all three of this phone's bars
+
+
+def track(parts): return k.bar(parts, 12)
 
 
 LANDED = f"repeating-linear-gradient(135deg, {SHADE['bank']} 0 3px, #C9D0E4 3px 7px)"
@@ -186,25 +193,24 @@ LANDED = f"repeating-linear-gradient(135deg, {SHADE['bank']} 0 3px, #C9D0E4 3px 
 
 def acard(a, v0, v1, top):
     """An account before and after, both to one scale. What just landed is hatched; what left is empty track."""
-    parts = [(min(v0, v1) / top, SHADE[a])] + ([((v1 - v0) / top, LANDED)] if v1 > v0 else [])
+    parts = [(min(v0, v1) / top, PAPER[a])] + ([((v1 - v0) / top, LANDED)] if v1 > v0 else [])
     return k.card(row(k.tile(AICON[a]), k.grow(txt(day.ACC[a], 15, 700), mono(n(v0), 13, 500, k.FAINT, "text-decoration: line-through")), mono(n(v1), 24, 600), gap=12),
                   track(parts), extra="display: flex; flex-direction: column; gap: 10px", pad="12px 14px")
 
 
-arrow = (f'<div style="height: 0; display: flex; justify-content: center; align-items: center; position: relative; z-index: 1"><button type="button" aria-label="Turn round" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 4px solid {k.BG}; box-sizing: content-box; background: {k.NAVY}; color: #fff; display: flex; align-items: center; gap: 8px">'
-         f'{ic("downarrow", 18, 2.4)}{mono(n(BANKED), 16, 600, "#fff")}</button></div>')
+arrow = (f'<div style="height: 0; display: flex; justify-content: center; align-items: center; position: relative; z-index: 1; margin: -9px 0"><span style="flex: none; height: 32px; padding: 0 14px; border-radius: 999px; box-shadow: 0 0 0 3px {k.BG}; background: {k.NAVY}; color: #fff; display: flex; align-items: center; gap: 7px">'
+         f'{ic("downarrow", 16, 2.4)}{mono(n(BANKED), 15, 600, "#fff")}</span></div>')
 HAND = day.book("16:40"); assert sum(day.book("16:40", a) for a in day.ACC) == HAND
-legend = "".join(col(row(dot(a), txt(w, 12, 600, k.SOFT), gap=5), mono(n(day.book("16:40", a)), 13), gap=1) for a, w in day.ACC.items())
-hand = k.card(row(txt("In hand", 14, 700, k.INK, "flex: 1"), mono(n(HAND), 17, 600)), track([(day.book("16:40", a) / HAND, SHADE[a]) for a in day.ACC]),
-              f'<div style="display: flex; justify-content: space-between">{legend}</div>', extra="display: flex; flex-direction: column; gap: 8px", pad="10px 14px")
-p3 = k.phone(full(picker("Bank the cash", txt("Move", 12, 600, k.FAINT), "swap", "blue"), acard("cash", C0, C1, B1), arrow, acard("bank", B0, B1, B1), hand, gap=14),
+legend = "".join(col(row(dot(a, paper=True), txt(w, 12, 600, k.SOFT), gap=5), mono(n(day.book("16:40", a)), 13), gap=1) for a, w in day.ACC.items())
+hand = k.card(row(txt("In hand", 14, 700, k.INK, "flex: 1"), mono(n(HAND), 17, 600)), track([(day.book("16:40", a) / HAND, PAPER[a]) for a in day.ACC]),
+              f'<div style="display: flex; justify-content: space-between">{legend}</div>', extra="display: flex; flex-direction: column; gap: 10px", pad="12px 14px")
+p3 = k.phone(full(picker("Bank the cash", txt("Move", 12, 600, k.FAINT), "swap", "blue"), acard("cash", C0, C1, B1), arrow, acard("bank", B0, B1, B1), hand, gap=18),
              dock(total("", link("Slip photo", "camera"), n(BANKED)), k.keypad(44, True), k.slide("Bank the cash")))
 
 # ---- 4 an asset bought ---------------------------------------------------------------------------------------
 YEARS = 5; YEARLY = BARROW // YEARS; assert YEARLY * YEARS == BARROW
-cells = "".join(f'<span style="flex: 1; height: 36px; border-radius: 10px; background: {k.TILE}; display: flex; align-items: center; justify-content: center">{mono(i + 1, 15, 600, k.SOFT)}</span>' for i in range(YEARS))
 p4 = k.phone(full(picker("Asset", txt("Out", 12, 600, k.FAINT), "box", "warn"), k.field("What", txt("Wheelbarrow", 18, 700), "on", k.round_btn("camera", label="Photo")),
-                  k.card(row(txt("Lasts", 15, 700, k.INK, "flex: 1"), mono(f"{YEARS} × {n(YEARLY)}", 15, 600)), k.seg([(f"{y} years", "") for y in (3, 5, 10)], f"{YEARS} years"), f'<div style="display: flex; gap: 6px">{cells}</div>', extra="display: flex; flex-direction: column; gap: 12px", pad="14px"), gap=16),
+                  k.card(txt("Lasts", 15, 700), k.seg([(f"{y} years", "") for y in (3, 5, 10)], f"{YEARS} years"), row(mono(n(YEARLY), 18, 600), txt(f"a year, to {2026 + YEARS}", 14, 600, k.SOFT), gap=7, a="baseline"), extra="display: flex; flex-direction: column; gap: 16px", pad="18px 16px"), gap=20),
              dock(total("Cost", "", n(-BARROW)), acct("cash", AT4, A1), k.keypad(44, True), k.slide(f"Pay {n(BARROW)}")))
 
 
@@ -217,15 +223,15 @@ def mini(label, *x):
 loan = next(p for p in day.PAY if p[1] == "loan")
 mloan = mini("4 · Loan opens", k.card(k.line(k.tile("bank"), loan[0], "12 months · 20% a year", k.round_btn("edit", label="Change the loan")), pad="8px 12px"), dock(total("Loan", "", "0", k.ON), k.slide("Type the amount", "off"), inline=True))
 sold = lambda t, i, on: row(k.tile(i, "navy" if on else "plain", 38), txt(t, 15, 700, k.INK, "flex: 1"), ic("check", 20, 2.6, k.NAVY) if on else "", extra="min-height: 44px", gap=12)
-msold = mini("4 · Asset sold opens", k.rows_card([sold("Ssali’s truck", "truck", False), sold("Wheelbarrow", "box", False)]).replace("padding: 10px 12px", "padding: 5px 12px"), dock(k.slide("Which one?", "off"), inline=True))
+msold = mini("4 · Asset sold opens", k.rows_card([sold("Ssali’s truck", "truck", False), sold("Wheelbarrow", "box", False)]).replace("padding: 10px 12px", "padding: 5px 12px"))
 
 MUK = line_of("15:10", "Mukono Roofing", "bank")[2]
 U0, U1, UT = was_now("15:10", "bank"); M0, M1 = day.owes("Mukono Roofing", UT), day.owes("Mukono Roofing", "15:10"); assert U0 + MUK == U1 and M0 - MUK == M1
 mpart = mini("2 · Another amount · 15:10", dock(total("Mukono Roofing", flow(M0, M1), n(MUK, True), k.MINT), acct("bank", UT, U1), k.keypad(44, True), k.told("Grace", "Paid", True), k.slide(f"Take {n(MUK)}"), inline=True))
 
-mopen = mini("1 · ⇕ opens the accounts", dock(total("", FUELNOTE, n(-FUEL)), acct_open("cash", FT), inline=True))
-mmore = mini("1 · More opens in place", group("Out", [kind(w, [i], AMB) for w, i in OUT] + [more(True).replace(k.I["down"], '<path d="M6 15l6-6 6 6"/>')]),
-             f'<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px">{"".join(kind(w, [i], AMB, False, 2 if w == "Owner takes out" else 1) for w, i in MORE)}</div>')
+mopen = mini("1 · ⇕ opens the accounts", dock(acct_open("cash", FT), inline=True))
+mmore = col(f'<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {k.SOFT}">1 · More opened · same height</div>',
+            f'<div style="height: 442px; overflow: hidden; border-bottom: 1.5px dashed {k.DASH}">{k.phone(full(kinds_more("Fuel")).replace("12px 16px 0", "0 16px 0"), DOCK1)}</div>')  # cut under the dock's first row; the rest is phone 1
 mother = mini("1 · In · Other opens", dock(total("Other", "", "0", k.ON), k.seg([("Other", "dots"), ("Owner puts in", "user")], "Other", True), acct("bank", FT), k.slide("Type the amount", "off"), inline=True))
 
 
@@ -244,7 +250,7 @@ def outdock(st, lab, a=True): return dock(total("", FUELNOTE, n(-FUEL)), acct("c
 def movedock(st, lab): return dock(total("Bank the cash", flow(B0, B1), n(BANKED)), k.slide(lab or "Bank the cash", st), inline=True)
 
 
-def failed(t, sub): return k.banner(t, sub, "bad", "alert", k.pill("Try again", "navy", "retry"))
+def failed(t, sub): return k.banner(t, sub, "bad", "alert")  # the slide below is the retry
 def held(r): return k.banner("Not sent yet", "Kept on this phone", "warn", "wifi") + r
 
 
@@ -258,7 +264,7 @@ s1 = eight(outdock, k.toast(f"Fuel · {n(FUEL)}", False) + fuel(), failed("Not b
            k.empty("out", "Nothing out today", "Sat 17 Oct") + dock(total("Pick a kind", "", "0", k.ON), k.slide("Pick a kind", "off"), inline=True),
            {"default": "phones 1 and 4 · the same dock", "disabled": "how it opens · last kind, last note", "sending": "one key per slide · never booked twice", "success": "back where she was · line in the Cash book",
             "error": "nothing typed again", "offline": "sends itself, once", "empty": "first day · no last kind yet"})
-s2 = eight(lambda st, lab: paydock(True, st, lab), k.toast(f"Paid · {n(KYA)}", False) + kya(k.told("Grace", "Paid", done=True)), failed("Already in", "Ggaba Stores, 08:55") + paydock(True, "off", "Check the ID", "bad", False),
+s2 = eight(lambda st, lab: paydock(True, st, lab), k.toast(f"Paid · {n(KYA)}", False) + kya(k.told("Grace", "Paid", done=True)), failed("Already in", "Ggaba Stores, 08:55") + paydock(True, "off", "Another transaction ID", "bad", False),
            lambda t: dock(total("Customer", "", "0", k.ON), acct("cash", KT), k.slide(t, "off"), inline=True), "Who paid?", kya(wait), k.empty("people", "Nobody owes us", "", k.pill("Find", "line", "search")),
            {"default": "phone 2 · the bill carries its amount", "disabled": "before a bill is picked", "sending": "one key per slide", "success": f"{n(KO1)} left · Grace is told", "error": "one ID books once",
             "offline": "Grace is told when it sends", "empty": "Find takes a Deposit"})
@@ -278,7 +284,7 @@ pages = "".join([
     k.page(3, "Bank the cash", "16:40", p3, f"taps {t('Move money')} · amount suggested"),
     k.page(4, "Asset", AT4, p4, f"bought {t('Asset bought')} · sold {t('Asset sold')} · not slid here"),
 ])
-right = col(f'<div style="width: 360px; min-height: 780px; box-sizing: border-box; margin-top: 22px; background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>', mmore, mopen, mother, mpart, mloan, msold, gap=26, extra="width: 360px; flex: none")
+right = col(f'<div style="width: 360px; min-height: 780px; box-sizing: border-box; margin-top: 22px; background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>', mmore, mopen, mother, mpart, mloan, msold, gap=24, extra="width: 360px; flex: none")
 num, frm_, what = next((h[0], h[1], h[2]) for h in handoffs.H if h[0] == 12)
 top = k.ids("Starts here", [(num, what)], "in") + k.ids("Goes out", [(num, "Paid · Grace " + ic("bell", 13))], "out")
 JOBS = ["Expense", "Take payment, from the +", "Move money", "Other income", "Loan in", "Asset bought", "Asset sold"]

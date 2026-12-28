@@ -192,7 +192,7 @@ def off_dock(btn, inline=False):
 wage_hero = k.hero(row(months(), '<span style="flex: 1"></span>', k.round_btn("x", "dark")),
                    row(col(k.over("Wages · 11 people"), mono(n(WAGE), 34, 600, "#fff", "line-height: 38px"), gap=2), '<span style="flex: 1"></span>', txt("Sat 31 Oct", 14, 700, k.ON, "padding-bottom: 6px"), a="flex-end"),
                    k.bar([(BANK2 / WAGE, "#fff"), (1 - BANK2 / WAGE - .005, k.AMBER)], 8, "rgba(255,255,255,.12)"),
-                   row(txt("Bank", 13, 600, k.ON), mono(n(BANK2), 13, 600, "#fff"), '<span style="flex: 1"></span>', mono(n(WAGE - BANK2), 13, 600, k.AMBER), txt("more in Bank", 13, 700, k.AMBER), gap=6), extra="gap: 8px; padding: 12px 20px 14px")
+                   row(txt("Bank", 13, 600, k.ON), mono(n(BANK2), 13, 600, "#fff"), '<span style="flex: 1"></span>', mono(n(WAGE - BANK2), 13, 600, k.AMBER), txt("short", 13, 700, k.AMBER), gap=6), extra="gap: 8px; padding: 12px 20px 14px")
 p3 = k.phone(wage_hero, k.body(sec("Who was off?"), days(), grid(), gap=8, pad="8px 16px 0"), off_dock(k.white_btn("Save", "check")))
 
 # ---- 4 after paying ----
@@ -221,7 +221,7 @@ S1 = k.states({
     "default": three_due() + pay_dock(inline=True),
     "pressed": three_due() + pay_dock("pressed", inline=True),
     "disabled": three_due(False) + pay_dock("off", "Tick a bill", inline=True, on=False),
-    "sending": three_due(True, flat("Paying…", k.SOFT)) + pay_dock("busy", "Paying…", inline=True),
+    "sending": three_due(True, flat("Sending", k.SOFT)) + pay_dock("busy", "Sending", inline=True),
     "success": paid_card(),
     "error": k.banner("Not paid. Nothing moved.", "", "bad", "alert") + three_due() + pay_dock(label="Try again", inline=True),
     "offline": three_due(True, flat("Not sent yet", k.WARNINK)) + k.banner("No signal", "Kept on this phone", "warn", "wifi", k.pill("Undo", "line", "undo")),
@@ -232,7 +232,7 @@ S2 = k.states({
     "default": one(mono(n(DELIV), 16)) + rec_dock(k.white_btn("Record", "check"), True),
     "pressed": one(mono(n(DELIV), 16)) + rec_dock(k.white_btn("Record", "check", "pressed"), True),
     "disabled": one(k.chip("No price", "warn")) + k.field("Price each", mono("0", 18, 600, k.FAINT), "on") + k.dock(k.white_btn("Type the price", "", "off"), inline=True),
-    "sending": one(mono(n(DELIV), 16)) + rec_dock(k.white_btn("Recording…", "", "busy"), True),
+    "sending": one(mono(n(DELIV), 16)) + rec_dock(k.white_btn("Sending", "", "busy"), True),
     "success": one(amount(DELIV, flat("Due 31 Oct", k.SOFT)), "good") + k.toast("Bill recorded") + row(k.told("Denis", "Bill recorded", done=True)),
     "error": one(mono(n(DELIV), 16), "bad") + k.banner("Not recorded", "The count is kept", "bad", "alert") + k.dock(k.white_btn("Try again", "retry"), inline=True),
     "offline": one(amount(DELIV, flat("Not sent yet", k.WARNINK)), "warn") + k.banner("No signal", "Kept on this phone", "warn", "wifi", k.pill("Undo", "line", "undo")),
@@ -243,7 +243,7 @@ S3 = k.states({
     "default": three() + off_dock(k.white_btn("Save", "check"), True),
     "pressed": three() + off_dock(k.white_btn("Save", "check", "pressed"), True),
     "disabled": three("") + k.dock(k.white_btn("Tap who was off", "", "off"), inline=True),
-    "sending": three() + off_dock(k.white_btn("Saving…", "", "busy"), True),
+    "sending": three() + off_dock(k.white_btn("Sending", "", "busy"), True),
     "success": three() + k.toast("Hassan · off Sat 17"),
     "error": three() + k.banner("Not saved", "Hassan is still picked", "bad", "alert") + k.dock(k.white_btn("Try again", "retry"), inline=True),
     "offline": three() + k.banner("Not sent yet", "Kept on this phone", "warn", "wifi", k.pill("Undo", "line", "undo")),
