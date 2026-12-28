@@ -66,7 +66,8 @@ select _try('sourcing: a variant''s markup inside variants', 'refused', $q$updat
 select _try('sourcing: "goes with" pairing', 'ok', $q$insert into product_links(shop_id,id,from_id,verb,to_id) values ('11111111-1111-1111-1111-111111111111',1,'P002','with','P001')$q$);
 select _try('sourcing: pin a new item to every agent''s Feed', 'ok', $q$insert into agent_feed_pins(shop_id,product_id,note) values ('11111111-1111-1111-1111-111111111111','P002','New in')$q$);
 select _try('sourcing: read an agent''s stock request', 'ok', $q$do $d$ begin if not exists (select 1 from agent_requests where kind='stock') then raise exception 'none'; end if; end $d$$q$);
-select _try('sourcing: does not see a word-to-learn request', 'ok', $q$do $d$ begin if exists (select 1 from agent_requests where kind='name') then raise exception 'saw it'; end if; end $d$$q$);
+-- 0194 (name.ask): product.edit reads and closes an agent's word to learn, so Sourcing now sees it.
+select _try('sourcing: sees a word-to-learn request (0194 name.ask)', 'ok', $q$do $d$ begin if not exists (select 1 from agent_requests where kind='name') then raise exception 'did not see it'; end if; end $d$$q$);
 select _try('sourcing: take a stock request', 'ok', $q$update agent_requests set status='done', resolved_at=now() where kind='stock'$q$);
 select _try('sourcing: the owner''s log, through its own task', 'ok', $q$insert into decision_log(shop_id,role,task,what) values ('11111111-1111-1111-1111-111111111111','sourcing','price.confirm','Ridge cap G28 still 11,500')$q$);
 select _try('sourcing: reads the day''s confirmations', 'ok', $q$do $d$ begin if not exists (select 1 from decision_log where task='price.confirm') then raise exception 'none'; end if; end $d$$q$);

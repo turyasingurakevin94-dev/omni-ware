@@ -8,5 +8,5 @@
 .sx-loading-head span { font-size: 14px; color: #B3BCD2; }
 .sx-bars { position: fixed; left: 0; right: 0; bottom: var(--app-bottom); z-index: 19; max-width: var(--frame-w, 480px); margin: 0 auto; }
 .sx-bars.above-bar { bottom: calc(var(--tabbar-h) + var(--app-bottom)); }
-.sx-ph-sheet { position: fixed; inset: 0; z-index: 30; min-height: 0; background: rgba(22,32,60,.38); display: flex; align-items: flex-end; }
+.sx-ph-sheet { position: fixed; inset: var(--app-top) 0 0; z-index: 30; min-height: 0; background: rgba(22,32,60,.38); display: flex; align-items: flex-end; }
 .sx-ph-sheet > .ow-todo { min-height: 0; width: 100%; background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 28px 16px 32px; }

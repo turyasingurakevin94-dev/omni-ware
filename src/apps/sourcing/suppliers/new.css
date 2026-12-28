@@ -1,5 +1,5 @@
 /* Suppliers · New supplier (Suppliers.dc.html phone 3): a sheet over the dimmed list. */
-.ow-s-new { position: fixed; inset: var(--app-top, 0px) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; }
+.ow-s-new { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; }
 .ow-s-new-scrim { position: absolute; inset: 0; border: none; padding: 0; background: rgba(12,19,38,.7); }
 .ow-s-new-sheet { position: relative; max-height: calc(100% - 40px); display: flex; flex-direction: column; border-radius: 24px 24px 0 0; overflow: hidden; background: var(--ground); box-shadow: 0 -8px 24px rgba(12,19,38,.25); }
 .ow-s-new-sheet .ow-lsheet { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: 0; }
