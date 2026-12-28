@@ -96,6 +96,8 @@ create index if not exists cash_txns_ref_idx on cash_txns (shop_id, account, ref
 alter table cash_days add column if not exists gap jsonb;
 -- A day opened again and not closed since. A day nobody ever closed holds a count too, so the count cannot say it.
 alter table cash_days add column if not exists reopened_at timestamptz;
+-- Who sent a statement: "Statement sent" on their own Today, as a bill's send names its sender.
+alter table statements_sent add column if not exists sent_by uuid;
 -- What became of an ask, in the words Sales reads, and what goes with it.
 alter table payment_asks add column if not exists outcome text;
 alter table payment_asks add column if not exists answer text;
@@ -443,7 +445,10 @@ declare
   -- 0196
   seen jsonb;
   told bigint;
+  -- 'change_picks': what the ticked bills don't take is handed back, never put on an older balance.
+  only_picks boolean := over_how = 'change_picks' and p_picks is not null and p_order_id is null;
 begin
+  if over_how = 'change_picks' then over_how := 'change'; end if;
   if uid is null or not is_shop_member(p_shop_id) then
     raise exception 'Not a member of this shop.' using errcode = '42501';
   end if;
@@ -567,6 +572,12 @@ begin
   select coalesce(x.debt, 0) into debt from customers x where x.shop_id = p_shop_id and x.id = c.id;
   if left_amt > 0 then
     lower_by := least(left_amt, greatest(debt, 0));          -- an older balance, not on a bill
+    if coalesce(only_picks, false) then
+      -- The opening balance only where it was ticked (0): what is owed less what is left on every open bill.
+      lower_by := case when 0 = any(p_picks) then least(left_amt, greatest(0, debt - (select coalesce(sum(round(ow_order_total(p_shop_id, coalesce(s.payload, '{}'::jsonb), false)) - coalesce(s.amount_paid, 0)), 0)
+                                                                                         from saved_quotes s where s.shop_id = p_shop_id and s.id = any(open_ids)))) else 0 end;
+      if not (lower_by > 0) and cardinality(cash_ids) = 0 then raise exception 'Nothing is left to pay on that bill.' using errcode = '22023'; end if;
+    end if;
     over_amt := left_amt - lower_by;                          -- more than they owe at all
     if over_amt > 0 and over_how is null then
       raise exception 'Paid over by %: give change, or keep it as a deposit.', over_amt using errcode = 'OWOVR';
@@ -844,12 +855,16 @@ end $$;
 
 -- A receipt on no bill yet: money on a customer's account, or from nobody the book knows. What it took
 -- off their balance goes back with a line of its own; a bill it moves to takes it off again.
-create or replace function ow_correct_loose(p_shop uuid, p_cash_id bigint, p_amount numeric, p_date date, p_account text, p_move_to bigint, p_remove boolean, p_ref text) returns jsonb
+drop function if exists ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text);
+create or replace function ow_correct_loose(p_shop uuid, p_cash_id bigint, p_amount numeric, p_date date, p_account text, p_move_to bigint, p_remove boolean, p_ref text, p_to_deposit boolean, p_customer text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   c cash_txns%rowtype;
   t saved_quotes%rowtype;
   cid text;
+  -- Kept on a customer's account: on it already, or from nobody the book knew until the ask named them.
+  held boolean := coalesce(p_to_deposit, false) and p_move_to is null and not p_remove;
+  new_on boolean := false;
   amt numeric;
   back numeric := 0;
   due numeric;
@@ -864,14 +879,23 @@ begin
   amt := round(coalesce(p_amount, c.amount));
   if not (amt > 0) and not p_remove then raise exception 'A payment must be more than 0.' using errcode = '22023'; end if;
   select l.customer_id into cid from customer_debt_log l where l.shop_id = p_shop and l.cash_txn_id = c.id order by l.id limit 1;
-  words := ow_corrected_words(p_shop, cid, p_move_to, c, amt, p_date, p_account, p_move_to, false, p_remove, p_ref);
+  if held and cid is null then
+    select x.id into cid from customers x where x.shop_id = p_shop and x.id = p_customer for update;
+    if cid is null then raise exception 'Name the customer to keep a deposit.' using errcode = 'OWDEP'; end if;
+    new_on := true;
+  end if;
+  words := ow_corrected_words(p_shop, cid, p_move_to, c, amt, p_date, p_account, p_move_to, held, p_remove, p_ref);
   if p_move_to is not null and not p_remove then
     select * into t from saved_quotes where shop_id = p_shop and id = p_move_to for update;
     if not found or coalesce(t.voided, false) then raise exception 'That bill is not open.' using errcode = 'P0002'; end if;
     due := round(ow_order_total(p_shop, t.payload, not t.invoiced)) - round(coalesce(t.amount_paid, 0));
     if amt > due then raise exception '% owes only %.', ow_order_label(t.id), ow_money(greatest(due, 0)) using errcode = '22023'; end if;
   end if;
-  if cid is not null then
+  if new_on then
+    update customers set debt = coalesce(debt, 0) - amt where shop_id = p_shop and id = cid;
+    insert into customer_debt_log (id, shop_id, customer_id, date, type, amount, note, quote_id, cash_txn_id)
+         values (ow_next_row_id(p_shop, 'row:debt_log', 0), p_shop, cid, coalesce(p_date, c.date), 'payment', amt, 'Deposit', null, c.id);
+  elsif cid is not null then
     back := case when p_remove or p_move_to is not null then c.amount else c.amount - amt end;
     if back <> 0 then
       update customers set debt = coalesce(debt, 0) + back where shop_id = p_shop and id = cid;
@@ -885,7 +909,8 @@ begin
     delete from cash_txns where shop_id = p_shop and id = c.id;
   else
     update cash_txns set amount = amt, date = coalesce(p_date, date), account = coalesce(p_account, account), quote_id = p_move_to,
-           description = case when p_move_to is null then description else 'Payment — INV-' || lpad(p_move_to::text, greatest(4, length(p_move_to::text)), '0') || coalesce(' · ref ' || ref, '') end
+           description = case when new_on then 'Deposit — ' || coalesce((select x.name from customers x where x.shop_id = p_shop and x.id = cid), cid) || coalesce(' · ref ' || ref, '')
+                              when p_move_to is null then description else 'Payment — INV-' || lpad(p_move_to::text, greatest(4, length(p_move_to::text)), '0') || coalesce(' · ref ' || ref, '') end
      where shop_id = p_shop and id = c.id;
     perform ow_ref_put(p_shop, c, p_ref, p_account);
   end if;
@@ -900,7 +925,7 @@ begin
      where shop_id = p_shop and id = t.id;
   end if;
   perform ow_money_log(p_shop, 'payment.edit', 'Corrected · ' || words, amt, jsonb_build_object('table', 'cash_txns', 'id', c.id), to_jsonb(c),
-    jsonb_build_object('amount', amt, 'date', p_date, 'account', p_account, 'moveTo', p_move_to, 'removed', p_remove));
+    jsonb_build_object('amount', amt, 'date', p_date, 'account', p_account, 'moveTo', p_move_to, 'deposit', held, 'removed', p_remove));
   return jsonb_build_object('ok', true, 'orderId', p_move_to, 'amount', amt, 'customerId', cid, 'words', words, 'cashRows', ow_cash_rows(array[c.id]));
 end $$;
 
@@ -943,7 +968,8 @@ begin
     select * into c from cash_txns where shop_id = p_shop_id and id = ow_num(p_payment_id)::bigint;
     if not found then raise exception 'That payment is no longer in the books.' using errcode = 'P0002'; end if;
     if c.quote_id is null then
-      res := ow_correct_loose(p_shop_id, c.id, p_amount, p_date, acct, p_move_to, p_remove, v_ref);
+      res := ow_correct_loose(p_shop_id, c.id, p_amount, p_date, acct, p_move_to, p_remove, v_ref, p_to_deposit,
+        (select a.customer_id from payment_asks a where a.shop_id = p_shop_id and a.id = p_ask));
       perform ow_tell_corrected(p_shop_id, p_ask, res ->> 'words', res ->> 'customerId', p_move_to, c.id, ow_uuid(c.entered_by));
       return ow_key_keep(p_shop_id, 'ow_correct_payment', p_key, res - 'words');
     end if;
@@ -1128,7 +1154,7 @@ begin
   select * into c from customers where shop_id = p_shop_id and id = p_id;
   if not found then raise exception 'That customer is no longer in the books.' using errcode = 'P0002'; end if;
   sid := ow_next_row_id(p_shop_id, 'row:statement_sent', (select coalesce(max(s.id), 0) from statements_sent s where s.shop_id = p_shop_id));
-  insert into statements_sent (shop_id, id, customer_id, sent_on, due) values (p_shop_id, sid, c.id, ow_today(), round(coalesce(c.debt, 0)));
+  insert into statements_sent (shop_id, id, customer_id, sent_on, due, sent_by) values (p_shop_id, sid, c.id, ow_today(), round(coalesce(c.debt, 0)), auth.uid());
   perform ow_money_log(p_shop_id, 'statement.send', 'Statement sent · ' || coalesce(c.name, c.id), c.debt, jsonb_build_object('table', 'statements_sent', 'id', sid), null, null);
   return ow_key_keep(p_shop_id, 'mark_sent', p_key, jsonb_build_object('ok', true, 'kind', 'statement', 'id', sid, 'customerId', c.id));
 end $$;

@@ -95,9 +95,15 @@ export interface TakePlan {
   over: UGX;
 }
 
-/** What a payment does before it is slid: on the picked bills in order, or the oldest first (money.ts splitPayment). */
+/** The bills a payment walks: the picked ones; else oldest first, the opening balance last. */
+export const payOrder = (bills: { id: number }[], picks: number[] | null | undefined): number[] => picks || [...bills.filter((x) => !isDebt(x.id)), ...bills.filter((x) => isDebt(x.id))].map((x) => x.id);
+
+/**
+ * What a payment does before it is slid: on the picked bills in order; with none picked, the bills oldest first and
+ * what is left on the opening balance, as receive_payment does (docs/spec/02-money.md, Take a customer's payment).
+ */
 export function takePlan(w: Pick<Owing, 'bills' | 'owes'>, amount: UGX, picks: number[] | null): TakePlan {
-  const on = new Map(splitPayment(w.bills, amount, picks).map((x) => [x.id, x.applied]));
+  const on = new Map(splitPayment(w.bills, amount, payOrder(w.bills, picks)).map((x) => [x.id, x.applied]));
   const bills = w.bills.map((bill) => { const pays = on.get(bill.id) || 0; return { bill, pays, left: bill.left - pays }; });
   const paid = bills.reduce((s, x) => s + x.pays, 0);
   return { bills, before: w.owes, after: Math.max(0, w.owes - paid), over: Math.max(0, amount - paid) };

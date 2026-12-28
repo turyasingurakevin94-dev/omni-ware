@@ -25,6 +25,12 @@ const stopPaid = (t: Row): UGX => { const a = t.pay && Number(t.pay.amount); ret
 const isBack = (t: Row): boolean => t.status === 'collected' || t.status === 'confirmed';
 const isOwn = (t: Row): boolean => !!(t.pay && t.pay.own);
 
+/** Whose trip it was, by round: the Buyer who went, not who counted the cash. */
+export function buyersOf(raw: Raw): Map<string, string> {
+  const user = new Map(raw.staff.filter((s) => s.user_id).map((s) => [str(s.id), str(s.user_id)]));
+  return new Map(raw.trips.flatMap((t): [string, string][] => { const u = user.get(str(t.assigned_worker_id)); return u ? [[stem(str(t.id)), u]] : []; }));
+}
+
 export function tripsOf(raw: Raw): TripCash[] {
   const names = new Map(raw.suppliers.map((s) => [str(s.id), str(s.name)]));
   const userOfStaff = new Map(raw.staff.map((s) => [str(s.id), s.user_id ? str(s.user_id) : 'staff:' + s.id]));
@@ -37,7 +43,9 @@ export function tripsOf(raw: Raw): TripCash[] {
   const cash = (id: string, who: string, h: Row | null, ts: Row[]): TripCash => {
     const p: Row = (h && h.payload) || {}, onTrip = ts.reduce((s, t) => s + num(t.cash_given), 0), given = onTrip > 0 ? onTrip : num(p.amount);
     const done = !h || h.status === 'done', counted = ts.length > 0 && ts.every((t) => t.cash_count);
-    const sum = ts.reduce((s, t) => s + num(t.cash_count && (t.cash_count.counted ?? t.cash_count.amount)), 0);
+    // One count is written on every stop it covers (cash_count.group): it is one sum of money.
+    const counts = new Map(ts.filter((t) => t.cash_count).map((t) => [Array.isArray(t.cash_count.group) ? t.cash_count.group.join() : str(t.id), t.cash_count as Row]));
+    const sum = [...counts.values()].reduce((s, x) => s + num(x.counted ?? x.amount), 0);
     return {
       id, who, askedAt: ms(h ? h.created_at : ts[0] && ts[0].created_at) || 0, asked: whole(p.asked ?? p.amount ?? given), withdrawn: false,
       givenAt: done ? ms(h ? h.done_at || h.created_at : ts[0] && ts[0].created_at) : null, given: done ? whole(given) : 0, from: 'cash',

@@ -9,9 +9,9 @@ import { billAskOf, customerOf, membersOf, orderOf, paymentAskOf, priceBookOf, p
 import { dayOf } from '../../time.ts';
 import type { Member, Ms } from '../../types.ts';
 import { ACCOUNTS, type Account, type AccountsAsk, type AccountsBooks, type AccountsOrder, type BookLine, type CashDay, type LimitAsk, type LineKind, type Refund, type Sent, type Split } from '../types.ts';
-import { payingOf } from './paying.ts';
+import { payingOf, whoOf, type Whose } from './paying.ts';
 import type { Raw } from './read.ts';
-import { deliveriesOf, stem, tripsOf } from './trips.ts';
+import { buyersOf, deliveriesOf, stem, tripsOf } from './trips.ts';
 
 export const num = (v: unknown): number => Number(v) || 0;
 export const str = (v: unknown): string => (v == null ? '' : String(v));
@@ -44,19 +44,21 @@ export function kindOfRow(category: string, isIn: boolean, transfer: boolean, tr
 /** "Payment — Kato Construction · ref 14829" → "Kato Construction". */
 const named = (d: string): string => ((/—\s*(.+)$/.exec(d) || [])[1] || '').replace(/ · ref .*$/, '').trim();
 
-export function lineOfRow(t: Row, ctx: { orders: Map<number, AccountsOrder>; customerOfTxn: Map<number, string>; customers: Map<string, string>; suppliers: { id: string; name: string }[] }): BookLine {
+export function lineOfRow(t: Row, ctx: { orders: Map<number, AccountsOrder>; customerOfTxn: Map<number, string>; customers: Map<string, string>; suppliers: { id: string; name: string }[]; whose?: Map<number, Whose>; buyerOf?: Map<string, string> }): BookLine {
   const id = num(t.id), text = str(t.description), category = str(t.category), day = str(t.date).slice(0, 10), account = accountOf(t.account);
   const isIn = t.type === 'receipt' || t.type === 'in', orderId = t.quote_id == null ? null : num(t.quote_id), o = orderId == null ? null : ctx.orders.get(orderId) || null;
   const trip = (/TRIP-[A-Za-z0-9]+(?:-[0-9]+)?/.exec(text) || [])[0] || null;
-  const kind = kindOfRow(category, isIn, t.transfer_id != null, trip != null, !!(o && o.counter));
+  // What was paid names its receipt: that row says who it was, better than the words.
+  const mine = (ctx.whose && ctx.whose.get(id)) || null;
+  const kind = (mine && mine.kind) || kindOfRow(category, isIn, t.transfer_id != null, trip != null, !!(o && o.counter));
   const customerId = ctx.customerOfTxn.get(id) ?? (o && (kind === 'cust' || kind === 'agent' || kind === 'refund' || kind === 'change') ? o.customerId : null);
   const s = kind === 'bill' || kind === 'trip' || kind === 'consignor' ? ctx.suppliers.find((x) => x.name && text.includes(x.name)) || null : null;
   const other = t.transfer_id == null ? id : num(t.transfer_id);
-  const who = customerId ? ctx.customers.get(customerId) || (o ? o.client.name : '') : kind === 'sale' ? 'Counter sales'
+  const who = mine ? mine.who : customerId ? ctx.customers.get(customerId) || (o ? o.client.name : '') : kind === 'sale' ? 'Counter sales'
     : s ? s.name : kind === 'cost' || kind === 'asset' ? category : kind === 'gap' ? (isIn ? 'Cash over' : 'Cash short') : named(text) || category;
   return {
     id, day, at: msOf(`${day}T${str(t.time) || '00:00'}:00+03:00`) || msOf(day) || 0, account, amount: (isIn ? 1 : -1) * Math.abs(whole(t.amount)), kind, who,
-    customerId, supplierId: s ? s.id : null, orderId, by: t.entered_by ? str(t.entered_by) : null, note: kind === 'cost' || kind === 'other' || kind === 'asset' ? text : '',
+    customerId, supplierId: s ? s.id : null, orderId, by: (kind === 'trip' && trip && ctx.buyerOf && ctx.buyerOf.get(stem(trip))) || (t.entered_by ? str(t.entered_by) : null), note: kind === 'cost' || kind === 'other' || kind === 'asset' ? text : '',
     ref: str(t.ref) || (/ · ref ([A-Za-z0-9._/:-]+)/.exec(text) || [])[1] || '', moveId: kind === 'move' ? 'tr-' + Math.min(id, other) : null, tripId: trip ? stem(trip) : null, category, count: 1,
   };
 }
@@ -117,7 +119,7 @@ export function booksOf(raw: Raw, moveWord: (from: Account, to: Account) => stri
   const me: Member = members.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: 'on', presenceSince: null, inChat: null, typingIn: null };
   const suppliers = raw.suppliers.map((x) => ({ id: str(x.id), name: str(x.name) })).sort((x, y) => y.name.length - x.name.length);
   // SAL-018 (accounts.html:1567): a test payment was never cash.
-  const ctx = { orders: new Map(orders.map((o) => [o.id, o])), customerOfTxn, customers: new Map(customers.map((c) => [c.id, c.name])), suppliers };
+  const ctx = { orders: new Map(orders.map((o) => [o.id, o])), customerOfTxn, customers: new Map(customers.map((c) => [c.id, c.name])), suppliers, whose: whoOf(raw), buyerOf: buyersOf(raw) };
   const lines = raw.txns.filter((t) => !t.qa).map((t) => lineOfRow(t, ctx));
   nameMoves(lines, moveWord);
   return {
@@ -129,5 +131,5 @@ export function booksOf(raw: Raw, moveWord: (from: Account, to: Account) => stri
   };
 }
 
-/** A payment's own number on a bill (what ow_correct_payment asks for), by its receipt. */
-export const paymentNo = (o: AccountsOrder, receipt: number): number | null => o.payments.find((p) => p.paymentId === receipt)?.id ?? null;
+/** A payment's own number on a bill (what ow_correct_payment asks for), by its receipt. One with no number (an agent's mobile money) goes by the receipt itself. */
+export const paymentNo = (o: AccountsOrder, receipt: number): number | null => { const p = o.payments.find((x) => x.paymentId === receipt); return p ? p.id || receipt : null; };

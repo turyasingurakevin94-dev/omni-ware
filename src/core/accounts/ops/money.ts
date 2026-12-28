@@ -3,6 +3,7 @@
  * its function books, and refuses as the server does.
  */
 import { money, orderOwes, orderTotal, settleOver as settle, splitPayment } from '../../money.ts';
+import { payOrder } from '../owed.ts';
 import { firstWord } from '../../names.ts';
 import { DEBT, owingOf } from '../../owing.ts';
 import { dayOf } from '../../time.ts';
@@ -27,7 +28,7 @@ export function takePayment(b: AccountsBooks, now: Ms, a: TakeIn, by: string = b
     return l;
   }
   const c = customerOf(b, a.customerId), w = owingOf(b, c, dayOf(now));
-  const on = splitPayment(w.bills.map((x) => ({ id: x.id, left: x.left })), amount, a.picks).filter((x) => x.applied > 0), paid = on.reduce((s, x) => s + x.applied, 0);
+  const on = splitPayment(w.bills.map((x) => ({ id: x.id, left: x.left })), amount, payOrder(w.bills, a.picks)).filter((x) => x.applied > 0), paid = on.reduce((s, x) => s + x.applied, 0);
   const s = settle(paid, amount, a.over);
   if (s.refused) refuse(`${firstWord(c.name)} owes ${money(paid)} there. Give change, or keep a deposit`, 'OWOVR');
   const l = putLine(b, now, { account: a.account, amount: s.moneyIn, kind: 'cust', who: c.name, customerId: c.id, orderId: on.length === 1 && on[0].id !== DEBT ? on[0].id : null, ref: a.ref, by, category: 'Invoice Payment' });

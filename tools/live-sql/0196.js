@@ -64,7 +64,7 @@ const OWN = [
   ['ow_ref_put', 'ow_ref_put(uuid, cash_txns, text, text)'],
   ['ow_corrected_words', 'ow_corrected_words(uuid, text, bigint, cash_txns, numeric, date, text, bigint, boolean, boolean, text)'],
   ['ow_tell_corrected', 'ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)'],
-  ['ow_correct_loose', 'ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)'],
+  ['ow_correct_loose', 'ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)'],
   ['mark_sent', 'mark_sent(uuid, text, text, text)'],
   ['ow_refund_due', 'ow_refund_due(uuid, text, bigint, numeric, text, bigint)'],
   ['ow_refund_drop', 'ow_refund_drop(uuid, bigint)'],
@@ -188,8 +188,8 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0196 one of each function, no old twin', (select count(*) = ${WIDER.length} from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (${WIDER.map(([, fn]) => `'${fn}'`).join(', ')}))),
   ('0196 both tables are locked down', (select bool_and(c.relrowsecurity) from pg_class c where c.oid in (to_regclass('public.refunds_due'), to_regclass('public.money_keys')))
      and not has_table_privilege('authenticated', to_regclass('public.money_keys')::oid, 'select') and not has_table_privilege('authenticated', to_regclass('public.refunds_due')::oid, 'insert')),
-  ('0196 the new columns', (select count(*) = 5 from information_schema.columns where table_schema = 'public'
-     and (table_name, column_name) in (('cash_txns', 'ref'), ('cash_days', 'gap'), ('cash_days', 'reopened_at'), ('payment_asks', 'outcome'), ('payment_asks', 'answer')))),
+  ('0196 the new columns', (select count(*) = 6 from information_schema.columns where table_schema = 'public'
+     and (table_name, column_name) in (('cash_txns', 'ref'), ('cash_days', 'gap'), ('cash_days', 'reopened_at'), ('payment_asks', 'outcome'), ('payment_asks', 'answer'), ('statements_sent', 'sent_by')))),
   ('0196 the guard sees a delete', exists (select 1 from pg_trigger where tgname = 'cash_txns_accounts_guard' and (tgtype & 8) = 8)),
 ${REPLACES.map(([, fn, , sig]) => `  ('0196 ${fn}', ${fp(sig)} = '${ctx.fingerprint(fn, '0196')}')`).join(',\n')},
 ${OWN.map(([fn, sig]) => `  ('0196 ${fn}', ${fp(sig)} = '${ctx.fingerprint(fn, '0196')}')`).join(',\n')}

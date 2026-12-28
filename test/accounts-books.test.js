@@ -105,6 +105,6 @@ const raw = {
   await WR.recordBill(ctx(true), { supplierId: 's2', deliveryId: 'owes:TRIP-C-0', differenceId: 'TRIP-C-0', lines: [], total: 28000, due: null, owesUs: true }, 'k');
   same([calls[calls.length - 1][1].p_bill.deliveryId, calls.pop()[1].p_bill.differenceId], [undefined, 'TRIP-C-0'], 'what they owe us goes by its difference');
   await WR.correct(ctx(true), { paymentId: 3, orderId: null, moveTo: 0 }, 'k');
-  same([calls[calls.length - 1][1].p_move_to, calls.pop()[1].p_to_deposit], [null, false], 'the opening balance is no order');
+  same([calls[calls.length - 1][1].p_move_to, calls.pop()[1].p_to_deposit], [null, true], 'the opening balance is no order: it goes on their account');
   process.exit(t.done() ? 1 : 0);
 })();

@@ -66,13 +66,13 @@ begin
     shape := shape || 'cash_txns_accounts_guard (0143)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('payment_asks_push()')) is distinct from '093a3c338f1b6d3aa0cf4320ab3c6726' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('payment_asks_push()')) is distinct from '3bc2702853587e12abd01db06b026cef' then
     shape := shape || 'payment_asks_push (0130)'::text; end if;
-  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text)')) is distinct from 'fa37625b957e0260ef24dc6e39bcb236' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) is distinct from '3c8d23041aca60d6cab874668eec0d6d' then
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text)')) is distinct from 'fa37625b957e0260ef24dc6e39bcb236' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) is distinct from '1a40100e035c9a9996652a92b64e512d' then
     shape := shape || 'receive_payment (0169)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('counter_sale(uuid, bigint, jsonb, text, numeric, text)')) is distinct from '79f67a822d187a9d636e57ad7e506f16' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('counter_sale(uuid, bigint, jsonb, text, numeric, text, text)')) is distinct from '6aa76ba4bc212df0e5c3d31e534fca19' then
     shape := shape || 'counter_sale (0155)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('apply_momo_payment(bigint)')) is distinct from '9676c2d338c92cec7158f55756f0892c' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('apply_momo_payment(bigint)')) is distinct from '7ec4acbf5c1a6c595d1749dc7cb3308b' then
     shape := shape || 'apply_momo_payment (0172)'::text; end if;
-  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean)')) is distinct from '7dfce9d7d61fa708144bd1aca03f8f78' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) is distinct from '09cb4d3fae3ccbaccbdc1ac899c0d00f' then
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean)')) is distinct from '7dfce9d7d61fa708144bd1aca03f8f78' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) is distinct from 'b4e3fc416d150074c450a1201f3609bb' then
     shape := shape || 'ow_correct_payment (0165)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_over(uuid, bigint, text)')) is distinct from 'ce367e8a37292f9c69701748ef3c5f1d' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_over(uuid, bigint, text, uuid, text)')) is distinct from '9b20cbf12e2c06ae0089a89704d201fb' then
     shape := shape || 'ow_settle_over (0165)'::text; end if;
@@ -165,9 +165,9 @@ begin
     shape := shape || 'ow_corrected_words (0196)'::text; end if;
   if to_regprocedure('ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)')) is distinct from '34f08043bf6783b870b0813e6a937cd2' then
     shape := shape || 'ow_tell_corrected (0196)'::text; end if;
-  if to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)')) is distinct from 'dd9d17e1cec0b8ed705d3a3d28186e26' then
+  if to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)')) is distinct from 'f2382a0eba207e5cd41a6c253242d414' then
     shape := shape || 'ow_correct_loose (0196)'::text; end if;
-  if to_regprocedure('mark_sent(uuid, text, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) is distinct from '32c4fdabecfe4cb475d1cb79b974f83b' then
+  if to_regprocedure('mark_sent(uuid, text, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) is distinct from 'f61e95e30d6e031294b8d6375a861efe' then
     shape := shape || 'mark_sent (0196)'::text; end if;
   if to_regprocedure('ow_refund_due(uuid, text, bigint, numeric, text, bigint)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_refund_due(uuid, text, bigint, numeric, text, bigint)')) is distinct from '94f6489cd8dc0601c40d199120162565' then
     shape := shape || 'ow_refund_due (0196)'::text; end if;
@@ -293,13 +293,13 @@ begin
     shape := shape || 'cash_txns_accounts_guard (0143)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('payment_asks_push()')) is distinct from '093a3c338f1b6d3aa0cf4320ab3c6726' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('payment_asks_push()')) is distinct from '3bc2702853587e12abd01db06b026cef' then
     shape := shape || 'payment_asks_push (0130)'::text; end if;
-  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text)')) is distinct from 'fa37625b957e0260ef24dc6e39bcb236' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) is distinct from '3c8d23041aca60d6cab874668eec0d6d' then
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text)')) is distinct from 'fa37625b957e0260ef24dc6e39bcb236' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) is distinct from '1a40100e035c9a9996652a92b64e512d' then
     shape := shape || 'receive_payment (0169)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('counter_sale(uuid, bigint, jsonb, text, numeric, text)')) is distinct from '79f67a822d187a9d636e57ad7e506f16' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('counter_sale(uuid, bigint, jsonb, text, numeric, text, text)')) is distinct from '6aa76ba4bc212df0e5c3d31e534fca19' then
     shape := shape || 'counter_sale (0155)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('apply_momo_payment(bigint)')) is distinct from '9676c2d338c92cec7158f55756f0892c' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('apply_momo_payment(bigint)')) is distinct from '7ec4acbf5c1a6c595d1749dc7cb3308b' then
     shape := shape || 'apply_momo_payment (0172)'::text; end if;
-  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean)')) is distinct from '7dfce9d7d61fa708144bd1aca03f8f78' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) is distinct from '09cb4d3fae3ccbaccbdc1ac899c0d00f' then
+  if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean)')) is distinct from '7dfce9d7d61fa708144bd1aca03f8f78' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) is distinct from 'b4e3fc416d150074c450a1201f3609bb' then
     shape := shape || 'ow_correct_payment (0165)'::text; end if;
   if (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_over(uuid, bigint, text)')) is distinct from 'ce367e8a37292f9c69701748ef3c5f1d' and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_over(uuid, bigint, text, uuid, text)')) is distinct from '9b20cbf12e2c06ae0089a89704d201fb' then
     shape := shape || 'ow_settle_over (0165)'::text; end if;
@@ -392,9 +392,9 @@ begin
     shape := shape || 'ow_corrected_words (0196)'::text; end if;
   if to_regprocedure('ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)')) is distinct from '34f08043bf6783b870b0813e6a937cd2' then
     shape := shape || 'ow_tell_corrected (0196)'::text; end if;
-  if to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)')) is distinct from 'dd9d17e1cec0b8ed705d3a3d28186e26' then
+  if to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)')) is distinct from 'f2382a0eba207e5cd41a6c253242d414' then
     shape := shape || 'ow_correct_loose (0196)'::text; end if;
-  if to_regprocedure('mark_sent(uuid, text, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) is distinct from '32c4fdabecfe4cb475d1cb79b974f83b' then
+  if to_regprocedure('mark_sent(uuid, text, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) is distinct from 'f61e95e30d6e031294b8d6375a861efe' then
     shape := shape || 'mark_sent (0196)'::text; end if;
   if to_regprocedure('ow_refund_due(uuid, text, bigint, numeric, text, bigint)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_refund_due(uuid, text, bigint, numeric, text, bigint)')) is distinct from '94f6489cd8dc0601c40d199120162565' then
     shape := shape || 'ow_refund_due (0196)'::text; end if;
@@ -564,6 +564,8 @@ create index if not exists cash_txns_ref_idx on cash_txns (shop_id, account, ref
 alter table cash_days add column if not exists gap jsonb;
 -- A day opened again and not closed since. A day nobody ever closed holds a count too, so the count cannot say it.
 alter table cash_days add column if not exists reopened_at timestamptz;
+-- Who sent a statement: "Statement sent" on their own Today, as a bill's send names its sender.
+alter table statements_sent add column if not exists sent_by uuid;
 -- What became of an ask, in the words Sales reads, and what goes with it.
 alter table payment_asks add column if not exists outcome text;
 alter table payment_asks add column if not exists answer text;
@@ -911,7 +913,10 @@ declare
   -- 0196
   seen jsonb;
   told bigint;
+  -- 'change_picks': what the ticked bills don't take is handed back, never put on an older balance.
+  only_picks boolean := over_how = 'change_picks' and p_picks is not null and p_order_id is null;
 begin
+  if over_how = 'change_picks' then over_how := 'change'; end if;
   if uid is null or not is_shop_member(p_shop_id) then
     raise exception 'Not a member of this shop.' using errcode = '42501';
   end if;
@@ -1035,6 +1040,12 @@ begin
   select coalesce(x.debt, 0) into debt from customers x where x.shop_id = p_shop_id and x.id = c.id;
   if left_amt > 0 then
     lower_by := least(left_amt, greatest(debt, 0));          -- an older balance, not on a bill
+    if coalesce(only_picks, false) then
+      -- The opening balance only where it was ticked (0): what is owed less what is left on every open bill.
+      lower_by := case when 0 = any(p_picks) then least(left_amt, greatest(0, debt - (select coalesce(sum(round(ow_order_total(p_shop_id, coalesce(s.payload, '{}'::jsonb), false)) - coalesce(s.amount_paid, 0)), 0)
+                                                                                         from saved_quotes s where s.shop_id = p_shop_id and s.id = any(open_ids)))) else 0 end;
+      if not (lower_by > 0) and cardinality(cash_ids) = 0 then raise exception 'Nothing is left to pay on that bill.' using errcode = '22023'; end if;
+    end if;
     over_amt := left_amt - lower_by;                          -- more than they owe at all
     if over_amt > 0 and over_how is null then
       raise exception 'Paid over by %: give change, or keep it as a deposit.', over_amt using errcode = 'OWOVR';
@@ -1312,12 +1323,16 @@ end $$;
 
 -- A receipt on no bill yet: money on a customer's account, or from nobody the book knows. What it took
 -- off their balance goes back with a line of its own; a bill it moves to takes it off again.
-create or replace function ow_correct_loose(p_shop uuid, p_cash_id bigint, p_amount numeric, p_date date, p_account text, p_move_to bigint, p_remove boolean, p_ref text) returns jsonb
+drop function if exists ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text);
+create or replace function ow_correct_loose(p_shop uuid, p_cash_id bigint, p_amount numeric, p_date date, p_account text, p_move_to bigint, p_remove boolean, p_ref text, p_to_deposit boolean, p_customer text) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   c cash_txns%rowtype;
   t saved_quotes%rowtype;
   cid text;
+  -- Kept on a customer's account: on it already, or from nobody the book knew until the ask named them.
+  held boolean := coalesce(p_to_deposit, false) and p_move_to is null and not p_remove;
+  new_on boolean := false;
   amt numeric;
   back numeric := 0;
   due numeric;
@@ -1332,14 +1347,23 @@ begin
   amt := round(coalesce(p_amount, c.amount));
   if not (amt > 0) and not p_remove then raise exception 'A payment must be more than 0.' using errcode = '22023'; end if;
   select l.customer_id into cid from customer_debt_log l where l.shop_id = p_shop and l.cash_txn_id = c.id order by l.id limit 1;
-  words := ow_corrected_words(p_shop, cid, p_move_to, c, amt, p_date, p_account, p_move_to, false, p_remove, p_ref);
+  if held and cid is null then
+    select x.id into cid from customers x where x.shop_id = p_shop and x.id = p_customer for update;
+    if cid is null then raise exception 'Name the customer to keep a deposit.' using errcode = 'OWDEP'; end if;
+    new_on := true;
+  end if;
+  words := ow_corrected_words(p_shop, cid, p_move_to, c, amt, p_date, p_account, p_move_to, held, p_remove, p_ref);
   if p_move_to is not null and not p_remove then
     select * into t from saved_quotes where shop_id = p_shop and id = p_move_to for update;
     if not found or coalesce(t.voided, false) then raise exception 'That bill is not open.' using errcode = 'P0002'; end if;
     due := round(ow_order_total(p_shop, t.payload, not t.invoiced)) - round(coalesce(t.amount_paid, 0));
     if amt > due then raise exception '% owes only %.', ow_order_label(t.id), ow_money(greatest(due, 0)) using errcode = '22023'; end if;
   end if;
-  if cid is not null then
+  if new_on then
+    update customers set debt = coalesce(debt, 0) - amt where shop_id = p_shop and id = cid;
+    insert into customer_debt_log (id, shop_id, customer_id, date, type, amount, note, quote_id, cash_txn_id)
+         values (ow_next_row_id(p_shop, 'row:debt_log', 0), p_shop, cid, coalesce(p_date, c.date), 'payment', amt, 'Deposit', null, c.id);
+  elsif cid is not null then
     back := case when p_remove or p_move_to is not null then c.amount else c.amount - amt end;
     if back <> 0 then
       update customers set debt = coalesce(debt, 0) + back where shop_id = p_shop and id = cid;
@@ -1353,7 +1377,8 @@ begin
     delete from cash_txns where shop_id = p_shop and id = c.id;
   else
     update cash_txns set amount = amt, date = coalesce(p_date, date), account = coalesce(p_account, account), quote_id = p_move_to,
-           description = case when p_move_to is null then description else 'Payment — INV-' || lpad(p_move_to::text, greatest(4, length(p_move_to::text)), '0') || coalesce(' · ref ' || ref, '') end
+           description = case when new_on then 'Deposit — ' || coalesce((select x.name from customers x where x.shop_id = p_shop and x.id = cid), cid) || coalesce(' · ref ' || ref, '')
+                              when p_move_to is null then description else 'Payment — INV-' || lpad(p_move_to::text, greatest(4, length(p_move_to::text)), '0') || coalesce(' · ref ' || ref, '') end
      where shop_id = p_shop and id = c.id;
     perform ow_ref_put(p_shop, c, p_ref, p_account);
   end if;
@@ -1368,7 +1393,7 @@ begin
      where shop_id = p_shop and id = t.id;
   end if;
   perform ow_money_log(p_shop, 'payment.edit', 'Corrected · ' || words, amt, jsonb_build_object('table', 'cash_txns', 'id', c.id), to_jsonb(c),
-    jsonb_build_object('amount', amt, 'date', p_date, 'account', p_account, 'moveTo', p_move_to, 'removed', p_remove));
+    jsonb_build_object('amount', amt, 'date', p_date, 'account', p_account, 'moveTo', p_move_to, 'deposit', held, 'removed', p_remove));
   return jsonb_build_object('ok', true, 'orderId', p_move_to, 'amount', amt, 'customerId', cid, 'words', words, 'cashRows', ow_cash_rows(array[c.id]));
 end $$;
 
@@ -1411,7 +1436,8 @@ begin
     select * into c from cash_txns where shop_id = p_shop_id and id = ow_num(p_payment_id)::bigint;
     if not found then raise exception 'That payment is no longer in the books.' using errcode = 'P0002'; end if;
     if c.quote_id is null then
-      res := ow_correct_loose(p_shop_id, c.id, p_amount, p_date, acct, p_move_to, p_remove, v_ref);
+      res := ow_correct_loose(p_shop_id, c.id, p_amount, p_date, acct, p_move_to, p_remove, v_ref, p_to_deposit,
+        (select a.customer_id from payment_asks a where a.shop_id = p_shop_id and a.id = p_ask));
       perform ow_tell_corrected(p_shop_id, p_ask, res ->> 'words', res ->> 'customerId', p_move_to, c.id, ow_uuid(c.entered_by));
       return ow_key_keep(p_shop_id, 'ow_correct_payment', p_key, res - 'words');
     end if;
@@ -1596,7 +1622,7 @@ begin
   select * into c from customers where shop_id = p_shop_id and id = p_id;
   if not found then raise exception 'That customer is no longer in the books.' using errcode = 'P0002'; end if;
   sid := ow_next_row_id(p_shop_id, 'row:statement_sent', (select coalesce(max(s.id), 0) from statements_sent s where s.shop_id = p_shop_id));
-  insert into statements_sent (shop_id, id, customer_id, sent_on, due) values (p_shop_id, sid, c.id, ow_today(), round(coalesce(c.debt, 0)));
+  insert into statements_sent (shop_id, id, customer_id, sent_on, due, sent_by) values (p_shop_id, sid, c.id, ow_today(), round(coalesce(c.debt, 0)), auth.uid());
   perform ow_money_log(p_shop_id, 'statement.send', 'Statement sent · ' || coalesce(c.name, c.id), c.debt, jsonb_build_object('table', 'statements_sent', 'id', sid), null, null);
   return ow_key_keep(p_shop_id, 'mark_sent', p_key, jsonb_build_object('ok', true, 'kind', 'statement', 'id', sid, 'customerId', c.id));
 end $$;
@@ -3609,15 +3635,15 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0196 one of each function, no old twin', (select count(*) = 6 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('receive_payment', 'counter_sale', 'ow_correct_payment', 'ow_settle_over', 'trip_cash_count', 'settle_agent'))),
   ('0196 both tables are locked down', (select bool_and(c.relrowsecurity) from pg_class c where c.oid in (to_regclass('public.refunds_due'), to_regclass('public.money_keys')))
      and not has_table_privilege('authenticated', to_regclass('public.money_keys')::oid, 'select') and not has_table_privilege('authenticated', to_regclass('public.refunds_due')::oid, 'insert')),
-  ('0196 the new columns', (select count(*) = 5 from information_schema.columns where table_schema = 'public'
-     and (table_name, column_name) in (('cash_txns', 'ref'), ('cash_days', 'gap'), ('cash_days', 'reopened_at'), ('payment_asks', 'outcome'), ('payment_asks', 'answer')))),
+  ('0196 the new columns', (select count(*) = 6 from information_schema.columns where table_schema = 'public'
+     and (table_name, column_name) in (('cash_txns', 'ref'), ('cash_days', 'gap'), ('cash_days', 'reopened_at'), ('payment_asks', 'outcome'), ('payment_asks', 'answer'), ('statements_sent', 'sent_by')))),
   ('0196 the guard sees a delete', exists (select 1 from pg_trigger where tgname = 'cash_txns_accounts_guard' and (tgtype & 8) = 8)),
   ('0196 cash_txns_accounts_guard', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('cash_txns_accounts_guard()')) = '4c3529f2e5efe86ab3911284e8154713'),
   ('0196 payment_asks_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('payment_asks_push()')) = '3bc2702853587e12abd01db06b026cef'),
-  ('0196 receive_payment', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) = '3c8d23041aca60d6cab874668eec0d6d'),
+  ('0196 receive_payment', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('receive_payment(uuid, text, numeric, text, bigint[], bigint, text, text, date, text, text)')) = '1a40100e035c9a9996652a92b64e512d'),
   ('0196 counter_sale', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('counter_sale(uuid, bigint, jsonb, text, numeric, text, text)')) = '6aa76ba4bc212df0e5c3d31e534fca19'),
   ('0196 apply_momo_payment', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('apply_momo_payment(bigint)')) = '7ec4acbf5c1a6c595d1749dc7cb3308b'),
-  ('0196 ow_correct_payment', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) = '09cb4d3fae3ccbaccbdc1ac899c0d00f'),
+  ('0196 ow_correct_payment', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_payment(uuid, bigint, text, numeric, date, text, bigint, boolean, boolean, text, uuid, text)')) = 'b4e3fc416d150074c450a1201f3609bb'),
   ('0196 ow_settle_over', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_over(uuid, bigint, text, uuid, text)')) = '9b20cbf12e2c06ae0089a89704d201fb'),
   ('0196 void_with_money', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('void_with_money(uuid, bigint, text, text)')) = '8ad659868707076fdf936c41fae18e81'),
   ('0196 ow_settle_void_money', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_settle_void_money(uuid, saved_quotes, text, text, text)')) = '696b7ce69f886170925551b49ee143c2'),
@@ -3653,8 +3679,8 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0196 ow_ref_put', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_ref_put(uuid, cash_txns, text, text)')) = 'b9a1ef728254123b453f6f9df92234d4'),
   ('0196 ow_corrected_words', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_corrected_words(uuid, text, bigint, cash_txns, numeric, date, text, bigint, boolean, boolean, text)')) = '35c8ee4477c93e658aa9ecec7cbe7244'),
   ('0196 ow_tell_corrected', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_tell_corrected(uuid, uuid, text, text, bigint, bigint, uuid)')) = '34f08043bf6783b870b0813e6a937cd2'),
-  ('0196 ow_correct_loose', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text)')) = 'dd9d17e1cec0b8ed705d3a3d28186e26'),
-  ('0196 mark_sent', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) = '32c4fdabecfe4cb475d1cb79b974f83b'),
+  ('0196 ow_correct_loose', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_correct_loose(uuid, bigint, numeric, date, text, bigint, boolean, text, boolean, text)')) = 'f2382a0eba207e5cd41a6c253242d414'),
+  ('0196 mark_sent', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('mark_sent(uuid, text, text, text)')) = 'f61e95e30d6e031294b8d6375a861efe'),
   ('0196 ow_refund_due', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_refund_due(uuid, text, bigint, numeric, text, bigint)')) = '94f6489cd8dc0601c40d199120162565'),
   ('0196 ow_refund_drop', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_refund_drop(uuid, bigint)')) = '5a4407c517c01712722a08b758995d4d'),
   ('0196 pay_refund', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('pay_refund(uuid, uuid, text, text)')) = '29f2f5852e3383737595fca3c746fc40'),

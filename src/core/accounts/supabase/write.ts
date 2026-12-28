@@ -52,9 +52,19 @@ async function log(c: Ctx, task: string, what: string, amount: UGX | null, ref: 
 
 export async function takePayment(c: Ctx, a: TakeIn, key?: string): Promise<void> {
   const ref = a.account === 'cash' ? '' : a.ref.trim().slice(0, 40);
+  // Change on ticked bills is what those bills don't take: 0196 leaves an older balance alone ('change_picks').
+  const back = a.over === 'change' && a.picks != null && a.orderId == null;
   await call(c, 'receive_payment', {
-    p_customer_id: a.orderId != null ? null : a.customerId, p_amount: Math.round(a.amount), p_method: a.account, p_picks: a.picks, p_order_id: a.orderId, p_ref: ref || null, p_over: a.over,
-  }, key, () => receivePayment(c.sb, c.s, { customerId: a.customerId, orderId: a.orderId, amount: a.amount, method: a.account, picks: a.picks, ref, over: a.over || undefined } as Parameters<typeof receivePayment>[2]));
+    p_customer_id: a.orderId != null ? null : a.customerId, p_amount: Math.round(a.amount), p_method: a.account, p_picks: a.picks, p_order_id: a.orderId, p_ref: ref || null, p_over: back ? 'change_picks' : a.over,
+  }, key, () => receivePayment(c.sb, c.s, { customerId: a.customerId, orderId: a.orderId, amount: back ? Math.min(a.amount, pickedLeft(c.b, a)) : a.amount, method: a.account, picks: a.picks, ref, over: a.over || undefined } as Parameters<typeof receivePayment>[2]));
+}
+
+/** What is left on the ticked bills: before 0196, only that is sent, so the change is on nothing. */
+function pickedLeft(b: AccountsBooks, a: TakeIn): UGX {
+  const cust = b.customers.find((x) => x.id === a.customerId), picks = a.picks || [];
+  const left = cust ? owingOf(b, cust, dayOf(b.at)).bills.filter((x) => picks.includes(x.id)).reduce((s, x) => s + x.left, 0) : 0;
+  if (!(left > 0)) throw dataError('refused', 'Nothing is left to pay on that bill', '22023');
+  return left;
 }
 
 export async function correct(c: Ctx, a: CorrectIn, key?: string): Promise<void> {
@@ -62,8 +72,8 @@ export async function correct(c: Ctx, a: CorrectIn, key?: string): Promise<void>
   if (o && no == null) throw dataError('refused', 'That payment is not on this bill any more', 'P0002');
   const args = {
     p_order_id: o ? o.id : null, p_payment_id: String(o ? no : a.paymentId), p_amount: a.amount ?? null, p_date: a.day ?? null, p_account: a.account ?? null,
-    // The opening balance is no order: money on no bill comes off it first (owing.ts).
-    p_move_to: open ? null : a.moveTo ?? null, p_to_deposit: !!o && (open || !!a.toDeposit), p_remove: !!a.remove,
+    // The opening balance is no order: money on no bill comes off it first (owing.ts). A receipt from nobody goes on the asked customer's account.
+    p_move_to: open ? null : a.moveTo ?? null, p_to_deposit: open || !!a.toDeposit, p_remove: !!a.remove,
   };
   await call(c, 'ow_correct_payment', { ...args, p_ref: a.ref ?? null, p_ask: a.askId ?? null }, key, async () => {
     if (!o) throw needs0196('A payment with no bill');

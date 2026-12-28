@@ -650,6 +650,8 @@ with m(no, migration, kind, name, col) as (values
   ('0196', '0196_accounts_money', 'table', 'refunds_due', ''),
   ('0196', '0196_accounts_money', 'column', 'cash_txns', 'ref'),
   ('0196', '0196_accounts_money', 'column', 'cash_days', 'gap'),
+  ('0196', '0196_accounts_money', 'column', 'cash_days', 'reopened_at'),
+  ('0196', '0196_accounts_money', 'column', 'statements_sent', 'sent_by'),
   ('0196', '0196_accounts_money', 'column', 'payment_asks', 'outcome'),
   ('0196', '0196_accounts_money', 'column', 'payment_asks', 'answer')
 ), found as (

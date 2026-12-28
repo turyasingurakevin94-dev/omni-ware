@@ -75,6 +75,7 @@ const split = (cash, momo, bank) => ({ cash, momo, bank });
     eq(O.limitPlan(b, b.customers.find((c) => c.id === 'c-ggaba'), d.now()), { owes: 1615000, order: { id: 553, amount: 775000 }, would: 2390000, limit: 2000000, choices: [2500000, 3000000, 4000000], picked: 3000000 }, 'Ggaba’s limit: would owe 2,390,000, ask for 3,000,000');
     const take = O.takePlan(who(d, 'c-kyaligonza'), 860000, [487]);
     eq([take.before, take.after, take.over], [2310000, 1450000, 0], 'Take 860,000: owes 2,310,000 → 1,450,000');
+    eq(O.takePlan({ owes: 300, bills: [{ id: 0, left: 100 }, { id: 9, left: 200 }] }, 250, null).bills.map((x) => x.pays), [50, 200], 'bills first, the opening balance last, as the server pays them');
     eq(O.takePlan(who(d, 'c-kyaligonza'), 500000, null).bills.map((x) => x.left), [950000, 860000], 'another amount goes on the oldest bill first');
   }
 

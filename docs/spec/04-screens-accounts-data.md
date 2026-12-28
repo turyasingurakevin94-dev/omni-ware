@@ -12,9 +12,9 @@ Every function: first argument `p_shop_id uuid`; last argument `p_key text defau
 
 | App's name | Function | Arguments after the shop | Books |
 |---|---|---|---|
-| `takePayment` | `receive_payment` | as 0169 | money in, on the bills it pays |
+| `takePayment` | `receive_payment` | as 0169, and `p_over` may be 'change_picks': what the ticked bills do not take is handed back, and an older balance is left alone unless it was ticked (0). The app sends it for change on ticked bills; plain 'change' stays as the old Sales app uses it (the rest goes on the older balance first) | money in, on the bills it pays |
 | (Sales) | `counter_sale` | as 0155 | money in and the sale |
-| `correct` | `ow_correct_payment` | as 0165, then `p_ref text default null`, `p_ask uuid default null`. With `p_order_id` null, `p_payment_id` is a receipt that has no bill yet | one payment moved or changed; the ask closed "Corrected" |
+| `correct` | `ow_correct_payment` | as 0165, then `p_ref text default null`, `p_ask uuid default null`. With `p_order_id` null, `p_payment_id` is a receipt that has no bill yet; with `p_to_deposit` it goes on the account of the customer the ask names | one payment moved or changed; the ask closed "Corrected" |
 | `keepAsk` | `keep_payment_ask` | `p_ask uuid`, `p_why text default null` | nothing: the ask closed "Kept as it was" ("Still owed" for already paid) |
 | `settleOver` | `ow_settle_over` | as 0165, then `p_ask uuid default null` | change out, or a deposit; the ask closed |
 | `billSent` | `mark_sent` | `p_kind text` ('bill', 'statement'), `p_id text` (order id, or customer id) | no money: the one record that it went, seen by Sales too |
@@ -154,3 +154,4 @@ None was picked silently; each is Kevin's to change.
 | 4 | `record_bill` closes the Buyer's paper only when it names a trip | the app closes any other paper after the bill is recorded |
 | 5 | A day opened again keeps its old count, and the next day opens on it until it is closed again | as 0196 does it |
 | 6 | Closes from before 0196 kept the drawer only: cash that was with the Buyer then is in no later figure | as 0196 does it |
+| 7 | A payment with no bill ticked, from a customer who also has an opening balance: `core/money.ts splitPayment` walks the opening balance by its day, `receive_payment` pays the bills first and the opening balance last | the server's rule, as written in [02](02-money.md) (`owed.ts payOrder`), on the screen too |

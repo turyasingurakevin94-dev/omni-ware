@@ -9,7 +9,7 @@ import type { Row } from '../../supabase/client.ts';
 import { addDays, monthOf } from '../../time.ts';
 import type { Day, Ms, UGX } from '../../types.ts';
 import { loanNext } from '../loan.ts';
-import type { AccountsBooks, BillLine, Consigned, DayOff, Loan, Rent, SupplierBill, Wage } from '../types.ts';
+import type { AccountsBooks, BillLine, Consigned, DayOff, LineKind, Loan, Rent, SupplierBill, Wage } from '../types.ts';
 import { WAGE_DAYS, wageWith } from '../wages.ts';
 import type { Raw } from './read.ts';
 
@@ -96,6 +96,21 @@ function loanOf(l: Row): Loan {
     repayments: list(l.payload && l.payload.repayments).map((x) => ({ date: x.date ? day(x.date) : null, amount: num(x.amount) })),
   });
   return { id: str(l.id), lender: str(l.lender) || 'Loan', months, ratePct, startedOn, left, next };
+}
+
+/** Who a line of the book paid or was paid by, where the words on it can't say it. */
+export interface Whose { who: string; kind?: LineKind }
+
+/** By receipt, from the rows each payment was written on: a month's wage or rent, a loan, a bonus, an asset, goods left with us. */
+export function whoOf(raw: Raw): Map<number, Whose> {
+  const out = new Map<number, Whose>(), put = (id: unknown, who: unknown, kind?: LineKind) => { if (id != null && str(who)) out.set(num(id), { who: str(who), ...(kind ? { kind } : {}) }); };
+  const name = (rows: Row[], id: unknown, key = 'name') => { const r = rows.find((x) => str(x.id) === str(id)); return r && r[key]; };
+  raw.dues.forEach((d) => list(d.payload && d.payload.payments).forEach((p) => put(p.cashTxnId, d.kind === 'rent' ? name(raw.rents, d.ref_id, 'landlord') : name(raw.staff, d.ref_id))));
+  raw.loans.forEach((l) => { put(l.cash_txn_id, l.lender); list(l.payload && l.payload.repayments).forEach((p) => put(p.cashTxnId, l.lender)); });
+  raw.claims.forEach((c) => put(c.cash_txn_id, name(raw.agents, c.agent_id)));
+  raw.assets.forEach((a) => { put(a.cash_txn_id, a.name); put(a.disposal_cash_txn_id, a.name); });
+  raw.bills.filter((b) => b.payload && b.payload.consignSettlement).forEach((b) => list(b.payload.payments).forEach((p) => put(p.cashTxnId, name(raw.suppliers, b.payload.supplierId) || b.payload.supplierName, 'consignor')));
+  return out;
 }
 
 type Paying = Pick<AccountsBooks, 'suppliers' | 'bills' | 'consigned' | 'wages' | 'rents' | 'loans' | 'assets' | 'agents' | 'bonuses'>;
