@@ -40,7 +40,8 @@ function priceAsks(x: Ctx, q: Q): Ask[] {
     const typed = num(it.sellPrice) > 0 ? whole(it.sellPrice) : null;
     if (counter) return [{ ...base(`counter:${id}:${idx}`, at, asker || x.staffOf(q.takenBy), id, true), kind: 'counter', idx, asked: typed ?? priceNow(it, x.pb) }];
     const was = costWas(it), k = kindOf(it, x.pb);
-    return [{ ...base(`price:${id}:${idx}`, at, asker, id), kind: 'price', mode: was != null ? 'up' : k === 'under' ? 'under' : 'coming', idx, asked: typed, costWas: was }];
+    // A price nobody typed is not one Sales asked for: the Buyer's cost came in, and the Manager sets the price (D-2).
+    return [{ ...base(`price:${id}:${idx}`, at, asker, id), kind: 'price', mode: was != null ? 'up' : k === 'under' && typed != null ? 'under' : 'coming', idx, asked: typed, costWas: was }];
   });
 }
 

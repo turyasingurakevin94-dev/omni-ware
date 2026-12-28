@@ -196,6 +196,13 @@ function seed() {
   t.check(under && under.mode === 'under' && under.asked === 40000 && under.askerId === 'grace' && under.at === NOW - 65 * MIN, 'D-1: Grace\'s tagged price under the shop\'s → under, asked by Grace');
   const coming = ask('price:562:0');
   t.check(coming && coming.mode === 'coming' && coming.askerId === null, 'D-2: no cost, no price, untagged → coming, the app spotted it');
+  {
+    // Sales sent it with no price (no cost was known); the Buyer has brought the cost since, and the shop has a markup.
+    const x = seed(), o = x.db.tables.saved_quotes.find((r) => r.id === 555);
+    Object.assign(o.payload.items[0], { sellPrice: null, priceNote: 'nocost', priceAsk: true });
+    const a = booksOf(await readSnapshot(x.sb, S, NOW), S, NOW).asks.find((r) => r.key === 'price:555:0');
+    t.check(a && a.mode === 'coming' && a.asked === null && a.askerId === 'grace', 'D-2: a price nobody typed is still coming once the cost is in, never "under the shop\'s price" asked by Grace');
+  }
   const counter = ask('counter:570:0');
   t.check(counter && counter.kind === 'counter' && counter.standing && counter.asked === 40000 && !ask('price:570:0'), 'D-4: a counter sale is a counter ask, standing');
   const cr = ask('credit:553');
