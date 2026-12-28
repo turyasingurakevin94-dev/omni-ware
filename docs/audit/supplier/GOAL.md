@@ -38,7 +38,7 @@ An ask from the shop, from the moment it reaches the supplier to the moment the 
 
 ## Done when
 
-- [ ] every Supplier page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens;
+- [x] every Supplier page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens;
 - [x] the hand-off board names a push or message and one agreed word for every hand-off, and the Supplier pages use only those words;
 - [x] no Supplier page shows a customer, a selling price or a margin;
 - [x] every push or server function that doesn't exist yet is listed, ready for one migration after approval;
@@ -56,6 +56,6 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | 2. Hand-off map | **Done.** 27 hand-offs in [handover.md](handover.md): one word each, 16 pushes to add, 2 to reword, the migration's parts, and the changes each shop app needs |
 | 3. The supplier's day from first principles | **Done.** [flow.md](flow.md): 73 taps → 41 for 12 jobs, both sides, against the cheaper of WhatsApp and a call. First time in stays at 3, with nothing to type |
 | 4–5. Pages on the new canvas | **Done.** [Supplier — Agent language](https://claude.ai/artifact/AEMFzUe5Ps19ekXQebKXZo): hand-offs, the day, Today (7 phones), Prices (4), Money (4), scores. Source: `docs/canvas/supplier-agent/` |
-| 6. Scores | **Last check running.** Round 8, an independent reviewer from the rendered screens: 9.34 against the Agent app's 8.94; no phone under its Agent screen on any measure. A last check of three retouched phones is running. Every round is in `docs/canvas/supplier-agent/review/` |
+| 6. Scores | **Done.** Nine rounds with an independent reviewer, from the rendered screens. Last: 9.35 against the Agent app's 8.94; no phone under its Agent screen on any measure. Every round is in `docs/canvas/supplier-agent/review/` |
 | **Kevin's approval** | **Waiting.** Nothing is built, no migration is written, no other app is touched. Questions: handover.md section 6 |
 | 7. Build (after approval) | — |
