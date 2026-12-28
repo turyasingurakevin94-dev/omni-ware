@@ -1,7 +1,7 @@
 /*
  * The Sourcing app (docs/spec/04-screens-sourcing-data.md, the canvas "Sourcing — Agent language",
  * docs/canvas/sourcing-agent/, built to BUILD.md there). Built by tools/build-app.js into
- * next/sourcing.html; the old sourcing.html at the root stays as it is (frozen). ?demo opens the
+ * sourcing.html at the root (switched 2026-12-28; the old page is old/sourcing.html). ?demo opens the
  * sample day (src/core/sourcing/demo, &state=0930|1310|1730 …); &push=<kind>&id=… taps a push.
  */
 import { render } from 'preact';

@@ -1,14 +1,18 @@
 name: Build sourcing app (Android)
 
-# The sourcing app is sourcing.html inside a native shell (apps/sourcing). Every
-# change to either is built, and Android hands back an installable debug
-# APK under the run's Artifacts.
+# The sourcing app is the new Sourcing app (sourcing.html at the root, built from
+# src/apps/sourcing; switched 2026-12-28, docs/rebuild.md) inside a native shell
+# (apps/sourcing). Every change to either is built, and Android hands back an
+# installable debug APK under the run's Artifacts. Installed phones then keep
+# current by the page's own live update (src/native/update.ts).
 
 on:
   push:
     branches: [main]
     paths:
       - 'sourcing.html'
+      - 'sourcing-demo.js'
+      - 'src/**'
       - 'apps/sourcing/**'
       - '.github/workflows/build-sourcing-app.yml'
   workflow_dispatch: {}
@@ -29,7 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: Build www from sourcing.html
+      - name: Build www from the built sourcing.html
         run: npm run build
       - run: npx cap sync android
       - name: Build debug APK

@@ -33,7 +33,7 @@ const g = fn('cash_txns_accounts_guard');
 t.check(/if tg_op = 'INSERT' then\s*if cash_day_is_closed\(new\.shop_id, new\.date\) then\s*raise exception 'That day is closed\. Reopen it from Days first\.'/.test(g), 'an Accounts login cannot insert a line on a closed day');
 t.check(/create trigger cash_txns_accounts_guard before insert or update on cash_txns/.test(sql), 'the guard runs on insert and update');
 
-const sourcing = read('sourcing.html');
+const sourcing = read('old/sourcing.html');
 t.check(/function mergeRequests\(server, local\)\{/.test(sourcing) && /const cur = await sb\.from\('sourcing_leads'\)\.select\('requests'\)\.eq\('shop_id', S\.shopId\)\.eq\('id', l\.id\)\.maybeSingle\(\);\s*if \(cur\.error\) throw cur\.error;\s*if \(cur\.data\) l\.requests = mergeRequests\(cur\.data\.requests, l\.requests\);/.test(sourcing), "sourcing: a lead's requests are merged with the server's before the save");
 {
   const src = sourcing.slice(sourcing.indexOf('function mergeRequests(server, local){'), sourcing.indexOf('async function saveLead(l){'));

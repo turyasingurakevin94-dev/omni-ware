@@ -13,8 +13,8 @@
  *                                            at the root: the Store is switched (docs/rebuild.md)
  *   node tools/build-app.js manager          manager.html, manager-demo.js
  *                                            at the root: the Manager is switched (docs/rebuild.md)
- *   node tools/build-app.js sourcing         next/sourcing.html, next/sourcing-demo.js
- *                                            (the old sourcing.html at the root stays, frozen, until the switch)
+ *   node tools/build-app.js sourcing         sourcing.html, sourcing-demo.js
+ *                                            at the root: Sourcing is switched (docs/rebuild.md)
  *   node tools/build-app.js sales --check    builds in memory; fails if any file differs or is over its budget
  *
  * The page is one self-contained file, like the old apps: the script and the
@@ -69,10 +69,12 @@ const ROLES = {
     lazy: [], sw: null, dir: '',
   },
   // The new Sourcing app (docs/canvas/sourcing-agent/BUILD.md, docs/spec/04-screens-sourcing-data.md): one page, no lazy
-  // tabs yet; the demo on ?demo. Not switched: built to next/, beside the old root sourcing.html.
+  // tabs yet; the demo on ?demo.
+  // Switched (docs/rebuild.md, 2026-12-28): built to the root, sourcing.html and sourcing-demo.js;
+  // the old page is old/sourcing.html.
   sourcing: {
     title: 'Sourcing', theme: '#16203C', manifest: '/manifest-sourcing.json', demo: 'src/core/sourcing/demo/entry.ts', parts: null,
-    lazy: [], sw: null,
+    lazy: [], sw: null, dir: '',
   },
   // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
   // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.

@@ -22,9 +22,10 @@ const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'own
 // The Buyer and the Store ship the new apps (their old pages went on 2026-12-24): only their shells are checked here;
 // their sign-up and tapped pushes are in test/buyer-native-app.test.js, test/buyer-pushes.test.js and
 // test/store-native-app.test.js (the shared src/core/supabase/push.ts). The Manager is switched too: these read its
-// old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js.
+// old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js. The same for
+// Sourcing (old/sourcing.html; test/sourcing-native-app.test.js).
 const NEW = ['buyer', 'store'];
-const pageOf = (a) => (a === 'manager' ? 'old/manager.html' : `${a}.html`);
+const pageOf = (a) => (a === 'manager' || a === 'sourcing' ? `old/${a}.html` : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
