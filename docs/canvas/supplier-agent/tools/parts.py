@@ -58,16 +58,17 @@ def face_head(who, title, sub, mins=None, lead="", s=48):
 TONE = {"Yes": (GOOD, "#fff", "check"), "Have it": (GOOD, "#fff", "check"), "Same": (GOOD, "#fff", "check"), "New price": (NAVY, "#fff", "tag"), "Price": (NAVY, "#fff", "tag"), "Short": (WARN, "#fff", "minus"), "Out": (REDSOFT, REDDEEP, "ban")}
 
 
-def switch(on="Yes", words=("Yes", "Out"), wide=False, state=""):
+def switch(on="Yes", words=("Yes", "Out"), wide=False, state="", compact=False):
     """One tap: the answer | Out, one size everywhere, a picture on both halves. The lit half says the answer itself: Yes and Same green,
-    New price navy (Price when the item had none), Short amber, Out red-soft. wide = the same switch across its own row. state: '' | pressed | off | busy."""
+    New price navy (Price when the item had none), Short amber, Out red-soft. wide = the same switch across its own row.
+    compact = for a long list: the picture only on the lit half, still 44px to the thumb. state: '' | pressed | off | busy."""
     words = (on if on in TONE and on != "Out" else words[0], words[1])
     def b(w):
         a = w == on; bg, fg, icn = TONE[w]
         st = f"background: {bg}; color: {fg}" if a else f"background: {'#DAD5CA' if state == 'pressed' else 'transparent'}; color: {INK}"
         if state == "off": st = f"background: transparent; color: {SOFT}"
         if state == "busy" and a: icn, st = "spin", f"background: {NAVY2}; color: #fff"
-        return f'<button type="button" aria-pressed="{str(a).lower()}"{" disabled" if state in ("off", "busy") else ""} style="{"flex: 1" if wide else "padding: 0 6px 0 5px"}; font-size: 14px; height: 44px; border: 0; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; {st}">{ic(icn, 14, 2.8)}{w}</button>'
+        return f'<button type="button" aria-pressed="{str(a).lower()}"{" disabled" if state in ("off", "busy") else ""} style="{"flex: 1" if wide else "min-width: 44px; padding: 0 6px" if compact else "padding: 0 6px 0 5px"}; font-size: 14px; height: 44px; border: 0; border-radius: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; {st}">{"" if compact and not a else ic(icn, 14, 2.8)}{w}</button>'
     return f'<div role="group" style="flex: {"1" if wide else "none"}; display: flex; gap: 2px; padding: 2px; border-radius: 14px; background: {TILE}">{b(words[0])}{b(words[1])}</div>'
 
 

@@ -239,11 +239,11 @@ Same language, for someone outside the shop who mostly answers. Drawn on the "Su
 **What happens next**
 - **Step track**: the agreed words as steps: done solid, the latest one ringed, later ones dashed. Nothing is ringed before it has happened. The money is a line of its own under the track, never a step of the goods · Track.
 - **Count cells**: one cell per piece asked; empty cells are what is short · Goal bar.
-- **Counts at each hand**: the same goods as they said, as collected, as checked in; bars that end level agree · Order money bar.
+- **Counts at each hand**: the same goods as they said, as collected, as checked in; drawn as cells to true scale, so ends that are level agree · Order money bar.
 
 **Prices and goods**
 - **Shelf counts**: Asked, Have it and Out as three small counts that filter the list · Filter chips.
-- **Have it / Out**: a two-word switch; the word that is on is the state · Pay method tiles.
+- **Have it / Out**: the same two-word switch on every row of the list, one tap, no opening; the lit half is the state · Pay method tiles.
 - **Unit cells**: one cell per piece left with the shop, green with a tick once sold · Goal bar.
 
 **Money**

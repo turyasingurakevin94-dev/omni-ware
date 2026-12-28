@@ -60,30 +60,21 @@ def track(end, sent=False):
     return card(t.replace(clock, k.av("ML", 28)), pad="13px 4px 11px")
 
 
-CHIP = f'<span style="display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px 0 6px; border-radius: 999px; background: {k.REDSOFT}; color: {k.REDDEEP}; font-size: 13px; font-weight: 700">{ic("ban", 13, 2.8)}Out</span>'
-
-
-def do_btn(w, state=""):
-    """The one thing they can do to the item, in one tap: Out on what they have, Have it on what is out."""
-    c, b, bg, i = {"": (INK, k.DASH, "#fff", "ban" if w == "Out" else "check"), "pressed": (INK, k.DASH, "#DAD5CA", "ban"), "off": (SOFT, LINE, TILE, "ban"), "busy": ("#fff", k.NAVY2, k.NAVY2, "spin")}[state]
-    return f'<button type="button"{" disabled" if state in ("off", "busy") else ""} style="flex: none; width: 94px; height: 44px; box-sizing: border-box; border: 1px solid {b}; border-radius: 999px; background: {bg}; color: {c}; font-size: 14px; font-weight: 700; padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap">{ic(i, 15, 2.6)}{w}</button>'
-
-
 def price_row(p, out=None, state="", saved="", sub=""):
-    """A line like the ask's: tile · name, its price ✎ and age · one button. The name and the price open New price."""
+    """A line like the ask's: tile · name, its price ✎ and age · Have it | Out, the lit half is how it stands. The name and the price open New price."""
     out = p[5] == "Out" if out is None else out
     d = days(p[4])
-    fig = row(mono(n(p[3]), 14, 600, SOFT if out else INK, "letter-spacing: -.02em"), "" if p[2] == "pc" else txt(f"/{p[2]}", 13, 600, SOFT, "margin-left: -4px"), f'<span style="display: flex; color: {INK}">{ic("edit", 15, 2.5)}</span>',
-              CHIP if out else "" if saved else txt("· today" if d == 0 else f"· {d} days", 13, 600, SOFT, "white-space: nowrap"), gap=5)
-    ok = row(k.av("ML", 22), txt("Price saved", 13, 700, GOOD, "white-space: nowrap"), mono(saved, 13, 500, SOFT), gap=5) if saved else ""
-    open_ = f'<button type="button" aria-label="{p[0]}: new price" style="flex: 1; min-width: 0; min-height: 50px; border: 0; background: none; padding: 0; color: {INK}; text-align: left; display: flex; align-items: center; gap: 8px">{tile(p[1], "plain" if out else "blue", 40)}{col(txt(p[0], 15, 700, INK, "white-space: nowrap; letter-spacing: -.02em; line-height: 18px"), sub or fig, ok, gap=3)}</button>'
-    return row(open_, do_btn("Have it" if out else "Out", state), gap=6, extra="min-height: 50px")
+    fig = row(pt.struck(WAS, 13) if saved else "", mono(n(p[3]), 15, 600, SOFT if out else INK, "letter-spacing: -.03em"), "" if p[2] == "pc" else txt(f"/{p[2]}", 13, 600, SOFT, "margin-left: -4px"), f'<span style="display: flex; color: {INK}">{ic("edit", 15, 2.5)}</span>',
+              "" if saved else txt("today" if d == 0 else f"{d} days", 12, 600, SOFT, "white-space: nowrap"), gap=5)
+    open_ = f'<button type="button" aria-label="{p[0]}: new price" style="flex: 1; min-width: 0; min-height: 50px; border: 0; background: none; padding: 0; color: {INK}; text-align: left; display: flex; align-items: center; gap: 8px">{tile(p[1], "plain" if out else "blue", 40)}{col(txt(p[0], 14, 700, INK, "white-space: nowrap; letter-spacing: -.02em; line-height: 18px"), sub or fig, gap=3)}</button>'
+    line = row(open_, pt.switch("" if state == "off" else "Out" if out else "Have it", ("Have it", "Out"), state=state, compact=True), gap=4, extra="min-height: 50px")
+    return line + (row(k.av("ML", 22), txt("Price saved", 13, 700, GOOD, "white-space: nowrap"), mono(saved, 13, 500, SOFT), gap=5, extra="padding: 1px 0 3px 48px") if saved else "")
 
 
 def list_card(rows, cut=False):
     """One card of whole rows. cut = it goes on under the tab bar, so it has no end."""
     edge = "border-radius: 16px 16px 0 0; border-bottom: 0" if cut else "border-radius: 16px"
-    return f'<div style="background: #fff; border: 1px solid {LINE}; {edge}; overflow: hidden">' + "".join(f'<div style="padding: 7px 12px; {"border-top: 1px solid " + LINE if i else ""}{"; background: " + GOODBG if "Price saved" in x else ""}">{x}</div>' for i, x in enumerate(rows)) + '</div>'
+    return f'<div style="background: #fff; border: 1px solid {LINE}; {edge}; overflow: hidden">' + "".join(f'<div style="padding: 7px 10px; {"border-top: 1px solid " + LINE if i else ""}{"; background: " + GOODBG if "Price saved" in x else ""}">{x}</div>' for i, x in enumerate(rows)) + '</div>'
 
 
 def prices_hero(find=False):
@@ -92,7 +83,9 @@ def prices_hero(find=False):
 
 
 def list_head(offer=False):
-    return row(txt("Your prices", 17, 700), mono(COUNT, 15, 600, SOFT, "flex: 1"), pill("Offer an item", "line", "tag", 44, "padding: 0 13px 0 11px") if offer else ic("chev", 18, 2.2, SOFT), gap=8, extra="padding: 0 4px; min-height: 24px")
+    """The heading says once who hears a tap in this list."""
+    return row(txt("Your prices", 17, 700, INK, "white-space: nowrap"), mono(COUNT, 15, 600, SOFT), pt.gets("Moses", on=False), '<span style="flex: 1"></span>',
+               pill("Offer", "line", "tag", 44, "padding: 0 13px 0 11px", "Offer an item") if offer else ic("chev", 18, 2.2, SOFT), gap=7, extra="padding: 0 4px; min-height: 28px")
 
 
 SUB = f"Sourcing · {ASKS} prices"
@@ -116,12 +109,16 @@ QUICK = ("+1,000", "+2,000", "+3,000")
 assert NOW - WAS == 2_000
 
 
-def edit(new=NOW, focus="price"): return pt.editor(CNAME, gut[1], 0, "", WAS, new=new, focus=focus, only_price=True, words=("Same", "Out"), h=66)
+# the pad leaves 362px: the switch loses its 2px rim here, never its 44px, so all three lines show whole
+TRACK, FLUSH = "gap: 2px; padding: 2px; border-radius: 14px", "gap: 2px; border-radius: 12px"
+
+
+def edit(new=NOW, focus="price"): return pt.editor(CNAME, gut[1], 0, "", WAS, new=new, focus=focus, only_price=True, words=("Same", "Out"), h=64).replace("flex-direction: column; gap: 8px", "flex-direction: column; gap: 6px", 1).replace(TRACK, FLUSH)
 
 
 def lines2(new=NOW, focus="price"):
-    """The three lines in their order; the one they touch opens where it stands. The last runs under the pad: it scrolls."""
-    flat = lambda c: f'<div style="background: #fff; border-radius: 16px; padding: 0 10px">{price_line(c, h=56).replace("padding: 4px 0;", "padding: 2px 0;", 1)}</div>'
+    """The three lines in their order; the one they touch opens where it stands."""
+    flat = lambda c: f'<div style="background: #fff; border-radius: 16px; padding: 0 10px">{price_line(c, h=48).replace("padding: 4px 0;", "padding: 0;", 1).replace("min-height: 52px", "min-height: 48px", 1).replace(TRACK, FLUSH)}</div>'
     return [edit(new, focus) if c is gut else flat(c) for c in CHECK]
 
 
@@ -132,7 +129,7 @@ def foot2(sl, pad=True, mode="inline", on="+2,000", who="Moses"):
     return pt.foot(sl, who, extra=pt.typed(QUICK, on) if pad else "", mode=mode)
 
 
-p2 = k.phone(k.body(head2(), k.body(*lines2(), gap=12, pad="0"), gap=12, pad="8px 16px 0"), foot2(pt.slide(SEND_W), mode="dock"))
+p2 = k.phone(k.body(head2(), k.body(*lines2(), gap=8, pad="0"), gap=8, pad="12px 16px 0"), foot2(pt.slide(SEND_W), mode="dock"))
 
 
 # ── 3 · an item Moses wants ──────────────────────────────────────────────────
@@ -147,7 +144,7 @@ def item(v=ITEM["price"], on="Price", focus="price"):
 
 ITEM_TOTAL = ITEM["qty"] * ITEM["price"]
 assert ITEM_TOTAL == 420_000
-SI = f'New price · {n(ITEM["price"])}'
+SI = f'Price · {n(ITEM["price"])}'
 p3 = k.phone(k.body(pt.face_head("ML", "Moses asks", "Sourcing · 1 item", mins(ITEM_AT, ITEM_T), X, 44), item(), track("Listed"), gap=12, pad="12px 16px 0"),
              pt.foot(pt.slide(SI), "Moses", money=ITEM_TOTAL, extra=k.keypad(52, True), mode="dock"))
 
@@ -201,15 +198,15 @@ s3 = k.states({
     "default": item() + idock(pt.slide(SI), money=ITEM_TOTAL), "pressed": item() + idock(pt.slide(SI, "pressed"), money=ITEM_TOTAL),
     "disabled": item(0) + idock(pt.slide("Price or Out?", "off"), ""), "sending": item(focus="") + idock(busy(), ""),
     "success": pt.done(SI, "Moses") + track("Listed", True), "error": pt.error() + item(focus="") + idock(pt.SEND_AGAIN(), ""),
-    "offline": kept(tile("valley", "blue", 44), f'New price {n(ITEM["price"])}', ITEM["name"]), "empty": clear},
+    "offline": kept(tile("valley", "blue", 44), SI, ITEM["name"]), "empty": clear},
     {**NOTES, "default": "the pad is above the slide, as on the phone", "disabled": "nothing typed yet", "error": "the price stays typed", "empty": "Moses wants nothing new"})
 one = lambda **a: list_card([price_row(FL, **a)])
-nope = row(tile("alert", "bad", 40), grow(txt(FL[0], 15, 700, INK, "white-space: nowrap; line-height: 18px"), row(CHIP, txt("Not sent", 13, 700, BAD, "white-space: nowrap"), gap=6), gap=3), pill("Try again", "navy", "retry", 44, "padding: 0 14px 0 12px"), gap=8, extra="min-height: 50px")
+nope = row(tile("alert", "bad", 40), grow(txt(FL[0], 15, 700, INK, "white-space: nowrap; line-height: 18px"), txt("Not sent", 13, 700, BAD), gap=3), pt.switch("Out", ("Have it", "Out"), compact=True).replace(f"color: {k.REDDEEP}", f"color: {k.REDDEEP}; box-shadow: inset 0 0 0 1.5px {k.REDDEEP}"), gap=8, extra="min-height: 50px") + f'<div style="display: flex; flex-direction: column; padding: 8px 0 4px">{pill("Try again", "navy", "retry")}</div>'
 s4 = k.states({
-    "default": one(), "pressed": one(state="pressed"), "disabled": one(state="off", sub=txt("Loading", 13, 600, SOFT)), "sending": one(state="busy"),
+    "default": one(), "pressed": one(state="pressed"), "disabled": one(state="off", sub=txt("Loading", 13, 600, SOFT)), "sending": one(out=True, state="busy"),
     "success": pt.done(OUT_W, "Moses") + one(out=True), "error": list_card([nope]),
     "offline": kept(tile(FL[1], "plain", 44), "Out", FL[0]), "empty": k.empty("tag", "No prices yet") + pill("Offer an item", "line", "tag")},
-    {"default": "one tap, nothing opens", "pressed": "Out darkens", "disabled": "the list is still coming", "sending": "the row holds its place", "success": "10 s to undo · Have it takes its place", "error": "Out is kept", "offline": "kept on this phone · Undo", "empty": "a new supplier"})
+    {"default": "one tap, nothing opens", "pressed": "Out darkens", "disabled": "the list is still coming", "sending": "the row holds its place", "success": "10 s to undo", "error": "Out is kept", "offline": "kept on this phone · Undo", "empty": "a new supplier"})
 
 # New price (the price ✎ of a row) and Offer an item: one typed price, one slide
 npw, ofw = f"New price · {n(NP)}", f"Offer · {n(OFFER[1])}"
@@ -239,4 +236,4 @@ main = col(phones, title("1", "All same · slide"), s1, title("2", "One changed 
 bars = k.taps([(handoffs.B[x][1], *TT(x)) for x in ("same", "newprice", "item", "stock")])
 top = col(k.ids("Comes in", [("12 15", "Asked"), (14, "Price saved · Old price kept"), (18, "Listed · Not listed")], "in"),
           k.ids("Goes back", [(12, "All same"), ("13 15 27", "New price"), ("15 16", "Out"), (17, "Offered")], "out"), gap=8, extra="align-items: flex-end")
-print(k.board("Prices", "Prices", "supplier.html · tab 2 of 3 · Namanve Sheets · mirrors Agent Clients and Find", row(main, side, gap=40, a="flex-start") + bars, h=7600, top=top))
+print(k.board("Prices", "Prices", "supplier.html · tab 2 of 3 · Namanve Sheets · mirrors Agent Clients and Find", row(main, side, gap=40, a="flex-start", extra="padding-top: 16px") + bars, h=7660, top=top))

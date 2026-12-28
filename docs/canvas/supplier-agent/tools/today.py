@@ -129,14 +129,16 @@ p5 = k.phone(sheet_hero(who_strip(dark_btn("call", "Call Denis")), big_word("tru
 
 # ── 6 · where it is ──────────────────────────────────────────────────────────
 def paid_card():
-    return card(row(tile("cash", "good", 52), grow(txt("Paid · Cash", 14, 700, GOOD), mono(n(day.pick_paid), 26, 600, GOOD, "line-height: 30px"), gap=1), col(k.av("DO", 28), mono(P["got_at"], 12, 500, SOFT), gap=3, extra="align-items: center"), gap=12), pad="12px", extra=f"background: {GOODBG}; border-color: #BFE3CC").replace(f"background: {GOODBG}; color: {GOOD}; display", f"background: #fff; color: {GOOD}; display")
+    who = row(k.av("DO", 24), mono(P["got_at"], 13, 500, SOFT), gap=6)
+    return card(row(tile("cash", "good", 52), grow(row(txt("Paid · Cash", 14, 700, GOOD, "flex: 1"), who, gap=8), mono(n(day.pick_paid), 26, 600, GOOD, "line-height: 30px"), gap=0), gap=12), pad="12px", extra=f"background: {GOODBG}; border-color: #BFE3CC").replace(f"background: {GOODBG}; color: {GOOD}; display", f"background: #fff; color: {GOOD}; display")
 
 
+assert P["asked"] % 4 == 0 and P["ready"] % 4 == 0
 def counts():
     """The same goods in each hand: whose count, how many. What was short stands at Ready, where it arose; the shop's own count agrees."""
     def r(who, w, sub, v, c, tone=SOFT):
-        all_ = v == P["asked"]                                  # what is missing is always 18px wide, so it is seen
-        bar = f'<span style="flex: 1; height: 16px; display: flex; gap: 2px"><span style="flex: 1; background: {c}; border-radius: {"6px" if all_ else "6px 0 0 6px"}"></span>{"" if all_ else f"<span style={chr(34)}width: 18px; flex: none; box-sizing: border-box; border: 1.5px dashed {WARN}; background: {WARNBG}; border-radius: 0 6px 6px 0{chr(34)}></span>"}</span>'
+        cell = lambda full: f'<span style="flex: 1; box-sizing: border-box; border-radius: 3px; {f"background: {c}" if full else f"border: 1.5px dashed {WARN}; background: {WARNBG}"}"></span>'
+        bar = f'<span style="flex: 1; height: 18px; display: flex; gap: 2px">{"".join(cell(x < v // 4) for x in range(P["asked"] // 4))}</span>'      # one cell is 4 sheets, to scale
         return row(k.av(who, 34), col(txt(w, 14, 700, INK, "white-space: nowrap; line-height: 18px"), txt(sub, 13, 700, tone, "line-height: 17px"), gap=0, extra="width: 74px; flex: none"), bar, mono(v, 20, 600, GOOD if c == GOOD else INK, "width: 28px; text-align: right"), gap=9, extra=f"height: 49px; border-top: 1px solid {LINE}")
     return card(row(tile("roof", "blue", 44), grow(txt(P["item"], 17, 700), mono(f"{n(P['price'])} each", 13, 500, SOFT)), gap=12, extra="padding-bottom: 10px"),
                 r("DO", "Asked", "Denis", P["asked"], "#A9B4D2"), r("NS", "Ready", f"Short · {FEW}", P["ready"], "#A9B4D2", WARNINK), r("DO", "Collected", "Denis", P["ready"], "#A9B4D2"), r("MK", "Checked in", "Agrees", P["ready"], GOOD, GOOD), pad="12px 12px 2px")
