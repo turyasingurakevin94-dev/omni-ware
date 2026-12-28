@@ -35,12 +35,25 @@ export function dOf(a: Ask): number {
 /** Kinds that never sit in the queue: the app spots them and shows them where they live (Orders → To bill). */
 const NOT_QUEUED: AskKind[] = ['twins'];
 
-/** The queue, in order. */
+/** The asks that stop an order until the Manager answers: it can't be placed, bought, loaded or sent. The rest can wait. */
+const STOPS: AskKind[] = ['counter', 'storecredit', 'price', 'credit', 'short', 'cancel', 'agent'];
+export const stopsOrder = (a: Pick<Ask, 'kind'>): boolean => STOPS.includes(a.kind);
+
+/** What a decision that can wait is about, for Today's folded line. */
+export type WaitGroup = 'Bills' | 'Stock' | 'Money';
+export function waitGroup(a: Pick<Ask, 'kind'>): WaitGroup {
+  if (a.kind === 'bill' || a.kind === 'given' || a.kind === 'twins') return 'Bills';
+  return a.kind === 'return' || a.kind === 'void' || a.kind === 'limit' || a.kind === 'markup' ? 'Money' : 'Stock';
+}
+
+/** The queue, in order: someone standing at the counter, then the orders that are stopped, then the rest; the longest wait first in each. */
 export function queue(b: Pick<ManagerBooks, 'asks'>): Ask[] {
   return b.asks
     .filter((a) => !NOT_QUEUED.includes(a.kind))
     .slice()
-    .sort((x, y) => (x.standing === y.standing ? x.at - y.at || (x.key < y.key ? -1 : 1) : x.standing ? -1 : 1));
+    .sort((x, y) => (x.standing !== y.standing ? (x.standing ? -1 : 1)
+      : stopsOrder(x) !== stopsOrder(y) ? (stopsOrder(x) ? -1 : 1)
+        : x.at - y.at || (x.key < y.key ? -1 : 1)));
 }
 
 /** Where in the queue a decision is: "5 of 8". Null when it has left (answered). */
