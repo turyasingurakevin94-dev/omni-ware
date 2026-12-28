@@ -5,5 +5,12 @@ _s = importlib.util.spec_from_file_location("ascores", os.path.join(_h, "../../a
 A = importlib.util.module_from_spec(_s); _s.loader.exec_module(A)
 A.M = [("consistency", "Looks the same"), ("taps", "Taps to answer"), ("glance", "At a glance"), ("polish", "Polish"), ("step", "In step")]
 A._d = os.path.join(_h, "../review")
-panel, board, rounds, avg = A.panel, A.board, A.rounds, A.avg
+board, rounds, avg = A.board, A.rounds, A.avg
+
+
+def panel(b):
+    """BLIND=1 leaves the scores off the boards, for the next reviewer."""
+    return "" if os.environ.get("BLIND") else A.panel(b)
+
+
 if __name__ == "__main__": board()

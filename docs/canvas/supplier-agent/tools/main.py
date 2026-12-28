@@ -1,30 +1,31 @@
 """Main: every hand-off between the shop and a supplier as one flow, from handoffs.py."""
 import kit as k, handoffs as h
 ST = {"new": ("New", "bad"), "word": ("New words", "warn")}
-W = [330, 460, 250, 480, 320]
+W = [320, 440, 230, 530, 320]
 GROUPS = ["An order", "A pickup", "Prices", "Money", "The app"]
 SUB = {"An order": "Denis asks, they answer", "A pickup": "Denis comes, the yard counts", "Prices": "Moses keeps them true", "Money": "Esther records and pays", "The app": "Getting in"}
 FACE = {"Denis": "DO", "Moses": "ML", "Esther": "EA"}
 
 
 def cell(w, *x): return f'<div style="width: {w}px; flex: none; min-width: 0; display: flex; align-items: center; gap: 8px">{"".join(x)}</div>'
+def keep(t): return t.replace(" (", "\u00a0(").replace(" from ", "\u00a0from\u00a0")   # a figure never sits alone on a line
 def wrap(t, s=13, w=600, c=k.INK, e=""): return f'<span style="font-size: {s}px; font-weight: {w}; color: {c}; line-height: 1.25; min-width: 0; {e}">{t}</span>'
 
 
 def push(name, state, text, who=""):
-    if not name: return wrap(text or "", 12, 600, k.FAINT)
+    if not name: return wrap(text or "", 12, 600, k.SOFT)
     t = ST.get(state)
     faces = "".join(k.av(FACE[x.strip()], 24) for x in who.split(",") if x.strip() in FACE)
     lead = faces or k.ic("chat" if "WhatsApp" in name else "bell", 15, c=k.SOFT)
-    return lead + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">{wrap(text, 13, 700)}{k.mono(name, 11, 500, k.FAINT)}</span>' + (k.chip(*t) if t else "")
+    return lead + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">{wrap(keep(text), 13, 700)}{k.mono(name, 11, 500, k.SOFT)}</span>' + (k.chip(*t) if t else "")
 
 
 def act(kind, answers):
-    if kind == "nothing" and not answers: return wrap("nothing to do", 12, 600, k.FAINT)
+    if kind == "nothing" and not answers: return wrap("nothing to do", 12, 600, k.SOFT)
     if kind == "slide":
         x = f'<span style="height: 28px; padding: 0 12px 0 4px; border-radius: 999px; background: {k.NAVY}; color: #fff; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; white-space: nowrap"><span style="width: 20px; height: 20px; border-radius: 999px; background: {k.RED}; display: flex; align-items: center; justify-content: center">{k.ic("dbl", 11, 3)}</span>{answers[0]}</span>'
         rest = answers[1:]
-    elif kind == "nothing": x, rest = wrap("nothing, or", 12, 600, k.FAINT), answers
+    elif kind == "nothing": x, rest = wrap("nothing, or", 12, 600, k.SOFT), answers
     else: x, rest = f'<span style="height: 28px; padding: 0 11px; border-radius: 999px; background: {k.NAVY}; color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap">{answers[0]}</span>', answers[1:]
     return x + "".join(f'<span style="height: 28px; padding: 0 11px; border-radius: 999px; background: #fff; border: 1.5px solid {k.NAVY}; box-sizing: border-box; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap">{r}</span>' for r in rest)
 
@@ -35,9 +36,9 @@ def line(x):
     lead = k.av(who, 28) if who != "NS" else f'<span style="width: 28px; height: 28px; flex: none; border-radius: 9px; background: {k.TILE}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">NS</span>'
     first = "they start it" if p[1] == "none" and who == "NS" else "shown, nothing waits" if p[1] == "none" else p[2]
     c1 = cell(W[0], num, lead, f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column">{wrap(what, 13, 600)}{wrap(word, 13, 700, k.GOOD)}</span>')
-    back = push(b[0], b[1], b[3], b[2]) if b[0] else wrap("closes here", 12, 600, k.FAINT)
+    back = push(b[0], b[1], b[3], b[2]) if b[0] else wrap("closes here", 12, 600, k.SOFT)
     c5 = cell(W[4], wrap(today, 12, 600, k.SOFT))
-    return f'<div style="display: flex; gap: 24px; align-items: center; min-height: 50px; padding: 4px 16px; border-top: 1px solid {k.LINE}">{c1}{cell(W[1], push(p[0], p[1], p[2]) if p[0] else wrap(first, 12, 600, k.FAINT))}{cell(W[2], act(a, ans))}{cell(W[3], back)}{c5}</div>'
+    return f'<div style="display: flex; gap: 24px; align-items: center; min-height: 50px; padding: 4px 16px; border-top: 1px solid {k.LINE}">{c1}{cell(W[1], push(p[0], p[1], p[2]) if p[0] else wrap(first, 12, 600, k.SOFT))}{cell(W[2], act(a, ans))}{cell(W[3], back)}{c5}</div>'
 
 
 def main():

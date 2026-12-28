@@ -23,26 +23,29 @@ MANY = (20, 17_500)
 OFFER = ("Flashing 3 m", 21_000)
 SAME_W, NEW_W, OUT_W = f"All same · {ASKS}", f"New price · {CNAME} {n(NOW)}", f"Out · {FL[0]}"
 MANY_W, OFFER_W = f"{FL[0]} {n(MANY[1])} from {MANY[0]}", f"Offers {OFFER[0]} · {n(OFFER[1])}"
-SEND_W = f"Send · 1 new, {ASKS - 1} same"
+SEND_W = pt.says((ASKS - 1, "Same"), (1, "New price"))
+assert pt.says((ASKS, "Same")) == SAME_W
 # our words are the hand-offs' words
 for i, j, w in ((12, 8, SAME_W), (13, 8, NEW_W), (27, 8, MANY_W), (17, 8, OFFER_W)): assert w in H[i][j][3], w
-for i, w in ((12, f"Moses asks · {ASKS} prices"), (14, f"Price saved · {CNAME} {n(NOW)}"), (14, f"Old price kept · {CNAME} {n(WAS)}"), (18, "Not listed")): assert w in H[i][5][2], w
+for i, w in ((12, f"Moses asks · {ASKS} prices"), (14, f"Price saved · {CNAME} {n(NOW)}"), (14, f"Old price kept · {CNAME} {n(WAS)}"), (18, "Not listed"), (18, "Listed")): assert w in H[i][5][2], w
 ITEM_AT, ITEM_T = "09:50", "10:20"
 
 
 # ── parts only this board has ────────────────────────────────────────────────
-def shelf(asked=0):
-    """One cell per item they sell: Asked, Have it, Out. The cells are the count."""
+def counts(asked=0):
+    """What they sell, counted: a tap shows only those."""
     have = COUNT - asked - OUT
-    full = {"have": f"background: {MINT}", "asked": f"background: {AMBER}", "out": f"border: 1.5px solid {ON}"}
-    cell = lambda s: f'<span style="flex: 1; height: 20px; box-sizing: border-box; border-radius: 3px; {full[s]}"></span>'
-    def key(s, c, w): return f'<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; box-sizing: border-box; border-radius: 3px; {full[s]}"></span>{mono(c, 15, 600, "#fff")}{txt(w, 13, 600, ON)}</span>'
-    return col(f'<div style="display: flex; gap: 2px">{cell("asked") * asked + cell("have") * have + cell("out") * OUT}</div>', row(key("asked", asked, "Asked") if asked else "", key("have", have, "Have it"), key("out", OUT, "Out"), gap=18), gap=10)
+    def t(c, v, w): return f'<button type="button" aria-label="Show {w}" style="height: 44px; padding: 0 14px 0 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.08); display: flex; align-items: center; gap: 7px"><span style="width: 9px; height: 9px; border-radius: 999px; background: {c}"></span>{mono(v, 16, 600, "#fff")}{txt(w, 13, 600, ON)}</button>'
+    return row(t(AMBER, asked, "Asked") if asked else "", t(MINT, have, "Have it"), t("#F0A8A0", OUT, "Out"), gap=7)
+
+
+OLD = 30
 
 
 def aged(d, unit=""):
-    """How old a price is: a clock and its days."""
-    return row(txt(f"per {unit}", 13, 600, SOFT) if unit else "", f'<span style="display: inline-flex; align-items: center; gap: 4px; color: {SOFT}; white-space: nowrap">{ic("clock", 14, 2.2)}{mono(d, 13, 600, SOFT)}{txt("days", 13, 600, SOFT)}</span>', gap=8)
+    """How old a price is: a clock and its days. At 30 days it turns amber: that is why he asks."""
+    c = k.WARN if d >= OLD else SOFT
+    return row(txt(f"per {unit}", 13, 600, SOFT) if unit else "", f'<span style="display: inline-flex; align-items: center; gap: 4px; color: {c}; white-space: nowrap">{ic("clock", 14, 2.4)}{mono(d, 13, 600, c)}{txt("days", 13, 700 if d >= OLD else 600, c)}</span>', gap=8)
 
 
 def answer(price, new=None, off=False, out=False):
@@ -60,49 +63,31 @@ def price_line(c, new=None, off=False, out=False):
     return row(tile(icon, "plain" if out else "blue", 40), grow(txt(name, 15, 700, INK, "white-space: nowrap"), sub), answer(price, new, off, out), gap=8, extra="min-height: 48px; padding: 6px 0")
 
 
-def out_btn(on=False):
-    """The Out half of the shared switch, alone, where the name needs the room."""
-    st = f"background: {k.REDSOFT}; color: {k.REDDEEP}" if on else f"background: transparent; color: {INK}"
-    return f'<div style="flex: none; padding: 2px; border-radius: 14px; background: {TILE}"><button type="button" aria-pressed="{str(on).lower()}" style="height: 44px; border: 0; border-radius: 12px; padding: 0 11px 0 9px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; {st}">{ic("ban", 16, 2.6)}Out</button></div>'
+SENT = [("Sent", "send"), ("With Moses", "clock")]
+LISTED, ANSWER = SENT + [("Listed", "tag")], SENT + [("Answer", "chat")]
 
 
-def fork(ends, stage=0, end=None):
-    """What Moses can say: sent, with him, then one of two ends. stage 0 not sent · 1 with him · 2 decided."""
-    def node(f, w, d, now): 
-        s = f"background: {GOODBG}; color: {GOOD}" if d else f"border: 1.5px dashed #A39E93; color: {SOFT}"
-        c = k.av("ML", 36, NAVY if now else "") if f == "ML" else f'<span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 999px; display: flex; align-items: center; justify-content: center; {s}">{ic("check" if d else f, 18, 2.4)}</span>'
-        return f'<span style="flex: none; min-width: 60px; display: flex; flex-direction: column; align-items: center; gap: 6px">{c}{txt(w, 12, 700 if d or now else 600, INK if now else GOOD if d else SOFT, "white-space: nowrap; line-height: 14px")}</span>'
-    ln = lambda d: f'<span style="flex: 1; height: 2px; border-radius: 2px; margin-top: 17px; background: {GOOD if d else LINE}"></span>'
-    def e(w, i, good):
-        on = end == w
-        st = (f"background: {GOODBG if good else pt.BLUEBG}; color: {GOOD if good else pt.BLUE}; border: 1.5px solid transparent" if on else f"border: 1.5px dashed #A39E93; color: {SOFT}")
-        return f'<span style="height: 28px; box-sizing: border-box; padding: 0 10px 0 7px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; {st}">{ic(i, 14, 2.4)}{w}</span>'
-    return card(f'<div style="display: flex; align-items: flex-start; gap: 6px">{node("send", "Sent" if stage else "Send", stage > 0, False)}{ln(stage > 0)}{node("ML", "With Moses", False, stage == 1)}{ln(stage > 1)}<span style="display: flex; flex-direction: column; gap: 4px; flex: none">{e(ends[0], "check", True)}{e(ends[1], "undo" if "kept" in ends[1] else "ban", False)}</span></div>', pad="12px 10px")
+def track(chain, sent=False): return card(pt.steps(1, 1, chain=chain) if sent else pt.steps(0, chain=chain), pad="13px 8px 11px")
 
 
-PRICE_ENDS, ITEM_ENDS, OFFER_ENDS = ("Price saved", "Old price kept"), ("Price saved", "Not listed"), ("Listed", "Not listed")
-
-
-def field(label, v, tail="", on=True):
-    """The shared editor's field, alone: for a price with nothing before it."""
-    cur = f'<span style="width: 2px; height: 30px; border-radius: 2px; background: {NAVY}"></span>' if on else ""
-    return (f'<div style="flex: 1; min-width: 0; height: 86px; box-sizing: border-box; border: {f"2px solid {NAVY}" if on else f"1px solid {k.DASH}"}; border-radius: 14px; background: #fff; padding: 9px 11px; display: flex; flex-direction: column; justify-content: space-between">'
-            f'<span style="height: 18px">{txt(label, 13, 600, SOFT)}</span><span style="display: flex; align-items: center; gap: 4px; height: 34px">{v}{cur}{tail}</span></div>')
 
 
 def price_row(p):
+    """Out sits where the unit was: two things on a row, not three."""
     out = p[5] == "Out"
-    fig = f'<span style="flex: none; height: 26px; padding: 0 9px 0 6px; border-radius: 999px; background: {k.REDSOFT}; color: {k.REDDEEP}; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px">{ic("ban", 14, 2.6)}Out</span>' if out else ""
-    return row(tile(p[1], "plain" if out else "blue", 40), grow(txt(p[0], 15, 700, INK, "white-space: nowrap"), aged(days(p[4]))), fig,
-               col(mono(n(p[3]), 17, 600, SOFT if out else INK), txt(f"per {p[2]}", 12, 600, SOFT), gap=0, extra="align-items: flex-end"), ic("chev", 16, 2.2, SOFT), gap=8, extra="min-height: 40px")
+    under = f'<span style="display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: {k.REDDEEP}">{ic("ban", 13, 2.8)}Out</span>' if out else txt(f"per {p[2]}", 12, 600, SOFT)
+    return row(tile(p[1], "plain" if out else "blue", 40), grow(txt(p[0], 15, 700, INK, "white-space: nowrap"), aged(days(p[4]))),
+               col(mono(n(p[3]), 17, 600, SOFT if out else INK), under, gap=0, extra="align-items: flex-end"), ic("chev", 16, 2.2, SOFT), gap=8, extra="min-height: 40px")
 
 
-def list_card(ps): return card("".join(f'<div style="padding: 7px 0; {"border-top: 1px solid " + LINE if i else ""}">{price_row(p)}</div>' for i, p in enumerate(ps)), pad="0 12px")
+def list_card(ps, opened=None):
+    """One card; the open item stays in its place in it. ps: items, or markup for the open one."""
+    return card("".join(f'<div style="{"margin: 0 -12px" if isinstance(p, str) else "padding: 7px 0"}; {"border-top: 1px solid " + LINE if i and not isinstance(p, str) and not isinstance(ps[i - 1], str) else ""}">{p if isinstance(p, str) else price_row(p)}</div>' for i, p in enumerate(ps)), pad="0 12px")
 
 
 def prices_hero(asked=0, find=False):
     f = f'<div style="height: 48px; box-sizing: border-box; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: {ON}; font-size: 15px">{ic("search", 20)}Find an item</div>' if find else ""
-    return k.hero(k.hello("Prices", MON), shelf(asked), f, extra="gap: 13px; padding-bottom: 16px")
+    return k.hero(k.hello("Prices", MON), counts(asked), f, extra="gap: 13px; padding-bottom: 16px")
 
 
 def list_head(offer=False):
@@ -114,10 +99,9 @@ X = k.round_btn("x", "white", 44)
 
 
 # ── 1 · Moses asks 3 ─────────────────────────────────────────────────────────
-def ask(sl, new=False, wait=True, off=False, who=None, ft=None):
-    w = (NEW_W if new else SAME_W) if who is None else who
+def ask(sl, new=False, wait=True, off=False, who="Moses", ft=None):
     return pt.ask_card(pt.face_head("ML", "Moses asks", SUB, mins(ASKED, T1) if wait else None), [price_line(c, NOW if new and c is gut else None, off) for c in CHECK],
-                       pt.foot(sl, "Moses" if w else "", w) if ft is None else ft)
+                       pt.foot(sl, who) if ft is None else ft)
 
 
 p1 = k.phone(prices_hero(ASKS), k.body(ask(pt.slide(SAME_W)), list_head(), list_card(LIST[:2]), gap=9, pad="11px 16px 0"), k.tabbar("Prices", {"Prices": 1}))
@@ -127,25 +111,34 @@ QUICK = ("+1,000", "+2,000", "+3,000")
 assert NOW - WAS == 2_000
 
 
-def edit(new=NOW, out=False): return pt.editor(CNAME, gut[1], 0, "", WAS, new=new, ctl=out_btn(out), only_price=True)
-one = lambda c: card(price_line(c), pad="1px 12px")
-p2 = k.phone(k.body(pt.face_head("ML", "Moses asks", SUB, mins(ASKED, T2), X), *[edit() if c is gut else one(c) for c in CHECK], gap=9, pad="13px 16px 0"),
-             k.dock(pt.quick(QUICK, "+2,000"), k.keypad(44, True), pt.gets("Moses", NEW_W), pt.slide(SEND_W)))
+def edit(new=NOW, focus="price"): return pt.editor(CNAME, gut[1], 0, "", WAS, new=new, focus=focus, only_price=True, words=("Same", "Out"), h=80)
+
+
+def rest():
+    """The lines that stay Same, folded to one card while one is open. A tap opens them again."""
+    ls = [row(ic(c[1], 19, 2, pt.BLUE), txt(c[0], 15, 700, INK, "flex: 1; white-space: nowrap; text-align: left"), mono(n(c[3]), 16), f'<span style="display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: {GOOD}">{ic("check", 13, 3)}Same</span>', gap=8, extra="height: 28px") for c in CHECK if c is not gut]
+    return f'<button type="button" style="width: 100%; border: 1px solid {LINE}; border-radius: 16px; background: #fff; color: {INK}; padding: 8px 12px; display: block">{"".join(ls)}</button>'
+
+
+head2 = lambda: pt.face_head("ML", "Moses asks", SUB, mins(ASKED, T2), X, 44)
+foot2 = lambda sl, pad=True, mode="inline", who="Moses", on="+2,000": pt.foot(sl, who, extra=pt.typed(QUICK, on) if pad else "", mode=mode)
+p2 = k.phone(k.body(head2(), rest(), edit(), gap=10, pad="12px 16px 0"), foot2(pt.slide(SEND_W), mode="dock"))
 
 
 # ── 3 · an item Moses wants ──────────────────────────────────────────────────
-def wants(ctl=""):
-    return card(row(tile(ITEM["name"] and "valley", "blue", 72), grow(txt(ITEM["name"], 18, 700, INK, "white-space: nowrap"),
-                f'<span style="display: flex; align-items: baseline; gap: 6px">{txt("about", 14, 600, SOFT)}{mono(ITEM["qty"], 38, 600, INK, "line-height: 42px")}{txt(ITEM["unit"], 16, 700, SOFT)}</span>', gap=0), ctl, gap=14), pad="12px")
+def item(v=ITEM["price"], on="New price", focus="price"):
+    """The shared editor. How many he wants is only a guide, so it is words, not a field."""
+    e = pt.editor(ITEM["name"], "valley", ITEM["qty"], ITEM["unit"], v, new=None if v else "", on=on, focus=focus, words=("New price", "Out"), labels=("Moses wants about", "Price each"))
+    if on == "Out": return e
+    e = e.replace(f"border: 2px solid transparent; border-radius: 14px; background: {k.BG}; padding: 10px 11px", "border: 2px solid transparent; background: none; padding: 10px 2px", 1)
+    big = mono(ITEM["qty"], 29)
+    assert big in e
+    return e.replace(big, mono(ITEM["qty"], 40, 600, INK, "line-height: 40px"), 1).replace(pt.struck(0), "").replace(pt.struck(v) if v else "\0", "")
 
 
-def item_field(v=ITEM["price"], out=True):
-    return row(field("Price", mono(n(v), 30) if v else "", txt("per pc", 14, 600, SOFT, "margin-left: 5px")), out_btn() if out else "", gap=10)
-
-
-SI = f'Send · {n(ITEM["price"])}'
-p3 = k.phone(k.body(pt.face_head("ML", "Moses asks", "Sourcing · 1 item", mins(ITEM_AT, ITEM_T), X), wants(), item_field(), fork(ITEM_ENDS), gap=14, pad="16px 16px 0"),
-             k.dock(k.keypad(52, True), pt.gets("Moses", "New price"), pt.slide(SI)))
+SI = f'New price · {n(ITEM["price"])}'
+p3 = k.phone(k.body(pt.face_head("ML", "Moses asks", "Sourcing · 1 item", mins(ITEM_AT, ITEM_T), X, 44), item(), track(LISTED), gap=12, pad="12px 16px 0"),
+             pt.foot(pt.slide(SI), "Moses", extra=k.keypad(52, True), mode="dock"))
 
 
 # ── 4 · your prices ──────────────────────────────────────────────────────────
@@ -162,7 +155,7 @@ def item_open(on="Have it", state="", sub="", lead="", ft=""):
 
 
 assert [p[0] for p in LIST[:2]] == ["Gutter 4 in", FL[0]]
-p4 = k.phone(prices_hero(0, True), k.body(saved_row(), list_head(True), list_card(LIST[:1]), item_open(), list_card(LIST[2:5]), gap=8, pad="10px 16px 0"), k.tabbar("Prices"))
+p4 = k.phone(prices_hero(0, True), k.body(saved_row(), list_head(True), list_card([LIST[0], item_open(), *LIST[2:]]), gap=9, pad="10px 16px 0"), k.tabbar("Prices"))
 
 
 # ── beside the phones ────────────────────────────────────────────────────────
@@ -172,27 +165,26 @@ def piece(t, note, *inner, bg=None):
 
 
 lock = f'<div style="text-align: center; padding: 6px 0 4px">{mono(ASKED, 52, 500, "#fff", "line-height: 58px")}<br>{txt("Monday 19 October", 15, 600, "#D5DBEA")}</div>' + pt.notice("ML", f"Moses asks · {ASKS} prices", pt.things(*[(c[1], c[0], n(c[3])) for c in CHECK]), (SAME_W, "Open"))
-decided = lambda w, v: pt.notice("ML", w, pt.things((gut[1], CNAME, n(v))), when=SAVED_AT)
-wants_out = row(tile("valley", "plain", 44), grow(txt(ITEM["name"], 16, 700, INK, "white-space: nowrap")), out_btn(True), gap=10)
+decided = lambda w, v, i=gut[1], nm=CNAME, t=SAVED_AT: pt.notice("ML", w, pt.things((i, nm, n(v))), when=t)
 NP = FL[3] + 1_000
 TOTAL = MANY[0] * MANY[1]
 assert TOTAL == 350_000 and MANY[1] < FL[3]
-many = pt.editor(FL[0], FL[1], MANY[0], "pcs", FL[3], new=MANY[1], ctl=" ").replace(">How many<", ">From<").replace(">Price<", ">Price each<")
-assert ">From<" in many and ">Price each<" in many
+many = pt.editor(FL[0], FL[1], MANY[0], "pcs", FL[3], new=MANY[1], labels=("From", "Price each"), sw=False)
 side = col(f'<div style="width: 360px; height: 440px; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>',
            piece("1 · Lock screen · " + ASKED, "one tap, not opened · Undo 10 s", lock, bg=k.NAVY3),
-           piece("2 · After Send", "Moses decides · one of these two comes", fork(PRICE_ENDS, 1), decided("Price saved", NOW), decided("Old price kept", WAS)),
+           piece("2 · After Send", "With Moses, then one of these two comes", track(ANSWER, True), decided("Price saved", NOW), decided("Old price kept", WAS)),
            piece("2 · One is Out", "open · the price · Out · slide",
-                 pt.ask_card(pt.face_head("ML", "Moses asks", SUB, mins(ASKED, T2)), [price_line(c, out=c is gut) for c in CHECK], pt.foot(pt.slide(f"Send · 1 Out, {ASKS - 1} same"), "Moses", f"Out · {CNAME}"))),
-           piece("3 · Out", "open · Out · slide", card(wants_out, pad="10px 12px"), pt.foot(pt.slide("Send · Out"), "Moses", f'Out · {ITEM["name"]}', mode="inline")),
-           piece("4 · New price", "cheaper for many folds in here", pt.editor(FL[0], FL[1], 0, "", FL[3], new=NP, ctl=" ", only_price=True, note="Moses decides"),
+                 pt.ask_card(pt.face_head("ML", "Moses asks", SUB, mins(ASKED, T2)), [price_line(c, out=c is gut) for c in CHECK], pt.foot(pt.slide(pt.says((ASKS - 1, "Same"), (1, "Out"))), "Moses"))),
+           piece("3 · Out", "open · Out · slide", item(on="Out"), pt.foot(pt.slide("Out"), "Moses", mode="inline")),
+           piece("3 · After Send", "With Moses, then one of these two comes", track(LISTED, True), *[decided(w, ITEM["price"], "valley", ITEM["name"], "10:40") for w in ("Listed", "Not listed")]),
+           piece("4 · New price", "cheaper for many folds in here", pt.editor(FL[0], FL[1], 0, "", FL[3], new=NP, only_price=True, sw=False),
                  row(pill(f"From {MANY[0]} · cheaper", "line", "chart")),
-                 k.dock(pt.quick(QUICK, "+1,000"), k.keypad(44, True), pt.gets("Moses", f"New price · {FL[0]} {n(NP)}"), pt.slide(f"Send · {n(NP)}"), inline=True)),
+                 pt.foot(pt.slide(f"New price · {n(NP)}"), "Moses", extra=pt.typed(QUICK, "+1,000"), mode="inline")),
            piece(f"4 · From {MANY[0]} · cheaper", f"{MANY[0]} × {n(MANY[1])} = {n(TOTAL)}", many,
-                 k.dock(pt.quick(("−500", "−1,000", "−1,500"), "−500"), k.keypad(44, True), row(txt(f"Total for {MANY[0]} pcs", 14, 700, "#fff", "flex: 1"), mono(n(TOTAL), 22, 600, "#fff")), pt.gets("Moses", MANY_W), pt.slide(f"Send · {n(MANY[1])} each"), inline=True)),
+                 k.dock(pt.typed(("−500", "−1,000", "−1,500"), "−500"), row(txt(f"Total for {MANY[0]} pcs", 14, 700, "#fff", "flex: 1"), mono(n(TOTAL), 22, 600, "#fff")), pt.gets("Moses"), pt.slide(f"{n(MANY[1])} each from {MANY[0]}"), inline=True)),
            piece("4 · Offer an item", "Moses answers · Listed or Not listed", row(X, tile("tag", "blue", 44), txt("Offer an item", 19, 700), gap=10),
-                 field("Item", txt(OFFER[0], 20, 700), on=False), field("Price", mono(n(OFFER[1]), 30), txt("per pc", 14, 600, SOFT, "margin-left: 5px")), fork(OFFER_ENDS),
-                 pt.foot(pt.slide("Offer"), "Moses", OFFER_W, mode="inline")), gap=18, extra="padding-top: 23px")
+                 k.field("Item", txt(OFFER[0], 19, 700)), k.field("Price each", row(mono(n(OFFER[1]), 26), f'<span style="width: 2px; height: 28px; background: {NAVY}"></span>', gap=4), "on"), track(LISTED),
+                 pt.foot(pt.slide(f"Offer · {n(OFFER[1])}"), "Moses", mode="inline")), gap=18, extra="padding-top: 23px")
 
 
 # ── states ───────────────────────────────────────────────────────────────────
@@ -203,21 +195,21 @@ busy = lambda: pt.slide("Sending", "busy")
 clear = lambda t="Nothing waits": k.empty("check", t)
 keep = k.chip("Not sent yet", "warn", "clock")
 sent_card = lambda new: ask("", new, wait=False, ft='<div style="height: 6px"></div>')
-def ask_states(new, w, dis, dis_note, more, note):
-    return k.states({"default": ask(pt.slide(w), new), "pressed": ask(pt.slide(w, "pressed"), new), "disabled": dis, "sending": ask(busy(), new, who=""),
-                     "success": pt.done(w.replace("Send · ", ""), "Moses") + more, "error": pt.error() + ask(pt.SEND_AGAIN(), new, who=""), "offline": pt.offline() + sent_card(new), "empty": clear()},
-                    {"default": note, "pressed": "the knob follows the thumb", "disabled": dis_note, "sending": "the answer holds its place", "success": "10 s to undo", "error": "nothing to do again", "offline": "kept on this phone", "empty": "Moses has asked nothing"})
-
-
-s1 = ask_states(False, SAME_W, ask(pt.slide("Loading", "off"), off=True, who=""), "the prices are still coming", "", "nothing changed, nothing for Moses to save")
-s2 = ask_states(True, SEND_W, edit("") + pt.foot(pt.slide("Type the price", "off"), mode="inline"), "the price is rubbed out", fork(PRICE_ENDS, 1), "one line changed")
-idock = lambda sl, w="New price": pt.foot(sl, "Moses" if w else "", w, mode="inline")
+NOTES = {"pressed": "the knob follows the thumb", "sending": "the answer holds its place", "success": "10 s to undo", "error": "nothing to do again", "offline": "kept on this phone", "empty": "Moses has asked nothing"}
+s1 = k.states({"default": ask(pt.slide(SAME_W)), "pressed": ask(pt.slide(SAME_W, "pressed")), "disabled": ask(pt.slide("Loading", "off"), off=True, who=""), "sending": ask(busy(), who=""),
+               "success": pt.done(SAME_W, "Moses"), "error": pt.error() + ask(pt.SEND_AGAIN(), who=""), "offline": pt.offline() + sent_card(False), "empty": clear()},
+              {**NOTES, "default": "nothing changed, nothing for Moses to decide", "disabled": "the prices are still coming"})
+two = lambda sl, new=NOW, **a: head2() + rest() + edit(new, "price" if a.get("pad", True) else "") + foot2(sl, **a)
+s2 = k.states({"default": two(pt.slide(SEND_W)), "pressed": two(pt.slide(SEND_W, "pressed")), "disabled": two(pt.slide("Type the price", "off"), "", who="", on=None), "sending": two(busy(), pad=False, who=""),
+               "success": pt.done(SEND_W, "Moses") + track(ANSWER, True), "error": pt.error() + two(pt.SEND_AGAIN(), pad=False, who=""), "offline": pt.offline() + sent_card(True), "empty": clear()},
+              {**NOTES, "default": "typed, or one quick tap", "disabled": "the price is rubbed out", "sending": "the pad closes", "error": f"the {n(NOW)} stays"})
+idock = lambda sl, w="Moses": pt.foot(sl, w, mode="inline")
 s3 = k.states({
-    "default": item_field() + idock(pt.slide(SI)), "pressed": item_field() + idock(pt.slide(SI, "pressed")),
-    "disabled": item_field(0) + idock(pt.slide("Price or Out?", "off"), ""), "sending": item_field() + idock(busy(), ""),
-    "success": pt.done(f'New price · {n(ITEM["price"])}', "Moses") + fork(ITEM_ENDS, 1), "error": pt.error() + item_field() + idock(pt.SEND_AGAIN(), ""),
+    "default": item() + idock(pt.slide(SI)), "pressed": item() + idock(pt.slide(SI, "pressed")),
+    "disabled": item(0) + idock(pt.slide("Price or Out?", "off"), ""), "sending": item(focus="") + idock(busy(), ""),
+    "success": pt.done(SI, "Moses") + track(LISTED, True), "error": pt.error() + item(focus="") + idock(pt.SEND_AGAIN(), ""),
     "offline": pt.offline() + card(row(tile("valley", "blue", 44), grow(txt(ITEM["name"], 15, 700)), mono(n(ITEM["price"]), 18), gap=10), pad="10px 12px"), "empty": clear()},
-    {"default": "the price is typed once", "pressed": "the knob follows the thumb", "disabled": "nothing typed yet", "sending": "the price holds its place", "success": "10 s to undo", "error": "the price stays typed", "offline": "kept on this phone", "empty": "Moses wants nothing new"})
+    {**NOTES, "default": "the pad is above the slide, as on the phone", "disabled": "nothing typed yet", "error": "the price stays typed", "empty": "Moses wants nothing new"})
 say = lambda t, c=SOFT: txt(t, 13, 700, c)
 s4 = k.states({
     "default": item_open(), "pressed": item_open(state="pressed"), "disabled": item_open("", "off", say("Loading")), "sending": item_open("Out", "busy", say("Sending")),
@@ -230,8 +222,8 @@ TT = lambda key: (handoffs.cheapest(handoffs.B[key]), sum(handoffs.B[key][5]))
 b = lambda key: " → ".join(map(str, TT(key)))
 phones = row(k.page(1, "Moses asks 3", f"{MON} · {T1}", p1, f"All same · {b('same')}"), k.page(2, "One changed", f"{MON} · {T2}", p2, f"One new price · {b('newprice')}"),
              k.page(3, "An item Moses wants", f"{SAT} · {ITEM_T}", p3, f"Price an item · {b('item')}"), k.page(4, "Your prices", f"{MON} · {T4}", p4, f"Out · {b('stock')}"), gap=40, a="flex-start")
-main = col(phones, title("1", "All same · slide"), s1, title("2", "Send · slide"), s2, title("3", "An item he asks for · slide"), s3, title("4", "Have it | Out · one tap"), s4, gap=20, extra="width: 1560px; flex: none")
+main = col(phones, title("1", "All same · slide"), s1, title("2", "One changed · slide"), s2, title("3", "An item he asks for · slide"), s3, title("4", "Have it | Out · one tap"), s4, gap=20, extra="width: 1560px; flex: none")
 bars = k.taps([(handoffs.B[x][1], *TT(x)) for x in ("same", "newprice", "item", "stock")])
-top = col(k.ids("Comes in", [(12, "Asked"), (14, "Price saved · Old price kept"), (15, "Asked for an item"), (18, "Listed")], "in"),
+top = col(k.ids("Comes in", [(12, "Asked"), (14, "Price saved · Old price kept"), (15, "Asked for an item"), (18, "Listed · Not listed")], "in"),
           k.ids("Goes back", [(12, "All same"), ("13 15 27", "New price"), ("15 16", "Out"), (17, "Offered")], "out"), gap=8, extra="align-items: flex-end")
-print(k.board("Prices", "Prices", "supplier.html · tab 2 of 3 · Namanve Sheets · mirrors Agent Clients and Find", row(main, side, gap=40, a="flex-start") + bars, h=4325, top=top))
+print(k.board("Prices", "Prices", "supplier.html · tab 2 of 3 · Namanve Sheets · mirrors Agent Clients and Find", row(main, side, gap=40, a="flex-start") + bars, h=5150, top=top))
