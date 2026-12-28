@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { bookRows, rowsSum } from '../../../core/accounts/book.ts';
-import { dayMoney, handOn, hours, isClosed, linesOn, openingOf, sumOf, week } from '../../../core/accounts/hand.ts';
+import { backNow, dayMoney, handOn, heldBy, hours, isClosed, linesOn, openingOf, sumOf, week } from '../../../core/accounts/hand.ts';
 import { ACCOUNTS, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
@@ -56,7 +56,7 @@ function Day(p: { b: AccountsBooks; params: Params }): JSX.Element {
           {closed ? <Pill ghost icon="check" on={() => nav.push('cash/closed', { day })}>Closed</Pill> : !first && <Pill ghost icon="scale" on={() => nav.push('cash/close', { day })}>Count</Pill>}
         </div>
         <AccountTiles v={hand.split} on={account} onPick={(a) => { setAccount(a); setOpen(null); }} />
-        {hand.trips.filter((x) => x.given > 0).map((x) => <WithBuyer key={x.id} trip={x} members={b.members} today={today} onTap={x.handedInAt != null && x.countedAt == null ? () => nav.push('today/trip', { trip: x.id }) : undefined} />)}
+        {heldBy(hand.trips).map((x) => <WithBuyer key={x.who} held={x} members={b.members} today={today} onTap={backNow(x.open) ? () => nav.push('today/trip', { trip: x.open.id }) : undefined} />)}
       </header>
       <div class="ow-a-cash-body">
         {first && <SayCard icon="calendar" tone="blue" title="Opening balance" sub={dayLabel(today)} on={() => nav.push('cash/opening')} />}

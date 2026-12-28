@@ -4,13 +4,13 @@
  *
  *   <InHand hand={handOn(b, today)} members={b.members} today={today} onTrip={(id) => nav.push('today/trip', { trip: id })} />
  *   <AccountTiles v={hand.split} on={account} onPick={setAccount} />     Cash p1: a tap keeps that account's lines
- *   <WithBuyer trip={t} members={b.members} today={today} />                      the row alone
+ *   <WithBuyer held={heldBy(hand.trips)[0]} members={b.members} today={today} />                      the row alone
  *   <ThenNow account="cash" was={886000} now={1068000} />                before, struck → after (Today p3)
  *   <AccountLine account="bank" was={…} now={…} />                       the same on one line, in the Pay dock (Bills p1)
  */
 import type { ComponentChildren, JSX } from 'preact';
-import type { Hand } from '../../../core/accounts/hand.ts';
-import { ACCOUNTS, ACCOUNT_WORD, type Account, type Split, type TripCash } from '../../../core/accounts/types.ts';
+import { heldBy, type Hand, type Held } from '../../../core/accounts/hand.ts';
+import { ACCOUNTS, ACCOUNT_WORD, type Account, type Split } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day, Member } from '../../../core/types.ts';
@@ -28,15 +28,15 @@ export function HandBar(p: { split: Split; out: number }): JSX.Element {
   return <span aria-hidden="true" class="ax-handbar">{parts.filter(([, v]) => v > 0).map(([k, v]) => <i key={k} class={k} style={{ flexGrow: v }} />)}</span>;
 }
 
-/** Whose trip, since when, how much. A trip not known by name is "the Buyer". */
-export function WithBuyer(p: { trip: TripCash; members: People; today: Day; onTap?: () => void }): JSX.Element {
-  const m = p.members.find((x) => x.id === p.trip.who), at = p.trip.givenAt ?? p.trip.askedAt;
+/** Who has shop cash, since when (or on how many trips), how much: one row a person. Not known by name is "the Buyer". */
+export function WithBuyer(p: { held: Held; members: People; today: Day; onTap?: () => void }): JSX.Element {
+  const m = p.members.find((x) => x.id === p.held.who), n = p.held.trips.length, at = p.held.open.givenAt ?? p.held.open.askedAt;
   const body = (
     <>
       {m && <Avatar initials={m.initials} tint={m.tint} size={28} font={12} />}
       <b>With {m ? firstWord(m.name) : 'the Buyer'}</b>
-      <span class="mono ax-with-at">{dayOf(at) === p.today ? pad(at) : dayLabel(dayOf(at))}</span>
-      <span class="mono ax-with-v">{fig(p.trip.given)}</span>
+      <span class="mono ax-with-at">{n > 1 ? `${n} trips` : dayOf(at) === p.today ? pad(at) : dayLabel(dayOf(at))}</span>
+      <span class="mono ax-with-v">{fig(p.held.given)}</span>
     </>
   );
   return p.onTap ? <button type="button" class="ax-with" onClick={p.onTap}>{body}</button> : <div class="ax-with">{body}</div>;
@@ -49,7 +49,7 @@ export function InHand(p: { hand: Hand; members: People; today: Day; onTrip?: (i
       <div class="ax-hand-t">
         {ACCOUNTS.map((a) => <div key={a} class="ax-hand-a"><span><i class={a} />{ACCOUNT_WORD[a]}</span><b class="mono">{fig(p.hand.split[a])}</b></div>)}
       </div>
-      {p.hand.trips.filter((t) => t.given > 0).map((t) => <WithBuyer key={t.id} trip={t} members={p.members} today={p.today} onTap={p.onTrip && (() => (p.onTrip as (id: string) => void)(t.id))} />)}
+      {heldBy(p.hand.trips).map((h) => <WithBuyer key={h.who} held={h} members={p.members} today={p.today} onTap={p.onTrip && (() => (p.onTrip as (id: string) => void)(h.open.id))} />)}
     </div>
   );
 }

@@ -3,6 +3,7 @@
  * cash book and the days here, what the shop pays in paying.ts, the Buyer's cash in trips.ts. Each names the
  * accounts.html line it follows.
  */
+import { looksHandle } from '../../names.ts';
 import { whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
 import { billAskOf, customerOf, membersOf, orderOf, paymentAskOf, priceBookOf, promiseOf, settingsOf } from '../../supabase/rows.ts';
@@ -115,7 +116,9 @@ export function booksOf(raw: Raw, moveWord: (from: Account, to: Account) => stri
   const customers = raw.customers.map((c) => customerOf(c, logBy.get(str(c.id)) || []));
   const terms = new Map(raw.agents.map((a) => [str(a.id), str(a.payment_term) || 'prepay']));
   const orders = raw.quotes.map((q): AccountsOrder => ({ ...orderOf(q, pb), ...agentParts(q, terms) }));
-  const members = membersOf(raw.members, raw.staff, [], s.userId);
+  // A login handle is never shown as a name (names.ts looksHandle): the staff record's name, else the role's word.
+  const real = (n: unknown): string | null => (n && !looksHandle(str(n)) ? str(n) : null);
+  const members = membersOf(raw.members.map((m) => ({ ...m, display_name: real(m.display_name) })), raw.staff.map((x) => (x.user_id ? { ...x, name: real(x.name) } : x)), [], s.userId);
   const me: Member = members.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: 'on', presenceSince: null, inChat: null, typingIn: null };
   const suppliers = raw.suppliers.map((x) => ({ id: str(x.id), name: str(x.name) })).sort((x, y) => y.name.length - x.name.length);
   // SAL-018 (accounts.html:1567): a test payment was never cash.
