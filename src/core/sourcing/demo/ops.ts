@@ -107,7 +107,8 @@ function newAsk(b: B, t: number, name: string, qty: number | null, unit: string,
 
 export function capture(b: B, t: number, h: Heard): string {
   if (!h.words.trim()) throw dataError('refused', 'Say what they asked for', 'nowords');
-  const same = sameAsk(b.asks.filter((a) => !a.dropped && a.status !== 'listed'), h.words);
+  const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
+  const same = h.join === undefined ? sameAsk(open, h.words) : open.find((a) => a.id === h.join) || null;
   const who = me(b, t, h.how === 'client' ? h.client : null, h.customerId, h.qty);
   if (same) { same.askers.push(who); return same.id; }
   const a = newAsk(b, t, h.words, h.qty, h.unit, [who], h.suppliers.length ? h.suppliers : sellsLike(h.words, b));

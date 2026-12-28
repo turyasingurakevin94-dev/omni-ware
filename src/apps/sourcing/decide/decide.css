@@ -24,7 +24,7 @@
 .ow-s-decide-sec { display: flex; align-items: center; gap: 8px; padding: 2px 4px 0; font-size: 17px; font-weight: 700; flex: none; }
 .ow-s-decide-sec > span:first-child { flex: 1; }
 .ow-s-decide-sec > b { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-.ow-s-decide-edit { height: 36px; min-width: 44px; padding: 0 12px; border: none; border-radius: 999px; background: var(--tile); color: var(--navy); font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.ow-s-decide-edit { height: 44px; min-width: 44px; padding: 0 12px; border: none; border-radius: 999px; background: var(--tile); color: var(--navy); font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
 .ow-s-decide-edit:active { background: var(--line); }
 
 .ow-s-decide-cost .nr { font-size: 12px; color: var(--ink-soft); }
@@ -77,7 +77,7 @@
 .ow-s-decide-seg { display: flex; gap: 0; padding: 3px; border-radius: 999px; background: var(--tile); flex: none; }
 .ow-s-decide-seg > button { height: 40px; min-width: 44px; padding: 0 12px; border: none; border-radius: 999px; background: none; color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .ow-s-decide-seg > button.on { background: var(--navy); color: #FFFFFF; }
-.ow-s-decide-seg.small > button { height: 38px; padding: 0 10px; }
+.ow-s-decide-seg.small > button { height: 44px; padding: 0 10px; }
 .ow-s-decide-seg.wide { gap: 4px; }
 .ow-s-decide-seg.wide > button { flex: 1; height: 44px; color: var(--ink); }
 .ow-s-decide-seg.wide > button.on { color: #FFFFFF; }
@@ -182,3 +182,8 @@
 /* The List sheet's slide (board Decide p2): 15 px words in the room right of the knob, as the board draws them. */
 .ow-s-decide-navy.dock .ow-slide-l, .ow-s-decide-navy.dock .ow-lslide-l { font-size: 15px; padding: 0 44px 0 62px; }
 .ow-s-decide-endhero > .d.off { background: rgba(255,255,255,.1); color: var(--on-navy); }
+
+/* "They don’t have it" under a price field, and Drop on Who to ask. */
+.ow-s-decide-no { align-self: flex-start; height: 44px; padding: 0 16px; border: none; border-radius: 999px; background: var(--tile); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.ow-s-decide-no.on { background: var(--navy); color: #FFFFFF; }
+.ow-s-decide-dropit { width: 100%; }

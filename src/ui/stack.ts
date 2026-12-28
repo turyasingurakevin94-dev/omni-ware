@@ -125,6 +125,9 @@ export function createStack(cfg: StackConfig): Stack {
       if (sheetEntry) { sheetEntry = false; sheet.close(); if (pending) history.back(); return; }
       if (pending) pending--;
       if (stack.value.length > 1) setStack(stack.value.slice(0, -1), false);
+      // "Back to Today" and a tab leave their old entries in the history: walk through them, so one Back leaves
+      // Today and no Back does nothing.
+      else history.back();
     });
   }
 

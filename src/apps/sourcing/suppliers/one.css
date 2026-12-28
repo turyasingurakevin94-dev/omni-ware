@@ -5,7 +5,7 @@
 .ow-s-one-round { width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: 999px; border: none; padding: 0; background: rgba(255,255,255,.12); color: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .ow-s-one-round:active { background: rgba(255,255,255,.22); }
 .ow-s-one-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.ow-s-one-name h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-one-name h1 { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ow-s-one-calls { display: flex; gap: 6px; flex: none; }
 .ow-s-one-stats { display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
 .ow-s-one-stats > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }

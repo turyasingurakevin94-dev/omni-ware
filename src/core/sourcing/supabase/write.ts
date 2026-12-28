@@ -223,7 +223,7 @@ export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h:
   if (!words) throw dataError('refused', 'Say what they asked for', 'nowords');
   const req: Row = { at: iso(now), source: h.how === 'spotted' ? 'spotted' : 'sourcing', customerId: h.customerId, customerName: h.client || '', phone: '', variant: '', qty: h.qty, unit: h.unit, orderId: null, conversationId: null, note: '', by: s.userId };
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed' && !a.id.startsWith('agent:'));
-  const same = sameAsk(open, words);
+  const same = h.join === undefined ? sameAsk(open, words) : open.find((a) => a.id === h.join) || null;
   const cands: Row[] = h.suppliers.map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
   if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now) });
   if (same) {

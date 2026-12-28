@@ -26,7 +26,6 @@ import { fig } from '../../../ui/Money.tsx';
 import { Search } from '../../../ui/Search.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import type { Params } from '../../../ui/stack.ts';
-import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
@@ -38,6 +37,9 @@ import './capture.css';
 type How = 'client' | 'spotted';
 type Phase = { k: 'idle' } | { k: 'sending' } | { k: 'error'; why: string } | { k: 'done'; kept: boolean; joined: Ask | null; name: string; chosen: string[] };
 
+/** Clients listed at once; past it, a search finds the rest. */
+const SHOWN = 8;
+
 const letters = (name: string): string => name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
 export function CaptureView(p: { params: Params }): JSX.Element | null {
@@ -46,6 +48,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const [words, setWords] = useState(String(p.params.words || ''));
   const [clientId, setClientId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
+  const [who, setWho] = useState('');
   const [itemId, setItemId] = useState<string | null>(null);
   const [fresh, setFresh] = useState(false);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
@@ -64,7 +67,8 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const chosen = like.filter((sid, i) => (sid in picked ? picked[sid] : i === 0));
   const client = clientId ? b.clients.find((c) => c.id === clientId) || null : null;
   const seller = client && client.sellerId ? b.team.find((m) => m.id === client.sellerId) || null : null;
-  const kind: 'none' | 'item' | 'join' | 'new' = !typed ? 'none' : item ? 'item' : join ? 'join' : 'new';
+  // A new ask needs a word: one or two letters are still being typed.
+  const kind: 'none' | 'item' | 'join' | 'new' = !typed ? 'none' : item ? 'item' : join ? 'join' : typed.replace(/[^a-z0-9]/gi, '').length < 3 ? 'none' : 'new';
   const saw = how === 'spotted';
   const close = () => nav.back();
 
@@ -83,7 +87,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const start = async (): Promise<void> => {
     const h: Heard = {
       words: join ? join.name : name, qty: null, unit: '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: saw && Number(rival) > 0 ? Number(rival) : null, suppliers: join ? [] : chosen,
+      rival: saw && Number(rival) > 0 ? Number(rival) : null, suppliers: join ? [] : chosen, join: join ? join.id : null,
     };
     setPhase({ k: 'sending' });
     try {
@@ -126,9 +130,6 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       <div class="ow-s-capture-find" ref={field}>
         <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
           value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
-        <button type="button" class="ow-s-capture-cam" aria-label="Add a photo" onClick={() => toast.show('Photos come with the next update', { kind: 'warn' })}>
-          <Icon name="camera" size={22} stroke={2} />
-        </button>
       </div>
       {saw
         ? <Pick lead={<Tile icon="person" />} title="Nobody asked yet" sub={`0 clients · seen by ${firstWord(b.me.name)}`} />
@@ -136,9 +137,10 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           sub={client ? <>{seller ? `${firstWord(seller.name)}’s client` : 'a client'}{client.orderId != null && <>{' · '}<span class="mono">{orderNo(client.orderId)}</span></>}</> : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />}
       {!saw && picking && (
         <div class="ow-s-capture-list" role="listbox" aria-label="Which client">
-          {[...b.clients, null].map((c) => (
+          {b.clients.length > SHOWN && <Search class="ow-s-capture-search" placeholder="client’s name" label="Find the client" value={who} onInput={setWho} />}
+          {[...b.clients.filter((c) => c.name.toLowerCase().includes(who.trim().toLowerCase())).slice(0, SHOWN), null].map((c) => (
             <button type="button" role="option" aria-selected={(c ? c.id : null) === clientId} key={c ? c.id : 'none'}
-              onClick={() => { setClientId(c ? c.id : null); setPicking(false); }}>
+              onClick={() => { setClientId(c ? c.id : null); setPicking(false); setWho(''); }}>
               {c ? c.name : 'Nobody yet'}{(c ? c.id : null) === clientId && <Icon name="check" size={16} stroke={2.4} />}
             </button>
           ))}

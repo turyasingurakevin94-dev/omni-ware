@@ -78,7 +78,7 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
       </div>
       <div class="ow-s-decide-diff">
         <Button kind="ghost" h={48} class="ow-s-decide-outline" label={`Different: keep ${one.name} and ${two.name} both`}
-          onClick={() => backThen(() => tap(`Different · ${one.name} and ${two.name}`, 'keepApart', [one.id, two.id]))}>Different</Button>
+          onClick={() => backThen(() => tap(`Different · ${two.name}`, 'keepApart', [one.id, two.id]))}>Different</Button>
       </div>
     </Sheet>
   );

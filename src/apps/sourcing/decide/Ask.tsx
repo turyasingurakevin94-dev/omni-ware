@@ -1,5 +1,5 @@
 /*
- * The ask sheet (route `decide/ask`, { supplier }; board Today p2, Suppliers p2's dock): one supplier, the one
+ * The ask sheet (route `decide/ask`, { supplier, ask? }; { ask } alone: PickSupplier.tsx picks who first; board Today p2, Suppliers p2's dock): one supplier, the one
  * message. Their asks (the new ones in the message, then theirs on the move), the prices to confirm today, the
  * message itself (Edit to change it), and one button: Ask on WhatsApp.
  *
@@ -22,14 +22,17 @@ import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { EyeLine, FromChip } from '../parts/marks.tsx';
 import { Foot, Head, Sheet } from './parts.tsx';
+import { PickSupplier } from './PickSupplier.tsx';
 import { dayShort, hm, initialsOf, qtyWord, theirAsks } from './rules.ts';
 
 export function AskSheet(p: { params: Params }): JSX.Element | null {
   const b = books.value, t = now.value;
   const s = b ? b.suppliers.find((x) => x.id === p.params.supplier) : null;
   const [edit, setEdit] = useState<string | null>(null);
+  const about = b && p.params.ask ? b.asks.find((x) => x.id === p.params.ask && !x.dropped && x.status !== 'listed') || null : null;
+  if (b && about && !p.params.supplier) return <PickSupplier b={b} a={about} />;
   if (!b || !s) return <Missing what="That supplier" />;
-  const rows = theirAsks(b, t, s.id);
+  const rows = theirAsks(b, t, s.id, about ? about.id : null);
   const fresh = rows.filter((r) => r.isNew).map((r) => r.ask);
   const prices = b.pricesAsked[s.id] ? [] : dueFor(b, t, s.id);
   const text = edit ?? message(s, fresh, prices, b.me.name, session.value?.shopName || '');
@@ -55,7 +58,7 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
             : quote && quote.askedAt != null ? `Asked · ${hm(quote.askedAt)}` : STAGE_WORD[stage];
         return (
           <AskRow key={ask.id} icon={isNew ? 'search' : 'tag'} name={ask.name} right={<span class="mono q">{qtyWord(ask)}</span>} line={line}
-            marks={x && <><FromChip x={x} /><EyeLine x={x} stage={isNew ? 'looking' : stage} /></>} />
+            marks={x && x.kind !== 'me' && <><FromChip x={x} /><EyeLine x={x} stage={isNew ? 'looking' : stage} /></>} />
         );
       })}
       {prices.length > 0 && <Head title="Confirm today’s prices" count={prices.length} />}

@@ -220,15 +220,19 @@ export function sellsLike(name: string, b: SourcingBooks, aisle: string | null =
 
 /**
  * sourcing.html:1138 findLeadByText: a new ask joins an open one when 60% of its words are in that
- * ask's name (a word inside another counts: "plug" in "plugs"). The open one with the most words wins.
+ * ask's name ("plug" in "plugs"). The open one with the most words wins. Two rules the old one lacked:
+ * a word inside another counts from 3 letters ("rawl plug" joined "Crane filler 20 L", for the "l" of 20 L),
+ * and two sizes are never one ask ("butterfly hinge 3 in" is not the 4 in).
  */
 export function sameAsk<T extends { name: string }>(open: T[], words: string): T | null {
-  const split = (s: string) => String(s || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const want = split(words);
-  if (!want.length) return null;
+  const size = (w: string) => /^\d/.test(w);
+  const want = tokens(words), nums = want.filter(size), names = want.filter((w) => !size(w));
+  if (!names.length) return null;
+  const like = (x: string, y: string) => near(x, y) || (Math.min(x.length, y.length) >= 3 && (x.includes(y) || y.includes(x)));
   const scored = open.map((a) => {
-    const hay = split(a.name);
-    return { a, hit: hay.length ? want.filter((t) => hay.some((h) => h.includes(t) || t.includes(h))).length / want.length : 0 };
+    const hay = tokens(a.name), theirs = hay.filter(size);
+    if (nums.length && theirs.length && !nums.every((n) => theirs.includes(n))) return { a, hit: 0 };
+    return { a, hit: names.filter((t) => hay.some((h) => !size(h) && like(h, t))).length / names.length };
   }).filter((x) => x.hit >= 0.6).sort((x, y) => y.hit - x.hit);
   return scored.length ? scored[0].a : null;
 }

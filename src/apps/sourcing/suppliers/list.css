@@ -26,7 +26,7 @@
 .ow-s-sups-n { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-sups-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ow-s-sups-l .mono { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.ow-s-sups-l .mono.ink { color: var(--ink); }
+.ow-s-sups-l .mono.ink { color: var(--ink); white-space: normal; line-height: 1.35; }
 .ow-s-sups-l .sending { font-size: 12px; font-weight: 700; color: var(--navy); }
 .ow-s-sups-chev { color: var(--ink-soft); display: flex; flex: none; }
 .ow-s-sups-none { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 8px 10px 14px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-hair); }

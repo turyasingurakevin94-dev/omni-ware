@@ -158,6 +158,7 @@ export async function signIn(email: string, password: string): Promise<void> {
 export async function signOut(): Promise<void> {
   await holder.flush();
   await src().signOut();
+  toast.hide(); // the last move's word does not follow him to the sign-in
   books.value = null; session.value = null; pushes.value = false; phase.value = 'login';
 }
 

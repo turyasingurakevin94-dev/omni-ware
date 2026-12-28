@@ -64,6 +64,8 @@ const OTHER: [string, string, number][] = [
 const DUE: Record<string, [number, number]> = {
   'Cement 50 kg': [34000, 41], 'Iron sheet G28': [38000, 31], 'Ridge cap 3 m': [24000, 28], 'Y12 rebar 12 m': [42000, 26], 'Y10 rebar 12 m': [31000, 23], 'PVC pipe 4 in': [45000, 21],
 };
+/** Steel people know the price of: a thicker bar never costs less than a thin one. */
+const COST: Record<string, number> = { 'Y8 rebar 12 m': 19500, 'Y16 rebar 12 m': 76000, 'Binding wire 25 kg': 140000, 'Cement 25 kg': 18500 };
 const STOCK: Record<string, number> = { 'Cement 50 kg': 60, 'Iron sheet G28': 120, 'Y12 rebar 12 m': 40 };
 
 function catalogue(now: number): { items: Item[]; prices: PriceRow[] } {
@@ -76,7 +78,7 @@ function catalogue(now: number): { items: Item[]; prices: PriceRow[] } {
     const due = l.sid !== SUP.kiseka2 ? DUE[name] : undefined;
     const age = due ? due[1] : 3 + ((i * 7) % 15);
     prices.push({
-      id: 'pr-' + ++n, productId: id, item: name, supplierId: l.sid, cost: due ? due[0] : 2000 + ((n * 1373) % 60) * 500, unit: 'pc',
+      id: 'pr-' + ++n, productId: id, item: name, supplierId: l.sid, cost: due ? due[0] : COST[name] || 2000 + ((n * 1373) % 60) * 500, unit: 'pc',
       day: dayOf(now - age * 86400000), source: 'manual', inDemand: !!due,
     });
   }));

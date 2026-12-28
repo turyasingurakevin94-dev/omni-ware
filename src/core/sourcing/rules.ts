@@ -58,6 +58,9 @@ export function stageOf(a: Ask): Stage {
   return asked.some((q) => !priced(q) && !q.no) ? 'found' : 'priced';
 }
 
+/** Every supplier asked said they do not have it, and no price came: another to ask, or Drop. It waits on Moses, on nobody else. */
+export const allSaidNo = (a: Ask): boolean => stageOf(a) === 'looking' && !a.quotes.some((q) => askedQ(q) && !q.no);
+
 /** What sourcing_leads.status holds for a stage (Found is 'sourced', sourcing.html:1047). */
 export function bookStatus(s: Stage): BookStatus {
   return s === 'found' || s === 'handed' ? 'sourced' : s === 'dropped' ? 'asked' : s;
@@ -83,7 +86,7 @@ export type NeedRow =
   | { kind: 'waits'; key: string; ask: Ask; supplierId: string | null }
   /** A supplier to ask: the new asks for them and their prices due today, one message. */
   | { kind: 'ask'; key: string; supplierId: string; asks: Ask[]; prices: PriceRow[] }
-  /** An ask nobody sells or sells like: Ask opens the ask sheet to pick a supplier. */
+  /** An ask nobody sells or sells like, or that everyone asked said no to: Ask opens the sheet to pick a supplier (or Drop). */
   | { kind: 'nobody'; key: string; ask: Ask }
   /** A search that found nothing: Same (the closest we sell) or Ask for it. */
   | { kind: 'miss'; key: string; group: MissGroup; closest: Item | null }
@@ -102,7 +105,7 @@ export function needsYou(b: SourcingBooks, now: number): NeedRow[] {
   const bySup = new Map<string, Ask[]>();
   const used = new Set<string>();
   open.forEach(({ ask, stage }) => {
-    if (stage === 'asked') {
+    if (stage === 'asked' || allSaidNo(ask)) {
       const sid = nextSupplier(ask);
       if (ask.clientWaits) { waits.push({ kind: 'waits', key: 'waits:' + ask.id, ask, supplierId: sid }); if (sid) used.add(sid); return; }
       if (!sid) { nobody.push({ kind: 'nobody', key: 'nobody:' + ask.id, ask }); return; }

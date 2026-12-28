@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * What clicking through the new Sourcing app's demo found (28 Dec 2026), each kept fixed: words that joined the
+ * wrong ask, "Not this" that joined it all the same, a taught name the + did not know, an ask nobody sells that
+ * could not be asked at all, a supplier's No that could not be said, one Back that did nothing.
+ * The rules run in Node; the walk runs in a browser when Playwright is here (NODE_PATH), else it says so.
+ */
+const path = require('path');
+const { ROOT, createReporter } = require('./_extract');
+const t = createReporter('sourcing demo fixes');
+const at = (f) => require(path.join(ROOT, 'src', f));
+const M = at('core/sourcing/match.ts'), R = at('core/sourcing/rules.ts'), C = at('apps/sourcing/capture/rules.ts');
+const { sourcingDemo } = at('core/sourcing/demo/index.ts');
+
+const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', customerId: null, client: null, rival: null, suppliers: [], ...x });
+
+(async () => {
+  /* one ask or two */
+  const open = [{ name: 'Crane filler 20 L' }, { name: 'Butterfly hinge 4 in' }], joins = (w) => (M.sameAsk(open, w) || {}).name || null;
+  t.check(joins('rawl plug') === null, '"rawl plug" is not Crane filler 20 L (it was, for the "l" of 20 L)');
+  t.check(joins('butterfly hinge 3 in') === null && joins('butterfly hinge 4') === 'Butterfly hinge 4 in', 'two sizes are two asks');
+  t.check(joins('crane filler') === 'Crane filler 20 L' && joins('butterfly hinges') === 'Butterfly hinge 4 in' && joins('crane filer') === 'Crane filler 20 L', 'the same words, a plural and one letter off still join');
+
+  /* Not this: a new ask, whatever the words */
+  let d = sourcingDemo('?demo&state=0930', { instant: true });
+  const n0 = d.shop.asks.length;
+  await d.capture(heard('crane filler', { join: null }));
+  t.check(d.shop.asks.length === n0 + 1, '"Not this" starts a new ask');
+  await d.capture(heard('crane filler', { join: 'SRC-CRANE' }));
+  t.check(d.shop.asks.length === n0 + 1 && d.shop.asks.find((a) => a.id === 'SRC-CRANE').askers.length === 2, '"Ask for it" joins the ask chosen');
+
+  /* a taught name */
+  await d.missSame(['rawl plug 6'], 'x').catch(() => undefined);
+  const wall = d.shop.items.find((p) => p.name === 'Wall plug 6 mm');
+  t.check(!C.soldAsYouType(d.shop, 'rawl plug 6').length, 'before Same: we do not know rawl plug 6');
+  await d.missSame(['rawl plug 6'], wall.id);
+  t.check(C.soldAsYouType(d.shop, 'rawl plug 6')[0] === d.shop.items.find((p) => p.id === wall.id), 'after Same: rawl plug 6 is Wall plug 6 mm');
+
+  /* a supplier's No */
+  d = sourcingDemo('?demo&state=0930', { instant: true });
+  const hinge = () => R.needsYou(d.shop, d.now()).find((r) => (r.ask && r.ask.id === 'SRC-HINGE') || (r.asks || []).some((a) => a.id === 'SRC-HINGE'));
+  t.check(!hinge(), 'the hinge waits on Kiseka Steel, not on Moses');
+  await d.notFound('s-kiseka', 'SRC-HINGE');
+  t.check(hinge() && hinge().kind === 'ask' && hinge().supplierId === 's-katwe', 'Kiseka Steel has none: the next who sells like it is offered');
+  await d.ask('s-katwe', ['SRC-HINGE']);
+  t.check(!hinge(), 'asked: it waits on Katwe Fabricators');
+  await d.notFound('s-katwe', 'SRC-HINGE');
+  t.check(hinge() && hinge().kind === 'nobody', 'nobody left who sells like it: Moses picks who, or drops it');
+
+  let pw = null;
+  try { pw = require('playwright'); } catch (_e) { console.log('skip: the walk (Playwright is not installed here)'); }
+  if (pw) {
+    const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 360, height: 780 } }), errors = [];
+    p.on('pageerror', (e) => errors.push(e.message));
+    p.setDefaultTimeout(8000);
+    await p.addInitScript(() => { window.opened = []; window.open = (u) => { window.opened.push(u); return null; }; });
+    const page = 'file://' + path.join(ROOT, 'next/sourcing.html') + '?demo&state=0930';
+    // The page's fonts come from the network; without it, it opens all the same.
+    await p.route(/^https?:/, (r) => r.abort());
+    const open1 = async () => { await p.goto('about:blank'); await p.goto(page, { waitUntil: 'domcontentloaded' }); await p.getByText('Needs you').first().waitFor({ timeout: 20000 }); await p.waitForTimeout(400); };
+    const tap = async (name) => { await p.getByRole('button', { name }).or(p.getByRole('link', { name })).last().click(); await p.waitForTimeout(500); };
+    const text = () => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+    await open1();
+    t.check(await p.evaluate(() => { const f = [...document.querySelectorAll('.ow-s-today-fold > span:first-child')]; return f.length === 2 && f.every((e) => e.scrollWidth <= e.clientWidth + 1); }), 'Waiting on others is not cut at 360 px');
+    await tap('What did you hear?');
+    t.check(!(await p.getByRole('button', { name: 'Add a photo' }).count()), 'no camera that takes no photo');
+    await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
+    await tap('Start the ask'); await tap('Back to Today'); await tap(/^Ask for Angle grinder/);
+    t.check(/Who to ask 7/.test(await text()), 'an ask nobody sells: Ask opens who to ask (it said "Nothing to do")');
+    await tap('Ask Katwe Fabricators');
+    await tap('Ask Katwe Fabricators on WhatsApp');
+    t.check(/Angle%20grinder/.test((await p.evaluate(() => window.opened))[0] || ''), 'the message asks for it');
+    await tap(/^Waiting on others/); await tap(/^Price: type what Katwe/); await tap(/^Angle grinder: type/);
+    await tap('Katwe Fabricators does not have Angle grinder'); await tap(/^Save/);
+    t.check(/Not found · Katwe/.test(await text()), 'They don’t have it: one tap, with Undo');
+    await tap(/^Moses, your page/); await tap('One more a day'); await tap('Back'); await p.waitForTimeout(700);
+    t.check(/2 of 7/.test(await text()), 'Prices a day changed, then Back at once: kept');
+    await open1();
+    await tap('What did you hear?'); await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
+    await tap('Start the ask'); await tap('Back to Today');
+    await p.goBack().catch(() => undefined); await p.waitForTimeout(800);
+    t.check(p.url() === 'about:blank', 'after Back to Today, one Back leaves the app: none does nothing', p.url());
+    t.check(!errors.length, `no page errors ${errors.join('; ')}`);
+    await b.close();
+  }
+  process.exit(t.done() ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

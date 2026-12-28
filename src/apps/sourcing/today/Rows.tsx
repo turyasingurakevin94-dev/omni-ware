@@ -68,7 +68,8 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
   }
   if (r.kind === 'nobody') {
     return (
-      <Row k={r.key} lead={<Lead icon="asked" />} title={r.ask.name} sub={<Mono>Nobody sells it yet</Mono>}
+      <Row k={r.key} lead={<Lead icon="asked" />} title={r.ask.name} sub={<Mono>{r.ask.quotes.some((q) => q.no) ? `Not found · ${r.ask.quotes.filter((q) => q.no).map((q) => firstWord(supName(b, q.supplierId))).join(', ')}` : 'Nobody sells it yet'}</Mono>}
+        on={() => nav.push('decide/ask', { ask: r.ask.id })} onLabel={`${r.ask.name}: who to ask`}
         lines={[<>{froms(r.ask)}</>]}
         pills={[{ word: WORD.ask, label: `Ask for ${r.ask.name}: pick a supplier`, on: () => nav.push('decide/ask', { ask: r.ask.id }) }]} />
     );

@@ -22,7 +22,7 @@ import './you.css';
 const SETTLE_MS = 1200;
 
 const JOB: Partial<Record<Member['role'], [string, string]>> = {
-  sourcing: ['Supplier prices', 'Items · suppliers'],
+  sourcing: ['Supplier prices', 'New items'],
   manager: ['Selling prices', 'Markups'],
   buyer: ['Buys', 'from suppliers'],
   accounts: ['Pays', 'suppliers'],
@@ -33,7 +33,9 @@ export function You(): JSX.Element | null {
   const [n, setN] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  // Leaving before the figure settles sends it at once (it was lost).
+  const due = useRef<number | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); if (due.current != null) void act('setPerDay', due.current).catch(() => undefined); }, []);
   if (!b) return null;
   const t = now.value, sh = share(b, t), perDay = n ?? b.perDay;
   const shop = ses ? ses.shopName : '';
@@ -41,10 +43,10 @@ export function You(): JSX.Element | null {
   const step = (d: number) => {
     const next = Math.max(1, Math.min(100, perDay + d));
     if (next === perDay) return;
-    setN(next);
+    setN(next); due.current = next === b.perDay ? null : next;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      timer.current = null;
+      timer.current = null; due.current = null;
       if (next === b.perDay) { setN(null); return; }
       setBusy(true);
       act('setPerDay', next)
@@ -89,12 +91,7 @@ export function You(): JSX.Element | null {
           <div><b class="mono">{b.suppliers.length}</b><span>Suppliers</span></div>
         </div>
 
-        <SectionHead title="My name in messages" right={
-          <button type="button" class="ow-s-you-edit" aria-label="Edit my name in messages"
-            onClick={() => toast.show('Comes with the next update', { kind: 'warn' })}>
-            <Icon name="pen" size={14} stroke={2} />Edit
-          </button>
-        } />
+        <SectionHead title="My name in messages" />
         <div class="ow-s-you-msg">
           <div class="bubble">{m ? <>Hello, this is <b>{m[1]}</b> from <b>{m[2]}</b>.</> : hello}</div>
         </div>

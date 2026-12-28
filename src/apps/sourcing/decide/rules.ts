@@ -44,9 +44,9 @@ export function manager(b: SourcingBooks): Member | null {
 }
 export const managerName = (b: SourcingBooks): string => { const m = manager(b); return m ? firstWord(m.name) : 'The Manager'; };
 
-/** The asks on a supplier's ask sheet: the new ones their one message carries, then their other asks on the move. */
-export function theirAsks(b: SourcingBooks, now: number, sid: string): { ask: Ask; isNew: boolean; quote: Quote | null }[] {
-  const fresh = asksFor(b, now, sid);
+/** The asks on a supplier's ask sheet: the new ones their one message carries (and `about`, picked for them), then their other asks on the move. */
+export function theirAsks(b: SourcingBooks, now: number, sid: string, about: string | null = null): { ask: Ask; isNew: boolean; quote: Quote | null }[] {
+  const fresh = [...new Set([...(about ? [about] : []), ...asksFor(b, now, sid)])];
   const out = fresh.map((id) => b.asks.find((a) => a.id === id)).filter((a): a is Ask => !!a).map((ask) => ({ ask, isNew: true, quote: null as Quote | null }));
   onTheMove(b).forEach(({ ask }) => {
     if (fresh.includes(ask.id)) return;

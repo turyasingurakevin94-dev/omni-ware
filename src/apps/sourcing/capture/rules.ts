@@ -23,9 +23,11 @@ export function soldAsYouType(b: SourcingBooks, words: string, max = 3): Item[] 
   const tok = tokens(words);
   if (!tok.length) return [];
   const last = tok[tok.length - 1], whole = tok.slice(0, -1);
+  // A name taught to an item (Same: "rawl plug 6" is Wall plug 6 mm) finds it, as the search in Sales does.
+  const taught = new Set(b.names.filter((n) => tokens(n.word).join(' ') === tok.join(' ')).map((n) => n.productId));
   return b.items.filter((p) => {
     const pt = tokens(p.name);
-    return whole.every((w) => pt.includes(w)) && pt.some((w) => w === last || (!/^\d/.test(last) && last.length >= 2 && w.startsWith(last)));
+    return taught.has(p.id) || whole.every((w) => pt.includes(w)) && pt.some((w) => w === last || (!/^\d/.test(last) && last.length >= 2 && w.startsWith(last)));
   }).sort((x, y) => y.stock - x.stock || x.name.localeCompare(y.name)).slice(0, max);
 }
 

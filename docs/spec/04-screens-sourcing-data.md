@@ -117,6 +117,8 @@ Push sign-up: `push_subscriptions` upsert of the phone's token (2238), as every 
 ### 4a. The stage (`rules.ts stageOf`) — changed by the canvas
 
 BRIEF "Stage meanings": **Asked** = no supplier asked · **Looking** = a supplier asked, no price in · **Found** = a price in, still waiting on a supplier asked · **Priced** = every supplier asked has answered · **Listed** · **Not found · {reason}** (voided) · a **client-waits** ask ends at its first price ("Found · handed to Denis") and leaves On the move. `bookStatus` writes it back (`sourced` for Found).
+
+**Every supplier asked said no** (`allSaidNo`; the demo test, 28 Dec 2026): the ask stays Looking and waits on Moses: the next supplier who sells like it, else Who to ask (any supplier, a new one, or Drop). **Joining an ask** (`sameAsk`): 60% of its words, a word inside another from 3 letters, never another size; Moses's choice on the + (`Heard.join`) wins over the words.
 Old rule: the gates (`stageGateBlock` 1130) let a stage claim only what the data shows, and a saved price moved a hunt as far as the gates allow (7824–7830) — one price went straight to **Priced**.
 
 ### 4b. Today's share of prices (`prices.ts share`)

@@ -37,6 +37,8 @@ export interface Heard {
   rival: UGX | null;
   /** Suppliers to put on it (who sells like it). */
   suppliers: string[];
+  /** The open ask Moses chose to join; null: a new ask, he said "Not this"; left out: the words decide (sameAsk). */
+  join?: string | null;
 }
 
 export type WriteName =

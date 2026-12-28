@@ -50,7 +50,7 @@ button.ow-s-today-row-name::after { content: ''; position: absolute; inset: 0; b
 .ow-s-today-head > b { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 
 .ow-s-today-fold {
-  flex: 1 1 0; min-width: 0; height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px;
+  flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 14px;
   border: none; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink);
   font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
 }

@@ -29,7 +29,8 @@ import { FromChip, Sees } from '../parts/marks.tsx';
 import { Foot, Head, Seg, Sheet } from './parts.tsx';
 import { hm, initialsOf, managerName, owed, unitOne } from './rules.ts';
 
-interface Typed { open: boolean; text: string; pack: boolean }
+/** `no`: they do not have it. */
+interface Typed { open: boolean; text: string; pack: boolean; no: boolean }
 interface Check { mode: 'same' | 'new'; text: string }
 const num = (s: string): number => Number(s.replace(/\D/g, '')) || 0;
 const digits = (s: string): string => { const n = num(s); return n ? fig(n) : ''; };
@@ -48,13 +49,13 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const due = dueFor(b, t, s.id);
   if (!asks.length && !due.length) return <Missing what={`${s.name}’s answer`} />;
   // An ask's field is open when it was asked for, or when it is the only thing to enter.
-  const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), text: '', pack: false };
+  const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), text: '', pack: false, no: false };
   const cOf = (r: PriceRow): Check => checks[r.id] || { mode: 'same', text: '' };
   const setT = (a: Ask, x: Partial<Typed>) => setTyped({ ...typed, [a.id]: { ...tOf(a), ...x } });
   const setC = (r: PriceRow, x: Partial<Check>) => setChecks({ ...checks, [r.id]: { ...cOf(r), ...x } });
 
   const quoteOf = (a: Ask) => a.quotes.find((q) => q.supplierId === s.id) || null;
-  const ins: (PriceIn & { ask: Ask })[] = asks.filter((a) => num(tOf(a).text) > 0).map((a) => {
+  const ins: (PriceIn & { ask: Ask })[] = asks.filter((a) => !tOf(a).no && num(tOf(a).text) > 0).map((a) => {
     const q = quoteOf(a), x = tOf(a), packed = !!(q && q.packUnit && q.packQty > 1);
     return { ask: a, askId: a.id, price: num(x.text), unit: x.pack && packed && q ? q.packUnit : unitOne(q && q.unit !== 'pc' ? q.unit : a.unit), packUnit: packed && q ? q.packUnit : undefined, packQty: packed && q ? q.packQty : undefined };
   });
@@ -64,7 +65,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const sh = share(b, t), after = Math.min(sh.perDay, sh.done + cs.length);
   const ups = cs.filter((c) => c.price != null && moved(c.row.cost, c.price) === 'up');
   const ruth = managerName(b);
-  const nothing = !ins.length && !cs.length;
+  const nos = asks.filter((a) => tOf(a).no);
+  const nothing = !ins.length && !cs.length && !nos.length;
 
   const save = async () => {
     if (nothing || waitsFigure || busy) return;
@@ -73,6 +75,13 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
     const allDone = cs.length > 0 && after >= sh.perDay;
     const priceArgs: PriceIn[] = ins.map(({ ask: _a, ...x }) => x), checkArgs: PriceCheck[] = cs.map((c) => ({ priceId: c.priceId, price: c.price }));
     try {
+      // Only a No: one tap with Undo. With other answers, the No goes first, then the rest as below.
+      if (nos.length === 1 && !priceArgs.length && !checkArgs.length) {
+        backThen(() => tap(`Not found · ${firstWord(s.name)}`, 'notFound', [s.id, nos[0].id]));
+        return;
+      }
+      for (const a of nos) await act('notFound', s.id, a.id);
+      if (!priceArgs.length && !checkArgs.length) { nav.back(); return; }
       if (handed || allDone) {
         if (checkArgs.length) await act('pricesChecked', s.id, checkArgs);
         if (priceArgs.length) await act('pricesIn', s.id, priceArgs);
@@ -94,7 +103,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const told = ins.map((x) => leadAsker(x.ask)).filter((x): x is NonNullable<typeof x> => !!x && (x.kind === 'sales' || x.kind === 'buyer'));
   const words = nothing ? 'No figure yet' : (
     <>
-      {[newN ? counted(newN, 'new price') : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
+      {[newN ? counted(newN, 'new price') : '', nos.length ? `${nos.length} not found` : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
       {told.length > 0 && <>{' · '}<Sees bell who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
     </>
   );
@@ -108,14 +117,14 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
     const one = unitOne(q && q.unit !== 'pc' ? q.unit : a.unit);
     if (!x.open) {
       return <AskRow key={a.id} icon="message" name={a.name} right={<span class="mono nr">No reply</span>} on={() => setT(a, { open: true })} label={`${a.name}: type ${s.name}’s price`}
-        marks={who && <FromChip x={who} />} />;
+        marks={who && who.kind !== 'me' && <FromChip x={who} />} />;
     }
     const n = num(x.text);
     return (
       <div key={a.id} class="ow-s-decide-card">
         {/* The ask it was opened on is named in the sheet's head (board Pipeline p2): no second title. */}
-        {a.id !== p.params.ask && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && <FromChip x={who} />}</span>}
-        <div class="ow-s-decide-figrow">
+        {a.id !== p.params.ask && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
+        {!x.no && <div class="ow-s-decide-figrow">
           <label class={cx('ow-s-decide-fig', !n && 'empty')}>
             <FigInput focus={a.id === p.params.ask || x.text === ''} label={`${s.name}’s price for ${a.name}, a ${x.pack ? q?.packUnit : one}`} value={x.text} on={(v) => setT(a, { text: v })} />
             <span>UGX</span>
@@ -123,10 +132,15 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
           {packed && q
             ? <Seg label="Price is for" value={x.pack ? 'pack' : 'one'} items={[{ id: 'one', word: `a ${one}` }, { id: 'pack', word: `a ${q.packUnit}` }]} on={(v) => setT(a, { pack: v === 'pack' })} />
             : <span class="ow-s-decide-unit">{`a ${one}`}</span>}
-        </div>
-        {packed && q && (
+        </div>}
+        {!x.no && packed && q && (
           <span class="ow-s-decide-pack"><Icon name="box" size={14} stroke={2} /><span>{`${q.packQty} ${one}s in a ${q.packUnit}`}</span>
             <span class="mono">{n ? `${fig(x.pack ? Math.round(n / q.packQty) : n * q.packQty)} a ${x.pack ? one : q.packUnit}` : `— a ${x.pack ? one : q.packUnit}`}</span></span>
+        )}
+        {!n && (
+          <button type="button" class={cx('ow-s-decide-no', x.no && 'on')} aria-pressed={x.no} aria-label={`${s.name} does not have ${a.name}`} onClick={() => setT(a, { no: !x.no })}>
+            {x.no && <Icon name="check" size={16} stroke={2.6} />}They don’t have it
+          </button>
         )}
       </div>
     );
