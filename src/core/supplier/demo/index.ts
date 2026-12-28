@@ -80,6 +80,7 @@ function refusal(d: SupplierDay, s: Said): RefusedCode | null {
 }
 
 export interface SupplierDemo extends SupplierSource {
+  shop: string;
   readonly state: string;
   readonly opens: DemoState['opens'] | null;
   /** How often each key reached the server, for tests. */
@@ -97,7 +98,7 @@ export function supplierDemo(search: string = '?demo', opts: { instant?: boolean
   const invite = (): Invite => ({ name: F.ME, phoneMasked: F.PHONE_MASKED, shop: F.SHOP.name, by: F.MOSES, buyer: F.DENIS, ...(out === 'old' ? { old: true } : {}) });
 
   return {
-    kind: 'demo', state: STATES[name] ? name : 'ask', opens: st.opens || null, got,
+    kind: 'demo', shop: F.SHOP.name, state: STATES[name] ? name : 'ask', opens: st.opens || null, got,
     now, online: () => !offline,
     session: async () => (out ? null : me),
     code: () => (out === 'link' || out === 'old' ? 'demo-invite-code-1' : null),

@@ -187,6 +187,8 @@ export async function signOut(): Promise<boolean> {
 export async function start(real?: () => SupplierSource): Promise<void> {
   source = source || (isDemo ? await loadDemo() : real ? real() : null);
   phone.value = src().phone(); known.value = src().known();
+  const sample = demo();
+  if (sample) keepShopName(sample.shop);
   try {
     const s = await src().session();
     if (s) { await ready(s); return; }
