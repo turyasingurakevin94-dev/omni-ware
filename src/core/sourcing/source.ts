@@ -1,0 +1,114 @@
+/*
+ * Where the Sourcing app's data comes from. Two sources give the same shapes:
+ *
+ *   supabase  the shop's real books, read and written as sourcing.html does
+ *             (src/core/sourcing/supabase/; docs/spec/04-screens-sourcing-data.md)
+ *   demo      the shared sample day of docs/canvas/sourcing-agent/BRIEF.md, Sat 17 Oct 2026
+ *             (src/core/sourcing/demo/), the canvas's own figures
+ *
+ * Screens never call a source: the shell's store does (src/apps/sourcing/shell/store.ts), through
+ * the one outbox (src/core/outbox.ts), so a write made with no signal is kept and sent once. A tap
+ * with Undo waits 10 s on the phone before it is sent (src/core/held.ts), so no write here needs an
+ * undo of its own. A slide (List it, Merge, Drop) is sent at once and never kept.
+ *
+ * A write that needs migration 0194 (docs/spec/04-screens-sourcing-data.md §6) is refused by the real
+ * books with the code 'needs-0194' until it is in; the demo does it.
+ */
+import type { Session, UGX } from '../types.ts';
+import type { SourcingBooks } from './types.ts';
+
+/** A supplier's answer to one ask: their price for a unit, and the packing. */
+export interface PriceIn { askId: string; price: UGX; unit: string; packUnit?: string; packQty?: number }
+/** A due price, Same (null) or New price. */
+export interface PriceCheck { priceId: string; price: UGX | null }
+/** Listing an ask (the List sheet, Decide p2). */
+export interface ListForm { name: string; aisle: string; hold: 'stock' | 'client'; /** Moses's markup idea for Ruth, percent; Ruth sets the markup. */ idea: number | null }
+/** What Moses heard outside the app (the red +, Capture). */
+export interface Heard {
+  words: string;
+  qty: number | null;
+  unit: string;
+  /** A client asked (customerId, or a name typed), or Moses saw it at a rival shop (spotted). */
+  how: 'client' | 'spotted';
+  customerId: string | null;
+  client: string | null;
+  /** A rival shop's price, optional. */
+  rival: UGX | null;
+  /** Suppliers to put on it (who sells like it). */
+  suppliers: string[];
+}
+
+export type WriteName =
+  | 'ask' | 'pricesIn' | 'notFound' | 'pricesSame' | 'pricesChecked'
+  | 'list' | 'drop' | 'capture' | 'sendToSales'
+  | 'missSame' | 'missAskFor' | 'missNotOurs'
+  | 'merge' | 'keepApart' | 'sameItem' | 'differentItems' | 'applyFix' | 'moveAisle'
+  | 'addSupplier' | 'editSupplier' | 'setPerDay';
+
+export interface SourcingSource {
+  readonly kind: 'demo' | 'supabase';
+  now(): number;
+  online(): boolean;
+
+  session(): Promise<Session | null>;
+  signIn(email: string, password: string): Promise<Session>;
+  signOut(): Promise<void>;
+  books(): Promise<SourcingBooks>;
+  /** This phone gets Sourcing's pushes (push_subscriptions), the real books in the phone app only. */
+  pushOn?(): Promise<{ on: boolean }>;
+
+  /* ---- asking (Today's rows, the ask sheet, a supplier's page) ---- */
+  /**
+   * The one message to a supplier went (Ask on WhatsApp): every new ask in it is marked asked
+   * (candidates[].askedAt; an Asked ask moves to Looking) and their prices due today are kept as
+   * asked on this phone. `askIds` names the asks in the message; empty: all of theirs.
+   */
+  ask(supplierId: string, askIds: string[]): Promise<void>;
+  /** Their price for asks they were asked about (Price → type → Save); the stage moves itself. */
+  pricesIn(supplierId: string, prices: PriceIn[]): Promise<void>;
+  /** They do not have it (No). */
+  notFound(supplierId: string, askId: string): Promise<void>;
+  /** All same: every due price of theirs is still right (price.confirm, no owner's-log line: a check is not a change). */
+  pricesSame(supplierId: string): Promise<void>;
+  /** Some changed: each due price Same or New price (a moved figure is one owner's-log line; Price up pushes Ruth, 0194). */
+  pricesChecked(supplierId: string, checks: PriceCheck[]): Promise<void>;
+
+  /* ---- deciding (Decide rows, the List sheet) ---- */
+  /** List it (slide): the product, its supplier prices, the ask Listed; Ruth sets the markup (0194 pushes her). */
+  list(askId: string, form: ListForm): Promise<void>;
+  /** Drop (slide): Not found · {reason}; every asker is told (0194). */
+  drop(askId: string, reason: string): Promise<void>;
+
+  /* ---- the red + ---- */
+  /** A new ask from what Moses heard; returns the ask's id (an existing ask of the same words is joined). */
+  capture(h: Heard): Promise<string>;
+  /** We already sell it: the client goes to their own salesperson (client.wants, 0194). */
+  sendToSales(productId: string, customerId: string | null, client: string | null): Promise<void>;
+
+  /* ---- searches that found nothing ---- */
+  /** Same: the searched words become a name of the item (item_names). */
+  missSame(norms: string[], productId: string): Promise<void>;
+  /** Ask for it: a new ask with the searchers as its askers (handover D2). */
+  missAskFor(label: string, norms: string[]): Promise<string>;
+  /** Not ours: the words set aside (search_mutes) until 10 more search them. */
+  missNotOurs(norms: string[]): Promise<void>;
+
+  /* ---- clean-up ---- */
+  /** Merge (slide): `foldId`'s prices, asks and orders move to `keepId` (merge_suppliers, 0145). Never kept on the phone. */
+  merge(keepId: string, foldId: string): Promise<void>;
+  /** Different suppliers: never shown together again. */
+  keepApart(aId: string, bId: string): Promise<void>;
+  /** Same item: one name kept, the other taught as a name of it (item_twins, item_names); the Buyer's flag closed. */
+  sameItem(keepId: string, otherId: string, fixId: string | null): Promise<void>;
+  differentItems(aId: string, bId: string, fixId: string | null): Promise<void>;
+  /** Apply the Buyer's fix: was → now on the supplier, the hand-off done. */
+  applyFix(fixId: string): Promise<void>;
+  /** Move to {aisle} (products.category; product.edit). */
+  moveAisle(productId: string, aisle: string): Promise<void>;
+
+  /* ---- suppliers, You ---- */
+  addSupplier(name: string, phone: string, place: string): Promise<string>;
+  editSupplier(id: string, patch: { name?: string; phone?: string; place?: string }): Promise<void>;
+  /** Prices a day (set_prices_per_day, 0145): one owner's-log line. */
+  setPerDay(n: number): Promise<void>;
+}
