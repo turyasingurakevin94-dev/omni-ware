@@ -13,6 +13,12 @@ If a day-to-day job has no role in that file, ask the owner which role takes it;
 
 One wholesale hardware shop in Uganda, run from phones. An order's journey is **receive → buy → yard → deliver → get paid**, and each role app is one view of that journey (Sales takes it, Sourcing and the Buyer find and buy it, the Store packs and sends it, Accounts books the money, the Manager decides, the Owner watches). The people are in a yard in daylight, often on bad signal, some read little; every figure is real money. Great means **correct books, fast, obvious, and calm** — not more features.
 
+# The shop's data is test data — except client details
+
+Kevin's rule, 28 Dec 2026. Until he says the shop has gone live:
+- **Every record is test data**: orders, bills, payments, debts, stock, prices, cash, asks. Do not correct, repair or reconcile records in the live database, and do not ask Kevin which figure is right. A wrong figure matters only as a sign of a bug: fix the code, leave the record.
+- **Client details are real** (names, phone numbers, places): never change or delete them, never message a client while testing, and never put them in code, tests, commits or docs.
+
 # The rebuild (standing goal) — read `docs/rebuild.md`
 
 A new front end is being built from a written spec (`docs/spec/`) on the **same database**, one role at a time; each new app replaces its old one only when it is clearly better. Before touching app code, read `docs/rebuild.md` and follow it:
