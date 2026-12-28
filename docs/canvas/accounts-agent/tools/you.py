@@ -71,13 +71,13 @@ alerts = half("bell", "good", ON_CHIP, "Alerts", "Payments, asks, cash")
 saved = half("phone", "plain", ALL_SENT, "This phone", "Everything is sent")
 lastline = row(tile("lock", "good", 36), grow(txt("Fri 16 Oct", 14, 700), mono("Closed 08:04", 12, 500, FAINT)), col(mono(n(LAST), 16, 600), txt("3,000 over", 12, 700, WARNINK), gap=2, extra="align-items: flex-end"), ic("chev", 16, 2, SOFT), gap=10)
 p1 = k.phone(top(5 / 6, MINT, badge("5 of 6 days closed", "check", MINT), fig("Done today", "check", "15", "last 16:40", first=True), fig("In", "in", "+4.91M", "today", MINT), fig("Out", "out", "−5.90M", "today")),
-             k.body(closes([dayc(*x) for x in WEEK], lastline, txt("This week", 13, 600, SOFT)), row(alerts, saved, gap=10, a="stretch"), gap=10), foot(out()), sheet_end)
+             k.body(closes([dayc(*x) for x in WEEK], lastline, txt("Last 6 days", 13, 600, SOFT)), row(alerts, saved, gap=10, a="stretch"), gap=10), foot(out()), sheet_end)
 assert day.money_in("16:45") == 4_906_000 and day.money_out("16:45") == 5_902_000
 
 BEHIND = [dayc("Mon", 12, 0), dayc("Tue", 13, 0), dayc("Wed", 14, 0), dayc("Thu", 15, 0, False), dayc("Fri", 16, 0, False), dayc("Sat", 17, None)]
 openline = row(tile("alert", "warn", 36), grow(txt("Thu 15 Oct", 14, 700), txt("Not closed", 12, 700, WARNINK)), k.pill("Count"), gap=10)
 p2 = k.phone(top(3 / 6, AMBER, badge("2 days not closed", "alert", AMBER), fig("Done today", "check", "0", "none yet", first=True), fig("In", "in", "0", "today"), fig("Out", "out", "0", "today")),
-             k.body(closes(BEHIND, openline, txt("This week", 13, 600, SOFT)),
+             k.body(closes(BEHIND, openline, txt("Last 6 days", 13, 600, SOFT)),
                     row(half("bell", "warn", k.chip("Off", "warn"), "Alerts", "Only in the phone app"), half("phone", "warn", k.chip("2", "warn", "clock"), "This phone", "2 not sent yet"), gap=10, a="stretch"), gap=10),
              foot(out("off", "Send 2 first")), sheet_end)
 
