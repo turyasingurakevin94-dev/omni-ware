@@ -64,6 +64,16 @@ export const bookOf = (b: Lines & Trips, day: Day): Split => add(openingOf(b, da
 /** Shop cash in someone's hands now: given, not counted back. */
 export const withBuyer = (b: Trips): TripCash[] => b.trips.filter((t) => t.givenAt != null && t.countedAt == null);
 
+/** Shop cash by person: one entry each, however many trips. `open` is the trip a tap opens: the first handed in and not counted, else the first. */
+export interface Held { who: string; given: UGX; trips: TripCash[]; open: TripCash }
+export function heldBy(trips: TripCash[]): Held[] {
+  const by = new Map<string, TripCash[]>();
+  trips.filter((t) => t.given > 0).forEach((t) => by.set(t.who, [...(by.get(t.who) || []), t]));
+  return [...by].map(([who, ts]) => ({ who, given: ts.reduce((s, t) => s + t.given, 0), trips: ts, open: ts.find(backNow) || ts[0] }));
+}
+/** Handed in, waiting to be counted. */
+export const backNow = (t: TripCash): boolean => t.handedInAt != null && t.countedAt == null;
+
 export interface Hand {
   /** The three books together. */
   total: UGX;

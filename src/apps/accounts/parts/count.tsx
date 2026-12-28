@@ -9,6 +9,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { gapWord, type CountRow } from '../../../core/accounts/count.ts';
 import { ACCOUNT_WORD, type TripCash } from '../../../core/accounts/types.ts';
+import { heldBy } from '../../../core/accounts/hand.ts';
 import { firstWord } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -56,9 +57,9 @@ export function CountCard(p: CountCardProps): JSX.Element {
       </button>
       {done && !p.on && (
         <>
-          {out > 0 && (p.trips || []).filter((t) => t.given > 0).map((t) => {
+          {out > 0 && heldBy(p.trips || []).map((t) => {
             const m = (p.members || []).find((x) => x.id === t.who);
-            return <div key={t.id} class="ax-count-w">{m && <Avatar initials={m.initials} tint={m.tint} size={24} font={12} />}<b>With {m ? firstWord(m.name) : 'the Buyer'}</b><span class="mono">{fig(t.given)}</span></div>;
+            return <div key={t.who} class="ax-count-w">{m && <Avatar initials={m.initials} tint={m.tint} size={24} font={12} />}<b>With {m ? firstWord(m.name) : 'the Buyer'}</b><span class="mono">{fig(t.given)}</span></div>;
           })}
           <GapBar book={row.book} count={row.count as number} out={out} />
           <div class="ax-pair"><span>Book</span><b class="mono">{fig(row.book + out)}</b></div>
