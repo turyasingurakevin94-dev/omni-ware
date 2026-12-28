@@ -15,6 +15,7 @@
  * books with the code 'needs-0194' until it is in; the demo does it.
  */
 import type { Session, UGX } from '../types.ts';
+import type { DayMove } from './moves.ts';
 import type { SourcingBooks } from './types.ts';
 
 /** A supplier's answer to one ask: their price for a unit, and the packing. */
@@ -54,6 +55,8 @@ export interface SourcingSource {
   signIn(email: string, password: string): Promise<Session>;
   signOut(): Promise<void>;
   books(): Promise<SourcingBooks>;
+  /** The demo only: the moves of the day before the phone opened (moves.ts); the real phone keeps its own. */
+  dayMoves?(): DayMove[];
   /** This phone gets Sourcing's pushes (push_subscriptions), the real books in the phone app only. */
   pushOn?(): Promise<{ on: boolean }>;
 

@@ -14,7 +14,7 @@ import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { barW, cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { LocalIcon, STAGE_MARK } from './icons.tsx';
+import { STAGE_MARK } from '../parts/marks.tsx';
 import { weekBars } from './rules.ts';
 import './hero.css';
 
@@ -75,7 +75,7 @@ export function MoveTiles(p: { b: SourcingBooks; now: number; on?: string; go: (
           <button key={t.stage} type="button" aria-pressed={p.on ? p.on === t.stage : undefined}
             aria-label={`${w}: ${t.count}${t.need ? `, ${t.need} wait on you` : ''}`}
             class={cx('ow-s-today-tile', t.stage === 'asked' && 'dash', !t.count && 'zero', p.on === t.stage && 'on')} onClick={() => p.go(t.stage)}>
-            <span class="n"><LocalIcon name={STAGE_MARK[t.stage]} size={14} /><b class="mono">{t.count}</b></span>
+            <span class="n"><Icon name={STAGE_MARK[t.stage]} size={14} stroke={2} /><b class="mono">{t.count}</b></span>
             <span class="l">{w}</span>
             <span class="faces">
               {t.faces.slice(0, 3).map((f, i) => <Avatar key={`${f.kind}:${f.by}:${i}`} initials={f.initials} tint={f.tint} size={20} class="ow-s-today-face" style={i ? { marginLeft: '2px' } : undefined} />)}

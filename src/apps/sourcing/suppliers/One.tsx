@@ -17,7 +17,7 @@ import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { askOnWhatsApp, askState, clearAsk } from './ask.ts';
-import { AskRow, SupTile } from './parts.tsx';
+import { SupTile, TheirAskRow } from './parts.tsx';
 import { AGAIN_MS, aisleTiles, aisleWord, hm, inMessage, messageWords, theirAsks } from './rules.ts';
 import './one.css';
 
@@ -60,7 +60,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
         {asks.length > 0 && (
           <>
             <SectionHead title="Their asks" meta={String(asks.length)} />
-            {asks.map((r) => <AskRow key={r.ask.id} r={r} now={t} />)}
+            {asks.map((r) => <TheirAskRow key={r.ask.id} r={r} now={t} />)}
           </>
         )}
         {due.length > 0 && (

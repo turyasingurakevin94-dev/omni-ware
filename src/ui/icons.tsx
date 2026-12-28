@@ -132,6 +132,13 @@ const S = {
   rack: "<path d='M4 3.5v17M20 3.5v17M4 9h16M4 15h16'/><path d='M7 9V6.5h4V9M13 15v-3h4v3'/>",
   damaged: "<path d='M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5 12 12l8.5-4.5'/><path d='M12 12l-1.5 3 2 1.5-1 3.5'/>",
   arrive: "<path d='M12 3v9M8.5 8.5 12 12l3.5-3.5'/><path d='M4 13v6h16v-6'/>",
+  /** Sourcing (docs/canvas/sourcing-agent/): Asked (a message out), Decide (the scales), Same item, Merge, Move to an aisle, the website. */
+  asked: "<path d='M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z'/>",
+  scales: "<path d='M12 3v18M7 21h10M5 7h14'/><path d='M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z'/>",
+  'same-item': "<rect x='3' y='3' width='11' height='11' rx='2'/><rect x='10' y='10' width='11' height='11' rx='2'/>",
+  merge: "<circle cx='6' cy='6' r='2.5'/><circle cx='6' cy='18' r='2.5'/><circle cx='18' cy='12' r='2.5'/><path d='M6 8.5v7M8.3 7.2l7.4 3.6'/>",
+  'move-aisle': "<path d='M4 12h11M11 8l4 4-4 4'/><path d='M19 4v16'/>",
+  globe: "<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18'/>",
 };
 
 export type IconName = keyof typeof S;

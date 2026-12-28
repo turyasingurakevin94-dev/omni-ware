@@ -15,7 +15,8 @@ import { Icon } from '../../../ui/icons.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { MoveTiles } from './Hero.tsx';
-import { FromChip, Mono } from './Row.tsx';
+import { FromChip } from '../parts/marks.tsx';
+import { Mono } from './Row.tsx';
 import { NeedView, WaitView } from './Rows.tsx';
 import { asksWord } from './rules.ts';
 import './stage.css';
@@ -41,7 +42,7 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
         <span class="name">{a.name}</span>
         {a.qty != null && <span class="mono qty">{`${a.qty}${a.unit ? ' ' + a.unit : ''}`}</span>}
         <span class="sp" />
-        {a.askers.filter((x) => x.kind !== 'me').map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} asker={x} />)}
+        {a.askers.filter((x) => x.kind !== 'me').map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} x={x} />)}
       </div>
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
       {waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}

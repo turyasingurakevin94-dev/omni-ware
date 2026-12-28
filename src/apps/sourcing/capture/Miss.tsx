@@ -15,10 +15,10 @@ import { AisleIcon, Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, tap } from '../shell/store.ts';
-import { afterBack } from './back.ts';
-import { CaptureSheet, Dock, Face, From, Head, Pick, Tile } from './parts.tsx';
+import { backThen } from '../parts/back.ts';
+import { Face, FromChip } from '../parts/marks.tsx';
+import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
 import { askName, likeWhy, missAskers, missWho, weekBars, type Bar } from './rules.ts';
-import { Under } from './Under.tsx';
 import './capture.css';
 
 const COL = { sales: '#16203C', agent: '#95530C', web: '#8C8474' } as const;
@@ -61,7 +61,7 @@ function Typed(p: { b: SourcingBooks; g: MissGroup }): JSX.Element {
         const w = missWho(p.b, m);
         return (
           <div key={m.id}>
-            <Face initials={w.initials} tint={w.tint} web={w.kind === 'web'} size={26} />
+            <Face face={{ initials: w.initials, tint: w.tint, web: w.kind === 'web' }} size={26} />
             <span class="t mono">{`“${m.words}”`}</span>
             <span class="w">{`${w.word} · ${weekday(m.at)}`}</span>
           </div>
@@ -78,7 +78,7 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
   const close = () => nav.back();
   if (!g) {
     return (
-      <><Under />
+      <>
         <CaptureSheet label="Found nothing" lead={<Tile icon="found" />} title="Found nothing" sub="nothing waits here" onClose={close}
           dock={<Dock words={WORD.nothingWaits}><button type="button" class="ow-s-capture-white" onClick={() => nav.home()}>{WORD.back}</button></Dock>}>
           <Pick lead={<Tile icon="check" tone="good" />} title="Done already" sub="these searches are answered" />
@@ -88,9 +88,9 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
   }
   const item = g.taught ? null : closestItem(b, g.key);
   const name = askName(g.label), askers = missAskers(b, g), like = item ? [] : sellsLike(g.label, b);
-  const notOurs = () => afterBack(() => tap(`${WORD.notOurs} · ${g.label}`, 'missNotOurs', [g.norms]));
-  const same = () => item && afterBack(() => tap(`${WORD.same} · ${item.name}`, 'missSame', [g.norms, item.id]));
-  const askFor = () => afterBack(() => tap(`${WORD.asked} · ${name} · ${counted(askers.length, 'asker')}`, 'missAskFor', [name, g.norms]));
+  const notOurs = () => backThen(() => tap(`${WORD.notOurs} · ${g.label}`, 'missNotOurs', [g.norms]));
+  const same = () => item && backThen(() => tap(`${WORD.same} · ${item.name}`, 'missSame', [g.norms, item.id]));
+  const askFor = () => backThen(() => tap(`${WORD.asked} · ${name} · ${counted(askers.length, 'asker')}`, 'missAskFor', [name, g.norms]));
 
   const dock = (
     <Dock words={item ? `${g.label} = ${item.name}?` : `${name} · ${counted(askers.length, 'asker')}`}>
@@ -104,7 +104,7 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
   // What the first searcher's app shows once asked (an eye line: no push, Main.dc.html).
   const sees = first ? seesWord({ kind: first.kind === 'agent' ? 'agent' : 'sales', by: null, name: first.name, initials: first.initials, tint: first.tint, client: null, customerId: null, orderId: null, qty: null, at: 0 }, 'asked') : null;
   return (
-    <><Under />
+    <>
       <CaptureSheet label={`${g.label}, found nothing ${g.misses.length} times`} lead={<Tile icon="search" />} title={g.label}
         sub={`${WORD.foundNothing} · ${g.misses.length}×`} onClose={close} dock={dock}>
         <Week g={g} now={t} />
@@ -123,7 +123,7 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
             <Pick lead={<Tile icon="message" />} title={name} sub={`${counted(askers.length, 'asker')} · ${g.misses.length} ${g.misses.length === 1 ? 'search' : 'searches'}`}
               label={`${name}, ${counted(askers.length, 'asker')}`}
               foot={<>
-                {askers.map((x) => <From key={x.key} words={x.kind === 'web' ? 'From the website' : `From ${x.word}`} mono={`${x.n}×`} initials={x.initials} tint={x.tint} web={x.kind === 'web'} />)}
+                {askers.map((x) => <FromChip key={x.key} words={x.kind === 'web' ? 'From the website' : `From ${x.word}`} mono={`${x.n}×`} face={{ initials: x.initials, tint: x.tint, web: x.kind === 'web' }} />)}
                 {sees && <span class="ow-s-capture-told" role="note" aria-label={`${sees}, no push`}>
                   <Icon name="eye" size={13} stroke={2} />{sees.slice(0, sees.lastIndexOf(' · '))} · <b>{sees.slice(sees.lastIndexOf(' · ') + 3)}</b>
                 </span>}

@@ -167,7 +167,8 @@ export interface Fix {
 }
 
 /** A client, and the salesperson whose client they are (their newest order's seller), for Send to Sales. */
-export interface Client { id: string; name: string; sellerId: string | null }
+/** A client, the salesperson who last quoted them, and that order's number (the saved_quotes id; #0550). */
+export interface Client { id: string; name: string; sellerId: string | null; orderId: number | null }
 
 export interface SourcingBooks {
   me: Member;

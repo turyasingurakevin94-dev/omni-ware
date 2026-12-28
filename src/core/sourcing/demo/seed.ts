@@ -38,7 +38,7 @@ const sizes = (kinds: string[], sz: string[]): string[] => kinds.flatMap((k) => 
 
 /** Each supplier's price list (BRIEF: Owino 38 · Namanve 31 · Katwe 22 · Ndeeba 16 · Kiseka Steel 14 + Steels 2 · Nakawa 9 = 132), by aisle. */
 const LISTS: { sid: string; aisle: string; names: string[] }[] = [
-  { sid: SUP.owino, aisle: 'Plumbing', names: ['PVC pipe 4 in', ...sizes(['PVC elbow', 'PVC tee', 'Gate valve', 'Ball valve', 'Pipe socket', 'Tank connector', 'Waste trap'], ['15 mm', '20 mm', '25 mm', '32 mm', '40 mm', '50 mm']).slice(0, 37)] },
+  { sid: SUP.owino, aisle: 'Plumbing', names: ['PVC pipe 4 in', ...sizes(['PVC elbow', 'PVC tee', 'Gate valve', 'Bib tap', 'Pipe socket', 'Tank connector', 'Waste trap'], ['15 mm', '20 mm', '25 mm', '32 mm', '40 mm', '50 mm']).slice(0, 37)] },
   { sid: SUP.namanve, aisle: 'Roofing', names: ['Iron sheet G28', 'Ridge cap 3 m', 'Iron sheet G30', 'Iron sheet G32', 'Iron sheet G26', ...sizes(['Roofing nail'], ['2 in', '2.5 in', '3 in', '4 in', '5 in']), ...sizes(['Gutter'], ['2 m', '3 m', '4 m', '5 m', '6 m']), ...sizes(['Down pipe'], ['2 in', '3 in', '4 in', '5 in', '6 in']), ...sizes(['Gutter bracket'], ['4 in', '5 in', '6 in', '7 in', '8 in']), ...sizes(['Roof felt'], ['10 m', '15 m', '20 m']), ...sizes(['Barge board'], ['6 in', '8 in', '10 in'])] },
   { sid: SUP.katwe, aisle: 'Tools', names: ['Spirit level 600 mm', 'Spirit level 1200 mm', 'Claw hammer 16 oz', 'Claw hammer 20 oz', 'Pliers 8 in', 'Sandpaper 120'] },
   { sid: SUP.katwe, aisle: 'Tiles', names: ['Tile trowel 6 mm', 'Tile trowel 8 mm', 'Tile trowel 10 mm', 'Tile grout 1 kg', 'Tile grout 5 kg'] },
@@ -52,7 +52,8 @@ const LISTS: { sid: string; aisle: string; names: string[] }[] = [
   { sid: SUP.nakawa, aisle: 'Cement', names: ['Cement 50 kg', 'Cement Tororo 50kg', 'Cement 25 kg', 'Lime 25 kg', 'Sand 1 tonne', 'Hardcore 1 tonne', 'Ballast 1 tonne', 'Hollow brick 6 in', 'Hollow brick 4 in'] },
 ];
 
-/** Items we sell that no supplier prices here (BRIEF: Wall plug 6 mm in Furniture, 12 of 14 like it in Fixings). */
+/** Items we sell that no supplier prices here (BRIEF: Wall plug 6 mm in Furniture, 12 of 14 like it in Fixings: the 12 plugs and
+ * anchors and the two wall tiles; no "Ball valve" here, which match.ts near() reads as like "Wall"). */
 const OTHER: [string, string, number][] = [
   ['Wall plug 6 mm', 'Furniture', 140], ['Plug anchor 6 mm', 'Fixings', 60], ['Nylon plug 6 mm', 'Fixings', 0], ['Nylon plug 8 mm', 'Fixings', 0], ['Nylon plug 10 mm', 'Fixings', 0],
   ['Frame plug 8 mm', 'Fixings', 0], ['Frame plug 10 mm', 'Fixings', 0], ['Spring toggle plug 8 mm', 'Fixings', 0], ['Wall tile 30 cm', 'Tiles', 0], ['Wall tile 60 cm', 'Tiles', 0],
@@ -141,7 +142,7 @@ export function base(now: number): SourcingBooks {
   const { items, prices } = catalogue(now);
   return {
     me: t.find((m) => m.id === MOSES) as Member, team: t, agents, asks: asks({ team: t, agents }), suppliers: suppliers(), prices, items,
-    clients: [{ id: 'c-kato', name: 'Kato Construction', sellerId: GRACE }, { id: 'c-lubowa', name: 'Lubowa Builders', sellerId: BRIAN }, { id: 'c-ggaba', name: 'Ggaba Stores', sellerId: FAITH }, { id: 'c-mukono', name: 'Mukono Roofing', sellerId: BRIAN }],
+    clients: [{ id: 'c-kato', name: 'Kato Construction', sellerId: GRACE, orderId: 550 }, { id: 'c-lubowa', name: 'Lubowa Builders', sellerId: BRIAN, orderId: null }, { id: 'c-ggaba', name: 'Ggaba Stores', sellerId: FAITH, orderId: null }, { id: 'c-mukono', name: 'Mukono Roofing', sellerId: BRIAN, orderId: 556 }],
     misses: misses(), mutes: [], names: [], twins: [], keptApart: [],
     fixes: [
       { id: 'h-twin', supplierId: SUP.nakawa, by: DENIS, at: on('2026-10-16', '15:40'), fixes: [{ field: 'same', was: 'Cement Tororo 50kg', now: 'Cement 50 kg', productId: ITEM.cement, otherId: ITEM.tororo, note: '20 bags bought while 60 sat on the shelf' }] },

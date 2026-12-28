@@ -11,14 +11,17 @@ import { useState } from 'preact/hooks';
 import { waLink } from '../../../core/buyer/rules.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import { ageDays, dueFor, message } from '../../../core/sourcing/prices.ts';
-import { leadAsker, seesWord, stageOf, STAGE_WORD } from '../../../core/sourcing/rules.ts';
+import { leadAsker, stageOf, STAGE_WORD } from '../../../core/sourcing/rules.ts';
 import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, session, tap } from '../shell/store.ts';
-import { AskRow, backThen, Foot, FromChip, Head, Sees, Sheet } from './parts.tsx';
+import { AskRow } from '../parts/AskRow.tsx';
+import { backThen } from '../parts/back.ts';
+import { EyeLine, FromChip } from '../parts/marks.tsx';
+import { Foot, Head, Sheet } from './parts.tsx';
 import { dayShort, hm, initialsOf, qtyWord, theirAsks } from './rules.ts';
 
 export function AskSheet(p: { params: Params }): JSX.Element | null {
@@ -51,13 +54,12 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
       {rows.length > 0 && <Head title="Their asks" count={rows.length} />}
       {rows.map(({ ask, isNew, quote }) => {
         const x = leadAsker(ask), stage = stageOf(ask);
-        const eye = x ? seesWord(x, isNew ? 'looking' : stage) : null;
         const line = isNew ? 'New ask · in this message'
           : quote && quote.price != null ? `${STAGE_WORD[stage]} · ${fig(quote.price)} · ${dayShort(quote.answeredAt || t, t)}`
             : quote && quote.askedAt != null ? `Asked · ${hm(quote.askedAt)}` : STAGE_WORD[stage];
         return (
           <AskRow key={ask.id} icon={isNew ? 'search' : 'tag'} name={ask.name} right={<span class="mono q">{qtyWord(ask)}</span>} line={line}
-            marks={x && <><FromChip x={x} />{eye && <Sees kind="eye" who={eye.split(' · ')[0]} word={eye.split(' · ')[1]} />}</>} />
+            marks={x && <><FromChip x={x} /><EyeLine x={x} stage={isNew ? 'looking' : stage} /></>} />
         );
       })}
       {prices.length > 0 && <Head title="Confirm today’s prices" count={prices.length} />}

@@ -161,9 +161,14 @@ export function booksOf(raw: Raw): SourcingBooks {
         : r.confirmed_by && String(r.date || '').slice(0, 10) === today ? confirmer(raw, String(r.confirmed_by), String(r.confirmed_via || '')) : null,
     };
   });
-  const sellerOf = new Map<string, string>();
-  raw.quotes.slice().sort((a, b) => ms(a.date) - ms(b.date)).forEach((q) => { const c = (q.payload || {}).customerId; if (c && q.user_id) sellerOf.set(String(c), String(q.user_id)); });
-  const clients: Client[] = raw.customers.map((c) => ({ id: String(c.id), name: String(c.name || ''), sellerId: sellerOf.get(String(c.id)) || null }));
+  const sellerOf = new Map<string, string>(), orderOf = new Map<string, number>();
+  raw.quotes.slice().sort((a, b) => ms(a.date) - ms(b.date)).forEach((q) => {
+    const c = (q.payload || {}).customerId;
+    if (c && q.user_id) sellerOf.set(String(c), String(q.user_id));
+    const n = num(q.id);
+    if (c && n != null) orderOf.set(String(c), n);
+  });
+  const clients: Client[] = raw.customers.map((c) => ({ id: String(c.id), name: String(c.name || ''), sellerId: sellerOf.get(String(c.id)) || null, orderId: orderOf.get(String(c.id)) ?? null }));
   const misses: Miss[] = raw.misses.map((m) => ({
     id: String(m.id), words: String(m.words || ''), norm: String(m.norm || String(m.words || '').toLowerCase()),
     source: (['sales', 'agent', 'web', 'console'].includes(m.source) ? m.source : 'sales') as Miss['source'],

@@ -23,9 +23,11 @@ import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books, now, tap } from '../shell/store.ts';
 import { Missing } from './Ask.tsx';
-import { AskRow, backThen, Foot, FromChip, Head, Sees, Seg, Sheet } from './parts.tsx';
+import { AskRow } from '../parts/AskRow.tsx';
+import { backThen } from '../parts/back.ts';
+import { FromChip, Sees } from '../parts/marks.tsx';
+import { Foot, Head, Seg, Sheet } from './parts.tsx';
 import { hm, initialsOf, managerName, owed, unitOne } from './rules.ts';
-import { lastSave } from './state.ts';
 
 interface Typed { open: boolean; text: string; pack: boolean }
 interface Check { mode: 'same' | 'new'; text: string }
@@ -70,7 +72,6 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
     const handed = ins.find((x) => x.ask.clientWaits);
     const allDone = cs.length > 0 && after >= sh.perDay;
     const priceArgs: PriceIn[] = ins.map(({ ask: _a, ...x }) => x), checkArgs: PriceCheck[] = cs.map((c) => ({ priceId: c.priceId, price: c.price }));
-    lastSave.value = { supplierId: s.id, at: t, ups: ups.map((c) => ({ item: c.row.item, was: c.row.cost, now: c.price as number })) };
     try {
       if (handed || allDone) {
         if (checkArgs.length) await act('pricesChecked', s.id, checkArgs);
@@ -94,7 +95,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const words = nothing ? 'No figure yet' : (
     <>
       {[newN ? counted(newN, 'new price') : '', sameN ? `${sameN} same` : '', cs.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
-      {told.length > 0 && <>{' · '}<Sees kind="bell" who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
+      {told.length > 0 && <>{' · '}<Sees bell who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
     </>
   );
   const askedAt = Math.min(...asks.map((a) => quoteOf(a)?.askedAt || Infinity), b.pricesAsked[s.id] || Infinity);
@@ -172,7 +173,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
         <>
           <Head title="After Save" />
           <div class="ow-s-decide-card">
-            {ups.map((c) => <Sees key={c.priceId} kind="bell" who={ruth} word={`Cost up · ${c.row.item} · ${fig(c.row.cost)} → ${fig(c.price as number)}`} tone="ink" wrap />)}
+            {ups.map((c) => <Sees key={c.priceId} bell who={ruth} word={`Cost up · ${c.row.item} · ${fig(c.row.cost)} → ${fig(c.price as number)}`} tone="ink" wrap />)}
           </div>
         </>
       )}

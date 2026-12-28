@@ -5,7 +5,6 @@
  *                                   booked (`act('ask')`); no WhatsApp: the ask sheet (decide/ask) opens instead
  *   held(key, label, kind, args)    the one-tap moves with a 10 s Undo (All same, Same, Same item, Apply, Move to …)
  *   rowState                        per row: sending · error (the refused reason, Try again) · kept (no signal)
- *   cleanLog                        Clean-up's Done list: the moves made from Today on this phone today
  *
  * Nothing here works a rule out: the message is core/sourcing/prices.ts's, the rows are core/sourcing/rules.ts's.
  */
@@ -60,10 +59,6 @@ export function askSupplier(key: string, sid: string, askIds: string[]): void {
   });
 }
 
-export interface CleanDone { key: string; at: number; title: string; sub: string; eye?: { who: string; word: string } }
-/** Clean-up · Done: what Moses tidied from Today (the books keep no time for these; this phone does, for today). */
-export const cleanLog = signal<CleanDone[]>([]);
-
 /** Rows whose one-tap move waits its 10 s: off the list at once, back on Undo or if the books still hold them. */
 export const hidden = signal<string[]>([]);
 let seen: unknown = null;
@@ -73,12 +68,8 @@ effect(() => {
   seen = b;
 });
 
-/** A one-tap move with Undo: the toast shows by itself; Undo takes it back (and off the Done list). */
-export function held(key: string, label: string, kind: WriteName, args: unknown[], done?: Omit<CleanDone, 'at' | 'key'>): void {
+/** A one-tap move with Undo: the row is off the list at once, the toast shows by itself; Undo brings it back. Once sent, its move joins the day's log (shell/daylog.ts). */
+export function held(key: string, label: string, kind: WriteName, args: unknown[]): void {
   hidden.value = [...hidden.value, key];
-  if (done) cleanLog.value = [{ ...done, key, at: now.value }, ...cleanLog.value.filter((x) => x.key !== key)];
-  tap(label, kind, args, () => {
-    hidden.value = hidden.value.filter((k) => k !== key);
-    cleanLog.value = cleanLog.value.filter((x) => x.key !== key);
-  });
+  tap(label, kind, args, () => { hidden.value = hidden.value.filter((k) => k !== key); });
 }

@@ -18,7 +18,9 @@ import { Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../shell/nav.ts';
 import { nav } from '../shell/nav.ts';
 import { books, kept, now, online } from '../shell/store.ts';
-import { cleanLog, hidden } from './actions.ts';
+import type { CleanMove } from '../../../core/sourcing/moves.ts';
+import { moves } from '../shell/daylog.ts';
+import { hidden } from './actions.ts';
 import { CleanDoneCard, DoneCard } from './Done.tsx';
 import { Hero, MoveTiles, PricesLine } from './Hero.tsx';
 import { Fold, Head } from './Row.tsx';
@@ -118,7 +120,7 @@ function Open(p: { s: Section; b: SourcingBooks; n: number; L: ReturnType<typeof
     );
   }
   if (s === 'clean') {
-    const log = cleanLog.value.filter((x) => x.at <= n + 86400000);
+    const log = moves.value.filter((x): x is CleanMove => x.kind === 'clean');
     return (
       <>
         <Head title={WORD.cleanUp} n={L.clean.length} id="ow-s-today-clean" />

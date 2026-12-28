@@ -1,5 +1,4 @@
 /* The capture area: the red + sheet and Found nothing (Capture board, value for value). */
-.ow-s-capture-under { pointer-events: none; }
 .ow-s-capture-layer { position: fixed; inset: 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; }
 .ow-s-capture-scrim { position: absolute; inset: 0; background: rgba(12,19,38,.55); }
 .ow-s-capture { position: absolute; left: 0; right: 0; bottom: 0; max-height: calc(100% - 104px); background: #F7F5F2; border-radius: 24px 24px 0 0;
@@ -20,7 +19,6 @@
 .ow-s-capture-tile.navy { width: 44px; height: 44px; background: #16203C; color: #FFFFFF; }
 .ow-s-capture-tile.good { background: #E4F4EA; color: #0F6B43; }
 .ow-s-capture-tile.warn { background: #FDEEE1; color: #95530C; }
-.ow-s-capture-face { flex: none; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 
 /* A row: the 38 tile, the name, a mono line, a line across under */
 .ow-s-capture-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 5px; align-items: center; min-height: 54px; box-sizing: border-box;
@@ -40,11 +38,6 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-row-f { grid-column: 2 / span 2; grid-row: 3; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .ow-s-capture-tick { width: 24px; height: 24px; flex: none; border-radius: 999px; background: #16203C; color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .ow-s-capture-aside { flex: none; font-size: 11px; color: #5F6980; white-space: nowrap; }
-.ow-s-capture-told { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
-.ow-s-capture-told b { color: #0F6B43; }
-.ow-s-capture-from { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 3px; border-radius: 999px; background: #F1EEE8;
-  font-size: 11px; font-weight: 700; color: #1C2233; white-space: nowrap; }
-.ow-s-capture-from .mono { font-weight: 600; }
 
 /* Section heads */
 .ow-s-capture-sec { display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 17px; font-weight: 700; }

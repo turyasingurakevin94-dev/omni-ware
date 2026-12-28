@@ -1,5 +1,5 @@
 /*
- * Today's prices (board Prices p1 "Today’s prices · 2 of 6"): drawn as a sheet over Today, as the board draws it.
+ * Today's prices (board Prices p1 "Today’s prices · 2 of 6"): a sheet route (shell/routes.ts), so the shell draws Today under it.
  * Three parts, each the same row as on Today:
  *
  *   To ask             suppliers with prices due today not asked yet: Ask (WhatsApp, one message with their asks)
@@ -9,7 +9,10 @@
  * Nothing left to ask or wait on: "Every price confirmed  6 of 6".
  */
 import type { JSX } from 'preact';
+import { checkWord, lastCheck } from '../../../core/sourcing/moves.ts';
 import { share } from '../../../core/sourcing/prices.ts';
+import { whenShort } from '../../../core/time.ts';
+import { moves } from '../shell/daylog.ts';
 import { needsYou, waitingOn, WORD } from '../../../core/sourcing/rules.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet } from '../../../ui/sheet.tsx';
@@ -19,7 +22,6 @@ import { hidden } from './actions.ts';
 import { Head, Lead, Mono, Row } from './Row.tsx';
 import { NeedView, WaitView } from './Rows.tsx';
 import { doneSuppliers } from './rules.ts';
-import { Today } from './Today.tsx';
 import './prices.css';
 
 function Sheet(): JSX.Element | null {
@@ -44,12 +46,16 @@ function Sheet(): JSX.Element | null {
       {done.length > 0 && (
         <>
           <Head title="Done" n={done.length} />
-          {done.map((d) => (
-            <Row key={d.supplierId} k={'pdone:' + d.supplierId} lead={<Lead icon="check" tone="good" />} title={sup(d.supplierId)}
-              label={`${sup(d.supplierId)}: ${d.rows.length} prices confirmed today`}
-              aside={<span class="mono ow-s-prices-count">{d.rows.length}</span>}
-              sub={<Mono>{d.rows.map((r) => r.item).join(' · ')}</Mono>} />
-          ))}
+          {done.map((d) => {
+            // This phone's check keeps its time ("All same · 09:15"); one made elsewhere names its items.
+            const m = lastCheck(moves.value, d.supplierId);
+            return (
+              <Row key={d.supplierId} k={'pdone:' + d.supplierId} lead={<Lead icon="check" tone="good" />} title={sup(d.supplierId)}
+                label={`${sup(d.supplierId)}: ${d.rows.length} prices confirmed today${m ? ` at ${whenShort(m.at, n)}` : ''}`}
+                aside={<span class="mono ow-s-prices-count">{d.rows.length}</span>}
+                sub={<Mono>{m ? `${checkWord(m)} · ${whenShort(m.at, n)}` : d.rows.map((r) => r.item).join(' · ')}</Mono>} />
+            );
+          })}
         </>
       )}
     </LightSheet>
@@ -58,12 +64,9 @@ function Sheet(): JSX.Element | null {
 
 export function TodaysPrices(_p: { params: Params }): JSX.Element {
   return (
-    <>
-      <div aria-hidden="true" class="ow-s-prices-under"><Today params={{}} /></div>
-      <div class="ow-sheet-layer">
-        <div class="ow-scrim" onClick={() => nav.back()} />
-        <div class="ow-sheet ow-s-prices-sheet" role="dialog" aria-modal="true" aria-label={WORD.todaysPrices}><Sheet /></div>
-      </div>
-    </>
+    <div class="ow-sheet-layer">
+      <div class="ow-scrim" onClick={() => nav.back()} />
+      <div class="ow-sheet ow-s-prices-sheet" role="dialog" aria-modal="true" aria-label={WORD.todaysPrices}><Sheet /></div>
+    </div>
   );
 }

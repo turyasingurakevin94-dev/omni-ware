@@ -6,13 +6,10 @@
  *   <Dock words>…buttons…</Dock>       the navy foot: one line of words, then the move(s)
  *   <Pick lead title sub on selected>   a row of the sheet: the 38 tile, the name, a mono line, a tick when picked
  *   <Head title n />                    a section's head: 17/700 and its count
- *   <From who n />                      the From chip with its avatar ("From Grace · 2×")
- *   <Globe />                           the website's face (src/ui/icons.tsx has no globe yet)
+ *   (the From chip, the face and the bell / eye lines: ../parts/marks.tsx)
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
-import { TINTS } from '../../../core/names.ts';
-import type { Tint } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -92,42 +89,4 @@ export function Pick(p: PickProps): JSX.Element {
 
 export function Head(p: { title: string; n?: number }): JSX.Element {
   return <div class="ow-s-capture-sec"><span>{p.title}</span>{p.n != null && <b class="mono">{p.n}</b>}</div>;
-}
-
-/** The website's face: a globe on the neutral tile. */
-export function Globe(p: { size?: number }): JSX.Element {
-  const s = p.size || 14;
-  return (
-    <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" />
-    </svg>
-  );
-}
-
-/** A face: two letters on their tint, or the globe. */
-export function Face(p: { initials: string; tint: Tint; web?: boolean; size: number }): JSX.Element {
-  const t = TINTS[p.tint] || TINTS.n;
-  return (
-    <span aria-hidden="true" class="ow-s-capture-face" style={{ width: `${p.size}px`, height: `${p.size}px`, background: t.bg, color: t.fg }}>
-      {p.web ? <Globe size={Math.round(p.size / 2)} /> : p.initials}
-    </span>
-  );
-}
-
-/** "From Grace · 2×", "From Grace · #0550", "From the website · 1×": the chip with its avatar. */
-export function From(p: { words: string; mono?: string; initials: string; tint: Tint; web?: boolean }): JSX.Element {
-  return (
-    <span class="ow-s-capture-from" aria-label={`${p.words}${p.mono ? `, ${p.mono}` : ''}`}>
-      <Face initials={p.initials} tint={p.tint} web={p.web} size={18} />{p.words}{p.mono && <> · <span class="mono">{p.mono}</span></>}
-    </span>
-  );
-}
-
-/** The bell (a real push) or the eye (another app only shows it): "Grace · Kato wants Wall plug 6 mm". */
-export function Told(p: { bell?: boolean; who: string; what: string; label: string }): JSX.Element {
-  return (
-    <span class="ow-s-capture-told" role="note" aria-label={p.label}>
-      <Icon name={p.bell ? 'bell' : 'eye'} size={13} stroke={2} />{p.who} · <b>{p.what}</b>
-    </span>
-  );
 }

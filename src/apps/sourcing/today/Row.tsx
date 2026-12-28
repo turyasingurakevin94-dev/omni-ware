@@ -1,6 +1,6 @@
 /*
  * Today's one row (board Today: the Needs-you row, the waiting row, the clean-up row, the Decide row), and its
- * bits: the lead tile, the From chip, the eye line (what another app only shows) and the bell line (a push).
+ * bits: the lead tile, the pills, the section head and the fold (the From chip, eye and bell lines: ../parts/marks.tsx).
  *
  *   <Row k="ask:s-nakawa" lead={<Lead text="NC" />} title="Nakawa Cement Depot" sub="Cement 50 kg · 41 d"
  *        pills={[{ word: 'Ask', label: 'Ask Nakawa … on WhatsApp', on }]} on={openSheet} />
@@ -10,43 +10,18 @@
  * phone shows "Not sent yet · Kept on this phone" (BUILD.md "Rules").
  */
 import type { ComponentChildren, JSX } from 'preact';
-import type { Asker } from '../../../core/sourcing/types.ts';
-import { fromWord } from '../../../core/sourcing/rules.ts';
-import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { rowState } from './actions.ts';
-import { LocalIcon, type LocalName } from './icons.tsx';
 import './row.css';
 
 export type LeadTone = 'plain' | 'decide' | 'good' | 'warn' | 'quiet';
 
 /** The 38 px rounded-square tile: a supplier's two letters, or an icon. */
-export function Lead(p: { text?: string; icon?: IconName; local?: LocalName; tone?: LeadTone; size?: number }): JSX.Element {
+export function Lead(p: { text?: string; icon?: IconName; tone?: LeadTone; size?: number }): JSX.Element {
   return (
     <span aria-hidden="true" class={cx('ow-s-today-lead', p.tone && p.tone !== 'plain' && p.tone)} style={p.size ? { width: `${p.size}px`, height: `${p.size}px` } : undefined}>
-      {p.text ? p.text : p.local ? <LocalIcon name={p.local} size={20} /> : p.icon ? <Icon name={p.icon} size={20} stroke={2} /> : null}
-    </span>
-  );
-}
-
-/** "From Grace · #0550" with Grace's face; the order number in mono. */
-export function FromChip(p: { asker: Asker; word?: string }): JSX.Element {
-  const w = p.word || fromWord(p.asker), m = /^(.*· )(#\d+)$/.exec(w);
-  return (
-    <span class="ow-s-today-from" aria-label={w.replace('·', ',')}>
-      <Avatar initials={p.asker.initials} tint={p.asker.tint} size={20} />
-      {m ? <>{m[1]}<span class="mono">{m[2]}</span></> : w}
-    </span>
-  );
-}
-
-/** "Denis’s app · Looking" (eye: shown only) or "🔔 Grace · Listed" (bell: a push). */
-export function Seen(p: { bell?: boolean; who: string; word: string; tone?: 'good' | 'warn' }): JSX.Element {
-  return (
-    <span class="ow-s-today-seen" role="note" aria-label={p.bell ? `Push to ${p.who}: ${p.word}` : `${p.who} shows ${p.word}, no push`}>
-      <Icon name={p.bell ? 'bell' : 'eye'} size={13} stroke={2} />
-      {`${p.who} · `}<b class={p.tone === 'warn' ? 'warn' : undefined}>{p.word}</b>
+      {p.text ? p.text : p.icon ? <Icon name={p.icon} size={20} stroke={2} /> : null}
     </span>
   );
 }

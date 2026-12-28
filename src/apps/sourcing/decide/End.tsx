@@ -5,6 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { lastCheck, priceUps, priceWord, type PriceMove } from '../../../core/sourcing/moves.ts';
 import { share } from '../../../core/sourcing/prices.ts';
 import { clients, leadAsker, listedThisWeek, pricesIn, roleWord, WORD } from '../../../core/sourcing/rules.ts';
 import type { Ask, Asker, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -13,11 +14,11 @@ import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import type { Params } from '../../../ui/stack.ts';
+import { moves } from '../shell/daylog.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { Head, PushRow } from './parts.tsx';
 import { dayShort, hm, manager, qtyWord, unitOne } from './rules.ts';
-import { lastSave } from './state.ts';
 
 type Kind = 'listed' | 'handed' | 'prices' | 'dropped';
 interface View { title: string; sub: string[]; at: number | null; pushed: JSX.Element[]; rest: JSX.Element | null }
@@ -29,19 +30,24 @@ function view(b: SourcingBooks, kind: Kind, a: Ask | null, t: number): View | nu
   const sup = (id: string) => b.suppliers.find((s) => s.id === id)?.name || 'A supplier';
   const ruth = manager(b);
   if (kind === 'prices') {
-    const sh = share(b, t), ups = lastSave.value ? lastSave.value.ups : [];
+    // Today's checks kept on this phone (core moves.ts): each one's time and the figure it replaced.
+    const sh = share(b, t), checks = moves.value.filter((m): m is PriceMove => m.kind === 'prices'), ups = priceUps(checks);
+    const confirmed = new Set(sh.doneRows.map((r) => r.supplierId));
     const bySup = new Map<string, string[]>();
     sh.doneRows.forEach((r) => bySup.set(r.supplierId, [...(bySup.get(r.supplierId) || []), r.item]));
+    const rows = [...checks.filter((m) => confirmed.has(m.supplierId) && m === lastCheck(checks, m.supplierId)).map((m) => ({ sid: m.supplierId, at: m.at as number | null, line: priceWord(m) })),
+      ...[...bySup.entries()].filter(([sid]) => !lastCheck(checks, sid)).map(([sid, items]) => ({ sid, at: null as number | null, line: items.length > 1 ? `${counted(items.length, 'price')} · ${items.join(', ')}` : items[0] }))];
     return {
-      title: WORD.doneToday, sub: [`${sh.done} of ${sh.perDay} prices${ups.length ? ` · ${counted(ups.length, 'price')} up` : ''}`], at: lastSave.value ? lastSave.value.at : t,
+      title: WORD.doneToday, sub: [`${sh.done} of ${sh.perDay} prices${ups.length ? ` · ${counted(ups.length, 'price')} up` : ''}`], at: checks.length ? checks[0].at : t,
       pushed: ruth ? ups.map((u, i) => <PushRow key={i} initials={ruth.initials} tint={ruth.tint} who={`${firstWord(ruth.name)} · Manager`} sub={`${u.item.split(' ')[0]} · ${fig(u.was)} → ${fig(u.now)}`} word="Cost up" />) : [],
       rest: (
         <>
-          <Head title="Confirmed" count={bySup.size} />
+          <Head title="Confirmed" count={rows.length} />
           <div class="ow-s-decide-list">
-            {[...bySup.entries()].reverse().map(([sid, items]) => (
-              <div key={sid} class="r tick"><span aria-hidden="true" class="ok"><Icon name="check" size={14} stroke={2.6} /></span>
-                <span class="t"><b>{sup(sid)}</b><span class="mono">{items.length > 1 ? `${counted(items.length, 'price')} · ${items.join(', ')}` : items[0]}</span></span></div>
+            {rows.map((r) => (
+              <div key={r.sid} class="r tick"><span aria-hidden="true" class="ok"><Icon name="check" size={14} stroke={2.6} /></span>
+                <span class="t"><b>{sup(r.sid)}</b><span class="mono">{r.line}</span></span>
+                {r.at != null && <span class="mono">{hm(r.at)}</span>}</div>
             ))}
           </div>
         </>

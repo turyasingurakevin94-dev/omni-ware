@@ -7,22 +7,6 @@
 .ow-s-sup-tile.done { background: #ECEEF3; color: var(--empty-ink); }
 .ow-s-sup-tile.warn { background: var(--warn-soft); color: var(--warn); }
 
-.ow-s-sup-from { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 2px; border-radius: 999px; background: var(--tile); font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--ink); flex: none; }
-.ow-s-sup-from .ow-s-sup-from-av { width: 20px; height: 20px; font-size: 11px; box-shadow: inset 0 0 0 1px rgba(28,34,51,.12); }
-.ow-s-sup-eye { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; flex: none; }
-.ow-s-sup-eye b { color: var(--good); }
-.ow-s-sup-eye b.warn { color: var(--warn-ink); }
-
-/* The one supplier-asks row (Today p2, Suppliers p2 and p3). */
-.ow-s-sup-ask { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 5px; align-items: center; padding: 8px 14px 8px 10px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-hair); }
-.ow-s-sup-ask-ic { grid-row: 1 / span 2; display: flex; }
-.ow-s-sup-ask-t { grid-column: 2 / span 2; grid-row: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.ow-s-sup-ask-t .n { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ow-s-sup-ask-t .q { flex: none; font-size: 13px; font-weight: 600; }
-.ow-s-sup-ask-who { grid-column: 2 / span 2; grid-row: 2; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden; }
-.ow-s-sup-ask-st { grid-column: 2 / span 2; grid-row: 3; min-width: 0; display: flex; }
-.ow-s-sup-ask-st .mono { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-
 /* The navy Ask pill and its states (DEFAULT, PRESSED, DISABLED, SENDING). */
 .ow-s-sup-pill { flex: none; height: 44px; min-width: 57px; padding: 0 16px; box-sizing: border-box; border-radius: 999px; background: var(--navy); color: #FFFFFF; border: none; font: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; transition: transform .08s; }
 .ow-s-sup-pill:active { background: #0C1326; transform: scale(.95); box-shadow: 0 0 0 4px rgba(22,32,60,.15); }

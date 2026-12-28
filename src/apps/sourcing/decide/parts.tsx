@@ -1,27 +1,24 @@
 /*
  * The decide area's parts: the sheet over the dimmed page (Today p2, Pipeline p2–p3, Prices p3, Clean p1),
- * its navy foot, and the small marks every row of an ask carries (the From chip, the eye line, the bell line).
+ * its navy foot, its section head, the two-way radio and a pushed person's row.
  *
  *   <Sheet label="Kiseka Steel, one message" tile="KS" title="Kiseka Steel" sub="0772 318 400 · WhatsApp" foot={…}>…</Sheet>
  *   <Foot words="1 new ask · 2 prices"><Button kind="white" …>Ask on WhatsApp</Button></Foot>
- *   <FromChip x={asker} />                    "From Peter · agent", the avatar first
- *   <Sees kind="eye" who="Peter’s app" word="Looking" />   what another app only shows; kind "bell": a real push
+ *   (the From chip, the eye and bell lines, the supplier-asks row and backThen: ../parts/)
  *   <Seg value on items />                    a two-way radio on the tile ground ("a tin | a carton", "Same | New price")
  *
  * A sheet is the top of the stack (routes.ts kind 'sheet'): the shell draws the page under it, this draws the
  * scrim and the sheet; the scrim, the ×, Escape and a pull down go back.
  */
-import { effect } from '@preact/signals';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { fromWord } from '../../../core/sourcing/rules.ts';
 import type { Asker } from '../../../core/sourcing/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { nav, top } from '../shell/nav.ts';
+import { nav } from '../shell/nav.ts';
 import { flush, kept, online } from '../shell/store.ts';
 import './decide.css';
 
@@ -100,29 +97,6 @@ export function Head(p: { title: string; count?: number | string; right?: Compon
   );
 }
 
-/** The From chip: the asker's face and "From Grace · #0550". */
-export function FromChip(p: { x: Asker; onNavy?: boolean }): JSX.Element {
-  const w = fromWord(p.x);
-  return (
-    <span class={cx('ow-s-decide-from', p.onNavy && 'navy')} aria-label={w.replace(' · ', ', ')}>
-      {p.x.kind === 'website' ? <i aria-hidden="true" class="ow-s-decide-globe"><Icon name="link" size={12} stroke={2} /></i> : <Avatar initials={p.x.initials} tint={p.x.tint} size={20} />}
-      {w}
-    </span>
-  );
-}
-
-const INK = { good: '#0F6B43', ink: '#1C2233', mint: '#6FDCB0' } as const;
-
-/** What another app shows (eye) or a real push (bell): "Peter’s app · Looking", "Grace · Found". */
-export function Sees(p: { kind: 'eye' | 'bell'; who: string; word: string; tone?: keyof typeof INK; wrap?: boolean }): JSX.Element {
-  const label = p.kind === 'eye' ? `${p.who} shows ${p.word}, no push` : `Push to ${p.who}: ${p.word}`;
-  return (
-    <span role="note" aria-label={label} class={cx('ow-s-decide-sees', p.wrap && 'wrap')}>
-      <Icon name={p.kind} size={12} stroke={2} />{`${p.who} · `}<b style={{ color: INK[p.tone || 'good'] }}>{p.word}</b>
-    </span>
-  );
-}
-
 /** A two-way radio on the tile ground: the chosen one navy. `wide`: each half fills (Prices p3's Same | New price). */
 export function Seg<T extends string>(p: { label: string; value: T; items: { id: T; word: string }[]; on: (v: T) => void; wide?: boolean; small?: boolean }): JSX.Element {
   return (
@@ -134,21 +108,6 @@ export function Seg<T extends string>(p: { label: string; value: T; items: { id:
   );
 }
 
-/** An ask's row in a sheet (Today p2, Prices p3): its icon, name, what is on the right, the From chip and eye line, a mono line. */
-export function AskRow(p: { icon: IconName; name: string; right?: ComponentChildren; marks?: ComponentChildren; line?: string; on?: () => void; label?: string }): JSX.Element {
-  const inner = (
-    <>
-      <span aria-hidden="true" class="ow-s-decide-ai"><Icon name={p.icon} size={20} stroke={2} /></span>
-      <span class="ow-s-decide-at"><span class="n">{p.name}</span>{p.right != null && <span class="r">{p.right}</span>}</span>
-      {p.marks && <span class="ow-s-decide-am">{p.marks}</span>}
-      {p.line && <span class="ow-s-decide-al mono">{p.line}</span>}
-    </>
-  );
-  return p.on
-    ? <button type="button" class="ow-s-decide-ask" aria-label={p.label || p.name} onClick={p.on}>{inner}</button>
-    : <div class="ow-s-decide-ask" aria-label={p.label || p.name}>{inner}</div>;
-}
-
 /** A pushed person (Decide p3, p4, Prices p4): face, "Ruth · Manager", what it is about, the push's word. */
 export function PushRow(p: { initials: string; tint: Asker['tint']; who: string; sub: string; word: string }): JSX.Element {
   return (
@@ -158,21 +117,6 @@ export function PushRow(p: { initials: string; tint: Asker['tint']; who: string;
       <span role="note" aria-label={`Push to ${p.who.split(' · ')[0]}: ${p.word}`} class="w"><Icon name="bell" size={12} stroke={2} /><b>{p.word}</b></span>
     </div>
   );
-}
-
-/**
- * Close the sheet, then run `fn` on the page under it: a tap with Undo is made there, so the shell's
- * "leaving the screen sends it at once" does not send it the moment the sheet goes (Back is the phone's own, async).
- */
-export function backThen(fn: () => void): void {
-  const k = top.peek().key;
-  let done = false;
-  const stop = effect(() => {
-    if (top.value.key === k || done) return;
-    done = true;
-    queueMicrotask(() => { stop(); fn(); });
-  });
-  nav.back();
 }
 
 const focused = new WeakSet<HTMLElement>();

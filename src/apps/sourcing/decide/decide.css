@@ -19,7 +19,7 @@
 .ow-s-decide-words { color: var(--on-navy); font-size: 13px; font-weight: 600; line-height: 1.5; }
 .ow-s-decide-words.split { display: flex; justify-content: space-between; gap: 8px; }
 .ow-s-decide-words .mint { color: var(--mint); }
-.ow-s-decide-words .ow-s-decide-sees { display: inline-flex; vertical-align: middle; color: var(--on-navy); }
+.ow-s-decide-words .ow-s-sees { display: inline-flex; vertical-align: middle; color: var(--on-navy); }
 .ow-btn.ow-s-decide-pill { border-radius: 999px; }
 .ow-s-decide-sec { display: flex; align-items: center; gap: 8px; padding: 2px 4px 0; font-size: 17px; font-weight: 700; flex: none; }
 .ow-s-decide-sec > span:first-child { flex: 1; }
@@ -27,23 +27,7 @@
 .ow-s-decide-edit { height: 36px; min-width: 44px; padding: 0 12px; border: none; border-radius: 999px; background: var(--tile); color: var(--navy); font: inherit; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
 .ow-s-decide-edit:active { background: var(--line); }
 
-/* An ask's row: the icon, the name and what is right, the From chip and eye line, a mono line. */
-.ow-s-decide-ask { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 5px; align-items: center; padding: 8px 14px 8px 10px; border: none; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; flex: none; }
-button.ow-s-decide-ask:active { background: var(--tile); }
-.ow-s-decide-ai { grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 12px; background: var(--tile); display: flex; align-items: center; justify-content: center; }
-.ow-s-decide-at { grid-column: 2 / span 2; grid-row: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
-.ow-s-decide-at > .n { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ow-s-decide-at > .r { flex: none; }
-.ow-s-decide-at .q { font-size: 13px; font-weight: 600; }
-.ow-s-decide-at .nr, .ow-s-decide-cost .nr { font-size: 12px; color: var(--ink-soft); }
-.ow-s-decide-am { grid-column: 2 / span 2; grid-row: 2; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ow-s-decide-al { grid-column: 2 / span 2; grid-row: 3; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ow-s-decide-from { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px 0 2px; border-radius: 999px; background: var(--tile); font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--ink); flex: none; }
-.ow-s-decide-from .ow-av { box-shadow: inset 0 0 0 1px rgba(28,34,51,.12); }
-.ow-s-decide-from.navy { background: rgba(255,255,255,.1); color: #FFFFFF; }
-.ow-s-decide-globe { width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; }
-.ow-s-decide-sees { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; flex: none; }
-.ow-s-decide-sees.wrap { white-space: normal; flex-wrap: wrap; line-height: 1.5; }
+.ow-s-decide-cost .nr { font-size: 12px; color: var(--ink-soft); }
 
 /* Today's prices to confirm, in the ask sheet. */
 .ow-s-decide-due { padding: 4px 12px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); flex: none; }

@@ -1,19 +1,18 @@
 /*
  * The pieces the Suppliers screens share (Suppliers.dc.html):
  *   SupTile     a supplier's rounded-square mark (suppliers are not people: #F1EEE8, ink initials)
- *   FromChip    "From Peter · agent" with the asker's avatar (rules.ts fromWord)
- *   EyeLine     "Peter's app · Looking": what another app only shows (rules.ts seesWord)
- *   AskRow      the one supplier-asks row (BRIEF round 7): icon tile, item, quantity, From chip, eye line, status
+ *   TheirAskRow a supplier's ask as the one supplier-asks row (../parts/AskRow.tsx, ../parts/marks.tsx)
  *   AskPill     the navy Ask pill and its states (pressed, sending, disabled, Try again)
  */
 import type { JSX } from 'preact';
 import { initials } from '../../../core/names.ts';
-import { fromWord, leadAsker, seesWord, STAGE_WORD } from '../../../core/sourcing/rules.ts';
-import type { Asker, Stage } from '../../../core/sourcing/types.ts';
-import { Avatar } from '../../../ui/Avatar.tsx';
+import { leadAsker, STAGE_WORD } from '../../../core/sourcing/rules.ts';
+import type { Stage } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
+import { AskRow } from '../parts/AskRow.tsx';
+import { EyeLine, FromChip } from '../parts/marks.tsx';
 import { dayOrTime, hm, type TheirAsk } from './rules.ts';
 import './parts.css';
 
@@ -21,28 +20,6 @@ export function SupTile(p: { name: string; size?: 36 | 38 | 40 | 44; icon?: Icon
   return (
     <span aria-hidden="true" class={cx('ow-s-sup-tile', 's' + (p.size || 36), p.tone && p.tone !== 'plain' && p.tone)}>
       {p.icon ? <Icon name={p.icon} size={p.size && p.size >= 40 ? 20 : 18} stroke={2} /> : initials(p.name)}
-    </span>
-  );
-}
-
-export function FromChip(p: { x: Asker }): JSX.Element {
-  const w = fromWord(p.x);
-  return (
-    <span class="ow-s-sup-from" aria-label={w.replace(' · ', ', ')}>
-      <Avatar initials={p.x.initials} tint={p.x.tint} size={20} class="ow-s-sup-from-av" />
-      {w}
-    </span>
-  );
-}
-
-/** The eye line: the stage word green once looking on (Looking, Found, Listed), amber while still Asked. */
-export function EyeLine(p: { x: Asker; stage: Stage }): JSX.Element | null {
-  const w = seesWord(p.x, p.stage);
-  if (!w) return null;
-  const i = w.lastIndexOf(' · '), word = w.slice(i + 3);
-  return (
-    <span class="ow-s-sup-eye" aria-label={`${w.slice(0, i)} shows ${word}, no push`}>
-      <Icon name="eye" size={13} stroke={2} />{w.slice(0, i + 3)}<b class={p.stage === 'asked' ? 'warn' : undefined}>{word}</b>
     </span>
   );
 }
@@ -57,21 +34,12 @@ export function askLine(r: TheirAsk, now: number): string {
   return r.quote && r.quote.askedAt != null ? `Asked · ${hm(r.quote.askedAt)}` : 'Asked';
 }
 
-export function AskRow(p: { r: TheirAsk; now: number; shows?: Stage }): JSX.Element {
+/** A supplier's ask, drawn as the one supplier-asks row (parts/AskRow.tsx). */
+export function TheirAskRow(p: { r: TheirAsk; now: number; shows?: Stage }): JSX.Element {
   const a = p.r.ask, x = leadAsker(a), q = unitQty(a);
   return (
-    <div class="ow-s-sup-ask" aria-label={a.name}>
-      <span class="ow-s-sup-ask-ic"><SupTile name="" size={38} icon={p.r.how === 'priced' ? 'tag' : 'search'} /></span>
-      <span class="ow-s-sup-ask-t">
-        <span class="n">{a.name}</span>
-        {q && <span class="mono q">{q}</span>}
-      </span>
-      <span class="ow-s-sup-ask-who">
-        {x && <FromChip x={x} />}
-        {x && <EyeLine x={x} stage={p.shows || p.r.shows} />}
-      </span>
-      <span class="ow-s-sup-ask-st"><span class="mono">{askLine(p.r, p.now)}</span></span>
-    </div>
+    <AskRow icon={p.r.how === 'priced' ? 'tag' : 'search'} name={a.name} right={q ? <span class="mono q">{q}</span> : undefined} line={askLine(p.r, p.now)}
+      marks={x && <><FromChip x={x} /><EyeLine x={x} stage={p.shows || p.r.shows} /></>} />
   );
 }
 

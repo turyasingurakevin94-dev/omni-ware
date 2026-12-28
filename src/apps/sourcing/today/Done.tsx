@@ -3,7 +3,7 @@
  * newest first, with who was told (bell) or what their app shows (eye).
  *
  *   DoneCard     the day's asks: Listed · Not found · Found · handed to Denis (core doneToday)
- *   CleanDone    Clean-up's Done: what Moses tidied from Today on this phone
+ *   CleanDoneCard  Clean-up's Done: what Moses tidied today, from the day's log (core moves.ts, shell/daylog.ts)
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { firstWord } from '../../../core/names.ts';
@@ -12,8 +12,9 @@ import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import { whenShort } from '../../../core/time.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { cx } from '../../../ui/util.tsx';
-import type { CleanDone } from './actions.ts';
-import { Mono, Seen } from './Row.tsx';
+import type { CleanMove } from '../../../core/sourcing/moves.ts';
+import { Sees } from '../parts/marks.tsx';
+import { Mono } from './Row.tsx';
 
 function Line(p: { ok: boolean; name: string; right: string; children?: ComponentChildren }): JSX.Element {
   return (
@@ -50,12 +51,12 @@ export function DoneCard(p: { b: SourcingBooks; now: number; head?: string }): J
             ) : stage === 'handed' ? (
               <Line ok name={a.name} right={`${WORD.found} · ${t}`}>
                 {asker && <Mono>{`Handed to ${firstWord(asker.name)}`}</Mono>}
-                {asker && <Seen bell who={firstWord(asker.name)} word={WORD.found} />}
+                {asker && <Sees bell who={firstWord(asker.name)} word={WORD.found} />}
               </Line>
             ) : (
               <Line ok name={a.name} right={`${WORD.listed} · ${t}`}>
-                {asker && <Seen bell who={firstWord(asker.name)} word={WORD.listed} />}
-                {ruth && <Seen bell who={firstWord(ruth.name)} word="New item to price" />}
+                {asker && <Sees bell who={firstWord(asker.name)} word={WORD.listed} />}
+                {ruth && <Sees bell who={firstWord(ruth.name)} word="New item to price" />}
               </Line>
             )}
           </div>
@@ -65,7 +66,7 @@ export function DoneCard(p: { b: SourcingBooks; now: number; head?: string }): J
   );
 }
 
-export function CleanDoneCard(p: { list: CleanDone[]; now: number }): JSX.Element {
+export function CleanDoneCard(p: { list: CleanMove[]; now: number }): JSX.Element {
   return (
     <div class="ow-s-today-done" role="list" aria-label="Clean-up done">
       {p.list.map((x, i) => (
@@ -73,7 +74,7 @@ export function CleanDoneCard(p: { list: CleanDone[]; now: number }): JSX.Elemen
           {i > 0 && <i class="ow-s-today-done-sep" aria-hidden="true" />}
           <Line ok name={x.title} right={whenShort(x.at, p.now)}>
             {x.sub && <Mono>{x.sub}</Mono>}
-            {x.eye && <Seen who={x.eye.who} word={x.eye.word} />}
+            {x.eye && <Sees who={x.eye.who} word={x.eye.word} />}
           </Line>
         </div>
       ))}

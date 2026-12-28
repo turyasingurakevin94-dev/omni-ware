@@ -18,7 +18,8 @@ import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, online, slideNow, tap } from '../shell/store.ts';
 import { Missing } from './Ask.tsx';
-import { backThen, Sheet } from './parts.tsx';
+import { backThen } from '../parts/back.ts';
+import { Sheet } from './parts.tsx';
 import { initialsOf } from './rules.ts';
 
 export function MergeSheet(p: { params: Params }): JSX.Element | null {

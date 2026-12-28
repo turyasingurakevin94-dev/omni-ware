@@ -14,15 +14,18 @@
  *   kept     writes kept on this phone (no signal) or refused
  *   held     the tap waiting its 10 s (the toast's Undo), or null
  *   pushes   whether this phone is signed up for Sourcing's pushes
+ *   (the day's moves the writes make: daylog.ts)
  */
 import { effect, signal } from '@preact/signals';
 import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
+import { moveOf } from '../../../core/sourcing/moves.ts';
 import type { SourcingSource, WriteName } from '../../../core/sourcing/source.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
+import { keepMove, openLog } from './daylog.ts';
 import { top } from './nav.ts';
 
 declare global {
@@ -98,6 +101,8 @@ async function ready(s: Session): Promise<void> {
   session.value = s;
   await openOutbox(s.userId);
   await refresh();
+  const seed = src().dayMoves;
+  openLog(s.userId, src().now(), seed ? seed() : undefined);
   phase.value = 'ready';
   if (isDemo || timers) return;
   timers = true;
@@ -156,11 +161,16 @@ export async function registerPush(): Promise<void> {
   try { pushes.value = (await s.pushOn()).on; } catch (_e) { pushes.value = false; }
 }
 
+/** The move a write makes (a price check's old figures, a clean-up's time), from the books before it. */
+const madeBy = (kind: WriteName, args: unknown[]) => (books.peek() ? moveOf(books.peek() as SourcingBooks, src().now(), kind, args) : null);
+
 /** A write now: through the outbox, then a fresh read. Rejects only when the server refused it (said in a toast). */
 export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
+  const move = madeBy(kind, args);
   try {
     const r = await outbox.run(kind, args);
+    keepMove(move, src().now());
     if (r.kept) online.value = false;
     await refresh();
     return { kept: r.kept };
@@ -178,7 +188,9 @@ export async function slideNow(kind: WriteName, ...args: unknown[]): Promise<voi
     online.value = false;
     throw dataError('offline', 'Needs signal');
   }
+  const move = madeBy(kind, args);
   try { await send(kind, args); } catch (e) { if (isOffline(e)) online.value = false; await refresh(); throw e; }
+  keepMove(move, src().now());
   await refresh();
 }
 

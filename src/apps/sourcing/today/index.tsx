@@ -10,6 +10,6 @@ import { Today } from './Today.tsx';
 export const screens: Record<string, ScreenDef> = {
   today: { view: Today },
   'today/stage': { view: Stage },
-  // Drawn as a sheet over Today (board Prices p1): the page draws Today under it, so no bar.
+  // A sheet over Today (board Prices p1): the shell draws Today under it.
   'today/prices': { view: TodaysPrices, tabBar: false },
 };

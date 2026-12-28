@@ -30,7 +30,7 @@ export function readState(search: string): { hm: string | null; empty: boolean; 
 
 export function sourcingDemo(search: string = '?demo', opts: { instant?: boolean } = {}): SourcingDemo {
   const f = readState(search);
-  const { books: b, now } = f.empty ? emptyDay() : dayUpTo(f.hm || '9:30');
+  const { books: b, now, moves } = f.empty ? emptyDay() : dayUpTo(f.hm || '9:30');
   const session: Session = { userId: b.me.id, shopId: 'shop-mukasa', shopName: 'Mukasa Hardware', role: 'sourcing', name: b.me.name };
   const clock = () => now;
 
@@ -49,6 +49,7 @@ export function sourcingDemo(search: string = '?demo', opts: { instant?: boolean
     signIn: async () => session,
     signOut: async () => undefined,
     books: async () => copy(b),
+    dayMoves: () => copy(moves),
 
     ask: (sid, ids) => later(() => O.ask(b, clock(), sid, ids)),
     pricesIn: (sid, prices) => later(() => O.pricesIn(b, clock(), sid, prices)),

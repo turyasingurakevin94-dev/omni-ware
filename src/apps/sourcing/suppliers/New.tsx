@@ -12,7 +12,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books, now } from '../shell/store.ts';
-import { AskRow, SupTile } from './parts.tsx';
+import { SupTile, TheirAskRow } from './parts.tsx';
 import { theirAsks, twinFor } from './rules.ts';
 import './new.css';
 
@@ -79,7 +79,7 @@ export function NewSupplier(p: { params: Record<string, unknown> }): JSX.Element
               {asks.length > 0 && (
                 <>
                   <div class="ow-s-new-h"><span>Their asks</span><b class="mono">{asks.length}</b></div>
-                  {asks.map((r) => <AskRow key={r.ask.id} r={r} now={t} />)}
+                  {asks.map((r) => <TheirAskRow key={r.ask.id} r={r} now={t} />)}
                 </>
               )}
             </>

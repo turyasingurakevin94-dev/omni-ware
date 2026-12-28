@@ -7,14 +7,15 @@
  *   On the move       an open ask of the same words: Ask for it (the client joins that ask)
  *   We don't sell it  a new ask, with who sells like it and a rival's price: Start the ask (its Ask waits on Today)
  *
- * Each is one button (act): Sending… on it, the refusal in an amber line with Try again, kept on the phone
- * with no signal, and the end inside the sheet with one Back to Today.
+ * Send to Sales is one tap with a 10 s Undo (tap): the sheet closes and the toast "Sent to Grace · Kato" holds it.
+ * Start the ask and Ask for it are one button (act): Sending… on it, the refusal in an amber line with Try again,
+ * kept on the phone with no signal, and the end inside the sheet with one Back to Today.
  */
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { counted, firstWord } from '../../../core/names.ts';
+import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
-import { clients, fromWord, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
+import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { clock, dayLabel, weekday } from '../../../core/time.ts';
@@ -27,8 +28,10 @@ import { sheet } from '../../../ui/sheet.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, now } from '../shell/store.ts';
-import { CaptureSheet, Dock, From, Head, Pick, Tile, Told } from './parts.tsx';
+import { act, books, now, tap } from '../shell/store.ts';
+import { backThen } from '../parts/back.ts';
+import { FromChip, Sees } from '../parts/marks.tsx';
+import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
 import { askName, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
@@ -71,16 +74,11 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
     sheet.open(() => <ListenSheet act="Use it" onDone={(w) => { sheet.close(); edit(w); }} />, { label: 'Say it' });
   };
 
-  const sendToSales = async (): Promise<void> => {
+  // One tap with Undo (Capture row 2 "Sent to Grace · Kato  Undo"): the sheet closes, the 10 s runs on the page under it.
+  const sendToSales = (): void => {
     if (!item) return;
-    setPhase({ k: 'sending' });
-    try {
-      const r = await act('sendToSales', item.id, client ? client.id : null, client ? client.name : null);
-      close();
-      toast.show(r.kept ? WORD.kept : `Sent to ${seller ? firstWord(seller.name) : 'Sales'}${client ? ` · ${firstWord(client.name)}` : ''}`, { kind: r.kept ? 'warn' : 'ok' });
-    } catch (e) {
-      setPhase({ k: 'error', why: String((e as Error).message || e) });
-    }
+    const label = `Sent to ${seller ? firstWord(seller.name) : 'Sales'}${client ? ` · ${firstWord(client.name)}` : ''}`;
+    backThen(() => tap(label, 'sendToSales', [item.id, client ? client.id : null, client ? client.name : null]));
   };
   const start = async (): Promise<void> => {
     const h: Heard = {
@@ -135,7 +133,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       {saw
         ? <Pick lead={<Tile icon="person" />} title="Nobody asked yet" sub={`0 clients · seen by ${firstWord(b.me.name)}`} />
         : <Pick lead={<Tile icon="person" />} title={client ? client.name : 'Which client?'} on={() => setPicking(!picking)}
-          sub={client ? (seller ? `${firstWord(seller.name)}’s client` : 'a client') : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />}
+          sub={client ? <>{seller ? `${firstWord(seller.name)}’s client` : 'a client'}{client.orderId != null && <>{' · '}<span class="mono">{orderNo(client.orderId)}</span></>}</> : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />}
       {!saw && picking && (
         <div class="ow-s-capture-list" role="listbox" aria-label="Which client">
           {[...b.clients, null].map((c) => (
@@ -158,7 +156,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
             <Pick key={x.id} lead={<Tile><AisleIcon aisle={x.aisle} size={20} color="#1C2233" /></Tile>} title={x.name} selected={x.id === (item as Item).id}
               sub={`${x.aisle ? `${x.aisle} · ` : ''}${x.stock} on the shelf`} on={() => setItemId(x.id)} label={`${x.name}, ${x.stock} on the shelf`}
               foot={x.id === (item as Item).id && client && seller
-                ? <Told bell who={firstWord(seller.name)} what={`${firstWord(client.name)} wants ${x.name}`} label={`Push to ${firstWord(seller.name)}: ${firstWord(client.name)} wants ${x.name}`} />
+                ? <Sees bell who={firstWord(seller.name)} word={`${firstWord(client.name)} wants ${x.name}`} />
                 : undefined} />
           ))}
           <Pick dashed lead={<Icon name="plus" size={18} stroke={2} />} title="Not this · a new ask" on={() => setFresh(true)}
@@ -170,7 +168,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           <Head title={WORD.onMove} n={1} />
           <Pick lead={<Tile icon="search" tone="warn" />} title={join.name} selected label={`${join.name}, ${STAGE_WORD[stageOf(join)]}`}
             sub={`${STAGE_WORD[stageOf(join)]} · ${counted(clients(join).length, 'client')}`}
-            foot={join.askers.slice(0, 2).map((x, i) => <From key={i} words={fromWord(x).split(' · ')[0]} mono={fromWord(x).split(' · ')[1]} initials={x.initials} tint={x.tint} web={x.kind === 'website'} />)} />
+            foot={join.askers.slice(0, 2).map((x, i) => <FromChip key={i} x={x} />)} />
           <Pick dashed lead={<Icon name="plus" size={18} stroke={2} />} title="Not this · a new ask" on={() => setFresh(true)}
             aside={<span class="ow-s-capture-aside mono">{`“${typed}”`}</span>} />
         </>

@@ -16,7 +16,8 @@ import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now, online, slideNow } from '../shell/store.ts';
 import { Missing } from './Ask.tsx';
-import { FromChip, Head, Sees, Sheet } from './parts.tsx';
+import { FromChip, Sees } from '../parts/marks.tsx';
+import { Head, Sheet } from './parts.tsx';
 import { DROP_REASONS, dropReason, hm } from './rules.ts';
 
 export function DropSheet(p: { params: Params }): JSX.Element | null {
@@ -62,7 +63,7 @@ export function DropSheet(p: { params: Params }): JSX.Element | null {
       {err != null && <div class="ow-s-decide-err" role="alert"><Icon name="warning" size={16} stroke={2.2} /><b>{`Not dropped · ${hm(err)}`}</b></div>}
       <Head title="Who is told" count={cl.length} />
       {cl.length
-        ? <div class="ow-s-decide-card">{cl.map((x, i) => <span key={i} class="ow-s-decide-told"><FromChip x={x} />{(x.kind === 'sales' || x.kind === 'buyer' || x.kind === 'agent') && <Sees kind="bell" who={firstWord(x.name)} word="Not found" tone="ink" />}</span>)}</div>
+        ? <div class="ow-s-decide-card">{cl.map((x, i) => <span key={i} class="ow-s-decide-told"><FromChip x={x} />{(x.kind === 'sales' || x.kind === 'buyer' || x.kind === 'agent') && <Sees bell who={firstWord(x.name)} word="Not found" tone="ink" />}</span>)}</div>
         : <div class="ow-s-decide-empty quiet"><span><Icon name="check" size={18} stroke={2.4} /></span>Nobody asked for it · nobody is told</div>}
     </Sheet>
   );

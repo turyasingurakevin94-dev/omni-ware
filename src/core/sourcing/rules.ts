@@ -170,7 +170,11 @@ export function waitingOn(b: SourcingBooks, now: number): WaitRow[] {
     out.set(sid, r);
     return r;
   };
-  onTheMove(b).forEach(({ ask }) => ask.quotes.forEach((q) => {
+  // An ask listed today still shows a supplier asked and never answered ("Katwe Fabricators · Asked · 09:10 ·
+  // No reply · Crane filler 20 L · Listed · 14:20", Today p4): no pills, it goes at midnight.
+  const today = dayOf(now);
+  const open = [...onTheMove(b).map((x) => x.ask), ...b.asks.filter((a) => stageOf(a) === 'listed' && a.listedAt != null && dayOf(a.listedAt) === today)];
+  open.forEach((ask) => ask.quotes.forEach((q) => {
     if (q.askedAt != null && !priced(q) && !q.no) row(q.supplierId, q.askedAt).asks.push(ask);
   }));
   Object.entries(b.pricesAsked).forEach(([sid, at]) => {
