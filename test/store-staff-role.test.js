@@ -21,7 +21,6 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const t = createReporter('store staff role');
 const src = read('index.html');
 const worker = read('shared-worker.js');
-const store = read('old/store.html');
 
 /* ---------------- 1. the floor ---------------- */
 {
@@ -64,7 +63,8 @@ const store = read('old/store.html');
   const invite = read('supabase/functions/invite-worker/index.ts');
   t.check(/const STORE_APP_URL = Deno\.env\.get\("STORE_APP_URL"\) \|\| "https:\/\/omni-ware\.vercel\.app\/store\.html"/.test(invite) && /isStore \? STORE_APP_URL/.test(invite), 'a store invite lands on store.html');
   t.check(/isStore \? "store"/.test(invite) && /const DESK_ROLES = \["staff", "sales", "buyer", "store"(?:, "manager")?(?:, "accounts")?(?:, "sourcing")?\]/.test(invite), 'as a store member, which a later role change may move');
-  t.check(/const pick = await chooseShop\(rows\.filter\(m => \['store', /.test(store), 'and the Store app opens for a store membership');
+  const storeRead = read('src/core/store/supabase/read.ts');
+  t.check(/export const STORE_ROLES = \['store', /.test(storeRead) && /readSession\(sb, STORE_ROLES, /.test(storeRead), 'and the Store app opens for a store membership');
 }
 
 process.exit(t.done() ? 1 : 0);

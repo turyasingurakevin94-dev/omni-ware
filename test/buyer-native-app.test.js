@@ -34,7 +34,9 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
   t.check(/const PAGES = ROOT;/.test(build) && /'buyer\.html'/.test(build) && /GENERATED from src\//.test(build) && /data-ow-native/.test(build),
     'the build packages the built buyer.html and fails without its native layer');
   t.check(!!U.builtPage(src), 'the built page passes the live update\'s safety rule (its build id and file list)');
-  t.check(U.builtPage(read('old/buyer.html')) === null, 'and the old page does not: an installed new app never turns back into the old one');
+  // A full-size page with no build id or file list, as the old page was (old/buyer.html, retired 2026-12-24).
+  const old = src.replace(/window\.owBuyerBuild="[0-9a-f]+"/g, '').replace(/<meta name="ow-files" content="[^"]*">/g, '');
+  t.check(!!U.builtPage(src) && old.length > 100000 && U.builtPage(old) === null, 'and a page with no build id or file list (as the old page was) does not: an installed new app never turns back into the old one');
 }
 
 /* ---------- 2. the native layer ---------- */
@@ -54,9 +56,11 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
   const w = read('src/apps/buyer/shell/native.ts');
   t.check(/pushNotificationActionPerformed/.test(w) && /registerPush\(\)/.test(w), 'a tapped push opens its screen; signed in, the phone is signed up');
   t.check(/pushOn\(sb\(\), me\(\)\)|pushOnShared\(sb\(\), me\(\)\)/.test(read('src/core/buyer/supabase/index.ts')), 'the sign-up is the shared one (src/core/supabase/push.ts)');
-  for (const [kind, id] of [['supplier.answered', "'replies'"], ['trip.cash.ready', "'trip'"], ['order.buying', "'orders/order'"]]) {
-    t.check(w.includes(`'${kind}'`) || (kind.startsWith('trip.') && /\^trip\\\./.test(w)), `${kind} has a screen`);
-    t.check(w.includes(id), `${kind} opens ${id}`);
+  t.check(/from '\.\/pushes\.ts'/.test(w), 'by the one push map (shell/pushes.ts, test/buyer-pushes.test.js)');
+  const { pushRoute } = require(path.join(ROOT, 'src/apps/buyer/shell/pushes.ts'));
+  const b = { orders: [{ id: 550 }] };
+  for (const [kind, id] of [['supplier.answered', 'replies'], ['trip.cash.ready', 'trip'], ['order.buying', 'orders/order']]) {
+    t.check(pushRoute({ kind, orderId: '550' }, b).id === id, `${kind} opens ${id}`);
   }
 }
 

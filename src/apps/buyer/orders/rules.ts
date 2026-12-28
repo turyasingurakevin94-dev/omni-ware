@@ -7,6 +7,7 @@
  *   buying(b)                orders that just left Checking for Buying
  *   orderView(o, b, now)     one order: Client pays and Cost, its lines' states, the word that matters most, the act on its row
  *   holdOf(o)                the order is on hold (a cancel asked, X-1): the banner, the filters and the sees word read it
+ *   answerOf(o)              Ruth answered the cancel today: Cancelled (stop buying) or Kept (B-5)
  *   priceComing(l)           the line has no selling price yet: the Manager prices it, its cost never sends it to her
  *   nextSupplier(b, line)    the next best supplier for a line from the price list
  *   switchOptions(b, l, q)   the price list rows a line can switch to
@@ -80,9 +81,16 @@ export function overSell(l: BLine, cost: UGX): boolean {
 
 export interface Hold { word: 'On hold'; why: 'Cancel asked' }
 
-/** The one hold rule (BUY-05): Sales asked the Manager to cancel; nothing is asked or bought until she answers. */
+/** The one hold rule (BUY-05): Sales asked the Manager to cancel; nothing is asked or bought until she answers. Answered, it is held no more (B-5). */
 export function holdOf(o: BOrder): Hold | null {
-  return o.hold === 'cancel' ? { word: 'On hold', why: 'Cancel asked' } : null;
+  return o.hold === 'cancel' && !o.cancelled ? { word: 'On hold', why: 'Cancel asked' } : null;
+}
+
+/** Ruth's answer to a cancel, today (B-5): Cancelled (stop buying: off To ask and the trip) or Kept (back at its stage). */
+export interface CancelAnswer { word: 'Cancelled' | 'Kept'; by: string | null; at: Ms }
+export function answerOf(o: BOrder): CancelAnswer | null {
+  if (o.cancelled) return { word: 'Cancelled', ...o.cancelled };
+  return o.kept && !holdOf(o) ? { word: 'Kept', ...o.kept } : null;
 }
 
 export interface OrderView {
@@ -166,6 +174,7 @@ export function matches(v: OrderView, f: Filter): boolean {
 
 /** What the salesperson sees for one line (BUY-04): the shared line word, or On hold while the order is held. */
 export function lineSees(o: BOrder, state: LineState): string {
+  if (o.cancelled) return 'Cancelled';
   const h = holdOf(o);
   return h ? h.word : WORD[state];
 }

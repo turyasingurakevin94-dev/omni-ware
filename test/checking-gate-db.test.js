@@ -37,10 +37,12 @@ const sql = raw.replace(/--[^\n]*/g, '');
   t.check(/a\.payment_term = 'prepay'/.test(g) && /agentPaymentStatus', ''\) <> 'paid'/.test(g), 'an agent who pays first has paid');
   t.check(/when coalesce\(ow_num\(p_presets -> 'creditHold' ->> 'days'\), 0\) > 0/.test(sql) && /else 21 end/.test(sql), 'hold days: presets.creditHold.days, 21 when unset');
   // The Buyer app's rules it copies, as they stand.
-  const buyer = read('old/buyer.html'), sales = read('sales.html');
-  t.check(/function orderSupplierTerms\(q, supplierId\)[\s\S]{0,260}\[it\.productId, it\.variantIdx == null \? '' : it\.variantIdx, Number\(it\.qty\) \|\| 0, Math\.round\(Number\(it\.price\) \|\| 0\)\]\.join\(':'\)\)\.join\('\|'\)/.test(buyer), 'buyer.html orderSupplierTerms is the shape ow_supplier_terms writes');
-  t.check(/function noneOpen\(q\)\{ return \(q\.items \|\| \[\]\)\.filter\(it => it && !it\.supplierId && !it\.clientWaits\); \}/.test(buyer), 'buyer.html noneOpen is the unsourced rule');
-  t.check(/agent\.paymentTerm === 'prepay' && q\.agentPaymentStatus !== 'paid'/.test(buyer), 'buyer.html agentPaymentBlocksPreparing is the prepay rule');
+  // The Buyer app's: the new app's (src/core/buyer/supabase/order.ts), since old/buyer.html went on 2026-12-24.
+  const buyer = read('src/core/buyer/supabase/order.ts'), sales = read('sales.html');
+  t.check(/const termOf = \(it: Row, price: unknown\): string => \[it\.productId, it\.variantIdx == null \? '' : it\.variantIdx, Number\(it\.qty\) \|\| 0, Math\.round\(Number\(price\) \|\| 0\)\]\.join\(':'\);/.test(buyer)
+    && /\.map\(\(it\) => termOf\(it, it\.price\)\)\.join\('\|'\)/.test(buyer), 'the Buyer app\'s supplier terms are the shape ow_supplier_terms writes');
+  t.check(/const noneOpen = \(q: Q\): Row\[\] => \(q\.items \|\| \[\]\)\.filter\(\(it: Row\) => it && !it\.supplierId && !it\.clientWaits\);/.test(buyer), 'the Buyer app\'s noneOpen is the unsourced rule');
+  t.check(/prepayAgent\(q, agents\) && q\.agentPaymentStatus !== 'paid'/.test(buyer), 'the Buyer app\'s agentPaymentBlocks is the prepay rule');
   t.check(/function holdDays\(\)\{ const h = D\(\)\.presetCreditHold; return h && Number\(h\.days\) > 0 \? Number\(h\.days\) : 21; \}/.test(sales), 'sales.html holdDays is the hold line');
   t.check(/if \(e\.quoteId != null\) for \(const ch of open\)/.test(sales), 'sales.html custOpenCharges clears a payment\'s own bill first');
 }

@@ -19,35 +19,22 @@ const path = require('path');
 const { read, createReporter } = require('./_extract');
 
 const t = createReporter('audit round 5: roles and privacy (0164)');
-const store = read('old/store.html');
 const sql = read('supabase/migrations/0164_store_roles_and_privacy.sql');
 const invite = read('supabase/functions/invite-worker/index.ts');
 
 // PRIV-02
 t.check(/create or replace function ow_money_hold\(p_shop_id uuid, p_payload jsonb, p_amount_paid numeric\)/.test(sql) && /create trigger saved_quotes_ow_money_gate before update on saved_quotes/.test(sql)
   && /to_regprocedure\('ow_order_total\(uuid, jsonb, boolean\)'\) is null/.test(sql), '0164 brings back the money hold and its gate, and names what it needs');
-// PRIV-03
-t.check(/async function storeSnapshotNow\(\)\{\n  const r = await sb\.rpc\('store_snapshot', \{ p_shop: S\.shopId \}\);\n  if \(r\.error\) throw r\.error;/.test(store), 'a failed snapshot is an error, never a fallback');
-t.check(!/from\('saved_quotes'\)|from\('collection_trips'\)|from\('invoice_asks'\)|from\('agents'\)|selectAll\(|function noFn/.test(store) && !/sb\.from\('shop_members'\)\.select\('user_id,role'\)/.test(store), 'the Store app reads no order, trip, return, agent or roster table directly');
-t.check(/function loadFailCard\(\)\{/.test(store) && /Could not load the yard/.test(store) && /Still not loading\? Tell \$\{esc\(ownerWord\(\)\)\} · code/.test(store) && /Showing what this phone saw at/.test(store), 'the failure is said, with Try again and a code');
-t.check(/S\.loadErr \? \(D\(\)\.blank \? loadFailCard\(\) : loadBar\(\)/.test(store) && /loadBlank\(\) \? loadFailCard\(\)/.test(store) && /blank \? '–' : n/.test(store), 'Today and Stock never say "clear" or "No products" for a failed load');
-t.check(/else \{ S\.loadErr = isNetworkError\(e\) \? \{ code: 'no signal', at: Date\.now\(\) \} : loadErrOf\(e\); if \(!S\.data\) S\.data = blankData\(\); \}/.test(store) && /ACT\.loadretry = /.test(store), 'a failed boot opens the app on the failure, and Try again reloads');
-t.check(/function snapKey\(\)\{ return 'ow-store-snap2:'/.test(store) && /objectStore\(SNAP_OS\)\.delete\(legacy\)/.test(store) && /if \(!S\.data \|\| S\.data\.blank\) return;/.test(store), 'copies kept before the snapshot was the only way in are dropped');
-// PRIV-01
+// PRIV-01 (the app's side of PRIV-01 to PRIV-05 and NAV-02 went with old/store.html on 2026-12-24)
 t.check(/create or replace function ow_strip_note\(t text\) returns text/.test(sql) && /'note', ow_strip_note\(l\.note\)/.test(sql) && /'note', ow_strip_note\(t\.note\)/.test(sql), 'notes lose their money');
 t.check(/'letGoAsk', jsonb_strip_nulls/.test(sql) && /'letGo', jsonb_build_object\('decision'/.test(sql) && /'takenBack'/.test(sql) && /'agentSettled'/.test(sql) && /'terms', case when g\.payment_term/.test(sql)
   && /if p_patch \? 'letGoAsk' then p_patch := \(p_patch - 'letGoAsk'\) \|\| jsonb_build_object\('creditAsk', p_patch -> 'letGoAsk'\)/.test(sql), 'the money hold travels under names with no money word');
-t.check(!/creditAsk|creditCheck|creditNotes|agentPaymentStatus|paymentTerm/.test(store.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')), 'the app code uses only the phone\'s names');
-t.check(/ORDER_KEYS\.forEach\(k => \{ if \(k !== 'items' && !same\(q\[k\], was\[k\]\)\) patch\[k\] = /.test(store), 'an order write sends only what the tap changed');
 // PRIV-04
 t.check(/alter table shop_members add column if not exists display_name text;/.test(sql) && /create or replace function ow_member_name\(p_shop uuid, p_user uuid\)/.test(sql) && /create or replace function set_my_name\(p_shop uuid, p_name text\)/.test(sql)
   && /nm := ow_member_name\(p_shop, auth\.uid\(\)\);/.test(sql), 'a name for every member, written by the database from one place');
 t.check(/display_name: String\(staffRow\.name \|\| ""\)\.trim\(\) \|\| null/.test(invite) && /\.select\("id, user_id, role, name"\)/.test(invite), 'an invite sets the name');
-t.check(/function nameCard\(\)\{/.test(store) && /SHEET\.myname = /.test(store) && /sb\.rpc\('set_my_name'/.test(store) && /hasOwnName\(\) \? ini\(myName\(\)\) : '\?'/.test(store), 'Today asks once; You sets it; never a blank or "The store"');
 // PRIV-05
 t.check(/the yard writes through its functions \(insert\)/.test(sql) && /as restrictive for insert to authenticated with check \(not ow_yard_only\(shop_id\)\)/.test(sql) && /create policy "the yard sees only itself" on shop_members as restrictive for select/.test(sql), 'a Store login writes only through its functions and reads only itself');
-// NAV-02
-t.check(/function navDepth\(\)\{ return 1 \+ \(S\.view !== 'today' \? 1 : 0\) \+ S\.stack\.length/.test(store) && /while \(cur < want\) \{ cur\+\+; history\.pushState\(\{ ow: cur \}, ''\); \}/.test(store) && /if \(S\.navIgnore\) \{ S\.navIgnore = false; navArm\(\); return; \}/.test(store), 'one history entry per level, pushed as the tap is handled');
 t.check(/^\| 0164 \| /m.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0164');
 
 /* ---------------- on a real database ---------------- */

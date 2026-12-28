@@ -54,15 +54,11 @@ const ROLES = {
     lazy: ['chats', 'sell', 'counter', 'orders', 'customers'], sw: 'src/apps/sales/sw.ts',
   },
   // The Buyer app (docs/spec/04-screens-buyer.md): one page, no lazy tabs; the demo on ?demo.
-  // Switched (docs/rebuild.md, 2026-11-11): built to the root, buyer.html and buyer-demo.js; the old page is old/buyer.html.
+  // Switched (docs/rebuild.md, 2026-11-11): built to the root, buyer.html and buyer-demo.js; the old page, old/buyer.html, was retired on 2026-12-24.
   buyer: {
     title: 'Buyer', theme: '#16203C', manifest: '/manifest-buyer.json', demo: 'src/core/buyer/demo/entry.ts', parts: null,
     lazy: [], sw: null, dir: '',
   },
-  // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
-  // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.
-  // Switched (docs/rebuild.md, 2026-11-12): built to the root, store.html, store-<area>.js and store-demo.js;
-  // the old page is old/store.html.
   // The new Manager app (docs/spec/04-screens-manager.md): one page, no lazy tabs yet; the demo on ?demo.
   // Switched (docs/rebuild.md, 2026-12-28): built to the root, manager.html and manager-demo.js;
   // the old page is old/manager.html.
@@ -70,6 +66,10 @@ const ROLES = {
     title: 'Manager', theme: '#16203C', manifest: '/manifest-manager.json', demo: 'src/core/manager/demo/entry.ts', parts: null,
     lazy: [], sw: null, dir: '',
   },
+  // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
+  // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.
+  // Switched (docs/rebuild.md, 2026-11-12): built to the root, store.html, store-<area>.js and store-demo.js;
+  // the old page, old/store.html, was retired on 2026-12-24.
   store: {
     title: 'Store', theme: '#16203C', manifest: '/manifest-store.json', demo: 'src/core/store/demo/entry.ts', parts: null,
     lazy: ['pack', 'in', 'shelf', 'out'], sw: null, dir: '',

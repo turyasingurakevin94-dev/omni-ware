@@ -22,7 +22,7 @@ import { nav } from '../shell/nav.ts';
 import { books, kept, now, online } from '../shell/store.ts';
 import { handInNow } from './after.ts';
 import { byRole, liveStops, memberOf, ordersCame, tripBooks } from './model.ts';
-import { NavyHero, OrderChip } from './parts.tsx';
+import { NavyHero, OrderChip, ShelfCard } from './parts.tsx';
 import { Told } from './Told.tsx';
 import './handin.css';
 import './plan.css';
@@ -77,6 +77,7 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
             ))}
           </div>
         ))}
+        {h.shelf.map((x) => <ShelfCard key={`${x.order.id}-${x.line.key}`} name={x.line.name} shelf={x.line.carton?.shelf ?? 0} came={x.came} ruth={firstWord(byRole(b, 'manager')?.name || 'Ruth')} />)}
       </div>
       <Dock words="Paid" total={h.paid} sub={{ text: `${counted(lines, 'line')} · ${h.shorts.length} short`, tone: 'mint' }}>
         <Slide {...slide} />

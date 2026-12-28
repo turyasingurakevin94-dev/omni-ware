@@ -3,16 +3,19 @@
  * (number · supplier · lines and orders · cost · chevron) that opens to its
  * lines and "Take off this trip"; off the trip it is dashed with "Put back".
  * Held lines sit dashed, open or closed (phone 3): a new price waits on Ruth, or the supplier has not answered.
+ * A carton far bigger than the order sits as its own card, open or closed (R2Answers B-3, trip/Carton.tsx);
+ * once Ruth said Shelf part OK, the shelf part is one more line on the stop and in its total.
  */
 import type { JSX } from 'preact';
 import { unitOr, type LineRef } from '../../../core/buyer/rules.ts';
-import type { BuyerBooks, Stop } from '../../../core/buyer/types.ts';
+import type { BLine, BuyerBooks, Carton, Stop } from '../../../core/buyer/types.ts';
 import { whenShort } from '../../../core/time.ts';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
+import { CartonCard } from './Carton.tsx';
 import { byRole, memberOf, stopLines, stopOrders, supplierOf } from './model.ts';
 import { OrderChip, OrderTags } from './parts.tsx';
 import './plan.css';
@@ -43,16 +46,19 @@ export function PlanStop(p: PlanStopProps): JSX.Element {
     );
   }
   const rows = stopLines(p.b, p.stop), ids = stopOrders(p.stop);
+  const boxed = (l: BLine): l is BLine & { carton: Carton } => !!l.carton;
+  const cartons = rows.filter((r) => boxed(r.line)), plain = rows.filter((r) => !boxed(r.line));
+  const nLines = p.stop.lines.length + cartons.filter((r) => r.line.carton && r.line.carton.state === 'ok').length;
   return (
     <div class={cx('ow-b-plan-stop', p.open && 'open')}>
       <button type="button" class="ow-b-plan-row" aria-expanded={p.open} onClick={p.onToggle}
-        aria-label={`Stop ${p.n}, ${name}, ${counted(p.stop.lines.length, 'line')}, ${fig(p.stop.planned)}`}>
+        aria-label={`Stop ${p.n}, ${name}, ${counted(nLines, 'line')}, ${fig(p.stop.planned)}`}>
         <span class="mono ow-b-plan-n">{p.n}</span>
-        <span class="ow-b-plan-t"><b>{name}</b><span class="ow-b-plan-meta"><span class="mono">{counted(p.stop.lines.length, 'line')}</span><OrderTags ids={ids} /></span></span>
+        <span class="ow-b-plan-t"><b>{name}</b><span class="ow-b-plan-meta"><span class="mono">{counted(nLines, 'line')}</span><OrderTags ids={ids} /></span></span>
         <span class="mono ow-b-plan-amt">{fig(p.stop.planned)}</span>
         <Icon name="chevron-down" size={18} stroke={2} class="ow-b-plan-chev" />
       </button>
-      {p.open && rows.map((r) => (
+      {p.open && plain.map((r) => (
         <div key={r.order.id + r.line.key} class="ow-b-plan-line">
           <span class="ow-b-plan-lt"><span>{r.line.name}</span>
             <span class="ow-b-plan-meta"><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /><span class="mono">{`${r.line.qty} ${unitOr(r.line.unit)} × ${fig(r.line.cost)}`}</span></span>
@@ -60,6 +66,7 @@ export function PlanStop(p: PlanStopProps): JSX.Element {
           <span class="mono ow-b-plan-lamt">{fig(r.line.qty * r.line.cost)}</span>
         </div>
       ))}
+      {cartons.map((r) => <CartonCard key={r.order.id + r.line.key} b={p.b} order={r.order} line={r.line as BLine & { carton: Carton }} />)}
       {p.held.length > 0 && <HeldPrice b={p.b} held={p.held} />}
       {p.open && !p.locked && (
         <div class="ow-b-plan-foot">

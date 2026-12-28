@@ -58,3 +58,7 @@
 .ow-b-hi-cash { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; min-height: 56px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
 .ow-b-hi-cash .ow-b-hi-tt span { display: inline-flex; align-items: center; gap: 4px; }
 .ow-b-hi-cashamt { font-size: 16px; font-weight: 600; }
+.ow-b-hi-shelf { border-style: dashed; border-color: var(--dash, #C9C4BA); }
+.ow-b-hi-shelf-ic { width: 32px; height: 32px; flex: none; border-radius: 10px; background: #E8EBF8; color: #2E3388; display: flex; align-items: center; justify-content: center; }
+.ow-b-hi-shelf-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ow-b-hi-shelf-t .mono { font-size: 11px; color: var(--ink-soft); }

@@ -26,7 +26,8 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('the audit fixes of 0138');
 const sql = read('supabase/migrations/0138_row_ids_one_sequence.sql');
-const buyer = read('old/buyer.html'), accounts = read('accounts.html'), sales = read('sales.html');
+// The Buyer app: the new one (src/core/buyer), since old/buyer.html went on 2026-12-24.
+const buyer = read('src/core/buyer/supabase/write.ts'), accounts = read('accounts.html'), sales = read('sales.html');
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0138 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end); };
 
@@ -57,9 +58,8 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   const bc = fn('buyer_confirm_price');
   t.check(/p_qty numeric default null/.test(bc) && /if p_qty is not null then side := ow_price_side\(was, p_qty\); end if;/.test(bc) && /set wholesale = case when side = 'retail' then wholesale else coalesce\(p_wholesale, wholesale\) end,\s*retail = case when side = 'retail' then coalesce\(p_wholesale, retail\) else retail end,/.test(bc), 'a phone confirmation takes the quantity and lands on that side; without one it keeps writing wholesale');
   t.check(/drop function if exists buyer_confirm_price\(uuid, bigint, numeric\);/.test(sql) && /grant execute on function buyer_confirm_price\(uuid, bigint, numeric, numeric\) to authenticated;/.test(sql), 'the old signature is dropped and the new one granted');
-  t.check(/function priceSideFor\(row, units\)\{ const pq = Number\(row\.packQty\) \|\| 0, nat = \(pq > 0 && Number\(units\) >= pq\) \? 'wholesale' : 'retail', oth = nat === 'wholesale' \? 'retail' : 'wholesale'; return row\[nat\] == null && row\[oth\] != null \? oth : nat; \}/.test(buyer), 'buyer: the same rule, for the copy on the phone');
-  t.check(/sb\.rpc\('buyer_confirm_price', \{ p_shop_id: S\.shopId, p_price_id: row\.id, p_wholesale: each, p_qty: Number\(it0\.qty\) \|\| null \}\)\.then\(r => \{ if \(r\.error\) throw r\.error; row\[priceSideFor\(row, Number\(it0\.qty\) \|\| 0\)\] = each;/.test(buyer), 'buyer: the phone confirmation sends the quantity and mirrors the side');
-  t.check(/if \(row\) \{ row\[priceSideFor\(row, Number\(l\.qty\) \|\| 0\)\] = Number\(l\.gotPrice\); row\.date = today; row\.confirmedVia = 'trip'; \}/.test(buyer), 'buyer: the trip\'s prices mirror the side too');
+  t.check(/sb\.rpc\('buyer_confirm_price', \{ p_shop_id: s\.shopId, p_price_id: row\.id, p_wholesale: [^\n]*p_qty: /.test(buyer), 'buyer: the phone confirmation sends the quantity');
+  // The old page's own copy of the side rule (priceSideFor) and its mirror of the list went with it on 2026-12-24: the new app reads the list back.
 }
 
 /* ---------------- 3. price.changed only when the line's price moved ---------------- */

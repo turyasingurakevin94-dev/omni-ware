@@ -576,6 +576,8 @@ with m(no, migration, kind, name, col) as (values
   ('0184', '0184_manager_pushes', 'function', 'withdraw_customer_ask', ''),
   ('0184', '0184_manager_pushes', 'function', 'answer_credit_limit', ''),
   ('0184', '0184_manager_pushes', 'function', 'customer_asks_ow_push', ''),
+  ('0184', '0184_manager_pushes', 'function', 'ow_invoice_ask_words', ''),
+  ('0184', '0184_manager_pushes', 'function', 'ow_credit_charge_share', ''),
   ('0184', '0184_manager_pushes', 'trigger', 'push_outbox_ow_actions', ''),
   ('0184', '0184_manager_pushes', 'trigger', 'saved_quotes_ow_mgr_push', ''),
   ('0184', '0184_manager_pushes', 'trigger', 'collection_trips_ow_a_mgr_push', ''),

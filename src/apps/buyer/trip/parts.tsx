@@ -107,3 +107,20 @@ export function Sees(p: { who: string; word: string; then?: boolean; navy?: bool
   const many = p.who.includes('·');
   return <div class={cx('ow-b-trip-sees', p.navy && 'navy')}>{`${p.who} ${p.then ? 'then ' : ''}${many ? 'see' : 'sees'}:`} <b>{p.word}</b></div>;
 }
+
+/**
+ * Hand in: a carton's shelf part Ruth let go (Shelf part OK), apart from its order (R2Answers, B-3 · Hand in ·
+ * For the shelf): what it took of the stop's payment, so the order carries only its own part (rules.handIn).
+ */
+export function ShelfCard(p: { name: string; shelf: number; came: number; ruth: string }): JSX.Element {
+  return (
+    <div class="ow-b-hi-card ow-b-hi-shelf" role="group" aria-label={`For the shelf: ${p.name}, ${p.shelf}, ${fig(p.came)}`}>
+      <div class="ow-b-hi-top">
+        <span class="ow-b-hi-shelf-ic" aria-hidden="true"><Icon name="shelf" size={18} stroke={2} /></span>
+        <span class="ow-b-hi-shelf-t"><b>{`For the shelf · ${p.name}`}</b><span class="mono">{`${p.shelf} · Shelf part OK · ${p.ruth}`}</span></span>
+        <span class="ow-b-hi-amt"><span class="mono">{fig(p.came)}</span></span>
+      </div>
+    </div>
+  );
+}
+

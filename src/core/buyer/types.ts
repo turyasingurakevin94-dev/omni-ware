@@ -59,6 +59,27 @@ export interface BLine {
   switchedFrom: string | null;
   /** What came in (items[].receivedQty); null before the trip comes back. */
   got: number | null;
+  /** Its supplier sells only whole cartons, far more than the order: the shelf part is Ruth's (rules.cartonOf). */
+  carton?: Carton | null;
+}
+
+/** A carton's shelf part asked of the Manager (restock_buys for_line, 0151; R2Answers B-3). */
+export interface Carton {
+  /** ask: not asked yet · waiting: Ruth decides · ok: Shelf part OK (it joins the stop) · no: Order only. */
+  state: 'ask' | 'waiting' | 'ok' | 'no';
+  /** The rest of the carton, for the shelf; the whole carton; what a unit costs in it. */
+  shelf: number;
+  units: number;
+  rate: UGX;
+  /** "only cartons of 200". */
+  per: number;
+  packUnit: string;
+  /** About how many months the shelf part lasts at what sells (null: nothing sold to go by). */
+  months: number | null;
+  /** The restock_buys row once asked, when asked and (where the books say) answered. */
+  askId: string | null;
+  askedAt: Ms | null;
+  answeredAt: Ms | null;
 }
 
 /** saved_quotes.status as the Buyer meets it. */
@@ -77,6 +98,9 @@ export interface BOrder {
   confirms: Record<string, Confirm>;
   /** Held: Sales asked the Manager to cancel it (cancel_asks, X-1): not asked, not bought, not on a trip until answered. */
   hold?: 'cancel' | null;
+  /** Ruth's answer to it, today (B-5): cancelled (saved_quotes voided, cancelledAt/By) — stop buying; or kept (cancel_asks declined) — back to its stage. */
+  cancelled?: { by: string | null; at: Ms } | null;
+  kept?: { by: string | null; at: Ms } | null;
   /** A test record (saved_quotes.qa): listed, marked, never on a trip or in the cash (BUY-5). */
   test?: boolean;
 }
@@ -123,6 +147,29 @@ export interface Stop {
   doneAt?: Ms | null;
   /** Taken off this trip before the cash ask. */
   off: boolean;
+  /** The Store's check-in of this stop, once Musa checked it in (collection_trips yard_checked_*, lines[].yardQty). */
+  check?: StopCheck | null;
+}
+
+/** Why the Buyer's count and the Store's differ (buyer_handoffs yard_note payload.why; buyer.html YARD_WHY). */
+export type YardWhy = 'gave' | 'road' | 'dunno';
+
+/** One line the Store counted unlike the Buyer: you said `you`, the yard has `yard`. */
+export interface CheckLine { orderId: number; key: string; name: string; you: number; yard: number; /** a unit, at cost (gotPrice, else expectedPrice) */ cost: UGX }
+
+/** A stop's check-in by the Store, and what came of it (0122 difference_accepted_at, 0151 yard_note). */
+export interface StopCheck {
+  /** The collection_trips row: the yard note names it. */
+  tripId: string;
+  /** Who checked it in (a member id) and when. */
+  by: string | null;
+  at: Ms | null;
+  /** The lines the yard counted otherwise; none: the check-in matches. */
+  lines: CheckLine[];
+  /** The Buyer's note to the Manager, once sent. */
+  note: { why: YardWhy; at: Ms | null } | null;
+  /** When the Manager took the check-in (collection_trips.difference_accepted_at). */
+  taken: Ms | null;
 }
 
 /** The buying trip (collection_trips), one at a time. */
@@ -142,6 +189,8 @@ export interface BuyerBooks {
   suppliers: Supplier[];
   prices: ListPrice[];
   trip: Trip | null;
+  /** Today's round handed in, when the trip above is another (the plan of what is left): its check-in stays seen. */
+  handedIn?: Trip | null;
   /** When this copy was read. */
   savedAt: Ms;
 }

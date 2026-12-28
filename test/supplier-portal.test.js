@@ -29,7 +29,8 @@ const accounts = read('supabase/functions/supplier-accounts/index.ts');
 const clientPortal = read('supabase/functions/client-portal/index.ts');
 const page = read('supplier.html');
 const index = read('index.html');
-const buyer = read('old/buyer.html');
+// The Buyer app: the new one (src/core/buyer/supabase), since old/buyer.html went on 2026-12-24.
+const buyerRead = read('src/core/buyer/supabase/read.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerIndex = read('src/core/buyer/supabase/index.ts');
 const migration = read('supabase/migrations/0132_supplier_accounts.sql');
 
 // Comments name every forbidden column on purpose; the code must not.
@@ -232,14 +233,13 @@ const accountsCode = codeOnly(accounts);
 
   // The answer reaches the Buyer, who records it (decision-rights:
   // supplier.confirm), on the Buyer app's own reads.
-  t.check(/from\('supplier_answers'\)/.test(buyer) && /async function readAppAnswers/.test(buyer),
+  t.check(/from\('supplier_answers'\)/.test(buyerRead) && /export async function foldAnswers\(/.test(buyerWrite),
     'the Buyer app reads answers from the supplier app');
-  const fold = extractFunction(buyer, 'readAppAnswers', 'old/buyer.html');
-  t.check(/a\.terms === orderSupplierTerms\(q, sid\)/.test(fold) && /q\.status === 'draft'/.test(fold) && /changeOrder\(/.test(fold)
-    && /setOrderSupplierConfirm\(/.test(fold) && /by: 'supplier'/.test(fold),
+  const fold = extractFunction(buyerWrite, 'foldAnswers', 'src/core/buyer/supabase/write.ts');
+  t.check(/a\.terms === supplierTerms\(q, sid\)/.test(fold) && /q\.status === 'draft'/.test(fold) && /changeOrder\(/.test(fold)
+    && /setConfirm\(/.test(fold) && /by: 'supplier'/.test(fold),
     'it folds an answer only into the order the supplier saw, still in Checking, through the shop\'s own rule');
-  t.check(/readAppAnswers\(\);[\s\S]{0,40}\}\s*catch/.test(extractFunction(buyer, 'refreshLive', 'old/buyer.html')),
-    'and on every refresh, not just at start');
+  t.check(/W\.foldAnswers\(sb\(\), s, r, answers, /.test(buyerIndex), 'and on every read of the books, not just at start');
 
   // And the Buyer is pushed when one arrives (0133).
   const push = read('supabase/migrations/0133_supplier_answer_push.sql');

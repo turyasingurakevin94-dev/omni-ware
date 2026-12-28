@@ -15,8 +15,8 @@ import type { Row } from '../../supabase/client.ts';
 import { membersOf } from '../../supabase/rows.ts';
 import { dayOf } from '../../time.ts';
 import type { Member, Ms, Session } from '../../types.ts';
-import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, Confirm, ListPrice, Stop, Supplier, Trip } from '../types.ts';
-import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
+import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, CheckLine, Confirm, ListPrice, Stop, StopCheck, Supplier, Trip, YardWhy } from '../types.ts';
+import { gotOf, linePaid, locParts, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
 import type { Keep } from './keep.ts';
 import { agedOff, buyable, confirmState, createdMs, priceWaits, quoteOf, received, SHELF, type Q } from './order.ts';
 
@@ -31,6 +31,8 @@ export interface Raw {
   now: Ms;
   /** Orders with an open ask to cancel (cancel_asks, X-1): held. */
   cancelAsked?: number[];
+  /** The cancel asks answered (cancel_asks accepted / declined: quote_id, status, decided_at, decided_by), B-5. */
+  cancelAnswers?: Row[];
 }
 
 const ms = (v: unknown): Ms | null => {
@@ -154,34 +156,62 @@ export function myRounds(raw: Raw): Row[][] {
 }
 export const liveRound = (raw: Raw): Row[] | null => myRounds(raw).find((r) => r.some((t) => !t.voided && t.status === 'collecting')) || null;
 
-const stopOfTrip = (t: Row, keep: Keep): Stop => {
+const WHY: YardWhy[] = ['gave', 'road', 'dunno'];
+const num = (v: unknown): number | null => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
+
+/**
+ * The Store's check-in of one stop (buyer.html:4567 tripYardDiffs): the lines whose yardQty is not what the Buyer
+ * said came (gotQty); the Buyer's yard note on it (buyer_handoffs yard_note, ref = the trip row); when the Manager
+ * took it (difference_accepted_at, 0122). Null until the Store checked it in.
+ */
+export function checkOf(t: Row, raw: Pick<Raw, 'handoffs' | 'products'>): StopCheck | null {
+  const ls: Row[] = Array.isArray(t.lines) ? t.lines : [];
+  if (!t.yard_checked_at && !ls.some((l) => num(l.yardQty) != null)) return null;
+  const lines: CheckLine[] = ls.filter((l) => l.orderId !== 'restock' && isFinite(Number(l.orderId))).map((l) => ({ l, you: gotOf(l), yard: num(l.yardQty) }))
+    .filter((x) => x.you != null && x.yard != null && x.you !== x.yard)
+    .map(({ l, you, yard }) => ({
+      orderId: Number(l.orderId), key: String(l.lineId), name: itemName(raw.products, l.productId, l.variantIdx, String(l.productName || 'Item')),
+      you: you as number, yard: yard as number, cost: Math.round(Number(l.gotPrice != null ? l.gotPrice : l.expectedPrice) || 0),
+    }));
+  const h = raw.handoffs.filter((x) => x.kind === 'yard_note' && x.status !== 'withdrawn' && String(x.ref || '') === String(t.id))
+    .sort((a, b) => (ms(a.created_at) || 0) - (ms(b.created_at) || 0)).slice(-1)[0];
+  const why = h ? String((h.payload || {}).why || '') as YardWhy : null;
+  return {
+    tripId: String(t.id), by: t.yard_checked_by ? String(t.yard_checked_by) : null, at: ms(t.yard_checked_at), lines,
+    note: h ? { why: why && WHY.includes(why) ? why : 'dunno', at: ms(h.created_at) } : null,
+    taken: ms(t.difference_accepted_at),
+  };
+}
+
+const stopOfTrip = (t: Row, keep: Keep, raw: Pick<Raw, 'handoffs' | 'products'>): Stop => {
   const k = keep.pay[t.id] || {}, collected = t.status === 'collected' || t.status === 'confirmed';
   const lines = (Array.isArray(t.lines) ? t.lines : []).filter((l: Row) => l.orderId !== 'restock' && isFinite(Number(l.orderId)))
     .map((l: Row) => ({ orderId: Number(l.orderId), key: String(l.lineId) }));
   const fromLines = (t.lines || []).reduce((s: number, l: Row) => s + linePaid(l), 0);
   const paid = collected ? Math.round(t.pay && t.pay.amount != null ? Number(t.pay.amount) : fromLines) : k.done ? Math.round(Number(k.amount) || 0) : null;
-  return { supplierId: String(t.supplier_id), lines, planned: Math.round(tripPlanned(t)), paid, done: collected || !!k.done, doneAt: k.done ? ms(k.done) : collected ? ms(t.collected_at) : null, off: !!t.voided };
+  return { supplierId: String(t.supplier_id), lines, planned: Math.round(tripPlanned(t)), paid, done: collected || !!k.done, doneAt: k.done ? ms(k.done) : collected ? ms(t.collected_at) : null, off: !!t.voided, check: collected ? checkOf(t, raw) : null };
 };
 const stopOfRun = (r: Run, off: boolean): Stop => ({
   supplierId: r.supplierId, lines: r.lines.map((l) => ({ orderId: Number(l.q.id), key: String(l.it.lineId) })), planned: Math.round(r.total), paid: null, done: false, off,
 });
 
 /** The one trip the app shows: my round on the road, else the cash ask, else the plan, else today's round handed in. */
+function roundTrip(raw: Raw, r: Row[], state: Trip['state']): Trip {
+  const id = stem(r[0].id);
+  const h = raw.handoffs.filter((x) => x.kind === 'trip_cash' && x.status !== 'withdrawn' && String((x.payload || {}).round || '') === id).slice(-1)[0] || null;
+  return {
+    id, state, stops: r.map((t) => stopOfTrip(t, raw.keep, raw)),
+    cash: {
+      amount: h ? Math.round(Number(h.payload.amount) || 0) : r.reduce((s, t) => s + (Number(t.cash_given) || 0), 0),
+      askedAt: h ? ms(h.created_at) : null, givenAt: h && h.status === 'done' ? ms(h.done_at || h.created_at) : null, by: null,
+    },
+    handedInAt: state === 'in' ? Math.max(...r.map((t) => ms(t.collected_at) || 0)) : null,
+  };
+}
+
 export function tripOf(raw: Raw, runs: Run[]): Trip | null {
   const live = liveRound(raw);
-  const cashOf = (rid: string) => raw.handoffs.filter((h) => h.kind === 'trip_cash' && h.status !== 'withdrawn' && String((h.payload || {}).round || '') === rid).slice(-1)[0] || null;
-  const roundTrip = (r: Row[], state: Trip['state']): Trip => {
-    const id = stem(r[0].id), h = cashOf(id);
-    return {
-      id, state, stops: r.map((t) => stopOfTrip(t, raw.keep)),
-      cash: {
-        amount: h ? Math.round(Number(h.payload.amount) || 0) : r.reduce((s, t) => s + (Number(t.cash_given) || 0), 0),
-        askedAt: h ? ms(h.created_at) : null, givenAt: h && h.status === 'done' ? ms(h.done_at || h.created_at) : null, by: null,
-      },
-      handedInAt: state === 'in' ? Math.max(...r.map((t) => ms(t.collected_at) || 0)) : null,
-    };
-  };
-  if (live) return roundTrip(live, 'on');
+  if (live) return roundTrip(raw, live, 'on');
   const ordered = roundOrder(runs, raw.suppliers);
   const ask = pendingCashAsk(raw, null);
   if (ask) {
@@ -196,10 +226,25 @@ export function tripOf(raw: Raw, runs: Run[]): Trip | null {
     const stops = ordered.map((r) => stopOfRun(r, raw.keep.off.includes(r.supplierId)));
     return { id: 'plan', state: 'planned', stops, cash: { amount: stops.filter((s) => !s.off).reduce((t, s) => t + s.planned, 0), askedAt: null, givenAt: null, by: null }, handedInAt: null };
   }
+  return handedInOf(raw);
+}
+
+/** Today's round handed in, the newest (its check-in and Ruth's answer stay seen). */
+export function handedInOf(raw: Raw): Trip | null {
   const today = dayOf(raw.now);
   const back = myRounds(raw).find((r) => r.some((t) => !t.voided) && r.every((t) => t.voided || t.status === 'collected' || t.status === 'confirmed')
     && r.some((t) => t.collected_at && dayOf(ms(t.collected_at) || 0) === today));
-  return back ? roundTrip(back, 'in') : null;
+  return back ? roundTrip(raw, back, 'in') : null;
+}
+
+/** B-5 · cancelled today (0177 cancel_order: voided, cancelledAt, cancelledBy): the Buyer stops buying; it reads "Cancelled · Ruth". */
+const cancelledToday = (q: Q, now: Ms): boolean => (!!q.voided || q.status === 'cancelled') && q.cancelledAt != null && dayOf(ms(q.cancelledAt) || 0) === dayOf(now);
+/** B-5 · Ruth kept it today (cancel_asks declined, no ask open since): it is back at its stage, "Kept · Ruth". */
+function keptOf(raw: Raw, q: Q): { by: string | null; at: Ms } | null {
+  if ((raw.cancelAsked || []).includes(Number(q.id))) return null;
+  const a = (raw.cancelAnswers || []).filter((x) => String(x.quote_id) === String(q.id) && x.status === 'declined' && x.decided_at && dayOf(ms(x.decided_at) || 0) === dayOf(raw.now))
+    .sort((x, y) => (ms(x.decided_at) || 0) - (ms(y.decided_at) || 0)).slice(-1)[0];
+  return a ? { by: a.decided_by ? String(a.decided_by) : null, at: ms(a.decided_at) as Ms } : null;
 }
 
 /** The books, from the rows. */
@@ -208,15 +253,24 @@ export function booksOf(raw: Raw): BuyerBooks {
   const team = membersOf(raw.members, raw.staff, [], s.userId);
   const me: Member = team.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: null, presenceSince: null, inChat: null, typingIn: null };
   const prices = raw.prices.map(priceRowOf);
-  const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now);
+  const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now, soldPerMonth(quotes, raw.now));
   const held = raw.cancelAsked || [];
-  const orders = quotes.filter((q) => !q.voided && !q.cancelledAt && !agedOff(q, raw.now) && LIVE.includes(q.status))
-    .map((q) => ({ ...orderOf(q, raw.products, raw.trips), hold: held.includes(Number(q.id)) ? 'cancel' as const : null, test: !!q.qa }));
+  const orders: BOrder[] = quotes.filter((q) => !q.voided && !q.cancelledAt && !agedOff(q, raw.now) && LIVE.includes(q.status))
+    .map((q): BOrder => ({ ...orderOf(q, raw.products, raw.trips), hold: held.includes(Number(q.id)) ? 'cancel' as const : null, kept: keptOf(raw, q), test: !!q.qa }))
+    .concat(quotes.filter((q) => cancelledToday(q, raw.now)).map((q): BOrder => ({ ...orderOf(q, raw.products, raw.trips), status: 'cancelled' as const, cancelled: { by: q.cancelledBy ? String(q.cancelledBy) : null, at: ms(q.cancelledAt) as Ms } }))
+      .filter((o) => o.lines.some((l) => !l.removed)));
+  // A carton far bigger than the order (rules.cartonOf), on the line it is for.
+  runs.forEach((r) => r.lines.forEach((l) => {
+    if (!l.carton) return;
+    const line = orders.find((o) => o.id === Number(l.q.id))?.lines.find((x) => x.key === String(l.it.lineId));
+    if (line) line.carton = l.carton;
+  }));
+  const trip = tripOf(raw, runs);
   return {
     me, team, orders,
     suppliers: raw.suppliers.map((x) => supplierOf(x, quotes, raw.phones, raw.now)),
     prices: prices.map((r) => listPriceOf(r, raw.products)).filter((p): p is ListPrice => !!p),
-    trip: tripOf(raw, runs),
+    trip, handedIn: trip && trip.state === 'in' ? null : handedInOf(raw),
     savedAt: raw.now,
   };
 }

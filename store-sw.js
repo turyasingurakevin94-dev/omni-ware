@@ -7,10 +7,10 @@
    - It answers nothing (no fetch handler): the page and its area files come
      from the network, all of one build.
    - It drops the old page's kept copy and its old caches, then unregisters.
-     ow-store-v2 itself stays: old/store.html's own worker (old/store-sw.js,
-     until 2026-12-12) keeps its copy there under /old/store.html.
-
-   Goes with the old page (the retire list). */
+     ow-store-v2 itself stays: it is where old/store.html's own worker
+     (old/store-sw.js) kept its copy, under /old/store.html. Both were retired
+     on 2026-12-24; this file stays for phones that still have the old worker
+     on /store.html. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
   for (const k of await caches.keys()) {

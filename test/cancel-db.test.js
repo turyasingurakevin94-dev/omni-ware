@@ -38,9 +38,9 @@ const sql = raw.replace(/--[^\n]*/g, '');
   t.check(/ow_settle_void_money\(p_shop_id, q, p_choice, p_account/.test(c), 'money paid is refunded or kept as a deposit');
   t.check(/came in: their supplier is billed first/.test(c) && /collection_trips/.test(c), 'goods that came in, or a live buying trip, refuse it (manager.html obVoidBlock)');
   t.check(/position\('order\.cancel' in src\) > 0 then return/.test(sql), 'the two patched functions are left alone on a second run');
-  // The Store screen already reads what the Cancel writes.
-  const store = read('old/store.html');
-  t.check(/function orderCalledOff\(q\)\{ return !!q && \(q\.voided \|\| !!q\.cancelledAt \|\| q\.status === 'cancelled'\); \}/.test(store) && /q\.cancelledByName/.test(store), 'store.html reads status cancelled, cancelledAt and cancelledByName');
+  // The Store screen already reads what the Cancel writes (the new Store app; old/store.html went on 2026-12-24).
+  const yard = read('src/core/store/yard.ts'), rows = read('src/core/store/supabase/rows.ts');
+  t.check(/export const isCancelled = \(o: YardOrder\): boolean => o\.voided \|\| o\.cancelledAt != null \|\| o\.status === 'cancelled';/.test(yard) && /cancelledByName: strOrNull\(p\.cancelledByName\)/.test(rows), 'the Store app reads status cancelled, cancelledAt and cancelledByName');
 }
 
 /* ---------------- 2. on a real database ---------------- */

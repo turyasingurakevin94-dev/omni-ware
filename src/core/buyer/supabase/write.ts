@@ -9,10 +9,12 @@ import { dataError } from '../../datasource.ts';
 import type { Session, UGX } from '../../types.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
 import { ok, patchOrder } from '../../supabase/write.ts';
-import type { AskWay } from '../types.ts';
+import { yardWords } from '../rules.ts';
+import type { AskWay, YardWhy } from '../types.ts';
 import { priceRowOf } from './buy.ts';
 import { readRow } from './read.ts';
-import { itemName, type Raw } from './rows.ts';
+import { checkOf, itemName, type Raw } from './rows.ts';
+import { gotOf } from './buy.ts';
 import { buyable, confirmState, costsOverSell, dropLine, leaveDraft, markAsked, patchOf, quoteOf, setConfirm, supplierGroups, supplierTerms, type Ctx, type Q } from './order.ts';
 
 export interface Changed { q: Q; moved: boolean; held: Row | null }
@@ -256,4 +258,21 @@ export async function foldAnswers(sb: Sb, s: Session, raw: Raw, answers: Row[], 
     } catch (_e) { /* the next read tries again */ }
   }
   return n;
+}
+
+/**
+ * B-4 buyer.html:4615 yardsend: the Store's check-in of a stop differs, the Buyer says why — one yard_note to the
+ * Manager (0151 pushes trip.yard_note). The lines are the ones the yard counted otherwise (rows.checkOf). Once.
+ */
+export async function yardNote(sb: Sb, s: Session, raw: Raw, tripId: string, why: YardWhy): Promise<void> {
+  const t = raw.trips.find((x) => String(x.id) === String(tripId));
+  if (!t) throw dataError('refused', 'That trip is no longer on the books', 'P0002');
+  const c = checkOf(t, raw);
+  if (!c || !c.lines.length) throw dataError('refused', 'The check-in matches', 'matches');
+  if (c.note) throw dataError('refused', 'Sent already', 'sent');
+  const sup = String(supplierName(raw, String(t.supplier_id)) || '').trim().split(/\s+/)[0] || 'They';
+  const keys = new Set(c.lines.map((l) => `${l.orderId}:${l.key}`));
+  const lines = (Array.isArray(t.lines) ? t.lines : []).filter((l: Row) => keys.has(`${l.orderId}:${l.lineId}`))
+    .map((l: Row) => ({ lineId: l.lineId, orderId: l.orderId, productId: l.productId, name: l.productName, you: gotOf(l), yard: Number(l.yardQty) }));
+  await passOn(sb, s, 'yard_note', 'manager', String(t.id), { tripId: String(t.id), supplierId: t.supplier_id, why, words: yardWords(why, sup, c.lines[0].yard), lines });
 }

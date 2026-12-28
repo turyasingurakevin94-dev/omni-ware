@@ -32,6 +32,7 @@ export interface OrderSees { order: BOrder; word: string; push: boolean }
 
 /** What Sales sees for this order now. A push goes out for Not found and Price up (BRIEF "What Sales gets"). */
 export function orderWord(o: BOrder, trip: Trip | null): OrderSees {
+  if (o.cancelled) return { order: o, word: 'Cancelled', push: false };
   const h = holdOf(o);
   if (h) return { order: o, word: h.word, push: false };
   if (isBuying(o)) return { order: o, word: 'Buying', push: false };

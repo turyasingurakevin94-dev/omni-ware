@@ -1,0 +1,40 @@
+/* A carton for the shelf? on the trip plan (R2Answers B-3). */
+.ow-b-ctn-wrap { padding: 0 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+.ow-b-ctn { border: 1.5px dashed var(--dash); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ow-b-ctn.ok, .ow-b-ctn.no { border-style: solid; border-color: var(--line); }
+.ow-b-ctn-head { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+.ow-b-ctn-head > span:not(.mono):not(.ow-av) { flex: 1; min-width: 0; }
+.ow-b-ctn-head b { color: var(--ink); font-weight: 700; }
+.ow-b-ctn-head b.ask { color: var(--t3-fg); }
+.ow-b-ctn-head b.good { color: var(--good); }
+.ow-b-ctn-head .mono { font-size: 12px; color: var(--ink); }
+.ow-b-ctn-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--ink-soft); }
+.ow-b-ctn-row > b { font-size: 14px; font-weight: 700; color: var(--ink); }
+.ow-b-ctn-row.two > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ow-b-ctn-row.two > span.end { align-items: flex-end; text-align: right; }
+.ow-b-ctn-row.two b { font-size: 12px; font-weight: 700; color: var(--ink); }
+.ow-b-ctn-row.two .end b { color: var(--t3-fg); }
+.ow-b-ctn-row.two .end b.dim { color: var(--ink-soft); }
+.ow-b-ctn-row .mono { font-size: 11px; color: var(--ink-soft); }
+.ow-b-ctn-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
+.ow-b-ctn-bar i { min-width: 6px; background: var(--navy); }
+.ow-b-ctn-bar i + i { background: repeating-linear-gradient(135deg, var(--t3-fg) 0 3px, var(--t3-bg) 3px 6px); }
+.ow-b-ctn-bar.ok i + i { background: var(--t3-fg); }
+.ow-b-ctn-bar.no i + i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); border-radius: 0 999px 999px 0; }
+.ow-b-ctn-btn { height: 48px; border: none; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ow-b-ctn-btn:active { background: var(--navy-2); }
+.ow-b-ctn-btn[aria-busy] { background: var(--navy-2); opacity: .9; }
+.ow-b-ctn-btn.off { background: var(--tile); color: var(--ink-soft); }
+.ow-b-ctn-band { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 13px; }
+.ow-b-ctn-band b { flex: 1; min-width: 0; font-weight: 700; }
+.ow-b-ctn-band .mono { font-size: 12px; font-weight: 600; }
+.ow-b-ctn-band.warn { background: var(--warn-soft); color: var(--warn-ink); }
+.ow-b-ctn-band.good { background: var(--good-soft); color: var(--good); }
+.ow-b-ctn-band.plain { background: var(--tile); color: var(--ink); }
+.ow-b-ctn-note { font-size: 11px; color: var(--ink-soft); }
+.ow-b-ctn-sees { display: flex; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ow-b-ctn-sees b { color: var(--ink); font-weight: 600; }
+.ow-b-ctn-err { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 12px; border-radius: 14px; background: var(--bad-soft); color: var(--bad); font-size: 14px; }
+.ow-b-ctn-err b { flex: 1; }
+.ow-b-ctn-err button { height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--navy); color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.ow-b-ctn-n { margin-left: auto; }

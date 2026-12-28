@@ -103,6 +103,8 @@ export function buyerSupabase(): BuyerSource {
     stopDone: (sid, counts, paid) => write((c, s, r, now) => T.stopDone(c, s, r, sid, counts, paid, now)),
     undoStop: (sid) => write((c, s, r) => T.undoStop(c, s, r, sid)),
     handIn: () => write((c, s, r, now) => T.handIn(c, s, r, now)),
+    askCarton: (id, key) => write((c, s, r) => T.askCarton(c, s, r, id, key)),
+    yardNote: (tripId, why) => write((c, s, r) => W.yardNote(c, s, r, tripId, why)),
 
     confirmPrice: (sid, productId, item, price) => write((c, s, r) => W.confirmPrice(c, s, r, sid, productId, item, price)),
     suggestPhone: (sid, phone) => write((c, s, r) => W.suggestPhone(c, s, r, sid, phone)),

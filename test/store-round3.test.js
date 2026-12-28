@@ -20,29 +20,11 @@ const path = require('path');
 const { read, createReporter } = require('./_extract');
 
 const t = createReporter('audit round 3: reliability (0162)');
-const store = read('old/store.html');
 const sql = read('supabase/migrations/0162_store_expect_order.sql');
 
-// REL-04
-t.check(/function waitingList\(\)\{/.test(store) && /S\.ui\.outboxRows/.test(store) && /function waitCard\(live\)\{/.test(store) && /\$\{waitCard\(live\)\}/.test(store), 'one Waiting to send list, shown whenever it is not empty');
-t.check(/Not sent · \$\{n\}/.test(store) && /ACT\.sendnow = /.test(store), 'the header says Not sent · N, and Send now sends');
-// REL-05
-t.check(/function trackStep1\(o\)\{/.test(store) && /function stateDot\(st(, ring)?\)\{/.test(store), 'done screens have sending and kept looks');
-t.check(/state: st, undo: ui\.wait && !ui\.going/.test(store) && /const st = ui\.sent\.queued \? 'kept' : ui\.sent\.wait \? 'sending' : 'sent';/.test(store) && /s\.wait \? stateDot\('sending'\)/.test(store), 'report, return and delivery show no tick before the server says yes');
-// REL-06
-t.check(/Date\.now\(\) - \(S\.screenAt \|\| 0\) < 400/.test(store) && /data-done-screen/.test(store), 'taps in the first 400 ms of a new screen are ignored');
-t.check(/unpackLink\(q, 'chip'\)/.test(store), 'Unpack is a chip up top on Packed');
-// REL-07 / REL-02
-t.check(/function notDoneBar\(page, id\)\{/.test(store) && /setNotDone\(e, 'slip', q\.id, 'slide:slgo'\)/.test(store) && /setNotDone\(e, 'deliver', q\.id, 'slide:dvgo'\)/.test(store) && /setNotDone\(e, 'pack', q\.id, 'pkfinish'\)/.test(store), 'hand over, deliver and pack keep their work with Try again');
-t.check(!/ui\.sent = \{ car, at: Date\.now\(\), gate: client, wait: true \}; slSave\(ui\.id, ''\)/.test(store) && /else slSave\(ui\.id, null\)/.test(store), 'the hand-over name is cleared only after the server says yes');
-t.check(/JSON\.stringify\(\{ name, ticks \}\)/.test(store) && /const kept = slSaved\(id\)/.test(store) && /ticks: kept\.ticks/.test(store), 'the ticks are kept with the name');
-// REL-08
+// REL-08 (the app's side of REL-02 to REL-09 went with old/store.html on 2026-12-24)
 t.check(/p_expect jsonb default null/.test(sql) && /errcode = '40001', hint = 'OWSTALE'/.test(sql) && /drop function if exists store_patch_order\(uuid, bigint, jsonb, text, jsonb\);/.test(sql), '0162 refuses a write when the order moved since');
-t.check(/function seenOf\(q\)\{/.test(store) && /p_expect: seen/.test(store) && /if \(seenDiffers\(seen, q\)\) \{ keepOrder/.test(store), 'the app sends what the phone saw and checks it first');
-t.check(/Someone else just did this/.test(store) && /function movedWords\(q\)\{/.test(store), 'a refused write says someone else did it, and refreshes');
 t.check(/\| 0162 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0162');
-// REL-09
-t.check(!/This needs migration/.test(store) && !/'Nothing was changed: ' \+/.test(store) && /That did not save · tell \$\{ownerWord\(\)\}/.test(store), 'no SQL or migration words on screen');
 
 /* ---------------- on a real database ---------------- */
 const conn = process.env.OW_PG;

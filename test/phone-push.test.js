@@ -9,8 +9,7 @@
  *      (google-services.json) with its own package name in it, and the
  *      build applies it -- without it the app cannot get a token at all.
  *   2. Each app signs its phone up under its own login, once, as it
- *      starts, inside the installed app only. Store keeps its own alerts
- *      switch (old/store.html enablePush).
+ *      starts, inside the installed app only.
  *
  * Run: node test/phone-push.test.js   (or: npm test)
  */
@@ -20,10 +19,12 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('phone push');
 const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'owner'];
-// The Buyer, the Store and the Manager are switched: these read the old pages (old/buyer.html, old/store.html,
-// old/manager.html); the new apps' pushes are in test/buyer-native-app.test.js, test/store-native-app.test.js and
-// test/manager-native-app.test.js (the shared src/core/supabase/push.ts).
-const pageOf = (a) => (a === 'buyer' || a === 'store' || a === 'manager' ? `old/${a}.html` : `${a}.html`);
+// The Buyer and the Store ship the new apps (their old pages went on 2026-12-24): only their shells are checked here;
+// their sign-up and tapped pushes are in test/buyer-native-app.test.js, test/buyer-pushes.test.js and
+// test/store-native-app.test.js (the shared src/core/supabase/push.ts). The Manager is switched too: these read its
+// old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js.
+const NEW = ['buyer', 'store'];
+const pageOf = (a) => (a === 'manager' ? 'old/manager.html' : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
@@ -36,12 +37,13 @@ for (const a of APPS) {
   t.check(/@capacitor\/push-notifications/.test(read(`apps/${a}/package.json`)), `${a}: the push plugin is in the app`);
   const vc = Number((/versionCode (\d+)/.exec(read(`apps/${a}/android/app/build.gradle`)) || [])[1]);
   t.check(vc >= 2, `${a}: the build that carries Firebase is versionCode 2 or later (${vc}), so the page can tell it from an older install`);
+  if (NEW.includes(a)) continue;
   const page = read(pageOf(a));
   const inst = extractFunction(page, 'pushInstalled', `${a}.html`);
   t.check(/getInfo\(\)/.test(inst) && /Number\(i\.build\) >= 2/.test(inst), `${a}: the page asks the install before it asks for a token`);
 }
 
-for (const a of APPS.filter((x) => x !== 'store')) {
+for (const a of APPS.filter((x) => !NEW.includes(x))) {
   const src = read(pageOf(a));
   const fn = extractFunction(src, 'phonePush', `${a}.html`);
   t.check(/isNativePlatform\(\)/.test(fn) && /phonePush\.on/.test(fn), `${a}: signs up inside the installed app, once`);
@@ -55,12 +57,6 @@ for (const a of APPS.filter((x) => x !== 'store')) {
   t.check(/addListener\('registrationError'/.test(fn), `${a}: a phone that gets no token says so`);
   t.check(/function start\(\)\{\n  S\.started = true;\n  phonePush\(\);/.test(src), `${a}: asked as the app starts`);
 }
-t.check(/function enablePush\(\)/.test(read('old/store.html')) && /push_subscriptions/.test(read('old/store.html')), 'store keeps its own alerts switch');
-{
-  const ep = extractFunction(read('old/store.html'), 'enablePush', 'old/store.html');
-  t.check(ep.indexOf('pushInstalled()') > -1 && ep.indexOf('pushInstalled()') < ep.indexOf('P.register()'), 'and its switch asks the install first, so an older Store app is told to update rather than closing');
-}
-
 {
   // The Manager's "Push to your phone" says why, when the phone is not signed up.
   const m = read('old/manager.html');
@@ -77,10 +73,8 @@ t.check(/function enablePush\(\)/.test(read('old/store.html')) && /push_subscrip
     sales: ['price.decided', 'price.changed', 'credit.decided', 'invoice.ask.decided', 'payment.ask.decided', 'request.listed', 'item.switch'],
     // order.delivered no longer reaches the Manager (0184 retired it: the 24-hour run bills it).
     manager: ['price.waits', 'credit.hold', 'pick.short', 'agent.change', 'trip.difference', 'trip.yard_note', 'stock.report', 'invoice.ask', 'invoice.held'],
-    buyer: ['order.buying', 'trip.cash.ready', 'restock.held', 'trip.sent', 'trip.taken', 'trip.cancelled', 'store.restock', 'carton.refused'],
     accounts: ['trip.cash', 'trip.cash.ask', 'bill.due', 'payment.ask', 'bill.paper'],
     sourcing: ['sourcing.request', 'sourcing.dropped', 'prices.confirm', 'sourcing.fix'],
-    store: ['trip.back', 'stock.report.decided', 'stock_count', 'trip.sent', 'trip.taken', 'trip.cancelled', 'store.handover', 'store.ask.decided', 'job.given'],
   };
   for (const [a, kinds] of Object.entries(KINDS)) {
     const src = read(pageOf(a));
@@ -118,14 +112,11 @@ t.check(/function enablePush\(\)/.test(read('old/store.html')) && /push_subscrip
     'stock.report:keep', 'invoice.ask:keep', 'carton.ask:ok', 'store.extra:keep', 'stock.count.sent:again', 'order.cancel.ask:kept'];
   t.check(pairs.length >= 11 && pairs.every((p) => SAFE.includes(p)), `the Manager's push actions are the safe answers only (${pairs.join(', ')})`);
   t.check(!/'id', '(writeoff|write_off|credit_note|void|refund|accept|taken|merge|opening|cancel|limit|bill|agree|markup)'/.test(acts), 'and none is a money or books move');
-
-  t.check(/A tap never takes an order/.test(extractFunction(read('old/store.html'), 'pushOpen', 'old/store.html')) && /orderIsMine\(q\)/.test(extractFunction(read('old/store.html'), 'pushOpen', 'old/store.html')),
-    'store: a tap opens an order to pack only when it is already this person\'s');
 }
 
 {
   // Notifications on this phone: one row on You, beside Sounds & buzz.
-  for (const [a, word] of [['sales', 'Sales'], ['buyer', 'Buyer'], ['accounts', 'Accounts'], ['sourcing', 'Sourcing']]) {
+  for (const [a, word] of [['sales', 'Sales'], ['accounts', 'Accounts'], ['sourcing', 'Sourcing']]) {
     const src = read(pageOf(a));
     const st = extractFunction(src, 'pushState', `${a}.html`);
     t.check(["'On'", "'Not on'", "'Checking'", 'pushWhy()', 'pushNative()'].every((b) => st.includes(b)), `${a}: the row says On, Checking, or Not on with why`);
