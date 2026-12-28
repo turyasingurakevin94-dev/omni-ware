@@ -59,6 +59,7 @@ function money(d: SupplierDay, t: string): void {
     ...(t >= iso(SAT, F.PICK.gotAt) ? [{ id: 'pay-cash', billId: null, billNo: null, amount: F.PICK.ready * F.PICK.price, day: SAT, at: iso(SAT, F.PICK.gotAt), how: 'Cash' as const, by: F.DENIS, what: `Iron sheet G28 · ${F.PICK.ready}` }] : []),
     { id: 'pay-2191', billId: 2191, billNo: '2191', amount: 1900000, day: '2026-10-03', how: 'Bank', by, what: 'Bill 2191' },
     { id: 'pay-2184', billId: 2184, billNo: '2184', amount: 1140000, day: '2026-09-22', how: 'Mobile', by, what: 'Bill 2184' },
+    ...F.EARLIER.map(([no, day, amount, how]): Payment => ({ id: `pay-${no}`, billId: no, billNo: String(no), amount, day, how, by, what: `Bill ${no}` })),
   ];
   d.money = {
     bills: [bill], paid, left: null, commission: [],
@@ -109,6 +110,6 @@ export function katwe(): SupplierDay {
 /** Owino Plumbing's app: a pipe that never came is taken off. */
 export function owino(): SupplierDay {
   const d = blank(F.OWINO, SAT, '15:00'), total = 16 * 28000, off = 28000;
-  d.money.bills = [{ id: 118, no: '118', day: F.BILL_DAY, due: '2026-10-20', total, balance: total - off, lateDays: 0, lines: [{ item: F.PIPE, qty: 16, price: 28000 }], takenOff: { amount: off, why: '1 PVC pipe never came' } }];
+  d.money.bills = [{ id: 118, no: '118', day: F.BILL_DAY, due: '2026-10-20', total: total - off, balance: total - off, lateDays: 0, lines: [{ item: F.PIPE, qty: 16, price: 28000 }], takenOff: { amount: off, why: '1 PVC pipe never came' } }];
   return settle(d);
 }

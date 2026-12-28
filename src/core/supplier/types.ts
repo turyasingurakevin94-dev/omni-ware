@@ -77,6 +77,7 @@ export interface Bill {
   no: string;
   day: string;
   due: string | null;
+  /** After what was taken off. */
   total: number;
   balance: number;
   lateDays: number;

@@ -73,7 +73,7 @@ const HOLD = 30;
     for (const [k, s] of Object.entries(STATES)) {
       const d = await of(k), m = d.money, open = m.bills.reduce((n, b) => n + b.balance, 0);
       t.check(d.owed.total === open + (m.left ? m.left.due : 0), `${k}: owed is its bills and goods left`);
-      m.bills.forEach((b) => t.check(b.total === b.lines.reduce((n, l) => n + l.qty * l.price, 0), `${k}: bill ${b.no} is its lines`));
+      m.bills.forEach((b) => t.check(b.total === b.lines.reduce((n, l) => n + l.qty * l.price, -(b.takenOff ? b.takenOff.amount : 0)), `${k}: bill ${b.no} is its lines, less what was taken off`));
       if (m.left) t.check(m.left.due === m.left.items.reduce((n, l) => n + l.sold * l.price, 0), `${k}: goods left is what was sold`);
       const oct = m.months.find((x) => x.month === '2026-10');
       if (oct) t.check(oct.amount === m.paid.filter((x) => x.day.startsWith('2026-10')).reduce((n, x) => n + x.amount, 0), `${k}: October is its payments`);

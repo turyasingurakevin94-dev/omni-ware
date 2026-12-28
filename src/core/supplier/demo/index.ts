@@ -56,7 +56,7 @@ export const STATES: Record<string, DemoState> = {
   goesback: S('Today 6 · Goes back to you', () => change(moment(SAT, '17:10'), (d) => { d.notices.push({ kind: 'goes_back', item: F.RIDGE, qty: 2, at: iso(SAT, '17:05') }); })),
   corrected: S('Money 2 · Corrected', () => change(moment(SAT, '16:00'), (d) => {
     const b = d.money.bills[0], was = b.total;
-    b.lines[0].qty = 72; b.total = b.balance = 72 * b.lines[0].price;
+    b.lines[0].qty = 72; if (b.came) b.came.qty = 72; b.total = b.balance = 72 * b.lines[0].price;
     b.question = { id: 1, with: F.ESTHER, why: 'how_many', at: iso(SAT, '15:01'), answer: 'corrected', was, now: b.total };
   }), { id: 'money/bill', params: { id: 2207 } }),
   keptasitwas: S('Money 2 · Kept as it was', () => change(moment(SAT, '16:00'), (d) => { d.money.bills[0].question = { id: 1, with: F.ESTHER, why: 'how_many', at: iso(SAT, '15:01'), answer: 'kept' }; }), { id: 'money/bill', params: { id: 2207 } }),

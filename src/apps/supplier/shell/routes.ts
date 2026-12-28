@@ -3,6 +3,7 @@
  * there). The one place an id, the area (folder) that builds it, its kind and its boards are written.
  *
  *   tab     a tab root, with the bar (today, prices, money)
+ *   pushed  a page of its tab, one step in; the bar stays
  *   sheet   opens over the page under it, no bar; most are the whole screen with a cross
  *   full    full screen before the app is open (Open, PIN)
  */
@@ -29,7 +30,7 @@ export const ROUTES: Route[] = [
   r('money', 'money', 'tab', '', 'Money 1 (15:00) · 4 (Katwe) · Late, Taken off, Commission · states 2 empty'),
   r('money/bill', 'money', 'sheet', '{ id }', 'Money 2 (15:01) · states 2 · Esther answers'),
   r('money/paid', 'money', 'sheet', '{ id }', 'Money 3 (Sat 24 Oct 10:20) · states 3 · Not right, on cash at the stall'),
-  r('money/all', 'money', 'sheet', '', 'Small 3 (15:02) · states 3'),
+  r('money/all', 'money', 'pushed', '', 'Small 3 (15:02) · states 3'),
 
   r('you', 'you', 'sheet', '', 'Small 2 (17:20) · states 2'),
 ];

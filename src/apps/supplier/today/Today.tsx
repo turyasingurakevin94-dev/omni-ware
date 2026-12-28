@@ -1,0 +1,134 @@
+/*
+ * Today (phones 3 and 7, and the states between them): what the shop owes them and the day it comes, the ask answered in
+ * place, the pickup, what the shop still has, and what was done today.
+ */
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
+import { money } from '../../../core/money.ts';
+import { firstWord } from '../../../core/names.ts';
+import type { SaidNow } from '../../../core/supplier/hold.ts';
+import { CASH_WHY, needsReady, shopShort } from '../../../core/supplier/rules.ts';
+import type { Done, Pickup, SupplierDay, Waiting } from '../../../core/supplier/types.ts';
+import { greeting } from '../../../core/time.ts';
+import { cx } from '../../../ui/util.tsx';
+import { AskCard, LineBones } from '../parts/ask.tsx';
+import { Pill, Sec, Struck } from '../parts/bits.tsx';
+import { Foot } from '../parts/foot.tsx';
+import { Face, itemIcon, Mark, Tile } from '../parts/glyph.tsx';
+import { Hero, Owes } from '../parts/hero.tsx';
+import { NotRight } from '../parts/NotRight.tsx';
+import { Band, NoSignal, NothingWaits, NotSent, NotSentYet, WithWho } from '../parts/say.tsx';
+import { Chain, MoneyLine, pickupTimes, Steps, StepsDone } from '../parts/steps.tsx';
+import { isSheet, nav } from '../shell/nav.ts';
+import { day, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
+import { AskOnToday, useTrying } from './AskOnToday.tsx';
+import { Chev, GoesBackCard, GoneLine, Leaf, NotTodayCard, Ring, Rows } from './bits.tsx';
+import { PickupFoot } from './PickupFoot.tsx';
+import { goesBack, notNeeded, notToday, shownReady, stageOf } from './rules.ts';
+import './today.css';
+
+const openPickup = () => nav.push('today/pickup');
+
+/** Not asked any more: its reason is read once, and let go when they leave the page. */
+function useSeen(s: SaidNow | null): void {
+  const key = s && s.code ? s.key : '';
+  useEffect(() => (key && !isSheet.peek() ? () => { void drop(key); } : undefined), [key]);
+}
+
+/** They are on the way, or have the goods: who, and how far. It opens the pickup. */
+function OnTheWay(p: { p: Pickup }): JSX.Element {
+  const { p: k } = p, times = pickupTimes(k), first = k.lines[0], more = k.lines.length - 1;
+  const word = { coming: 'is coming', ready: 'is coming', collected: 'collected', checkedIn: 'collected' }[stageOf(k)];
+  return (
+    <button type="button" class="ow-u-today-way" onClick={openPickup}>
+      <span class="who"><Face who={k.by} size={44} /><span class="w"><b>{`${k.by.name} ${word}`}</b>{first && <small>{`${first.item.name} · ${more ? `+${more}` : first.collected ?? first.ready ?? first.asked}`}</small>}</span><Chev /></span>
+      <Chain><Steps done={times.length} now={needsReady(k) ? times.length - 1 : null} times={times} />{needsReady(k) && k.pays === 'cash' && <MoneyLine words={`${k.by.name} pays cash`} when="when collected" />}</Chain>
+    </button>
+  );
+}
+
+function PickupOnToday(p: { d: SupplierDay; k: Pickup }): JSX.Element {
+  const { d, k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), icon = itemIcon(k.lines[0]?.item.icon);
+  useSeen(s);
+  if (s && s.state === 'kept') return <NotSentYet said={s} lead={<Tile icon={icon} tone="blue" size={44} />} sub={<span class="mono">{money(k.lines.reduce((t, l) => t + (l.ready ?? l.asked) * l.price, 0))}</span>} />;
+  const stuck = trying || (!!s && s.state === 'refused' && !s.code);
+  return (
+    <>
+      {s && s.state === 'refused' && <NotSent said={s} />}
+      {stuck ? <div class="ow-u-today-foot"><PickupFoot d={d} k={k} said={s} ready={shownReady(s, {})} /></div> : null}
+      <OnTheWay p={k} />
+    </>
+  );
+}
+
+const WORD: Record<Waiting['kind'], string> = { price: 'New price', item: 'New price', offer: 'Offer', question: 'Not right' };
+/** What the shop has to answer: a tap goes to where it is shown. */
+function WaitRow(p: { w: Waiting; d: SupplierDay }): JSX.Element {
+  const { w, d } = p, about = w.kind === 'question';
+  const to = () => { if (about && w.with.job === 'Buyer' && d.pickup) openPickup(); else nav.tab(about ? 'money' : 'prices'); };
+  return (
+    <button type="button" class="ow-u-today-wait" onClick={to}>
+      <Tile icon={about ? 'warning' : itemIcon(w.item?.icon)} tone="blue" size={44} />
+      <span class="w"><b>{w.item ? w.item.name : WORD[w.kind]}</b><span><WithWho who={[w.with]} /></span></span>
+      {(w.item || w.price != null) && <span class="fig"><small>{WORD[w.kind]}</small>{w.price != null && <span>{!!w.was && <Struck v={w.was} />}<b class="mono">{money(w.price)}</b></span>}</span>}
+      <Chev />
+    </button>
+  );
+}
+
+function DoneCard(p: { x: Done; k: Pickup | null; last: boolean }): JSX.Element {
+  const { x } = p, k = p.k && p.k.id === x.pickupId ? p.k : null, t = k ? pickupTimes(k) : [], paid = x.how !== 'Later';
+  const inside = (
+    <>
+      <span class="r"><Ring v={x.qty} of={x.of} /><span class="w"><span class="t"><b>{x.item.name}</b>{k && <Chev />}</span><b class={cx('mono amount', paid && 'good')}>{money(x.amount)}</b><span class={cx('how', paid && 'good')}><Mark name={paid ? 'cash' : 'calendar'} size={18} stroke={2.2} />{paid ? `Paid · ${x.how}` : 'Paid later'}</span></span></span>
+      {k && p.last && t.length === 5 && <span class="s"><StepsDone first={['Yes', t[0]]} last={['Checked in', t[4]]} /></span>}
+    </>
+  );
+  return k ? <button type="button" class="su-card ow-u-today-done" onClick={openPickup}>{inside}</button> : <section class="su-card ow-u-today-done">{inside}</section>;
+}
+
+function Section(p: { title: string; n: number; children: ComponentChildren }): JSX.Element {
+  return <section class="ow-u-today-sec"><Sec title={p.title}><span class="mono">{p.n}</span></Sec>{p.children}</section>;
+}
+
+/** The day has not come yet: what will be there, and why it is not. */
+function Coming(): JSX.Element {
+  const off = !online.value;
+  return (
+    <main>
+      <Hero title={greeting(now.value)} small />
+      <div class="su-body ow-u-today">
+        {off ? <NoSignal sub="Opens when it is back" /> : readError.value && <Band tone="bad" icon="warning" title="It did not open"><Pill icon="retry" onClick={() => { void refresh(); }}>Try again</Pill></Band>}
+        <AskCard head={<span />} foot={<Foot go={{ words: '', ok: false }} who={[]} loading onSend={() => undefined} />}><LineBones /><LineBones /></AskCard>
+      </div>
+    </main>
+  );
+}
+
+export function Today(): JSX.Element {
+  const d = day.value, ask = saidOn('ask');
+  useSeen(ask);
+  if (!d) return <Coming />;
+  const k = d.pickup, way = k && !k.steps.checkedIn ? k : null, next = d.owed.next, told = d.ask && d.ask.answered ? new Set(d.ask.lines.map((l) => l.item.id)) : null;
+  // The answer's own rows say its new price already.
+  const waiting = d.waiting.filter((w) => !(told && w.kind === 'price' && w.with.job === 'Buyer' && w.item && told.has(w.item.id)));
+  const q = k ? saidOn(`not:pickup:${k.id}`) : null, stuck = !!q && (q.state === 'refused' || q.state === 'kept'), lost = !d.ask && !!ask && ask.state === 'refused';
+  return (
+    <main>
+      <Hero title={`${greeting(now.value)}, ${firstWord(d.me.name)}`} small class="ow-u-today-hero">
+        <div class="ow-u-today-owes"><Owes amount={d.owed.total} size={34} />{next && d.owed.total > 0 && <Leaf day={next.day} />}</div>
+      </Hero>
+      <div class={cx('su-body ow-u-today', !d.ask && !way && 'calm')}>
+        {lost && <NotSent said={ask} />}
+        {d.ask ? <AskOnToday d={d} ask={d.ask} /> : !way && <NothingWaits />}
+        {notNeeded(d).alone.length > 0 && <Rows>{notNeeded(d).alone.map((n) => <GoneLine key={n.at} n={n} />)}</Rows>}
+        {notToday(d).map((n) => <NotTodayCard key={n.at} n={n} by={d.team.Buyer} />)}
+        {way && <PickupOnToday d={d} k={way} />}
+        {k && stuck && <NotRight about="pickup" id={k.id} reasons={CASH_WHY} question={k.question} />}
+        {goesBack(d).map((n) => <GoesBackCard key={n.at} n={n} />)}
+        {waiting.length > 0 && <Section title={`With ${shopShort(d.shop.name)}`} n={waiting.length}><Rows>{waiting.map((w) => <WaitRow key={w.kind + (w.item ? w.item.id : w.at)} w={w} d={d} />)}</Rows></Section>}
+        {d.done.length > 0 && <Section title="Done today" n={d.done.length}>{d.done.map((x, i) => <DoneCard key={x.pickupId + x.item.id} x={x} k={k} last={!d.done.slice(i + 1).some((y) => y.pickupId === x.pickupId)} />)}</Section>}
+      </div>
+    </main>
+  );
+}

@@ -43,3 +43,8 @@ export const REST: [string, string, string, number][] = [
 ];
 /** What was paid by month before October; October is the sum of its payments. */
 export const MONTHS = [['2026-05', 3420000], ['2026-06', 4180000], ['2026-07', 2850000], ['2026-08', 5320000], ['2026-09', 4560000]] as const;
+/** The payments behind those months; September has Bill 2184 as well. */
+export const EARLIER: [number, string, number, 'Bank' | 'Mobile'][] = [
+  [2176, '2026-09-08', 3420000, 'Bank'], [2165, '2026-08-25', 2280000, 'Bank'], [2158, '2026-08-11', 3040000, 'Bank'],
+  [2147, '2026-07-14', 2850000, 'Mobile'], [2139, '2026-06-19', 4180000, 'Bank'], [2128, '2026-05-22', 3420000, 'Bank'],
+];

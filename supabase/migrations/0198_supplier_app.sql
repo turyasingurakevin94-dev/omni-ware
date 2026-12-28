@@ -583,7 +583,7 @@ begin
     'money', jsonb_build_object('bills', bills, 'left', lefts,
       'paid', (select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'billId', x.bill_id, 'billNo', x.bill_no, 'amount', x.amount, 'day', x.day, 'how', x.how, 'by', x.by, 'what', coalesce(x.what, ''))
                    || jsonb_strip_nulls(jsonb_build_object('at', ow_sup_iso(x.at), 'txn', x.txn)) || coalesce(ow_sup_question(p_shop, p_supplier, 'payment', x.id), '{}'::jsonb) order by x.day desc, x.at desc nulls last, x.id desc), '[]'::jsonb)
-                 from (select * from ow_sup_payments(p_shop, p_supplier) y order by y.day desc, y.at desc nulls last, y.id desc limit 60) x),
+                 from (select * from ow_sup_payments(p_shop, p_supplier) y where y.day >= date_trunc('month', ow_today()) - interval '5 months' order by y.day desc, y.at desc nulls last, y.id desc limit 300) x),
       'months', (select coalesce(jsonb_agg(jsonb_build_object('month', to_char(m, 'YYYY-MM'), 'amount', coalesce(z.n, 0)) order by m), '[]'::jsonb)
                    from generate_series(date_trunc('month', ow_today()) - interval '5 months', date_trunc('month', ow_today()), interval '1 month') m
                         left join (select to_char(y.day, 'YYYY-MM') as mo, sum(y.amount) as n from ow_sup_payments(p_shop, p_supplier) y group by 1) z on z.mo = to_char(m, 'YYYY-MM')
