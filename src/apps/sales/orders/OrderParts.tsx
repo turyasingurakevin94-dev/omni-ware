@@ -5,8 +5,8 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo, phone9, shutFor } from '../../../core/names.ts';
-import { orderOwes, orderTotal, paidOver } from '../../../core/money.ts';
+import { counted, firstWord, orderNo, phone9, shutFor } from '../../../core/names.ts';
+import { creditBack, orderOwes, orderTotal, paidOver } from '../../../core/money.ts';
 import { clock, dayOf, replyWindow, weekday, when } from '../../../core/time.ts';
 import type { BillAsk, Books, Line, Member, Order, Payment, PaymentAsk } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -15,9 +15,9 @@ import { OrderPill } from '../../../ui/StageGroup.tsx';
 import { AskStep } from '../../../ui/Track.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { act, chats, now, source } from '../shell/store.ts';
-import { isPickup, twinOf } from '../../../core/orders.ts';
+import { isPickup, newPricesSaid, twinOf } from '../../../core/orders.ts';
 import { PRICE_COMING, isPriced } from '../../../ui/Money.tsx';
-import { askedBy, backLines, byRole, custOf, faceOfMember, member, METHOD, owesOnceFixed, payFixAsks, payFixWant, paysOf, shortItem, shortName } from './data.ts';
+import { askedBy, backLines, byRole, custOf, faceOfMember, member, METHOD, owesOnceFixed, payFixAsks, payFixWant, paysOf, shortName } from './data.ts';
 import { chatFor, sayMoney } from './msg.ts';
 import './sheets.css';
 
@@ -117,10 +117,10 @@ export function LadderUnder(p: { b: Books; o: Order; l: Line }): JSX.Element {
   const { b, o, l } = p, ruth = byRole(b, 'manager'), rn = firstWord(ruth?.name || 'Manager');
   const price = l.price || 0, cost = l.cost || 0, shop = l.shopPrice || price;
   const pct = shop > cost ? 40 + ((price - cost) / (shop - cost)) * 32 : 56;
-  const up = (l.cost || 0) > price * 0.9, pays = isPriced(l.price) ? price.toLocaleString('en-US') : PRICE_COMING;
+  const up = !!l.costUp, pays = isPriced(l.price) ? price.toLocaleString('en-US') : PRICE_COMING;
   return (
     <>
-      <div role="img" aria-label={`The cost went up. They pay ${pays}, under the shop's new price of ${shop.toLocaleString('en-US')}`} class="or-lad">
+      <div role="img" aria-label={`${up ? 'The cost went up. ' : ''}They pay ${pays}, under the shop's price of ${shop.toLocaleString('en-US')}`} class="or-lad">
         <div class="or-lad-t">
           <span class="mono or-lad-b" style={{ left: `calc(${pct}% - 30px)` }}>{pays}</span>
           <span class="or-lad-band" />
@@ -132,7 +132,7 @@ export function LadderUnder(p: { b: Books; o: Order; l: Line }): JSX.Element {
       </div>
       <span role="group" aria-label={`What ${rn}'s answer leads to`} class="or-if">
         <span class="or-if-h">{ruth && <Avatar {...faceOfMember(ruth)} size={18} />}{`If ${rn}`}</span>
-        <span class="or-if-r good"><span aria-hidden="true" />{`keeps ${price.toLocaleString('en-US')} · on to Buying`}</span>
+        <span class="or-if-r good"><span aria-hidden="true" />{`keeps ${price.toLocaleString('en-US')} · on to ${o.lines.some((x) => x.state !== 'dropped' && x.from !== 'shelf') ? 'Buying' : 'Packing'}`}</span>
         <span class="or-if-r info"><span aria-hidden="true" />{`sets a new price · you tell ${shortName(b, o)}`}</span>
       </span>
     </>
@@ -140,12 +140,11 @@ export function LadderUnder(p: { b: Books; o: Order; l: Line }): JSX.Element {
 }
 
 /** OR13 · Ruth set a new price: the message as they will read it, sent from here, or marked told. */
-export function PriceTell(p: { b: Books; o: Order; l: Line }): JSX.Element {
-  const { b, o, l } = p, rv = l.priceReview as NonNullable<Line['priceReview']>, who = shortName(b, o);
+export function PriceTell(p: { b: Books; o: Order }): JSX.Element {
+  const { b, o } = p, who = shortName(b, o);
   const [busy, setBusy] = useState<'' | 'told' | 'send'>('');
-  const word = shortItem(l.name).toLowerCase();
   const total = orderTotal(o);
-  const text = `Hello ${who}, ${word} is now ${sayMoney(rv.price)} a ${l.unit}, not ${sayMoney(rv.was || 0)}. Order ${orderNo(o.id)} is now ${sayMoney(total)}.`;
+  const text = `Hello ${who}, ${newPricesSaid(o)}. Order ${orderNo(o.id)} is now ${sayMoney(total)}.`;
   const chat = chatFor(b, o, chats.value), win = chat ? replyWindow(chat.lastInAt, now.value) : null, shut = !win || !win.open;
   const p9 = phone9(custOf(b, o)?.phone || o.client.phone), sms = `sms:${p9 ? '+256' + p9 : ''}?body=${encodeURIComponent(text)}`;
   const told = async () => {
@@ -200,9 +199,9 @@ function AskSteps(p: { b: Books; by: string; title: string; did: string; m: Memb
 export function AskTimeline(p: { b: Books; o: Order; ask: BillAsk }): JSX.Element {
   const { b, o, ask } = p, ruth = byRole(b, 'manager'), rn = firstWord(ruth?.name || 'Manager');
   const back = backLines(o, ask);
-  const what = back.length ? back.map(({ line, n }) => `${n} ${line.unit}${n > 1 ? 's' : ''}`).join(' + ') : ask.amount.toLocaleString('en-US');
+  const what = back.length ? back.map(({ line, n }) => counted(n, line.unit)).join(' + ') : ask.amount.toLocaleString('en-US');
   return <AskSteps b={b} by={ask.by} title="Return asked" did={`${what} · ${ask.reason.toLowerCase()} · ${when(ask.at, now.value)}`} m={ruth} who={`${rn} checks it`}
-    then={`then the credit note, ${ask.amount.toLocaleString('en-US')}`} undo={() => act('withdrawBillAsk', ask.id)} />;
+    then={`then the credit note, ${creditBack(o, ask.amount).toLocaleString('en-US')}`} undo={() => act('withdrawBillAsk', ask.id)} />;
 }
 
 /** OR32 · a payment fix asked of Esther: what it was and should be, then what they owe; Undo takes back every ask on it. */

@@ -78,7 +78,7 @@ async function open(o = {}) {
   const srv = await serveRoot();
   const own = !o.browser;
   const browser = o.browser || await chromium.launch({ headless: !o.show });
-  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 2, serviceWorkers: 'block', hasTouch: !!o.touch });
   const errors = [];
   const sb = supabaseJs();
   // No signal is no signal: the routes below answer from Node, so setOffline alone would not stop them (F12).

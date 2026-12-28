@@ -7,6 +7,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { money, orderTotal } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
+import { newPricesSaid, priceUntold } from '../../../core/orders.ts';
 import { clock, replyWindow } from '../../../core/time.ts';
 import type { Books, ChatBooks, Order } from '../../../core/types.ts';
 import { Avatar, PLAIN } from '../../../ui/Avatar.tsx';
@@ -22,12 +23,11 @@ import { askTells, priceTells } from './data.ts';
 import { markTold, useLocal } from './local.ts';
 import './tell.css';
 
-/** "Hello Kato, the iron sheets went up to 38,000 each. Your order #0552 is now 1,810,000. Shall we go on?" */
+/** "Hello Kato, Iron sheet G28 went up from 37,000 to 38,000 a sheet. Your order #0552 is now 1,810,000. Shall we go on?" */
 export function priceMessage(b: Books, o: Order): string {
-  const c = b.customers.find((x) => x.id === o.customerId), l = o.lines.find((x) => x.priceReview && x.priceReview.state === 'changed');
-  if (!l || !l.priceReview) return '';
-  const what = l.name.split(/ G\d| ·|,/)[0].toLowerCase() + 's', up = (l.priceReview.was || 0) < l.priceReview.price;
-  return `Hello ${firstWord(c ? c.name : o.client.name)}, the ${what} went ${up ? 'up' : 'down'} to ${money(l.priceReview.price)} each. Your order ${orderNo(o.id)} is now ${money(orderTotal(o))}. Shall we go on?`;
+  const c = b.customers.find((x) => x.id === o.customerId), said = newPricesSaid(o);
+  if (!said) return '';
+  return `Hello ${firstWord(c ? c.name : o.client.name)}, ${said}. Your order ${orderNo(o.id)} is now ${money(orderTotal(o))}. Shall we go on?`;
 }
 
 /** What they get: the chat ground, a chip, our bubble with Grace's name and "now". */
@@ -83,8 +83,8 @@ function TellSheet(p: { i: number }): JSX.Element {
   const o = prices[p.i];
   if (!o) return <div class="ow-lsheet ground" />;
   const c = b.customers.find((x) => x.id === o.customerId), who = firstWord(c ? c.name : o.client.name);
-  const l = o.lines.find((x) => x.priceReview && x.priceReview.state === 'changed'), r = l && l.priceReview;
-  const by = r ? b.members.find((m) => m.id === r.by) : null, it = l ? b.items.find((x) => x.id === l.itemId) : null;
+  const changed = o.lines.filter(priceUntold), l = changed[0], r = l && l.priceReview;
+  const by = r ? b.members.find((m) => m.id === r.by) : null;
   const next = prices[p.i + 1] || null, nextAsk = next ? null : asks[0] || null;
   const nextCust = next ? b.customers.find((x) => x.id === next.customerId) : nextAsk ? b.customers.find((x) => x.id === nextAsk.requests[0].customerId) : null;
   const goNext = () => openTell(next ? p.i + 1 : prices.length);
@@ -101,19 +101,19 @@ function TellSheet(p: { i: number }): JSX.Element {
   return (
     <LightSheet ground titleSize={21} pad="12px 16px 16px" eyebrow={`Order ${orderNo(o.id)} · ${p.i + 1} of ${all}`} title={`Tell ${who}`} onClose={() => sheet.close()}
       extra={<span aria-hidden="true" class="td-dots">{Array.from({ length: all }, (_x, k) => <span key={k} class={k === p.i ? 'on' : undefined} />)}</span>}>
-        {l && r && (
-          <div class="td-tell-line">
+        {changed.map((l) => { const r = l.priceReview as NonNullable<typeof l.priceReview>, it = b.items.find((x) => x.id === l.itemId); return (
+          <div key={l.lineId} class="td-tell-line">
             <ItemSquare aisle={it ? it.aisle : ''} size={40} />
             <span class="td-tell-lt"><span>{l.name}</span>
-              <span class="mono">{`${l.qty} `}<span class="ow-word">{l.unit}</span>{' × '}<s>{money(r.was || 0)}</s>{' → '}<b>{money(r.price)}</b></span></span>
+              <span class="mono">{`${l.qty} `}<span class="ow-word">{l.unit}</span>{' × '}{r.was ? <s>{money(r.was)}</s> : 'no price'}{' → '}<b>{money(r.price)}</b></span></span>
             {by && <span class="td-tell-by"><Avatar initials={by.initials} tint={by.tint} size={24} style={PLAIN} />{firstWord(by.name)}</span>}
           </div>
-        )}
+        ); })}
         <div class="td-tell-tiles">
-          <div class="td-tell-was"><span>They were told</span><s class="mono">{money(o.toldTotal || 0)}</s></div>
+          <div class="td-tell-was"><span>They were told</span>{o.toldTotal ? <s class="mono">{money(o.toldTotal)}</s> : <b>Price coming</b>}</div>
           <div class="td-tell-now"><span>{`${who} pays now`}</span><span class="mono">{money(orderTotal(o))}</span></div>
         </div>
-        {by && r && (
+        {by && r && changed.length === 1 && (
           <div class="td-tell-who">
             <Avatar initials={by.initials} tint={by.tint} size={28} font={11} />
             <span><b>{firstWord(by.name)}</b>{r.price === (l && l.shopPrice) ? " kept the shop's price" : ` set ${money(r.price)}`}</span>

@@ -48,5 +48,14 @@ export function switchQty(qty: number, per: number, to: 'unit' | 'pack'): number
   return Math.max(1, Math.ceil(qty / per - 1e-9)) * per;
 }
 
+/** One of a unit, as said to a customer: "a piece" for Pcs or pc, "a sheet" for sht or Sheets, "a roll" for Roll. */
+export function oneOf(unit: string): string {
+  const u = (unit || '').trim().toLowerCase();
+  if (!u || u === 'pc' || u === 'pcs' || u === 'piece' || u === 'pieces') return 'piece';
+  if (u === 'sht' || u === 'shts') return 'sheet';
+  if (u === 'ctn' || u === 'ctns') return 'carton';
+  return u.length > 3 && /[^s]s$/.test(u) ? u.slice(0, -1) : u;
+}
+
 /** A unit's word as the switch says it, first letter up (agent.html's "Pcs | Bundle"). */
 export const capWord = (u: string): string => (u ? u[0].toUpperCase() + u.slice(1) : u);

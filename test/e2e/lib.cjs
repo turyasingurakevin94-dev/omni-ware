@@ -265,4 +265,4 @@ function figureAfter(text, label) {
   return m ? Number(m[1].replace(/,/g, '')) : null;
 }
 
-module.exports = { ROOT, W, H, MIN, loadPlaywright, serve, newRecord, phone, pageOf, money, figureAfter };
+module.exports = { ROOT, W, H, MIN, loadPlaywright, serve, newRecord, toolkit, phone, pageOf, money, figureAfter };

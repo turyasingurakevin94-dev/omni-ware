@@ -12,7 +12,8 @@
  *                     ordMarkTold writes priceToldAt; every Tell and Today read this one rule)
  */
 import type { OrderDraft } from './datasource.ts';
-import { creditHold, linePriced, orderOwes } from './money.ts';
+import { creditHold, linePriced, money, orderOwes } from './money.ts';
+import { oneOf } from './units.ts';
 import type { AskLine, Customer, Day, Item, Line, Ms, Order, Stage } from './types.ts';
 
 /** Why the Manager decides a line's price, or null (sales.html:4423 priceNoteFor). */
@@ -25,6 +26,19 @@ export function priceNote(l: Line): 'under' | 'nomargin' | 'nocost' | null {
 /** The Manager changed this line's price and the customer has not been told it since (items[].priceToldAt). */
 export function priceUntold(l: Line): boolean {
   return !!l.priceReview && l.priceReview.state === 'changed' && !(l.priceToldAt && l.priceToldAt >= l.priceReview.at);
+}
+
+/**
+ * The new prices a customer has not heard, as they are told: every one of them (sending marks them all told), by the
+ * item's own name, from what to what: "Iron sheet G28 went up from 37,000 to 38,000 a sheet". A line that had no
+ * price before says only the price. One rule for Today's Tell, the order's Tell and its price card.
+ */
+export function newPricesSaid(o: Pick<Order, 'lines'>): string {
+  const said = o.lines.filter((l) => priceUntold(l) && l.state !== 'dropped').map((l) => {
+    const r = l.priceReview as NonNullable<Line['priceReview']>, a = `${money(r.price)} a ${oneOf(l.unit)}`;
+    return r.was ? `${l.name} went ${r.price > r.was ? 'up' : 'down'} from ${money(r.was)} to ${a}` : `${l.name} is ${a}`;
+  });
+  return said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said[said.length - 1]}` : said[0] || '';
 }
 
 /** Below cost is refused, always (sales.html:4428 priceTooLow; server 0171 OWCST). */

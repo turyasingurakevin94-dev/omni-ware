@@ -12,6 +12,7 @@ import { priceTooLow } from '../../../core/orders.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { Keypad, ladderPct } from '../../../ui/Keypad.tsx';
+import { counted } from '../../../core/names.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import { Frame } from './Frame.tsx';
@@ -25,7 +26,7 @@ import './price.css';
 /** How many of a unit, said: "40 sheets", "20 bags". */
 export function countWord(qty: number, name: string, unit: string): string {
   const noun = /sheet/i.test(name) ? 'sheet' : unit === 'pc' ? 'piece' : unit;
-  return `${qty} ${noun}${qty === 1 ? '' : 's'}`;
+  return counted(qty, noun);
 }
 
 export function PriceSheet(p: { lineId: number }): JSX.Element | null {

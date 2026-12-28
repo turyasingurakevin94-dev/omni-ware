@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { orderOwes, orderTotal } from '../../../core/money.ts';
+import { creditBack, orderOwes, orderTotal } from '../../../core/money.ts';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, weekday, daysApart, when as at } from '../../../core/time.ts';
 import type { Books, Line, Method, Order } from '../../../core/types.ts';
@@ -18,7 +18,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { act, books, chats, now } from '../shell/store.ts';
 import { openTwice, SendBtn, Who } from './Change.tsx';
 import { twinOf } from '../../../core/orders.ts';
-import { byRole, custOf, faceOfMember, METHOD, nameOf, orderOf, owesNow, payFixAsks, paysOf, shortName } from './data.ts';
+import { byRole, custOf, faceOfMember, METHOD, nameOf, openAsk, orderOf, owesNow, payFixAsks, paysOf, shortName } from './data.ts';
 import { PaidBar } from './OrderParts.tsx';
 import { chatFor } from './msg.ts';
 import { StageDots } from '../../../ui/Track.tsx';
@@ -52,11 +52,12 @@ function WrongSheet(p: { id: number }): JSX.Element | null {
   if (!b || !o) return null;
   const ruth = byRole(b, 'manager'), rn = firstWord(ruth?.name || 'Manager'), rf = ruth && <Avatar {...faceOfMember(ruth)} size={18} />;
   const acc = byRole(b, 'accounts'), an = firstWord(acc?.name || 'Accounts'), pays = paysOf(b, o);
+  const ret = openAsk(b, o, 'credit'); // one at a time: a second would bring the same goods back twice
   const one = pays.length === 1 ? pays[0] : null, asked = !!one && payFixAsks(b, one).length > 0;
   return (
     <LightSheet class="or-sheet" ground eyebrow={eyebrow(b, o)} title="Something wrong" onClose={sheet.close} pad="12px 16px 22px" gap={8}>
       <div class="or-dots"><StageDots stage={o.stage} all={o.stage === 'delivered'} /></div>
-      <Reason tone="info" icon="return" title="Items coming back" sub={<>{rf}{`${rn} gives the credit note`}</>} on={() => openReturn(o.id)} />
+      <Reason tone="info" icon="return" title="Items coming back" off={!!ret} sub={<>{rf}{ret ? `Asked ${when(ret.at, t)} · ${rn} checks it` : `${rn} gives the credit note`}</>} on={() => openReturn(o.id)} />
       <Reason tone="bad" icon="void" title="Cancel the bill" sub={<><Icon name="lock" size={13} stroke={2.2} />{o.stage === 'delivered' ? 'Delivered · use a return' : `${rn} decides`}</>} off={o.stage === 'delivered'} on={() => openTwice(o.id)} />
       <Reason tone="warn" icon="cash" title="Payment recorded wrong" off={!pays.length}
         sub={<>{acc && <Avatar {...faceOfMember(acc)} size={18} />}{one ? `${METHOD[one.method].word} ${one.amount.toLocaleString('en-US')} · ${asked ? 'asked' : when(one.at, t).split(' ')[0] === 'today' ? clock(one.at) : weekday(one.at)} · ${an} corrects it` : pays.length ? `${counted(pays.length, 'payment')} · ${an} corrects it` : 'Nothing paid yet'}</>}
@@ -96,6 +97,8 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
   const ruth = byRole(b, 'manager'), rn = firstWord(ruth?.name || 'Manager'), total = orderTotal(o);
   const lines = o.lines.filter((l) => l.state !== 'dropped' && l.qty > 0 && l.price != null);
   const amount = lines.reduce((a, l) => a + (qty[l.lineId] || 0) * (l.price as number), 0);
+  // What Ruth's credit note will take off: on a bill with a credit charge, the goods and their share of it.
+  const gives = creditBack(o, amount);
   const pick = (l: Line) => setQty({ ...qty, [l.lineId]: qty[l.lineId] ? 0 : 1 });
   const step = (l: Line, d: number) => setQty({ ...qty, [l.lineId]: Math.max(1, Math.min(l.qty, (qty[l.lineId] || 1) + d)) });
   const send = async () => {
@@ -140,12 +143,12 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
       <span class="or-label">Why</span>
       <div role="group" aria-label="Why" class="or-pick">{WHY_BACK.map((w, i) => <button key={w} type="button" aria-pressed={i === why} class={i === why ? 'on' : ''} onClick={() => setWhy(i)}>{w}</button>)}</div>
       <div class="or-credit">
-        <div><span>Credit to give back</span><span class="mono">{amount.toLocaleString('en-US')}</span></div>
-        <span role="img" aria-label={`${amount.toLocaleString('en-US')} of the ${total.toLocaleString('en-US')} bill`} class="or-credit-bar">
-          <span><i style={{ flex: amount }} /><i style={{ flex: Math.max(0, total - amount) }} /></span>
+        <div><span>Credit to give back</span><span class="mono">{gives.toLocaleString('en-US')}</span></div>
+        <span role="img" aria-label={`${gives.toLocaleString('en-US')} of the ${total.toLocaleString('en-US')} bill`} class="or-credit-bar">
+          <span><i style={{ flex: gives }} /><i style={{ flex: Math.max(0, total - gives) }} /></span>
           <span><span>credit</span><span>{'of '}<b class="mono">{total.toLocaleString('en-US')}</b></span></span>
         </span>
-        <span class="or-credit-who">{ruth && <Avatar {...faceOfMember(ruth)} size={20} />}{`${rn} gives it once the bill is out`}</span>
+        <span class="or-credit-who">{ruth && <Avatar {...faceOfMember(ruth)} size={20} />}{o.invoiced ? `${rn} gives it` : `${rn} gives it once the bill is out`}</span>
       </div>
       <SendBtn busy={busy} on={send}>{`Ask ${rn} for the credit note`}</SendBtn>
     </LightSheet>

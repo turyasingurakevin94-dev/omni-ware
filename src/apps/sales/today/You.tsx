@@ -92,7 +92,7 @@ export function You(): JSX.Element {
       </div>
       <div class="td-you-shop">
         <span aria-hidden="true" class="td-you-shopic"><Duo i={phStore} size={22} color="#FFFFFF" /></span>
-        <span class="td-you-st"><span>{b.shop.name}</span><span><span aria-hidden="true" />{`Open · ${b.settings.shopAddress.split(',')[0]}`}</span></span>
+        <span class="td-you-st"><span>{b.shop.name}</span><span><span aria-hidden="true" />{['Open', b.settings.shopAddress.split(',')[0].trim()].filter(Boolean).join(' · ')}</span></span>
         <Tap href={'tel:' + tel(b.settings.shopPhone)} label="Call the shop" class="td-you-call"><Icon name="phone" size={18} stroke={2} /></Tap>
       </div>
       <Tap on={() => nav.push('today/asks')} class="td-you-asks">

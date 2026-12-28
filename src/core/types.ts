@@ -133,6 +133,8 @@ export interface Line {
   cost: UGX | null;
   /** The shop's price each, when the line has a rule (to show "−1,000" against it). */
   shopPrice: UGX | null;
+  /** What it costs went up after it was sold (items[].priceWas under items[].price). */
+  costUp?: boolean;
   /** Our shelf, a supplier, or nobody yet (items[].supplierId '__stock__' / id / ''). */
   from: 'shelf' | 'supplier' | 'none';
   supplierId: string;

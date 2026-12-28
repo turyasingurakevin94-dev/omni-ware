@@ -2,7 +2,7 @@
  * SL21 · an item with no selling price yet ("Price coming"): it still goes
  * on the order. Who brings the price, as faces on a path (Moses finds the
  * cost, Ruth sets the price at Checking, the customer hears it from you),
- * what is priced so far, how many. Spec 04 Q10: that order, the default.
+ * what is priced so far, how many. With the cost already known, the first face is not there. Spec 04 Q10: that order, the default.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -26,7 +26,8 @@ export function ComingSheet(p: { itemId: string; variantIdx: number | null; line
   if (!b || !x || !it) return null;
   const c = x.customerId ? b.customers.find((y) => y.id === x.customerId) : null, s = sums.value, ml = sourcing(b), rn = manager(b);
   const short = it.name.split(' · ')[0], word = short.split(' ').slice(-1)[0].toLowerCase();
-  const so = s ? s.cash : 0;
+  // The cost is known and only the shop's price is missing: nobody has a cost to find, it goes straight to the Manager.
+  const known = !!it.cost, so = s ? s.cash : 0;
   const face = (f: { initials: string; tint: Parameters<typeof avatarStyle>[0]['tint'] }, now: boolean) => (
     <span aria-hidden="true" class="ow-av sl-path-av" style={{ ...avatarStyle({ ...f, size: 44, font: 14 }), boxShadow: `0 0 0 3px #FFFFFF, 0 0 0 5px ${now ? '#F5B26B' : '#E6E3DD'}` }}>{f.initials}</span>
   );
@@ -45,13 +46,13 @@ export function ComingSheet(p: { itemId: string; variantIdx: number | null; line
         </div>
         <div class="sl-path-r">
           <span aria-hidden="true" class="sl-path-line" />
-          <div class="sl-path-s">{face(ml, true)}<span>{ml.first}</span><span class="now">finds the cost</span></div>
-          <div class="sl-path-s">{face(rn, false)}<span>{rn.first}</span><span>sets the price at Checking</span></div>
+          {!known && <div class="sl-path-s">{face(ml, true)}<span>{ml.first}</span><span class="now">finds the cost</span></div>}
+          <div class="sl-path-s">{face(rn, known)}<span>{rn.first}</span><span class={known ? 'now' : undefined}>sets the price at Checking</span></div>
           {c && <div class="sl-path-s">{face(c, false)}<span>{first(c.name)}</span><span>hears it from you</span></div>}
         </div>
       </div>
       <div role="img" aria-label={`${c ? first(c.name) : 'They'} pay ${fig(so)} now; the ${word} is added when ${rn.first} prices it`} class="sl-sofar">
-        <div class="sl-sofar-b"><span /><span /></div>
+        <div class="sl-sofar-b"><span style={so > 0 ? undefined : { display: 'none' }} /><span style={so > 0 ? undefined : { flex: 1, borderRadius: '999px' }} /></div>
         <div class="sl-sofar-l"><span>Priced so far <b class="mono">{fig(so)}</b></span><span>{`+ ${word}, when priced`}</span></div>
       </div>
       <div class="sl-many"><span>How many</span><Stepper value={n} unit={it.unit} min={1} onChange={setN} /></div>

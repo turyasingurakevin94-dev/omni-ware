@@ -9,7 +9,7 @@ import { TopBar, WhoPill } from '../../../ui/TopBar.tsx';
 import { ListenSheet, hasSpeech } from '../../../ui/Listen.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
-import { aisleItems } from '../../../core/aisles.ts';
+import { aisleItems, shopAisles } from '../../../core/aisles.ts';
 import { findItems, readAsk } from '../../../core/find.ts';
 import { likelyNotes } from '../../../core/money.ts';
 import { counted, firstWord, sayName } from '../../../core/names.ts';
@@ -29,7 +29,7 @@ import { Held } from './Held.tsx';
 import { FindNone } from './FindNone.tsx';
 import { Picked } from './Picked.tsx';
 import { OtherAisles, SoldHead, SoldRows, Tiles } from './Shelf.tsx';
-import { bestSellers, counterToday, soldWith } from './shop.ts';
+import { counterToday, shelfBest, soldWith } from './shop.ts';
 import { add, aisle, busy, failed, q, reset, restore, sale, sell, set, setPrice, setQty, toggle, totalOf, waitingLines } from './state.ts';
 import { startWatch } from './watch.ts';
 import { openWho } from './Who.tsx';
@@ -99,14 +99,14 @@ export function Counter(): JSX.Element {
     body = !found.length ? <FindNone b={b} words={r.words} qty={r.qty} customer={s.customerId} who={cust ? cust.name : 'a walk-in'} onAdd={(it) => pick(it)} onAisle={open} />
       : <Find qty={r.qty} words={r.words} read={r.counted} items={found} onAdd={pick} onOrderIn={(it, n) => orderIn([...asItems(s.lines), { itemId: it.id, qty: n, price: it.price }], s.customerId)} />;
   } else if (!s.lines.length) {
-    const sales = counterToday(b, t), best = bestSellers(b, t).slice(0, 4);
+    const sales = counterToday(b, t), shelf = shelfBest(b, t), best = shelf.items.slice(0, 4);
     body = (
       <>
         <Held b={b} ruth={ruth} />
-        <SoldHead meta={`${sales.length} sales · ${sales.reduce((a, x) => a + x.amount, 0).toLocaleString('en-US')}`} />
-        <Tiles items={best} onAdd={(it) => pick(it)} />
+        {best.length > 0 && <SoldHead month={shelf.month} meta={shelf.month ? undefined : `${counted(sales.length, 'sale')} · ${sales.reduce((a, x) => a + x.amount, 0).toLocaleString('en-US')}`} />}
+        {best.length > 0 && <Tiles items={best} onAdd={(it) => pick(it)} />}
         {/* With a sale waiting above, the aisles go under the tiles: the page scrolls to them (KC24). */}
-        <OtherAisles skip={[...new Set(best.map((i) => i.aisle))]} onAisle={open} />
+        <OtherAisles names={shopAisles(b, t).filter((a) => a.name && a.count > 0).map((a) => a.name)} skip={[...new Set(best.map((i) => i.aisle))]} onAisle={open} />
       </>
     );
   } else {
@@ -124,7 +124,7 @@ export function Counter(): JSX.Element {
         {yes && yes.priceReview && held && (
           <YesCard ruth={ruth} took={howLong(held.placedAt, yes.priceReview.at)} was={yes.shopPrice || 0} now={yes.price || 0} unit={yes.unit} />
         )}
-        {!waits.length && !yes && <SoldRows items={soldWith(b, t, s.lines)} onAdd={(it) => pick(it)} />}
+        {!waits.length && !yes && <SoldRows month={shelfBest(b, t).month} items={soldWith(b, t, s.lines)} onAdd={(it) => pick(it)} />}
       </>
     );
   }

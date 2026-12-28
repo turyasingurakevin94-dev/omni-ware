@@ -3,8 +3,8 @@
  * tiles, the check list's marks, the Tell tile's sub. Read from the order's state only, so each
  * stage of #0552's life comes out as its board draws it.
  */
-import { goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
-import { counted, firstWord, orderNo, STAGES } from '../../../core/names.ts';
+import { creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
+import { counted, firstWord, orderNo, plural, STAGES } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
 import type { BillAsk, Books, Line, Ms, Order, Stage } from '../../../core/types.ts';
 import type { MoneyTile as Tile } from '../../../ui/MoneyTiles.tsx';
@@ -96,16 +96,17 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   const total = orderTotal(o), paid = o.paid, goneLines = dropped(o);
   const left: Tile = { k: `${who} pays`, v: total };
   if (o.stage === 'checking' && o.lines.some((l) => l.price == null && l.state !== 'dropped')) { left.k = 'Priced so far'; if (o.toldTotal) left.note = `told ${o.toldTotal.toLocaleString('en-US')}`; }
-  else if (o.stage === 'buying' && goneLines.length) left.note = `${shortItem(goneLines[0].name).split(' ').pop()?.toLowerCase()}s not in it`;
+  else if (o.stage === 'buying' && goneLines.length) left.note = `${plural(2, shortItem(goneLines[0].name).split(' ').pop()?.toLowerCase() || '')} not in it`;
   else if (fresh) left.old = goodsTotal(o.lines.map((l) => (l === fresh ? { ...l, price: (fresh.priceReview as { was: number }).was } : l)));
   else if (o.stage !== 'checking' && o.stage !== 'buying' && !ret) left.note = counted(kept(o).length, 'line');
-  if (ret) left.k = `${who} paid`;
+  // What came in, not the bill: a return can be asked on a bill still owed.
+  if (ret) { left.k = `${who} paid`; left.v = paid; if (paid < total) left.note = `of ${total.toLocaleString('en-US')}`; }
   const billOwes = o.invoiced && !ret && !o.voided && orderOwes(o) > 0;
   const billDay = o.invoicedAt ? dayLabel(o.invoicedAt) : '';
   if (billOwes || o.voided) { left.k = `Bill ${orderNo(o.id)}`; left.note = billDay; }
   if (o.voided) { left.struck = true; left.pill = 'Void'; }
   let right: Tile;
-  if (ret) right = { k: 'Credit asked', v: ret.amount, tone: 'warn', dot: true };
+  if (ret) right = { k: 'Credit asked', v: creditBack(o, ret.amount), tone: 'warn', dot: true };
   else if (o.voided) right = { k: 'Owes', v: 0, note: `${vn} voided it${vAt ? ' ' + vAt : ''}` };
   else if (billOwes) { const age = o.invoicedAt ? daysApart(dayOf(o.invoicedAt), dayOf(now)) : 0; right = { k: 'Owes', v: orderOwes(o), tone: 'warn', note: counted(age, 'day') }; }
   else if (paid >= total && total > 0) {
@@ -164,7 +165,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   else if (billOwes && o.paid > 0) tellSub = 'what is owed';
   else if (o.stage === 'buying' && goneLines.length) tellSub = 'what was found';
   else if (o.stage === 'checking' && o.lines.some(priceUntold)) tellSub = 'a new price';
-  else if (waiting.length) tellSub = `${rn} is deciding`;
+  // Only in Checking: past it the message says where the order is ("we are packing it now"), so the tile does too.
+  else if (o.stage === 'checking' && waiting.length) tellSub = `${rn} is deciding`;
   else if (ready) tellSub = 'it\'s ready to collect';
   else tellSub = { checking: 'it\'s being checked', buying: 'it\'s being bought', packing: 'it\'s packing', road: 'it\'s on the way', delivered: 'it\'s delivered' }[o.stage];
 

@@ -57,7 +57,8 @@ export function possessive(name: string): string {
 
 /** The word for n of them, when the number is drawn apart ("<b>1</b> chat", "<b>3</b> chats"). */
 export function plural(n: number, word: string): string {
-  return n === 1 ? word : `${word}s`;
+  // A unit the books already write in the plural stays ("2 Pcs", never "2 Pcss").
+  return n === 1 || /[a-z]s$/i.test(word) && !/ss$/i.test(word) ? word : `${word}s`;
 }
 
 /** How long a chat has been shut: "today", "1 day", "3 days" (never "0 days"). */

@@ -61,7 +61,10 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   // The open bills, then any live order the bills param names that is held for the money (SL30's #0551).
   const held = heldBills(b, c, p.bills);
   const open: OpenBill[] = [...(m ? m.bills.filter((x) => !x.checked) : []), ...held];
-  const owes = m ? m.owes : o ? orderOwes(o) : 0, take = m ? m.canTake : owes;
+  // An order before its bill is not on their balance yet, but it is what they came to pay: it counts in what there is
+  // to pay (a customer who owed nothing read "All 0", and any amount typed for the order was all "change").
+  const heldLeft = held.reduce((s, x) => s + x.left, 0);
+  const owes = (m ? m.owes : o ? orderOwes(o) : 0) + heldLeft, take = m ? m.canTake + heldLeft : owes;
   const name = c ? short(c.name) : o ? o.client.name || 'Walk-in' : '';
   const initPicks = p.bills ? p.bills.filter((id) => open.some((x) => x.id === id)) : null;
   const sumOf = (ids: number[]) => open.filter((x) => ids.includes(x.id)).reduce((s, x) => s + x.left, 0);
@@ -95,8 +98,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   const applied = payPlan(payable, amount).toDebt;
   const settle = choice ? settleOver(payable, handed, how) : { moneyIn: applied, change: method === 'cash' ? Math.max(0, changeFor(amount, handed)) : 0, deposit: 0, refused: false };
   const split = splitPayment(open.map((x) => ({ id: x.id, left: x.left })), applied, picks);
-  // What they owe after it: a held order's money is not on their balance, so it does not lower it.
-  const heldIn = split.filter((x) => held.some((h) => h.id === x.id)).reduce((t, x) => t + x.applied, 0), after = Math.max(0, owes - (applied - heldIn));
+  const after = Math.max(0, owes - applied);
   const rows: PaysRow[] = open.map((x) => {
     const on = !picks || picks.includes(x.id), hit = split.find((y) => y.id === x.id);
     return { id: x.id, day: x.day, age: x.age, left: x.left, applied: hit ? hit.applied : 0, on, order: held.includes(x) };
@@ -152,7 +154,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
       const paid: Paid = {
         key, customerId: who0 ? who0.id : null, name: who0 ? who0.name : name, initials: who0 ? who0.initials : 'WI', tint: who0 ? who0.tint : 't4', phone: who0 ? who0.phone : o ? o.client.phone : '',
         amount: r.kept || many ? args.amount : r.value.amount, method, ref: args.ref, lines: o && !c ? [{ id: o.id, day: dayOf(o.placedAt), amount: args.amount }] : lines,
-        before: owes, after: Math.max(0, r.kept || many ? after : c ? r.value.after : owes - args.amount), change: settle.change, given: method === 'cash' ? handed : amount, deposit: settle.deposit, at: now.value, kept: r.kept, keptId: r.kept ? r.id : null, refused: null, discarded: false,
+        before: owes, after: Math.max(0, r.kept || many || held.length ? after : c ? r.value.after : owes - args.amount), change: settle.change, given: method === 'cash' ? handed : amount, deposit: settle.deposit, at: now.value, kept: r.kept, keptId: r.kept ? r.id : null, refused: null, discarded: false,
         receipt: { state: receipt && c ? (r.kept ? 'waiting' : 'sending') : 'off', at: null, chatId: null },
       };
       putPaid(paid);
@@ -165,11 +167,11 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
 
   // The notes they likely gave; on Fix it, the kept amount is one of them (CU46 → CU35).
   const notes = pre && preCash ? [likelyNotes(amount)[0], pre.amount].filter((n, i, a) => n > amount && a.indexOf(n) === i).sort((x, y) => x - y) : likelyNotes(amount);
-  const sub = c ? `${c.name} · owes ${money(owes)}` : o ? `${o.client.name || 'Walk-in'} · ${orderNo(o.id)} · ${money(owes)}` : '';
+  const sub = c ? (held.length ? `${name} · ${money(owes)} to pay` : `${c.name} · owes ${money(owes)}`) : o ? `${o.client.name || 'Walk-in'} · ${orderNo(o.id)} · ${money(owes)}` : '';
   const face = c ? { initials: c.initials, tint: c.tint } : { initials: 'WI', tint: 't4' as const };
   return (
     <FullSheet onBack={() => nav.back()} backLabel="Back" head={<SheetHead face={face} name="Take payment" sub={sub} onClose={() => nav.back()} />}
-      foot={<PayDock method={method} given={given} notes={notes} onGiven={setGiven} amount={method === 'cash' ? plan.toDebt : amount} owes={owes} after={after} payable={payable}
+      foot={<PayDock method={method} given={given} notes={notes} onGiven={setGiven} amount={method === 'cash' ? plan.toDebt : amount} word={held.length ? 'To pay' : 'Owes'} owes={owes} after={after} payable={payable}
         over={choice ? { how, amount: plan.over } : null} change={settle.change} record={choice ? record : amount}
         receipt={c ? { on: receipt, label: `Send ${name} the receipt on WhatsApp`, toggle: () => setReceipt(!receipt) } : null}
         walkin={o && !c ? { id: o.id, total: owes, who: whoC ? { name: short(whoC.name), owes: whoC.owes + shareFor(o as Order, amount) } : null, left: walkLeft } : null}
@@ -177,7 +179,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
       <div class="cu-amt-card">
         <label class="cu-amt-l"><span class="cu-k">{`${name} pays now`}</span>
           <AmountInput inputRef={field} value={amount} label={`Amount ${name} pays now`} onInput={(v) => { setAmount(v); setOther(true); setGiven('exact'); }} /></label>
-        <QuickAmounts opts={opts} chosen={chosen} onPick={pick} onOther={() => { setOther(true); setPicks(null); if (field.current) { field.current.focus(); field.current.select(); } }} />
+        <QuickAmounts opts={opts} chosen={chosen} onPick={pick} onOther={() => { setOther(true); if (!initPicks || !initPicks.length) setPicks(null); if (field.current) { field.current.focus(); field.current.select(); } }} />
       </div>
       <MethodPicker value={method} onChange={(x) => { setMethod(x); setGiven('exact'); }} />
       {method === 'momo' && <RefField label="Transaction ID" value={ref} placeholder="from their SMS" warn={ref.trim() ? null : 'Mobile needs its transaction ID'} onInput={setRef} />}

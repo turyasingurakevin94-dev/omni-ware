@@ -4,7 +4,8 @@
  * books the same way (sales.html:3911-3975 loadAll, rowToQuote, rowToAsk …).
  */
 import { lineWord } from '../lineword.ts';
-import { whole } from '../money.ts';
+import { orderTotal, whole } from '../money.ts';
+import { priceUntold } from '../orders.ts';
 import { initials, phoneText, stageOf, tintFor } from '../names.ts';
 import { cheapestRow, fifoUnitCost, shopPrice, type PriceRow, type ProductRow } from '../price.ts';
 import type {
@@ -156,21 +157,27 @@ export function lineOf(it: Row, pb: PriceBook, p: Row = {}): Line {
   const vi = it.variantIdx == null || it.variantIdx === '' ? null : Number(it.variantIdx);
   const pid = String(it.productId || ''), supplierId = String(it.supplierId || '');
   const cost = num(it.price) > 0 ? num(it.price) : null;
-  const shop = shopPrice({
+  const rows = pb.rows.get(stockKey(pid, vi)) || [], own = rows.find((r) => r.supplierId === supplierId) || null;
+  const priced = (row: PriceRow | null) => shopPrice({
     product: pb.products.get(pid) || null, variantIdx: vi, supplierId, qty: num(it.qty), packQty: num(it.packQty), cost: cost || 0,
-    row: (pb.rows.get(stockKey(pid, vi)) || []).find((r) => r.supplierId === supplierId) || null, shopDefault: pb.shopDefault,
+    row, shopDefault: pb.shopDefault,
   });
+  const shop = priced(own);
+  // Nobody picked to buy it from yet: the shop's price is the one it was sold against, on the cheapest supplier's row
+  // (itemsOf below), or a carton item sold at 614 read "shop 800" once placed (live, 28 Dec 2026).
+  const against = !supplierId && !own && num(it.sellPrice) > 0 ? priced(cheapestRow(rows, num(it.qty) || 1)) ?? shop : shop;
   const typed = it.sellPrice != null && it.sellPrice !== '' && Number(it.sellPrice) > 0 ? whole(it.sellPrice) : null;
   const given = it.givenAway ? 0 : null;
   return {
     lineId: num(it.lineId), itemId: pid, variantIdx: vi, name: String(it.productName || itemName(pb, pid, vi, '')),
     unit: String(it.unit || ''), packUnit: String(it.packUnit || ''), packQty: num(it.packQty), qty: num(it.qty),
     ...(it.qtyIn === 'pack' && num(it.packQty) > 1 && it.packUnit ? { qtyIn: 'pack' as const } : {}),
-    price: given ?? typed ?? shop, cost, shopPrice: shop,
+    price: given ?? typed ?? shop, cost, shopPrice: against,
+    ...(num(it.priceWas) > 0 && cost != null && cost > num(it.priceWas) ? { costUp: true } : {}),
     from: supplierId === '__stock__' ? 'shelf' : supplierId ? 'supplier' : 'none', supplierId,
     priceBy: it.priceBy ? String(it.priceBy) : null, priceNote: ['under', 'nomargin', 'nocost'].includes(it.priceNote) ? it.priceNote : null,
     priceReview: it.priceReview && (it.priceReview.state === 'approved' || it.priceReview.state === 'changed')
-      ? { state: it.priceReview.state, price: whole(it.priceReview.price), was: it.priceReview.was == null ? null : whole(it.priceReview.was), by: String(it.priceReview.by || ''), byName: String(it.priceReview.byName || ''), at: ms(it.priceReview.at) || 0 }
+      ? { state: it.priceReview.state, price: whole(it.priceReview.price), was: num(it.priceReview.was) > 0 ? whole(it.priceReview.was) : null, by: String(it.priceReview.by || ''), byName: String(it.priceReview.byName || ''), at: ms(it.priceReview.at) || 0 }
       : null,
     priceToldAt: ms(it.priceToldAt),
     state: it.pickStatus === 'done' ? 'packed' : it.pickStatus === 'short' ? 'short' : num(it.receivedQty) > 0 ? 'came' : buyWord(it, p),
@@ -179,6 +186,15 @@ export function lineOf(it: Row, pb: PriceBook, p: Row = {}): Line {
 }
 
 /** saved_quotes row → Order (sales.html:4011 rowToQuote: the payload over the columns). */
+/**
+ * What the customer was told the order comes to, while a new price waits to be told: each such line at what it was
+ * (one with no price before is in no total, as it was then). Null: nothing waits to be told.
+ */
+function toldTotalOf(o: Order): number | null {
+  if (!o.lines.some(priceUntold)) return null;
+  return orderTotal({ ...o, lines: o.lines.map((l) => (priceUntold(l) ? { ...l, price: (l.priceReview as { was: number | null }).was } : l)) });
+}
+
 export function orderOf(q: Row, pb: PriceBook): Order {
   const p: Row = q.payload || {};
   const stage = stageOf(String(q.status || 'draft'));
@@ -187,7 +203,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
   const payments: OrderPayment[] = (Array.isArray(p.payments) ? p.payments : []).map((x: Row) => ({
     id: num(x.id), day: String(x.date || '').slice(0, 10), amount: whole(x.amount), method: method(x.method), paymentId: x.cashTxnId == null ? null : Number(x.cashTxnId),
   }));
-  return {
+  const o: Order = {
     id: num(q.id), customerId: p.customerId != null && p.customerId !== '' ? String(p.customerId) : null,
     client: { name: String((p.client && p.client.name) || q.client_name || 'Walk-in'), phone: phoneText((p.client && p.client.phone) || q.client_phone || '') },
     placedAt, placedBy: p.takenBy ? String(p.takenBy) : null,
@@ -213,6 +229,8 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     chatId: p.waConvId != null && p.waConvId !== '' ? num(p.waConvId) : null,
     qa: !!q.qa,
   };
+  o.toldTotal = toldTotalOf(o);
+  return o;
 }
 
 /** One Item per product, or per variant (the shelf price first, else the cheapest supplier's). */

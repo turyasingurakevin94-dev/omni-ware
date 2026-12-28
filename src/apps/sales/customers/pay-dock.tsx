@@ -19,6 +19,8 @@ export interface PayDockProps {
   notes: number[];
   onGiven: (v: number | 'exact') => void;
   amount: number;
+  /** "Owes", or "To pay" when an order not billed yet is among it. */
+  word: string;
   owes: number;
   after: number;
   payable: number;
@@ -51,7 +53,7 @@ export function PayDock(p: PayDockProps): JSX.Element {
     </span>
   ) : (
     <span class="cu-dk-owes">
-      <span class="cu-dk-k">Owes</span><s class="mono">{money(p.owes)}</s><span class="cu-dk-arrow">→</span>
+      <span class="cu-dk-k">{p.word}</span><s class="mono">{money(p.owes)}</s><span class="cu-dk-arrow">→</span>
       <span class={cx('mono cu-dk-after', p.after > 0 && 'amber')}>{money(p.after)}</span>
     </span>
   );
@@ -59,7 +61,7 @@ export function PayDock(p: PayDockProps): JSX.Element {
     <div class="cu-dk-top">
       <span class="cu-dk-l">
         {head}
-        <span role="img" aria-label={`This pays ${pct} percent of what they owe`} class="cu-dk-meter"><span style={{ width: `${pct}%` }} /></span>
+        <span role="img" aria-label={`This pays ${pct} percent of ${p.word === 'Owes' ? 'what they owe' : 'what there is to pay'}`} class="cu-dk-meter"><span style={{ width: `${pct}%` }} /></span>
       </span>
       {p.receipt && <Receipt {...p.receipt} />}
     </div>

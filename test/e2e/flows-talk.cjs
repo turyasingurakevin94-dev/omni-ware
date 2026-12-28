@@ -53,7 +53,7 @@ async function tellOrder(open) {
   await tap({ sel: 'button.ow-orow-main:has-text("#0552")' });
   await tap({ sel: 'button.ow-act:has-text("Tell Kato")' });
   const msg = await ph.p.locator('[aria-label="The message"]').innerText();
-  check(/38,000 each, not 36,500/.test(msg) && /1,810,000, not 1,750,000/.test(msg), 'OR10: the message tells the new price (38,000, not 36,500; 1,810,000, not 1,750,000)', msg);
+  check(/went up from 36,500 to 38,000 a piece/.test(msg) && /1,810,000, not 1,750,000/.test(msg), 'OR10: the message tells the new price (from 36,500 to 38,000; 1,810,000, not 1,750,000)', msg);
   await tap('Send on WhatsApp', 1200);
   check(/Sent to Kato/.test(await ph.all()), 'OR10: "Sent to Kato" shows');
   // In Kato's chat, once.

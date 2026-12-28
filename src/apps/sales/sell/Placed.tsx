@@ -49,7 +49,7 @@ function whoOf(b: Books, o: Order, chatId: number | null): string | null {
 
 /** What happens next, from where it starts and what waits (spec 01: the five stages). */
 function steps(b: Books, o: Order, who: string | null): Step[] {
-  const coming = o.lines.some((l) => l.price == null), under = o.lines.some((l) => l.price != null && lineWaits(l));
+  const coming = o.lines.some((l) => l.price == null), costly = o.lines.some((l) => l.price == null && !l.cost), under = o.lines.some((l) => l.price != null && lineWaits(l));
   const buy = o.lines.filter((l) => l.from !== 'shelf');
   const m = manager(b), s = sourcing(b), d = buyer(b), st = store(b);
   if (o.stage === 'packing') {
@@ -61,7 +61,7 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   }
   // Checking is the suppliers being asked (spec 01 §1); the Manager only when a price or credit waits (X-3).
   const none = buy.filter((l) => l.from === 'none'), asked = buy.filter((l) => l.from !== 'none');
-  const why = coming ? `${s.first} finds the cost · ${m.first} prices it` : under ? `${m.first} decides the price` : o.credit ? `${m.first} decides the credit`
+  const why = coming ? (costly ? `${s.first} finds the cost · ${m.first} prices it` : `${m.first} sets the price`) : under ? `${m.first} decides the price` : o.credit ? `${m.first} decides the credit`
     : none.length && !asked.length ? `${d.first} finds a supplier` : `${d.first} asks the suppliers`;
   const out: Step[] = [{ icon: 'checking', title: 'Checking', sub: `now · ${why}`, now: true }];
   if (buy.length) out.push({ icon: 'cart', title: 'Buying', sub: `${d.first} buys ${buy.length <= 2 ? buy.map(bought).join(' and ') : `${buy.length} items`}${none.length && asked.length ? ` · finds a supplier for ${none.length === 1 ? bought(none[0]) : `${none.length} items`}` : ''}` });
@@ -105,12 +105,14 @@ export function PlacedScreen(p: ScreenProps): JSX.Element | null {
 function PlacedOrder(p: ScreenProps): JSX.Element | null {
   const b = books.value, id = Number(p.params.id);
   const o = (b && b.orders.find((x) => x.id === id)) || (lastPlaced.value && lastPlaced.value.id === id ? lastPlaced.value : null);
-  const [pct, setPct] = useState(0);
+  const [pct, setPct] = useState(0), here = !!(b && o);
   useEffect(() => {
+    // The bar runs once the order is on screen: it never takes the phone home before "Placed" was seen.
+    if (!here) return undefined;
     const t0 = Date.now();
     const iv = window.setInterval(() => { const k = Math.min(1, (Date.now() - t0) / BACK_MS); setPct(Math.round(k * 1000) / 10); if (k >= 1) { clearInterval(iv); nav.home(); } }, 100);
     return () => clearInterval(iv);
-  }, []);
+  }, [here]);
   if (!b || !o) return <main class="ow-moment sl-placed" aria-busy="true" />;
   const c = o.customerId ? b.customers.find((x) => x.id === o.customerId) || null : null;
   const pic = pictures.value.get(o.id), who = whoOf(b, o, pic ? pic.chatId : null), to = who || 'them';

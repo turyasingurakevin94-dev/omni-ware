@@ -24,7 +24,7 @@ import { add, cur, itemOf, openId, orderInRest, remove, restOf, restore, setPric
 import { openPrice, openPriceComing } from './sheets.tsx';
 import { lastPaid } from './insights.ts';
 import './lines.css';
-import { sayItem } from '../../../core/names.ts';
+import { plural, sayItem } from '../../../core/names.ts';
 import { perShown, shown } from '../../../core/units.ts';
 import { UnitSwitch } from './LineUnit.tsx';
 
@@ -165,7 +165,7 @@ export function OpenLine(p: { l: Line; b: Books; me: string; customerId: string 
     <>
       <UnitSwitch l={l} it={it} />
       <div class="sl-open-r">
-        <Stepper value={q} unit={word} what={per > 1 ? `${word}s` : undefined} min={0} onChange={set} />
+        <Stepper value={q} unit={word} what={per > 1 ? plural(2, word) : undefined} min={0} onChange={set} />
         <span class="sl-flex" />{shelf != null && <Shelf n={shelf} unit={per > 1 ? l.unit : undefined} />}
       </div>
     </>

@@ -11,14 +11,12 @@ import { fig, isPriced, PRICE_COMING } from '../../../ui/Money.tsx';
 import type { Item } from '../../../core/types.ts';
 import { sayItem } from '../../../core/names.ts';
 
-/** The other aisles, in the canvas's order (KC01); those the tiles show are left out. */
-const AISLES = ['Paint', 'Doors & locks', 'Roofing', 'Electrical', 'Tools', 'Timber', 'Steel', 'Sanitary', 'Cement', 'Fasteners', 'Plumbing', 'Adhesives'];
-
-export function SoldHead(p: { meta?: string }): JSX.Element {
+/** "Sold most today"; before today's first sale, "Sold most this month" (shop.ts shelfBest). */
+export function SoldHead(p: { meta?: string; month?: boolean }): JSX.Element {
   return (
     <div class="kc-sec">
       <Duo i={phFlame} size={18} color="#C93A30" />
-      <h2>Sold most today</h2>
+      <h2>{p.month ? 'Sold most this month' : 'Sold most today'}</h2>
       {p.meta && <span class="mono">{p.meta}</span>}
     </div>
   );
@@ -50,8 +48,9 @@ export function Tiles(p: { items: Item[]; onAdd: (it: Item) => void }): JSX.Elem
   );
 }
 
-export function OtherAisles(p: { skip: string[]; onAisle: (name: string) => void }): JSX.Element {
-  return <AisleChips aisles={AISLES.filter((a) => !p.skip.includes(a)).map((name) => ({ name, on: () => p.onAisle(name) }))} />;
+/** The shop's own other aisles, the ones selling most first (KC01); those the tiles show are left out. Never a fixed list: a shop of furniture was offered Paint and Roofing. */
+export function OtherAisles(p: { names: string[]; skip: string[]; onAisle: (name: string) => void }): JSX.Element {
+  return <AisleChips aisles={p.names.filter((a) => !p.skip.includes(a)).map((name) => ({ name, on: () => p.onAisle(name) }))} />;
 }
 
 /** One best seller under a basket: the square, the name, the shelf, the price each and a navy +. */
@@ -74,7 +73,7 @@ function Row(p: { it: Item; onAdd: (it: Item) => void }): JSX.Element {
  * The rows that fit between what is above and the dock: nothing is hidden under it (BRIEF "360 px").
  * With none fitting, the head goes too.
  */
-export function SoldRows(p: { items: Item[]; onAdd: (it: Item) => void }): JSX.Element | null {
+export function SoldRows(p: { items: Item[]; month?: boolean; onAdd: (it: Item) => void }): JSX.Element | null {
   const box = useRef<HTMLDivElement>(null);
   const fit = () => {
     const el = box.current;
@@ -103,7 +102,7 @@ export function SoldRows(p: { items: Item[]; onAdd: (it: Item) => void }): JSX.E
   if (!p.items.length) return null;
   return (
     <div ref={box} style={{ display: 'contents' }}>
-      <SoldHead />
+      <SoldHead month={p.month} />
       <div class="kc-rows">{p.items.map((it) => <Row key={it.id} it={it} onAdd={p.onAdd} />)}</div>
     </div>
   );

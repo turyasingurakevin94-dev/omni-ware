@@ -38,6 +38,17 @@ export function supabaseSource(): DataSource {
     return o;
   };
 
+  /**
+   * An order just written, as the server holds it: that one row, not the whole shop again (live, 28 Dec 2026: Placed
+   * stayed blank for seconds). The write went, so a failed read of the one row falls back to the books, as before.
+   */
+  const placed = async (id: number): Promise<Order> => {
+    const o = await readOrder(sb(), me(), id).catch(() => null);
+    if (o) { if (last && !last.orders.some((x) => x.id === id)) last = { ...last, orders: [...last.orders, o] }; return o; }
+    await src.books();
+    return order(id);
+  };
+
   const src: DataSource = {
     kind: 'supabase',
     now: () => Date.now(),
@@ -78,13 +89,11 @@ export function supabaseSource(): DataSource {
       const total = orderTotal({ lines: d.lines, charges: d.charges, discount: 0, credit: d.credit });
       const stage = startStage(d, b.items, cust, dayOf(now), b.settings.holdDays, total);
       const id = await W.placeOrder(sb(), me(), d, stage, now);
-      await src.books();
-      return order(id);
+      return placed(id);
     },
     async counterSale(d, pay) {
       const r = await W.counterSale(sb(), me(), d, pay, Date.now());
-      await src.books();
-      return { order: await order(r.id), invoice: r.invoice || invoiceNo(r.id), paid: r.paid, change: r.change, waiting: r.waiting };
+      return { order: await placed(r.id), invoice: r.invoice || invoiceNo(r.id), paid: r.paid, change: r.change, waiting: r.waiting };
     },
     async counterLines(orderId, lines) { await W.counterLines(sb(), me(), orderId, lines, Date.now()); },
     async markPriceTold(orderId) { await W.markPriceTold(sb(), me(), orderId, Date.now()); },

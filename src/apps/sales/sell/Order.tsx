@@ -29,7 +29,7 @@ import { whoLine } from './insights.ts';
 import { closeLine, Lines, openWarns } from './Lines.tsx';
 import { add, cur, customerOf, forget, itemOf, keep, openId, plain, query, resume, setPrice, start, toDraft } from './model.ts';
 import { OrderDock } from './OrderDock.tsx';
-import { sendPicture } from './picture.ts';
+import { lastPlaced, sendPicture } from './picture.ts';
 import { openAisles, openSwitch, openVoice } from './sheets.tsx';
 import { sellAgain, Start, usualInto } from './Start.tsx';
 import { Suggest } from './Suggest.tsx';
@@ -99,6 +99,8 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
         return;
       }
       const o = r.value;
+      // Placed shows this at once; the books read it back after.
+      lastPlaced.value = o;
       forget(now.key);
       cur.value = null;
       if (now.pic && now.chatId != null) void sendPicture(o, now.chatId);

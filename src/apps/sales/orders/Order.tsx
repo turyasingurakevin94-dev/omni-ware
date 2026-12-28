@@ -81,7 +81,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
         <CheckList tight={v.ready} head={v.head} lines={v.lines.map((l, i) => (o.stage === 'checking' && l.mark.k === 'face' && o.lines[i].price != null ? { ...l, under: <LadderUnder b={b} o={o} l={o.lines[i]} /> } : l))} />
       )}
       {o.voided && twinOf(b.orders, o, true) && <TwinCard b={b} o={o} />}
-      {fresh && <PriceTell b={b} o={o} l={fresh} />}
+      {fresh && <PriceTell b={b} o={o} />}
       {v.returnAsk && <AskTimeline b={b} o={o} ask={v.returnAsk} />}
       {fixes.map((x) => <PayFixAsked key={x.pay.id} b={b} o={o} pay={x.pay} asks={x.asks} />)}
       {fixes.length > 0 && v.bill && <PaidBar b={b} o={o} />}

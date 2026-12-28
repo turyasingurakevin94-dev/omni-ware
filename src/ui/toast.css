@@ -31,7 +31,7 @@
 .ow-toast-err-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ow-toast-err-words b { font-size: 14px; font-weight: 700; color: var(--bad); }
 .ow-toast-err-words span { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
-.ow-toast-retry { height: 40px; padding: 0 14px; border: none; border-radius: 999px; background: var(--oxide); color: #FFFFFF; font-size: 14px; font-weight: 700; }
+.ow-toast-retry { height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--oxide); color: #FFFFFF; font-size: 14px; font-weight: 700; }
 .ow-toast-retry:active { background: var(--oxide-pressed); }
 .ow-toast-x { width: 44px; height: 44px; flex: none; border: none; padding: 0; border-radius: 999px; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; }
 @keyframes owToastIn { from { opacity: 0; transform: translate(-50%, -8px) } to { opacity: 1; transform: translateX(-50%) } }

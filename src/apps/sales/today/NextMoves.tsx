@@ -39,7 +39,7 @@ export function NextMoves(p: { b: Books; cb: ChatBooks | null; now: Ms; told: st
   const all = ms.reduce((s, m) => s + m.value, 0), restV = rest.reduce((s, m) => s + m.value, 0);
   return (
     <>
-      {ms.length > 0 && <div id="td-next"><SectionHead title="Next move" after right={<PlayAll count={ms.length} amount={short(all)} on={scrollToNext} />} /></div>}
+      {ms.length > 0 && <div id="td-next"><SectionHead title="Next move" after right={<PlayAll count={ms.length} amount={all > 0 ? short(all) : ''} on={scrollToNext} />} /></div>}
       {top && top.kind === 'due' && (
         <NextMove tag={{ tone: 'amber', icon: 'clock', text: 'Due for their usual' }} pos={`1 of ${ms.length}`}
           face={{ initials: top.c.initials, tint: top.c.tint }} rhythm={1} late={Math.min(1, top.d.late / top.d.every)} name={top.c.name}
@@ -48,7 +48,7 @@ export function NextMoves(p: { b: Books; cb: ChatBooks | null; now: Ms; told: st
           footLabel="Their usual" footValue={top.value} phone={tel(top.c.phone)} callLabel={`Call ${top.c.name.replace('&', 'and')}`}
           act={{ label: 'Order usual', on: () => go('sell/order', { customer: top.c.id, from: 'usual' }) }} />
       )}
-      {rest.length > 0 && <><SubHead title="Then" meta={`${rest.length} more · ${short(restV)}`} /><GroupCard pad={14}>{rest.map((m) => <MoveRow key={m.c.id} b={b} m={m} now={p.now} />)}</GroupCard></>}
+      {rest.length > 0 && <><SubHead title={top ? 'Then' : 'To do'} meta={`${rest.length}${top ? ' more' : ''}${restV > 0 ? ` · ${short(restV)}` : ''}`} /><GroupCard pad={14}>{rest.map((m) => <MoveRow key={m.c.id} b={b} m={m} now={p.now} />)}</GroupCard></>}
       {ds.length > 0 && (
         <>
           <SubHead title="Not placed yet" meta={String(ds.length)} />
@@ -83,7 +83,7 @@ function MoveRow(p: { b: Books; m: Move; now: Ms }): JSX.Element {
   }
   if (m.kind === 'price') {
     return <ActRow lead={<IconTile icon="tag" tone="info" size={42} />} title={`${firstWord(m.c.name)} · a new price`}
-      sub={`${orderNo(m.order.id)} · ${money(m.order.toldTotal || 0)} → ${money(orderTotal(m.order))}`}
+      sub={`${orderNo(m.order.id)} · ${m.order.toldTotal ? money(m.order.toldTotal) : 'Price coming'} → ${money(orderTotal(m.order))}`}
       act={{ icon: 'chevron-right', label: `Tell ${who} the new price`, on: () => openTell(0) }} />;
   }
   return <ActRow lead={<RingAvatar face={{ initials: m.c.initials, tint: m.c.tint }} tone="late" fill={1} />} title={m.c.name} sub={`${counted(m.d.late, 'day')} late`} chip={chip}

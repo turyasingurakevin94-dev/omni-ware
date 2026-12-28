@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { firstWord } from '../../../core/names.ts';
+import { counted, firstWord, plural } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday } from '../../../core/time.ts';
 import type { Books, SourcingAsk } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -36,7 +36,7 @@ export function askMessage(b: Books, a: SourcingAsk, qty: number): string {
   const c = askCustomer(b, a), who = c ? firstWord(c.name) : '', it = a.itemId ? b.items.find((i) => i.id === a.itemId) : null;
   if (a.status === 'listed' && it && it.price != null) {
     const u = it.unit === 'pc' ? 'piece' : it.unit;
-    return `Hello ${who}, ${askSaid(a, b, qty)} is in: ${money(it.price)} a ${u}. Shall I put ${qty} ${u}s on an order for you? That is ${money(it.price * qty)}.`;
+    return `Hello ${who}, ${askSaid(a, b, qty)} is in: ${money(it.price)} a ${u}. Shall I put ${counted(qty, u)} on an order for you? That is ${money(it.price * qty)}.`;
   }
   if (a.status === 'found' || a.status === 'priced') return `Hello ${who}, we have found ${askSaid(a, b, qty)}. I will tell you the price as soon as it is set.`;
   return `Hello ${who}, we are ${a.status === 'asked' ? '' : 'still '}looking for ${askSaid(a, b, qty)}. I will tell you as soon as we have ${qty > 1 ? 'them' : 'it'}.`;
@@ -172,7 +172,7 @@ export function Ask(p: ScreenProps): JSX.Element {
             {waits > 0
               ? <div class="warn"><span>{`${who} waits`}</span><span class="mono">{`${waits} ${waits === 1 ? 'day' : 'days'}`}</span></div>
               : <div><span class="td-ask-w">{`${who} waits`}</span><span class="td-ask-today">today</span></div>}
-            <div><span>Asked for</span><span class="mono">{`${askQty(a)} `}<span class="ow-word">{askQty(a) === 1 ? u : u + 's'}</span></span></div>
+            <div><span>Asked for</span><span class="mono">{`${askQty(a)} `}<span class="ow-word">{plural(askQty(a), u)}</span></span></div>
           </div>
           <Preview chip="What they get" who={firstWord(b.me.name)} wide>{askMessage(b, a, askQty(a))}</Preview>
           <div class="td-ask-foot"><Button kind="green" duo={phWhatsapp} onClick={() => { void tellAsk(b, a, askQty(a), true); }}>{`Tell ${who} · ${TELL[a.status]}`}</Button></div>
@@ -182,11 +182,11 @@ export function Ask(p: ScreenProps): JSX.Element {
           <div class="td-ask-tiles">
             <div><span>{`A ${u}`}</span><span class="mono">{money(it && it.price)}</span>
               {by('priced') && <span class="td-ask-by"><Avatar initials={(by('priced') as { initials: string }).initials} tint={(by('priced') as { tint: 't2' }).tint} size={16} font={11} style={{ letterSpacing: 'normal' }} />{`${firstWord((by('priced') as { name: string }).name)} priced it`}</span>}</div>
-            <div class="good"><span>Ready to sell</span><span class="mono">{`${it && it.onShelf ? it.onShelf : 0} `}<span class="ow-word">on shelf</span></span><span>{`${u}s`}</span></div>
+            <div class="good"><span>Ready to sell</span><span class="mono">{`${it && it.onShelf ? it.onShelf : 0} `}<span class="ow-word">on shelf</span></span><span>{plural(2, u)}</span></div>
           </div>
           <div class="td-ask-qty">
             {c && <Avatar initials={c.initials} tint={c.tint} size={36} />}
-            <Stepper value={qty} unit={`${u}s`} min={1} onChange={setQty} />
+            <Stepper value={qty} unit={plural(qty, u)} min={1} onChange={setQty} />
             <span class="mono">{money((it && it.price ? it.price : 0) * qty)}</span>
           </div>
           <Preview chip="What they get" who={firstWord(b.me.name)} wide>{askMessage(b, a, qty)}</Preview>

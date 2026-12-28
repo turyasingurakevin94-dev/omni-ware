@@ -3,18 +3,21 @@
  * manifest: "the message is built from the order's state", no reason to pick). One sentence per
  * fact: a new price, where it is, what was not found, what is paid.
  */
-import { orderOwes, orderTotal } from '../../../core/money.ts';
+import { creditBack, orderOwes, orderTotal } from '../../../core/money.ts';
 import { firstWord, orderNo, phone9 } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
+import { oneOf } from '../../../core/units.ts';
 import type { Books, Chat, ChatBooks, Line, Order } from '../../../core/types.ts';
-import { priceUntold, twinOf } from '../../../core/orders.ts';
+import { newPricesSaid, priceUntold, twinOf } from '../../../core/orders.ts';
 import { backLines, byRole, custOf, dropped, member, openAsk, shortItem, shortName } from './data.ts';
 
 export const sayMoney = (n: number): string => Math.round(n).toLocaleString('en-US');
-/** "the iron sheets", "the PVC pipes", "the soft close hinges": the short name, sizes dropped, the last word made plural. */
+/** "iron sheet", "PVC pipe", "edging lipping": the short name, sizes and what follows a dash dropped. */
+const plain = (name: string): string[] => shortItem(name).split(/ [—–] /)[0].split(' ').filter((w) => !/[0-9"½¼¾]/.test(w)).map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
+/** "the iron sheets", "the PVC pipes", "the soft close hinges": the last word made plural. */
 const plural = (name: string, last = false): string => {
-  const ws = shortItem(name).split(' ').filter((w) => !/[0-9"½¼¾]/.test(w)).map((w) => (/^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()));
-  return (last ? ws.slice(-1) : ws).join(' ') + 's';
+  const ws = plain(name), w = (last ? ws.slice(-1) : ws).join(' ');
+  return /[^s]s$/i.test(w) ? w : /(s|x|ch|sh)$/i.test(w) ? `${w}es` : `${w}s`;
 };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -35,9 +38,9 @@ export function tellText(b: Books, o: Order): string {
   const ret = kind === 'return' ? openAsk(b, o, 'credit') : null;
   if (ret) {
     const back = backLines(o, ret), ruth = byRole(b, 'manager');
-    const what = back.length ? back.map(({ line, n }) => `${n} ${line.unit}${n > 1 ? 's' : ''} of ${plural(line.name).replace(/s$/, '').toLowerCase()}`).join(' and ') : 'the items';
+    const what = back.length ? back.map(({ line, n }) => `${n} ${oneOf(line.unit)}${n > 1 ? 's' : ''} of ${plain(line.name).join(' ')}`).join(' and ') : 'the items';
     const many = back.length > 1 || (back[0]?.n || 0) > 1;
-    return `Hello ${who}, about order ${orderNo(o.id)}: ${what} ${many ? 'are' : 'is'} coming back${ret.reason ? `, ${ret.reason.toLowerCase()}` : ''}. ${firstWord(ruth?.name || 'The manager')} decides the credit note of ${sayMoney(ret.amount)}.`;
+    return `Hello ${who}, about order ${orderNo(o.id)}: ${what} ${many ? 'are' : 'is'} coming back${ret.reason ? `, ${ret.reason.toLowerCase()}` : ''}. ${firstWord(ruth?.name || 'The manager')} decides the credit note of ${sayMoney(creditBack(o, ret.amount))}.`;
   }
   // A voided bill: struck out, nothing owed on it; a copy says which bill stands and where it is (OR29).
   if (kind === 'void') {
@@ -49,7 +52,7 @@ export function tellText(b: Books, o: Order): string {
   // An owing bill: what is paid and what is left (OR24's order).
   if (kind === 'owing') return `Hello ${who}, about bill ${orderNo(o.id)} of ${sayMoney(total)}: ${sayMoney(o.paid)} paid, ${sayMoney(orderOwes(o))} left to pay.`;
   const ch = tellsPrice(b, o), skipped = !o.stageLog.some((s) => s.stage === 'checking');
-  if (ch && ch.priceReview) out.push(`the ${plural(ch.name)} are ${sayMoney(ch.priceReview.price)} each, not ${sayMoney(ch.priceReview.was || 0)}, so the total is ${sayMoney(total)}${o.toldTotal ? `, not ${sayMoney(o.toldTotal)}` : ''}.`);
+  if (ch && ch.priceReview) out.push(`${newPricesSaid(o)}, so the total is ${sayMoney(total)}${o.toldTotal ? `, not ${sayMoney(o.toldTotal)}` : ''}.`);
   const live = o.lines.filter((l) => l.state !== 'dropped');
   if (o.stage === 'checking') out.push('we are checking it now.');
   else if (o.stage === 'buying') {

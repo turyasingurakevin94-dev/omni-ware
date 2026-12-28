@@ -123,6 +123,11 @@ export function creditChargeOn(amount: UGX, pct: number): UGX {
   return pct > 0 ? whole(Math.max(0, amount) * pct / 100) : 0;
 }
 
+/** What a return gives back: the goods and, on a bill with a credit charge, their share of it (ow_credit_charge_share). An ask keeps the goods alone (invoice_asks.amount). */
+export function creditBack(o: Pick<Order, 'credit'>, goods: UGX): UGX {
+  return goods + creditChargeOn(goods, o.credit ? Number(o.credit.pct) || 0 : 0);
+}
+
 /** The label of that one line, everywhere. */
 export const CREDIT_CHARGE = 'Credit charge';
 

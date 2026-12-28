@@ -43,8 +43,8 @@ function Day(p: { id: number }): JSX.Element | null {
   const first = sales[0].o, last = sales[sales.length - 1].o;
   return (
     <div class="kc-day">
-      <div class="kc-day-h"><span>Today at the counter</span><span><span class="mono">{fig(sales.length)}</span>{' sales · '}<span class="mono w">{fig(sum)}</span></span></div>
-      <span role="img" aria-label={`${sales.length} sales today from ${clock(first.invoicedAt || first.placedAt)}, this one at ${clock(last.invoicedAt || last.placedAt)}`} class="kc-bars">
+      <div class="kc-day-h"><span>Today at the counter</span><span><span class="mono">{fig(sales.length)}</span>{sales.length === 1 ? ' sale · ' : ' sales · '}<span class="mono w">{fig(sum)}</span></span></div>
+      <span role="img" aria-label={`${sales.length === 1 ? '1 sale' : `${sales.length} sales`} today from ${clock(first.invoicedAt || first.placedAt)}, this one at ${clock(last.invoicedAt || last.placedAt)}`} class="kc-bars">
         {sales.map((x) => (
           <span key={x.o.id} title={fig(x.amount)} style={{ height: `${Math.round((x.amount / top) * 100)}%`, background: x.o.id === p.id ? '#6FDCB0' : x.method === 'cash' ? '#DDE3F0' : '#8D99B5' }} />
         ))}
