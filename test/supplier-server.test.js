@@ -32,9 +32,12 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
     upsert(b, o) { this.op = 'upsert'; this.body = b; this.on = o && o.onConflict; return this; }
     delete() { this.op = 'delete'; return this; }
     run() {
-      if (this.op !== 'select') { writes.push({ op: this.op, table: this.table, where: this.where, body: this.body, on: this.on }); return { data: null, error: null }; }
+      if (this.op !== 'select') writes.push({ op: this.op, table: this.table, where: this.where, body: this.body, on: this.on });
+      if (this.op !== 'select' && this.op !== 'update') return { data: null, error: null };
       const rows = (tables[this.table] || []).filter((r) => Object.entries(this.where).every(([c, v]) => (Array.isArray(v) ? v.includes(r[c]) : r[c] === v)));
-      return { data: this.one ? rows[0] || null : rows, error: null };
+      // One statement, as the database does it: only the rows that match now, and which they were.
+      if (this.op === 'update') { rows.forEach((x) => Object.assign(x, this.body)); return { data: rows.map((x) => ({ ...x })), error: null }; }
+      return { data: this.one ? (rows[0] ? { ...rows[0] } : null) : rows.map((x) => ({ ...x })), error: null };
     }
     maybeSingle() { this.one = true; return this; }
     then(ok, no) { return Promise.resolve(this.run()).then(ok, no); }
@@ -83,17 +86,24 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   await p.post({ action: 'signout', ...mine });
   t.check(p.writes.some((w) => w.op === 'delete' && w.table === 'supplier_push_subscriptions' && w.where.session_id === 5), 'signing out takes this phone’s pushes away');
 
+  /* The PIN: twenty guesses at one moment are five tries, not twenty */
+  const acc = { shop_id: 'H', supplier_id: 'S1', phone: '700000201', status: 'active', pin_hash: 'x'.repeat(64), pin_expires_at: '2999-01-01', pin_attempts: 0 };
+  const pin = serve('supabase/functions/supplier-portal/index.ts', { tables: { supplier_accounts: [acc], suppliers: [{ shop_id: 'H', id: 'S1', name: 'Namanve Sheets' }] } });
+  const guess = (n) => pin.post({ action: 'verify', shopId: 'H', phone: '0700 000 201', pin: String(1000 + n), deviceId: 'd' });
+  const tries = await Promise.all(Array.from({ length: 20 }, (_x, n) => guess(n)));
+  same([tries.filter((x) => x.status === 401).map((x) => x.body.triesLeft).sort(), tries.filter((x) => x.status === 429).length, acc.pin_attempts], [[0, 1, 2, 3, 4], 15, 5], 'twenty PINs guessed at once: five are looked at, the rest are locked out');
+
   /* ---- push-send ---- */
   const { privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
   const FCM = JSON.stringify({ project_id: 'demo', client_email: 'a@b', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }), VAPID = { VAPID_PUBLIC_KEY: 'PUB', VAPID_PRIVATE_KEY: 'PRIV' };
   const row = { id: 9, shop_id: 'H', kind: 'supplier.ask', title: 'Denis asks', body: '2 items · 2,520,000', to_supplier: 'S1', ref: { ref: 'R1', notice: { secret: 1 }, table: 'saved_quotes', orderId: 88550 }, delivered: [], actions: [{ id: 'yes', label: 'Yes · all 2' }] };
   const phones = [{ id: 1, shop_id: 'H', supplier_id: 'S1', platform: 'web', endpoint: 'https://e1', p256dh: 'P', auth_key: 'A' }, { id: 2, shop_id: 'H', supplier_id: 'S1', platform: 'web', endpoint: 'https://gone', p256dh: 'P', auth_key: 'A' },
     { id: 3, shop_id: 'H', supplier_id: 'S1', platform: 'android', push_token: 'T3' }, { id: 4, shop_id: 'H', supplier_id: 'S2', platform: 'web', endpoint: 'https://other', p256dh: 'P', auth_key: 'A' }, { id: 6, shop_id: 'H', supplier_id: 'S1', platform: 'android', push_token: 'T6', app_build: 3 }];
-  const send = async (env, rows = [row]) => {
+  const send = async (env, rows = [row], google = true) => {
     const web = [], fcm = [];
-    const f = serve('supabase/functions/push-send/index.ts', { env, tables: { supplier_push_subscriptions: phones }, rpc: { ow_push_claim: rows, ow_push_recipients: [] },
+    const f = serve('supabase/functions/push-send/index.ts', { env, tables: { supplier_push_subscriptions: phones }, rpc: { ow_push_claim: rows, ow_push_recipients: [], supplier_phones: (a) => phones.filter((x) => x.shop_id === a.p_shop && x.supplier_id === a.p_supplier) },
       webpush: { sendNotification: async (to, body) => { web.push([to, JSON.parse(body)]); if (/gone/.test(to.endpoint)) throw Object.assign(new Error('gone'), { statusCode: 410 }); } },
-      net: async (url, o) => { if (/oauth2/.test(url)) return new Response(JSON.stringify({ access_token: 'x' })); fcm.push(JSON.parse(o.body).message); return new Response('{}'); } });
+      net: async (url, o) => { if (/oauth2/.test(url)) return google ? new Response(JSON.stringify({ access_token: 'x' })) : new Response('{}', { status: 503 }); fcm.push(JSON.parse(o.body).message); return new Response('{}'); } });
     const r = await f.post({});
     return { r, web, fcm, writes: f.writes, rpcs: f.rpcs };
   };
@@ -105,8 +115,17 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   const done = s.writes.find((w) => w.table === 'push_outbox').body;
   same([done.delivered.slice().sort(), done.sent_to, done.last_error], [[1, 3, 6], 3, null], 'and the row is sent');
   same(s.rpcs.some(([n]) => n === 'ow_push_recipients'), false, 'the shop’s own people are not asked for');
+  same(s.rpcs[1], ['supplier_phones', { p_shop: 'H', p_supplier: 'S1' }], 'its phones are only those still signed in (supplier_phones, 0198)');
   s = await send(VAPID);
-  same([s.web.length, s.fcm.length, s.r.body.ok], [2, 0, true], 'web push alone is enough');
+  same([s.web.length, s.fcm.length, s.r.body.ok], [2, 0, true], 'web push alone reaches the browsers');
+  const outbox = (x) => x.writes.filter((w) => w.table === 'push_outbox').map((w) => [w.where.id, w.body]);
+  same(outbox(s).map(([id, b]) => [id, b.delivered, 'sent_at' in b, 'claimed_at' in b, b.last_error]), [[9, [1], false, false, 'FCM refused: no FCM sign-in, no FCM sign-in']], 'but a phone app it could not reach is no "sent": the row waits');
+  // Google's sign-in fails for a moment, with web push set up too.
+  const shopRow = { id: 10, shop_id: 'H', kind: 'order.new', title: 'New order', body: '', to_user: 'U1', to_supplier: null, ref: {}, delivered: [], tries: 1 };
+  s = await send({ ...VAPID, FIREBASE_SERVICE_ACCOUNT_JSON: FCM }, [shopRow, row], false);
+  same([s.r.status, outbox(s).map(([id]) => id), s.web.length], [500, [9], 2], 'a failed FCM sign-in leaves the shop’s rows claimed, untouched, and still sends to browsers');
+  s = await send(VAPID, [shopRow]);
+  same(outbox(s), [[10, { claimed_at: null, tries: 0 }]], 'with no FCM set up at all, a shop row uses up no try');
   s = await send({ FIREBASE_SERVICE_ACCOUNT_JSON: FCM });
   same([s.web.length, s.fcm.length], [0, 2], 'and so is FCM alone');
 

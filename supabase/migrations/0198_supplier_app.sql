@@ -55,12 +55,13 @@
 --   drop trigger if exists store_asks_ow_supplier on store_asks;
 --   drop trigger if exists supplier_accounts_ow_supplier on supplier_accounts;
 --   drop trigger if exists supplier_sessions_joined on supplier_sessions;
+--   drop trigger if exists supplier_sessions_ended on supplier_sessions;
 --   drop trigger if exists supplier_proposals_decided on supplier_proposals;
 --   drop trigger if exists supplier_proposals_ow_push on supplier_proposals;
 --   then run 0133, 0194's supplier_proposals_ow_push and 0184's push_outbox_ow_actions again;
 --   drop function if exists supplier_day(uuid, text), supplier_say(uuid, text, jsonb), supplier_open(text, text), supplier_open_who(text),
 --     answer_supplier_question(bigint, boolean, numeric), decide_supplier_price(bigint, boolean), invite_supplier(uuid, text),
---     new_supplier_pin(uuid, text), suppliers_in_app(uuid);
+--     new_supplier_pin(uuid, text), suppliers_in_app(uuid), supplier_phones(uuid, text);
 --   delete from push_outbox where to_supplier is not null;
 --   (the new tables and columns can stay: nothing else reads them)
 -- ---------------------------------------------------------------------
@@ -83,7 +84,7 @@ create table if not exists supplier_push_subscriptions (
   app_build int,                                 -- as push_subscriptions.app_build (0184): 3 draws the answer button
   session_id bigint references supplier_sessions(id) on delete cascade,   -- signing out takes its pushes away
   created_at timestamptz not null default now(),
-  foreign key (shop_id, supplier_id) references supplier_accounts(shop_id, supplier_id) on update cascade on delete cascade,
+  foreign key (shop_id, supplier_id) references supplier_accounts(shop_id, supplier_id) on delete cascade deferrable initially deferred,
   constraint supplier_push_one_way check (
     (platform = 'web' and endpoint is not null and p256dh is not null and auth_key is not null)
     or (platform <> 'web' and push_token is not null))
@@ -91,6 +92,13 @@ create table if not exists supplier_push_subscriptions (
 create index if not exists supplier_push_subscriptions_idx on supplier_push_subscriptions(shop_id, supplier_id);
 alter table supplier_push_subscriptions enable row level security;
 revoke all on supplier_push_subscriptions from public, anon, authenticated;
+
+-- merge_suppliers (0145) moves these one table at a time, so folding into a
+-- supplier with no account broke 0132's keys half-way. They are checked at the
+-- end of the write now.
+alter table supplier_sessions alter constraint supplier_sessions_shop_id_supplier_id_fkey deferrable initially deferred;
+alter table supplier_answers alter constraint supplier_answers_shop_id_supplier_id_fkey deferrable initially deferred;
+alter table supplier_proposals alter constraint supplier_proposals_shop_id_supplier_id_fkey deferrable initially deferred;
 
 -- One outbox for every push (0120): a row can now be for one supplier.
 alter table push_outbox add column if not exists to_supplier text;
@@ -116,6 +124,7 @@ create table if not exists supplier_asks (
   items jsonb not null default '[]'::jsonb,      -- [{id, qty}]
   off_at timestamptz
 );
+alter table supplier_asks add column if not exists off_trip text;   -- the trip that took it
 create index if not exists supplier_asks_idx on supplier_asks(shop_id, supplier_id, order_id, id desc);
 alter table supplier_asks enable row level security;
 revoke all on supplier_asks from public, anon, authenticated;
@@ -175,7 +184,7 @@ language sql stable security definer set search_path = public as $$
   select coalesce((
     select btrim(coalesce(p.name, '')) || coalesce(' ' || nullif((
         select string_agg(c.value, ' / ' order by c.ordinality)
-          from jsonb_each_text(case when p_variant ~ '^\d+$' and jsonb_typeof(p.variants -> p_variant::int -> 'combo') = 'object'
+          from jsonb_each_text(case when p_variant ~ '^\d{1,6}$' and jsonb_typeof(p.variants -> p_variant::int -> 'combo') = 'object'
                                     then p.variants -> p_variant::int -> 'combo' else '{}'::jsonb end) with ordinality c), ''), '')
       from products p where p.shop_id = p_shop and p.id = p_product and btrim(coalesce(p.name, '')) <> ''),
     nullif(btrim(coalesce(p_said, '')), ''), 'An item')
@@ -208,6 +217,21 @@ create or replace function ow_sup_first(p text[]) returns text
 language sql immutable as $$ select p[1] || case when array_length(p, 1) > 1 then ' +' || (array_length(p, 1) - 1) || ' more' else '' end $$;
 create or replace function ow_sup_n(p numeric) returns text
 language sql immutable as $$ select trim_scale(p)::text $$;
+-- What a supplier types, and what old records hold: a figure we can use, or
+-- null. Never NaN, never endless, never past what one item or one yard could be.
+create or replace function ow_sup_price(v text) returns numeric
+language sql immutable as $$ select case when ow_num(v) >= 0.5 and ow_num(v) <= 1000000000 then round(ow_num(v)) end $$;
+create or replace function ow_sup_count(v text) returns numeric
+language sql immutable as $$ select case when ow_num(v) >= 0 and ow_num(v) <= 10000000 then ow_num(v) end $$;
+create or replace function ow_sup_big(v text) returns bigint
+language sql immutable as $$ select case when abs(ow_num(v)) < 9000000000000000000 then ow_num(v)::bigint end $$;
+create or replace function ow_sup_date(v text) returns date
+language plpgsql stable as $$
+begin
+  if v !~ '^\d{4}-\d{2}-\d{2}' then return null; end if;
+  return left(v, 10)::date;
+exception when others then return null;
+end $$;
 create or replace function ow_sup_iso(p timestamptz) returns text
 language sql immutable as $$ select to_char(p at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') $$;
 create or replace function ow_sup_on(p timestamptz) returns date
@@ -331,18 +355,21 @@ language sql immutable as $$ select md5(p_at || '|' || (select string_agg(x, '|'
 
 create or replace function ow_sup_ask(p_shop uuid, p_supplier text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare o record; lines jsonb; said jsonb;
+declare o record; lines jsonb; said jsonb; shown text[];
 begin
   select count(*) as n, max(x.asked_at) as asked_at, max(x.at) as at, bool_and(x.again) as again, max(x.ans_at) as ans_at, bool_and(x.ans is not null) as answered,
          (array_agg(x.asker order by x.at desc) filter (where x.asker is not null))[1] as asker into o from ow_sup_ask_orders(p_shop, p_supplier) x;
   if o.n = 0 then return null; end if;
-  -- One item once, with its quantities added, in the order first asked.
-  select jsonb_agg(jsonb_build_object('item', jsonb_build_object('id', y.id, 'name', y.name, 'unit', y.unit), 'qty', y.qty, 'price', y.price) order by y.k),
-         jsonb_agg(jsonb_build_object('itemId', y.id, 'have', y.have, 'price', y.said) order by y.k) into lines, said
-    from (select l ->> 'id' as id, min(l ->> 'name') as name, min(l ->> 'unit') as unit, sum(ow_num(l ->> 'qty')) as qty, max(ow_num(l ->> 'price')) as price,
-                 sum(ow_num(l ->> 'have')) as have, coalesce(max(ow_num(l ->> 'said')) filter (where ow_num(l ->> 'have') > 0), max(ow_num(l ->> 'price'))) as said, min(x.order_id * 1000 + n) as k
-            from ow_sup_ask_orders(p_shop, p_supplier) x, jsonb_array_elements(coalesce(x.ans, x.lines)) with ordinality e(l, n) group by 1) y;
-  return jsonb_build_object('ref', ow_sup_ref(o.asked_at, (select array_agg((l -> 'item' ->> 'id') || ':' || ow_sup_n(ow_num(l ->> 'qty')) || ':' || (l ->> 'price')) from jsonb_array_elements(lines) l)), 'by', ow_sup_who(p_shop, o.asker, 'Buyer'), 'at', ow_sup_iso(o.at), 'again', o.again, 'lines', lines)
+  -- One item once, with its quantities added, in the order first asked. Two
+  -- orders at two prices are two lines, so the total they say yes to is the one
+  -- recorded: the first keeps the item's id, the next is id@price.
+  select jsonb_agg(jsonb_build_object('item', jsonb_build_object('id', y.key, 'name', y.name, 'unit', y.unit), 'qty', y.qty, 'price', y.price) order by y.k),
+         jsonb_agg(jsonb_build_object('itemId', y.key, 'have', y.have, 'price', y.said) order by y.k), array_agg(y.id || ':' || ow_sup_n(y.qty) || ':' || y.price) into lines, said, shown
+    from (select g.*, case when row_number() over (partition by g.id order by g.k) = 1 then g.id else g.id || '@' || g.price end as key
+            from (select l ->> 'id' as id, ow_num(l ->> 'price') as price, min(l ->> 'name') as name, min(l ->> 'unit') as unit, sum(ow_num(l ->> 'qty')) as qty,
+                         sum(ow_num(l ->> 'have')) as have, coalesce(max(ow_num(l ->> 'said')) filter (where ow_num(l ->> 'have') > 0), ow_num(l ->> 'price')) as said, min(x.order_id * 1000 + n) as k
+                    from ow_sup_ask_orders(p_shop, p_supplier) x, jsonb_array_elements(coalesce(x.ans, x.lines)) with ordinality e(l, n) group by l ->> 'id', ow_num(l ->> 'price'), l ->> 'price') g) y;
+  return jsonb_build_object('ref', ow_sup_ref(o.asked_at, shown), 'by', ow_sup_who(p_shop, o.asker, 'Buyer'), 'at', ow_sup_iso(o.at), 'again', o.again, 'lines', lines)
       -- Before the trip only their terms can say it: days to pay is later, none is cash. Not on file: not said.
       || coalesce((select jsonb_build_object('pays', case when s.terms_days > 0 then 'later' else 'cash' end) from suppliers s where s.shop_id = p_shop and s.id = p_supplier and s.terms_days is not null), '{}'::jsonb)
       || case when o.answered then jsonb_build_object('answered', jsonb_build_object('at', ow_sup_iso(o.ans_at), 'canChange', true, 'lines', said)) else '{}'::jsonb end;
@@ -383,14 +410,19 @@ language sql stable security definer set search_path = public as $$
    where x.status = 'open' or x.answered_at > now() - interval '14 days' $$;
 
 -- A trip's lines by item: asked, what they say is ready, what the Buyer took, what the yard counted.
+-- An item asked at two prices is two lines here too, with the ask's own ids.
+drop function if exists ow_sup_trip_lines(collection_trips);
 create or replace function ow_sup_trip_lines(t collection_trips)
-returns table (k bigint, item jsonb, name text, asked numeric, ready numeric, got numeric, yard numeric, price numeric)
+returns table (k bigint, item jsonb, name text, asked numeric, ready numeric, got numeric, yard numeric, price numeric, worth numeric)
 language sql stable security definer set search_path = public as $$
-  select min(n), min(i::text)::jsonb, min(i ->> 'name'), sum(coalesce(ow_num(l ->> 'qty'), 0)),
-         max((select ow_num(r ->> 'qty') from jsonb_array_elements(ow_sup_arr(t.ready -> 'lines')) r where r ->> 'itemId' = i ->> 'id' limit 1)),
-         sum(ow_num(l ->> 'gotQty')), sum(ow_num(l ->> 'yardQty')), round(max(coalesce(nullif(ow_num(l ->> 'gotPrice'), 0), ow_num(l ->> 'expectedPrice'), 0)))
-    from jsonb_array_elements(ow_sup_arr(t.lines)) with ordinality x(l, n), lateral ow_sup_item(t.shop_id, l ->> 'productId', l ->> 'variantIdx', l ->> 'productName', l ->> 'unit') i
-   group by i ->> 'id' $$;
+  select y.k, y.i || jsonb_build_object('id', y.key), y.i ->> 'name', y.asked, (select ow_num(r ->> 'qty') from jsonb_array_elements(ow_sup_arr(t.ready -> 'lines')) r where r ->> 'itemId' = y.key limit 1),
+         y.got, y.yard, y.price, y.worth
+    from (select g.*, case when row_number() over (partition by g.id order by g.k) = 1 then g.id else g.id || '@' || g.ep end as key
+            from (select i ->> 'id' as id, e.ep, min(n) as k, min(i::text)::jsonb as i, sum(coalesce(ow_num(l ->> 'qty'), 0)) as asked, sum(ow_num(l ->> 'gotQty')) as got, sum(ow_num(l ->> 'yardQty')) as yard,
+                         round(max(e.p)) as price, round(sum(coalesce(ow_num(l ->> 'gotQty'), 0) * e.p)) as worth
+                    from jsonb_array_elements(ow_sup_arr(t.lines)) with ordinality x(l, n), lateral ow_sup_item(t.shop_id, l ->> 'productId', l ->> 'variantIdx', l ->> 'productName', l ->> 'unit') i,
+                         lateral (select round(coalesce(ow_num(l ->> 'expectedPrice'), 0)) as ep, coalesce(nullif(ow_num(l ->> 'gotPrice'), 0), ow_num(l ->> 'expectedPrice'), 0) as p) e
+                   group by i ->> 'id', e.ep) g) y $$;
 -- Taken: handed in, or paid for at the stall (pay.amount written as the Buyer leaves it).
 create or replace function ow_sup_taken(t collection_trips) returns timestamptz
 language sql stable as $$
@@ -429,7 +461,7 @@ create or replace function ow_sup_bill_no(b purchase_invoices) returns text
 language sql immutable as $$ select coalesce(nullif(btrim(b.payload ->> 'supplierRef'), ''), lpad(b.id::text, greatest(4, length(b.id::text)), '0')) $$;
 create or replace function ow_sup_due(b purchase_invoices) returns date
 language sql stable security definer set search_path = public as $$
-  select coalesce(case when b.payload ->> 'dueDate' ~ '^\d{4}-\d{2}-\d{2}' then left(b.payload ->> 'dueDate', 10)::date end,
+  select coalesce(ow_sup_date(b.payload ->> 'dueDate'),
                   b.date + (select s.terms_days from suppliers s where s.shop_id = b.shop_id and s.id = b.payload ->> 'supplierId')) $$;
 create or replace function ow_sup_goods(p_shop uuid, p_items jsonb)
 returns table (k bigint, item jsonb, qty numeric, price numeric)
@@ -446,8 +478,8 @@ create or replace function ow_sup_payments(p_shop uuid, p_supplier text)
 returns table (id text, bill_id bigint, bill_no text, amount numeric, day date, at timestamptz, how text, txn text, by jsonb, what text)
 language sql stable security definer set search_path = public as $$
   select b.id || ':' || coalesce('c' || nullif(e ->> 'cashTxnId', ''), n::text), case when g.left_goods then null else b.id end, case when g.left_goods then null else ow_sup_bill_no(b) end,
-         round(ow_num(e ->> 'amount')), coalesce(c.date, left(e ->> 'date', 10)::date, b.date),
-         case when c.time ~ '^\d{2}:\d{2}' then (c.date + left(c.time, 5)::time) at time zone ow_shop_tz() end,
+         round(ow_num(e ->> 'amount')), coalesce(c.date, ow_sup_date(e ->> 'date'), b.date),
+         case when c.time ~ '^([01]\d|2[0-3]):[0-5]\d' then (c.date + left(c.time, 5)::time) at time zone ow_shop_tz() end,
          initcap(ow_account_word(coalesce(c.account, e ->> 'account'))),
          case when ow_account_word(coalesce(c.account, e ->> 'account')) <> 'cash' then coalesce(nullif(btrim(e ->> 'ref'), ''), nullif(btrim(c.ref), '')) end,
          ow_sup_who(p_shop, ow_uuid(c.entered_by), 'Accounts'),
@@ -556,7 +588,8 @@ begin
         union all
         select jsonb_strip_nulls(jsonb_build_object('kind', case when x.kind = 'price' then 'price' else 'offer' end, 'with', ow_sup_who(p_shop, null, 'Sourcing'),
                  'item', case when x.kind = 'new' then jsonb_build_object('id', 'offer:' || x.id, 'name', x.payload ->> 'name', 'unit', '') else ow_sup_item(p_shop, x.product_id, p.variant_idx, null, p.unit) end,
-                 'was', case when x.kind = 'price' then round(ow_price_row_cost(p.tiers, p.retail, p.wholesale)) end, 'price', ow_sup_said(x), 'at', ow_sup_iso(x.created_at)))
+                 'was', case when x.kind = 'price' then round(ow_price_row_cost(p.tiers, p.retail, p.wholesale)) end, 'price', ow_sup_said(x),
+                 'from', case when x.kind = 'price' and ow_num(x.payload -> 'said' ->> 'from') > 1 then ow_num(x.payload -> 'said' ->> 'from') end, 'at', ow_sup_iso(x.created_at)))
           from supplier_proposals x left join prices p on p.shop_id = p_shop and p.id = x.price_id where x.shop_id = p_shop and x.supplier_id = p_supplier and x.status = 'pending' and x.kind <> 'still'
         union all
         select jsonb_build_object('kind', 'item', 'with', ow_sup_who(p_shop, null, 'Sourcing'), 'item', jsonb_build_object('id', l.id, 'name', l.name, 'unit', l.unit), 'price', l.price, 'at', ow_sup_iso(l.quoted))
@@ -565,7 +598,7 @@ begin
         select jsonb_build_object('kind', 'question', 'with', ow_sup_who(p_shop, null, case q.task when 'bill.record' then 'Accounts' else 'Buyer' end), 'at', ow_sup_iso(q.at))
           from supplier_questions q where q.shop_id = p_shop and q.supplier_id = p_supplier and q.status = 'open') z),
     'done', (select coalesce(jsonb_agg(jsonb_build_object('pickupId', t.id, 'item', l.item, 'qty', coalesce(l.yard, 0), 'of', l.asked,
-                 'amount', case when t.assigned_worker_id = '__supplier__' then coalesce(l.yard, 0) * l.price when n.lines = 1 then ow_trip_paid(t) else round(coalesce(l.got, 0) * l.price) end,
+                 'amount', case when t.assigned_worker_id = '__supplier__' then coalesce(l.yard, 0) * l.price when n.lines = 1 then ow_trip_paid(t) else l.worth end,
                  'how', case when t.assigned_worker_id = '__supplier__' or ow_trip_paid(t) = 0 then 'Later' else 'Cash' end) order by t.yard_checked_at, l.k), '[]'::jsonb)
                from collection_trips t, lateral (select jsonb_array_length(ow_sup_arr(t.lines)) as lines) n, ow_sup_trip_lines(t) l
               where t.shop_id = p_shop and t.supplier_id = p_supplier and not coalesce(t.voided, false) and t.status = 'confirmed' and ow_sup_on(coalesce(t.yard_checked_at, t.confirmed_at)) = ow_today()),
@@ -651,9 +684,10 @@ declare
   take numeric;
   have numeric;
   price numeric;
+  price_said numeric;
+  it text;
   words text;
   fresh jsonb;
-  pr prices%rowtype;
   same bigint[] := '{}';
   ref jsonb;
 begin
@@ -665,32 +699,42 @@ begin
   if ask ->> 'ref' is distinct from p_say ->> 'ref' then return ow_sup_no('changed', (ask -> 'by' ->> 'name') || ' changed it. Look again'); end if;
   for l in select e from jsonb_array_elements(ask -> 'lines') e loop
     select e into s from jsonb_array_elements(ow_sup_arr(p_say -> 'lines')) e where e ->> 'itemId' = l -> 'item' ->> 'id' limit 1;
-    have := least(ow_num(l ->> 'qty'), ow_num(s ->> 'have'));
-    price := round(coalesce(ow_num(s ->> 'price'), ow_num(l ->> 'price')));
-    if have is null or have < 0 then return ow_sup_no(null, 'How many do you have?'); end if;
-    if have > 0 and not (price > 0) then return ow_sup_no(null, 'Type the price'); end if;
+    -- Every line is answered, in a figure we can read: nothing left out is a yes.
+    have := ow_sup_count(s ->> 'have');
+    if have is null then return ow_sup_no(null, 'How many do you have?'); end if;
+    have := least(ow_num(l ->> 'qty'), have);
+    price := case when s ->> 'price' is null then ow_num(l ->> 'price') else ow_sup_price(s ->> 'price') end;
+    if have > 0 and not coalesce(price > 0, false) then return ow_sup_no(null, 'Type the price'); end if;
+    price_said := price;
+    it := regexp_replace(l -> 'item' ->> 'id', '@\d+$', '');
     if have = 0 then
       price := ow_num(l ->> 'price');
       diff := diff || jsonb_build_object('word', 'Out', 'text', l -> 'item' ->> 'name');
     else
       if price <> ow_num(l ->> 'price') then
-        diff := diff || jsonb_build_object('word', 'New price', 'text', (l -> 'item' ->> 'name') || ' ' || ow_money(price) || case when ow_num(l ->> 'price') > 0 then ' (' || ow_money(ow_num(l ->> 'price')) || ')' else '' end, 'id', l -> 'item' ->> 'id', 'price', price);
+        diff := diff || jsonb_build_object('word', 'New price', 'text', (l -> 'item' ->> 'name') || ' ' || ow_money(price) || case when ow_num(l ->> 'price') > 0 then ' (' || ow_money(ow_num(l ->> 'price')) || ')' else '' end, 'id', it, 'price', price);
+      else
+        -- Yes at the price on our list is that price confirmed; a new one is Sourcing's to know.
+        same := same || array(select p.id from prices p where p.shop_id = p_shop and p.supplier_id = p_supplier and ow_sup_id(p.product_id, p.variant_idx, '') = it
+                                 and round(ow_price_row_cost(p.tiers, p.retail, p.wholesale)) = price_said order by p.id limit 1);
       end if;
       if have < ow_num(l ->> 'qty') then
         diff := diff || jsonb_build_object('word', 'Short', 'text', ow_sup_n(have) || ' of ' || ow_sup_n(ow_num(l ->> 'qty')) || ' ' || (l -> 'item' ->> 'name'));
       end if;
     end if;
-    given := given || jsonb_build_object(l -> 'item' ->> 'id', jsonb_build_object('left', have, 'price', price));
+    -- By item and the price shown, which is that order line's own.
+    given := given || jsonb_build_object(it || '@' || (l ->> 'price'), jsonb_build_object('left', have, 'price', price));
   end loop;
   words := coalesce(ow_sup_words(diff), case when jsonb_array_length(ask -> 'lines') > 1 then 'Yes · all ' || jsonb_array_length(ask -> 'lines')
                                             else 'Yes · ' || ow_sup_n(ow_num(ask -> 'lines' -> 0 ->> 'qty')) || ' ' || (ask -> 'lines' -> 0 -> 'item' ->> 'name') end);
   for o in select * from ow_sup_ask_orders(p_shop, p_supplier) x order by x.order_id loop
     ch := '[]'::jsonb;
     for l in select e from jsonb_array_elements(o.lines) e loop
-      s := given -> (l ->> 'id');
+      it := (l ->> 'id') || '@' || (l ->> 'price');
+      s := given -> it;
       take := least(ow_num(l ->> 'qty'), ow_num(s ->> 'left'));
-      given := jsonb_set(given, array[l ->> 'id', 'left'], to_jsonb(ow_num(s ->> 'left') - take));
-      ch := ch || jsonb_build_object('lineId', case when l ->> 'lineId' ~ '^\d+$' then to_jsonb((l ->> 'lineId')::bigint) else l -> 'lineId' end, 'have', take, 'price', ow_num(s ->> 'price'), 'q', l -> 'qty', 'p', l -> 'price');
+      given := jsonb_set(given, array[it, 'left'], to_jsonb(ow_num(s ->> 'left') - take));
+      ch := ch || jsonb_build_object('lineId', case when l ->> 'lineId' ~ '^\d{1,18}$' then to_jsonb((l ->> 'lineId')::bigint) else l -> 'lineId' end, 'have', take, 'price', ow_num(s ->> 'price'), 'q', l -> 'qty', 'p', l -> 'price');
     end loop;
     insert into supplier_answers (shop_id, order_id, supplier_id, state, terms, changes, note)
          select p_shop, o.order_id, p_supplier, z.st, o.terms, case when z.st = 'short' then (select jsonb_agg(c - 'q' - 'p') from jsonb_array_elements(ch) c) else '[]'::jsonb end, case when z.st = 'confirmed' then '' else left(coalesce(ow_sup_words(diff), ''), 300) end
@@ -698,13 +742,6 @@ begin
   end loop;
   ref := jsonb_build_object('table', 'suppliers', 'id', p_supplier);
   perform ow_sup_tell(p_shop, p_supplier, 'supplier.answered', words, null, 'supplier.confirm', ref, 'supsaid:' || p_supplier || ':' || p_key);
-  -- Yes at the listed price is that price confirmed; a new one is Sourcing's to know.
-  for l in select e from jsonb_array_elements(ask -> 'lines') e loop
-    s := given -> (l -> 'item' ->> 'id');
-    select * into pr from prices p where p.shop_id = p_shop and p.supplier_id = p_supplier and ow_sup_id(p.product_id, p.variant_idx, '') = l -> 'item' ->> 'id' order by p.id limit 1;
-    if pr.id is not null and s -> 'price' = l -> 'price' and round(ow_price_row_cost(pr.tiers, pr.retail, pr.wholesale)) = ow_num(s ->> 'price')
-       and not exists (select 1 from jsonb_array_elements(diff) d where d ->> 'word' = 'Out' and d ->> 'text' = l -> 'item' ->> 'name') then same := same || pr.id; end if;
-  end loop;
   perform ow_sup_confirm(p_shop, p_supplier, same);
   select jsonb_agg(d) into fresh from jsonb_array_elements(diff) d where d ->> 'word' = 'New price';
   if fresh is not null then
@@ -777,8 +814,8 @@ declare
   said jsonb := '[]'::jsonb;
   ids bigint[] := '{}';
   r prices%rowtype;
-  p numeric := round(ow_num(p_say ->> 'price'));
-  from_n numeric := floor(ow_num(p_say ->> 'from'));
+  p numeric := ow_sup_price(p_say ->> 'price');
+  from_n numeric := floor(ow_sup_count(p_say ->> 'from'));
   t collection_trips%rowtype;
   lead sourcing_leads%rowtype;
   nm text; words text; n numeric; m numeric; pid bigint;
@@ -799,9 +836,9 @@ begin
     if ask is null then no := ow_sup_no('gone', (ow_sup_who(p_shop, null, 'Sourcing') ->> 'name') || ' has these now');
     elsif ask ->> 'ref' is distinct from p_say ->> 'ref' then no := ow_sup_no('changed', (ask -> 'by' ->> 'name') || ' changed it. Look again');
     elsif exists (select 1 from jsonb_array_elements(ask -> 'lines') a left join jsonb_array_elements(ow_sup_arr(p_say -> 'lines')) s on s ->> 'priceId' = a ->> 'priceId'
-                   where coalesce(s ->> 'out', '') <> 'true' and not coalesce(round(ow_num(s ->> 'price')) > 0, false)) then no := ow_sup_no(null, 'Type the price');
+                   where coalesce(s ->> 'out', '') <> 'true' and ow_sup_price(s ->> 'price') is null) then no := ow_sup_no(null, 'Type the price');
     else
-      for l in select a || jsonb_build_object('said', round(ow_num(s ->> 'price')), 'out', coalesce(s ->> 'out', '') = 'true')
+      for l in select a || jsonb_build_object('said', ow_sup_price(s ->> 'price'), 'out', coalesce(s ->> 'out', '') = 'true')
                  from jsonb_array_elements(ask -> 'lines') a join jsonb_array_elements(ow_sup_arr(p_say -> 'lines')) s on s ->> 'priceId' = a ->> 'priceId' loop
         select * into r from prices where shop_id = p_shop and supplier_id = p_supplier and id = (l ->> 'priceId')::bigint;
         nm := l -> 'item' ->> 'name';
@@ -879,7 +916,7 @@ begin
   elsif kind = 'ready' then
     select * into t from collection_trips x where x.shop_id = p_shop and x.supplier_id = p_supplier and x.id = p_say ->> 'pickupId' for update;
     if t.id is null or coalesce(t.voided, false) or t.status <> 'collecting' or ow_sup_taken(t) is not null then no := ow_sup_no('gone', 'That pickup is not on now');
-    elsif exists (select 1 from ow_sup_trip_lines(t) x left join jsonb_array_elements(ow_sup_arr(p_say -> 'lines')) s on s ->> 'itemId' = x.item ->> 'id' where not coalesce(ow_num(s ->> 'qty') >= 0, false)) then no := ow_sup_no(null, 'How many are ready?');
+    elsif exists (select 1 from ow_sup_trip_lines(t) x left join jsonb_array_elements(ow_sup_arr(p_say -> 'lines')) s on s ->> 'itemId' = x.item ->> 'id' where ow_sup_count(s ->> 'qty') is null) then no := ow_sup_no(null, 'How many are ready?');
     else
       select jsonb_agg(jsonb_build_object('itemId', x.item ->> 'id', 'qty', least(x.asked, ow_num(s ->> 'qty'))) order by x.k), sum(least(x.asked, ow_num(s ->> 'qty'))), sum(x.asked) into l, n, m
         from ow_sup_trip_lines(t) x join jsonb_array_elements(p_say -> 'lines') s on s ->> 'itemId' = x.item ->> 'id';
@@ -926,17 +963,17 @@ begin
             from (select * from supplier_answers x where x.shop_id = k.shop_id and x.supplier_id = k.supplier_id and x.order_id = k.order_id and x.at >= k.at order by x.id desc limit 1) a,
                  ow_sup_lines(old.shop_id, old.payload, k.supplier_id) l group by l.id) z;
         -- Said over all they were asked for: what other orders of theirs still want is not "not needed".
-        select array_agg(case when z.left_n + z.rest = 0 then z.name else ow_sup_n(z.want - z.left_n) || ' of ' || ow_sup_n(z.want + z.rest) || ' ' || z.name end order by z.o) filter (where z.left_n < z.want),
-               (jsonb_agg(jsonb_build_object('item', jsonb_build_object('id', z.id, 'name', z.name, 'unit', z.unit), 'qty', z.want - z.left_n) order by z.o) filter (where z.left_n < z.want)) -> 0,
+        select array_agg(case when z.left_n + z.rest = 0 then z.name else ow_sup_n(z.want - z.left_n) || ' of ' || ow_sup_n(z.want + z.rest) || ' ' || z.name end order by z.o) filter (where z.left_n < z.want and z.name is not null),
+               (jsonb_agg(jsonb_build_object('item', jsonb_build_object('id', z.id, 'name', z.name, 'unit', z.unit), 'qty', z.want - z.left_n) order by z.o) filter (where z.left_n < z.want and z.name is not null)) -> 0,
                coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'qty', least(z.asked, z.left_n)) order by z.o) filter (where z.left_n > 0), '[]'::jsonb)
           into gone, first_gone, left_items
           from (select i ->> 'id' as id, o, ow_num(i ->> 'qty') as asked, least(ow_num(i ->> 'qty'), coalesce(ow_num(had ->> (i ->> 'id')), ow_num(i ->> 'qty'))) as want,
                        case when ow_sup_live(new) then coalesce((select sum(l.qty) from ow_sup_lines(new.shop_id, new.payload, k.supplier_id) l where l.id = i ->> 'id'), 0) else 0 end as left_n,
                        coalesce((select sum(ow_num(l ->> 'have')) from ow_sup_asked(k.shop_id, k.supplier_id) y, jsonb_array_elements(coalesce(y.ans, (select jsonb_agg(f || jsonb_build_object('have', f -> 'qty')) from jsonb_array_elements(y.lines) f))) l
                                   where y.order_id <> new.id and not y.shut and l ->> 'id' = i ->> 'id'), 0) as rest,
-                       (select min(l.name) from ow_sup_lines(old.shop_id, old.payload, k.supplier_id) l where l.id = i ->> 'id') as name,
+                       (select min(l.name) from ow_sup_lines(old.shop_id, old.payload, k.supplier_id) l where l.id = i ->> 'id') as name,   -- null: just moved here from a supplier folded in (0145)
                        (select min(l.unit) from ow_sup_lines(old.shop_id, old.payload, k.supplier_id) l where l.id = i ->> 'id') as unit
-                  from jsonb_array_elements(k.items) with ordinality x(i, o)) z where z.name is not null;
+                  from jsonb_array_elements(k.items) with ordinality x(i, o)) z;
         if left_items is distinct from k.items then update supplier_asks set items = left_items where id = k.id; end if;
         if gone is not null then
           perform ow_push_supplier(new.shop_id, k.supplier_id, 'supplier.ask.changed', 'Not needed · ' || ow_sup_first(gone),
@@ -948,12 +985,12 @@ begin
     end loop;
   end if;
   if jsonb_typeof(new.payload -> 'supplierConfirms') is distinct from 'object' or not ow_sup_live(new) then return null; end if;
-  for sid, ms in select e.key, ow_num(e.value ->> 'askedAt')::bigint from jsonb_each(new.payload -> 'supplierConfirms') e where ow_num(e.value ->> 'askedAt') > 0 loop
+  for sid, ms in select e.key, ow_sup_big(e.value ->> 'askedAt') from jsonb_each(new.payload -> 'supplierConfirms') e where ow_sup_big(e.value ->> 'askedAt') > 0 loop
     begin
       if tg_op = 'UPDATE' and ow_num(old.payload -> 'supplierConfirms' -> sid ->> 'askedAt') is not distinct from ms then continue; end if;
       continue when not exists (select 1 from ow_sup_lines(new.shop_id, new.payload, sid));
       select * into k from supplier_asks a where a.shop_id = new.shop_id and a.supplier_id = sid and a.order_id = new.id order by a.id desc limit 1;
-      continue when k.asked_at = ms;
+      continue when exists (select 1 from supplier_asks a where a.shop_id = new.shop_id and a.supplier_id = sid and a.order_id = new.id and a.asked_at = ms);
       insert into supplier_asks (shop_id, supplier_id, order_id, asked_at, asked_by, terms, items, again)
            select new.shop_id, sid, new.id, ms, auth.uid(), ow_supplier_terms(new.payload -> 'items', sid), jsonb_agg(jsonb_build_object('id', z.id, 'qty', z.n) order by z.o),
                   -- Again: asked before, and not a yes since.
@@ -961,7 +998,7 @@ begin
              from (select l.id, sum(l.qty) as n, min(l.ord) as o from ow_sup_lines(new.shop_id, new.payload, sid) l group by l.id) z;
       -- The Buyer's Ask is one tap for every order of theirs still open, written one order at a time with one askedAt
       -- (src/core/buyer/supabase/write.ts ask). So the first of them says the whole ask, and the rest say nothing.
-      select count(distinct l.id) as n, sum(l.qty * l.price) as total, jsonb_agg(jsonb_build_object('id', l.id, 'qty', l.qty, 'price', l.price)) as lines, bool_and(coalesce(a.again or (q.id <> new.id and a.asked_at <> ms), false)) as again into s
+      select count(distinct (l.id, l.price)) as n, sum(l.qty * l.price) as total, jsonb_agg(jsonb_build_object('id', l.id, 'qty', l.qty, 'price', l.price)) as lines, bool_and(coalesce(a.again or (q.id <> new.id and a.asked_at <> ms), false)) as again into s
         from saved_quotes q cross join lateral ow_sup_lines(q.shop_id, q.payload, sid) l
              left join lateral (select x.again, x.asked_at, x.off_at from supplier_asks x where x.shop_id = q.shop_id and x.supplier_id = sid and x.order_id = q.id order by x.id desc limit 1) a on true
        where q.shop_id = new.shop_id and q.status = 'draft' and ow_sup_live(q) and a.off_at is null
@@ -971,7 +1008,7 @@ begin
       perform ow_push_supplier(new.shop_id, sid, 'supplier.ask',
         (ow_sup_who(new.shop_id, auth.uid(), 'Buyer') ->> 'name') || case when s.again then ' asks again · ' else ' asks · ' end || s.n || case when s.n = 1 then ' item' else ' items' end
           || case when not s.again and s.total > 0 then ' · ' || ow_money(s.total) else '' end,
-        jsonb_build_object('ref', ow_sup_ref(ms, (select array_agg(z.id || ':' || ow_sup_n(z.n) || ':' || z.p) from (select l ->> 'id' as id, sum(ow_num(l ->> 'qty')) as n, max(ow_num(l ->> 'price')) as p from jsonb_array_elements(s.lines) l group by 1) z))), 'supask:' || sid || ':' || ms,
+        jsonb_build_object('ref', ow_sup_ref(ms, (select array_agg(z.id || ':' || ow_sup_n(z.n) || ':' || z.p) from (select l ->> 'id' as id, sum(ow_num(l ->> 'qty')) as n, ow_num(l ->> 'price') as p from jsonb_array_elements(s.lines) l group by 1, 3) z))), 'supask:' || sid || ':' || ms,
         jsonb_build_array(jsonb_build_object('id', 'yes', 'label', case when s.n = 1 then 'Yes' else 'Yes · all ' || s.n end)));
     exception when others then
       raise notice 'push (supplier ask): % (%)', sqlerrm, sqlstate;
@@ -987,11 +1024,21 @@ create trigger saved_quotes_ow_supplier after insert or update on saved_quotes f
 
 -- What is asked already, for orders still in Checking.
 insert into supplier_asks (shop_id, supplier_id, order_id, asked_at, at, terms, items)
-select q.shop_id, e.key, q.id, ow_num(e.value ->> 'askedAt')::bigint, least(now(), coalesce(ow_ts(e.value ->> 'askedAt'), now())), ow_supplier_terms(q.payload -> 'items', e.key),
+select q.shop_id, e.key, q.id, ow_sup_big(e.value ->> 'askedAt'), least(now(), coalesce(ow_ts(e.value ->> 'askedAt'), now())), ow_supplier_terms(q.payload -> 'items', e.key),
        (select jsonb_agg(jsonb_build_object('id', z.id, 'qty', z.n) order by z.o) from (select l.id, sum(l.qty) as n, min(l.ord) as o from ow_sup_lines(q.shop_id, q.payload, e.key) l group by l.id) z)
   from saved_quotes q, jsonb_each(case when jsonb_typeof(q.payload -> 'supplierConfirms') = 'object' then q.payload -> 'supplierConfirms' else '{}'::jsonb end) e
- where q.status = 'draft' and ow_sup_live(q) and ow_num(e.value ->> 'askedAt') > 0 and exists (select 1 from ow_sup_lines(q.shop_id, q.payload, e.key))
+ where q.status = 'draft' and ow_sup_live(q) and ow_sup_big(e.value ->> 'askedAt') > 0 and exists (select 1 from ow_sup_lines(q.shop_id, q.payload, e.key))
    and not exists (select 1 from supplier_asks a where a.shop_id = q.shop_id and a.supplier_id = e.key and a.order_id = q.id);
+
+-- The supplier's turn (supplier_say holds the same one), for a write of the shop's
+-- own. The shop never waits long for it, and never fails: a wait past 0.9 s is
+-- given up before the database would call it a deadlock (1 s).
+create or replace function ow_sup_turn(p_shop uuid, p_supplier text) returns void
+language plpgsql security definer set search_path = public set lock_timeout = '900ms' as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('ow:sup:' || p_shop), hashtext(p_supplier));
+exception when lock_not_available or deadlock_detected then null;
+end $$;
 
 -- The trip: coming, not today, collected and paid, checked in.
 create or replace function collection_trips_ow_supplier() returns trigger
@@ -1006,9 +1053,19 @@ begin
   if tg_op = 'UPDATE' then was_on := not coalesce(old.voided, false) and old.status in ('collecting', 'collected', 'confirmed'); end if;
   select ow_sup_first(array_agg(l.name || ' ' || ow_sup_n(l.asked) order by l.k)), (jsonb_agg(jsonb_build_object('item', l.item, 'qty', l.asked) order by l.k)) -> 0, sum(l.asked) into goods, one, n from ow_sup_trip_lines(new) l;
   if on_way is distinct from was_on then
-    select array_agg(distinct ow_num(l ->> 'orderId')::bigint) into oids from jsonb_array_elements(ow_sup_arr(new.lines)) l where ow_num(l ->> 'orderId') is not null;
-    -- From here an answer is too late (S7); a pickup put off opens it again.
-    update supplier_asks set off_at = case when on_way then now() end where shop_id = new.shop_id and supplier_id = new.supplier_id and order_id = any(oids);
+    select array_agg(distinct ow_sup_big(l ->> 'orderId')) into oids from jsonb_array_elements(ow_sup_arr(new.lines)) l where ow_sup_big(l ->> 'orderId') is not null;
+    -- After an answer being written now, or before it: never at the same moment.
+    perform ow_sup_turn(new.shop_id, new.supplier_id);
+    -- From here an answer is too late (S7); a pickup put off opens it again,
+    -- unless another trip has it.
+    if on_way then
+      update supplier_asks set off_at = now(), off_trip = new.id where shop_id = new.shop_id and supplier_id = new.supplier_id and order_id = any(oids) and off_at is null;
+    else
+      update supplier_asks a set off_trip = o.id, off_at = case when o.id is not null then a.off_at end
+        from supplier_asks b left join lateral (select c.id from collection_trips c where c.shop_id = b.shop_id and c.supplier_id = b.supplier_id and c.id <> new.id and not coalesce(c.voided, false)
+               and c.status in ('collecting', 'collected', 'confirmed') and c.created_at >= b.at and exists (select 1 from jsonb_array_elements(ow_sup_arr(c.lines)) l where ow_sup_big(l ->> 'orderId') = b.order_id) limit 1) o on true
+       where b.id = a.id and a.shop_id = new.shop_id and a.supplier_id = new.supplier_id and a.off_trip = new.id;
+    end if;
   end if;
   if not own and goods is not null then
     if on_way and not was_on and new.status = 'collecting' then
@@ -1093,7 +1150,7 @@ begin
       it := jsonb_build_object('id', coalesce(new.product_id, new.id), 'name', nm, 'unit', coalesce(c ->> 'unit', ''));
       if new.status = 'listed' and old.status is distinct from 'listed' then
         perform ow_push_supplier(new.shop_id, sid, 'supplier.price.decided', 'Listed · ' || nm || ' ' || ow_money(p), jsonb_build_object('notice', jsonb_build_object('kind', 'listed', 'item', it, 'price', p)), 'suplisted:' || new.id || ':' || sid);
-      elsif coalesce(new.voided, false) and not coalesce(old.voided, false) and new.status <> 'listed' then
+      elsif coalesce(new.voided, false) and not coalesce(old.voided, false) and new.status <> 'listed' and coalesce(new.dropped_reason, '') not like 'Joined %' then   -- joined into another search: a merge (0194)
         perform ow_push_supplier(new.shop_id, sid, 'supplier.price.decided', 'Not listed · ' || nm, jsonb_build_object('notice', jsonb_build_object('kind', 'not_listed', 'item', it, 'price', p)), 'suplisted:' || new.id || ':' || sid);
       end if;
     end if;
@@ -1106,13 +1163,21 @@ end $$;
 drop trigger if exists sourcing_leads_ow_supplier on sourcing_leads;
 create trigger sourcing_leads_ow_supplier after insert or update on sourcing_leads for each row execute function sourcing_leads_ow_supplier();
 
+-- A bill's payments, each by its own name: its money row, else its amount and day
+-- (and which of them, when two are the same). One taken out and one put in its
+-- place are two payments, however many there are.
+create or replace function ow_sup_paid_keys(p jsonb) returns table (e jsonb, n int, key text)
+language sql immutable as $$
+  select x, z::int, coalesce('c' || nullif(x ->> 'cashTxnId', ''), y || ':' || row_number() over (partition by y, nullif(x ->> 'cashTxnId', '') is null order by z))
+    from jsonb_array_elements(ow_sup_arr(p -> 'payments')) with ordinality w(x, z), lateral (select coalesce(x ->> 'amount', '') || '|' || coalesce(x ->> 'date', '') as y) v $$;
+
 -- The bill, what is taken off, and every payment.
 create or replace function purchase_invoices_ow_supplier() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   sid text := new.payload ->> 'supplierId';
-  had int := 0;
-  e jsonb; k int;
+  had text[] := '{}';
+  e jsonb; k int; id text;
   due date;
   what text;
 begin
@@ -1125,8 +1190,8 @@ begin
       due := ow_sup_due(new);
       perform ow_push_supplier(new.shop_id, sid, 'supplier.bill', 'Bill ' || ow_sup_bill_no(new) || ' · ' || ow_money(ow_bill_total(new.payload)) || coalesce(' · due ' || ow_day_word(due), ''), jsonb_build_object('id', new.id), 'supbill:' || new.id);
     end if;
-  else had := jsonb_array_length(ow_sup_arr(old.payload -> 'payments')); end if;
-  for e, k in select x, n from jsonb_array_elements(ow_sup_arr(new.payload -> 'payments')) with ordinality z(x, n) where n > had loop
+  else had := array(select z.key from ow_sup_paid_keys(old.payload) z); end if;
+  for e, k, id in select z.e, z.n, z.key from ow_sup_paid_keys(new.payload) z where z.key <> all(had) loop
     -- Cash at the stall was told as Collected · Paid.
     continue when coalesce(e ->> 'tripId', '') <> '' or e ->> 'via' = 'trip' or not coalesce(ow_num(e ->> 'amount') > 0, false);
     what := 'Bill ' || ow_sup_bill_no(new);
@@ -1136,7 +1201,7 @@ begin
         into what from ow_sup_goods(new.shop_id, new.payload -> 'items') g where g.price > 0;
     end if;
     perform ow_push_supplier(new.shop_id, sid, 'supplier.paid', 'Paid ' || ow_money(ow_num(e ->> 'amount')) || ' · ' || initcap(ow_account_word(e ->> 'account')) || coalesce(' · ' || what, ''),
-      jsonb_build_object('id', new.id || ':' || coalesce('c' || nullif(e ->> 'cashTxnId', ''), k::text)), 'suppaid:' || new.id || ':' || k);
+      jsonb_build_object('id', new.id || ':' || coalesce('c' || nullif(e ->> 'cashTxnId', ''), k::text)), 'suppaid:' || new.id || ':' || id);
   end loop;
   return null;
 exception when others then
@@ -1230,6 +1295,16 @@ end $$;
 drop trigger if exists supplier_sessions_joined on supplier_sessions;
 create trigger supplier_sessions_joined after insert on supplier_sessions for each row execute function supplier_sessions_joined();
 
+-- A session ended, by them or by the shop: that phone hears nothing more.
+create or replace function supplier_sessions_ended() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from supplier_push_subscriptions where session_id = new.id;
+  return null;
+end $$;
+drop trigger if exists supplier_sessions_ended on supplier_sessions;
+create trigger supplier_sessions_ended after update of revoked_at on supplier_sessions for each row when (new.revoked_at is not null) execute function supplier_sessions_ended();
+
 create or replace function supplier_accounts_ow_supplier() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
@@ -1260,7 +1335,7 @@ begin
   perform ow_need(q.shop_id, q.task, 'Answering this');
   if q.status <> 'open' then return jsonb_build_object('ok', true, 'already', true, 'status', q.status); end if;
   if p_corrected is null then raise exception 'Corrected, or kept as it was?' using errcode = '22023'; end if;
-  if p_corrected and p_now < 0 then raise exception 'A figure is never below 0.' using errcode = '22023'; end if;
+  if p_corrected and (p_now < 0 or p_now > 1000000000000) then raise exception 'A figure is never below 0.' using errcode = '22023'; end if;
   n := case when p_corrected then coalesce(p_now, q.was) else q.was end;
   count_q := q.about = 'pickup' and q.why = 'how_many';
   update supplier_questions set status = case when p_corrected then 'corrected' else 'kept' end, now = case when p_corrected then n end, answered_at = now(), answered_by = auth.uid() where id = q.id;
@@ -1381,12 +1456,20 @@ begin
   return ow_sup_link(p_shop_id, p_supplier, 'New way in sent');
 end $$;
 
+-- The phones a push can go to: signed in, on a session that still stands.
+create or replace function supplier_phones(p_shop uuid, p_supplier text)
+returns table (id bigint, platform text, endpoint text, p256dh text, auth_key text, push_token text, app_build int)
+language sql stable security definer set search_path = public as $$
+  select x.id, x.platform, x.endpoint, x.p256dh, x.auth_key, x.push_token, x.app_build
+    from supplier_push_subscriptions x join supplier_sessions s on s.id = x.session_id join supplier_accounts a on a.shop_id = x.shop_id and a.supplier_id = x.supplier_id
+   where x.shop_id = p_shop and x.supplier_id = p_supplier and a.status = 'active' and s.revoked_at is null and s.expires_at > now() $$;
+
 -- Who is in the app, for the shop's one Ask button: a push when their phone
 -- takes them, else WhatsApp. No PIN, no code, no number.
 create or replace function suppliers_in_app(p_shop_id uuid)
 returns table (supplier_id text, status text, pushes boolean, joined_at timestamptz, invited_until timestamptz, pin_requested_at timestamptz)
 language sql stable security definer set search_path = public as $$
-  select a.supplier_id, a.status, a.status = 'active' and exists (select 1 from supplier_push_subscriptions s where s.shop_id = a.shop_id and s.supplier_id = a.supplier_id),
+  select a.supplier_id, a.status, exists (select 1 from supplier_phones(a.shop_id, a.supplier_id)),
          a.joined_at, case when a.open_used_at is null then a.open_expires_at end, a.pin_requested_at
     from supplier_accounts a where a.shop_id = p_shop_id and is_shop_member(p_shop_id) $$;
 
@@ -1425,12 +1508,12 @@ do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
-             and (p.proname ~ '^ow_sup_' or p.proname in ('ow_push_supplier', 'ow_push_supplier_answer', 'supplier_day', 'supplier_say', 'supplier_open', 'supplier_open_who', 'push_outbox_ow_actions',
+             and (p.proname ~ '^ow_sup_' or p.proname in ('ow_push_supplier', 'ow_push_supplier_answer', 'supplier_day', 'supplier_say', 'supplier_open', 'supplier_open_who', 'supplier_phones', 'supplier_sessions_ended', 'push_outbox_ow_actions',
                   'saved_quotes_ow_supplier', 'collection_trips_ow_supplier', 'store_asks_ow_supplier', 'prices_ow_supplier', 'sourcing_leads_ow_supplier', 'purchase_invoices_ow_supplier',
                   'supplier_proposals_ow_push', 'supplier_proposals_decided', 'supplier_sessions_joined', 'supplier_accounts_ow_supplier',
                   'answer_supplier_question', 'decide_supplier_price', 'invite_supplier', 'new_supplier_pin', 'suppliers_in_app')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname in ('supplier_day', 'supplier_say', 'supplier_open', 'supplier_open_who') then execute format('grant execute on function %s to service_role', f.sig); end if;
+    if f.proname in ('supplier_day', 'supplier_say', 'supplier_open', 'supplier_open_who', 'supplier_phones') then execute format('grant execute on function %s to service_role', f.sig); end if;
     if f.proname in ('answer_supplier_question', 'decide_supplier_price', 'invite_supplier', 'new_supplier_pin', 'suppliers_in_app') then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;
 end $$;

@@ -574,14 +574,26 @@ Deno.serve(async (req) => {
       if (!account.pin_expires_at || Date.parse(account.pin_expires_at) <= Date.now()) {
         return json({ error: "That PIN has run out. Ask Omni-Ware for a new one." }, 401);
       }
-      if ((account.pin_attempts || 0) >= PIN_MAX_ATTEMPTS) {
-        return json({ error: "Locked after too many tries. Ask Omni-Ware for a new PIN." }, 429);
+      // The try is counted before the PIN is looked at, and only from the
+      // count just read: of many guesses at once one is counted, the rest
+      // read again. So no more than five are ever compared.
+      let attempts = Number(account.pin_attempts) || 0;
+      for (;;) {
+        if (attempts >= PIN_MAX_ATTEMPTS) {
+          return json({ error: "Locked after too many tries. Ask Omni-Ware for a new PIN." }, 429);
+        }
+        const { data: counted } = await admin.from("supplier_accounts").update({ pin_attempts: attempts + 1 })
+          .eq("shop_id", shopId).eq("supplier_id", account.supplier_id).eq("pin_attempts", attempts).eq("pin_hash", account.pin_hash)
+          .select("pin_attempts");
+        if (counted && counted.length) { attempts += 1; break; }
+        const { data: again } = await admin.from("supplier_accounts").select("pin_attempts, pin_hash")
+          .eq("shop_id", shopId).eq("supplier_id", account.supplier_id).maybeSingle();
+        // Used, or a new one issued, while we looked; or the count did not move at all.
+        if (!again || again.pin_hash !== account.pin_hash || Number(again.pin_attempts) <= attempts) return json({ error: "That PIN is not right", triesLeft: 0 }, 401);
+        attempts = Number(again.pin_attempts);
       }
       const ok = safeEqual(account.pin_hash, await hashPin(pin, shopId, pinSubject(account.supplier_id)));
       if (!ok) {
-        const attempts = (account.pin_attempts || 0) + 1;
-        await admin.from("supplier_accounts").update({ pin_attempts: attempts })
-          .eq("shop_id", shopId).eq("supplier_id", account.supplier_id);
         return json({ error: "Wrong PIN", triesLeft: Math.max(0, PIN_MAX_ATTEMPTS - attempts) }, 401);
       }
       // Spent on use.

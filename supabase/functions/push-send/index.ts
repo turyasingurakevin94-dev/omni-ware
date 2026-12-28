@@ -139,8 +139,8 @@ type SupplierPhone = { id: number; platform: string; endpoint: string | null; p2
 /* The same for a supplier's row: every phone of theirs that does not have it. */
 async function deliverSupplier(token: string, row: Row): Promise<{ delivered: number[]; errors: string[] }> {
   const done = new Set<number>((row.delivered ?? []).map(Number));
-  const { data: subs, error } = await admin.from("supplier_push_subscriptions")
-    .select("id, platform, endpoint, p256dh, auth_key, push_token, app_build").eq("shop_id", row.shop_id).eq("supplier_id", row.to_supplier);
+  // Only phones on a session that still stands (0198).
+  const { data: subs, error } = await admin.rpc("supplier_phones", { p_shop: row.shop_id, p_supplier: row.to_supplier });
   if (error) throw new Error(`supplier subscriptions: ${error.message}`);
   const data = supplierData(row);
   const errors: string[] = [];
@@ -158,7 +158,7 @@ async function deliverSupplier(token: string, row: Row): Promise<{ delivered: nu
         done.add(Number(s.id));
         return;
       }
-      if (!token) return;
+      if (!token) { errors.push("no FCM sign-in"); return; }
       const resp = await fetch(`https://fcm.googleapis.com/v1/projects/${fsa!.project_id}/messages:send`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -252,17 +252,24 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("push-send: FCM auth failed", e);
     if (!web) return json({ error: "FCM auth failed" }, 500);
+    // Web push does not need it: a supplier's browser still gets its own below.
   }
 
   const results = [];
   for (const row of rows as Row[]) {
     try {
-      if (!token && !row.to_supplier) throw new Error("FCM is not configured, or did not let us in");
+      if (!token && !row.to_supplier) {
+        // Google did not let us in: the row stays claimed for its 2 minutes and is swept again, as before. With no
+        // FCM set up at all it was never ours to claim: put back as it was.
+        if (!fsa) await admin.from("push_outbox").update({ claimed_at: null, tries: Math.max(0, row.tries - 1) }).eq("id", row.id);
+        continue;
+      }
       const { delivered, errors } = row.to_supplier ? await deliverSupplier(token, row) : await deliver(token, row);
       const finished = !errors.length;
       await admin.from("push_outbox").update({
         delivered,
-        claimed_at: null,
+        // No sign-in to FCM: the next try waits out the claim, so a short failure does not use up all five.
+        ...(finished || token ? { claimed_at: null } : {}),
         ...(finished ? { sent_at: new Date().toISOString(), sent_to: delivered.length, last_error: null }
                      : { last_error: `FCM refused: ${errors.join(", ")}`.slice(0, 300) }),
       }).eq("id", row.id);
@@ -274,5 +281,6 @@ Deno.serve(async (req) => {
     }
   }
   console.log("push-send: results", results);
+  if (fsa && !token) return json({ error: "FCM auth failed", results }, 500);
   return json({ ok: true, rows: rows.length, results });
 });

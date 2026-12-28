@@ -63,7 +63,7 @@ function misfit(v, type, at) {
 }
 
 /** What no supplier may be sent, whatever the key it hides under. */
-const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', '88551', '88552', '88540', '47111', '47,111', '31337', '39913', '11119', '121117', '33773', '36777', 'Nakawa', 'Cement', 'Sserwadda', 'C1', 'C2', 'C3',
+const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', '88551', '88552', '88540', '88560', '88561', '47111', '47,111', '31337', '39913', '11119', '121117', '33773', '36777', 'Nakawa', 'Cement', 'Sserwadda', 'C1', 'C2', 'C3',
   'gives a good price', 'sellPrice', 'customer', 'orderId'];
 
 (async () => {
@@ -280,6 +280,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   same([await share(), (await day()).priceAsk], [2, null], 'the two that are the same count to today’s share');
   const prop = () => j("select id from supplier_proposals where status = 'pending' order by id desc limit 1");
   same((await day()).prices.find((p) => p.priceId === 304).waiting, { price: 43000 }, 'the new one waits, the old price still shown');
+  same((await day()).waiting.filter((w) => w.kind === 'price').map((w) => 'from' in w), [false], 'and with no number to start from when it is for any');
   await no(`select decide_supplier_price(${await prop()}, true)`, GRACE, '42501', 'Grace cannot decide a price');
   at('10-19', '09:38');
   await j(`decide_supplier_price(${await prop()}, true)`, MOSES);
@@ -295,6 +296,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await say({ kind: 'price', priceId: 306, price: 17500, from: 20 });
   await pushed(['supplier.priced | Namanve Sheets · New price · Flashing 2.4 m 17,500 from 20 → Moses'], 'a price for many');
   await say({ kind: 'price', priceId: 306, price: 17400, from: 20 });
+  same((await day()).waiting.filter((w) => w.kind === 'price').map((w) => [w.item.name, w.price, w.from ?? null]), [['Flashing 2.4 m', 17400, 20]], 'a price from so many waits with its number');
   same(await j("select count(*) from supplier_proposals where status = 'pending' and price_id = 306"), 1, 'said again, one waits');
   await j(`decide_supplier_price(${await prop()}, true)`, MOSES);
   same(await j('select json_build_array(retail, tiers) from prices where id = 306'), [18000, [{ price: 18000, minQty: 1 }, { price: 17400, minQty: 20 }]], 'saved beside the price for one');
@@ -365,6 +367,113 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await pushed(['supplier.question | Katwe Fabricators · Not right · sold 4 → Esther', 'supplier.paid | Paid 380,000 · Mobile · 4 Wheelbarrow sold → S4'], 'and paid');
   d = await day('S4');
   same([d.money.left.due, d.money.left.how, d.money.left.items[0].sold, d.money.paid[0].what, d.owed.total], [0, 'Mobile', 0, 'Wheelbarrow · 4 sold', 0], 'nothing owed after');
+
+  /* ---- What the review of 28 Dec found: Kiseka Steel, two orders, one item at two prices ---- */
+  at('10-20', '09:00');
+  const KIS = 'S5';
+  await root(`update suppliers set phone = '0700 000 205', terms_days = 7 where id = '${KIS}'`);
+  await root(`insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', '${KIS}', '700000205')`);
+  await root(`insert into prices (id, shop_id, product_id, supplier_id, unit, retail, tiers, date, price_source, pack_qty) values (320, '${S}', 'P3', '${KIS}', 'pc', 37000, '[{"minQty": 1, "price": 37000}]', '2026-09-01', 'manual', 0)`);
+  const order = (id, qty, price) => root(`insert into saved_quotes (id, shop_id, client_name, date, status, payload) overriding system value values (${id}, '${S}', 'Kato Construction', '2026-10-20', 'draft', ${lit(JSON.stringify({ customerId: 'C1', items: [{ lineId: 1, productId: 'P3', variantIdx: null, productName: 'Valley gutter 2.4 m', unit: 'pc', qty, price, sellPrice: 47111, supplierId: KIS }] }))})`);
+  const askK = async (...ids) => { const k = ms(); for (const o of ids) await sql(DENIS, `update saved_quotes set payload = jsonb_set(jsonb_set(payload, '{supplierConfirms}', coalesce(payload -> 'supplierConfirms', '{}')), '{supplierConfirms,${KIS}}', '{"state": "pending", "askedAt": ${k}, "askedHow": "app"}') where id = ${o}`); };
+  await order(88560, 4, 38000); await order(88561, 6, 37000);
+  await askK(88560, 88561);
+  await pushed(['supplier.ask | Denis asks · 2 items · 374,000 → S5 [yes: Yes · all 2]'], 'one item at two prices is two lines, with their own total');
+  let k5 = (await day(KIS)).ask;
+  same(k5.lines.map((l) => [l.item.name, l.qty, l.price]), [['Valley gutter 2.4 m', 4, 38000], ['Valley gutter 2.4 m', 6, 37000]], 'each shown at its own price');
+  same(await j("select ref ->> 'ref' from push_outbox where kind = 'supplier.ask' order by id desc limit 1"), k5.ref, 'and the push’s button still answers it');
+  const said5 = async (lines) => (await say({ kind: 'answer', ref: k5.ref, lines }, KIS)).error || 'taken';
+  const [LA, LB] = k5.lines.map((l) => l.item.id), full = [{ itemId: LA, have: 4, price: 38000 }, { itemId: LB, have: 6, price: 37000 }];
+  for (const [lines, want, msg] of [[[], 'How many do you have?', 'no lines at all is no yes'], [[full[0]], 'How many do you have?', 'nor is a line left out'], [[full[0], { itemId: LB, price: 37000 }], 'How many do you have?', 'nor a count left out'],
+    [[full[0], { ...full[1], have: 'six' }], 'How many do you have?', 'nor one we cannot read'], [[full[0], { ...full[1], have: 'NaN' }], 'How many do you have?', 'nor NaN'], [[full[0], { ...full[1], price: '37,000/=' }], 'Type the price', 'a price sent but unreadable is refused'],
+    [[full[0], { ...full[1], price: 'NaN' }], 'Type the price', 'so is NaN'], [[full[0], { ...full[1], price: 'Infinity' }], 'Type the price', 'and Infinity'], [[full[0], { ...full[1], price: 1e12 }], 'Type the price', 'and one no item costs']]) same(await said5(lines), want, msg);
+  same(await said5(full), 'taken', 'a plain Yes');
+  same(await j(`select json_agg(json_build_array(order_id, state, changes) order by order_id) from supplier_answers where supplier_id = '${KIS}'`), [[88560, 'confirmed', []], [88561, 'confirmed', []]], 'raises neither order');
+  same([(await day(KIS)).ask.answered.lines.map((l) => [l.itemId, l.have, l.price]), await j("select json_build_array(price_source, retail) from prices where id = 320")], [[[LA, 4, 38000], [LB, 6, 37000]], ['confirmed', 37000]], 'and what is recorded is what was shown');
+  await pushed(['supplier.answered | Kiseka Steel · Yes · all 2 → Denis'], 'told to the Buyer as a yes');
+
+  /* Figures nobody can use, on every other way to say one */
+  for (const bad of ['NaN', 'Infinity', '-Infinity', '1e15', '0', 'x']) {
+    same([(await say({ kind: 'price', priceId: 320, price: bad }, KIS)).error, (await say({ kind: 'offer', name: 'Angle bar', price: bad }, KIS)).error], ['Type the price', 'Item and price'], `${bad} is no price`);
+  }
+  same((await say({ kind: 'price', priceId: 320, price: 36000, from: 'NaN' }, KIS)).error, 'From how many?', 'nor is NaN a number to start from');
+  await root(`update sourcing_leads set candidates = '[{"supplierId": "${KIS}", "askedAt": 1}]', voided = false, status = 'asked' where id = 'SRC-1'`);
+  seen = await j('select max(id) from push_outbox');
+  same((await say({ kind: 'item', ref: 'SRC-1', price: 'NaN' }, KIS)).error, 'Type the price', 'nor for an item asked');
+  await say({ kind: 'item', ref: 'SRC-1', price: 21000 }, KIS);
+  seen = await j('select max(id) from push_outbox');
+  await sql(MOSES, "update sourcing_leads set voided = true, dropped_reason = 'Joined SRC-2' where id = 'SRC-1'");
+  await pushed([], 'a search joined into another is not "Not listed"');
+
+  /* Two trips for one order: only the one that took it gives it back */
+  const trip = (id, status = 'collecting') => `insert into collection_trips (id, shop_id, supplier_id, status, assigned_worker_id, lines) values ('${id}', '${S}', '${KIS}', '${status}', 'W5', '[{"orderId": 88560, "lineId": 1, "productId": "P3", "productName": "Valley gutter 2.4 m", "unit": "pc", "qty": 4, "expectedPrice": 38000}, {"orderId": 88561, "lineId": 1, "productId": "P3", "productName": "Valley gutter 2.4 m", "unit": "pc", "qty": 6, "expectedPrice": 37000}]')`;
+  const open5 = () => j(`select count(*) from supplier_asks where supplier_id = '${KIS}' and off_at is null`);
+  await sql(DENIS, trip('TRIP-K-1'));
+  k5 = (await day(KIS)).pickup;
+  same(k5.lines.map((l) => [l.item.id, l.asked, l.price]), [[LA, 4, 38000], [LB, 6, 37000]], 'the pickup has the same two lines');
+  await sql(DENIS, trip('TRIP-K-2'));
+  await sql(DENIS, "update collection_trips set voided = true where id = 'TRIP-K-2'");
+  same(await open5(), 0, 'voiding a second trip does not ask again what the first has');
+  await sql(DENIS, trip('TRIP-K-3'));
+  await sql(DENIS, "update collection_trips set voided = true where id = 'TRIP-K-1'");
+  same(await open5(), 0, 'nor voiding the first while another has it');
+  await sql(DENIS, "update collection_trips set voided = true where id = 'TRIP-K-3'");
+  same(await open5(), 2, 'with no trip left it is open again');
+
+  /* An answer while the trip is being written, and a trip while Ready is */
+  const db2 = D.session(conn, DB), wait = (n) => new Promise((ok) => setTimeout(ok, n));
+  k5 = (await day(KIS)).ask;
+  const writing = db.ask(`${trip('TRIP-K-4')}; select pg_sleep(0.5)`, DENIS);
+  await wait(200);
+  const late = JSON.parse(await db2.ask(`select supplier_say('${S}', '${KIS}', ${lit(JSON.stringify({ kind: 'answer', key: 'key-race-1', ref: k5.ref, lines: full }))}::jsonb)`));
+  await writing;
+  same(late.code, 'moved', 'an answer sent while the trip is being saved waits for it, and is told they set off');
+  const holding = db2.ask(`select pg_advisory_xact_lock(hashtext('ow:sup:${S}'), hashtext('${KIS}')), pg_sleep(2)`);
+  await wait(200);
+  const t0 = process.hrtime.bigint();
+  await sql(DENIS, "update collection_trips set voided = true where id = 'TRIP-K-4'");
+  const waited = Number(process.hrtime.bigint() - t0) / 1e6;
+  t.check(waited < 1900, `the shop’s own write never waits long, nor fails (${Math.round(waited)} ms)`);
+  await holding; db2.end();
+  same(await open5(), 2, 'and it did its work');
+
+  /* Old records with no real dates */
+  await root(`insert into purchase_invoices (id, shop_id, date, payload) overriding system value values (780, '${S}', '2026-10-19', '{"supplierId": "${KIS}", "dueDate": "2026-13-45", "amountPaid": 3000, "items": [{"productId": "P3", "productName": "Valley gutter 2.4 m", "qty": 1, "price": 37000}], "payments": [{"date": "", "amount": 1000, "account": "cash"}, {"date": "2026-02-31", "amount": 1000, "account": "cash"}, {"amount": 1000, "account": "cash", "cashTxnId": "x"}]}')`);
+  await root("update saved_quotes set payload = jsonb_set(payload, '{supplierConfirms,S5,askedAt}', '\"NaN\"') where id = 88561");
+  let whole5 = null;
+  try { whole5 = await day(KIS); } catch (e) { whole5 = { money: { paid: [e.message] } }; }
+  same(whole5.money.paid.map((x) => x.day || x), ['2026-10-19', '2026-10-19', '2026-10-19'], 'a payment or a due date with no real day does not lose them the whole day');
+  same(misfit(whole5, 'SupplierDay', 'day'), [], 'and it is still the app’s shape');
+
+  /* A payment taken out and another put in its place */
+  seen = await j('select max(id) from push_outbox');
+  await root(`update purchase_invoices set payload = jsonb_set(payload, '{payments,0}', '{"date": "2026-10-20", "amount": 2500, "account": "bank"}') where id = 780`);
+  await pushed(['supplier.paid | Paid 2,500 · Bank · Bill 0780 → S5'], 'a payment put in the place of another is told, and the ones there already are not');
+
+  /* Sessions: ended or run out, that phone hears nothing */
+  const phone = async (tok, ends) => { const id = Number(await root(`insert into supplier_sessions (shop_id, supplier_id, token_hash, device_id, expires_at) values ('${S}', '${KIS}', '${tok}', '${tok}', ${ends}) returning id`)); await root(`insert into supplier_push_subscriptions (shop_id, supplier_id, session_id, platform, push_token) values ('${S}', '${KIS}', ${id}, 'android', 'T-${tok}')`); return id; };
+  const inApp = async () => (await j(`select json_agg(x) from suppliers_in_app('${S}') x where supplier_id = '${KIS}'`, DENIS))[0].pushes;
+  await phone('old', "now() - interval '1 day'");
+  same(await inApp(), false, 'a session that ran out is no phone to push to');
+  const live = await phone('live', "now() + interval '1 day'");
+  same([await inApp(), await j(`select json_agg(push_token) from supplier_phones('${S}', '${KIS}')`)], [true, ['T-live']], 'one that stands is');
+  await no(`select * from supplier_phones('${S}', '${KIS}')`, JOSEPH, '42501', 'and no login can read the phones');
+  await root(`update supplier_sessions set revoked_at = now() where id = ${live}`);
+  same([await inApp(), await j(`select count(*) from supplier_push_subscriptions where session_id = ${live}`)], [false, 0], 'signed out by the shop, its pushes go too');
+
+  /* Two records of one supplier made one */
+  await root(`insert into suppliers (shop_id, id, name) values ('${S}', 'S6', 'Kiseka Steel Ltd')`);
+  await root("update saved_quotes set payload = payload #- '{supplierConfirms}' where id in (88560, 88561)");
+  at('10-20', '11:00');
+  await askK(88560, 88561);
+  seen = await j('select max(id) from push_outbox');
+  let merged = 'merged';
+  try { await j(`merge_suppliers('${S}', 'S6', '${KIS}')`, MOSES); } catch (e) { merged = e.message; }
+  same(merged, 'merged', 'into a record with no sign-in of its own, sessions, answers and all');
+  same([await j("select count(*) from supplier_sessions where supplier_id = 'S6'"), await j("select status from supplier_accounts where supplier_id = 'S6'")], [2, 'active'], 'which come with it');
+  same(((await day('S6')).ask || { lines: [] }).lines.map((l) => [l.qty, l.price]), [[4, 38000], [6, 37000]], 'and what was asked of them is still asked');
+  await pushed([], 'with nothing "not needed"');
+  if (!(await clean('Kiseka at the end', 'S6'))) leaks += 1;
 
   /* ---- Privacy: every supplier's day and pushes, at the end too ---- */
   same(leaks, 0, 'after every step, no customer, order number, selling price, agent or other supplier reached them');
