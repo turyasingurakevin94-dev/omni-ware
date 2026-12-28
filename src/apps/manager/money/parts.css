@@ -15,7 +15,7 @@
 .mg-mo-back:active { background: rgba(255,255,255,.16); }
 
 /* the light sheet over a page */
-.mg-mo-layer { position: fixed; inset: 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; }
+.mg-mo-layer { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; }
 .mg-mo-scrim { position: absolute; inset: 0; background: rgba(12,18,38,.55); animation: owFadeIn .18s ease-out; }
 .mg-mo-sheet { position: absolute; left: 0; right: 0; bottom: 0; min-height: 0; max-height: calc(100% - 24px); display: flex; flex-direction: column; background: #F7F5F2; border-radius: 26px 26px 0 0; animation: owSheetUp .22s cubic-bezier(.2,.8,.2,1); }
 .mg-mo-grab { flex: none; align-self: center; width: 40px; height: 5px; margin: 10px 0 2px; border-radius: 999px; background: #C9C4BA; }

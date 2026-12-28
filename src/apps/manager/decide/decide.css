@@ -1,7 +1,7 @@
 /* The one Decide sheet (Today p2–p3, every Decide board): navy head, evidence cards, NEXT, the navy dock. */
-.mg-d { position: fixed; inset: 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; display: flex; flex-direction: column; background: #F7F5F2; animation: mg-up .22s ease-out; }
+.mg-d { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; display: flex; flex-direction: column; background: #F7F5F2; animation: mg-up .22s ease-out; }
 @keyframes mg-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
-.mg-d-head { flex: none; background: #16203C; color: #fff; border-radius: 0 0 24px 24px; padding: calc(8px + var(--app-top, 0px)) 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.mg-d-head { flex: none; background: #16203C; color: #fff; border-radius: 0 0 24px 24px; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .mg-d-row { display: flex; align-items: center; gap: 10px; }
 .mg-d-x { flex: none; width: 44px; height: 44px; border-radius: 999px; border: none; background: rgba(255,255,255,.10); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .mg-d-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }

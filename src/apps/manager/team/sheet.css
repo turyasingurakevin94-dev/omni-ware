@@ -1,7 +1,7 @@
 /* The Team sheets (Team p2, p4): the frame, the dock, and the parts only they draw. */
-.mg-ts { position: fixed; inset: 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; color: var(--ink); }
+.mg-ts { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; color: var(--ink); }
 .mg-ts-scrim { position: absolute; inset: 0; background: var(--navy-3); }
-.mg-ts-box { position: absolute; left: 0; right: 0; top: calc(14px + var(--app-top, 0px)); bottom: 0; border-radius: 26px 26px 0 0; overflow: hidden; background: var(--ground); display: flex; flex-direction: column; animation: mg-ts-up .22s ease-out; }
+.mg-ts-box { position: absolute; left: 0; right: 0; top: 14px; bottom: 0; border-radius: 26px 26px 0 0; overflow: hidden; background: var(--ground); display: flex; flex-direction: column; animation: mg-ts-up .22s ease-out; }
 @keyframes mg-ts-up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
 .mg-ts-head { flex: none; background: var(--navy); color: #fff; border-radius: 0 0 28px 28px; padding: 10px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
 .mg-ts-grab { align-self: center; width: 36px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.3); }

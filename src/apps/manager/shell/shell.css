@@ -18,7 +18,7 @@
 .mg-noreach-copy .t b { font-size: 15px; }
 .mg-noreach-copy .t span { font-size: 12px; color: #5F6980; }
 .mg-noreach-out { height: 44px; border: none; background: none; color: #5F6980; font: 700 14px var(--sans, Figtree, sans-serif); display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.mg-you-scrim { position: fixed; inset: 0; z-index: 40; background: rgba(22,32,60,.55); display: flex; align-items: flex-end; justify-content: center; }
+.mg-you-scrim { position: fixed; inset: var(--app-top) 0 0; z-index: 40; background: rgba(22,32,60,.55); display: flex; align-items: flex-end; justify-content: center; }
 .mg-you { width: 100%; max-width: var(--frame-w, 480px); background: #F7F5F2; border-radius: 28px 28px 0 0; padding: 10px 16px calc(20px + var(--app-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; animation: mg-up .22s ease-out; }
 .mg-you-grab { align-self: center; width: 40px; height: 4px; border-radius: 9px; background: #C9C4BA; }
 .mg-you-head { display: flex; align-items: center; gap: 14px; }
