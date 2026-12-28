@@ -14,6 +14,7 @@ import './shell/screens.ts';
 import { start } from './shell/store.ts';
 import { startNative } from './shell/native.ts';
 import { beforeStart } from './shell/decide.ts';
+import { libReady } from '../../core/supabase/client.ts';
 import { managerSupabase } from '../../core/manager/supabase.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
@@ -21,4 +22,4 @@ render(<App />, document.getElementById('app') as HTMLElement);
 startNative();
 watchKeyboard();
 // In the phone app, the sign-in the phone renewed while answering from a push is taken over first (shell/decide.ts).
-void start(async () => { const s = managerSupabase(); await beforeStart(s); return s; });
+void start(async () => { await libReady(); const s = managerSupabase(); await beforeStart(s); return s; });
