@@ -87,6 +87,21 @@ type Notice = { kind: 'not_needed' | 'not_today' | 'goes_back' | 'saved' | 'kept
 type Done = { pickupId: string; item: Item; qty: number; of: number; amount: number; how: string }
 ```
 
+**Added while the app was founded (28 Dec 2026); 0198 and the portal must send them too:**
+
+| Field or behaviour | Why |
+|---|---|
+| `Day.team: { Buyer: Who; Sourcing: Who; Accounts: Who }` | Who hears an answer is shown before it is slid, also when no ask is open (a price, an offer, a question on a bill) |
+| `Day.pushKey?: string` | A browser needs the server's web push public key to subscribe. Without it no notification is asked for |
+| `Pickup.checkedBy?: Who` · `Left.items[].countedBy?: Who` | The canvas names who checked it in and who counted ("Musa") |
+| `Left.how?: 'Cash' \| 'Mobile' \| 'Bank'` | How the goods left are paid (Money 4) |
+| `Question.why` is one of `how_many, how_much, price, pay_day, item, not_in_bank, taken_off, sold` | The reasons on the canvas's Not right card |
+| `open` also returns `phone` (the supplier's own) | The PIN screen, later, already knows the number |
+| `who` on a used or old code answers the same with `old: true`, not an error | The Open screen names who to ask for a new PIN |
+| `ask_pin` takes `{phone}` or `{code}` | With an old link there is no number on the phone yet |
+| The code after `#` is 16 or more of `A-Z a-z 0-9 _ -` | So it is never taken for a page or a push |
+| A push carries `data {kind, ref?, id?, about?, answer?}` and `actions [{id, label}]` | `ref` is the ask; `id` the pickup, bill or payment; `about` what a question was on. The quick button's `id` is `yes`, `same` or `ready`, its label the slide's words: it is sent only if the answer still reads the same, else the app opens |
+
 `Bill.no` is the number on the supplier's own paper when Accounts typed one, else our own number without "PINV-".
 
 ## 4. What a supplier can say

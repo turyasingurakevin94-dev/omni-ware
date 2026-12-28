@@ -58,4 +58,4 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | 4–5. Pages on the new canvas | **Done.** [Supplier — Agent language](https://claude.ai/artifact/AEMFzUe5Ps19ekXQebKXZo): hand-offs, the day, Today (7 phones), Prices (4), Money (4), scores. Source: `docs/canvas/supplier-agent/` |
 | 6. Scores | **Done.** Nine rounds with an independent reviewer, from the rendered screens. Last: 9.35 against the Agent app's 8.94; no phone under its Agent screen on any measure. Every round is in `docs/canvas/supplier-agent/review/` |
 | **Kevin's approval** | **Approved** 28 Dec 2026 ("Approve the canvas"), Q1–Q7 as suggested |
-| 7. Build | **Started.** Spec: `docs/spec/04-screens-supplier-data.md`; migration `0198`; then `next/supplier.html` |
+| 7. Build | **Started.** Spec: `docs/spec/04-screens-supplier-data.md`; migration `0198`; `next/supplier.html`. **Foundation done** 28 Dec 2026: core, shell, parts, demo, tests. Next: the three tabs, from `docs/canvas/supplier-agent/BUILD.md` |
