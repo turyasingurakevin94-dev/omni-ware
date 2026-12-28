@@ -5,6 +5,7 @@
  */
 import { dataError, isDataError } from '../../datasource.ts';
 import { isNetwork, type Row, type Sb } from '../../supabase/client.ts';
+import { newKey } from '../keys.ts';
 import { askBill as askBillShared, ok, patchOrder, receivePayment, recordPromise } from '../../supabase/write.ts';
 import { owingOf } from '../../owing.ts';
 import { dayOf } from '../../time.ts';
@@ -128,7 +129,7 @@ export async function countTrip(c: Ctx, id: string, counted: UGX, payBack: boole
 export async function recordBill(c: Ctx, x: BillIn, key?: string): Promise<void> {
   const paper = x.deliveryId && x.deliveryId.startsWith(PAPER) ? x.deliveryId.slice(PAPER.length) : null;
   const deliveryId = paper || (x.deliveryId || '').startsWith(OWES) ? undefined : x.deliveryId;
-  await call(c, 'record_bill', { p_bill: { ...x, deliveryId, owesUs: !!x.owesUs } }, key, 'Recording a bill');
+  await call(c, 'record_bill', { p_bill: { ...x, deliveryId, owesUs: !!x.owesUs, photo: x.photo ? { path: x.photo } : undefined } }, key, 'Recording a bill');
   if (paper) await ok(c.sb.from('buyer_handoffs').update({ status: 'done' }).eq('shop_id', c.s.shopId).eq('id', paper).eq('status', 'open').select('id'));
 }
 
@@ -163,6 +164,13 @@ export const settleAgent = (c: Ctx, agentId: string, orders: number[], account: 
 
 export const book = (c: Ctx, kind: BookKind, amount: UGX, account: Account, to: Account | null, row: BookRow, key?: string) =>
   call(c, 'book_money', { p_kind: kind, p_amount: Math.round(amount), p_account: account, p_to: to, p_row: row }, key, kind === 'move' ? 'Moving money' : 'Booking this');
+
+/** accounts.html:6011: a slip's or a bill's photo in the shop's private bill-photos folder (0100); the write keeps its path. */
+export async function keepPhoto(c: Ctx, file: Blob): Promise<string> {
+  const path = `${c.s.shopId}/${newKey()}.${/png/.test(file.type) ? 'png' : 'jpg'}`;
+  await ok(c.sb.storage.from('bill-photos').upload(path, file, { contentType: file.type || 'image/jpeg' }));
+  return path;
+}
 
 export const dayOff = (c: Ctx, personId: string, day: Day, pay: DayPay, key?: string) => call(c, 'mark_day_off', { p_person: personId, p_day: day, p_pay: pay }, key, 'A day off');
 

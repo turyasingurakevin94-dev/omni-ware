@@ -1,13 +1,14 @@
 /*
  * Take payment (Owed p3). It opens on the oldest bill and the way they last paid, so the shortest is one slide. A
  * bill is a tap (one tick; the last row is all of them), another amount is the pencil and the keys, and goes on the
- * oldest bill first. Mobile and Bank need the transaction ID, used once. The slide books it with one key: refused,
+ * oldest bill first. Mobile needs the transaction ID, used once (a bank slip may have none); money over is
+ * a Deposit or Change given, as on the +. The slide books it with one key: refused,
  * everything stays and it says Try again; no signal, it is kept on this phone and sent once.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { alreadyIn, lastWay, refUsed } from '../../../core/accounts/book.ts';
-import { ageTone, ageWord, billName, owerOf, takePlan } from '../../../core/accounts/owed.ts';
+import { ageTone, ageWord, billName, needsRef, overOf, owerOf, takePlan } from '../../../core/accounts/owed.ts';
 import type { TakeIn } from '../../../core/accounts/source.ts';
 import { ACCOUNTS, ACCOUNT_WORD, type Account } from '../../../core/accounts/types.ts';
 import { HOLD_DAYS } from '../../../core/money.ts';
@@ -43,7 +44,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
   const [pick, setPick] = useState<number | typeof ALL | null>(asked == null || asked === '' ? null : Number(asked));
   /** Digits typed; null: the bills say how much. */
   const [typed, setTyped] = useState<string | null>(null);
-  const [way, setWay] = useState<Account | null>(null), [ref, setRef] = useState('');
+  const [way, setWay] = useState<Account | null>(null), [ref, setRef] = useState(''), [how, setHow] = useState<'change' | 'deposit' | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState<string | null>(null);
   if (!b || !c) return <Raised onBack={nav.back} back={backTo.value} head={null}>{null}</Raised>;
 
@@ -53,12 +54,13 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
   const account = way || lastWay(b, id), all = pick === ALL, bill = all ? null : w.bills.find((x) => x.id === pick) || w.bills[0];
   const amount = typed != null ? Number(typed || 0) : bill ? bill.left : w.bills.reduce((s, x) => s + x.left, 0);
   const picks = typed != null || !bill ? null : [bill.id], plan = takePlan(w, amount, picks), pays = plan.before - plan.after;
-  const used = account === 'cash' ? null : refUsed(b, account, ref), needsId = account !== 'cash' && !ref.trim();
+  const used = account === 'cash' ? null : refUsed(b, account, ref), needsId = needsRef(account) && !ref.trim();
+  const over = overOf(w.owes, plan.over, how), lands = amount - (over.how === 'change' ? plan.over : 0);
   const seller = sellerOf(b, id, plan.bills.filter((x) => x.pays > 0 && x.bill.orderId != null).map((x) => x.bill.orderId as number));
   const change = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => { if (busy) return; setFailed(null); f(...a); };
 
   const send = async () => {
-    const said = `${fig(amount)} · ${ACCOUNT_WORD[account]}`, take: TakeIn = { customerId: id, orderId: null, amount, account, ref: account === 'cash' ? '' : ref.trim(), picks, over: null };
+    const said = `${fig(lands)} · ${ACCOUNT_WORD[account]}`, take: TakeIn = { customerId: id, orderId: null, amount, account, ref: account === 'cash' ? '' : ref.trim(), picks, over: over.how };
     setBusy(true); setFailed(null);
     try {
       const r = await slideNow('take:' + id, 'takePayment', take);
@@ -67,7 +69,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
       nav.back();
     } catch (e) { setBusy(false); setFailed(String((e as Error).message || 'Nothing moved')); }
   };
-  const block = !amount ? 'Type the amount' : plan.over > 0 ? `They owe ${fig(plan.before)}` : used ? 'Another transaction ID' : needsId ? 'Type the ID first' : null;
+  const block = !amount ? 'Type the amount' : over.ask && !over.how ? 'Deposit or change?' : used ? 'Another transaction ID' : needsId ? 'Type the ID first' : null;
   const slide: SlideProps = { label: block || (failed ? 'Try again' : `Take ${fig(amount)}`), state: busy ? 'sending' : block ? 'blocked' : 'ready', onCommit: send, onHint: hint, sendWord: 'Sending' };
   const left = plan.before > 0 ? Math.round((plan.after / plan.before) * 100) : 0;
 
@@ -106,6 +108,12 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
           <span><small>{`Left ${left}%`}</small><small class="good">{`Pays ${100 - left}%`}</small></span>
         </div>
       ) : <div class="ow-a-owed-owes"><small>Owes</small>{pays > 0 ? <WasNow was={plan.before} now={plan.after} /> : <b class="mono">{fig(plan.before)}</b>}</div>}
+      {over.ask && (
+        <div role="radiogroup" aria-label={`${fig(plan.over)} over`} class="ow-a-owed-ways two">
+          <button type="button" role="radio" aria-checked={how === 'deposit'} onClick={change(() => setHow('deposit'))}><small class="mono">{fig(plan.over)}</small>Deposit</button>
+          <button type="button" role="radio" aria-checked={how === 'change'} onClick={change(() => setHow('change'))}><small class="mono">{fig(plan.over)}</small>Change given</button>
+        </div>
+      )}
       <div role="radiogroup" aria-label="How they paid" class="ow-a-owed-ways">
         {ACCOUNTS.map((a) => <button key={a} type="button" role="radio" aria-checked={a === account} onClick={change(() => setWay(a))}><Mark name={ACCOUNT_ICON[a]} size={18} />{ACCOUNT_WORD[a]}</button>)}
       </div>
@@ -113,7 +121,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
         <label class={cx('ow-a-owed-field', used && 'bad')}>
           <span><small>Transaction ID</small><input class="mono" value={ref} maxLength={40} autocomplete="off" autocapitalize="characters" spellcheck={false} inputMode={account === 'momo' ? 'numeric' : 'text'}
             onInput={(e) => { const v = (e.target as HTMLInputElement).value; change(() => setRef(v))(); }} /></span>
-          {used ? <span class="ow-a-owed-used">{alreadyIn(used)}</span> : !needsId && <span aria-hidden="true" class="ow-a-owed-tick"><Icon name="check" size={15} stroke={3} /></span>}
+          {used ? <span class="ow-a-owed-used">{alreadyIn(used)}</span> : !!ref.trim() && <span aria-hidden="true" class="ow-a-owed-tick"><Icon name="check" size={15} stroke={3} /></span>}
         </label>
       )}
     </Raised>

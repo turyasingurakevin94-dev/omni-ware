@@ -17,6 +17,7 @@ import { ACCOUNT_ICON, Mark, Tile } from '../parts/glyph.tsx';
 import { DockTotal, Keys } from '../parts/plus.tsx';
 import type { Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
+import { PhotoPick } from '../parts/photo.tsx';
 import { Commit, Flow, KindHead, Sheet, useSend } from './Sheet.tsx';
 
 function AccountCard(p: { account: Account; was: UGX; now: UGX; top: UGX }): JSX.Element {
@@ -35,7 +36,7 @@ function View(p: { b: AccountsBooks; from: Account; to: Account }): JSX.Element 
   const banking = from === 'cash' && to === 'bank', [open] = useState<UGX>(() => (banking ? toBank(split.cash) : 0));
   /** Null: still the amount suggested. */
   const [typed, setTyped] = useState<string | null>(null);
-  const amount = typed == null ? open : Number(typed) || 0, send = useSend('plus:move', JSON.stringify([from, to, amount])), low = amount > split[from];
+  const amount = typed == null ? open : Number(typed) || 0, [photo, setPhoto] = useState(''), send = useSend('plus:move', JSON.stringify([from, to, amount, photo])), low = amount > split[from];
   const after = { ...split, [from]: split[from] - amount, [to]: split[to] + amount }, top = Math.max(split[from], split[to], after[to]);
   const buyer = hand.trips.length === 1 ? p.b.members.find((m) => m.id === hand.trips[0].who) : null, withWho = buyer ? `With ${firstWord(buyer.name)}` : 'With the buyer';
   const lock = !amount ? 'Type the amount' : low ? `${ACCOUNT_WORD[from]} has only ${money(split[from])}` : null;
@@ -43,9 +44,9 @@ function View(p: { b: AccountsBooks; from: Account; to: Account }): JSX.Element 
   return (
     <Sheet label={word} failed={send.failed} zero={!amount} class="move" head={<KindHead name={word} sub="Move" icon="move" tone="blue" />} dock={(
       <>
-        <DockTotal name={word} value={amount} sub={amount && !low ? <Flow was={money(split[to])} now={money(after[to])} /> : <span class="mono ow-a-plus-flow">{ACCOUNT_WORD[from]} {money(split[from])}</span>} />
+        <DockTotal {...(to === 'bank' && !low ? { lead: <PhotoPick word="Slip photo" value={photo} onChange={setPhoto} /> } : { name: word })} value={amount} sub={to === 'bank' && !low ? undefined : amount && !low ? <Flow was={money(split[to])} now={money(after[to])} /> : <span class="mono ow-a-plus-flow">{ACCOUNT_WORD[from]} {money(split[from])}</span>} />
         <Keys value={typed || ''} onChange={setTyped} />
-        <Commit send={send} lock={lock} label={word} go={() => send.go('book', ['move', amount, from, to, {}], `${word} · ${money(amount)}`)} />
+        <Commit send={send} lock={lock} label={word} go={() => send.go('book', ['move', amount, from, to, photo ? { photo } : {}], `${word} · ${money(amount)}`)} />
       </>
     )}>
       {banking && !amount && toBank(split.cash) === 0

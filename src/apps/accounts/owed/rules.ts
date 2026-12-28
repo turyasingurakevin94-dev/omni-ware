@@ -6,14 +6,12 @@
  *   track(age, hold)                    the day cells in the customer's head, and where its words sit
  *   answersOf(b, c, now)                what Ruth answered today about this customer
  *   voidAsk · returnAsk                 one bill's ask to Ruth (source.ts AskBillIn)
- *   statementText(b, c, today)          the WhatsApp statement, bill by bill
  */
-import { billName } from '../../../core/accounts/owed.ts';
 import type { AskBillIn } from '../../../core/accounts/source.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { linePriced, money, orderOwes, orderTotal } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
-import { DEBT, owingOf } from '../../../core/owing.ts';
+import { owingOf } from '../../../core/owing.ts';
 import { addDays, dayLabel, dayOf, weekday } from '../../../core/time.ts';
 import type { Customer, Day, Ms, Order, UGX } from '../../../core/types.ts';
 
@@ -98,10 +96,4 @@ export function answersOf(b: AccountsBooks, c: Customer, now: Ms): Answer[] {
     out.push({ key, good: true, icon: 'check', title: `Voided · ${no}`, sub: '', was: after + orderOwes(o), now: after });
   });
   return out;
-}
-
-export function statementText(b: AccountsBooks, c: Customer, today: Day): string {
-  const w = owingOf(b, c, today);
-  const bills = w.bills.map((x) => (x.id === DEBT ? `${billName(x)} · ${money(x.left)}` : `${orderNo(x.id)} · ${dayLabel(x.day)} · ${money(x.left)}`));
-  return [`${b.shop.name} · statement for ${c.name}`, ...bills, `You owe ${money(w.owes)}`].join('\n');
 }

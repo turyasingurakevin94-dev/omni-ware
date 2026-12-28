@@ -22,6 +22,8 @@ const G = {
   wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M17 14h.01"/>',
   move: '<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/>',
   home: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+  dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',
+  tool: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.2L3.5 17.4l3.1 3.1 5.7-5.7a4 4 0 0 0 5.2-5.3l-2.6 2.6-2.5-.5-.5-2.5z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
 } as const;
 export type GlyphName = keyof typeof G;
@@ -41,8 +43,8 @@ export const LINE_ICON: Record<LineKind, MarkName> = {
 };
 /** The + sheet's kinds (kinds.ts); a move draws its two accounts. */
 export const KIND_ICON: Record<KindId, MarkName[]> = {
-  customer: ['customers'], loan: ['bank'], assetSold: ['box'], otherIn: ['plus'], ownerIn: ['person'],
-  fuel: ['fuel'], transport: ['truck'], casual: ['hardhat'], airtime: ['mobile'], power: ['bolt'], asset: ['box'], ownerOut: ['person'], otherOut: ['minus'],
+  customer: ['customers'], loan: ['coins'], assetSold: ['box'], otherIn: ['dots'], ownerIn: ['person'],
+  fuel: ['fuel'], transport: ['truck'], casual: ['tool'], airtime: ['mobile'], power: ['bolt'], asset: ['box'], ownerOut: ['person'], otherOut: ['dots'],
   bankCash: ['cash', 'arrow-right', 'bank'], mobileToBank: ['mobile', 'arrow-right', 'bank'], bankToCash: ['bank', 'arrow-right', 'cash'],
 };
 

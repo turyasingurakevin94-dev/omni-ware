@@ -30,11 +30,13 @@
  *              -> docs/live/apply-0184.sql (test/live-apply-0184.test.js)
  *   0194       the Sourcing redesign's pushes
  *              -> docs/live/apply-0194.sql (test/live-apply-0194.test.js)
+ *   0196       the Accounts money writes and pushes
+ *              -> docs/live/apply-0196.sql (test/live-apply-0196.test.js)
  *
  * Each script is this tool's output, committed; its test holds the two to
  * each other and runs it on a database made from the migrations.
  *
- * Run: node tools/build-live-sql.js [0171-0177 | 0179-0181 | 0183 | 0184 | 0194] [out.sql]
+ * Run: node tools/build-live-sql.js [0171-0177 | 0179-0181 | 0183 | 0184 | 0194 | 0196] [out.sql]
  *      (no run named: 0171-0177)
  */
 const fs = require('fs');
@@ -43,7 +45,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'supabase/migrations');
-const RUNS = ['0171-0177', '0179-0181', '0183', '0184', '0194'];
+const RUNS = ['0171-0177', '0179-0181', '0183', '0184', '0194', '0196'];
 
 const args = process.argv.slice(2);
 const name = RUNS.includes(args[0]) ? args.shift() : '0171-0177';

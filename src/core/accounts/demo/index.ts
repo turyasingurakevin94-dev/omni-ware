@@ -61,6 +61,7 @@ export function accountsDemo(search: string = '?demo', opts: { instant?: boolean
     signIn: async () => session,
     signOut: async () => undefined,
     books: async () => structuredClone(b),
+    keepPhoto: async () => { if (f.offline) throw dataError('offline', 'No signal'); return 'demo/photo.jpg'; },
     ...(Object.fromEntries((Object.keys(ARGS) as WriteName[]).map((k) => [k, write(k)])) as unknown as Pick<AccountsSource, WriteName>),
   };
 }

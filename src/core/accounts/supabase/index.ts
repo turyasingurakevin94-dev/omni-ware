@@ -42,11 +42,11 @@ export function accountsSupabase(): AccountsSource {
     return last;
   };
   /** A write starts from the books as last read; they are read again after it, even when it failed half way. */
-  const write = async (fn: (c: W.Ctx) => Promise<unknown>): Promise<void> => {
+  const write = async <T>(fn: (c: W.Ctx) => Promise<T>): Promise<T> => {
     try {
       const l = last || await read();
-      await fn({ sb: sb(), s: me(), raw: l.raw, b: l.books, now: Date.now() });
-    } catch (e) { classify(e); } finally { last = null; }
+      return await fn({ sb: sb(), s: me(), raw: l.raw, b: l.books, now: Date.now() });
+    } catch (e) { return classify(e); } finally { last = null; }
   };
 
   const src: AccountsSource = {
@@ -81,6 +81,7 @@ export function accountsSupabase(): AccountsSource {
     payBills: (lines, key) => write((c) => W.payBills(c, lines, key)),
     settleAgent: (id, orders, account, counted, key) => write((c) => W.settleAgent(c, id, orders, account, counted, key)),
     book: (kind, amount, account, to, row, key) => write((c) => W.book(c, kind, amount, account, to, row, key)),
+    keepPhoto: (file) => write((c) => W.keepPhoto(c, file)),
     dayOff: (id, day, pay, key) => write((c) => W.dayOff(c, id, day, pay, key)),
     closeDay: (day, counts, key) => write((c) => W.closeDay(c, day, counts, key)),
     openDay: (day, key) => write((c) => W.openDay(c, day, key)),

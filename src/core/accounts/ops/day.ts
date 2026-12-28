@@ -14,7 +14,7 @@ export function closeDay(b: AccountsBooks, now: Ms, day: Day, counts: Split): vo
   c.rows.filter((r) => r.gap !== 0).forEach((r) => putLine(b, now, {
     day, account: r.account, amount: r.gap, kind: 'gap', who: r.gap < 0 ? 'Cash short' : 'Cash over', category: r.gap < 0 ? 'Cash Shortage' : 'Cash Overage', note: 'Booked at the close',
   }));
-  const row = dayRow(b, day), closed = { counted: { ...counts }, out: c.out, closedAt: now, closedBy: b.me.id };
+  const row = dayRow(b, day), closed = { counted: { ...counts }, out: c.out, closedAt: now, closedBy: b.me.id, again: false };
   if (row) Object.assign(row, closed); else b.days.push({ day, opening: null, ...closed });
 }
 
@@ -22,7 +22,7 @@ export function closeDay(b: AccountsBooks, now: Ms, day: Day, counts: Split): vo
 export function openDay(b: AccountsBooks, now: Ms, day: Day): void {
   const row = dayRow(b, day);
   if (!row || row.closedAt == null) { refuse(`${dayLabel(day)} is not closed`, 'OWCLASH'); return; }
-  row.closedAt = null; row.closedBy = null;
+  row.closedAt = null; row.closedBy = null; row.again = true;
   ACCOUNTS.forEach((account) => {
     const gap = linesOn(b, day).filter((l) => l.kind === 'gap' && l.tripId == null && l.account === account).reduce((s, l) => s + l.amount, 0);
     if (gap) putLine(b, now, { day, account, amount: -gap, kind: 'gap', who: gap < 0 ? 'Short, reversed' : 'Over, reversed', category: gap < 0 ? 'Cash Overage' : 'Cash Shortage', note: 'The day was opened again' });

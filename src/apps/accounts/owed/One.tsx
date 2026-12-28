@@ -23,7 +23,8 @@ import { backTo, nav } from '../shell/nav.ts';
 import { books, discard, now, retry, tap, waitingFor } from '../shell/store.ts';
 import { BillCard } from './BillCard.tsx';
 import { Big, KeptCards, Line, Nothing, NotSent, Raised, TryAgain, Who } from './kit.tsx';
-import { answersOf, managerOf, nextDays, sellerOf, shortDay, statementText, track } from './rules.ts';
+import { statementText } from '../../../core/statement.ts';
+import { answersOf, managerOf, nextDays, sellerOf, shortDay, track } from './rules.ts';
 import './one.css';
 
 /** A cell for each day since the oldest bill, a white line where the hold ends. */

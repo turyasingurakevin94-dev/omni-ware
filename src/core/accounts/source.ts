@@ -52,6 +52,8 @@ export interface BillIn {
   total: UGX;
   due: Day | null;
   owesUs?: boolean;
+  /** Their paper's photo, as keepPhoto gave it. */
+  photo?: string;
 }
 
 export type PayKind = 'supplier' | 'consignor' | 'bonus' | 'rent' | 'wages' | 'loan';
@@ -118,6 +120,9 @@ export interface AccountsSource {
   settleAgent(agentId: string, orders: number[], account: Account, counted: UGX, key?: string): Promise<void>;
   book(kind: BookKind, amount: UGX, account: Account, to: Account | null, row: BookRow, key?: string): Promise<void>;
   dayOff(personId: string, day: Day, pay: DayPay, key?: string): Promise<void>;
+
+  /** A slip's or a bill's photo into the shop's private folder; the path goes with the write. Needs signal. */
+  keepPhoto(file: Blob): Promise<string>;
 
   /* ---- the day ---- */
   closeDay(day: Day, counts: Split, key?: string): Promise<void>;

@@ -11,6 +11,7 @@ import { Button } from '../../../ui/Button.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark } from '../parts/glyph.tsx';
+import { PhotoPick } from '../parts/photo.tsx';
 import { DockTotal, Keys } from '../parts/plus.tsx';
 import { books, now, tap } from '../shell/store.ts';
 import { Clear, closeThen, Foot, Line, RouteSheet, Rows } from './parts.tsx';
@@ -21,7 +22,7 @@ const DAYS = [0, 7, 14, 30];
 export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | null {
   const b = books.value, owesUs = !!p.params.owesUs;
   const [id, setId] = useState(String(p.params.supplier || '')), [find, setFind] = useState('');
-  const [typed, setTyped] = useState(''), [number, setNumber] = useState(''), [days, setDays] = useState<number | null>(null);
+  const [typed, setTyped] = useState(''), [number, setNumber] = useState(''), [photo, setPhoto] = useState(''), [days, setDays] = useState<number | null>(null);
   if (!b) return null;
   const s = b.suppliers.find((x) => x.id === id) || null, today = dayOf(now.value), title = owesUs ? 'They owe us' : 'New bill';
   if (!s) {
@@ -40,7 +41,7 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
   const choices = [...new Set([...DAYS, ...(s.termsDays != null ? [s.termsDays] : [])])].sort((x, y) => x - y);
   const record = () => {
     if (!(amount > 0) || dup) return;
-    const bill = { supplierId: s.id, number: owesUs ? '' : number.trim(), lines: [], total: amount, due: owesUs || n == null ? null : addDays(today, n), owesUs };
+    const bill = { supplierId: s.id, number: owesUs ? '' : number.trim(), lines: [], total: amount, ...(photo ? { photo } : {}), due: owesUs || n == null ? null : addDays(today, n), owesUs };
     closeThen(() => tap(owesUs ? `${firstWord(s.name)} owes us ${fig(amount)}` : 'Bill recorded', 'recordBill', [bill]));
   };
   return (
@@ -54,8 +55,9 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
       <Rows><Line letters={s.initials} title={s.name} sub={s.sells || undefined} on={() => setId('')} label={`${s.name}, change supplier`} right={<Mark name="updown" size={18} />} /></Rows>
       {!owesUs && (
         <>
-          <label class={cx('ow-a-bills-num', dup && 'bad')}><span>{dup ? 'That bill is in already' : 'Bill number'}</span>
+          <div class="ax-photo-in"><label class={cx('ow-a-bills-num', dup && 'bad')}><span>{dup ? 'That bill is in already' : 'Bill number'}</span>
             <input class={number ? 'mono' : ''} value={number} placeholder="If there is one" autoComplete="off" maxLength={60} onInput={(e) => setNumber((e.target as HTMLInputElement).value)} /></label>
+            <PhotoPick round label="Photo of the bill" value={photo} onChange={setPhoto} /></div>
           <div class="ow-a-bills-due"><span>{n == null ? 'Due' : <>Due <b class="mono">{shortDay(addDays(today, n))}</b></>}</span>
             <div role="group" aria-label="Due in">{choices.map((x) => <button key={x} type="button" aria-pressed={n === x} class={n === x ? 'on' : ''} onClick={() => setDays(x)}>{x === 0 ? 'Today' : `${x} ${plural(x, 'day')}`}</button>)}</div></div>
         </>

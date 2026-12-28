@@ -11,7 +11,8 @@ import type { WriteName } from '../../../core/accounts/source.ts';
 import { ACCOUNTS, ACCOUNT_WORD, type AccountsBooks, type Split } from '../../../core/accounts/types.ts';
 import { lineTotal, money, orderOwes, orderTotal } from '../../../core/money.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
-import { billNo, owingOf, type OpenBill } from '../../../core/owing.ts';
+import { owingOf, type OpenBill } from '../../../core/owing.ts';
+import { statementText } from '../../../core/statement.ts';
 import { dayLabel, dayOf, daysApart } from '../../../core/time.ts';
 import type { Customer, Day, Member, Ms, Role, UGX } from '../../../core/types.ts';
 
@@ -133,8 +134,7 @@ export function sendText(b: AccountsBooks, s: ToSend, today: Day): string {
     const lines = o.lines.filter((l) => l.qty > 0 && l.state !== 'dropped').map((l) => `${l.qty} ${l.unit} ${l.name}`.replace(/\s+/g, ' ') + ` = ${money(lineTotal(l))}`);
     return [`${b.shop.name} · Bill ${orderNo(o.id)}`, `${dayLabel(s.at)} · For: ${c ? c.name : o.client.name}`, ...lines, `Total UGX ${money(orderTotal(o))}`, `Paid so far ${money(o.paid)}`, `Owes on it ${money(orderOwes(o))}`].join('\n');
   }
-  const w = c ? owingOf(b, c, today) : null;
-  return [`${b.shop.name} · statement for ${c ? c.name : ''}`, ...(w ? w.bills.map((x) => `${billNo(x.id)} · ${dayLabel(x.day)} · ${money(x.left)}`) : []), `Owes ${money(s.amount)}`].join('\n');
+  return c ? statementText(b, c, today) : '';
 }
 
 export interface Step { word: string; from: UGX; size: UGX; v: UGX; tone: 'opened' | 'in' | 'out' | 'gap' }

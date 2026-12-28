@@ -200,6 +200,9 @@ export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: 
   }
 }
 
+/** A photo that goes with a write: up now, its path back. Not kept with no signal. */
+export const keepPhoto = (file: Blob): Promise<string> => src().keepPhoto(file);
+
 /**
  * A slide. `slot` names it (one per slide on screen: 'plus', 'pay', 'refund:' + id); tried again with the same
  * figures it carries the same key. It rejects with the server's sentence, for the slide to show with "Try again".
@@ -235,7 +238,7 @@ export function tap(label: string, kind: WriteName, args: unknown[], undo?: () =
     undo: () => { answered(); if (front === mine) front = null; if (raw) books.value = shown(raw); if (undo) undo(); },
     send: () => {
       if (front === mine) front = null;
-      return run(kind, all).catch((e) => { if (isDataError(e) && e.kind === 'refused') toast.show(e.message, { kind: 'error' }); }).finally(answered);
+      return sendTap(label, kind, all).finally(answered);
     },
   });
   const was = books.peek();
@@ -243,6 +246,10 @@ export function tap(label: string, kind: WriteName, args: unknown[], undo?: () =
   if (was) books.value = ahead(was, src().now(), kind, all) || was;
   heldOn = top.peek().key;
 }
+/** A tap's write; refused, the old state is back and the card says what did not go, with the reason and Try again (the same key). */
+const sendTap = (label: string, kind: WriteName, all: unknown[]): Promise<unknown> => run(kind, all).catch((e) => {
+  if (isDataError(e) && e.kind === 'refused') toast.show(`Not saved · ${label}`, { kind: 'error', sub: e.message, ms: 20000, retry: () => { void sendTap(label, kind, all); } });
+});
 let heldOn = 0;
 // Leaving the screen a tap was made on sends it at once.
 effect(() => { const t = top.value; if (holder.current && t.key !== heldOn) void holder.flush(); });

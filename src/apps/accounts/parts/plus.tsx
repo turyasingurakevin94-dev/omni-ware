@@ -59,8 +59,8 @@ export function AccountPicker(p: AccountPickerProps): JSX.Element {
   );
 }
 
-export function DockTotal(p: { name?: string; sub?: ComponentChildren; value: number | string; tone?: 'mint' | 'amber' }): JSX.Element {
-  return <div class="ax-total"><span>{p.name && <b>{p.name}</b>}{p.sub && <small>{p.sub}</small>}</span><strong class={cx('mono', p.tone)}>{fig(p.value)}</strong></div>;
+export function DockTotal(p: { /** In place of the name: the slip's photo. */ lead?: ComponentChildren; name?: string; sub?: ComponentChildren; value: number | string; tone?: 'mint' | 'amber' }): JSX.Element {
+  return <div class="ax-total"><span>{p.lead}{p.name && <b>{p.name}</b>}{p.sub && <small>{p.sub}</small>}</span><strong class={cx('mono', p.tone)}>{fig(p.value)}</strong></div>;
 }
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'];

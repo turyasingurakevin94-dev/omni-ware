@@ -5,7 +5,6 @@
 import { KINDS, kindOf, type Kind, type KindId } from '../../../core/accounts/kinds.ts';
 import type { Account, AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
-import type { UGX } from '../../../core/types.ts';
 
 /** The kinds that stay on the first sheet; the rest open their own. */
 export const OUT_FIRST: Kind[] = KINDS.filter((k) => k.group === 'out' && !k.folded);
@@ -42,8 +41,3 @@ export function lastLoan(b: Pick<AccountsBooks, 'loans'>): LoanTermsIn | null {
   return l ? { lender: l.lender, months: l.months, rate: l.ratePct } : null;
 }
 
-/** More than a customer's bills: a deposit when they owe nothing, else Esther says which. */
-export function overOf(owes: UGX, over: UGX, picked: 'change' | 'deposit' | null): { ask: boolean; how: 'change' | 'deposit' | null } {
-  if (over <= 0) return { ask: false, how: null };
-  return owes <= 0 ? { ask: false, how: 'deposit' } : { ask: true, how: picked };
-}

@@ -102,3 +102,10 @@ button.ax-kind.on { background: var(--navy); border-color: var(--navy); color: #
 .ax-total { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #FFFFFF; } .ax-total > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ax-total b { font-size: 16px; font-weight: 700; } .ax-total small { font-size: 13px; font-weight: 600; color: var(--on-navy); } .ax-total strong { font-size: 30px; font-weight: 600; white-space: nowrap; } .ax-total .mint { color: var(--mint); } .ax-total .amber { color: var(--amber-on-navy); }
 .ax-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .ax-keys button { height: 44px; padding: 0; border: 0; border-radius: 12px; background: rgba(255,255,255,.08); color: #FFFFFF; font-size: 22px; font-weight: 600; display: flex; align-items: center; justify-content: center; } .ax-keys button.mono { font-family: 'IBM Plex Mono', monospace; } .ax-keys button:active { background: rgba(255,255,255,.2); }
 .ax-keys.paper button { height: 48px; background: #FFFFFF; color: var(--ink); } .ax-keys.paper button:active { background: var(--tile); }
+.ax-photo { height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.ax-photo.on { color: var(--mint); }
+.ax-photo.round { flex: none; width: 44px; border-radius: 999px; justify-content: center; background: #F1EEE8; color: var(--ink); } .ax-photo.round.on { background: var(--good-soft); color: var(--good); }
+.ax-photo-spin { width: 18px; height: 18px; box-sizing: border-box; border: 2.4px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: ax-spin .8s linear infinite; }
+@keyframes ax-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ax-photo-spin { animation-duration: 3s; } }
+.ax-photo-in { position: relative; } .ax-photo-in > .ax-photo { position: absolute; right: 10px; top: 50%; margin-top: -22px; } .ax-photo-in > label { padding-right: 62px; }

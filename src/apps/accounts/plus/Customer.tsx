@@ -7,7 +7,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lastWay, refUsed } from '../../../core/accounts/book.ts';
 import { handOn } from '../../../core/accounts/hand.ts';
-import { ageTone, billName, owedTotal, owerOf, owers, takePlan, type Ower } from '../../../core/accounts/owed.ts';
+import { ageTone, billName, needsRef, overOf, owedTotal, owerOf, owers, takePlan, type Ower } from '../../../core/accounts/owed.ts';
 import type { Account, AccountsBooks } from '../../../core/accounts/types.ts';
 import { money } from '../../../core/money.ts';
 import type { OpenBill } from '../../../core/owing.ts';
@@ -20,7 +20,7 @@ import { AgeRing, AgeWord } from '../parts/owe.tsx';
 import { AccountPicker, DockTotal, Keys } from '../parts/plus.tsx';
 import type { Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
-import { overOf, takerOf } from './rules.ts';
+import { takerOf } from './rules.ts';
 import { Commit, Flow, KindHead, Seg, Sheet, useSend } from './Sheet.tsx';
 
 /** What is being paid: one bill, or an amount typed (it goes on the oldest first). */
@@ -70,7 +70,7 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
   const plan = w ? takePlan(w, amount, bill ? [bill.id] : null) : null, over = overOf(w ? w.owes : 0, plan ? plan.over : 0, how), lands = amount - (over.how === 'change' && plan ? plan.over : 0);
   const id = account === 'momo' ? ref.trim() : '', used = id ? refUsed(b, account, id) : null;
   const send = useSend('plus:take', JSON.stringify([pick, amount, account, id, over.how]));
-  const lock = !w ? 'Who paid?' : !amount ? 'Type the amount' : used ? 'Another transaction ID' : over.ask && !over.how ? 'Deposit or change?' : account === 'momo' && !id ? 'Type the ID first' : null;
+  const lock = !w ? 'Who paid?' : !amount ? 'Type the amount' : used ? 'Another transaction ID' : over.ask && !over.how ? 'Deposit or change?' : needsRef(account) && !id ? 'Type the ID first' : null;
   const taker = w ? takerOf(b, w.c.id, bill ? bill.orderId : null) : '';
   const choose = (x: Pick) => { if (!pick || pick.customer !== x.customer) { setWay(null); setRef(''); } setTyped(''); setHow(null); setPick(x); };
   const q = (find || '').trim().toLowerCase(), digits = q.replace(/\D/g, '');

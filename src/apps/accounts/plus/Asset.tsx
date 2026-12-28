@@ -11,6 +11,7 @@ import { dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, type MarkName } from '../parts/glyph.tsx';
+import { PhotoPick } from '../parts/photo.tsx';
 import { AccountPicker, DockTotal, Keys } from '../parts/plus.tsx';
 import { books, now } from '../shell/store.ts';
 import { Commit, KindHead, Seg, Sheet, useSend } from './Sheet.tsx';
@@ -19,8 +20,8 @@ const YEARS = [3, 5, 10];
 
 function Buy(p: { b: AccountsBooks }): JSX.Element {
   const day = dayOf(now.value), split = handOn(p.b, day).split;
-  const [name, setName] = useState(''), [years, setYears] = useState(5), [typed, setTyped] = useState(''), [account, setAccount] = useState<Account>('cash');
-  const amount = Number(typed) || 0, what = name.trim(), send = useSend('plus:asset', JSON.stringify([what, years, amount, account]));
+  const [name, setName] = useState(''), [years, setYears] = useState(5), [typed, setTyped] = useState(''), [account, setAccount] = useState<Account>('cash'), [photo, setPhoto] = useState('');
+  const amount = Number(typed) || 0, what = name.trim(), send = useSend('plus:asset', JSON.stringify([what, years, amount, account, photo]));
   const lock = !what ? 'What is it?' : !amount ? 'Type the amount' : amount > split[account] ? `${ACCOUNT_WORD[account]} has only ${money(split[account])}` : null;
   return (
     <Sheet label="Asset bought" failed={send.failed} zero={!amount} class="asset" head={<KindHead name="Asset" sub="Out" icon="box" tone="warn" />} dock={(
@@ -28,10 +29,10 @@ function Buy(p: { b: AccountsBooks }): JSX.Element {
         <DockTotal name="Cost" value={amount ? -amount : 0} />
         <AccountPicker value={account} onChange={setAccount} was={split} after={amount ? (a) => split[a] - amount : undefined} />
         <Keys value={typed} onChange={setTyped} />
-        <Commit send={send} lock={lock} label={`Pay ${money(amount)}`} go={() => send.go('book', ['asset_bought', amount, account, null, { category: 'Equipment purchase', name: what, years }], `${what} · ${money(amount)}`)} />
+        <Commit send={send} lock={lock} label={`Pay ${money(amount)}`} go={() => send.go('book', ['asset_bought', amount, account, null, { category: 'Equipment purchase', name: what, years, ...(photo ? { photo } : {}) }], `${what} · ${money(amount)}`)} />
       </>
     )}>
-      <label class="ow-a-plus-field"><small>What</small><input value={name} maxLength={80} placeholder="Name it" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label>
+      <div class="ax-photo-in"><label class="ow-a-plus-field"><small>What</small><input value={name} maxLength={80} placeholder="Name it" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label><PhotoPick round label="Photo" value={photo} onChange={setPhoto} /></div>
       <div class="ow-a-plus-card ow-a-plus-lasts">
         <b>Lasts</b>
         <Seg<number> label="Lasts" value={years} onChange={setYears} items={YEARS.map((y) => ({ id: y, word: `${y} years` }))} />

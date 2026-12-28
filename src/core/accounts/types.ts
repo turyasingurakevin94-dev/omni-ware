@@ -63,6 +63,8 @@ export interface CashDay {
   out: UGX | null;
   closedAt: Ms | null;
   closedBy: string | null;
+  /** Opened again and not closed since (0196). A day nobody ever closed can hold a count too. */
+  again?: boolean;
 }
 
 /** Money to give back (refunds_due, 0196). */

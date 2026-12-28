@@ -66,6 +66,8 @@ fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => {
 t.check(failed.length === 0, `every migration applied, in order (${JSON.stringify(failed)})`);
 const again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0165_sales_money_holds_together.sql')]);
 t.check(again.status === 0, `0165 runs a second time without error (${(again.stderr || '').trim().split('\n').filter((l) => /ERROR/.test(l))[0] || 'ok'})`);
+const wider = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0196_accounts_money.sql')]);
+t.check(wider.status === 0, 'then 0196 again: its functions replace the ones a rerun puts back');
 const scenario = fs.readFileSync(path.join(__dirname, 'fixtures', 'sales-round1-scenario.sql'), 'utf8');
 const run = onDb(['-qAt', '-F', '\t'], scenario);
 const rows = (run.stdout || '').split('\n').filter((l) => /^(PASS|FAIL)\t/.test(l));
