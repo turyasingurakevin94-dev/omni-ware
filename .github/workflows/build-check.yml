@@ -4,8 +4,7 @@ name: Build check
 # page is committed, as the old pages are, so Vercel and the phone apps keep
 # serving finished files. This run makes sure the committed page is exactly
 # what src/ builds, that the types hold, and that the page is within its
-# 80 KB compressed budget. It installs packages, so it is its own workflow:
-# test.yml stays install-free.
+# 80 KB compressed budget.
 
 on:
   push:

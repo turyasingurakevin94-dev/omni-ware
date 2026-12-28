@@ -11,7 +11,7 @@
  *   - the phone app's tap: Capacitor's pushNotificationActionPerformed, on an app already open, closes
  *     the open sheet and opens the page with no reload.
  *
- * Playwright is on the session machines, not in CI's install-free `npm test`: there this test says it
+ * Playwright is on the session machines, not in CI's `npm test`: there this test says it
  * skipped. Run: node test/sales-push-open.test.js   (after npm run build:sales)
  */
 const fs = require('fs');

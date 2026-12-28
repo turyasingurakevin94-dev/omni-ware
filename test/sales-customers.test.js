@@ -15,7 +15,7 @@
  *   - every control on the main screens has a name and a 44 px target,
  *     and no text is under 11 px.
  *
- * Playwright is on the session machines, not in CI's install-free `npm
+ * Playwright is on the session machines, not in CI's `npm
  * test`: there this test says it skipped (the parity run is the session's).
  *   NODE_PATH=$(npm root -g) node test/sales-customers.test.js      (after npm run build:sales)
  */
