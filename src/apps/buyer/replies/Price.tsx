@@ -18,6 +18,10 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { askGroups, farFromList, replyRows, tiles, WORD, type LineRef } from '../../../core/buyer/rules.ts';
+import { noPrice, sizesOf } from '../../../core/buyer/noprice.ts';
+import { oneOf } from '../../../core/units.ts';
+import { unitWord } from '../today/rules.ts';
+import { PackPick, type Pack } from './Size.tsx';
 import type { PriceAnswer } from '../../../core/buyer/source.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { counted, orderNo, unitsOf } from '../../../core/names.ts';
@@ -41,7 +45,7 @@ import './replies.css';
 const id = (r: LineRef): string => `${r.order.id}:${r.line.key}`;
 const digits = (s: string): string => s.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
 
-function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: string; onInput: (v: string) => void; off: boolean; focus: boolean }): JSX.Element {
+function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: string; onInput: (v: string) => void; off: boolean; focus: boolean; pack: Pack; onPack: (v: Pack) => void }): JSX.Element {
   const { line: l, order: o } = p.r, m = seller(p.b, o);
   const field = useRef<HTMLInputElement>(null);
   // BUY-06: the field is ready at once, focused, the keyboard up.
@@ -49,16 +53,18 @@ function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: 
   const list = listPrice(p.b, l, p.sid);
   const cost = p.value ? Number(p.value) : null, changed = cost != null && cost !== l.cost, over = changed && overSell(l, cost as number);
   const far = cost != null && !!list && farFromList(cost, list.price);
-  const diff = changed ? (cost as number) - l.cost : 0;
+  const fresh = noPrice(l), size = sizesOf(p.b, l), one = oneOf(size.unit);
+  const diff = changed && !fresh ? (cost as number) - l.cost : 0;
   // BUY-08: a line with no selling price never reads "sells 0".
   const sells = priceComing(l) ? 'Price coming' : `sells ${fig(l.sell)}`;
   return (
     <div class={cx('ow-b-replies-pline', (over || far) && 'over')}>
       <div class="ow-b-replies-ptop">
         {m && <Avatar initials={m.initials} tint={m.tint} size={26} />}
-        <span class="ow-b-replies-who"><b>{l.name}</b><span class="mono">{`${orderNo(o.id)} · ${l.qty} ${unitsOf(l.qty, l.unit)} · ${sells}`}</span></span>
-        <span class="ow-b-replies-list"><span>{list ? 'List' : 'Cost'}</span><span class="mono">{fig(list ? list.price : l.cost)}</span></span>
+        <span class="ow-b-replies-who"><b>{l.name}</b><span class="mono">{fresh ? `${orderNo(o.id)} · ${l.qty} ${unitWord(l.qty, size.unit)}` : `${orderNo(o.id)} · ${l.qty} ${unitsOf(l.qty, l.unit)} · ${sells}`}</span></span>
+        {!fresh && <span class="ow-b-replies-list"><span>{list ? 'List' : 'Cost'}</span><span class="mono">{fig(list ? list.price : l.cost)}</span></span>}
       </div>
+      {fresh && <span class="ow-b-size-l">{`Price of 1 ${one}`}</span>}
       <div class="ow-b-replies-prow">
         <label class={cx('ow-b-replies-field', !p.value && 'empty', p.value.length > 6 && 'long')}>
           <input ref={field} class="mono" type="text" inputMode="numeric" autocomplete="off" placeholder="their price" disabled={p.off}
@@ -66,8 +72,11 @@ function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: 
             onInput={(e) => p.onInput(digits((e.target as HTMLInputElement).value))} />
           <span>UGX</span>
         </label>
-        {changed && <span class={cx('ow-b-replies-diff mono', diff < 0 && !far && 'down')}>{fig(diff, false, true)}</span>}
+        {changed && !fresh && <span class={cx('ow-b-replies-diff mono', diff < 0 && !far && 'down')}>{fig(diff, false, true)}</span>}
       </div>
+      {fresh && size.packs.length > 0 && (
+        <PackPick unit={one} pack={oneOf(size.packUnit || 'ctn')} sizes={size.packs} value={p.pack} each={cost || 0} off={p.off} onPick={p.onPack} />
+      )}
       {far && list && (
         <Callout tone="warn" icon="warning">Far from the list (<span class="mono">{fig(list.price)}</span>) · check it</Callout>
       )}
@@ -84,6 +93,7 @@ function Line(p: { b: BuyerBooks; r: LineRef; sid: string; value: string; ruth: 
 export function Price(p: { params: Params }): JSX.Element {
   const b = books.value, n = now.value, sid = String(p.params.supplier || '');
   const [vals, setVals] = useState<Record<string, string>>({});
+  const [packs, setPacks] = useState<Record<string, Pack>>({});
   const [state, setState] = useState<'idle' | 'sending'>('idle');
   const [err, setErr] = useState<string | null>(null);
   // Asked and waiting (Replies), or not asked yet (Today's Ask sheet, BUY-06: the ask goes with the price on Save).
@@ -96,19 +106,28 @@ export function Price(p: { params: Params }): JSX.Element {
     );
   }
   const ruth = firstName(decider(b));
-  const lines = g.lines, asked = g.askedAt != null;
+  // A line with no price yet comes first, its field ready.
+  const lines = [...g.lines].sort((x, y) => Number(noPrice(y.line)) - Number(noPrice(x.line))), asked = g.askedAt != null;
   const costOf = (r: LineRef): number => (vals[id(r)] ? Number(vals[id(r)]) : r.line.cost);
   const changed = lines.filter((r) => costOf(r) !== r.line.cost);
   const over = changed.filter((r) => overSell(r.line, costOf(r)));
   const far = lines.filter((r) => { const lp = listPrice(b, r.line, sid); return !!vals[id(r)] && !!lp && farFromList(costOf(r), lp.price); });
   const total = lines.reduce((t, r) => t + costOf(r) * r.line.qty, 0);
+  // No price yet: each such line needs its price, and its carton size when the item comes in cartons.
+  const fresh = lines.filter((r) => noPrice(r.line));
+  const packOf = (r: LineRef): Pack => (sizesOf(b, r.line).packs.length ? packs[id(r)] ?? null : 0);
+  const noCost = fresh.some((r) => !(costOf(r) > 0)), noPack = fresh.some((r) => packOf(r) == null);
+  const ready = changed.length > 0 && !noCost && !noPack;
   const sending = state === 'sending', off = !online.value;
   // BUY-06: the head keeps the word it has (Asked) until the save lands; nothing flips early.
   const word = asked ? WORD.asked : WORD.toask;
 
   const save = async (): Promise<void> => {
-    if (sending || !changed.length) return;
-    const prices: PriceAnswer[] = lines.map((r) => ({ orderId: r.order.id, key: r.line.key, cost: costOf(r) }));
+    if (sending || !ready) return;
+    const prices: PriceAnswer[] = lines.map((r) => {
+      const z = sizesOf(b, r.line);
+      return { orderId: r.order.id, key: r.line.key, cost: costOf(r), ...(noPrice(r.line) ? { size: { unit: z.unit, packUnit: packOf(r) ? z.packUnit || 'Ctn' : '', packQty: packOf(r) || 0 } } : {}) };
+    });
     const before = buyingNow(b), foundBefore = tiles(b, n).found;
     setState('sending'); setErr(null);
     try {
@@ -117,7 +136,8 @@ export function Price(p: { params: Params }): JSX.Element {
       if (r.kept || (a && a.kept)) toast.show('Kept · sends when back', { kind: 'warn' });
       else {
         const after = buyingNow(books.value), ids = g.orders.map((o) => o.id);
-        done.value = { supplierId: sid, supplier: g.supplier.name, at: now.value, lines: lines.length - over.length, priceUp: over.length, total, orderIds: ids, moved: ids.filter((x) => after.has(x) && !before.has(x)), foundBefore };
+        done.value = { supplierId: sid, supplier: g.supplier.name, at: now.value, lines: lines.length - over.length, priceUp: over.length, total, orderIds: ids, moved: ids.filter((x) => after.has(x) && !before.has(x)), foundBefore,
+          ...(fresh.length ? { first: { name: fresh[0].line.name, orderId: fresh[0].order.id, cost: costOf(fresh[0]), pack: packOf(fresh[0]) || 0, unit: sizesOf(b, fresh[0].line).unit, packUnit: sizesOf(b, fresh[0].line).packUnit, listed: fresh.every((r) => { const l = (books.value?.orders.find((o) => o.id === r.order.id)?.lines || []).find((x) => x.key === r.line.key); return !!books.value && !!l && !!listPrice(books.value, l, sid); }) } } : {}) };
       }
       nav.back();
     } catch (e) {
@@ -143,8 +163,8 @@ export function Price(p: { params: Params }): JSX.Element {
   const foot = (
     <div class="ow-b-replies-pfoot">
       {err && <Callout tone="bad" icon="warning"><b>Not saved</b>{first ? <> · <span class="mono">{`${fig(costOf(first))} · ${first.line.name}`}</span></> : ` · ${err}`}</Callout>}
-      <Button state={sending ? 'sending' : changed.length ? 'idle' : 'disabled'} onClick={() => void save()}>
-        {!changed.length ? 'Type their price' : err ? 'Try again' : far.length ? 'Save anyway' : over.length ? `Save · ${ruth} decides` : 'Save'}
+      <Button state={sending ? 'sending' : ready ? 'idle' : 'disabled'} onClick={() => void save()}>
+        {!changed.length || noCost ? 'Type their price' : noPack ? 'Pick the carton size' : err ? 'Try again' : far.length ? 'Save anyway' : over.length ? `Save · ${ruth} decides` : 'Save'}
       </Button>
     </div>
   );
@@ -153,7 +173,7 @@ export function Price(p: { params: Params }): JSX.Element {
       {off && <Notice kind="offline">Offline · sends when back</Notice>}
       {lines.map((r, i) => (
         <Line key={id(r)} b={b} r={r} sid={sid} ruth={ruth} off={sending} focus={i === 0} value={vals[id(r)] || ''}
-          onInput={(v) => setVals((x) => ({ ...x, [id(r)]: v }))} />
+          onInput={(v) => setVals((x) => ({ ...x, [id(r)]: v }))} pack={packs[id(r)] ?? null} onPack={(v) => setPacks((x) => ({ ...x, [id(r)]: v }))} />
       ))}
       {/* What each salesperson sees now: the word changes only once the save lands (BUY-04 · BUY-06). */}
       {g.orders.map((o) => {

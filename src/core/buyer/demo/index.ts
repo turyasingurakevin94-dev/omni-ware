@@ -4,7 +4,7 @@
  * stands in for would, after a short wait so "Sending…" is seen.
  *
  *   ?demo                 09:00, every line to ask
- *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)|cancelled|kept
+ *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)|cancelled|kept|noprice
  *   &offline=1            no signal: writes are refused as offline (the outbox keeps them)
  */
 import { dataError } from '../../datasource.ts';
@@ -25,7 +25,7 @@ export interface BuyerDemo extends BuyerSource {
 export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
-  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' ? s : null, offline: q.get('offline') === '1',
+  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' || s === 'noprice' ? s : null, offline: q.get('offline') === '1',
     carton: q.get('carton') === 'waiting' || q.get('carton') === 'ok' || q.get('carton') === 'no' ? q.get('carton') as CartonDemo : null };
 }
 
@@ -34,6 +34,8 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
   const { books: b, now } = seed(f.state, f.carton);
   const session: Session = { userId: b.me.id, shopId: 'shop-mukasa', shopName: 'Mukasa Hardware', role: 'buyer', name: b.me.name };
   const clock = () => now;
+  /** Lines given their size's first price (No price yet), for the Undo. */
+  const fresh = new Set<BLine>();
 
   const later = (fn: () => void): Promise<void> => new Promise((resolve, reject) => {
     if (f.offline) { reject(dataError('offline', 'No signal')); return; }
@@ -79,7 +81,10 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
     answerPrice: (sid, ps: PriceAnswer[]) => later(() => {
       ps.forEach((p) => {
         const l = lineOf(order(p.orderId), p.key);
-        if (p.cost !== l.cost) { l.priceWas = l.cost; l.cost = p.cost; l.repricedAt = clock(); l.ruthDecides = p.cost > l.sell; }
+        if (p.size) {
+          fresh.add(l); l.cost = p.cost; l.repricedAt = clock(); if (!l.unit) l.unit = p.size.unit;
+          b.prices = b.prices.filter((x) => !(x.supplierId === sid && x.item === l.name)).concat([{ item: l.name, productId: l.productId, variantIdx: l.variantIdx, supplierId: sid, price: p.cost, at: clock(), ...p.size }]);
+        } else if (p.cost !== l.cost) { l.priceWas = l.cost; l.cost = p.cost; l.repricedAt = clock(); l.ruthDecides = p.cost > l.sell; }
       });
       answer(sid, 'found'); settle();
     }),
@@ -87,13 +92,14 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
     undoAnswer: (sid) => later(() => withSupplier(sid).forEach((o) => {
       const c = o.confirms[sid];
       if (c && c.answeredAt) o.confirms[sid] = { ...c, state: 'asked', answeredAt: null };
+      o.lines.forEach((l) => { if (l.supplierId === sid && fresh.delete(l)) { l.cost = 0; l.repricedAt = null; } });
       o.lines.forEach((l) => { if (l.supplierId === sid && l.priceWas != null) { l.cost = l.priceWas; l.priceWas = null; l.repricedAt = null; l.ruthDecides = false; } });
       if (o.status === 'awaiting_goods' && o.lines.some((l) => l.supplierId === sid)) o.status = 'draft';
     })),
 
     otherSupplier: (id, key, sid, cost: UGX) => later(() => {
       const o = order(id), l = lineOf(o, key);
-      l.supplierId = sid; l.cost = cost; l.priceWas = null; l.ruthDecides = cost > l.sell;
+      l.supplierId = sid; l.cost = cost; l.priceWas = null; l.ruthDecides = !l.priceComing && cost > l.sell;
     }),
     clientWaits: (id, key) => later(() => {
       const l = lineOf(order(id), key);

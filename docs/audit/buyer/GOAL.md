@@ -55,6 +55,7 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or Sales chan
 | 8. Cross-app round 1 (Sales → Manager → Buyer) | done 2026-11-11 · `docs/audit/cross-app/ROUND-1.md` (BUY-2..5, X-1, X-2): Needs a supplier, On hold, a stop = its lines, nothing invoiced-and-still-to-buy aged off |
 | 6. Scores | done · independent review, 5 rounds (rounds 4–5 from rendered screens, overlap sweep clean): 8.39 → 8.68; 0 of 28 pages below the Agent app (Scores board) |
 | 9. Ruth's answers (the Manager handover B-1 … B-5) | done 2026-12-24 · board `R2Answers`, `MANAGER-HANDOVER.md` Build result: pushes open what Ruth answered, the check-in and Tell Ruth why on the handed-in trip, the carton ask on the plan, Cancelled / Kept · Ruth; two questions for Kevin there |
+| 10. No price yet (28 Dec) | built (Kevin: "yes", 28 Dec), `test/buyer-no-price.test.js` · board `R3NoPrice`: a size not on the price list never shows another size's price; the Buyer asks, then types the price and the carton size |
 
 ## Waiting on Kevin
 

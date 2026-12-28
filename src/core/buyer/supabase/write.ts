@@ -8,9 +8,11 @@
 import { dataError } from '../../datasource.ts';
 import type { Session, UGX } from '../../types.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
-import { ok, patchOrder } from '../../supabase/write.ts';
+import { ok, patchOrder, rowId } from '../../supabase/write.ts';
 import { yardWords } from '../rules.ts';
 import type { AskWay, YardWhy } from '../types.ts';
+import type { PriceAnswer } from '../source.ts';
+import { dayOf } from '../../time.ts';
 import { priceRowOf } from './buy.ts';
 import { readRow } from './read.ts';
 import { checkOf, itemName, type Raw } from './rows.ts';
@@ -89,6 +91,7 @@ export async function undoAnswer(sb: Sb, s: Session, raw: Raw, sid: string, now:
         if (!it || String(it.supplierId) !== String(sid) || it.priceWas == null || !it.repricedAt || Math.abs(Number(it.repricedAt) - at) > 5000) return;
         it.price = Number(it.priceWas);
         delete it.priceWas; delete it.repricedAt; delete it.repricedBy;
+        if (!(it.price > 0)) { delete it.packUnit; delete it.packQty; }
         if (it.priceNote === 'nomargin' && it.priceReview == null) { delete it.priceNote; delete it.priceReview; }
       });
       setConfirm(q, sid, 'pending', '', {}, c);
@@ -99,7 +102,15 @@ export async function undoAnswer(sb: Sb, s: Session, raw: Raw, sid: string, now:
 
 /** W2 / W5 buyer.html:2548 answerNow: confirmed or problem on every order that waits on them. W9 rides inside. */
 export async function answer(sb: Sb, s: Session, raw: Raw, sid: string, state: 'confirmed' | 'problem', now: number): Promise<void> {
-  for (const id of ordersAt(raw, sid, 'asked')) await changeOrder(sb, s, id, (q) => (q.status !== 'draft' ? false : void setConfirm(q, sid, state, '', {}, ctx(s, raw, now))));
+  for (const id of ordersAt(raw, sid, 'asked')) {
+    await changeOrder(sb, s, id, (q) => {
+      if (q.status !== 'draft') return false;
+      // No price yet (noprice.ts): there is nothing for a yes to be the same as.
+      if (state === 'confirmed' && (q.items || []).some((it: Row) => it && String(it.supplierId) === String(sid) && !(Number(it.price) > 0))) throw dataError('refused', 'Type their price first', 'noprice');
+      setConfirm(q, sid, state, '', {}, ctx(s, raw, now));
+      return true;
+    });
+  }
 }
 
 /**
@@ -108,8 +119,8 @@ export async function answer(sb: Sb, s: Session, raw: Raw, sid: string, state: '
  * price get a plain yes (W2). Then buyer_confirm_price on their list row, as pgo does; a list that cannot be
  * updated does not undo the answer (buyer.html says so in a toast).
  */
-export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, prices: { orderId: number; key: string; cost: UGX }[], now: number): Promise<void> {
-  const c = ctx(s, raw, now), listed: { pid: unknown; vi: unknown; each: number; qty: number }[] = [];
+export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, prices: PriceAnswer[], now: number): Promise<void> {
+  const c = ctx(s, raw, now), listed: { pid: unknown; vi: unknown; each: number; qty: number; size?: PriceAnswer['size'] }[] = [];
   for (const id of ordersAt(raw, sid, 'asked')) {
     const mine = prices.filter((p) => p.orderId === id);
     await changeOrder(sb, s, id, (q) => {
@@ -120,8 +131,9 @@ export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, pri
         if (!it || String(it.supplierId) !== String(sid) || Math.round(Number(it.price) || 0) === Math.round(p.cost)) return;
         if (it.priceWas == null) it.priceWas = Number(it.price) || 0;
         it.price = p.cost; it.repricedAt = now; it.repricedBy = s.userId;
+        if (p.size) { if (!it.unit) it.unit = p.size.unit; it.packUnit = p.size.packUnit; it.packQty = p.size.packQty; }
         if (costsOverSell(it)) { it.priceNote = 'nomargin'; it.priceReview = null; }
-        listed.push({ pid: it.productId, vi: it.variantIdx, each: p.cost, qty: Number(it.qty) || 0 });
+        listed.push({ pid: it.productId, vi: it.variantIdx, each: p.cost, qty: Number(it.qty) || 0, size: p.size });
         changed = true;
       });
       setConfirm(q, sid, 'confirmed', changed ? 'said it on the phone' : '', changed ? { via: 'phone' } : {}, c);
@@ -129,9 +141,24 @@ export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, pri
     });
   }
   const rows = raw.prices.map(priceRowOf);
+  let floor = Math.max(0, ...raw.prices.map((p) => Number(p.id) || 0));
+  const first = new Set<string>();
   for (const l of listed) {
     const vi = l.vi == null || l.vi === '' ? null : Number(l.vi);
     const row = rows.find((r) => r.productId === l.pid && r.variantIdx === vi && String(r.supplierId) === String(sid));
+    if (l.size) {
+      // The size's first price: its own row on the list (price.confirm may write it, 0136), on the side it is bought on.
+      const k = `${l.pid}|${vi}`;
+      if (first.has(k)) continue;
+      first.add(k);
+      const whole = l.size.packQty > 1 && l.qty >= l.size.packQty;
+      const vals = { wholesale: whole ? l.each : null, retail: whole ? null : l.each, date: dayOf(now), unit: l.size.unit, pack_unit: l.size.packUnit, pack_qty: l.size.packQty, price_source: 'confirmed', out_of_stock: false, confirmed_by: s.userId, confirmed_via: 'phone' };
+      try {
+        if (row) await ok(sb.from('prices').update(vals).eq('shop_id', s.shopId).eq('id', row.id));
+        else { floor = await rowId(sb, s, 'row:price', floor); await ok(sb.from('prices').insert({ id: floor, shop_id: s.shopId, product_id: l.pid, variant_idx: vi, supplier_id: sid, tiers: [], ...vals })); }
+      } catch (_e) { /* the answer stands; the list can be put right in Sourcing */ }
+      continue;
+    }
     if (row) await sb.rpc('buyer_confirm_price', { p_shop_id: s.shopId, p_price_id: row.id, p_wholesale: l.each, p_qty: l.qty || null }).then(() => undefined, () => undefined);
   }
 }
