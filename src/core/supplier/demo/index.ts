@@ -94,7 +94,7 @@ export function supplierDemo(search: string = '?demo', opts: { instant?: boolean
   const now = (): number => (opts.instant ? start : start + (Date.now() - t0)), me = { shopId: 'demo', name: d.me.name };
   const wait = (): Promise<void> => (opts.instant ? Promise.resolve() : new Promise((r) => { setTimeout(r, WRITE_MS); }));
   const signal = async (): Promise<void> => { await wait(); if (offline) throw dataError('offline', 'No signal'); };
-  const invite = (): Invite => ({ name: F.ME, phoneMasked: F.PHONE_MASKED, shop: F.SHOP.name, by: F.MOSES, ...(out === 'old' ? { old: true } : {}) });
+  const invite = (): Invite => ({ name: F.ME, phoneMasked: F.PHONE_MASKED, shop: F.SHOP.name, by: F.MOSES, buyer: F.DENIS, ...(out === 'old' ? { old: true } : {}) });
 
   return {
     kind: 'demo', state: STATES[name] ? name : 'ask', opens: st.opens || null, got,
@@ -104,6 +104,7 @@ export function supplierDemo(search: string = '?demo', opts: { instant?: boolean
     who: async () => invite(),
     open: async () => { await signal(); if (refuse) throw dataError('refused', 'It did not open'); out = null; return me; },
     phone: () => (out === 'pin' ? F.PHONE_MASKED : ''),
+    known: () => (out === 'pin' ? { name: F.ME, by: F.MOSES } : null),
     // 1234 opens it; any other is wrong, five times.
     signIn: async (_phone, pin) => {
       await signal();

@@ -3,7 +3,7 @@
  * sample day (demo/). The app talks only to this, so every screen runs on the demo exactly as it will for real.
  */
 import { dataError, type DataError } from '../datasource.ts';
-import type { Invite, Said, SupplierDay, SupplierSession } from './types.ts';
+import type { Invite, Known, Said, SupplierDay, SupplierSession } from './types.ts';
 
 export interface PushTarget { platform: 'android' | 'web'; endpoint?: string; p256dh?: string; auth?: string; token?: string }
 
@@ -19,6 +19,8 @@ export interface SupplierSource {
   open(code: string): Promise<SupplierSession>;
   /** The number this phone last signed in with ('' for none). */
   phone(): string;
+  /** Who last signed in here and who sends them a PIN, for the PIN screen. null: nobody yet. */
+  known(): Known | null;
   signIn(phone: string, pin: string): Promise<SupplierSession>;
   /** "Ask for a new PIN": by number, or by the invite when it is old. */
   askPin(by: { phone: string } | { code: string }): Promise<void>;

@@ -37,7 +37,11 @@ export interface SupplierDay {
 }
 
 export interface AskLine { item: Item; qty: number; price: number }
-export interface Ask { ref: string; by: Who; at: string; again: boolean; lines: AskLine[]; answered?: Answer }
+export interface Ask {
+  /** How Denis pays when he collects; left out when the shop has not said. */
+  pays?: 'cash' | 'later';
+  ref: string; by: Who; at: string; again: boolean; lines: AskLine[]; answered?: Answer;
+}
 export interface AnswerLine { itemId: string; have: number; price: number }
 export interface Answer { at: string; canChange: boolean; lines: AnswerLine[] }
 export interface PriceAskLine { priceId: number; item: Item; price: number; age: number }
@@ -129,6 +133,8 @@ export type Said = Say & { key: string };
 export type RefusedCode = 'gone' | 'changed' | 'moved' | 'decided';
 
 /** Who the invite link is for (`who`). old: used once already, or over 7 days. */
-export interface Invite { name: string; phoneMasked: string; shop: string; by: Who; old?: boolean }
+export interface Invite { name: string; phoneMasked: string; shop: string; by: Who; /** Who will ask and collect. */ buyer?: Who; old?: boolean }
+/** Whose PIN screen it is, and who sends a new PIN. */
+export interface Known { name: string; by: Who | null }
 /** Signed in on this phone. */
 export interface SupplierSession { shopId: string; name: string }

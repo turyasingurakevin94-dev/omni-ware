@@ -73,6 +73,7 @@ export function supplierPortal(): SupplierSource {
     if (r.phone) put(K.phone, r.phone);
     return { shopId: r.shopId, name: r.name };
   };
+  const keptDay = (): SupplierDay | null => { try { return JSON.parse(get(K.day) || 'null') as SupplierDay | null; } catch (_e) { return null; } };
   const day = async (): Promise<SupplierDay> => keep(await ask<SupplierDay>('day'));
 
   return {
@@ -89,6 +90,10 @@ export function supplierPortal(): SupplierSource {
     who: (c) => ask<Invite>('who', { code: c }),
     open: async (c) => signed(await ask('open', { code: c, deviceId: device() })),
     phone: () => get(K.phone),
+    known: () => {
+      const name = get(K.name);
+      return name ? { name, by: keptDay()?.team.Sourcing || null } : null;
+    },
     signIn: async (phone, pin) => { const s = signed(await ask('verify', { phone, pin, deviceId: device() })); put(K.phone, phone); return s; },
     askPin: async (by) => { await ask('ask_pin', by); },
     signOut: async () => {
@@ -96,7 +101,7 @@ export function supplierPortal(): SupplierSource {
       await ask('signout').catch(() => undefined);
       put(K.token, ''); put(K.name, ''); put(K.day, '');
     },
-    kept: () => { try { return JSON.parse(get(K.day) || 'null') as SupplierDay | null; } catch (_e) { return null; } },
+    kept: keptDay,
     day,
     say: async (s: Said) => keep((await ask<{ day: SupplierDay }>('say', s)).day),
     subscribe: async (t: PushTarget) => { await ask('subscribe', t); },

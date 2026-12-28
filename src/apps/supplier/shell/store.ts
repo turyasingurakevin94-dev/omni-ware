@@ -19,7 +19,7 @@ import { Answers, scopeOf, type SaidNow } from '../../../core/supplier/hold.ts';
 import type { SupplierDemo } from '../../../core/supplier/demo/index.ts';
 import { askDrafts, hears, names, priceDrafts, type Drafts } from '../../../core/supplier/rules.ts';
 import type { SupplierSource } from '../../../core/supplier/source.ts';
-import type { Ask, Invite, PriceAsk, Say, SupplierDay, SupplierSession } from '../../../core/supplier/types.ts';
+import type { Ask, Invite, Known, PriceAsk, Say, SupplierDay, SupplierSession } from '../../../core/supplier/types.ts';
 import { dataError, isDataError } from '../../../core/datasource.ts';
 
 declare global {
@@ -72,7 +72,7 @@ function took(d: SupplierDay): void {
   keepShopName(d.shop.name);
 }
 /** The PIN again; what is unsent stays on the phone and goes after. */
-function signedOutHere(): void { read.value = null; session.value = null; phase.value = 'pin'; }
+function signedOutHere(): void { known.value = src().known() || known.value; read.value = null; session.value = null; phase.value = 'pin'; }
 
 /** Read it again. A failed read keeps the last day on screen and says why. */
 export async function refresh(): Promise<void> {
@@ -147,13 +147,15 @@ export function setDraft(a: Ask | PriceAsk, line: string, d: Drafts[string]): vo
 
 /* ---- signing in ---- */
 export const invite = signal<Invite | null>(null);
+/** Whose PIN it is and who sends a new one: from the invite, else what this phone kept. */
+export const known = signal<Known | null>(null);
 /** The number the PIN is for ('' for none kept). */
 export const phone = signal('');
 
 export async function readInvite(): Promise<void> {
   const c = src().code();
   if (!c) return;
-  try { invite.value = await src().who(c); online.value = true; readError.value = null; } catch (e) {
+  try { const i = await src().who(c); invite.value = i; known.value = { name: i.name, by: i.by }; online.value = true; readError.value = null; } catch (e) {
     online.value = !isOffline(e);
     // A code nobody knows is as good as an old one; Moses is asked for another by PIN.
     if (!isOffline(e)) phase.value = 'pin';
@@ -184,7 +186,7 @@ export async function signOut(): Promise<boolean> {
 /* ---- starting ---- */
 export async function start(real?: () => SupplierSource): Promise<void> {
   source = source || (isDemo ? await loadDemo() : real ? real() : null);
-  phone.value = src().phone();
+  phone.value = src().phone(); known.value = src().known();
   try {
     const s = await src().session();
     if (s) { await ready(s); return; }

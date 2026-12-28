@@ -32,11 +32,11 @@ database function each (service role only), so the rules live once, in 0198, and
 | Action | Body | Database function |
 |---|---|---|
 | `open` | `{code, deviceId}`: the one-time code after `#` in the invite link | `supplier_open` → `{token, shopId, name}`. Used once, 7 days |
-| `who` | `{code}` | `supplier_open_who` → `{name, phoneMasked, shop, by}` for the Open screen; does not spend the code |
+| `who` | `{code}` | `supplier_open_who` → `{name, phoneMasked, shop, by, buyer?}` for the Open screen; does not spend the code |
 | `verify`, `ask_pin` | as today. `ask_pin` also tells Moses | — |
 | `day` | `{}` | `supplier_day` → everything the three tabs draw (§3) |
 | `say` | `{key, kind, …}` (§4) | `supplier_say` → `{ok, day}`: the day as it stands after it |
-| `subscribe` / `unsubscribe` | `{platform, endpoint, p256dh, auth, token}` | rows of `supplier_push_subscriptions` |
+| `subscribe` / `unsubscribe` | web: `{platform: 'web', endpoint, p256dh, auth}`; phone app: `{platform: 'android', pushToken, appBuild?}`. Not `token`: every request's `token` is the session's. `signout` takes the phone's pushes away | rows of `supplier_push_subscriptions` |
 
 ## 3. The day
 
@@ -60,7 +60,7 @@ type Day = {
   prices: Price[]
   money: Money
 }
-type Ask = { ref: string; by: Who; at: string; again: boolean; lines: { item: Item; qty: number; price: number }[]
+type Ask = { pays?: 'cash' | 'later'; ref: string; by: Who; at: string; again: boolean; lines: { item: Item; qty: number; price: number }[]
              answered?: Answer }                                        // ref names what was shown (S10 `changed`)
 type Answer = { at: string; canChange: boolean; lines: { itemId: string; have: number; price: number }[] }
 type PriceAsk = { ref: string; by: Who; at: string; overDays: number; lines: { priceId: number; item: Item; price: number; age: number }[] }
@@ -120,13 +120,30 @@ type Done = { pickupId: string; item: Item; qty: number; of: number; amount: num
 `why` is one of `how_many`, `how_much`, `price`, `pay_day`, `item`, `not_in_bank`, `taken_off`, `sold`.
 
 The shop's side of 0198, for the apps' own sessions: `answer_supplier_question(p_id, p_corrected, p_now)`,
-`decide_supplier_price(p_id, p_yes)`, `invite_supplier(p_supplier)` and `new_supplier_pin(p_supplier)` (Q1: `supplier.edit`).
+`decide_supplier_price(p_id, p_yes)`, `invite_supplier(p_shop_id, p_supplier)`, `new_supplier_pin(p_shop_id, p_supplier)`
+(Q1: `supplier.edit`) and `suppliers_in_app(p_shop_id)`. A supplier's id is only unique in one shop, so the shop is named.
+`invite_supplier` and `new_supplier_pin` answer `{code, expiresAt, name, phone, shop}`: the code is told once, for the link
+`supplier.html#<code>`. A "new PIN" is a new link: a PIN is hashed in the functions (PBKDF2), and a link opens in one tap.
+`suppliers_in_app` says who is in the app and whose phone takes pushes, for the shop's one Ask (a push, else WhatsApp).
+Answering a question records the answer and tells the supplier; the bill or the count is put right where it lives.
+
+`Ask.pays` is the supplier's terms on file (`suppliers.terms_days`): days to pay is `later`, 0 is `cash`, none on file is left
+out. `Pickup.pays` is the trip's own: cash given to the Buyer or paid is `cash`.
+
+**What an answer writes, exactly.** One `supplier_answers` row per order: `confirmed` only when all of that order's goods are
+there at the price shown; `none` when none are; else `short`, with `changes[{lineId, have, price}]`. A new price is `short`, so
+no shop app takes it for a yes at the old one. Its words are in `note`. An item said at the price on our list dates that price.
 
 ## 5. Pushes to a supplier
 
 `push_outbox.to_supplier` (new column) addresses one supplier; `push-send` sends those rows to `supplier_push_subscriptions`,
 web or phone app. Kinds and words: handover.md §1. Three carry an answer button (Q3): `supplier.ask` (Yes · all n),
 `supplier.prices.ask` (All same), `supplier.pickup` (Ready · n). The button does the same `say` as the slide, with the same Undo.
+A push's data is `{title, body, kind, ref?, id?, about?, actions[{id, label}]}` and nothing else. `ref` is the ask as it stood
+(`supplier.ask`, `supplier.prices.ask`) or the item asked for; `id` is the pickup, bill or payment. An ask is written one order at
+a time: the push goes at the first, for all of them, and `ref` is the day's once the last is in. A phone app draws the button
+only from a build that can (`appBuild` 3 on `subscribe`, as the Manager's); before that it gets the plain push.
+"Not needed" may be partial: `Not needed · 4 of 10 Ridge cap 3 m`, when other orders still want the rest.
 A supplier with no subscription gets nothing from the server; the shop's Ask button falls back to WhatsApp (Buyer 2, Sourcing 4).
 
 ## 6. On the phone

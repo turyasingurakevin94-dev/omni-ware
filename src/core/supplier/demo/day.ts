@@ -73,7 +73,7 @@ export function moment(day: string, hm: string): SupplierDay {
   money(d, t);
   if (day === SAT) {
     const at = (x: string) => iso(SAT, x), said = F.ASK.map((l) => ({ itemId: l.item.id, have: l.qty, price: l.item === F.RIDGE ? F.RIDGE_NEW : l.price }));
-    if (on(F.ASK_AT) && !on(P.off)) d.ask = { ref: 'ask-1', by: F.DENIS, at: at(F.ASK_AT), again: false, lines: structuredClone(F.ASK), ...(on(F.ANSWERED) ? { answered: { at: at(F.ANSWERED), canChange: true, lines: said } } : {}) };
+    if (on(F.ASK_AT) && !on(P.off)) d.ask = { ref: 'ask-1', pays: 'cash', by: F.DENIS, at: at(F.ASK_AT), again: false, lines: structuredClone(F.ASK), ...(on(F.ANSWERED) ? { answered: { at: at(F.ANSWERED), canChange: true, lines: said } } : {}) };
     if (on(F.ANSWERED)) d.waiting.push({ kind: 'price', with: F.DENIS, item: F.RIDGE, was: F.ASK[1].price, price: F.RIDGE_NEW, at: at(F.ANSWERED) });
     if (on(F.ITEM.at) && !on(F.ITEM.answered)) d.itemAsks.push({ ref: 'item-1', by: F.MOSES, at: at(F.ITEM.at), item: F.VALLEY, qty: F.ITEM.qty });
     if (on(F.ITEM.answered)) d.waiting.push({ kind: 'item', with: F.MOSES, item: F.VALLEY, price: F.ITEM.price, at: at(F.ITEM.answered) });
