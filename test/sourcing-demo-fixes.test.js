@@ -55,7 +55,7 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     p.on('pageerror', (e) => errors.push(e.message));
     p.setDefaultTimeout(8000);
     await p.addInitScript(() => { window.opened = []; window.open = (u) => { window.opened.push(u); return null; }; });
-    const page = 'file://' + path.join(ROOT, 'next/sourcing.html') + '?demo&state=0930';
+    const page = 'file://' + path.join(ROOT, 'sourcing.html') /* reads the built sourcing.html */ + '?demo&state=0930';
     // The page's fonts come from the network; without it, it opens all the same.
     await p.route(/^https?:/, (r) => r.abort());
     const open1 = async () => { await p.goto('about:blank'); await p.goto(page, { waitUntil: 'domcontentloaded' }); await p.getByText('Needs you').first().waitFor({ timeout: 20000 }); await p.waitForTimeout(400); };

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Sourcing app (sourcing.html): every rule it acts on must be the
+ * The old Sourcing app (old/sourcing.html, until 2027-01-27): every rule it acts on must be the
  * console's rule, every board of the approved canvas must be a screen, and
  * every screen must draw from the sample shop.
  *
@@ -41,13 +41,13 @@ function fnOf(src, name, where) {
   if (line && /\}\s*$/.test(line) && (line.match(/\{/g) || []).length === (line.match(/\}/g) || []).length) return line;
   return extractFunction(src, name, where);
 }
-const html = read('sourcing.html');
+const html = read('old/sourcing.html');
 const admin = read('index.html');
 const consoleSrc = read('sourcing-console.js');
 
 /* ---------------- 1. parity with the console ---------------- */
 {
-  const mine = compileScope(['candidateTiers', 'candidateHasPrice', 'deriveWholesaleRetail'].map(n => fnOf(html, n, 'sourcing.html')), {}, ['candidateTiers', 'candidateHasPrice', 'deriveWholesaleRetail']);
+  const mine = compileScope(['candidateTiers', 'candidateHasPrice', 'deriveWholesaleRetail'].map(n => fnOf(html, n, 'old/sourcing.html')), {}, ['candidateTiers', 'candidateHasPrice', 'deriveWholesaleRetail']);
   const theirs = compileScope(['candidateTiers', 'candidateVariantOverrides', 'candidateHasPrice', 'deriveWholesaleRetail'].map(n => fnOf(admin, n, 'index.html')), {}, ['candidateTiers', 'candidateHasPrice', 'deriveWholesaleRetail']);
   const cands = [
     { tiers: [{ minQty: 10, price: 11500 }, { minQty: 1, price: 12500 }] },
@@ -69,7 +69,7 @@ const consoleSrc = read('sourcing-console.js');
 {
   // The markup rule: variant, then product, then the shop's default.
   const preset = { wholesaleType: 'percent', wholesaleValue: 25, retailType: 'percent', retailValue: 35 };
-  const mine = compileScope([fnOf(html, 'effectiveMarkupRule', 'sourcing.html')], { D: () => ({ presets: { defaultMarkup: preset } }) }, ['effectiveMarkupRule']);
+  const mine = compileScope([fnOf(html, 'effectiveMarkupRule', 'old/sourcing.html')], { D: () => ({ presets: { defaultMarkup: preset } }) }, ['effectiveMarkupRule']);
   const theirs = compileScope([extractFunction(admin, 'effectiveMarkupRule', 'index.html')], { data: { presetDefaultMarkup: preset } }, ['effectiveMarkupRule']);
   const products = [
     { wholesaleMarkupValue: 0, retailMarkupValue: 0, variants: [] },
@@ -84,11 +84,11 @@ const consoleSrc = read('sourcing-console.js');
   // How many DIFFERENT people asked, and the same-name join.
   const customers = [{ id: 'C1', name: 'Kato' }];
   const lead = { requests: [{ customerId: 'C1' }, { customerId: 'C1' }, { phone: '0772 100 100' }, { phone: '+256772100100' }, { customerName: 'Walk-in Ann' }, {}] };
-  const mine = compileScope(['phoneDigits', 'sourcingPhoneKey', 'reqIsClient', 'leadDistinctAskers'].map(n => fnOf(html, n, 'sourcing.html')), {}, ['leadDistinctAskers']);
+  const mine = compileScope(['phoneDigits', 'sourcingPhoneKey', 'reqIsClient', 'leadDistinctAskers'].map(n => fnOf(html, n, 'old/sourcing.html')), {}, ['leadDistinctAskers']);
   const theirs = compileScope(['sourcingPhoneKey', 'leadDistinctAskers'].map(n => fnOf(admin, n, 'index.html')), { data: { customers } }, ['leadDistinctAskers']);
   t.check(mine.leadDistinctAskers(lead) === theirs.leadDistinctAskers(lead), `distinct askers agree with the console (${mine.leadDistinctAskers(lead)})`);
   const leads = [{ id: 'A', name: 'Valley flashing 3m' }, { id: 'B', name: 'Gutter bracket PVC', voided: true }, { id: 'C', name: 'Gutter bracket PVC' }];
-  const mineF = compileScope(['searchTokens', 'findLeadByText'].map(n => fnOf(html, n, 'sourcing.html')), { D: () => ({ leads }), leadById: id => leads.find(l => l.id === id) }, ['findLeadByText']);
+  const mineF = compileScope(['searchTokens', 'findLeadByText'].map(n => fnOf(html, n, 'old/sourcing.html')), { D: () => ({ leads }), leadById: id => leads.find(l => l.id === id) }, ['findLeadByText']);
   const theirsF = compileScope(['searchTokens', 'sourcingLeadsAll', 'findSourcingLeadByText'].map(n => fnOf(admin, n, 'index.html')), { data: { sourcingLeads: leads } }, ['findSourcingLeadByText']);
   ['valley flashing', 'gutter bracket', 'PVC bracket for gutter', 'cement'].forEach(q => {
     const a = mineF.findLeadByText(q), b = theirsF.findSourcingLeadByText(q);
@@ -110,11 +110,11 @@ const consoleSrc = read('sourcing-console.js');
 
 /* ---------------- 3. who decides ---------------- */
 {
-  const list = extractFunction(html, 'listLead', 'sourcing.html');
+  const list = extractFunction(html, 'listLead', 'old/sourcing.html');
   t.check(/wholesale_markup_value: 0, retail_markup_type: 'percent', retail_markup_value: 0/.test(list), 'a product Sourcing lists carries no markup of its own: the shop default applies until the Manager sets one');
   t.check(!/markup_value: (?!0)/.test(list), 'listing never writes a markup value');
   t.check(/logDecision\('product\.edit'/.test(list), 'listing is logged for the owner under product.edit');
-  const confirm = extractFunction(html, 'confirmPrice', 'sourcing.html');
+  const confirm = extractFunction(html, 'confirmPrice', 'old/sourcing.html');
   t.check(/priceSource: 'confirmed'/.test(confirm) && /logDecision\('price\.confirm'/.test(confirm), 'a confirmation stamps the row confirmed and goes in the owner\'s log under price.confirm');
   t.check(!/markup\.set/.test(html.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')) || !/logDecision\('markup\.set'/.test(html), 'the app never decides a markup (markup.set is the Manager\'s)');
 
@@ -131,7 +131,7 @@ const consoleSrc = read('sourcing-console.js');
   ];
   const shop = { prices, products: prices.map(p => ({ id: p.productId, name: p.productId })), suppliers: [{ id: 'S1', name: 'S1' }], log: [], presets: { priceReview: { perDay: 3, staleDays: 14 } } };
   const names = ['todayISO', 'msOf', 'daysSince', 'isoOf', 'initials', 'stockKey', 'priceReviewPerDay', 'priceStaleDays', 'priceAgeDays', 'confirmedToday', 'todaysShare'];
-  const scope = compileScope(names.map(n => fnOf(html, n, 'sourcing.html')), {
+  const scope = compileScope(names.map(n => fnOf(html, n, 'old/sourcing.html')), {
     D: () => shop, DAY, demandKeys: () => new Set(prices.map(p => p.productId)),
     productById: id => shop.products.find(p => p.id === id), supplierById: id => shop.suppliers.find(s => s.id === id),
   }, ['todaysShare']);
@@ -163,13 +163,13 @@ t.check(/supabase\/functions|next_row_id_blocks/.test(html) && html.includes("sb
 
 /* ---------------- 4b. round 3: what next, and the item page ---------------- */
 {
-  const steps = extractFunction(html, 'huntSteps', 'sourcing.html');
+  const steps = extractFunction(html, 'huntSteps', 'old/sourcing.html');
   t.check(/leadResearch\(l\)\.meta/.test(steps) && /hold/.test(steps) && /sample/.test(steps) && !/saveLead|sb\.from/.test(steps), 'a hunt\'s seven steps are read from the record (its hold and sample), never written');
-  const jobs = extractFunction(html, 'nextJobs', 'sourcing.html');
+  const jobs = extractFunction(html, 'nextJobs', 'old/sourcing.html');
   t.check(/todaysShare\(\)/.test(jobs) && /leadTold\(l\)/.test(jobs) && /bNext\(l\)/.test(jobs) && /nx\.lapsed/.test(jobs) && /fixesOpen\(\)/.test(jobs), 'Today\'s next jobs come from each hunt\'s one next move (bNext, lapsed quotes folded in), today\'s prices, clients to tell and the Buyer\'s fixes');
   t.check(!/daysSince\(l\.graduatedAt\) <= 30/.test(jobs) && !/const lapsing/.test(jobs), 'Round 6: a client still to tell reaches Today however long ago; lapsed quotes are never a second row');
-  t.check(/quoteLeft\(f\.best\) < 0/.test(extractFunction(html, 'bNext', 'sourcing.html')), 'Round 6: a lapsed best quote is the hunt\'s next move everywhere');
-  const edit = extractFunction(html, 'saveProductDetails', 'sourcing.html');
+  t.check(/quoteLeft\(f\.best\) < 0/.test(extractFunction(html, 'bNext', 'old/sourcing.html')), 'Round 6: a lapsed best quote is the hunt\'s next move everywhere');
+  const edit = extractFunction(html, 'saveProductDetails', 'old/sourcing.html');
   t.check(!/markup/i.test(edit.replace(/\/\/.*$/gm, '')) && /logDecision\('product\.edit'/.test(edit), 'editing an item\'s details never writes a markup, and is logged under product.edit');
 }
 
@@ -182,7 +182,7 @@ t.check(/supabase\/functions|next_row_id_blocks/.test(html) && html.includes("sb
   t.check(/<nav aria-label="Sourcing"|\$\{V2NAV\('/.test(scr) && /nav: navVals\(\)/.test(scr), 'From orders carries the shared tab bar (fix 16)');
   t.check(/position: absolute; left: 0; right: 0; bottom: calc\(86px \+ var\(--safe-b\)\); z-index: 20; background: #16203C/.test(scr) && !/position: absolute; left: 0; right: 0; bottom: 0; background: #16203C/.test(scr), 'the "All being hunted" dock sits above the tab bar, never over it (fix 16)');
   const pill = (bg, ink) => bg + ink;
-  const mk = (lead, quotes) => compileScope([fnOf(html, 'adState', 'sourcing.html')], {
+  const mk = (lead, quotes) => compileScope([fnOf(html, 'adState', 'old/sourcing.html')], {
     leadSuppliers: l => l.candidates, candidateHasPrice: c => !!c.price, leadFacts: l => ({ supplier: l.candidates.length > 0, importer: false }),
     plural: (n, w) => n + ' ' + (n === 1 ? w : w + 's'), leadDaysInStage: () => 2,
   }, ['adState']).adState;
@@ -191,7 +191,7 @@ t.check(/supabase\/functions|next_row_id_blocks/.test(html) && html.includes("sb
   t.check(!/0 quotes/.test(none) && /no price yet/.test(none) && two === 'Found · 2 quotes', `a found hunt with no price says so, not "0 quotes" ("${none}" / "${two}") (fix 16)`);
 
   // Fix 17: a hunt is linked to the catalogue product it names, plural or not.
-  const key = compileScope([fnOf(html, 'catalogueKey', 'sourcing.html')], {}, ['catalogueKey']).catalogueKey;
+  const key = compileScope([fnOf(html, 'catalogueKey', 'old/sourcing.html')], {}, ['catalogueKey']).catalogueKey;
   t.check(key('Bathroom Indicator Locks') === key('Bathroom indicator lock') && key('Butterfly Hinges') === key('Butterfly hinge') && key('Boxes of nails') === key('Box of nail'), 'a hunt\'s name matches its catalogue product, plural or singular (fix 17)');
   t.check(key('Ridge cap G30 · red') !== key('Ridge cap G28') && key('PPR pipe 25mm · 4m') !== key('PPR pipe 20mm · 4m') && key('Glass') === 'glass', 'a different size or gauge is never the same product (fix 17)');
   const names = ['msOf', 'isoOf', 'priceRowTiers', 'lineLanded', 'leadSuppliers', 'catalogueKey', 'leadCatalogueProduct', 'leadCatalogueEvidence'];
@@ -205,7 +205,7 @@ t.check(/supabase\/functions|next_row_id_blocks/.test(html) && html.includes("sb
     quotes: [{ id: 541, items: [{ productId: 'P8', supplierId: 'S9', qty: 6, receivedQty: 6, receivedAt: new Date().toISOString(), receivedPrice: 1800 }, { productId: 'P9', supplierId: 'S3', qty: 2, receivedQty: 0 }],
       supplierConfirms: { S3: { state: 'none' } } }],
   };
-  const sc = compileScope(names.map(n => fnOf(html, n, 'sourcing.html')), {
+  const sc = compileScope(names.map(n => fnOf(html, n, 'old/sourcing.html')), {
     D: () => shop, productById: id => shop.products.find(p => p.id === id), supplierById: id => shop.suppliers.find(s => s.id === id),
     adTried: q => Object.entries((q && q.supplierConfirms) || {}).filter(([, r]) => r.state !== 'confirmed').map(([sid]) => ({ sid })),
   }, ['leadCatalogueProduct', 'leadCatalogueEvidence']);
@@ -218,10 +218,10 @@ t.check(/supabase\/functions|next_row_id_blocks/.test(html) && html.includes("sb
   t.check(evH.length === 1 && evH[0].sid === 'S9' && evH[0].how === 'bought' && evH[0].tiers[0].price === 1800, 'a purchase that landed is evidence, and an out-of-stock row is not (fix 17)');
   const dropped = { id: 'L3', name: 'Door stopper', status: 'asked', requests: [{ source: 'dropped', orderId: 541, at: new Date(Date.now() - 86400000).toISOString(), productId: 'P9' }], candidates: [] };
   t.check(sc.leadCatalogueEvidence(dropped, sc.leadCatalogueProduct(dropped)).length === 0, 'a line dropped at Checking is not moved on by a price from before the drop, nor by a supplier who said no (fix 17)');
-  const run = extractFunction(html, 'huntsFromCatalogue', 'sourcing.html');
+  const run = extractFunction(html, 'huntsFromCatalogue', 'old/sourcing.html');
   t.check(/hasTask\('sourcing\.lead'\)/.test(run) && /S\.busy/.test(run) && /stageGateBlock\(l, to\)/.test(run) && /logDecision\('sourcing\.lead'/.test(run), 'moving a hunt on from the books keeps the gates, waits for any save, and is logged for the owner under sourcing.lead (fix 17)');
-  t.check(/huntsFromCatalogue\(\)/.test(extractFunction(html, 'boot', 'sourcing.html')) && /loadAll\(\)\.then\(\(\) => \{ A\.redraw\(\); huntsFromCatalogue\(\); \}\)/.test(html), 'it runs after every load (fix 17)');
-  const list = extractFunction(html, 'listLead', 'sourcing.html');
+  t.check(/huntsFromCatalogue\(\)/.test(extractFunction(html, 'boot', 'old/sourcing.html')) && /loadAll\(\)\.then\(\(\) => \{ A\.redraw\(\); huntsFromCatalogue\(\); \}\)/.test(html), 'it runs after every load (fix 17)');
+  const list = extractFunction(html, 'listLead', 'old/sourcing.html');
   t.check(/l\.productId && productById\(l\.productId\)/.test(list) && /c\.priceRowId/.test(list), 'listing a linked hunt adds to that product, and leaves a price already on the list as it is (fix 17)');
 }
 
@@ -240,7 +240,7 @@ if (!chromium) {
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/supabase.js', r => r.fulfill({ contentType: 'application/javascript', body: fake }));
   await page.route('https://fonts.googleapis.com/**', r => r.abort());
-  await page.goto('file://' + path.join(__dirname, '..', 'sourcing.html'));
+  await page.goto('file://' + path.join(__dirname, '..', 'old/sourcing.html'));
   await page.waitForFunction(() => window.SX && window.SX.started, null, { timeout: 10000 });
   for (const b of BOARDS) {
     for (const props of [null, b === 'Hunt' || b === 'Quotes' || b === 'PriceIt' || b === 'Decide' ? { leadId: 'SRC-007' } : b === 'Search' ? { q: 'a' } : null].filter((x, i) => i === 0 || x)) {

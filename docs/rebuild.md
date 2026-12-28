@@ -154,6 +154,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Buyer | `buyer.html` | 2026-11-11 | 2026-12-11 |
 | Manager | `manager.html` | 2026-12-28 | 2027-01-27 |
 | Accounts | `accounts.html` | — | — |
+| Sourcing | `sourcing.html` | 2026-12-28 | 2027-01-27 |
 
 Goes with the old Sales page: **the old page's native layer** (`sales.html` lines 9–213: Back,
 the strip behind the clock, the bars' size, the live update). The phone app now ships the new
@@ -191,6 +192,10 @@ manager-app, manager-decide, manager-round1-money, manager-round1-orders, manage
 manager-round3-team, manager-round4-asks, manager-staff-role, phone-push, shared-foundation-db, store-money-db,
 store-round1, and the one "not touched" check in manager-native-actions). They go with it, or their database half moves
 to a test of `src/core/manager/`.
+
+Goes with the old Sourcing page (`old/sourcing.html`, switched 2026-12-28, gone by 2027-01-27): the page with its own native
+layer, and the old app's tests, which now read `old/sourcing.html` (audit-0143, phone-push, push-handoffs-db, shop-picker, sourcing-app).
+They go with it, or their database half moves to a test of `src/core/sourcing/`.
 
 ## Baseline (2026-10-28)
 
@@ -310,3 +315,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-28** — Accounts, canvas drawn, waiting for Kevin's approval (`docs/audit/accounts/GOAL.md`; branch `claude/sleepy-fermi-8cbapb`): the hand-off map (`handover.md`: 27 hand-offs, 31 places the apps disagree, the list for migration 0196, the changes other apps need, 9 questions), the treasurer's day (`flow.md`: 39 jobs, 158 → 109 taps; the close 11 → 7) and the canvas "Accounts — Agent language" (nine boards, `docs/canvas/accounts-agent/`); an independent reviewer put all 20 pages at or above the Agent app. No app code, no migration.
 - **2026-12-28** — **Accounts canvas approved** (Kevin: "Approve the canvas", with the suggested answers to Q1–Q9 in `docs/audit/accounts/handover.md` §6). The old `accounts.html` is frozen. Build starts with the data contract, `docs/spec/04-screens-accounts-data.md`.
 - **2026-12-28** — Sourcing on real books (Kevin: "yes test"; `claude/test-data-rule`): every action tapped as Moses on the test shop, each write read back by SQL, now `test/sourcing-testshop.test.js`. Prices: a check ("Same") writes only its day (it moved the figure from `wholesale` to `retail`, and told Sales the price had changed); a new figure stays on the side and quantity the row keeps; a price given for a full pack is kept a unit. Asks: an agent's ask can be dropped, joined and asked without becoming a second one (`write.ts leadOf`). A tap inside its 10 s survives the app closing (`core/held.ts HeldLeft`; Store and Manager hold taps the same way and do not have it yet). Today's share is what is due, never "0 of 6" with 3 due. Same item keeps the one with stock and prices; Merge counts an item both sell once; a client Moses names counts as a client; with no signal a button answers at once; the client list has its card again. **0194 §9**: `price.changed` gave Sales our cost with "Tell them"; it now says "Our cost went up" and no figure. 0194 is not on live yet.
+- **2026-12-28** — **Sourcing switched** (Kevin: "Switch Sourcing on main"). `sourcing.html` at the root is now the built new app (`npm run build:sourcing` writes `sourcing.html` and `sourcing-demo.js` there; `next/sourcing*` gone); the old page is `old/sourcing.html`, gone by 2027-01-27 (retire list; it had no service worker). The old app's tests read `old/sourcing.html`; `sourcing-native-app` is rewritten for the built page, as the Manager's. The Sourcing phone app (`apps/sourcing`, versionCode 3, "2.0") packages the built page and its demo (`scripts/build-www.js`, as the Manager's); installed old Sourcing apps take the new page by their own live update. **0194 is not on live yet** (checked read-only that day: `send_to_sales` is missing): until `docs/live/apply-0194.sql` is pasted, Send to Sales is refused with a plain sentence, 0194's new pushes do not go out, and everything else works. Failing before this too, untouched here: build-app's `next/sales*` checks (not rebuilt).

@@ -60,7 +60,7 @@ function fnBody(name) {
     t.check(/'perDay'/.test(pc) && /'targetPerPeriod'/.test(pc) && /'staleDays'/.test(pc) && /interval '90 days'/.test(pc) && /st\.qty > 0/.test(pc)
       && /price_source in \('confirmed', 'purchase'\)/.test(pc) && /\(x\.age is null\) desc, x\.age desc/.test(pc),
       'the day\'s prices are counted as the Sourcing app\'s todaysShare counts them: per day less today\'s, stale, asked for or stocked, oldest first');
-    const app = read('sourcing.html');
+    const app = read('old/sourcing.html');
     t.check(/function todaysShare\(\)/.test(app) && /Number\(r\.staleDays\) > 0 \? Number\(r\.staleDays\) : 30/.test(app) && /90 \* DAY/.test(app),
       'and the app still counts them that way (staleDays, else 30; the last 90 days)');
   }
