@@ -1,0 +1,24 @@
+/*
+ * The Manager app (docs/spec/04-screens-manager.md, the canvas "Manager — Agent language",
+ * docs/canvas/manager/). Built by tools/build-app.js into manager.html at the root (switched
+ * 2026-12-28, docs/rebuild.md; the old page is old/manager.html); ?demo opens the sample day
+ * (src/core/manager/demo).
+ */
+import { render } from 'preact';
+import '../../ui/tokens.css';
+import '../sales/app.css';
+import './shell/manager.css';
+import { watchKeyboard } from '../../ui/keyboard.ts';
+import { App } from './shell/App.tsx';
+import './shell/screens.ts';
+import { start } from './shell/store.ts';
+import { startNative } from './shell/native.ts';
+import { beforeStart } from './shell/decide.ts';
+import { managerSupabase } from '../../core/manager/supabase.ts';
+
+render(<App />, document.getElementById('app') as HTMLElement);
+// Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
+startNative();
+watchKeyboard();
+// In the phone app, the sign-in the phone renewed while answering from a push is taken over first (shell/decide.ts).
+void start(async () => { const s = managerSupabase(); await beforeStart(s); return s; });

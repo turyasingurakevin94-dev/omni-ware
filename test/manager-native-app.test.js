@@ -1,24 +1,30 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Manager app for Android (apps/manager).
+ * The Manager app for Android (apps/manager): the new Manager app (this test reads the built manager.html,
+ * src/apps/manager, switched 2026-12-28) inside its native shell.
  *
- * The app is manager.html inside the same native shell the sales app uses.
- * Its build swaps the page's CDN links for copies it carries, and the
- * native layer in the page -- Back, the strip behind the clock, the bars'
- * size, fetching a newer manager.html -- does nothing in a browser.
+ *   1. The page the app ships: the phone's swaps (apps/manager/src/transform.js) take the CDN links out,
+ *      and apps/manager/scripts/build-www.js packages the built page, never the old one.
+ *   2. The native layer: the shared one (src/native/start.ts), wired to the Manager's own page, key and
+ *      build id (src/apps/manager/shell/native.ts), with the old app's key so a phone it updated settles.
+ *   3. The pushes: the phone is signed up on sign-in, and a tapped push opens the decision it is about.
+ *      Answering from the push itself (DecideBridge and the Java) is test/manager-native-actions.test.js.
+ *   4. The shell: its own app id, version over the old app's, the workflow builds on src/.
  *
  * Run: node test/manager-native-app.test.js   (or: npm test)
  */
 const path = require('path');
-const { read, createReporter } = require('./_extract');
+const { ROOT, read, createReporter } = require('./_extract');
 
 const t = createReporter('manager native app');
-const transform = require(path.join(__dirname, '..', 'apps', 'manager', 'src', 'transform.js'));
+const transform = require(path.join(ROOT, 'apps', 'manager', 'src', 'transform.js'));
 const src = read('manager.html');
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'manager', source: 'https://omni-ware.vercel.app/manager.html', key: 'ow-manager-bundle', build: 'owManagerBuild' });
 
 /* ---------- 1. the page the app ships ---------- */
 {
+  t.check(src.slice(0, 300).includes('GENERATED from src/apps/manager'), 'manager.html is the page built from src/apps/manager');
   const html = transform(src);
   t.check(html.includes('<link rel="stylesheet" href="fonts/fonts.css">') && !/fonts\.googleapis\.com/.test(html), 'the fonts come from inside the app, not Google');
   t.check(html.includes('<script src="vendor/supabase.js"></script>') && !/cdn\.jsdelivr\.net/.test(html), 'and so does the Supabase client');
@@ -26,39 +32,44 @@ const src = read('manager.html');
   t.check(!/rel="manifest"/.test(html), 'the browser install manifest is left out');
   t.check(transform(html) === html, 'a page that has been through it once is unchanged by a second pass');
   const build = read('apps/manager/scripts/build-www.js');
-  t.check(/path\.join\(ROOT, 'manager\.html'\)/.test(build) && /"The phone app's native layer"|'The phone app\\'s native layer'|The phone app's native layer/.test(build), 'the build reads manager.html and fails if the native layer is missing');
+  t.check(/const PAGES = ROOT;/.test(build) && /'manager\.html'/.test(build) && /GENERATED from src\//.test(build) && /data-ow-native/.test(build)
+    && /owManagerBuild/.test(build) && /'manager-demo\.js'/.test(build),
+    'the build packages the built manager.html (and its demo) and fails without its build id or native layer');
+  t.check(!!U.builtPage(src), 'the built page passes the live update\'s safety rule (its build id and file list)');
+  t.check(U.builtPage(read('old/manager.html')) === null, 'and the old page does not: an installed new app never turns back into the old one');
 }
 
-/* ---------- 2. the native layer: in the page, and out of the browser's way ---------- */
+/* ---------- 2. the native layer ---------- */
 {
-  const at = src.indexOf("The phone app's native layer");
-  t.check(at > 0 && at < src.indexOf('</head>') && at < src.indexOf('<script src="https://cdn.jsdelivr.net'), 'the native layer is in <head>, ahead of everything else the page runs');
-  const native = src.slice(at, src.indexOf('</script>', at));
-  t.check(/if\(!C \|\| typeof C\.isNativePlatform !== 'function' \|\| !C\.isNativePlatform\(\)\) return;/.test(native), 'and does nothing in a browser');
-  t.check(/window\.bxBack\(\)/.test(native) && /window\.bxBack = function\(\)/.test(src), 'Back closes a sheet, then a page, then the tab, before it leaves the app');
-  t.check(/var SOURCE = 'https:\/\/omni-ware\.vercel\.app\/manager\.html';/.test(native) && /var KEY = 'ow-manager-bundle';/.test(native),
-    'it fetches newer copies of manager.html, kept apart from the sales app\'s');
-  t.check(/App\.addListener\('pause'/.test(native) && /setServerBasePath/.test(native), 'a newer page is switched to only when the app goes to the background');
-  t.check(/html\.length < 100000 \|\| html\.indexOf\('<\/html>'\) === -1/.test(native), 'and a cut-off download is never switched to');
-  t.check(src.length > 100000, 'the page itself is big enough to pass that check');
-  t.check(/#bx_pages \.bx-page:last-child/.test(native) && /\.bx-auth/.test(native) && /\.bx-scrim/.test(native) && !/sx_pages|\.sx-auth|\.sx-scrim/.test(native),
-    'the strip behind the clock reads this page\'s own screens, not the sales app\'s');
-  t.check(/--safe-t:var\(--safe-area-inset-top\); --safe-b:var\(--safe-area-inset-bottom\);/.test(src), 'and the bars\' size it measures is the one the page pads by');
-  t.check(/kind === 'warn' \? H\.notification\(\{ type: 'WARNING' \}\)/.test(native), 'a problem or a short line buzzes as a warning, not a tap');
+  const w = read('src/apps/manager/shell/native.ts'), n = read('src/native/start.ts');
+  t.check(/from '\.\.\/\.\.\/\.\.\/native\/start\.ts'/.test(w), 'the Manager uses the shared layer, not a copy');
+  t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/manager\.html'/.test(w) && /key: 'ow-manager-bundle'/.test(w) && /build: 'owManagerBuild'/.test(w),
+    'on its own page, the old app\'s key and its own build id (as this test does)');
+  t.check(/sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the Manager\'s own sheet and stack');
+  t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n), 'the layer does nothing in a browser or in the demo');
+  t.check(src.includes('window.owManagerBuild="') && src.includes('data-ow-native'), 'the built page carries its build id and the layer');
+  t.check(/startNative\(\);/.test(read('src/apps/manager/main.tsx')), 'main.tsx starts it');
 }
 
-/* ---------- 3. the shell ---------- */
+/* ---------- 3. the pushes ---------- */
+{
+  const w = read('src/apps/manager/shell/native.ts');
+  t.check(/pushNotificationActionPerformed/.test(w) && /registerPush\(\)/.test(w), 'a tapped push opens its decision; signed in, the phone is signed up');
+  t.check(/pushRoute\(/.test(w) && /Someone else just did this/.test(w), 'the tap is routed by shell/pushes.ts, and one already answered says so');
+  t.check(/pushOnShared\(sb\(\), me\(\)\)/.test(read('src/core/manager/supabase/index.ts')), 'the sign-up is the shared one (src/core/supabase/push.ts)');
+}
+
+/* ---------- 4. the shell ---------- */
 {
   const cfg = JSON.parse(read('apps/manager/capacitor.config.json'));
   t.check(cfg.appId === 'com.omniware.manager' && cfg.appName === 'Omni-Ware Manager' && cfg.webDir === 'www', 'its own app id and name, separate from the sales app');
-  t.check(cfg.plugins && cfg.plugins.SystemBars && cfg.plugins.SystemBars.insetsHandling === 'css' && cfg.plugins.SystemBars.initialViewportFitValueHint === 'cover',
-    'Android measures the bars into --safe-area-inset-* and draws edge to edge');
+  t.check(cfg.plugins && cfg.plugins.SystemBars && cfg.plugins.SystemBars.insetsHandling === 'css', 'Android measures the bars into --safe-area-inset-*');
   const gradle = read('apps/manager/android/app/build.gradle');
-  t.check(/namespace = "com\.omniware\.manager"/.test(gradle) && /applicationId "com\.omniware\.manager"/.test(gradle), 'Android installs it beside the sales app, not over it');
+  t.check(/applicationId "com\.omniware\.manager"/.test(gradle) && Number((/versionCode (\d+)/.exec(gradle) || [])[1]) >= 3, 'it installs over the old Manager app (versionCode 2 on main; 3 draws the push buttons)');
   t.check(/package com\.omniware\.manager;/.test(read('apps/manager/android/app/src/main/java/com/omniware/manager/MainActivity.java')), 'its activity lives in its own package');
-  t.check(/<string name="app_name">Omni-Ware Manager<\/string>/.test(read('apps/manager/android/app/src/main/res/values/strings.xml')), 'and is called Omni-Ware Manager on the phone');
   const wf = read('.github/workflows/build-manager-app.yml');
-  t.check(/- 'manager\.html'/.test(wf) && /- 'apps\/manager\/\*\*'/.test(wf) && /workflow_dispatch/.test(wf), 'every change to the page or the shell is built, and it can be built by hand');
+  t.check(/'src\/\*\*'/.test(wf) && /'manager\.html'/.test(wf) && /'apps\/manager\/\*\*'/.test(wf) && /npm run build/.test(wf) && /assembleDebug/.test(wf),
+    'the workflow builds an APK whenever the page, src/ or the shell changes');
   t.check(/name: omniware-manager-debug-apk/.test(wf) && /apps\/manager\/android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/.test(wf), 'and hands back the APK under the run\'s Artifacts');
 }
 

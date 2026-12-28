@@ -34,7 +34,7 @@ const sql = raw.replace(/--[^\n]*/g, '');
   const doc = read('docs/decision-rights.md');
   t.check(/\| 0156 \| /.test(doc) && /`credit\.release` \| Manager \| Sales, Store \|/.test(doc), 'docs/decision-rights.md reserves 0156 and has the Store propose credit');
   // The Store app's side: the new app's (src/core/store, src/apps/store), since old/store.html went on 2026-12-24.
-  const mgr = read('manager.html');
+  const mgr = read('old/manager.html'); // the Manager is switched: the old page's code
   const walk = d => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
   const store = [...walk('src/core/store'), ...walk('src/apps/store')].map(f => read(f)).join('\n');
   // Round 5 (0164): the holds come in the snapshot, and the ask is creditAsk in the books, letGoAsk on the phone.

@@ -34,7 +34,7 @@ const sql = read('supabase/migrations/0136_counter_sale_one_write.sql');
 const sales = read('sales.html');
 // The Buyer app: the new one (src/core/buyer, src/apps/buyer), since old/buyer.html went on 2026-12-24.
 const buyerOrder = read('src/core/buyer/supabase/order.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerPushes = read('src/apps/buyer/shell/pushes.ts');
-const manager = read('manager.html');
+const manager = read('old/manager.html'); // the Manager is switched: the old page's code
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0136 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end + 3); };
 

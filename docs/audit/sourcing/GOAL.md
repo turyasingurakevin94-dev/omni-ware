@@ -52,7 +52,7 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 
 | Step | State |
 | --- | --- |
-| 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; six Sourcing parts added as its §8 (Waiting on others, Clean-up, folded section, ask dock, end screen, eye vs bell line) |
+| 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; six Sourcing parts added as its §9 (Waiting on others, Clean-up, folded section, ask dock, end screen, eye vs bell line) |
 | 2. Hand-off map | done · `handover.md`: pushes P1–P9, 28 mismatches (9 high), design-round needs D1–D8; Main board on the canvas (14 hand-offs: 5 pushes exist, 7 new, 5 change in 0194) |
 | 3. The Sourcing day from first principles | done · `flow.md`: Today · red + · Suppliers (Pipeline and Prices become views); taps 133 → 55 over five jobs; 10 open questions |
 | 4–5. Pages on the new canvas | done · canvas "Sourcing — Agent language" (https://claude.ai/artifact/DQKdydNEMCd4JiaajwrBZb): Main (hand-offs), Flow (taps), Today, Pipeline, Decide, Capture, Prices, Suppliers, Clean (28 phones, 8 states each), Scores; files and PNGs in `docs/canvas/sourcing-agent/`; one shared day in `BRIEF.md` |

@@ -38,7 +38,7 @@ const blockOf = (src, app) => {
   return src.slice(i, j);
 };
 // The Buyer and the Store old pages, with their copies of the block, went on 2026-12-24; the new apps choose through src/core/shop-choice.ts.
-const srcs = Object.fromEntries(Object.keys(APPS).map(a => [a, read(a + '.html')]));
+const srcs = Object.fromEntries(Object.keys(APPS).map(a => [a, read(a === 'manager' ? 'old/manager.html' : a + '.html')])); // the Manager is switched: its old page's block
 
 /* ---------------- 1. one block, every app ---------------- */
 const block = blockOf(srcs.manager, 'manager');

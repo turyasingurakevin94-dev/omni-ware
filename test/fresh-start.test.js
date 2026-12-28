@@ -81,7 +81,7 @@ t.check(/^\| 0149 \| A fresh start, choosing what stays behind/m.test(rights), '
 /* ---------------- 5. the Manager confirms each old balance (manager.html) ---------------- */
 let managerDone = Promise.resolve();
 function managerPage(rpcs, tasks){
-  const html = read('manager.html');
+  const html = read('old/manager.html');
   const app = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => x.includes('function holderOf'));
   const el = () => ({ innerHTML: '', textContent: '', value: '', children: [], style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], appendChild() {}, remove() {}, focus() {} });
   const store = {};

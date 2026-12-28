@@ -36,7 +36,7 @@ const path = require('path');
 const walk = d => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
 const newApp = role => [...walk(`src/core/${role}`), ...walk(`src/apps/${role}`)].map(f => read(f)).join('\n');
 const store = newApp('store'), buyer = newApp('buyer');
-const accounts = read('accounts.html'), supplier = read('supplier.html'), owner = read('owner.html'), sales = read('sales.html'), manager = read('manager.html');
+const accounts = read('accounts.html'), supplier = read('supplier.html'), owner = read('owner.html'), sales = read('sales.html'), manager = read('old/manager.html'); // the Manager is switched: the old page's words
 
 // accounts
 t.check(/S\.landed = \{ id, amount: row\.amount, category: row\.category, account: row\.account, at: Date\.now\(\) \};/.test(accounts), 'accounts: addCash remembers the line it landed');

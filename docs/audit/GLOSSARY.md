@@ -147,6 +147,33 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Big text | You → Big text: every size one step up, at least 1.2×; controls 52 px; nothing clipped at 360 | a zoom that squeezes the layout | Store R8 · A11Y-01 |
 | Asked of Sourcing | Requests for items the shop doesn't sell: Asked → Looking → Found → Priced → Listed | — | Sales |
 
+## The Manager's kept jobs (Added3)
+
+The words of the five jobs Kevin kept from the old Manager app on 24 Dec 2026 (`docs/canvas/manager/Added3.dc.html`, reviewed `docs/canvas/manager/review/added-3.md` round 2; built in `src/core/manager/words.ts` `JOB`).
+
+| Word | Means | Never | Decided |
+|---|---|---|---|
+| Details | A customer's name, phone and area, on their page ("Details · Change"); Save names what changed ("Save · new phone") | edit customer; profile | Added3 p1 (D-25) |
+| {customer} changed | What the salesperson gets when the Manager changes a customer (the `customer.changed` push, 0158:136): "Ggaba Stores changed · Ruth: New phone 0701 266 914" | — | Added3 p1; 0158 |
+| was ~~…~~ · changed | The old value struck under a field that changed | — | Added3 p1 |
+| Nothing to save | A Save with nothing changed (off) | an empty Save that does nothing | Added3 disabled card |
+| Markups | The page of markups: the shop's, each item's, and the new items to set | Margins (the old page's name) | Added3 p2 (D-33) |
+| Shop's 25% | The shop's markup, for every item with none of its own | default markup (on screen) | Added3 p2, review round 1 ("Use it" → "Shop's 25%") |
+| its own | An item's own markup, not the shop's ("Timber 2×4 · its own · 30%") | own (alone) | Added3 pressed card, review round 1 |
+| To set | New items waiting for their markup (the markup asks); empty: "Every item has a markup" | to price | Added3 p2 |
+| Each item | The list of items with their cost → what they sell at | — | Added3 p2 |
+| Move it on | Moving an order on to its next stage yourself ("Yourself · On the road → Delivered", "Move it on · Delivered"); sending: "Moving" | Mark done; next stage | Added3 p3 (D-31); handover D-31 |
+| Yourself | The Manager doing a job herself, beside who holds it ("Ssali drives it" · "Yourself") | Ruth (her own name in her own list) | Added3 p3 |
+| Waits on {supplier}'s yes | Move it on off: the Checking gate waits for a supplier to say yes (0174) | a move offered that the gate must refuse | Added3 disabled card; review blocking 2 |
+| Kept in Checking | The server's no to a move out of Checking (the gate changed after the tap) | Not sent (it was sent; the gate said no) | Added3 "Checking gate · refused"; manager.html ACT.oanext |
+| Bills itself 24 h after delivery | Said before Delivered: the order bills itself a day after it is delivered (glossary "bills itself", D-8) | Invoice now | Added3 p3 |
+| Given to {name} | The past tense of "Give it to {name}" (a trip or a job given on) | Assigned | Added3 p4; review round 1 |
+| Who rides it · may ride a trip · free · has it now | A trip's riders: Buyer or Store, in and free (decision-rights `trip.collect`); the one who has it now, off | Sourcing as a rider; "buys too" | Added3 p4; review blocking 1 |
+| not out yet | A trip given but not set off (every stop open or assigned) | — | Added3 p4 |
+| A trip is yours now | The rider's push (`trip.sent`, 0183:677): "A round, starting at Namanve Sheets: open it to set off." | — | Added3 p4; 0183 |
+| Nobody else free to ride | Give it to off: nobody else may ride the trip now | Nobody else buys (riding is open to the Store) | Added3 empty card; review round 2 |
+| Another amount · Another day | An opening balance other than the old books' figure, or owed since another day; only before the customer trades (0148) | — | Added3 "Old books · Nansana" (D-27) |
+
 ## Not the same across apps yet
 
 Fix these in the next round that touches each app.

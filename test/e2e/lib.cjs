@@ -68,8 +68,8 @@ function localFonts(base) {
   return css.join('\n');
 }
 
-/** The page of an app: next/<app>.html, or <app>.html at the root once it is switched (docs/rebuild.md, the Store 2026-11-12). */
-const SWITCHED = ['store'];
+/** The page of an app: next/<app>.html, or <app>.html at the root once it is switched (docs/rebuild.md, the Store 2026-11-12, the Manager 2026-12-28). */
+const SWITCHED = ['store', 'manager'];
 const pageOf = (app) => (SWITCHED.includes(app) ? '' : 'next/') + app + '.html';
 
 /**

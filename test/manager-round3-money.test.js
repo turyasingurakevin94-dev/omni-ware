@@ -20,7 +20,7 @@ const { createReporter } = require('./_extract');
 const { fixture, ALL, NOW, DAY, iso } = require('./_manager-decide-fixture');
 
 const t = createReporter('manager round 3 money');
-const html = fs.readFileSync(path.join(__dirname, '..', 'manager.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'old/manager.html'), 'utf8');
 const app = [...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(s => /const S = \{/.test(s)).join('\n');
 
 function page(){

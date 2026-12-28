@@ -31,7 +31,7 @@ const { read, extractFunction, createReporter } = require('./_extract');
 const fakeReceivePayment = require('./_fake-receive-payment');
 
 const t = createReporter('manager app');
-const html = read('manager.html');
+const html = read('old/manager.html');
 const salesSrc = read('sales.html');
 const adminSrc = read('index.html');
 const workerSrc = read('shared-worker.js');
@@ -50,7 +50,7 @@ const fnOf = (src, name, where) => {
   return extractFunction(src, name, where);
 };
 const same = (name, src, where) => {
-  const a = fnOf(app, name, 'manager.html'), b = fnOf(src, name, where);
+  const a = fnOf(app, name, 'old/manager.html'), b = fnOf(src, name, where);
   t.check(norm(a) === norm(b), `${name}() is ${where}'s, word for word`);
 };
 ['goodsTotal', 'pricedView', 'chargeAmount', 'chargesTotal', 'cashTotal', 'creditCharge', 'quoteTotal', 'balanceDue', 'quoteItemSellPrice', 'lineHasRule', 'linePriceToConfirm',
@@ -68,7 +68,7 @@ same('custAging', accountsSrc, 'accounts.html');
   const tri = src => [...src.matchAll(/\{ k: '(b\d+p?)',[^}]*?lo: (\d+), hi: (\d+|Infinity)/g)].map(m => m.slice(1).join(':')).slice(0, 4).join(' ');
   const accBands = accountsSrc.slice(accountsSrc.indexOf('const BANDS = ['), accountsSrc.indexOf('function bandOf'));
   t.check(tri(accBands) === 'b30:0:29 b60:30:59 b90:60:89 b90p:90:Infinity' && tri(app.slice(app.indexOf('const AGE_BANDS'))) === tri(accBands), "custAging's bands are accounts.html's: " + tri(accBands));
-  t.check(norm(fnOf(app, 'bandOf', 'manager.html')).replace(/AGE_BANDS/g, 'BANDS') === norm(fnOf(accountsSrc, 'bandOf', 'accounts.html')), 'bandOf() is accounts.html\'s, on those bands');
+  t.check(norm(fnOf(app, 'bandOf', 'old/manager.html')).replace(/AGE_BANDS/g, 'BANDS') === norm(fnOf(accountsSrc, 'bandOf', 'accounts.html')), 'bandOf() is accounts.html\'s, on those bands');
 }
 t.check(/function custOldestAge\(c\)\{ return custAging\(c\)\.oldest; \}/.test(app), 'the oldest age is the debt log\'s (custAging), not an invoice date');
 same('orderStageOverdue', adminSrc, 'index.html');
@@ -76,7 +76,7 @@ same('resetPickingProgress', workerSrc, 'shared-worker.js');
 same('staffEligibleForRole', workerSrc, 'shared-worker.js');
 {
   // The one change from the sales desk's goal: a personal goal (body.who) is not the shop's.
-  const mine = norm(extractFunction(app, 'nmTargetRow', 'manager.html')), theirs = norm(extractFunction(salesSrc, 'nmTargetRow', 'sales.html'));
+  const mine = norm(extractFunction(app, 'nmTargetRow', 'old/manager.html')), theirs = norm(extractFunction(salesSrc, 'nmTargetRow', 'sales.html'));
   t.check(mine === theirs.replace("return b.metric === 'sales' &&", "return !b.who && b.metric === 'sales' &&"), "the shop's goal is the sales desk's, with one person's goal left out of it");
 }
 {
@@ -84,7 +84,7 @@ same('staffEligibleForRole', workerSrc, 'shared-worker.js');
   // Sales sends it through payRpc, which adds the transaction ID (0155) only when one was typed: the arguments are compared.
   const grab = (src, where) => { const i = src.indexOf("ACT['slide:pay'] = async"); if (i < 0) throw new Error('no slide:pay in ' + where); const j = src.indexOf("('receive_payment', {", i); if (j < 0) throw new Error('no receive_payment in ' + where); const k = src.indexOf('}', j); return norm(src.slice(j, k + 1)); };
   // Manager round 1 (MGR-DATA-11): the Manager's pay screen also sends the day it was paid and, before the order, 'Deposit' (0169).
-  const mgrArgs = grab(app, 'manager.html');
+  const mgrArgs = grab(app, 'old/manager.html');
   t.check(mgrArgs.includes(norm(", p_date: otherDay, p_label: early ? 'Deposit' : null")), "the Manager's payment also carries its day and a Deposit label (0169)");
   t.check(mgrArgs.replace(norm(", p_date: otherDay, p_label: early ? 'Deposit' : null"), '') === grab(salesSrc, 'sales.html'), 'a payment is the one write the sales desk makes, with the same arguments');
 }
@@ -332,7 +332,7 @@ const quoteRow = (q) => {
     // The same figures Accounts shows: accounts.html's own functions, run on the same customers.
     const pick = name => { const i = accountsSrc.indexOf(name); return accountsSrc.slice(i, accountsSrc.indexOf('\n}\n', i) + 2); };
     const accCode = [accountsSrc.slice(accountsSrc.indexOf('const BANDS = ['), accountsSrc.indexOf('function bandOf')), fnOf(accountsSrc, 'bandOf', 'accounts.html'), fnOf(accountsSrc, 'daysBetween', 'accounts.html'),
-      fnOf(app, 'todayISO', 'manager.html'), pick('function custOpenCharges(c){'), pick('function custAging(c){'), 'const memo = (n, a, f) => f();', 'globalThis.__a = { custAging };'].join('\n');
+      fnOf(app, 'todayISO', 'old/manager.html'), pick('function custOpenCharges(c){'), pick('function custAging(c){'), 'const memo = (n, a, f) => f();', 'globalThis.__a = { custAging };'].join('\n');
     const box = { Math, Number, String, Date, Infinity }; vm.createContext(box); vm.runInContext(accCode, box);
     const agree = data.customers.filter(c => c.debt > 0).every(c => { const A = box.__a.custAging(c), M = X.custAging(cu(c.id)), over = p => p.b60 + p.b90 + p.b90p;
       return A.oldest === X.custOldestAge(cu(c.id)) && over(A.parts) === over(M.parts) && A.unknown === M.unknown; });

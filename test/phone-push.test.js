@@ -21,9 +21,10 @@ const t = createReporter('phone push');
 const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'owner'];
 // The Buyer and the Store ship the new apps (their old pages went on 2026-12-24): only their shells are checked here;
 // their sign-up and tapped pushes are in test/buyer-native-app.test.js, test/buyer-pushes.test.js and
-// test/store-native-app.test.js (the shared src/core/supabase/push.ts).
+// test/store-native-app.test.js (the shared src/core/supabase/push.ts). The Manager is switched too: these read its
+// old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js.
 const NEW = ['buyer', 'store'];
-const pageOf = (a) => `${a}.html`;
+const pageOf = (a) => (a === 'manager' ? 'old/manager.html' : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
@@ -58,8 +59,8 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
 }
 {
   // The Manager's "Push to your phone" says why, when the phone is not signed up.
-  const m = read('manager.html');
-  const why = extractFunction(m, 'pushWhy', 'manager.html');
+  const m = read('old/manager.html');
+  const why = extractFunction(m, 'pushWhy', 'old/manager.html');
   t.check(/owPushError/.test(why) && /Google Play services/.test(why) && /phone’s settings/.test(why), 'the Manager card reads why push is not on');
   t.check(/\$\{pushOn\(\) \? 'On' : pushWhy\(\) \? 'Not on' : 'Coming with push'\}/.test(m), 'and says Not on, with the reason, instead of Coming with push');
   t.check(/registrationError', e => \{ window\.owPushError = [^;]+; render\(\); \}/.test(m), 'an error redraws the screen it shows on');
@@ -70,7 +71,8 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
   // the data, and each app's pushOpen sends that to its own screen.
   const KINDS = {
     sales: ['price.decided', 'price.changed', 'credit.decided', 'invoice.ask.decided', 'payment.ask.decided', 'request.listed', 'item.switch'],
-    manager: ['price.waits', 'credit.hold', 'pick.short', 'agent.change', 'order.delivered', 'trip.difference', 'trip.yard_note', 'stock.report', 'invoice.ask', 'invoice.held'],
+    // order.delivered no longer reaches the Manager (0184 retired it: the 24-hour run bills it).
+    manager: ['price.waits', 'credit.hold', 'pick.short', 'agent.change', 'trip.difference', 'trip.yard_note', 'stock.report', 'invoice.ask', 'invoice.held'],
     accounts: ['trip.cash', 'trip.cash.ask', 'bill.due', 'payment.ask', 'bill.paper'],
     sourcing: ['sourcing.request', 'sourcing.dropped', 'prices.confirm', 'sourcing.fix'],
   };
@@ -83,6 +85,33 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
     t.check(/pushNotificationActionPerformed', a => \{ const d = \(a && a\.notification && a\.notification\.data\) \|\| \{\};/.test(src) && /pushOpen\(d\);/.test(src),
       `${a}: the tap listener hands the push's data to pushOpen`);
   }
+  // The kinds the database sends since the Manager's hand-offs (docs/audit/manager/handover.md §4, 0183 and 0184),
+  // by the app that takes them. Each app's own build routes them (handover §5: S-6, B-1, ST-1, A-1, the new Manager
+  // app); until it does, a tap opens the app. Here: the database writes every one.
+  const SENT = {
+    manager: ['order.cancel.ask', 'credit.ask', 'carton.ask', 'store.extra', 'stock.count.sent', 'markup.wanted', 'promise.made', 'payment.ask.decided'],
+    sales: ['pick.settled', 'invoice.voided', 'credit_note.raised', 'team.nudge', 'goal.set', 'price.decided'],
+    buyer: ['trip.difference.decided', 'agent.change.decided', 'order.cancelled', 'restock.released', 'carton.refused'],
+    store: ['stock.count.decided', 'stock.recount', 'trip.difference.decided', 'invoice.ask.decided', 'pick.settled'],
+    accounts: ['invoice.voided', 'credit_note.raised', 'invoice.ask.decided'],
+  };
+  const migDir = path.join(__dirname, '..', 'supabase', 'migrations');
+  const allSql = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).map((f) => fs.readFileSync(path.join(migDir, f), 'utf8').replace(/--[^\n]*/g, '')).join('\n');
+  for (const [a, kinds] of Object.entries(SENT)) {
+    const none = kinds.filter((k) => !allSql.includes(`'${k}'`));
+    t.check(!none.length, `${a}: the database sends each push its hand-offs promise (${none.join(', ') || 'all'})`);
+  }
+  // N-9: a push carries only a safe answer, never a write-off, credit note, void, refund, count taken, merge,
+  // opening balance, cancel, limit or bill (0184 ow_push_actions, the one place they are listed).
+  const m184 = read('supabase/migrations/0184_manager_pushes.sql').replace(/--[^\n]*/g, '');
+  const at = m184.indexOf('create or replace function ow_push_actions(');
+  const acts = m184.slice(at, m184.indexOf('$$;', at));
+  const pairs = acts.split(/\n  (?:els)?if p_kind = /).slice(1)
+    .flatMap((chunk) => [...chunk.matchAll(/'id', '([a-z]+)'/g)].map((x) => `${(/^'([a-z._]+)'/.exec(chunk) || [])[1]}:${x[1]}`));
+  const SAFE = ['price.waits:approve', 'price.waits:shop', 'credit.hold:credit', 'pick.short:went', 'trip.difference:take',
+    'stock.report:keep', 'invoice.ask:keep', 'carton.ask:ok', 'store.extra:keep', 'stock.count.sent:again', 'order.cancel.ask:kept'];
+  t.check(pairs.length >= 11 && pairs.every((p) => SAFE.includes(p)), `the Manager's push actions are the safe answers only (${pairs.join(', ')})`);
+  t.check(!/'id', '(writeoff|write_off|credit_note|void|refund|accept|taken|merge|opening|cancel|limit|bill|agree|markup)'/.test(acts), 'and none is a money or books move');
 }
 
 {
@@ -117,6 +146,44 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
   // (An order line's own priceWas, the cost a supplier's price up replaced, is the line's, not the switch's.)
   const toSwitch = (sales.match(/function rowToSwitch\(h\)\{[^\n]*/) || [''])[0];
   t.check(!!toSwitch && !/priceWas|priceNow|costWas/.test(toSwitch) && !/\.p(ayload)?\.(priceWas|priceNow|costWas)/.test(sales), 'sales: a switch\'s buying costs are never read into the Sales app');
+}
+
+{
+  // N-1: push-send gives a push its answer button only on a phone that draws it (app_build >= 3, the Manager's
+  // build 3); every other row and every older phone gets the plain push it always did.
+  const ps = read('supabase/functions/push-send/index.ts');
+  const esbuild = require('esbuild');
+  const at = ps.indexOf('export function messageFor(');
+  const fnTs = ps.slice(at, ps.indexOf('\n}\n', at) + 2).replace(/^export /, '');
+  const js = esbuild.transformSync('const ACTIONS_BUILD = ' + /export const ACTIONS_BUILD = (\d+);/.exec(ps)[1] + ';\n' + fnTs + '\nmodule.exports = messageFor;', { loader: 'ts', format: 'cjs' }).code;
+  const mod = { exports: null };
+  new Function('module', js)(mod);
+  const messageFor = mod.exports;
+  const row = { id: 77, kind: 'price.waits', title: 'Grace · Under the shop\'s price · #0555', body: 'Iron sheet', actions: [{ id: 'approve', label: 'Approve 46,000', v: 'x', line: 0 }] };
+  const data = { kind: 'price.waits', table: 'saved_quotes', id: '555', orderId: '555' };
+  const neu = messageFor(row, { fcm_token: 'T', app_build: 3 }, data);
+  t.check(!neu.notification && neu.data.title === row.title && neu.data.body === row.body && neu.data.outboxId === '77' && neu.android.priority === 'high',
+    'push-send: a push with an answer goes to a build-3 phone as data only, with its title, body and outbox id');
+  t.check(JSON.stringify(JSON.parse(neu.data.actions)) === JSON.stringify([{ id: 'approve', label: 'Approve 46,000' }]) && neu.data.orderId === '555',
+    'push-send: and carries only the answer\'s id and words (never the ask\'s state), beside what it is about');
+  const old = messageFor(row, { fcm_token: 'T', app_build: 2 }, data);
+  const none = messageFor(row, { fcm_token: 'T' }, data);
+  const plain = messageFor({ ...row, actions: null }, { fcm_token: 'T', app_build: 3 }, data);
+  t.check([old, none, plain].every((m) => m.notification && m.notification.title === row.title && !m.data.actions && !m.data.outboxId),
+    'push-send: an older phone, a phone that never said its build, and a push with no answer all get the plain push');
+  t.check(/select\("id, fcm_token, app_build"\)/.test(ps.replace(/phones\(/g, 'select(')) && /app_build/.test(ps) && /phones\("id, fcm_token"\)/.test(ps),
+    'push-send: reads each phone\'s build, and before 0184 (no app_build) still sends the plain push');
+  // The phone says its build with its token (src/core/supabase/push.ts, shared by every new app).
+  const push = read('src/core/supabase/push.ts');
+  t.check(/app_build: draws \? b : null/.test(push) && /isPluginAvailable\('DecideBridge'\)/.test(push) && /if \(b < 2\) return \{ on: false, why: 'old-app' \}/.test(push) && /noColumn \? up\(row\)/.test(push),
+    'the new apps write app_build with the token only from a shell that draws the button (DecideBridge), never ask an install before build 2, and still sign up before 0184');
+  // A data-only push to a shell that cannot draw it is a push lost: only an app with DecideBridge and its service may say its build.
+  for (const a of APPS) {
+    const java = path.join(__dirname, '..', 'apps', a, 'android', 'app', 'src', 'main', 'java', 'com', 'omniware', a);
+    const has = (f) => fs.existsSync(path.join(java, f));
+    t.check(a === 'manager' ? has('DecideBridge.java') && has('DecideMessagingService.java') : !has('DecideBridge.java'),
+      `${a}: ${a === 'manager' ? 'draws a push\'s answer (DecideBridge, DecideMessagingService)' : 'has no DecideBridge, so it never says its build and keeps plain pushes'}`);
+  }
 }
 
 process.exit(t.done() ? 1 : 0);

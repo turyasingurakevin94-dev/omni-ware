@@ -1,0 +1,7 @@
+-- 0184b · MOVED. Kevin approved the credit-limit ask on 24 Dec 2026; it is now
+-- section 12 of supabase/migrations/0184_manager_pushes.sql (customer_asks,
+-- ask_credit_limit, withdraw_customer_ask, answer_credit_limit, the pushes
+-- credit.limit.ask and credit.limit.ask.decided), and its cases are in
+-- test/fixtures/manager-pushes-scenario.sql. Nothing is left to run here:
+-- this file is kept, empty, only because tools/test-shop/setup.sh still names
+-- it (running it does nothing). Delete it once setup.sh no longer does.
