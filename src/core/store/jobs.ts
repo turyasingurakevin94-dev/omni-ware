@@ -21,7 +21,7 @@
  * Not paid yet is never a job: the salesperson takes the money or Ruth lets it go, and the yard
  * taps nothing (IM-07). Such an order is "Waiting on others" (waitingOnOthers).
  */
-import { clock, dayOf } from '../time.ts';
+import { clock, dayOf, isOldWork } from '../time.ts';
 import type { Ms } from '../types.ts';
 import { aislesDue } from './counts.ts';
 import { isAgent } from './gate.ts';
@@ -129,8 +129,10 @@ export function yardJobs(b: YardBooks, me: string | null, now: Ms): Job[] {
   if (!jobs.some((j) => j.ready) && minutes(clock(now)) >= minutes(CLOSE_FROM) && !closedToday(b, now)) {
     jobs.push({ kind: 'close', key: 'close', ready: true, route: 'today/close-yard', params: {}, at: null });
   }
+  // An order left to pack for over a week no longer leads the day: it comes after every other job, and stays listed.
+  const late = (j: Job): number => (j.kind === 'pack' && j.at != null && isOldWork(j.at, now) ? 1 : 0);
   const rank = (k: JobKind) => JOB_ORDER.indexOf(k);
-  return jobs.map((j, i) => [j, i] as const).sort((x, y) => rank(x[0].kind) - rank(y[0].kind) || x[1] - y[1]).map((x) => x[0]);
+  return jobs.map((j, i) => [j, i] as const).sort((x, y) => late(x[0]) - late(y[0]) || rank(x[0].kind) - rank(y[0].kind) || x[1] - y[1]).map((x) => x[0]);
 }
 
 export const readyJobs = (j: Job[]): Job[] => j.filter((x) => x.ready);
