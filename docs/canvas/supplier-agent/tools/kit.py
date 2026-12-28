@@ -13,7 +13,7 @@ akit.PEOPLE["NS"] = (*NS, "Namanve Sheets", "Supplier")
 akit.PEOPLE["KF"] = (*NS, "Katwe Fabricators", "Supplier")
 akit.I.update({
  "tag": '<path d="M3 11V4a1 1 0 0 1 1-1h7l10 10-8 8z"/><path d="M7.500 7.500h.01"/>',
- "roof": '<path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M9 12v7M12 12v7M15 12v7"/>',
+ "roof": '<path d="M3 8c1.500-2.500 3-2.500 4.500 0s3 2.500 4.500 0 3-2.500 4.500 0 3 2.500 4.500 0"/><path d="M3 8v9M7.500 8v9M12 8v9M16.500 8v9M21 8v9"/><path d="M3 17c1.500-2.500 3-2.500 4.500 0s3 2.500 4.500 0 3-2.500 4.500 0 3 2.500 4.500 0"/>',
  "ridge": '<path d="M2 16L12 7l10 9"/><path d="M2 20l10-9 10 9"/>', "valley": '<path d="M3 7l9 9 9-9"/><path d="M3 12l9 9 9-9"/>',
  "gutter": '<path d="M3 8h18v4a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M7 16v4M17 16v4"/>',
  "screw": '<path d="M7 4h10M12 4v14l-2 3M9 8l6 2M9 12l6 2"/>', "barrow": '<path d="M2 6h3l3 9h9l3-7H6"/><circle cx="9" cy="19" r="2"/><path d="M17 15l3 5"/>',
@@ -39,3 +39,10 @@ def tabbar(on="Today", badge=None):
                 f'color: {NAVY if a else FAINT}; font-size: 12px; font-weight: {700 if a else 600}"{" aria-current=page" if a else ""}><span style="position: relative; display: flex">{ic(i, 24, 2.4 if a else 1.8)}{dot}</span>{name}</button>')
     return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: repeat(3,1fr); align-items: start; padding: 4px 8px 0; box-sizing: border-box">{"".join(t(*x) for x in TABS)}</div>')
 akit.hello, akit.tabbar = hello, tabbar
+
+
+def taps(items):
+    """Taps per job, both sides: the cheaper of WhatsApp and a call -> new."""
+    top = max(a for _, a, _ in items)
+    def r(name, v, c): return row(txt(name, 12, 600, SOFT, "width: 62px"), f'<span style="height: 8px; width: {v * 60 / top:.0f}%; border-radius: 999px; background: {c}"></span>', mono(v, 12))
+    return f'<div style="display: flex; gap: 16px">{"".join(card(row(grow(txt(j, 14, 700)), mono(f"−{a - b}", 18, 600, GOOD)), r("By phone", a, DASH), r("New", b, GOOD), extra="flex: 1; display: flex; flex-direction: column; gap: 5px", pad="10px 14px") for j, a, b in items)}</div>'

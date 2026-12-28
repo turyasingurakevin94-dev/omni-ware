@@ -10,6 +10,35 @@ from `docs/canvas/supplier-agent/tools/handoffs.py`.
 One word per hand-off, the same on both sides. **(new)** = nothing is sent today. *(new words)* = sent today, says it differently.
 
 <!-- made:handoffs -->
+| # | Who and what | One word | What the supplier gets | What they do | What the shop gets | Today |
+|---|---|---|---|---|---|---|
+| 1 | Denis, Buyer: asks for goods | **Asked** | `supplier.ask` **(new)** Denis asks · 2 items · 2,520,000 | slide · Yes | Denis: `supplier.answered` *(new words)* Namanve Sheets · Yes · all 2 | WhatsApp, no link; the app shows it only if they open it |
+| 2 | Denis, Buyer: not all of it | **Short** | the same ask | tap · Short | Denis: `supplier.answered` *(new words)* Namanve Sheets · Short · 40 of 60 Iron sheet G28 | Denis sees Not found on every line, the 40 is lost |
+| 3 | Denis, Buyer: none of it | **Out** | the same ask | tap · Out | Denis: `supplier.answered` *(new words)* Namanve Sheets · Out · Ridge cap 3 m | “has none of it”; the other lines go to Not found too |
+| 4 | Denis, Buyer: at another price | **New price** | the same ask | tap · New price | Denis, Moses: `supplier.answered` *(new words)* Namanve Sheets · New price · Ridge cap 3 m 27,000 (24,000) | In a note no screen of Denis's shows |
+| 5 | Denis, Buyer: no answer in 30 min | **Asked again** | `supplier.ask` **(new)** Denis asks again · 2 items | slide · Yes | Denis: `supplier.answered` *(new words)* Namanve Sheets · Yes · all 2 | Ask again books it, sends nothing |
+| 6 | Denis, Buyer: changes it, drops it or buys elsewhere | **Not needed** | `supplier.ask.changed` **(new)** Not needed · Ridge cap 3 m | nothing | nothing waits | Nobody tells them; it just goes |
+| 7 | Denis, Buyer: sets off | **Coming** | `supplier.pickup` **(new)** Denis is coming · Iron sheet G28 60 | slide · Ready | Denis: `supplier.ready` **(new)** Namanve Sheets · Ready · 56 of 60 | Nothing; the trip is written after the first stop |
+| 8 | Denis, Buyer: puts the pickup off | **Not today** | `supplier.pickup` **(new)** Not today · Iron sheet G28 60 | nothing | nothing waits | A phone call, or nothing |
+| 9 | Denis, Buyer: loads and pays at the stall | **Collected · Paid** | `supplier.collected` **(new)** Collected 56 · Paid 2,128,000 · Cash | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · paid 2,128,000 | Nothing |
+| 10 | Musa, Store: counts it into the yard | **Checked in** | `supplier.checked_in` **(new)** Checked in · 56 · agrees | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · 54 of 56 checked in | The app shows Denis's count and calls it the shop's |
+| 11 | Ruth, Manager: sends an extra back | **Goes back to you** | `supplier.goes_back` **(new)** Goes back to you · 2 Ridge cap 3 m · next trip | nothing | nothing waits | A phone call |
+| 12 | Moses, Sourcing: checks prices | **Asked** | `supplier.prices.ask` **(new)** Moses asks · 3 prices | slide · All same | Moses: `supplier.priced` *(new words)* Namanve Sheets · All same · 3 | WhatsApp; the app picks its own 3 and tells nobody “still” |
+| 13 | Moses, Sourcing: one has changed | **New price** | the same ask | tap · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley gutter 43,000 (41,000) | Pushes Moses; his app has no screen for it |
+| 27 | The supplier: is cheaper for many | **New price** | — | slide · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Flashing 2.4 m 17,500 from 20 | Pushes Moses; his app has no screen for it |
+| 14 | Moses, Sourcing: decides a new price | **Price saved** | `supplier.price.decided` **(new)** Price saved · Valley gutter 43,000 | nothing | nothing waits | Only the old console decides; they hear nothing |
+| 15 | Moses, Sourcing: asks for an item we don't have | **Asked** | `supplier.item.ask` **(new)** Moses asks · Valley flashing 3 m · 15 pcs | slide · New price / Out | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley flashing 3 m 28,000 | WhatsApp; the answer is typed in by Moses |
+| 16 | The supplier: runs out, or has it again | **Out** | — | tap · Out / Have it | Moses: `supplier.priced` *(new words)* Namanve Sheets · Out · Gutter 4 in | Changes the price list, tells nobody |
+| 17 | The supplier: offers something they sell | **Offered** | — | slide · Offer | Moses: `supplier.priced` *(new words)* Namanve Sheets · Offers Flashing 3 m · 21,000 | Saved, tells nobody |
+| 18 | Moses, Sourcing: answers an offer | **Listed** | `supplier.price.decided` **(new)** Listed · Flashing 3 m 21,000 | nothing | nothing waits | Only the old console decides |
+| 19 | Esther, Accounts: records their bill | **Bill recorded** | `supplier.bill` **(new)** Bill 2207 · 2,660,000 · due Sat 24 Oct | nothing · Not right | Esther: `supplier.question` **(new)** Namanve Sheets · Not right · Bill 2207 · how many | Nothing; the app calls it PINV-0405 |
+| 20 | Esther, Accounts: answers not right | **Corrected · Kept as it was** | `supplier.question.decided` **(new)** Corrected · Bill 2207 · 2,736,000 | nothing | nothing waits | A phone call |
+| 21 | Esther, Accounts: pays | **Paid** | `supplier.paid` **(new)** Paid 2,660,000 · Bank · Bill 2207 | nothing · Not right | Esther: `supplier.question` **(new)** Namanve Sheets · Not right · not in the bank | Nothing; they phone to ask |
+| 22 | Esther, Accounts: takes off what never came | **Taken off** | `supplier.bill` **(new)** 28,000 taken off your next bill · 1 never came | nothing · Not right | Esther: `supplier.question` **(new)** Owino Plumbing · Not right · taken off 28,000 | Shown as a bill of 0 |
+| 23 | Esther, Accounts: sells goods left with us | **Goods left with us** | `supplier.paid` **(new)** Paid 380,000 · Mobile · 4 Wheelbarrow sold | nothing · Not right | Esther: `supplier.question` **(new)** Katwe Fabricators · Not right · sold 4 | Sold is not in what they are owed |
+| 24 | Esther, Accounts: commission, where a supplier pays one | **Commission** | — | nothing | nothing waits | Sent to the app, never drawn |
+| 25 | Moses, Sourcing: invites them | **Open** | `WhatsApp link` *(new words)* Mukasa Hardware · open your app: link | tap · Open | Moses: `supplier.joined` **(new)** Namanve Sheets · In the app | Only the old console; a link and a PIN to type |
+| 26 | The supplier: loses the pin | **New PIN** | — | tap · Ask for a new PIN | Moses: `supplier.pin.asked` **(new)** Namanve Sheets · New PIN asked | Shown in the old console, pushes nobody |
 <!-- /made:handoffs -->
 
 **How a push reaches a supplier.** In the app: a push to their phone. Not in the app, or pushes off: the WhatsApp message Denis and
@@ -78,11 +107,11 @@ Those are the line's state in the shop; the supplier's answer is Yes, Short, Out
 | d | `supplier-portal` `prices` / `item` / `stock` / `offer` | Reads Moses's asks (`prices.last_asked_at`, `sourcing_leads.candidates[].askedAt`). **All same** writes the date itself and counts to the share (decision-rights: suppliers confirm their own prices); a **New price** waits for Moses (`price.list`). A price answered on an order counts too. `supplier.proposal` becomes `supplier.priced`, for every kind |
 | e | `collection_trips.ready` (`{at, lines}`) and `supplier-portal` `ready` | Pushes `supplier.ready` to the trip's rider. `trips` returns who comes, when they set off, `collected`, `paid`, `checkedIn` (the yard's count) |
 | f | `money` | Bill number as on the paper (`Bill 2207`), account and transaction ID on a payment, taken-off as its own line, sold goods left with us counted in "owes you" |
-| g | `supplier_questions` (what, which, why, answer) and `ask_shop` | Pushes `supplier.question` to the person who holds it: goods and cash at the stall → Denis, bills and payments → Esther. `answer_supplier_question` (bill.record / supplier.confirm) pushes back |
+| g | `supplier_questions` (what, which, why, answer) and `ask_shop` | Pushes `supplier.question` to the person who holds it: goods and cash at the stall → Denis; once the bill is recorded, and for every payment → Esther. `answer_supplier_question` (bill.record / supplier.confirm) pushes back |
 | h | `ask_pin` pushes `supplier.pin.asked`; the first sign-in pushes `supplier.joined` | To `supplier.edit` (Moses), if Q1 is yes |
 | i | The invite link carries the one-time code after `#` | Same message, same secrecy as the PIN sent today; used once, 7 days |
 
-Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplier.proposal` → `supplier.priced`, and the WhatsApp texts. No push for 16, 17 (they start it), 24 (nothing waits).
+Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplier.proposal` → `supplier.priced`, and the WhatsApp texts. Nothing reaches the supplier for 16, 17, 26 and 27 (they start it) or 24 (nothing waits).
 
 ## 5. Changes the other apps need (for their sessions)
 

@@ -39,6 +39,21 @@ A tap, a typed field, a slide or a send counts 1. Opening from the notification 
 taps, because a call ends with someone at the shop typing the answer in. WhatsApp for the supplier: open, tap the box, type, send = 4.
 
 <!-- made:taps -->
+| Job | WhatsApp (them + shop) | A call (them + shop) | The app today | New (them + shop) | How |
+|---|---|---|---|---|---|
+| Yes to everything | 4 + 3 = 7 | 2 + 3 = 5 | 7 | **1 + 1 = 2** | Yes on the notification, or open and slide |
+| One item is out | 4 + 5 = 9 | 2 + 5 = 7 | 5 | **3 + 1 = 4** | open · tick to Out · slide |
+| Not all of it | 4 + 5 = 9 | 2 + 5 = 7 | can’t | **4 + 1 = 5** | open · tap 60 · type 40 · slide |
+| One price changed | 4 + 5 = 9 | 2 + 5 = 7 | 6 | **4 + 1 = 5** | open · tap the price · type · slide |
+| 3 prices still right | 4 + 3 = 7 | 2 + 3 = 5 | 6 | **1 + 1 = 2** | All same on the notification |
+| 1 of 3 prices changed | 4 + 6 = 10 | 2 + 6 = 8 | 8 | **4 + 2 = 6** | open · tap it · type · slide; Moses saves it |
+| Price an item Moses asks for | 4 + 4 = 8 | 2 + 4 = 6 | can’t | **3 + 2 = 5** | open · type · slide; Moses saves it |
+| The goods are ready | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **1 + 0 = 1** | Ready on the notification |
+| Ready, but not all of it | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **3 + 0 = 3** | Fewer on the notification · type 56 · slide |
+| Out of an item | 4 + 4 = 8 | 3 + 4 = 7 | 4 | **4 + 0 = 4** | open · Prices · the item · Out |
+| When am I paid? | 4 + 3 = 7 | 3 + 3 = 6 | 1 | **1 + 0 = 1** | open: it is the first figure |
+| A bill is not right | 4 + 4 = 8 | 3 + 4 = 7 | can’t | **4 + 1 = 5** | open · the bill · Not right · why |
+| First time in | — | — | 3 | **2 + 1 = 3** | the link · Open |
 <!-- /made:taps -->
 
 A call looks cheap for the supplier (2 taps) because the talking is free in this count, and it stops them serving a customer. With the
