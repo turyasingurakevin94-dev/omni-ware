@@ -97,4 +97,4 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 
 ## The size of it
 
-One app of 4 tabs and a + in place of about 45 screens. To build: about 20 screens and sheets, one migration (0196) with six new functions, and new pushes. The largest cost is the migration, because it moves money writes from the phone to the server; it is also what makes the books safe. If it must be smaller, build D1, D2, D8, D11 and D13 first.
+One app of 4 tabs and a + in place of about 45 screens. To build: about 20 screens and sheets, one migration (0197) with six new functions, and new pushes. The largest cost is the migration, because it moves money writes from the phone to the server; it is also what makes the books safe. If it must be smaller, build D1, D2, D8, D11 and D13 first.

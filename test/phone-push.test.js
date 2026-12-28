@@ -25,7 +25,7 @@ const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'own
 // old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js. The same for
 // Sourcing (old/sourcing.html; test/sourcing-native-app.test.js).
 const NEW = ['buyer', 'store'];
-const pageOf = (a) => (a === 'manager' || a === 'sourcing' ? `old/${a}.html` : `${a}.html`);
+const pageOf = (a) => (['manager', 'sourcing', 'accounts'].includes(a) ? `old/${a}.html` : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
@@ -139,7 +139,7 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
   // The refresh reads the orders that can still change (liveQuoteFilter) and merges them; the switches come with it.
   t.check(/async function refreshQuotes\(\)\{\n  try \{ const \[rows, sw\] = await Promise\.all\(\[selectAll\('saved_quotes', 'id', liveQuoteFilter\), switchesQuery\(\)\]\); mergeQuotes\(rows\);/.test(sales), 'sales: a switch made while the app is open shows on the next live refresh');
   {
-    const acc = read('accounts.html');
+    const acc = read('old/accounts.html');
     t.check(/tripId: h\.p\.tripId \|\| null/.test(acc) && /latestTripLines\(s\.id, a\.tripId\)/.test(acc) && /tripId == null \|\| String\(x\.id\) === String\(tripId\)/.test(acc),
       'accounts: a paper bill fills from its own trip, never a newer one to the same supplier');
   }

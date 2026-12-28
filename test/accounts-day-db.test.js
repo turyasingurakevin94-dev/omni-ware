@@ -2,7 +2,7 @@
 'use strict';
 /*
  * A whole day of the treasurer's, through the app's own real-books source (src/core/accounts/supabase) on a database
- * holding every migration (0196 last). Until now that source had only met a stand-in. After every step the books are
+ * holding every migration (0197 last). Until now that source had only met a stand-in. After every step the books are
  * read again the way the app reads them, and the figures the app's rules give (src/core/accounts) are held against
  * the database's own: each account's book, what is with the Buyer, what each customer owes, what is left on each
  * bill, what is due today, the money in and out.
@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, createReporter } = require('./_extract');
 
-const t = createReporter('An Accounts day on a real database (0196)');
+const t = createReporter('An Accounts day on a real database (0197)');
 const conn = process.env.OW_PG;
 if (!conn) {
   console.log('skip   - OW_PG is not set, so the day is not run on a database (see the header of this file)');
@@ -112,7 +112,7 @@ const later = (min = 3) => { clock += min * 60000; };
 
   /* ---- the opening balance, before any line ---- */
   await agree('before the book is opened');
-  t.check(b.keyed, 'the books take keys: 0196 is in');
+  t.check(b.keyed, 'the books take keys: 0197 is in');
   same([b.bills.length, b.trips.length, b.deliveries.map((d) => d.id), b.assets.length, b.loans.map((l) => l.next)], [2, 0, ['TRIP-GG-1', 'owes:TRIP-FF-1'], 1, [{ day: '2026-10-01', amount: 100000 }]], 'what waits is read: bills, deliveries, a loan’s next payment');
   await slide('The opening balance', 'openingBalance', [TODAY, { cash: 500000, momo: 300000, bank: 6000000 }], { cash: 500000, momo: 300000, bank: 6000000 }, { twice: true });
 

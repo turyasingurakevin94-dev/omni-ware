@@ -26,7 +26,7 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('a payment as one write (0140)');
 const sql = read('supabase/migrations/0140_receive_payment_one_write.sql');
-const sales = read('sales.html'), manager = read('old/manager.html'), accounts = read('accounts.html');
+const sales = read('sales.html'), manager = read('old/manager.html'), accounts = read('old/accounts.html');
 const fn = (() => { const at = sql.indexOf('create or replace function receive_payment('); const open = sql.indexOf('$$', at); return sql.slice(at, sql.indexOf('$$;', open + 2)); })();
 
 /* ---------------- 1. the function ---------------- */

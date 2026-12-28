@@ -1,4 +1,4 @@
--- 0196 · The Accounts redesign: the money writes of the new Accounts app, and
+-- 0197 · The Accounts redesign: the money writes of the new Accounts app, and
 -- its pushes (docs/audit/accounts/GOAL.md; docs/audit/accounts/handover.md §1
 -- and §4; docs/spec/04-screens-accounts-data.md §1, the names and arguments;
 -- Kevin approved the canvas on 28 Dec 2026).
@@ -442,7 +442,7 @@ declare
   v_label text := nullif(left(btrim(coalesce(p_label, '')), 40), '');
   v_tag jsonb := case when nullif(left(btrim(coalesce(p_label, '')), 40), '') is null then '{}'::jsonb
                       else jsonb_build_object('label', left(btrim(p_label), 40), 'note', left(btrim(p_label), 40)) end;
-  -- 0196
+  -- 0197
   seen jsonb;
   told bigint;
   -- 'change_picks': what the ticked bills don't take is handed back, never put on an older balance.
@@ -464,7 +464,7 @@ begin
   if d > ow_today() then
     raise exception 'A payment can''t be dated after today.' using errcode = '22023';
   end if;
-  -- 0196: the same slide again gets its first answer; a closed day and a used transaction ID are refused.
+  -- 0197: the same slide again gets its first answer; a closed day and a used transaction ID are refused.
   seen := ow_key_seen(p_shop_id, 'receive_payment', p_key);
   if seen is not null then return seen; end if;
   perform ow_day_stop(p_shop_id, d);
@@ -638,7 +638,7 @@ begin
   if coalesce(p_method, '') not in ('cash', 'momo', 'bank') then
     raise exception 'They pay by cash, MoMo or bank.' using errcode = '22023';
   end if;
-  -- 0196: the same slide again gets its first answer; a closed day and a used transaction ID are refused.
+  -- 0197: the same slide again gets its first answer; a closed day and a used transaction ID are refused.
   res := ow_key_seen(p_shop_id, 'counter_sale', p_key);
   if res is not null then return res; end if;
   perform ow_day_stop(p_shop_id, d);
@@ -768,7 +768,7 @@ begin
     return jsonb_build_object('applied', true, 'reason', 'no_order');
   end if;
 
-  -- 0196: the shop's own day. The money came whatever the book says, so on a closed day it goes on the next open one.
+  -- 0197: the shop's own day. The money came whatever the book says, so on a closed day it goes on the next open one.
   while cash_day_is_closed(pay.shop_id, d) loop d := d + 1; end loop;
   select * into ord from saved_quotes where shop_id = pay.shop_id and id = pay.order_id for update;
   if not found then raise exception 'order % not found for payment %', pay.order_id, pay.id; end if;
@@ -945,7 +945,7 @@ declare
   floor_id bigint;
   next_pay_id integer;
   label text;
-  -- 0196
+  -- 0197
   res jsonb;
   c cash_txns%rowtype;
   v_ref text := nullif(left(regexp_replace(btrim(coalesce(p_ref, '')), '[^A-Za-z0-9._/:-]', '', 'g'), 40), '');
@@ -957,13 +957,13 @@ begin
   if not (is_shop_admin(p_shop_id) or has_task(p_shop_id, 'payment.edit')) then
     raise exception 'Correcting a payment needs payment.edit.' using errcode = '42501';
   end if;
-  -- 0196: the same slide again gets its first answer; the ask must be open.
+  -- 0197: the same slide again gets its first answer; the ask must be open.
   res := ow_key_seen(p_shop_id, 'ow_correct_payment', p_key);
   if res is not null then return res; end if;
   perform ow_ask_open(p_shop_id, p_ask);
   if p_date > ow_today() then raise exception 'A payment can''t be dated after today.' using errcode = '22023'; end if;
   if acct is not null then acct := ow_account(acct); end if;
-  -- 0196: named by its receipt. One on no bill yet is put right on its own (below); one on a bill, on that bill.
+  -- 0197: named by its receipt. One on no bill yet is put right on its own (below); one on a bill, on that bill.
   if p_order_id is null then
     select * into c from cash_txns where shop_id = p_shop_id and id = ow_num(p_payment_id)::bigint;
     if not found then raise exception 'That payment is no longer in the books.' using errcode = 'P0002'; end if;
@@ -1041,7 +1041,7 @@ begin
     'Corrected a payment on ' || label || case when p_remove then ': taken off' when p_to_deposit then ': now a deposit'
                                                when p_move_to is not null then ': moved to INV-' || lpad(p_move_to::text, 4, '0') else '' end,
     amt, jsonb_build_object('table', 'saved_quotes', 'id', q.id), p, jsonb_build_object('amount', amt, 'moveTo', p_move_to, 'deposit', p_to_deposit, 'removed', p_remove));
-  -- 0196: the salesperson hears it, by the ask it answers or without one.
+  -- 0197: the salesperson hears it, by the ask it answers or without one.
   perform ow_tell_corrected(p_shop_id, p_ask, ow_corrected_words(p_shop_id, cid, q.id, c, amt, p_date, acct, p_move_to, p_to_deposit, p_remove, v_ref),
     cid, coalesce(p_move_to, q.id), cash_id, coalesce(ow_uuid(c.entered_by), ow_uuid(q.payload ->> 'takenBy')));
   return ow_key_keep(p_shop_id, 'ow_correct_payment', p_key, jsonb_build_object('ok', true, 'orderId', q.id, 'amount', amt, 'cashRows', ow_cash_rows(array[cash_id])));
@@ -1071,7 +1071,7 @@ begin
     raise exception 'Settling a payment needs payment.edit.' using errcode = '42501';
   end if;
   if p_how not in ('deposit', 'change') then raise exception 'Settle it as a deposit or as change.' using errcode = '22023'; end if;
-  -- 0196: the same slide again gets its first answer; the ask must be open.
+  -- 0197: the same slide again gets its first answer; the ask must be open.
   res := ow_key_seen(p_shop_id, 'ow_settle_over', p_key);
   if res is not null then return res; end if;
   perform ow_ask_open(p_shop_id, p_ask);
@@ -1079,7 +1079,7 @@ begin
   if not found then raise exception 'This order is no longer in the books.' using errcode = 'P0002'; end if;
   total := round(ow_order_total(p_shop_id, q.payload, false));
   over_amt := round(coalesce(q.amount_paid, 0)) - total;
-  -- 0196: what waits as a refund on this bill is not paid over twice.
+  -- 0197: what waits as a refund on this bill is not paid over twice.
   select coalesce(sum(r.amount), 0) into owed_back from refunds_due r where r.shop_id = p_shop_id and r.order_id = q.id and r.paid_at is null;
   if over_amt > 0 and owed_back >= over_amt then raise exception 'The % is a refund due already: give it from there.', ow_money(owed_back) using errcode = '22023'; end if;
   over_amt := over_amt - owed_back;
@@ -1282,7 +1282,7 @@ begin
   vm := jsonb_build_object('done', true, 'choice', case when amt > 0 then choice else 'none' end, 'amount', amt,
                            'account', null, 'cashTxnId', null, 'due', refund_id is not null, 'refundId', refund_id,
                            'at', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'by', uid);
-  -- 0196: a refund waits for Accounts to give it (pay_refund); nothing leaves the book here.
+  -- 0197: a refund waits for Accounts to give it (pay_refund); nothing leaves the book here.
   perform ow_refund_drop(p_shop_id, q.id);
   if amt > 0 and choice = 'refund' then
     refund_id := ow_refund_due(p_shop_id, cid, q.id, amt, case when q.invoiced then 'voided' else 'cancelled' end, null);
@@ -1340,7 +1340,7 @@ begin
     perform ow_system_end(saved);
   end if;
   if amt > 0 and choice = 'refund' then
-    -- 0196: it waits for Accounts to give it (pay_refund).
+    -- 0197: it waits for Accounts to give it (pay_refund).
     refund_id := ow_refund_due(p_shop_id, cid, q.id, amt, 'cancelled', null);
   end if;
   return jsonb_build_object('done', true, 'choice', case when amt > 0 then choice else 'none' end, 'amount', amt,
@@ -1453,7 +1453,7 @@ declare
   cnl text;
   before_total numeric;
   now_iso text := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
-  -- 0196
+  -- 0197
   cid text;
   back_amt numeric := 0;
   as_refund boolean;
@@ -1512,7 +1512,7 @@ begin
   -- The goods back and their share of the credit charge (Kevin, 24 Dec 2026), never past what is left on the bill.
   amount := goods + least(ow_credit_charge_share(q.payload, goods), greatest(0, before_total - goods));
 
-  -- 0196: the note comes off what this bill still owes; only the rest is money back, or their deposit
+  -- 0197: the note comes off what this bill still owes; only the rest is money back, or their deposit
   -- (a customer nobody named has nowhere to keep one). What waits from an earlier note is not counted again.
   cid := nullif(q.payload ->> 'customerId', '');
   back_amt := greatest(0, round(coalesce(q.amount_paid, 0))
@@ -1544,7 +1544,7 @@ begin
                           with ordinality as x(e, k) order by k desc limit 60) d))
    where shop_id = p_shop_id and id = q.id
   returning * into q;
-  -- 0196: kept for them: off this bill, and onto their balance as a deposit.
+  -- 0197: kept for them: off this bill, and onto their balance as a deposit.
   if back_amt > 0 and not as_refund then
     saved := ow_system_begin();
     perform set_config('ow.money_fix', 'on', true);
@@ -1578,7 +1578,7 @@ end $$;
 create or replace function buyer_handoffs_guard() returns trigger
 language plpgsql as $$
 begin
-  -- 0196: give_trip_cash alone writes what was given over what was asked (payload.asked keeps it).
+  -- 0197: give_trip_cash alone writes what was given over what was asked (payload.asked keeps it).
   -- 0151: a trip_cash hand-off may gain, once, the round its cash was used
   -- for (payload.round, with payload.v); nothing else in a hand-off changes.
   if (new.kind, new.for_role, new.ref, new.created_by, new.created_at, new.shop_id)
@@ -1672,7 +1672,7 @@ begin
           || ' · ' || to_char(coalesce(new.done_at, now()) at time zone ow_shop_tz(), 'FMHH24:MI'), null,
         new.created_by, null, null, ref, 'tripcashdone:' || new.id);
     end if;
-    -- 0196: nothing to give any more.
+    -- 0197: nothing to give any more.
     if tg_op = 'UPDATE' and old.status = 'open' and new.status = 'withdrawn' then
       perform ow_tell(new.shop_id, 'trip.cash.withdrawn', who || ' took the cash ask back', case when amt > 0 then ow_money(amt) || ' for ' || sup else sup end,
         null, 'trip.cash', null, ref, 'tripcashback:' || new.id, true);
@@ -2708,7 +2708,7 @@ begin
   money_words := case when coalesce(new.amount_paid, 0) >= total then ow_money(total) || ', paid'
                       when coalesce(new.amount_paid, 0) > 0 then ow_money(total) || ' · ' || ow_money(new.amount_paid) || ' paid, ' || ow_money(total - new.amount_paid) || ' due'
                       else ow_money(total) || ' due' end;
-  -- 0196: a counter sale paid and handed over tells nobody. Else "Bill to send · #0548 · Kato 430,000".
+  -- 0197: a counter sale paid and handed over tells nobody. Else "Bill to send · #0548 · Kato 430,000".
   if (coalesce(new.payload ->> 'counter', '') = 'true' or coalesce(new.payload ->> 'counterSale', '') = 'true') and coalesce(new.amount_paid, 0) >= total then return null; end if;
   perform ow_tell(new.shop_id, 'order.invoiced', 'Bill to send · ' || ow_order_label(new.id) || ' · ' || coalesce(ow_first_word(client), client) || ' ' || ow_money(total),
     null, null, 'invoice.send', null, ref, 'invoiced:acc:' || new.id);
@@ -2784,7 +2784,7 @@ begin
                                                   from jsonb_array_elements(case when jsonb_typeof(cn -> 'lines') = 'array' then cn -> 'lines' else '[]'::jsonb end) e), 0);
       select a.asked_by into asker from invoice_asks a
        where a.shop_id = new.shop_id and a.quote_id = new.id and a.kind = 'credit' and a.status in ('sent', 'accepted') order by a.created_at desc limit 1;
-      -- 0196: "Lubowa · 5 Timber back · 56,250 off what they owe"; what goes past the bill is a refund or a deposit.
+      -- 0197: "Lubowa · 5 Timber back · 56,250 off what they owe"; what goes past the bill is a refund or a deposit.
       b := trim_scale(coalesce(ow_num(l ->> 'qty'), 0))::text || ' ' || nm
         || case when jsonb_array_length(coalesce(cn -> 'lines', '[]'::jsonb)) > 1 then ' +' || (jsonb_array_length(cn -> 'lines') - 1) || ' more' else '' end
         || ' back · ' || concat_ws(' · ',
@@ -2893,7 +2893,7 @@ begin
           || nlines || case when nlines = 1 then ' line' else ' lines' end,
         lead || ': check it in.',
         null, 'stock.receive', null, ref, 'tripback:' || rnd || ':store');
-      -- 0196: the round's shop cash, once every stop that carried some is back; none for a trip with none.
+      -- 0197: the round's shop cash, once every stop that carried some is back; none for a trip with none.
       select sum(coalesce(c.cash_given, 0)), sum(ow_trip_paid(c)) into given, paid from collection_trips c
        where c.shop_id = new.shop_id and ow_trip_round(c.id) = rnd and ow_trip_is_cash(c);
       if coalesce(given, 0) + coalesce(paid, 0) > 0 and not exists (
@@ -2922,7 +2922,7 @@ begin
         coalesce(ow_who(new.shop_id, new.difference_accepted_by), 'The Manager') || ' decided the ' || ow_qty_words(diff, 'qty'),
         'From ' || sup || '.', new.yard_checked_by, null, null, ref, 'tripdiffdone:' || new.id);
     end if;
-    -- 0196: paid for and never came: Accounts takes it off what we owe them ("Owino owes us 28,000 · PVC pipe, 1 short").
+    -- 0197: paid for and never came: Accounts takes it off what we owe them ("Owino owes us 28,000 · PVC pipe, 1 short").
     if tg_op = 'UPDATE' and new.difference_accepted_at is not null and old.difference_accepted_at is null then
       select sum(round((ow_num(l ->> 'gotQty') - ow_num(l ->> 'yardQty')) * coalesce(ow_num(l ->> 'gotPrice'), ow_num(l ->> 'expectedPrice'), 0))),
              (jsonb_agg(l order by k))
@@ -2941,7 +2941,7 @@ begin
       if supplied then
         perform ow_push(new.shop_id, 'delivery.checked', sup || ' · ' || ow_qty_words(lines, 'yardQty') || ' came in', 'Checked in at the yard.',
           null, 'supplier.edit', null, ref, 'delivered:' || new.id || ':sourcing');
-        -- 0196: "Bill to record · Nakawa · Cement 20 bags".
+        -- 0197: "Bill to record · Nakawa · Cement 20 bags".
         first_line := lines -> 0;
         perform ow_tell(new.shop_id, 'delivery.checked', 'Bill to record · ' || coalesce(ow_first_word(sup), sup) || ' · ' || coalesce(first_line ->> 'productName', 'Goods') || ' '
             || ow_count_word(coalesce(ow_num(first_line ->> 'yardQty'), ow_num(first_line ->> 'qty')), first_line ->> 'unit')
@@ -3016,7 +3016,7 @@ begin
         perform ow_push(new.shop_id, 'store.ask.decided', t, what || ' · on the truck from your trip' || coalesce(' · ' || new.note, ''),
           null, 'trip.plan', null, ref, 'storeaskdone:' || new.id || ':' || new.status || ':buyer');
         if new.status = 'accepted' then
-          -- 0196: "Bill to record · Kiseka · 2 Y12 rebar kept".
+          -- 0197: "Bill to record · Kiseka · 2 Y12 rebar kept".
           perform ow_tell(new.shop_id, 'store.ask.decided', 'Bill to record · '
               || coalesce(ow_first_word((select s.name from suppliers s where s.shop_id = new.shop_id and s.id = coalesce(p ->> 'supplierId',
                    (select c.supplier_id from collection_trips c where c.shop_id = new.shop_id and c.id = coalesce(p ->> 'tripId', new.ref))))), 'a supplier')

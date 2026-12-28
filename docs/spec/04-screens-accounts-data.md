@@ -2,11 +2,11 @@
 
 What this covers: every read, write and rule the new Accounts app (`src/apps/accounts`, `src/core/accounts`) uses, on the same database as the old `accounts.html`.
 Date: 2026-12-28
-Status: §1 is fixed: migration 0196 and the app are both built to it. Change a name here first, then in both. The rest is read from the code.
+Status: §1 is fixed: migration 0197 and the app are both built to it. Change a name here first, then in both. The rest is read from the code.
 
-Read with: [`02-money.md`](02-money.md), [`05-data.md`](05-data.md), [`06-offline-sync-push.md`](06-offline-sync-push.md), `docs/decision-rights.md`, `docs/audit/accounts/handover.md` (the hand-offs, §4 the list for 0196, §6 Kevin's answers), `docs/audit/accounts/flow.md`, `docs/canvas/accounts-agent/`.
+Read with: [`02-money.md`](02-money.md), [`05-data.md`](05-data.md), [`06-offline-sync-push.md`](06-offline-sync-push.md), `docs/decision-rights.md`, `docs/audit/accounts/handover.md` (the hand-offs, §4 the list for 0197, §6 Kevin's answers), `docs/audit/accounts/flow.md`, `docs/canvas/accounts-agent/`.
 
-## 1. The money writes (migration 0196)
+## 1. The money writes (migration 0197)
 
 Every function: first argument `p_shop_id uuid`; last argument `p_key text default null`, one per slide, made on the phone. The same key again returns the first answer with `"again": true` and books nothing. Returns `jsonb`. Errors are plain English sentences a person can read. A closed day refuses every write dated on it, whoever makes it. Every write leaves its line with `ow_log`. Accounts are `cash`, `momo`, `bank`.
 
@@ -56,15 +56,15 @@ Built in `src/core/accounts/supabase/read.ts` (the rows) and `rows.ts`, `trips.t
 | `buyer_handoffs`, `for_role = 'accounts'` | open, and trip cash done in 30 days (:1441) | cash asked, given, handed in; a supplier's paper |
 | `store_asks`, extra and accepted | 30 days | an extra Ruth took: a bill to record |
 | `invoice_asks` / `payment_asks`, `customer_asks` | 120 days / 60 days | asks to Ruth, asks from Sales |
-| `refunds_due` | all | refunds to give. **Not there: 0196 is not in**, and `books.keyed` is false |
+| `refunds_due` | all | refunds to give. **Not there: 0197 is not in**, and `books.keyed` is false |
 
 **Not read**: anything of the old app's reports (the console's work), quotes for prices, stock.
 
-## 3. What each write does before 0196 is live
+## 3. What each write does before 0197 is live
 
-After 0196 every write calls its §1 function with the slide's key. Until then (the function answers "not found"), the present function does it **only where it books the same thing**; anything else is refused with the code `needs-0196` and "*Moving money* comes with the next update (0196). Use the old app until then". Nothing in the app writes a money row itself. Built in `supabase/write.ts` and `paying.ts`.
+After 0197 every write calls its §1 function with the slide's key. Until then (the function answers "not found"), the present function does it **only where it books the same thing**; anything else is refused with the code `needs-0197` and "*Moving money* comes with the next update (0197). Use the old app until then". Nothing in the app writes a money row itself. Built in `supabase/write.ts` and `paying.ts`.
 
-| Write | Before 0196 | Source |
+| Write | Before 0197 | Source |
 |---|---|---|
 | `takePayment` | `receive_payment` (0169), no key | :1906 |
 | `correct` | on a bill: `ow_correct_payment` (0165), then the ask decided `done`. On no bill: refused | :6222 |
@@ -72,14 +72,14 @@ After 0196 every write calls its §1 function with the slide's key. Until then (
 | `settleOver` | `ow_settle_over`, then the ask decided | 0165 |
 | `billSent` | a bill: `invoiceSends` on the order (:1888); a statement: a `statements_sent` row (:1335) | |
 | `giveCash` | the sum asked, from Cash: the hand-off marked done. Another sum or account: refused | :2710 |
-| `countTrip` | `trip_cash_count`. With paying back: refused. No trip behind the cash: `buyer_cash_back`; own money: `buyer_payback` (0154), **both before and after 0196** | :6631 |
+| `countTrip` | `trip_cash_count`. With paying back: refused. No trip behind the cash: `buyer_cash_back`; own money: `buyer_payback` (0154), **both before and after 0197** | :6631 |
 | `payBills` | only wages and rent, all from one account: `pay_dues` (0141). Else refused | :6807 |
 | `giveRefund`, `recordBill`, `settleAgent`, `book`, `dayOff`, `closeDay`, `openDay`, `openingBalance` | refused | |
-| `askLimit` · `askBill` · `promise` | `ask_credit_limit` · an `invoice_asks` row · a `payment_promises` row. **Same after 0196**: no money moves | shared `src/core/supabase/write.ts` |
+| `askLimit` · `askBill` · `promise` | `ask_credit_limit` · an `invoice_asks` row · a `payment_promises` row. **Same after 0197**: no money moves | shared `src/core/supabase/write.ts` |
 
-**No answer.** Today's functions take no key, so a slide with no answer may have booked. The app never sends it again by itself: it is refused `OWUNSURE`, "No answer came back. Look in the Cash book before you try again". With 0196 the same key is sent again and books once.
+**No answer.** Today's functions take no key, so a slide with no answer may have booked. The app never sends it again by itself: it is refused `OWUNSURE`, "No answer came back. Look in the Cash book before you try again". With 0197 the same key is sent again and books once.
 
-**With no signal.** A write is kept on the phone ("Not sent yet · Kept on this phone") and sent once when signal is back, slides too. Only while `books.keyed` is true: before 0196 a slide with no signal is refused ("needs signal"). The close is never kept behind a refused write (`OWKEPT`).
+**With no signal.** A write is kept on the phone ("Not sent yet · Kept on this phone") and sent once when signal is back, slides too. Only while `books.keyed` is true: before 0197 a slide with no signal is refused ("needs signal"). The close is never kept behind a refused write (`OWKEPT`).
 
 **A key** belongs to one slide and what it holds (`keys.ts scopeOf`): the same figures slid again within ten minutes use the same key, other figures a new one.
 
@@ -139,7 +139,7 @@ None was picked silently; each is Kevin's to change.
 | 6 | The account a bill is paid from: old, Cash; canvas, a different one each | the one last used, else Bank (a bonus, Cash) |
 | 7 | Old categories Power and Water, and Utilities | one tile, "Utilities"; old lines keep their word |
 | 8 | Closing with cash still with the Buyer: old, short; canvas, shown and not short | the canvas |
-| 9 | Slides with no signal: Sourcing never keeps one; the Accounts canvas keeps them | kept, once 0196's keys are in |
+| 9 | Slides with no signal: Sourcing never keeps one; the Accounts canvas keeps them | kept, once 0197's keys are in |
 | 10 | A bill's name: a number (#0533) or a day (Mon 14 Sep) | a day once it is over 2 days old, as drawn; the number under it |
 | 11 | An ask that names a bill: `owing.ts` shows that bill "being checked"; the board shows it on Lubowa and not on Ggaba | `owing.ts` |
 | 12 | Bills with no due day: not drawn | last in Later, "No date" |
@@ -152,6 +152,6 @@ None was picked silently; each is Kevin's to change.
 | 2 | Figures older than 150 days need totals from the server (D26) | not shown |
 | 3 | `buyer_cash_back` and `buyer_payback` (0154) take no key | kept: each closes its hand-off, so a second one is refused |
 | 4 | `record_bill` closes the Buyer's paper only when it names a trip | the app closes any other paper after the bill is recorded |
-| 5 | A day opened again keeps its old count, and the next day opens on it until it is closed again | as 0196 does it |
-| 6 | Closes from before 0196 kept the drawer only: cash that was with the Buyer then is in no later figure | as 0196 does it |
+| 5 | A day opened again keeps its old count, and the next day opens on it until it is closed again | as 0197 does it |
+| 6 | Closes from before 0197 kept the drawer only: cash that was with the Buyer then is in no later figure | as 0197 does it |
 | 7 | A payment with no bill ticked, from a customer who also has an opening balance: `core/money.ts splitPayment` walks the opening balance by its day, `receive_payment` pays the bills first and the opening balance last | the server's rule, as written in [02](02-money.md) (`owed.ts payOrder`), on the screen too |

@@ -33,6 +33,12 @@ const runsOf = (raw: Raw, trips: Row[] = raw.trips): Run[] => {
   const qs = raw.quotes.map(quoteOf);
   return roundOrder(runsToGo(qs.filter(buyable(raw.cancelAsked)), trips, raw.prices.map(priceRowOf), raw.restock, raw.now, soldPerMonth(qs, raw.now)), raw.suppliers);
 };
+/** The runner's staff row, or refused in plain words. Asked before the cash as well as at the first stop: a Buyer is never out with money he cannot record. */
+const runner = (raw: Raw): Row => {
+  const me = myStaffOf(raw);
+  if (!me) throw dataError('refused', 'You are not on the team yet: the owner adds you', 'nostaff');
+  return me;
+};
 const roundCash = (raw: Raw, rid: string): Row | null => raw.handoffs.filter((h) => h.kind === 'trip_cash' && h.status !== 'withdrawn' && String((h.payload || {}).round || '') === rid).slice(-1)[0] || null;
 
 /** W12 buyer.html:3861 cashask (and 4481 tcashask for a round already out with no cash ask). */
@@ -46,6 +52,7 @@ export async function askCash(sb: Sb, s: Session, raw: Raw): Promise<void> {
     await passOn(sb, s, 'trip_cash', 'accounts', 'round:' + crypto.randomUUID().slice(0, 8), { supplierId: sids[0], supplierIds: sids, supplier: namesOf(raw, sids), stops: live.length, amount: v, for: s.name, roundOf: live[0].id, round: rid, v: 2 });
     return;
   }
+  runner(raw);
   const runs = runsOf(raw).filter((r) => !raw.keep.off.includes(r.supplierId));
   if (!runs.length) throw dataError('refused', 'Put a stop back to send', 'nostops');
   const old = pendingCashAsk(raw, null);
@@ -116,8 +123,7 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
   const ask = pendingCashAsk(fresh, null);
   if (!ask) throw dataError('refused', 'Ask Accounts for the cash first', 'nocash');
   if (ask.status !== 'done') throw dataError('refused', 'Waiting for Accounts to hand over the cash', 'nocash');
-  const me = myStaffOf(raw);
-  if (!me) throw dataError('refused', 'You are not on the team yet: the owner adds you', 'nostaff');
+  const me = runner(raw);
   const sids = ((ask.payload || {}).supplierIds || []).map(String);
   const runs = runsOf(fresh, trips).filter((r) => sids.includes(r.supplierId));
   if (!runs.length) throw dataError('refused', 'Somebody is already on the way for those stops', 'taken');

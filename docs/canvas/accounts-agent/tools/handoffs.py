@@ -1,6 +1,6 @@
 """Every hand-off into and out of Accounts, once. The Main board and docs/audit/accounts/handover.md are both made from this list.
 `python3 handoffs.py` rewrites the tables in handover.md and flow.md (between the <!-- made:… --> marks).
-state of a push: now = sent today · word = sent today, its words change · new = missing, goes in 0196 · off = stop sending it."""
+state of a push: now = sent today · word = sent today, its words change · new = missing, goes in 0197 · off = stop sending it."""
 
 # id, from (initials), who+what they send, word (the ONE word both sides show), push in (kind, state, "title · body"), what Esther taps,
 # the one write (or "" when no money or record moves), push back (kind, state, to, words), money?

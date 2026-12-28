@@ -44,7 +44,7 @@ Bills and statements go to the customer on WhatsApp; that message is their push.
 
 ## 2. The one write that books each
 
-No shilling is booked in two places. A function marked NEW, wider or mended is part of 0196.
+No shilling is booked in two places. A function marked NEW, wider or mended is part of 0197.
 
 <!-- made:writes -->
 | Function | State | Books | Why never twice |
@@ -128,7 +128,7 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 | MoMo · Mobile money · mobile | **Mobile** | Sales' word; Kevin to confirm |
 | your void/credit ask was decided | **Voided** · **Kept as billed** · **Credit note raised** · **Kept as sold** | the Manager's words |
 
-## 4. Migration 0196: everything Accounts needs from the database
+## 4. Migration 0197: everything Accounts needs from the database
 
 **Pushes that are missing** (all through `ow_push`; each ref opens its row)
 

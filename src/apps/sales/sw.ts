@@ -8,10 +8,13 @@
  *   named for the build, and answered from it. The page and its tabs always
  *   come from the same build: a tab file of another build would not fit the
  *   page that loads it.
- * - A new build is a new worker (its build id is in this file). It installs
- *   behind the open app and takes over only when every Sales window is
- *   closed (no skipWaiting), so a page never meets another build's tab file;
- *   the next open is the new build, whole. Its activate drops the old cache.
+ * - A new build is a new worker (its build id is in this file). Once all its
+ *   files are on the phone it takes over at once (skipWaiting), so the next
+ *   open or refresh is the new build, whole; its activate drops the old cache.
+ *   It used to wait for every Sales window to close, and one forgotten tab
+ *   kept the shop on an old build (28 Dec 2026). A page already open stays as
+ *   it is; if it then asks for a tab file of the new build, the file is
+ *   refused and the page reloads itself (core/chunks.ts reloadOnce).
  * - supabase-js (pinned), the fonts and the manifest are kept when first
  *   fetched. The shop's data is never touched here: Supabase goes straight
  *   to the network; the books on the phone are the app's own (IndexedDB).
@@ -34,6 +37,7 @@ interface Win { url: string; focus(): Promise<unknown>; postMessage(m: unknown):
 interface ClickEv extends SwEvent { notification: { data?: unknown; close(): void } }
 interface Sw {
   location: Location;
+  skipWaiting(): Promise<void>;
   registration: { scope: string };
   clients: {
     claim(): Promise<void>;
@@ -51,7 +55,8 @@ const urlOf = (f: string): string => new URL(f, sw.registration.scope).href;
 const MINE = new Set(__OW_FILES__.map((f) => new URL(f, sw.registration.scope).pathname));
 
 sw.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(__OW_FILES__.map((f) => new Request(urlOf(f), { cache: 'no-cache' })))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(__OW_FILES__.map((f) => new Request(urlOf(f), { cache: 'no-cache' }))))
+    .then(() => sw.skipWaiting()));
 });
 
 sw.addEventListener('activate', (e) => e.waitUntil((async () => {

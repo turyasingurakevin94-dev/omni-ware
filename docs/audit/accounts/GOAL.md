@@ -43,7 +43,7 @@ Correct books first, then speed: every hand-off booked once and right, every fig
 - [x] every Accounts page is on the canvas, and an independent reviewer scores it at or above the Agent app, from the rendered screens;
 - [x] the hand-off board names a push and one agreed word for every hand-off, and the Accounts pages use only those words;
 - [x] every money hand-off names the one write that books it, and none books money in two places;
-- [x] every push that doesn't exist yet is listed, ready for one migration after approval (Accounts' reserved number: **0196**, in `docs/decision-rights.md`);
+- [x] every push that doesn't exist yet is listed, ready for one migration after approval (Accounts' reserved number: **0197**, in `docs/decision-rights.md`);
 - [x] every change the other apps need to reach the same words and figures is listed for their sessions;
 - [x] each job takes fewer taps than it does today (counted before and after), and the daily close is counted too (one exception: Give trip cash is already 1 tap and stays 1);
 - [x] this progress table is up to date.
@@ -55,14 +55,14 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | Step | State |
 | --- | --- |
 | 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; the Accounts parts are its §10 (in-hand split, With Denis, count card, book row, age ring, pay group, kind tiles) |
-| 2. Hand-off map | done · `handover.md`: 27 hand-offs with one word, one write and one push each; 31 places the apps disagree (D1–D31); migration 0196 listed (13 new pushes, 7 reworded, the money functions); what each other app must change |
+| 2. Hand-off map | done · `handover.md`: 27 hand-offs with one word, one write and one push each; 31 places the apps disagree (D1–D31); migration 0197 listed (13 new pushes, 7 reworded, the money functions); what each other app must change |
 | 3. The treasurer's day from first principles | done · `flow.md`: four tabs and the +; 39 jobs, 158 → 109 taps; the whole close 11 → 7. Give trip cash stays at 1 |
 | 4–5. Pages on the new canvas | done · canvas "Accounts — Agent language" (https://claude.ai/artifact/EKDQdJQheBtx3HXTboreFf): hand-offs, one shilling end to end, the day, Today, Owed, the +, Bills, Cash book, Scores (20 phones, all 8 states per main action). One shared day that adds up, checked by `tools/day.py`. Files in `docs/canvas/accounts-agent/` |
 | 6. Scores | done · four rounds by one independent reviewer, from the rendered screens. Accounts 9.10 → 9.32 → 9.36 → **9.37**, Agent 9.16. Pages at or above their Agent screen: 8 → 17 → 19 → **20 of 20** (Asset bought ties, 9.30). Eleven single measures are still 0.1–0.7 under; the largest is Asset bought's six taps, a rare job. Files: `docs/canvas/accounts-agent/review/` |
-| 7. Build | **built 28 Dec 2026, not switched.** `next/accounts.html` (124 KB of 200): Today, Owed, the +, Bills, Cash book. 0196 written and tested on a local database (348 checks); a whole day through the real source on it (`test/accounts-day-db.test.js`, 241 checks); every screen compared with the canvas at 360 and 320. Not proven until it is live: the real Supabase connection, photo uploads, pushes. Small differences left: slides show » after an error, the Cash book tab's icon, photos open nowhere yet |
+| 7. Build | **built 28 Dec 2026, not switched.** `next/accounts.html` (124 KB of 200): Today, Owed, the +, Bills, Cash book. 0197 written and tested on a local database (348 checks); a whole day through the real source on it (`test/accounts-day-db.test.js`, 241 checks); every screen compared with the canvas at 360 and 320. Not proven until it is live: the real Supabase connection, photo uploads, pushes. Small differences left: slides show » after an error, the Cash book tab's icon, photos open nowhere yet |
 
 ## Waiting on Kevin
 
 - Nothing on the design: the canvas and Q1–Q9 are approved (28 Dec 2026).
-- **"Go live"**: 0196 on the live books and the switch, together: with 0196 in, refunds wait for Accounts and the old page cannot give them.
+- **"Go live"**: 0197 on the live books and the switch, together: with 0197 in, refunds wait for Accounts and the old page cannot give them.
 - To know: once the day is closed, Sales takes no payment until Accounts opens it again (D19).

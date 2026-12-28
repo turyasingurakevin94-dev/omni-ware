@@ -11,13 +11,13 @@
 const { read, createReporter, extractFunction, compileScope } = require('./_extract');
 
 const t = createReporter('Accounts: wages in whole shillings (MGR-DATA-10)');
-const html = read('accounts.html');
+const html = read('old/accounts.html');
 
-const { wholeDue } = compileScope([extractFunction(html, 'wholeDue', 'accounts.html')], {}, ['wholeDue']);
+const { wholeDue } = compileScope([extractFunction(html, 'wholeDue', 'old/accounts.html')], {}, ['wholeDue']);
 t.check(wholeDue(386666.6667) === 386667 && wholeDue(386666.4) === 386666, 'a due is rounded to the shilling (386,666.67 → 386,667)');
 t.check(wholeDue(null) === null && wholeDue(undefined) === null, 'no pay rate stays no amount, never 0');
 
-const dueFor = extractFunction(html, 'dueFor', 'accounts.html');
+const dueFor = extractFunction(html, 'dueFor', 'old/accounts.html');
 t.check(/v\.amount = s\.payRate == null \? null : wholeDue\(CB\(\)\.dueCostOf\(v\)\);/.test(dueFor), 'the month\'s due the console would raise is whole');
 t.check(/d\.amount = wholeDue\(CB\(\)\.dueCostOf\(d\)\);/.test(html), 'a due changed by an absence is saved whole');
 t.check(/after = wholeDue\(CB\(\)\.dueCostOf\(tmp\)\)/.test(html), 'the absence screen shows the whole amount it will save');

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Accounts app (accounts.html): every figure it shows and every row it
+ * The old Accounts app (old/accounts.html, until 2027-01-27): every figure it shows and every row it
  * writes must be the owner's own, in the shape the owner's app reads.
  *
  *   1. Parity. The rules carried from sales.html are byte-for-byte the
@@ -32,7 +32,7 @@ const vm = require('vm');
 const { read, extractFunction, extractDeclaration, compileScope, createReporter } = require('./_extract');
 
 const t = createReporter('accounts app');
-const html = read('accounts.html');
+const html = read('old/accounts.html');
 const salesSrc = read('sales.html');
 const adminSrc = read('index.html');
 const mig = read('supabase/migrations/0117_accounts_role.sql') + '\n' + read('supabase/migrations/0123_accounts_treasurer.sql');
@@ -219,7 +219,7 @@ const EXPORT = ['S', 'ACT', 'PAGE', 'D', 'loadAll', 'parseMoney', 'supplierKey',
 function loadPage(db){
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const app = scripts.find(s => s.includes('function cbDayPosition'));
-  if (!app) throw new Error('accounts.html has no app script');
+  if (!app) throw new Error('old/accounts.html has no app script');
   const el = () => ({ innerHTML: '', textContent: '', children: [], style: {}, dataset: {}, classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, querySelector: () => null, querySelectorAll: () => [], appendChild() {}, remove() {} });
   const store = {};
   const sandbox = {

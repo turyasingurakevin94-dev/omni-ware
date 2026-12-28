@@ -75,7 +75,7 @@ function nameMoves(lines: BookLine[], word: (from: Account, to: Account) => stri
 export function dayOfRow(d: Row): CashDay {
   const split = (v: Row | null): Split => ({ cash: num(v && v.cash), momo: num(v && v.momo), bank: num(v && v.bank) });
   const all = !!d.actual && ACCOUNTS.every((a) => d.actual[a] != null && d.actual[a] !== ''), counted = all ? split(d.actual) : null;
-  // close_day (0196) keeps Cash as the drawer and what is with the Buyer together, and each beside it.
+  // close_day (0197) keeps Cash as the drawer and what is with the Buyer together, and each beside it.
   const drawer = counted && d.actual.drawer != null && num(d.actual.drawer) + num(d.actual.withBuyer) === counted.cash;
   if (counted && drawer) counted.cash = num(d.actual.drawer);
   return { day: str(d.date).slice(0, 10), opening: d.opening_set ? split(d.opening) : null, counted, out: drawer ? num(d.actual.withBuyer) : null, closedAt: msOf(d.closed_at), closedBy: d.closed_by ? str(d.closed_by) : null, ...(d.reopened_at && !d.closed_at ? { again: true } : {}) };

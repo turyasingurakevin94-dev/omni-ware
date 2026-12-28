@@ -60,7 +60,7 @@ export function tripsOf(raw: Raw): TripCash[] {
     const p: Row = h.payload || {}, round = p.round ? str(p.round) : '';
     const ts = (round && rounds.get(round) ? (rounds.get(round) as Row[]) : []).filter((t) => !isOwn(t) && t.cash_given != null);
     if (round) seen.add(round);
-    // Asked for on the road, and given: its trip carries it (0196 give_trip_cash). A round that is gone took its cash with it.
+    // Asked for on the road, and given: its trip carries it (0197 give_trip_cash). A round that is gone took its cash with it.
     if (h.status === 'done' && (p.roundOf || (round && !ts.some((t) => num(t.cash_given) > 0)))) return;
     const t = cash(str(h.id), str(h.created_by), h, ts);
     // Given, and no round used it (from the hand-off's second version on): it comes back as it went.
@@ -77,7 +77,7 @@ export function tripsOf(raw: Raw): TripCash[] {
     const at = ms(h.created_at) || 0;
     out.push({ id: str(h.id), who: str(h.created_by), askedAt: at, asked: 0, withdrawn: false, givenAt: at, given: 0, from: 'cash', tripIds: ts.map((t) => str(t.id)), stops, handedInAt: at, countedAt: null, counted: null });
   });
-  // Counted, and what the Buyer paid over is still owed to them (cash_count.owes, 0196): the whole of it is paid back.
+  // Counted, and what the Buyer paid over is still owed to them (cash_count.owes, 0197): the whole of it is paid back.
   const owed = new Set<string>();
   raw.trips.filter((t) => !t.voided && t.cash_count && num(t.cash_count.owes) > 0 && !t.cash_count.owesPaid).forEach((t) => {
     const ids = Array.isArray(t.cash_count.group) ? t.cash_count.group.map(str) : [str(t.id)], at = ms(t.cash_count.at) || 0;
@@ -110,7 +110,7 @@ export function deliveriesOf(raw: Raw): Delivery[] {
     });
     if (lines.length) out.push({ id: str(t.id), supplierId: str(t.supplier_id), at: ms(t.confirmed_at) || 0, by: t.yard_checked_by ? str(t.yard_checked_by) : null, lines, owesUs: false, differenceId: null });
   });
-  // 0196 trip.difference.decided: Ruth decided what was short; what was paid for it comes off their next bill.
+  // 0197 trip.difference.decided: Ruth decided what was short; what was paid for it comes off their next bill.
   raw.trips.filter((t) => !t.voided && t.difference_accepted_at && !taken.has(str(t.id)) && (ms(t.difference_accepted_at) || 0) >= from).forEach((t) => {
     const lines = linesOf(t).filter((l) => l.yardQty != null && num(l.yardQty) < (gotOf(l) || 0) && num(l.gotPrice != null ? l.gotPrice : l.expectedPrice) > 0)
       .map((l): BillLine => ({ productId: l.productId ? str(l.productId) : null, name: str(l.productName), qty: (gotOf(l) || 0) - num(l.yardQty), unit: str(l.unit), price: num(l.gotPrice != null ? l.gotPrice : l.expectedPrice) }));

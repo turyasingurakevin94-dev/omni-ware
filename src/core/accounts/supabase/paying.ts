@@ -20,7 +20,7 @@ const list = (v: unknown): Row[] => (Array.isArray(v) ? v : []);
 const day = (v: unknown): Day => str(v).slice(0, 10);
 
 function billOf(b: Row, names: Map<string, string>): SupplierBill {
-  // What they owe us is a row of its own (0196): what it was, and what is left to take off their bills.
+  // What they owe us is a row of its own (0197): what it was, and what is left to take off their bills.
   const p: Row = b.payload || {}, items = list(p.owesUs ? p.owedLines : p.items), supplierId = str(p.supplierId);
   const total = items.reduce((s, x) => s + num(x.qty) * num(x.price), 0) + Math.max(0, num(p.transport)) - list(p.credits).reduce((s, c) => s + (c.voided ? 0 : num(c.amount)), 0);
   return {
@@ -31,7 +31,7 @@ function billOf(b: Row, names: Map<string, string>): SupplierBill {
   };
 }
 
-/** Goods left with us: their lots that went out on billed orders, less what was paid for them (0196 pay_bills). */
+/** Goods left with us: their lots that went out on billed orders, less what was paid for them (0197 pay_bills). */
 function consignedOf(raw: Raw, names: Map<string, string>): Consigned[] {
   const by = new Map<string, { owed: UGX; lines: BillLine[] }>();
   [...raw.quotes].filter((q) => q.invoiced && !q.voided && !q.qa).sort((a, b) => num(b.id) - num(a.id)).forEach((q) => list(q.payload && q.payload.items).forEach((it) => list(it._stockLots).forEach((l) => {
@@ -58,7 +58,7 @@ function wagesOf(raw: Raw, month: string): Wage[] {
   const add = (s: Row, m: string, d: Row | null) => {
     const p: Row = (d && d.payload) || {}, basis = str(p.basis || s.pay_basis || 'monthly'), rate = num(d && d.rate != null && num(d.rate) > 0 ? d.rate : s.pay_rate);
     const off = list(p.absences).map((x): DayOff => ({ day: day(x.date), pay: x.paid ? 'full' : x.half ? 'half' : 'none' }));
-    // 0196 ow_wage_amount: a month is 30 days, whatever the pay is by.
+    // 0197 ow_wage_amount: a month is 30 days, whatever the pay is by.
     const base = basis === 'daily' ? rate * WAGE_DAYS : basis === 'weekly' ? (rate / 7) * WAGE_DAYS : rate;
     const row = d && d.amount != null ? whole(d.amount) : null;
     const name = str(s.name) || 'Staff';

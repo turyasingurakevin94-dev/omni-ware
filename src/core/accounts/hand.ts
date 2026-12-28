@@ -29,8 +29,8 @@ export const isClosed = (b: Pick<AccountsBooks, 'days'>, day: Day): boolean => {
 const add = (from: Split, lines: BookLine[]): Split => { const s = { ...from }; lines.forEach((l) => { s[l.account] += l.amount; }); return s; };
 
 /**
- * Whose shop cash is still out at the end of a day: given, not counted back. A count from before 0196 kept the drawer
- * alone, so cash given up to that day is in no figure after it (0196 ow_cash_position's withFrom).
+ * Whose shop cash is still out at the end of a day: given, not counted back. A count from before 0197 kept the drawer
+ * alone, so cash given up to that day is in no figure after it (0197 ow_cash_position's withFrom).
  */
 export function tripsOut(b: Trips & Pick<AccountsBooks, 'days'>, day: Day): TripCash[] {
   const last = b.days.filter((d) => d.day < day && d.counted).sort((x, y) => (x.day < y.day ? 1 : -1))[0], from = last && last.out == null ? last.day : '';

@@ -51,13 +51,13 @@ const ELSEWHERE = [
   'request.found', 'request.dropped', 'sourcing.waits',
   // Manager, Sourcing (0194)
   'markup.new', 'cost.up', 'supplier.proposal', 'name.ask',
-  // 0196's pushes to the salesperson, until Sales' map opens them (docs/audit/accounts/handover.md §4)
+  // 0197's pushes to the salesperson, until Sales' map opens them (docs/audit/accounts/handover.md §4)
   'payment.taken', 'bill.sent', 'refund.given',
-  // Buyer (0196)
+  // Buyer (0197)
   'trip.cash.counted', 'bill.recorded',
-  // The agent's own login (0196)
+  // The agent's own login (0197)
   'agent.paid',
-  // Accounts (0196)
+  // Accounts (0197)
   'refund.due', 'trip.cash.withdrawn', 'agent.bonus.asked', 'agent.cash.coming', 'pay.due', 'day.open',
   // Accounts
   'trip.cash','trip.cash.ask', 'trip.own_money', 'bill.due', 'bill.paper', 'payment.ask',
@@ -100,7 +100,7 @@ const calls = []; // { file, kind, toUser, toTask, toRole, data: [keys] | null }
 const dir = path.join(ROOT, 'supabase/migrations');
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
   const s = fs.readFileSync(path.join(dir, file), 'utf8').replace(/--[^\n]*/g, '');
-  // ow_tell (0196) is ow_push with its title and body in one string: the same arguments, in the same places.
+  // ow_tell (0197) is ow_push with its title and body in one string: the same arguments, in the same places.
   const re = /perform\s+ow_(?:push|tell)\s*\(/g; let m;
   while ((m = re.exec(s))) {
     const a = args(inner(s, m.index + m[0].length).replace(/\s+/g, ' '));

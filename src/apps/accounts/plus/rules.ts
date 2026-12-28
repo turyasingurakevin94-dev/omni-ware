@@ -25,7 +25,7 @@ export function lastOf(b: Pick<AccountsBooks, 'lines'>, k: Kind): { note: string
   return l ? { note: l.note, account: l.account } : null;
 }
 
-/** Who hears "Paid" (0196 ow_taker): who took the bill's order, else the customer's latest order. '' when it is Esther. */
+/** Who hears "Paid" (0197 ow_taker): who took the bill's order, else the customer's latest order. '' when it is Esther. */
 export function takerOf(b: Pick<AccountsBooks, 'orders' | 'members' | 'me'>, customerId: string, orderId: number | null): string {
   const of = (id: number | null) => (id == null ? null : (b.orders.find((o) => o.id === id) || { placedBy: null }).placedBy);
   const latest = b.orders.filter((o) => o.customerId === customerId && o.placedBy).sort((x, y) => y.id - x.id)[0];

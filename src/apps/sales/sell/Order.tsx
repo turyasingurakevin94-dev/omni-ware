@@ -39,7 +39,9 @@ function init(b: Books, p: ScreenProps['params']): void {
   if (typeof p.draft === 'string' && p.draft) { if (resume(p.draft)) return; }
   const id = typeof p.customer === 'string' && p.customer ? p.customer : null;
   const fresh = !(cur.value && cur.value.customerId === id && !p.from && !p.draft);
-  if (fresh) start(id, { chatId: typeof p.chat === 'number' ? p.chat : null });
+  // A customer added a moment ago is not in the books on this phone yet: New customer hands their name over, or the order would say Walk-in.
+  const just = id && typeof p.name === 'string' && p.name ? { name: p.name, phone: typeof p.phone === 'string' ? p.phone : '' } : undefined;
+  if (fresh) start(id, { chatId: typeof p.chat === 'number' ? p.chat : null, client: just });
   if (fresh && id && p.from === 'usual') usualInto(b, id);
   if (fresh && p.from === 'chat' && typeof p.chat === 'number') fromChat(b, p.chat);
   // From the counter ("Order in", KC07/KC18), Today ("Start Kato's order with…") or an order's Sell again: [{ itemId, variantIdx?, qty, price? }].

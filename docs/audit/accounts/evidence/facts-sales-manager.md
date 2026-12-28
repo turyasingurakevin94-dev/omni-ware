@@ -1,7 +1,7 @@
 # Accounts ↔ Sales / Manager: hand-offs, disagreements, changes
 Read at bcaa9c84. Code read only: nothing run, live data not queried. "Inferred" marks a conclusion from code paths, not a reproduced bug.
 Names: Grace = Sales, Ruth = Manager, Esther = Accounts. Paths: S/ = src/apps/sales/ · M/ = src/apps/manager/ · C/ = src/core/ · CM/ = src/core/manager/ · acc = accounts.html · migrations by number.
-Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manager.html is built from M/ + CM/. Accounts' reserved migration: 0196 (latest is 0195).
+Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manager.html is built from M/ + CM/. Accounts' reserved migration: 0197 (latest is 0195).
 
 ## 1. Hand-offs
 
@@ -54,12 +54,12 @@ Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manag
 | # | Sev | What | Side A | Side B | Fix → which app |
 |---|---|---|---|---|---|
 | D1 | **HIGH** | "Paid already?" opens the wrong correction. Accounts reads a missing key as "no bill": shows "→ on account" and presets the payment to a deposit. Saving **as offered** takes the payment off its bill (that bill reopens) and leaves the asked one open. "Still owed" looks identical | BillCheck.tsx:61 `want.orderId, paidAlready` | acc:2865, 2873 `want.quoteId` | Accounts reads `orderId ?? quoteId` and shows Already paid / Still owed; a missing bill presets nothing. Agree one key for all asks |
-| D2 | **HIGH** | Credit note "cash back" is never paid, and is worked out differently. Server: whole note comes off the bill AND refund.amount = whole note, `due:true`, no cash row. Manager shows cash = min(note, paid), rest off. E.g. bill 100k, paid 40k, back 50k: screen says cash 40k, owes 60→50k; books say owes 60→10k and refund due 50k. No app reads `refund.due` | 0184:1718; push "… to pay back" | decide-orders.ts:82-86; no refund read in accounts.html | One server rule for the split; Accounts gets a "Pay back" item that writes the cash row and clears `due` (0196) |
-| D3 | **HIGH** | Return on a fully paid bill, "off what they owe": the bill drops below what was paid, but the balance sync floors at 0, so the customer gets no credit. Manager shows owes falling. (Inferred) | returnMoney → owesAfter = owes − note | 0169:~300 `greatest(0, total − paid)` | 0196: the excess becomes a deposit (or cash back) in the same write |
+| D2 | **HIGH** | Credit note "cash back" is never paid, and is worked out differently. Server: whole note comes off the bill AND refund.amount = whole note, `due:true`, no cash row. Manager shows cash = min(note, paid), rest off. E.g. bill 100k, paid 40k, back 50k: screen says cash 40k, owes 60→50k; books say owes 60→10k and refund due 50k. No app reads `refund.due` | 0184:1718; push "… to pay back" | decide-orders.ts:82-86; no refund read in accounts.html | One server rule for the split; Accounts gets a "Pay back" item that writes the cash row and clears `due` (0197) |
+| D3 | **HIGH** | Return on a fully paid bill, "off what they owe": the bill drops below what was paid, but the balance sync floors at 0, so the customer gets no credit. Manager shows owes falling. (Inferred) | returnMoney → owesAfter = owes − note | 0169:~300 `greatest(0, total − paid)` | 0197: the excess becomes a deposit (or cash back) in the same write |
 | D4 | **HIGH** | "Paid over" means two different things. Sales: receipt > what its lines cleared. Server: order amount_paid > bill total. An order whose payment is recorded in full past its total shows nothing in Sales; one Sales does flag can be refused ("Nothing is paid over on this order"). A payment with no order sends order 0 → refused | C/money.ts:193-199 | 0165:~612; acc:2908 `Number(x.quoteId)` | One rule: paid − total per order. Sales core changes; Accounts handles an ask with no order |
-| D5 | **HIGH** | Paid-over choice ignored; push wrong. Sales sends what the customer wants; Accounts never shows it. 'over' and 'balance' pushes say "asks you to correct **the day**" | PaidOver.tsx:45 `want.how` | acc:2882-2907; 0130:153 `else 'the day'` (never redefined) | Accounts preselects `how`; 0196 rewrites payment_asks_push words |
+| D5 | **HIGH** | Paid-over choice ignored; push wrong. Sales sends what the customer wants; Accounts never shows it. 'over' and 'balance' pushes say "asks you to correct **the day**" | PaidOver.tsx:45 `want.how` | acc:2882-2907; 0130:153 `else 'the day'` (never redefined) | Accounts preselects `how`; 0197 rewrites payment_asks_push words |
 | D6 | **HIGH** | "Accounts checks it" but nobody was asked. Manager says so with no ask sent; Sales can't send a balance ask; no app raises `ow_balance_check` | M/money/Debtor.tsx:98-100 | S/ has no 'balance' ask; C/owing.ts:101 shows a gap only when an ask is open | Accounts lists every customer whose bills and balance differ by itself (view exists, 0165 §10). Manager then says "Being checked" |
-| D7 | **HIGH** | Correcting the method: Accounts reads `want.account`, Sales sends `want.method` → "it → ?", nothing preset. New transaction ID is not shown and cannot be saved (`ow_correct_payment` has no ref) | Wrong.tsx:263 | acc:2863, 2870; 0165:492 | Accounts reads `method`; 0196 adds p_ref |
+| D7 | **HIGH** | Correcting the method: Accounts reads `want.account`, Sales sends `want.method` → "it → ?", nothing preset. New transaction ID is not shown and cannot be saved (`ow_correct_payment` has no ref) | Wrong.tsx:263 | acc:2863, 2870; 0165:492 | Accounts reads `method`; 0197 adds p_ref |
 | D8 | **HIGH** | A refund leaves the book the moment Ruth slides, but nobody is told to hand it over. Void: Accounts is pushed, tap opens nothing. Cancel: no push at all. Risk: till counts over (cash not handed), or Esther books a second refund | 0169:~596, 0177 `ow_settle_void_money` | acc:2350 no route; void.tsx:58 names asker + seller, not Accounts | Push cancel-with-money to Accounts; Accounts shows "Refund X · hand it over" for void/cancel; Manager docks name Esther |
 | D9 | MED | Money in today counts transfers. Manager and Accounts sum every 'receipt' of the day, incl. 'Account Transfer', loans, other income, and a deposit moved today. Sales counts only its own receipts | rows.ts:254; acc:1785, 2548 | S/today/data.ts:229 (by = me) | One rule "customer money in": exclude transfers and non-customer categories. Manager + Accounts |
 | D10 | MED | What they owe has two sources. Stored `customers.debt`: Manager figure, Accounts, Sales' order sheets (data.ts:203). From the lines: Sales Pay / Customers / Today, and the Manager's *bills*. They differ whenever a book doesn't add up | rows.ts:162 vs :164; acc:1764 | C/owing.ts:80-101 | One rule (spec 02 Q9: the books balance) in core; show both only as "Being checked" |
@@ -67,20 +67,20 @@ Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manag
 | D12 | MED | One fix makes two asks. Method + amount = two rows, two pushes, two answers. Also, since a stored ref is never read back (no cash_txns.ref; C/supabase/rows.ts:276 reads it), an **amount-only** fix on a Mobile/Bank payment must retype an ID and also sends a pointless method ask | Wrong.tsx:251, 254, 263-264 | acc:2566 one row each | Sales sends one ask with all changes; core reads ref from the order's payment |
 | D13 | MED | Statement sent by Sales isn't recorded, so Accounts still says "never had one" and sends another. Accounts' send isn't shown to Sales | statement.ts:22 (no statements_sent write in src/) | acc:1780, 3516 | Sales writes statements_sent; both show "statement N d ago" |
 | D14 | MED | Invoice sent is invisible outside Accounts | acc:1883-1895 | 0 reads in S/, M/ | Sales order shows "Bill sent · {day}" |
-| D15 | MED | Accounts' answer is only a push. Done/declined asks vanish; no reason can be given on a decline; Accounts' decline words "Kept as it is · they are told" | S/orders/data.ts:194, 216 read 'sent' only | decide_payment_ask(p_id, p_status), no note | 0196 adds a note; Sales shows Corrected / Kept for a day |
-| D16 | MED | Pushes that open nothing. Accounts: invoice.voided, credit_note.raised, invoice.ask.decided, credit.limit.ask.decided. Sales: invoice.voided, credit_note.raised, credit.limit.ask.decided, goal.set. Manager: payment.ask.decided → Money home; promise.made → Today "gone" | acc:2350-2382 | S/shell/pushes.ts:64-83; M/shell/pushes.ts:14-30 | Each app adds its routes; 0196 adds customer + order to the payment_asks ref |
+| D15 | MED | Accounts' answer is only a push. Done/declined asks vanish; no reason can be given on a decline; Accounts' decline words "Kept as it is · they are told" | S/orders/data.ts:194, 216 read 'sent' only | decide_payment_ask(p_id, p_status), no note | 0197 adds a note; Sales shows Corrected / Kept for a day |
+| D16 | MED | Pushes that open nothing. Accounts: invoice.voided, credit_note.raised, invoice.ask.decided, credit.limit.ask.decided. Sales: invoice.voided, credit_note.raised, credit.limit.ask.decided, goal.set. Manager: payment.ask.decided → Money home; promise.made → Today "gone" | acc:2350-2382 | S/shell/pushes.ts:64-83; M/shell/pushes.ts:14-30 | Each app adds its routes; 0197 adds customer + order to the payment_asks ref |
 | D17 | MED | Limit ask promised but missing in both senders | acc:3254 | cust-head.tsx:128 | Build CL-A1…A4, CL-S1…S5 |
 | D18 | MED | Days worked: rights say Ruth proposes; no app writes them | decision-rights.md:134 | acc:6822 reads `proposed` | Ask Kevin: drop it (Accounts marks days) or a small Manager job. Smallest: drop |
 | D19 | MED | Taking a payment: Manager holds the right, new app has no way | decision-rights.md:115 | CM/supabase/write.ts | Ask Kevin: remove the right, or add it. Smallest: remove |
 | D20 | MED | "Cancel the twin" with money paid sends no choice → server refuses (OWVMN) | write.ts:294 p_choice null | 0177 `ow_settle_void_money` | Manager: refund/deposit chips when the twin has money |
 | D21 | MED | False "Doesn't add up" on the Manager: the live refresh takes orders but keeps the old debt log and promises | read.ts:156-166 | — | Manager refreshes the debt log with customers |
-| D22 | MED | Every counter sale seems to ask Esther to "send it" though paid and handed over (inferred, see 1a) | 0138:558-570 | S/counter gives the receipt | 0196: no invoice.send push for a paid counter sale |
+| D22 | MED | Every counter sale seems to ask Esther to "send it" though paid and handed over (inferred, see 1a) | 0138:558-570 | S/counter gives the receipt | 0197: no invoice.send push for a paid counter sale |
 | D23 | LOW | "Credit asked" = a return in Sales (view.ts:109), a limit in Manager/DB | | | Sales: "Return asked" |
 | D24 | LOW | "Keep the promise" / "Promise kept" in Accounts = *recorded*; in Manager and the rule, "Kept" = *paid* | acc:6273, 6287 | C/money.ts:245 | Accounts: "Record the promise" / "Promise recorded" |
 | D25 | LOW | "Doesn't add up" (Manager, Accounts) vs glossary "Being checked" (GLOSSARY.md:93) | | | Manager, Accounts |
 | D26 | LOW | "Change given back" (Accounts) vs "Give change" (Sales, glossary); "Keep as a deposit" vs "Deposit"; "paid no invoice" / "on account" / "Their debt only" vs "Opening balance"/"Deposit" | acc:2882, 2559, 6172 | | Accounts |
 | D27 | LOW | Mobile (Sales) / Mobile money (Manager, Accounts) / mobile, "momo" | | | One word: pick with Kevin |
-| D28 | LOW | INV-0548 (Accounts, order.invoiced push, logs) vs #0548 (rest) | 0138:565 | CLAUDE.md "#0550" | Accounts + 0196 push words |
+| D28 | LOW | INV-0548 (Accounts, order.invoiced push, logs) vs #0548 (rest) | 0138:565 | CLAUDE.md "#0550" | Accounts + 0197 push words |
 | D29 | LOW | Reasons differ: Accounts Returned·Damaged·Wrong price·Entered twice; Sales Wrong size·Damaged·Not needed, empty void = "Raised twice"; Manager's six (words.ts:144) | acc:6322 | Wrong.tsx:89; C/supabase/write.ts:137 | Shared list (M-21) |
 | D30 | LOW | "old books" (Manager) vs "Opening balance" (glossary) | Debtor.tsx:84 | | Manager |
 
@@ -99,7 +99,7 @@ Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manag
 9. If D6 is fixed in Accounts, Sales needs no balance-ask button.
 
 **Manager** (src/apps/manager, src/core/manager)
-1. returnMoney follows the server's split (after 0196).
+1. returnMoney follows the server's split (after 0197).
 2. inTodayOf leaves out transfers and non-customer receipts.
 3. Debtor: "Being checked · {Esther}" only when Accounts really has it; drop the "Accounts checks it" promise.
 4. Void and cancel docks name Esther when money was paid.
@@ -108,7 +108,7 @@ Sales phones run next/sales.html (docs/rebuild.md:272, S/shell/native.ts). manag
 7. Routes: payment.ask.decided → the customer; promise.made → the debtor.
 8. "Opening balance", not "old books"; `owes` from the shared rule.
 
-**Database, one migration (0196)**
+**Database, one migration (0197)**
 1. payment_asks_push: words for over and balance; ref carries customer and order; decline note.
 2. ow_correct_payment: p_ref.
 3. Credit note: one split (cash up to what was paid, rest off the bill); excess on a paid bill to a deposit; a function that pays the cash back and clears `due`.

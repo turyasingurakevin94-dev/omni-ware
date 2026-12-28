@@ -10,8 +10,7 @@
  * the tools, the data, the confirmations — happens in the browser.
  *
  * These checks are STATIC: they read the source and assert its shape.
- * CI has no node_modules (the workflow deliberately runs no install), so
- * this file never require()s the function — but a dry-run harness below
+ * This file never require()s the function with its real SDK — but a dry-run harness below
  * exercises the handler's ORDER by stubbing the two globals it touches,
  * because the order is the security property: method, then auth, then
  * the dark check, and only then anything that costs money.
@@ -218,7 +217,7 @@ const pkg = read('package.json');
 /* ---------- 8. dry-run: the handler's order is the security ----------- */
 /*
  * Executed, not just read. The require() of the SDK is stubbed through
- * Module._load (CI has no node_modules), fetch is stubbed, and the
+ * Module._load (so no real client can exist), fetch is stubbed, and the
  * handler is driven through its gates: wrong method, no token, bad
  * token, good token with no key. No path constructs a real client, so
  * the stub throwing on construction PROVES no money path was reached.

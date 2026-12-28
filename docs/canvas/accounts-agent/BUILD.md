@@ -4,7 +4,7 @@ Kevin approved the canvas "Accounts — Agent language" on 28 Dec 2026, with the
 (`docs/audit/accounts/handover.md` §6). It is built the way Sourcing was (docs/rebuild.md, docs/spec/07-stack.md):
 Preact + signals, TypeScript, on the shared parts in `src/ui/`, the Accounts parts in `src/apps/accounts/parts/`
 and the core in `src/core/accounts/`. The old `accounts.html` stays as it is (frozen); the new app is
-`next/accounts.html`.
+`accounts.html`.
 
 ## Read first
 1. This folder: your board(s) `<Board>.dc.html` (the design, as code) and `<Board>.png` (row 1 the phones, row 2 the
@@ -70,7 +70,7 @@ Names and arguments: `src/core/accounts/source.ts`. The shell adds the key; neve
 - `await act(kind, ...args)` — a write with neither.
 - `waitingFor(kind, is)` — the write still on this phone for a row: draw "Not sent yet". `retry(id)`, `discard(id)`.
 - WhatsApp opens **inside the tap, before any await** (`waLink`, `src/core/buyer/rules.ts`); then `billSent`.
-- Before 0196 is live the real books refuse what needs it, in a plain sentence. The demo does everything.
+- Before 0197 is live the real books refuse what needs it, in a plain sentence. The demo does everything.
 
 ## Shared parts that exist
 **`src/ui/`**: `Dock`, `Slide`, `Keypad` (light, 56 px), `LightSheet`, `Notice`, `toast`, `Button`, `Pill`, `Avatar`,
@@ -138,7 +138,7 @@ suppliers `s-kiseka` `s-nakawa` `s-katwe` `s-owino` `s-namanve` · `rent-shop` �
 
 ## Check your work (you may render; do not publish or commit)
 ```
-npm run build:accounts                       # next/accounts.html and next/accounts-demo.js
+npm run build:accounts                       # accounts.html and accounts-demo.js
 npx tsc -p tsconfig.json --noEmit
 node test/file-size.test.js
 node test/accounts-core.test.js && node test/accounts-books.test.js
@@ -148,7 +148,7 @@ NODE_PATH=$(npm root -g) node -e "
 const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 360, height: 780 } });
   p.on('pageerror', (e) => console.log('pageerror', e.message));
-  await p.goto('file://' + process.cwd() + '/next/accounts.html?demo&state=0940'); await p.waitForTimeout(1200);
+  await p.goto('file://' + process.cwd() + '/accounts.html?demo&state=0940'); await p.waitForTimeout(1200);
   await p.screenshot({ path: '/tmp/out.png' }); await b.close(); })();"
 ```
 Compare with your board's PNG and fix until it matches. Then do each action on the demo and see the figures of the

@@ -50,6 +50,13 @@ jobs:
         with:
           node-version: '22'
 
+      # The suite needs the packages (test.yml says why, and why `npm ci`).
+      # Their install scripts have no business with the live shop's key.
+      - name: Install
+        env:
+          SUPABASE_ACCESS_TOKEN: ''
+        run: npm ci
+
       # Nothing reaches the live shop that fails the suite -- including the
       # check that config.toml says which functions take no JWT, which is
       # what the deploy below reads.

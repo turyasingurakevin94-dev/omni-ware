@@ -61,7 +61,7 @@ const raw = {
   same(H.openingOf(b, TODAY), { cash: 2150000, momo: 1840000, bank: 9260000 }, 'the day opens on the count and the cash that was out');
   same([b.days[0].counted.cash, b.days[0].out], [1650000, 500000], 'a close keeps the drawer apart');
   const old = booksOf({ ...raw, days: [{ ...raw.days[0], actual: { cash: 2150000, momo: 1840000, bank: 9260000 } }] }, moveWord);
-  same([old.days[0].out, H.openingOf(old, TODAY).cash], [null, 2150000], 'a count from before 0196 is the drawer alone');
+  same([old.days[0].out, H.openingOf(old, TODAY).cash], [null, 2150000], 'a count from before 0197 is the drawer alone');
 
   /* ---- the Buyer's cash ---- */
   same(b.trips.map((x) => [x.id, x.asked, x.given, x.tripIds.length, x.handedInAt != null]), [['h1', 1400000, 1500000, 2, true], ['h2', 200000, 0, 0, false]], 'one cash a round, an open ask, and none twice for cash given on the road');
@@ -74,9 +74,9 @@ const raw = {
   same(b.deliveries.map((d) => [d.id, d.owesUs, d.lines[0].qty]), [['TRIP-B-0', false, 20], ['owes:TRIP-C-0', true, 1]], 'the yard’s count becomes the bill; what never came is owed to us, once');
   same(b.wages.map((w) => [w.personId, W.wageOf(w)]), [['W1', 531667], ['W2', 3000000]], 'wages: a day off on a 30-day month; pay by the week');
   same([b.rents[0].id, b.rents[0].due], ['4:2026-10', '2026-10-28'], 'rent falls due by the 28th at the latest');
-  same(b.keyed, false, 'refunds_due is not there: 0196 is not in');
+  same(b.keyed, false, 'refunds_due is not there: 0197 is not in');
 
-  /* ---- the writes: the 0196 function first, today's when it is not there ---- */
+  /* ---- the writes: the 0197 function first, today's when it is not there ---- */
   const calls = [];
   const sbOf = (has, fail) => ({ rpc: (fn, args) => {
     calls.push([fn, args]);
@@ -91,14 +91,14 @@ const raw = {
   same(calls.pop(), ['pay_bills', { p_shop_id: 'shop', p_lines: [{ kind: 'wages', id: 'W1:2026-10', amount: 531667, account: 'bank' }, { kind: 'rent', id: '4:2026-10', amount: 900000, account: 'bank' }], p_key: 'k1' }], 'pay_bills: rent and wages go by who and which month, with the key');
   await WR.payBills(ctx(false), lines, 'k1');
   const [fn, args] = calls.pop();
-  same([fn, args.p_account, args.p_dues.map((d) => [d.id, d.kind, d.refId, d.period, d.pay])], ['pay_dues', 'bank', [[5, 'wage', 'W1', '2026-10', 531667], [null, 'rent', '4', '2026-10', 900000]]], 'before 0196, wages and rent from one account still go in one write');
-  same(await code(WR.payBills(ctx(false), [...lines, { kind: 'supplier', id: '9', amount: 1, account: 'cash' }], 'k')), 'needs-0196', 'anything else waits for 0196');
+  same([fn, args.p_account, args.p_dues.map((d) => [d.id, d.kind, d.refId, d.period, d.pay])], ['pay_dues', 'bank', [[5, 'wage', 'W1', '2026-10', 531667], [null, 'rent', '4', '2026-10', 900000]]], 'before 0197, wages and rent from one account still go in one write');
+  same(await code(WR.payBills(ctx(false), [...lines, { kind: 'supplier', id: '9', amount: 1, account: 'cash' }], 'k')), 'needs-0197', 'anything else waits for 0197');
   for (const [name, run] of Object.entries({
     giveRefund: (c) => WR.giveRefund(c, 'r', 'cash', 'k'), recordBill: (c) => WR.recordBill(c, { supplierId: 's1', lines: [], total: 1, due: null }, 'k'), settleAgent: (c) => WR.settleAgent(c, 'A1', [1], 'cash', 1, 'k'),
     book: (c) => WR.book(c, 'cost', 1, 'cash', null, {}, 'k'), dayOff: (c) => WR.dayOff(c, 'W1', TODAY, 'half', 'k'), closeDay: (c) => WR.closeDay(c, TODAY, { cash: 1, momo: 1, bank: 1 }, 'k'),
     openDay: (c) => WR.openDay(c, TODAY, 'k'), openingBalance: (c) => WR.openingBalance(c, TODAY, { cash: 1, momo: 1, bank: 1 }, 'k'), 'giveCash, another amount': (c) => WR.giveCash(c, 'h2', 5, 'cash', 'k'),
     'countTrip, paying back': (c) => WR.countTrip(c, 'h1', 0, true, 'k'), 'correct, no bill': (c) => WR.correct(c, { paymentId: 3, orderId: null, amount: 1 }, 'k'),
-  })) same(await code(run(ctx(false))), 'needs-0196', `${name} waits for 0196`);
+  })) same(await code(run(ctx(false))), 'needs-0197', `${name} waits for 0197`);
   same(await code(WR.countTrip(ctx(false), 'h1', 310000, false, 'k')), 'ok', 'a count goes through today’s function');
   same(calls.pop()[1], { p_shop_id: 'shop', p_trip_ids: ['TRIP-A-0', 'TRIP-A-1'], p_counted: 310000 }, 'with today’s arguments');
   same(await code(WR.countTrip(ctx(false, true), 'h1', 310000, false, 'k')), 'OWUNSURE', 'no answer from a function with no key is never sent again by itself');

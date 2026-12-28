@@ -18,7 +18,7 @@ import { act, books, chats, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { role } from './Customer.tsx';
 import { first } from './cust-head.tsx';
-import { nine, short, spaced } from './data.ts';
+import { nine, short, spaced, theirChat } from './data.ts';
 import { ListScreen } from './List.tsx';
 import { NewForm, type Dup } from './new-form.tsx';
 import './new.css';
@@ -77,11 +77,13 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
     // A customer is saved with their number (CU22 refuses a short one; an empty one too).
     if (phone.length !== 9) { setTried(true); return; }
     setBusy(then);
+    // The chat offered to fill from is the order's only when the number saved is that chat's: the order's picture goes there.
+    const mine = theirChat(fromChat, chat, phone);
     try {
       const r = await act<Customer>('addCustomer', { name: name.trim(), phone: '0' + spaced(phone), place: place.trim(), kind: k });
       leave();
       if (r.kept) { nav.back(); toast.show('Not sent yet · saved with signal'); return; }
-      if (then === 'sell') nav.replace('sell/order', { customer: r.value.id, ...(chat ? { from: 'chat', chat: chat.id } : {}), ...(typeof p.params.items === 'string' ? { items: p.params.items } : {}) });
+      if (then === 'sell') nav.replace('sell/order', { customer: r.value.id, name: name.trim(), phone: '0' + spaced(phone), ...(mine ? { from: 'chat', chat: mine.id } : {}), ...(typeof p.params.items === 'string' ? { items: p.params.items } : {}) });
       else { nav.back(); toast.show(`${r.value.name} added`); }
     } catch (e) {
       toast.show('Not added', { kind: 'error', sub: isDataError(e) ? e.message : '', retry: () => { void add(then); } });

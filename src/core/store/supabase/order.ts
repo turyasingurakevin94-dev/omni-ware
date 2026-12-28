@@ -79,7 +79,7 @@ export async function changeOrder(sb: Sb, s: StoreSession, id: number, seen: Row
 /** Every order write of the Store, given the phone's last copy of the order (seen) and the books (for a pickup). */
 export function orderWrites(sb: Sb, s: StoreSession, seen: (id: number) => Row | null, books: () => YardBooks | null) {
   const change = (id: number, fn: (q: Q) => boolean | void) => changeOrder(sb, s, id, seen(id), fn).then(() => undefined);
-  const mine = (): string => { if (!s.staffId) throw dataError('refused', 'Ask Ruth for a staff row first', 'P0001'); return s.staffId; };
+  const mine = (): string => { if (!s.staffId) throw dataError('refused', 'You are not on the team yet: the owner adds you', 'nostaff'); return s.staffId; };
   const carrierOf = (c: CarrierPick, now: number): Row => ({ kind: c.kind, name: c.name || '', what: c.what || '', phone: c.phone || '', at: now, by: s.name, ...(c.staffId ? { staffId: c.staffId } : {}) });
   const load = (q: Q, c: CarrierPick, now: number) => {
     q.carrier = carrierOf(c, now);

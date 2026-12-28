@@ -4,7 +4,7 @@ From reading code only; nothing was run and the live database was not read. Path
 Short names: **A** = `accounts.html`, **trip.ts** = `src/core/buyer/supabase/trip.ts`, **B/** = `src/apps/buyer/`, **S/** = `src/apps/store/`, **0nnn** = `supabase/migrations/0nnn_*.sql`.
 Names: Denis = Buyer, Musa = Store, Esther = Accounts, Ruth = Manager.
 "Unrouted" = the push reaches the phone, but Accounts' `pushOpen` (A:2350-2377) has no case for it, so it opens nothing specific.
-Accounts' reserved migration is **0196** (latest on disk: 0195).
+Accounts' reserved migration is **0197** (latest on disk: 0195).
 
 Routed today: `trip.cash`, `trip.cash.ask`, `bill.due`, `payment.ask`, `order.invoiced`, `bill.paper`.
 Sent to Accounts' tasks but unrouted: `trip.own_money`, `delivery.checked`, `store.ask.decided`, `invoice.voided`, `credit_note.raised`.
@@ -64,7 +64,7 @@ Sent to Accounts' tasks but unrouted: `trip.own_money`, `delivery.checked`, `sto
 
 | # | Disagreement | Evidence | Fix | Who |
 |---|---|---|---|---|
-| 1 | **False shortage on a carton with a shelf part.** Buyer's "paid" includes the shelf part; Accounts' does not. "Should come back" is too big by that part, it is booked as Cash Shortage, and the shelf purchase is not booked | trip.ts:182-214 (`extra` "never the line's") vs 0138 `paid_t` = Σ line paid; A:6634 | Count from `pay.amount` per stop; book the shelf part as Stock Purchase | DB 0196, Accounts |
+| 1 | **False shortage on a carton with a shelf part.** Buyer's "paid" includes the shelf part; Accounts' does not. "Should come back" is too big by that part, it is booked as Cash Shortage, and the shelf purchase is not booked | trip.ts:182-214 (`extra` "never the line's") vs 0138 `paid_t` = Σ line paid; A:6634 | Count from `pay.amount` per stop; book the shelf part as Stock Purchase | DB 0197, Accounts |
 | 2 | **Buyer paid more than the cash given.** Buyer shows 0 back. Accounts expects a minus; counting 0 books a **Cash Overage**, and Denis is never repaid | rules.ts:297 `Math.max(0,…)`; 0138 `diff := counted - (given - paid)` | Same count shows "Pay Denis X"; Buyer shows "Esther owes you X" | DB, Accounts, Buyer |
 | 3 | **Own money is built at one end only.** Page, RPC and push exist; the Buyer cannot send it | 0151:166; 0154:59; 0 hits in `src/` | Decision needed: use fix 2 as the only own-money path and retire the page (smaller), or add it to the Buyer | Kevin, then Accounts/Buyer |
 | 4 | **Agent cash can be booked without being received.** The list is unpaid orders, not cash brought; one slide books them all | A:6569-6573; 0141:259-326 | Title "Agents' orders to pay"; pick orders; type the cash counted; pass both to the RPC | DB, Accounts |
@@ -111,12 +111,12 @@ Sent to Accounts' tasks but unrouted: `trip.own_money`, `delivery.checked`, `sto
 
 | App | Changes (disagreement #) |
 |---|---|
-| **DB 0196** | `trip_cash_count` from `pay.amount`, paid-over → owed to Buyer (1, 2) · `give_trip_cash` RPC: open only, amount, log inside (9, 18) · push on withdraw (9), on count to Buyer/Manager (11), on claim and on paid (10) · `settle_agent` takes orders + counted amount, skips cancelled, includes pay-on-delivery (4, 20, 21) · trip/order ids on bills, checked by invoice and born-paid (7) · bill rows for deliveries and kept extras, note path (5, 6) · difference decided → Accounts (14) · Buyer from the hand-off, not the rider (17) · push words (13, 24) |
+| **DB 0197** | `trip_cash_count` from `pay.amount`, paid-over → owed to Buyer (1, 2) · `give_trip_cash` RPC: open only, amount, log inside (9, 18) · push on withdraw (9), on count to Buyer/Manager (11), on claim and on paid (10) · `settle_agent` takes orders + counted amount, skips cancelled, includes pay-on-delivery (4, 20, 21) · trip/order ids on bills, checked by invoice and born-paid (7) · bill rows for deliveries and kept extras, note path (5, 6) · difference decided → Accounts (14) · Buyer from the hand-off, not the rider (17) · push words (13, 24) |
 | **Accounts** | Route the five pushes (23) · "With Denis" on Today and at the close (8, 15) · count per trip, with "Pay Denis X" (2, 12) · amount on give (18) · "Bill to record" rows for deliveries and kept extras (5, 6) · agents: pick orders, count cash (4, 20, 21) · true "told" words (10, 11) · words (24, 26-28) |
 | **Buyer** | "Esther owes you X" when paid over (2) · Esther's answer: Agrees / Short / Over (11) · unused cash stays, "Give back" (16) · "checks it in" (25) · own money only if Kevin keeps it (3) |
 | **Store** | Upload the delivery note, or stop saying Esther gets it (5) · drop "checks his receipt" unless receipts return (13) |
 | **Agent** | Claim asked/paid push (10) · same "ready to pay" rule as Accounts (19) · "Bonus" words (28) · old unclaimed months stay (29) |
-| **Owner** | One label for trip cash (30). Otherwise none; safer logs come from 0196 |
+| **Owner** | One label for trip cash (30). Otherwise none; safer logs come from 0197 |
 | **Supplier** | "When the shop records your bill, it shows here" (22) |
 | **Worker** | None found |
 | **Console** | Retire `markClaimPaid`, or have it call `settle_agent` |

@@ -1,7 +1,7 @@
 /*
  * Reading the books as accounts.html does (docs/spec/04-screens-accounts-data.md §2; accounts.html:1480 loadAll):
  * the same tables, the same paged read (src/core/supabase/read.ts selectAll). A table this database never got reads
- * as empty; `refunds` null says migration 0196 is not in yet.
+ * as empty; `refunds` null says migration 0197 is not in yet.
  */
 import { dataError } from '../../datasource.ts';
 import { isNetwork, type Row, type Sb } from '../../supabase/client.ts';
@@ -19,7 +19,7 @@ export interface Raw {
   customers: Row[]; debtLog: Row[]; products: Row[]; prices: Row[]; quotes: Row[]; suppliers: Row[]; staff: Row[]; members: Row[];
   txns: Row[]; days: Row[]; bills: Row[]; statements: Row[]; promises: Row[]; dues: Row[]; loans: Row[]; assets: Row[]; rents: Row[];
   trips: Row[]; handoffs: Row[]; storeAsks: Row[]; agents: Row[]; claims: Row[]; billAsks: Row[]; payAsks: Row[]; limitAsks: Row[];
-  /** refunds_due; null: the table is not there (before 0196). */
+  /** refunds_due; null: the table is not there (before 0197). */
   refunds: Row[] | null;
 }
 

@@ -1,7 +1,7 @@
 /*
- * Accounts' writes on the real books (docs/spec/04-screens-accounts-data.md §1 and §3). Each calls its 0196 function
+ * Accounts' writes on the real books (docs/spec/04-screens-accounts-data.md §1 and §3). Each calls its 0197 function
  * with the slide's key. When that function is not there yet, the present one is used where it books the same thing
- * safely; else the write is refused with the code 'needs-0196' and a sentence. Nothing here writes money by hand.
+ * safely; else the write is refused with the code 'needs-0197' and a sentence. Nothing here writes money by hand.
  */
 import { dataError, isDataError } from '../../datasource.ts';
 import { isNetwork, type Row, type Sb } from '../../supabase/client.ts';
@@ -19,18 +19,18 @@ import { OWES, PAPER } from './trips.ts';
 
 export interface Ctx { sb: Sb; s: Session; raw: Raw; b: AccountsBooks; now: Ms }
 
-export const NEEDS = 'needs-0196';
-export const needs0196 = (what: string) => dataError('refused', `${what} comes with the next update (0196). Use the old app until then`, NEEDS);
+export const NEEDS = 'needs-0197';
+export const needs0197 = (what: string) => dataError('refused', `${what} comes with the next update (0197). Use the old app until then`, NEEDS);
 
 /** The function, or that signature of it, is not in the books. Its own error codes only: never a word in a refusal. */
 const notThere = (e: unknown): boolean => { const x = e as { code?: string; message?: string } | null; return !!x && (x.code === 'PGRST202' || x.code === '42883' || /Could not find the function/i.test(String(x.message || ''))); };
 
-/** Call a 0196 function; `before` does it today's way, or is the word for what has to wait. */
+/** Call a 0197 function; `before` does it today's way, or is the word for what has to wait. */
 async function call(c: Ctx, fn: string, args: Row, key: string | undefined, before: string | (() => Promise<unknown>)): Promise<void> {
   let r: { data: Row; error: unknown };
   try { r = await c.sb.rpc(fn, { p_shop_id: c.s.shopId, ...args, p_key: key || null }); } catch (e) { r = { data: {}, error: e }; }
   if (r.error && !isNetwork(r.error) && notThere(r.error)) {
-    if (typeof before === 'string') throw needs0196(before);
+    if (typeof before === 'string') throw needs0197(before);
     // Today's functions take no key: with no answer, sending it again could book it twice. A person looks first.
     try { await before(); } catch (e) {
       if (isDataError(e) && e.kind === 'offline') throw dataError('refused', 'No answer came back. Look in the Cash book before you try again', 'OWUNSURE');
@@ -52,14 +52,14 @@ async function log(c: Ctx, task: string, what: string, amount: UGX | null, ref: 
 
 export async function takePayment(c: Ctx, a: TakeIn, key?: string): Promise<void> {
   const ref = a.account === 'cash' ? '' : a.ref.trim().slice(0, 40);
-  // Change on ticked bills is what those bills don't take: 0196 leaves an older balance alone ('change_picks').
+  // Change on ticked bills is what those bills don't take: 0197 leaves an older balance alone ('change_picks').
   const back = a.over === 'change' && a.picks != null && a.orderId == null;
   await call(c, 'receive_payment', {
     p_customer_id: a.orderId != null ? null : a.customerId, p_amount: Math.round(a.amount), p_method: a.account, p_picks: a.picks, p_order_id: a.orderId, p_ref: ref || null, p_over: back ? 'change_picks' : a.over,
   }, key, () => receivePayment(c.sb, c.s, { customerId: a.customerId, orderId: a.orderId, amount: back ? Math.min(a.amount, pickedLeft(c.b, a)) : a.amount, method: a.account, picks: a.picks, ref, over: a.over || undefined } as Parameters<typeof receivePayment>[2]));
 }
 
-/** What is left on the ticked bills: before 0196, only that is sent, so the change is on nothing. */
+/** What is left on the ticked bills: before 0197, only that is sent, so the change is on nothing. */
 function pickedLeft(b: AccountsBooks, a: TakeIn): UGX {
   const cust = b.customers.find((x) => x.id === a.customerId), picks = a.picks || [];
   const left = cust ? owingOf(b, cust, dayOf(b.at)).bills.filter((x) => picks.includes(x.id)).reduce((s, x) => s + x.left, 0) : 0;
@@ -76,7 +76,7 @@ export async function correct(c: Ctx, a: CorrectIn, key?: string): Promise<void>
     p_move_to: open ? null : a.moveTo ?? null, p_to_deposit: open || !!a.toDeposit, p_remove: !!a.remove,
   };
   await call(c, 'ow_correct_payment', { ...args, p_ref: a.ref ?? null, p_ask: a.askId ?? null }, key, async () => {
-    if (!o) throw needs0196('A payment with no bill');
+    if (!o) throw needs0197('A payment with no bill');
     await rpc(c, 'ow_correct_payment', { p_shop_id: c.s.shopId, ...args });
     if (a.askId) await decide(c, a.askId, 'done');
   });
@@ -91,7 +91,7 @@ export const settleOver = (c: Ctx, orderId: number, how: 'change' | 'deposit', a
     if (askId) await decide(c, askId, 'done');
   });
 
-/** Before 0196: the two records the old apps keep (accounts.html:1893 recordInvoiceSend, 1335 custRecordStatement). */
+/** Before 0197: the two records the old apps keep (accounts.html:1893 recordInvoiceSend, 1335 custRecordStatement). */
 export const billSent = (c: Ctx, kind: 'bill' | 'statement', id: string, key?: string) =>
   call(c, 'mark_sent', { p_kind: kind, p_id: id }, key, async () => {
     if (kind === 'bill') {
@@ -112,11 +112,11 @@ export const giveRefund = (c: Ctx, refundId: string, account: Account, key?: str
 
 /* ---- the Buyer's cash ---- */
 
-/** Before 0196: the hand-off marked done, which gives the sum asked, in cash (accounts.html:2710 handoffDone). */
+/** Before 0197: the hand-off marked done, which gives the sum asked, in cash (accounts.html:2710 handoffDone). */
 export const giveCash = (c: Ctx, id: string, amount: UGX, account: Account, key?: string) =>
   call(c, 'give_trip_cash', { p_ask: id, p_amount: Math.round(amount), p_account: account }, key, async () => {
     const t = c.b.trips.find((x) => x.id === id);
-    if (!t || t.asked !== Math.round(amount) || account !== 'cash') throw needs0196('Another amount or account');
+    if (!t || t.asked !== Math.round(amount) || account !== 'cash') throw needs0197('Another amount or account');
     const done = await ok<Row[]>(c.sb.from('buyer_handoffs').update({ status: 'done' }).eq('shop_id', c.s.shopId).eq('id', id).eq('status', 'open').select('id'));
     if (!done || !done.length) throw dataError('refused', 'That cash ask is closed', 'OWCLASH');
     await log(c, 'trip.cash', `Gave ${t.asked.toLocaleString('en-US')} for a trip`, t.asked, { table: 'buyer_handoffs', id });
@@ -129,7 +129,7 @@ export async function countTrip(c: Ctx, id: string, counted: UGX, payBack: boole
   if (h && h.kind === 'own_money') { await rpc(c, 'buyer_payback', { p_shop_id: c.s.shopId, p_handoff_id: id, p_account: 'cash' }); return; }
   if (!t.tripIds.length) { await rpc(c, 'buyer_cash_back', { p_shop_id: c.s.shopId, p_handoff_id: id, p_counted: Math.round(counted) }); return; }
   await call(c, 'trip_cash_count', { p_trip_ids: t.tripIds, p_counted: Math.round(counted), p_pay_back: payBack }, key, async () => {
-    if (payBack) throw needs0196('Paying back what was paid over');
+    if (payBack) throw needs0197('Paying back what was paid over');
     await rpc(c, 'trip_cash_count', { p_shop_id: c.s.shopId, p_trip_ids: t.tripIds, p_counted: Math.round(counted) });
   });
 }
@@ -143,17 +143,17 @@ export async function recordBill(c: Ctx, x: BillIn, key?: string): Promise<void>
   if (paper) await ok(c.sb.from('buyer_handoffs').update({ status: 'done' }).eq('shop_id', c.s.shopId).eq('id', paper).eq('status', 'open').select('id'));
 }
 
-/** Rent and wages go by who and which month ("W4:2026-10", 0196 pay_bills): a rent's id has its month already. */
+/** Rent and wages go by who and which month ("W4:2026-10", 0197 pay_bills): a rent's id has its month already. */
 function lineFor(b: AccountsBooks, l: PayLine): Row {
   const month = l.month || (l.kind === 'wages' ? b.wages.find((w) => w.personId === l.id && wageLeft(w) > 0)?.month : undefined);
   return { kind: l.kind, id: l.kind === 'wages' && month ? `${l.id}:${month}` : l.id, amount: Math.round(l.amount), account: l.account };
 }
 
-/** Before 0196: only wages and rent, all from one account, are one write (pay_dues, 0141; accounts.html:6807). */
+/** Before 0197: only wages and rent, all from one account, are one write (pay_dues, 0141; accounts.html:6807). */
 export const payBills = (c: Ctx, lines: PayLine[], key?: string) =>
   call(c, 'pay_bills', { p_lines: lines.map((l) => lineFor(c.b, l)) }, key, async () => {
     const one = new Set(lines.map((l) => l.account)).size === 1 && lines.every((l) => l.kind === 'wages' || l.kind === 'rent');
-    if (!one) throw needs0196('Paying these together');
+    if (!one) throw needs0197('Paying these together');
     await rpc(c, 'pay_dues', { p_shop_id: c.s.shopId, p_account: lines[0].account, p_dues: lines.map((l) => dueRow(c, l)) });
   });
 

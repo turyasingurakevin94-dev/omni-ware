@@ -8,7 +8,7 @@
  * as the contract's §1 names it. The last argument of a KEYED write is its key: one per slide or tap, made on
  * the phone, so the same write sent twice books once.
  *
- * A write that needs migration 0196 is refused by the real books with the code 'needs-0196' and a plain
+ * A write that needs migration 0197 is refused by the real books with the code 'needs-0197' and a plain
  * sentence until it is in; the demo does it.
  */
 import type { Day, Session, UGX } from '../types.ts';

@@ -38,7 +38,7 @@ def main():
     new = sorted({x[0] for r in h.H for x in (r[4], r[7]) if x[1] == "new"})
     word = sorted({x[0] for r in h.H for x in (r[4], r[7]) if x[1] == "word"})
     foot = k.row(k.card(k.row(k.mono(len(h.H), 28), k.txt("hand-offs, each with a push and one word", 14, 700), gap=12), extra="flex: 1", pad="12px 18px"),
-                 k.card(k.row(k.mono(len(new), 28, 600, k.BAD), k.txt("pushes to add, one migration · 0196", 14, 700), gap=12), extra="flex: 1", pad="12px 18px"),
+                 k.card(k.row(k.mono(len(new), 28, 600, k.BAD), k.txt("pushes to add, one migration · 0197", 14, 700), gap=12), extra="flex: 1", pad="12px 18px"),
                  k.card(k.row(k.mono(len(word), 28, 600, k.WARN), k.txt("pushes that change their words", 14, 700), gap=12), extra="flex: 1", pad="12px 18px"),
                  k.card(k.row(k.mono(0, 28, 600, k.GOOD), k.txt("shillings booked in two places", 14, 700), gap=12), extra="flex: 1", pad="12px 18px"), gap=16)
     legend = k.row(f'<span style="display: inline-flex; gap: 6px; align-items: center">{k.chip("New", "bad")}{k.txt("no push today", 13, 600, k.SOFT)}</span>', f'<span style="display: inline-flex; gap: 6px; align-items: center">{k.chip("New words", "warn")}{k.txt("sent today", 13, 600, k.SOFT)}</span>', f'<span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 14px; height: 14px; border-radius: 4px; background: {k.GOODBG}; border: 1px solid {k.GOOD}"></span>{k.txt("books money or a debt", 13, 600, k.SOFT)}</span>', gap=20)

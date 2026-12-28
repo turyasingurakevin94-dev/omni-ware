@@ -1,7 +1,7 @@
 /*
  * The Accounts app (docs/spec/04-screens-accounts-data.md, the canvas "Accounts — Agent language",
- * docs/canvas/accounts-agent/, built to BUILD.md there). Built by tools/build-app.js into next/accounts.html;
- * the old accounts.html at the root stays until this one is switched in. ?demo opens the sample day
+ * docs/canvas/accounts-agent/, built to BUILD.md there). Built by tools/build-app.js into accounts.html at
+ * the root (switched 2026-12-28; the old page is old/accounts.html). ?demo opens the sample day
  * (src/core/accounts/demo, &state=0940|1442|1645|1805 …); &push=<kind>&id=… taps a push.
  */
 import { render } from 'preact';

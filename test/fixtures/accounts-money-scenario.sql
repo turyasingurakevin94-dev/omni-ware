@@ -1,4 +1,4 @@
--- 0196 asked of a real database: every money function books what it says and
+-- 0197 asked of a real database: every money function books what it says and
 -- nothing twice, refuses the wrong role and a closed day, and every push
 -- fires once, in the agreed words, to the right person, and never the owner.
 -- Generated names only: the sample shop of docs/canvas-cast.md.

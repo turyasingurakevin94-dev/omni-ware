@@ -70,7 +70,7 @@ export function sourcingSupabase(): SourcingSource {
       if (!s) throw dataError('signed-out', 'Sign in again');
       return s;
     },
-    async signOut() { session = null; last = null; await sb().auth.signOut(); },
+    async signOut() { session = null; last = null; await sb().auth.signOut({ scope: 'local' }); },
     async books() { return (await read()).books; },
     async pushOn() { const r = await pushOnShared(sb(), me()); return { on: !!r.on }; },
 

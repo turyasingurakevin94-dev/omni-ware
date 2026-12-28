@@ -70,7 +70,7 @@ export function supabaseSource(): DataSource {
       try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && /^ow-[a-z]+-snap:/.test(k)) localStorage.removeItem(k); } } catch (_e) { /* nothing kept */ }
       forgetShop();
       session = null; last = null;
-      await sb().auth.signOut();
+      await sb().auth.signOut({ scope: 'local' });
     },
 
     async books() {

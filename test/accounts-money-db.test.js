@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Accounts redesign's money writes and pushes (0196;
+ * The Accounts redesign's money writes and pushes (0197;
  * docs/spec/04-screens-accounts-data.md §1; docs/audit/accounts/handover.md
  * §1 and §4): each write books once, all or none, refuses the wrong role and
  * a closed day, still takes the calls today's apps make, and tells the person
  * who waits in the agreed words.
  *
  *   1. The SQL text: header, the contract's names and arguments, no old twin.
- *   2. A REAL database, when OW_PG names one: every migration in order, 0196
+ *   2. A REAL database, when OW_PG names one: every migration in order, 0197
  *      run twice, then test/fixtures/accounts-money-scenario.sql, then two
  *      phones at once on one refund, one key and one transaction ID.
  *
@@ -20,8 +20,8 @@ const fs = require('fs');
 const path = require('path');
 const { read, createReporter } = require('./_extract');
 
-const t = createReporter('The Accounts money writes (0196)');
-const FILE = '0196_accounts_money.sql';
+const t = createReporter('The Accounts money writes (0197)');
+const FILE = '0197_accounts_money.sql';
 const raw = read(`supabase/migrations/${FILE}`);
 const sql = raw.replace(/--[^\n]*/g, '');
 
@@ -49,8 +49,8 @@ const CONTRACT = {
 /* ---------------- 1. the SQL text ---------------- */
 {
   t.check(/Safe to run twice/.test(raw) && /ROLLBACK/.test(raw) && /CHECK AFTERWARDS/.test(raw), 'the header says it runs twice, and how to check and roll back');
-  const row = (/^\| 0196 \| (.*)$/m.exec(read('docs/decision-rights.md')) || [])[1] || '';
-  t.check(/0196_accounts_money\.sql/.test(row) && /refunds_due/.test(row), 'docs/decision-rights.md reserves 0196 and says what it holds');
+  const row = (/^\| 0197 \| (.*)$/m.exec(read('docs/decision-rights.md')) || [])[1] || '';
+  t.check(/0197_accounts_money\.sql/.test(row) && /refunds_due/.test(row), 'docs/decision-rights.md reserves 0197 and says what it holds');
   t.check(!/insert into role_tasks|delete from role_tasks|update role_tasks/i.test(sql), 'no role or task changes');
   for (const [name, args] of Object.entries(CONTRACT)) {
     t.check(sql.includes(`create or replace function ${name}(p_shop_id uuid, ${args}, p_key text default null) returns jsonb`), `${name} has the contract's arguments, the shop first and the key last`);
@@ -87,7 +87,7 @@ fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => {
 });
 t.check(failed.length === 0, `every migration applied, in order (${JSON.stringify(failed)})`);
 const again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, FILE)]);
-t.check(again.status === 0, `0196 runs a second time without error (${errs(again)[0] || 'ok'})`);
+t.check(again.status === 0, `0197 runs a second time without error (${errs(again)[0] || 'ok'})`);
 const twins = one(`select string_agg(proname || ' ' || n, ', ') from (select proname, count(*) n from pg_proc where proname in (${Object.keys(CONTRACT).map((n) => `'${n}'`).join(',')}) group by 1 having count(*) > 1) x`);
 t.check(twins === '', `one of each function (${twins || 'no twins'})`);
 

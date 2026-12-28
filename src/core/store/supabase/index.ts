@@ -79,7 +79,7 @@ export function storeSupabase(): StoreSource {
     },
     async signOut() {
       session = null; snap = null; books = null;
-      await sb().auth.signOut();
+      await sb().auth.signOut({ scope: 'local' });
     },
     async resetPassword(email) {
       const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: location.origin + '/store.html' });

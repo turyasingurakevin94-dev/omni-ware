@@ -59,15 +59,15 @@ export interface CashDay {
   opening: Split | null;
   /** What was counted: the drawer for Cash. */
   counted: Split | null;
-  /** Shop cash with the Buyer at that count, beside the drawer. Null: a count from before 0196, which kept the drawer only. */
+  /** Shop cash with the Buyer at that count, beside the drawer. Null: a count from before 0197, which kept the drawer only. */
   out: UGX | null;
   closedAt: Ms | null;
   closedBy: string | null;
-  /** Opened again and not closed since (0196). A day nobody ever closed can hold a count too. */
+  /** Opened again and not closed since (0197). A day nobody ever closed can hold a count too. */
   again?: boolean;
 }
 
-/** Money to give back (refunds_due, 0196). */
+/** Money to give back (refunds_due, 0197). */
 export interface Refund {
   id: string;
   customerId: string | null;
@@ -243,7 +243,7 @@ export interface AccountsBooks {
   bonuses: Bonus[];
   sent: Sent[];
   /**
-   * The books take a key with every money write (migration 0196 is in), so a slide made with no signal can be
+   * The books take a key with every money write (migration 0197 is in), so a slide made with no signal can be
    * kept on the phone and sent once. Before it, a slide with no signal does not go.
    */
   keyed: boolean;

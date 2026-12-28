@@ -32,7 +32,6 @@ const CEILINGS = {
   'index.html': 181549,
   'agent.html': 17891,
   'sales.html': 11752,
-  'accounts.html': 7539,
   'owner.html': 4833,
   'client.html': 2551,
   'supplier.html': 2163,

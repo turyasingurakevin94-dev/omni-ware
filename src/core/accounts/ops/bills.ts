@@ -17,7 +17,7 @@ export function recordBill(b: AccountsBooks, now: Ms, x: BillIn): void {
   const total = above0(x.total), number = String(x.number || '').trim();
   if (number && b.bills.some((y) => y.supplierId === s.id && same(y.number, number))) refuse(`${s.name}’s bill ${number} is in already`, 'OWDUP');
   if (x.deliveryId && !b.deliveries.some((d) => d.id === x.deliveryId)) refuse('That delivery has its bill already', 'OWDUP');
-  // What they owe us comes off their next bill (0196 purchase_invoices_zz_owed).
+  // What they owe us comes off their next bill (0197 purchase_invoices_zz_owed).
   let left = total;
   if (!x.owesUs) b.bills.filter((y) => y.owesUs && y.supplierId === s.id).forEach((y) => { const off = Math.min(left, y.total - y.paid); y.paid += off; left -= off; });
   b.bills.push({

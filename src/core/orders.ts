@@ -93,7 +93,8 @@ export function orderPayload(d: OrderDraft, stage: Stage, by: string, now: numbe
     charges: d.charges.map((c) => ({ id: c.id, service: null, label: c.label, type: c.type, value: Math.max(0, Number(c.value) || 0), cost: null })),
     credit: d.credit, savedAt: iso, createdAt: iso, payments: [], customerId: d.customerId, debtCharged: 0,
     stageEnteredAt: now, stageLog: [{ status, at: now }], takenBy: by,
-    ...(d.deliverTo ? { deliverTo: d.deliverTo } : {}),
+    // A pickup says so ('', 0196): with nothing said, the Store takes an old order's rule and sends it to the customer's address.
+    deliverTo: d.deliverTo || '',
     ...(d.chatId != null ? { waConvId: d.chatId } : {}),
   };
 }

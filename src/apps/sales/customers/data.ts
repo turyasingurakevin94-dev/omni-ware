@@ -85,3 +85,13 @@ export function nine(s: string): string {
   return d.slice(0, 9);
 }
 export const spaced = (d: string) => d.replace(/^(\d{3})(\d{0,3})(\d{0,3}).*$/, (_m, a, b, c) => [a, b, c].filter(Boolean).join(' ')) || d;
+
+/**
+ * The chat a new customer's order belongs to: the one the form was opened from, else the chat offered to
+ * fill from, and that only when the number saved is its number. Anything else is somebody else's chat, and
+ * the order's picture would be sent to them.
+ */
+export function theirChat<T extends { phone: string }>(from: T | null | undefined, offered: T | null | undefined, phone: string): T | null {
+  if (from) return from;
+  return offered && nine(offered.phone) === phone ? offered : null;
+}
