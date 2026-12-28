@@ -147,10 +147,10 @@ export function Markups(): JSX.Element | null {
           {rows.map((r) => (
             <div key={r.item.id} class="mg-mk-row">
               <span class="t"><b>{r.item.name}</b>
-                <span class="s"><span class="mono">{`${money(r.item.cost)} → ${r.sells != null ? money(r.sells) : 'no price'}`}</span>
+                <span class="s"><span class={cx('mono', r.sells == null && 'warn')}>{`${money(r.item.cost)} → ${r.sells != null ? money(r.sells) : 'no price'}`}</span>
                   {r.how === 'own' && r.markup !== d && r.markup > 0 && <span class="mg-mo-chip navy">{JOB.itsOwn}</span>}
                   {r.how === 'none' && r.sells != null && <span class="mg-mo-chip warn">{JOB.smallOnly}</span>}
-                  {r.sells == null && <span class="mg-mo-chip warn">{JOB.noMarkup}</span>}
+                  
                   {r.item.id in keptMk && !(r.item.id in edits) && <span class="w"><Icon name="clock" size={12} stroke={2.2} />Waits</span>}</span></span>
               {r.how === 'fixed' ? (
                 <button type="button" class="mg-mk-fix" aria-label={`${r.item.name} sells at cost ${amount(r.item.fixed!)}. Change to a percent`} onClick={() => step(r.item.id, Math.max(1, n(r.markup)))}>
