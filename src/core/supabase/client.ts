@@ -86,6 +86,15 @@ export async function signOutHere(sb: Sb, key: string = AUTH_KEY): Promise<void>
   await sb.auth.signOut({ scope: 'local' });
 }
 
+/**
+ * supabase-js has loaded, or failed to. The page draws its opening screen first and loads the file after it
+ * (tools/build-app.js), so a slow signal shows "Opening…", never a blank page; the start waits here for it.
+ */
+export function libReady(): Promise<void> {
+  if (typeof document === 'undefined' || window.supabase || document.readyState !== 'loading') return Promise.resolve();
+  return new Promise((done) => { document.addEventListener('DOMContentLoaded', () => done(), { once: true }); });
+}
+
 /** No signal (sales.html isNetworkError). */
 export function isNetwork(e: unknown): boolean {
   return !!e && /fetch|network|Failed to fetch|NetworkError|Load failed/i.test(String((e as Error).message || e));

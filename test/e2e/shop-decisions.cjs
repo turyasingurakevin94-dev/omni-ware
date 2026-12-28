@@ -128,10 +128,11 @@ const DECISIONS = [
     push: [{ to: U.musa, kind: 'invoice.ask.decided', words: /Credit note raised · #0540/ },
       { to: U.grace, words: /Credit note raised · #0540/ }], log: ['credit_note.raise'] },
   { d: 'D-19', day: 'D-19 with money', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Void the bill · 103,750/,
-    allow: ['saved_quotes[548]', 'cash_txns', 'invoice_asks', ...STOCK, ...LOGS],
-    rows: [['#0548 voided, refund 103,750 by momo (back the way it was paid), goods back', (ch) => {
-      const p = payload(ch, 548), t = ch.find((c) => c.table === 'cash_txns' && c.op === 'insert');
-      return at(ch, 'saved_quotes', 548).row.voided === true && p.voidMoney && p.voidMoney.choice === 'refund' && t && Number(t.row.amount) === 103750 && t.row.account === 'momo';
+    // 0197: the refund waits in refunds_due until Accounts gives it; no money leaves with the void.
+    allow: ['saved_quotes[548]', 'refunds_due', 'invoice_asks', ...STOCK, ...LOGS],
+    rows: [['#0548 voided, refund 103,750 waits for Accounts, no cash moved, goods back', (ch) => {
+      const p = payload(ch, 548), t = ch.find((c) => c.table === 'refunds_due' && c.op === 'insert');
+      return at(ch, 'saved_quotes', 548).row.voided === true && p.voidMoney && p.voidMoney.choice === 'refund' && t && Number(t.row.amount) === 103750 && t.row.why === 'voided' && !t.row.paid_at && !ch.some((c) => c.table === 'cash_txns');
     }]],
     push: [{ to: U.esther, words: /voided/i }, { to: U.faith, words: /Voided · #0548/ }], log: ['invoice.void'] },
   // D-32 (0184 §12, Kevin 24 Dec 2026): Esther's credit-limit ask for Ggaba. Answered after the Undo and the race,

@@ -10,6 +10,7 @@
  *   pushes  whether this phone is signed up for the Buyer's pushes
  *   kept    writes kept on this phone (no signal) or refused
  */
+import { libReady } from '../../../core/supabase/client.ts';
 import { computed, signal } from '@preact/signals';
 import { buyerSupabase } from '../../../core/buyer/supabase.ts';
 import type { BuyerSource } from '../../../core/buyer/source.ts';
@@ -149,7 +150,7 @@ async function notMine(e: unknown): Promise<boolean> {
  */
 export async function start(): Promise<void> {
   try {
-    if (isDemo) source = await loadDemo();
+    if (isDemo) source = await loadDemo(); else await libReady();
     const s = await src().session();
     if (!s) { forgetCopy(); phase.value = 'login'; return; }
     await ready(s);
