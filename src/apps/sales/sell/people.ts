@@ -1,6 +1,6 @@
 /*
  * The shop's people a Sell screen names (decision-rights: the Manager decides prices and credit,
- * Sourcing finds the cost of a "Price coming" line, the Buyer buys what is ordered in, the Store packs).
+ * the Buyer finds the cost of a "Price coming" line and buys what is ordered in, the Store packs).
  * Always the person's display name, never the role.
  */
 import { firstWord } from '../../../core/names.ts';

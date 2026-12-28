@@ -6,6 +6,7 @@
  * on the line and on the list. The rules, the write on a fake Supabase, then the built page at 360 × 780.
  *
  * Run: node test/buyer-no-price.test.js
+ * It reads the built buyer.html in a browser.
  */
 const path = require('path');
 const { ROOT, createReporter } = require('./_extract');

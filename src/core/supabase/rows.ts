@@ -178,7 +178,8 @@ export function lineOf(it: Row, pb: PriceBook, p: Row = {}): Line {
     priceBy: it.priceBy ? String(it.priceBy) : null, priceNote: ['under', 'nomargin', 'nocost'].includes(it.priceNote) ? it.priceNote : null,
     priceReview: it.priceReview && (it.priceReview.state === 'approved' || it.priceReview.state === 'changed')
       ? { state: it.priceReview.state, price: whole(it.priceReview.price), was: num(it.priceReview.was) > 0 ? whole(it.priceReview.was) : null, by: String(it.priceReview.by || ''), byName: String(it.priceReview.byName || ''), at: ms(it.priceReview.at) || 0 }
-      : null,
+      // The shop's markup priced it when the cost came in (shopPriced, 0198): told to the customer as a decided price is.
+      : it.shopPriced && num(it.shopPriced.price) > 0 ? { state: 'changed', price: whole(it.shopPriced.price), was: null, by: '', byName: 'The shop', at: ms(it.shopPriced.at) || 0 } : null,
     priceToldAt: ms(it.priceToldAt),
     state: it.pickStatus === 'done' ? 'packed' : it.pickStatus === 'short' ? 'short' : num(it.receivedQty) > 0 ? 'came' : buyWord(it, p),
     stateAt: ms(it.pickedAt || it.receivedAt),

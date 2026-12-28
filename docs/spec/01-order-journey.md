@@ -114,7 +114,7 @@ Tests: gate and invoicing `test/shared-foundation-db.test.js`; counter sale `tes
 |---|---|---|
 | Who it binds | Every login, owner too. Edge Functions and the hourly run (no login) pass. | `0119:531`, header `0119:31-34` |
 | Only the Manager writes `priceReview` | Any change, clearing included, from a login without `price.approve` → 42501 (`0175`; `0119:539-557` refused changed objects only). A new cost past the price decided clears it by itself, so the line waits again (what `buyer.html:2912` did) | `0175` `saved_quotes_ow_a_decisions` |
-| A price waits | Line has `priceBy`, `priceNote` in `under/nomargin/nocost`, and no `priceReview` matching today's price **and** qty | `ow_line_waits_price`, `0119:452` |
+| A price waits | Line has `priceBy`, `priceNote` in `under/nomargin/nocost`, and no `priceReview` matching today's price **and** qty. A `nocost` line stops waiting by itself when its cost comes in and the shop's markup gives its price (`shopPriced`, 0198) | `ow_line_waits_price`, `0119:452` |
 | Credit holds | Customer has a limit and debt + this order > limit; or (0167) the order is on credit (`payload.credit.pct > 0`) and no limit is set; and the Manager has not said `release` (or said `cash` and money is still owed) | `ow_gate_reason`, `0167:46-77` |
 | Suppliers' yes (`0174`) | Every supplier on the order has `supplierConfirms[id].state = 'confirmed'` with `terms` = its lines as they stand (`ow_supplier_terms`, = `orderSupplierTerms`) → else 'suppliers' | `buyer.html:1046-1056`; `ow_gate_reason` |
 | A line with no supplier (`0174`) | No `supplierId` and the client is not waiting for it (`clientWaits`) → 'unsourced' | `buyer.html:4845` `noneOpen` |
