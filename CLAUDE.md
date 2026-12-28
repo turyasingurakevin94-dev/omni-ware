@@ -102,6 +102,10 @@ Before any work on the Sourcing app (`sourcing.html`), read **`docs/audit/sourci
 
 Before any work on the Accounts app (`accounts.html`), read **`docs/audit/accounts/GOAL.md`**: the standing goal is to redesign it in the Agent app's design language, the treasurer's work rethought from first principles, in step with every app that moves money or sends it work (Sales, the Manager, the Buyer, the Store and the agents). Update its Progress table as steps are done.
 
+## Supplier app goal
+
+Before any work on the Supplier app (`supplier.html`), read **`docs/audit/supplier/GOAL.md`**: the standing goal is to redesign it in the Agent app's design language, the supplier's side rethought from first principles so an answer is quicker than a phone call, in step with the shop apps on the other side (the Buyer, Sourcing, Accounts and the Store). Update its Progress table as steps are done.
+
 ## Audit loop (Store app)
 
 The Store app (`store.html`) is improved in rounds, one aspect per round:
