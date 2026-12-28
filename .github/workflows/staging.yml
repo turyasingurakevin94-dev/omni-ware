@@ -57,8 +57,15 @@ jobs:
         with:
           node-version: '22'
 
-      # Before deploying, not after. The suite needs no dependencies and
-      # takes about two minutes, and one of its checks is that
+      # The suite needs the packages (test.yml says why, and why `npm ci`).
+      # Their install scripts have no business with the project's keys.
+      - name: Install
+        env:
+          SUPABASE_ACCESS_TOKEN: ''
+          STAGING_DB_PASSWORD: ''
+        run: npm ci
+
+      # Before deploying, not after. The suite takes a few minutes, and one of its checks is that
       # config.toml still agrees with the functions about which of them
       # may be reached without a JWT -- which is precisely the thing a
       # blanket `functions deploy` gets wrong when it is stale.

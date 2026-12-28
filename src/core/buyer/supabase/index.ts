@@ -72,7 +72,7 @@ export function buyerSupabase(): BuyerSource {
     },
     async signOut() {
       session = null; raw = null;
-      await sb().auth.signOut();
+      await sb().auth.signOut({ scope: 'local' });
     },
 
     async books() {

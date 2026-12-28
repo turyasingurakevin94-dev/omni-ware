@@ -48,12 +48,12 @@ export function fetchChunk(role: string, id: string): Promise<ChunkModule> {
   });
 }
 
-/** Another build is on the server (or in the phone's copy): this page is out of date. Reload it, once. */
+/** Another build is on the server (or in the phone's copy): this page is out of date. Reload it, once for each build it is on. */
 export function reloadOnce(role: string, e: Error): void {
-  const key = `ow-${role}-reloaded`;
+  const key = `ow-${role}-reloaded`, mine = pageBuild(role) || '1';
   try {
-    if (/another build/.test(e.message) && !sessionStorage.getItem(key)) {
-      sessionStorage.setItem(key, '1');
+    if (/another build/.test(e.message) && sessionStorage.getItem(key) !== mine) {
+      sessionStorage.setItem(key, mine);
       location.reload();
     }
   } catch (_e) { /* no storage: stay */ }

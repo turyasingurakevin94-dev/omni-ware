@@ -4,8 +4,7 @@ name: Build check
 # page is committed, as the old pages are, so Vercel and the phone apps keep
 # serving finished files. This run makes sure the committed page is exactly
 # what src/ builds, that the types hold, and that the page is within its
-# 80 KB compressed budget. It installs packages, so it is its own workflow:
-# test.yml stays install-free.
+# 80 KB compressed budget.
 
 on:
   push:
@@ -32,7 +31,7 @@ jobs:
         run: node tools/build-app.js store --check
       - name: The Manager page (switched, at the root) and its demo are what src/ builds, within budget
         run: node tools/build-app.js manager --check
-      - name: The Sourcing page and its demo (at the root: switched) are what src/ builds, within budget
+      - name: The Sourcing page and its demo (at the root, switched) are what src/ builds, within budget
         run: node tools/build-app.js sourcing --check
       - name: The core's tests, with the build present
         run: node test/build-app.test.js && node test/sales-core-demo.test.js && node test/store-shell.test.js

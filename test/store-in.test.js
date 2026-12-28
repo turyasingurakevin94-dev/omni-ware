@@ -65,7 +65,7 @@ const demo = (q = '?demo') => storeDemo(q, { instant: true });
   t.check(out.differs.length === 1 && out.differs[0].diff === -2, '1 differs: 2 pc, for Ruth');
   const pay = C.payload(tr, draft);
   t.check(pay.length === 4 && pay.find((x) => x.idx === 1 && x.trip === 'TRIP-1017B-2').why === 'Never came' && pay.find((x) => x.idx === 2 && x.trip === 'TRIP-1017B-2').counted === 0, 'W14: every line, the difference with its why, the line not found as 0');
-  t.check(C.countedWords(groups[0].lines, draft) === '4 box · 1 tin', '"4 box · 1 tin"');
+  t.check(C.countedWords(groups[0].lines, draft) === '4 boxes · 1 tin', '"4 boxes · 1 tin"');
 
   await d.checkIn(pay);
   b = await d.snapshot();
@@ -90,7 +90,7 @@ const demo = (q = '?demo') => storeDemo(q, { instant: true });
   t.check(R.clampBack(ra.lines[0], 9) === 3 && R.clampBack(ra.lines[0], -1) === 0, 'never more than the line has left');
   t.check(!R.canSend(ra, rd, false) && R.canSend(ra, rd, true), 'it needs a photo');
   const ask = R.askOf(ra, rd, null);
-  t.check(ask.lines.length === 1 && ask.lines[0].shown === '2 bag' && ask.reason === 'Damaged', 'W18 in the line\'s unit, damaged');
+  t.check(ask.lines.length === 1 && ask.lines[0].shown === '2 bags' && ask.reason === 'Damaged', 'W18 in the line\'s unit, damaged');
   await d.returnAsk(ask);
   b = await d.snapshot();
   t.check(R.returnAt(b, 548).mine && R.returnAt(b, 548).mine.status === 'sent', 'sent to Ruth: this phone\'s return');

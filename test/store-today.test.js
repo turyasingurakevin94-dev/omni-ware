@@ -96,7 +96,7 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
   /* ---- Waiting to send, faces ---- */
   ({ d, b } = await day('?demo&offline&kept=1'));
   t.check(d.kept.length === 2, '&kept seeds two kept writes');
-  t.check(O.keptLine(d.kept[0], b).title === '#0552 · 40 pc packed' && O.keptLine(d.kept[0], b).who.name === 'Grace Akello', '"#0552 · 40 pc packed", Grace sees it');
+  t.check(O.keptLine(d.kept[0], b).title === '#0552 · 40 pcs packed' && O.keptLine(d.kept[0], b).who.name === 'Grace Akello', '"#0552 · 40 pcs packed", Grace sees it');
   t.check(O.keptLine(d.kept[1], b).title === 'Report · 3 bent sheets' && O.keptLine(d.kept[1], b).who.name === 'Ruth Nakato', '"Report · 3 bent sheets", Ruth sees it');
   const o552 = b.orders.find((o) => o.id === 552), o555 = b.orders.find((o) => o.id === 555);
   t.check(F.orderFace(o552, b).initials === 'KC' && F.orderFace(o552, b).tint === 't0' && F.orderFace(o555, b).initials === 'WI', 'faces: Kato KC, a walk-in WI');

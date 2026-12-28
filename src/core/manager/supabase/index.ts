@@ -70,7 +70,7 @@ export function managerSupabase(): ManagerSource {
       let s: Awaited<ReturnType<typeof src.session>> = null;
       try { s = await src.session(); } catch (e) {
         // Not a Manager login: it is not kept signed in here.
-        if (isDataError(e) && e.code === 'role') await sb().auth.signOut().catch(() => undefined);
+        if (isDataError(e) && e.code === 'role') await sb().auth.signOut({ scope: 'local' }).catch(() => undefined);
         throw e;
       }
       if (!s) throw dataError('signed-out', 'Sign in again');
@@ -78,7 +78,7 @@ export function managerSupabase(): ManagerSource {
     },
     async signOut() {
       session = null; raw = null; ctx = null;
-      await sb().auth.signOut();
+      await sb().auth.signOut({ scope: 'local' });
     },
 
     async snapshot() { try { return take(await readSnapshot(sb(), me(), Date.now())); } catch (e) { return classify(e); } },

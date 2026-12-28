@@ -5,10 +5,10 @@
  * built into one page, next/<role>.html, and the committed page must be
  * exactly what src/ builds.
  *
- * `npm test` installs nothing (test.yml), so esbuild is usually absent
- * there: this test then checks only what it can read (the committed page's
- * marker and its Supabase tag) and says it skipped the build. The build
- * check itself runs in .github/workflows/build-check.yml, after `npm ci`.
+ * CI runs `npm ci` first (test.yml, build-check.yml), so the build is checked
+ * there. Where esbuild is not installed, this test checks only what it can
+ * read (the committed page's marker and its Supabase tag) and says it
+ * skipped the build.
  *
  * Run: node test/build-app.test.js   (or: npm test)
  */
