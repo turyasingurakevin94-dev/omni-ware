@@ -43,7 +43,7 @@ def tabbar(on="Today", badge=None):
     badge = badge or {}
     def t(name, i):
         a = name == on; b = badge.get(name)
-        dot = f'<span style="position: absolute; top: -5px; left: 14px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{b}</span>' if b else ""
+        dot = f'<span style="position: absolute; top: -7px; left: 19px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{b}</span>' if b else ""
         return (f'<button type="button" style="border: 0; background: none; padding: 0; height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; '
                 f'color: {NAVY if a else SOFT}; font-size: 12px; font-weight: {700 if a else 600}"{" aria-current=page" if a else ""}><span style="position: relative; display: flex">{ic(i, 24, 2.4 if a else 1.8)}{dot}</span>{name}</button>')
     return (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #fff; border-top: 1px solid {LINE}; display: grid; grid-template-columns: repeat(3,1fr); align-items: start; padding: 4px 8px 0; box-sizing: border-box">{"".join(t(*x) for x in TABS)}</div>')

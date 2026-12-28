@@ -17,7 +17,7 @@ def job(t):
     def r(name, x, c1, c2, strong=False):
         if not x: return ""
         return k.row(k.txt(name, 12, 700 if strong else 600, k.INK if strong else k.SOFT, "width: 74px; flex: none"), who(*x, c1, c2), k.mono(sum(x), 15 if strong else 13, 600, k.GOOD if strong else k.SOFT), gap=8, extra="min-height: 20px")
-    if not w: return k.card(k.txt(j, 16, 700), k.col(r("App today", (app, 0), "#8E98AE", k.DASH), r("New", n, k.GOOD, "#8CCBAE", True), gap=3), k.txt("the link · Open. No number and no PIN to type; Moses sends it once", 13, 600, k.SOFT), extra="display: flex; flex-direction: column; gap: 10px; min-height: 142px; box-sizing: border-box; ", pad="14px 18px")
+    if not w: return k.card(k.txt(j, 16, 700), k.col(r("App today", (app, 0), "#8E98AE", k.DASH), r("New", n, k.GOOD, "#8CCBAE", True), gap=3), k.txt("No fewer taps, but no number and no PIN to type", 13, 600, k.SOFT), extra="display: flex; flex-direction: column; gap: 10px; min-height: 142px; box-sizing: border-box; ", pad="14px 18px")
     a = k.mono("can’t today" if app is None else f"the app today: {app}", 12, 500, k.SOFT)
     return k.card(k.row(k.txt(j, 16, 700, k.INK, "flex: 1"), a), k.col(r("WhatsApp", w, "#8E98AE", k.DASH), r("A call", c, "#8E98AE", k.DASH), r("New", n, k.GOOD, "#8CCBAE", True), gap=3), k.txt(how, 13, 600, k.SOFT), extra="display: flex; flex-direction: column; gap: 10px; min-height: 142px; box-sizing: border-box", pad="14px 18px")
 

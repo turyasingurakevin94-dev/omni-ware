@@ -3,7 +3,7 @@ A reason is (icon, word, the figure on their screen, what the shop reads, more t
 How much / Price / Pay day / Item. One tap sends it to the one person who can fix it, and the row says who. Nothing runs on import.
 
     why.panel("DO", why.CASH)                     open, in a dock at the foot of a phone (inline=True in a state panel)
-    why.panel("DO", why.CASH, "pressed")          states: "" | pressed | sending | off (they have it) | kept (Send again)
+    why.panel("DO", why.CASH, "pressed")          states: "" | pressed | sending | off (they have it) | kept (Try again)
     why.quiet("", "DO")                           the closed Not right, an outlined button; with who, their face and name on it
     why.sent("DO", "how much")                    the one success: "Not right · how much", "Denis has it", Undo
     why.says(why.CASH) / why.push(why.CASH)       "Not right · how much" / "Not right · how much · paid 2,128,000", as handoffs.py"""
@@ -51,4 +51,4 @@ def panel(who, reasons, state="", pick=0, inline=False):
     rows = "".join(reason(who, r, live and i == pick, state) for i, r in enumerate(reasons))
     shut = "" if inline else k.round_btn("down", "dark", label="Close")
     return k.dock(row(k.av(who, 40, "rgba(255,255,255,.3)"), grow(txt("What is not right?", 18, 700, "#fff"), line), shut, gap=12), f'<div style="display: flex; flex-direction: column; gap: 6px">{rows}</div>',
-                  k.white_btn("Send again", "retry") if state == "kept" else "", inline=inline)
+                  k.white_btn("Try again", "retry") if state == "kept" else "", inline=inline)
