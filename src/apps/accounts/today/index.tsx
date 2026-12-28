@@ -1,6 +1,6 @@
 /*
  * The today area's screens, by route id (../shell/routes.ts): Today, its sheets (count a trip or an agent's cash, give
- * cash, give a refund, all that was done), and You. Boards: docs/canvas/accounts-agent/Today.dc.html.
+ * cash, give a refund, all that was done), and You. Boards: docs/canvas/accounts-agent/Today.dc.html, You.dc.html.
  */
 import type { ScreenDef } from '../shell/nav.ts';
 import { DoneSheet } from './Done.tsx';
@@ -16,5 +16,5 @@ export const screens: Record<string, ScreenDef> = {
   'today/give': { view: GiveSheet, tabBar: false },
   'today/refund': { view: RefundSheet, tabBar: false },
   'today/done': { view: DoneSheet, tabBar: false },
-  'today/you': { view: You },
+  'today/you': { view: You, tabBar: false },
 };

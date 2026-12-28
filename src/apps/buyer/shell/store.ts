@@ -16,6 +16,7 @@ import type { BuyerSource } from '../../../core/buyer/source.ts';
 import { isDataError } from '../../../core/datasource.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { idbStore, memoryStore, Outbox, isOffline, type Kept } from '../../../core/outbox.ts';
+import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 
 declare global {
@@ -115,6 +116,7 @@ export async function refresh(): Promise<void> {
 let timers = false;
 async function ready(s: Session): Promise<void> {
   session.value = s;
+  keepShopName(s.shopName);
   // Another person's copy is never shown again.
   if (copy.value && copy.value.userId !== s.userId) forgetCopy();
   await openOutbox(s.userId);

@@ -6,6 +6,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { isDataError } from '../../../core/datasource.ts';
+import { lastShopName } from '../../../core/shop-name.ts';
 import { readError, signIn } from './store.ts';
 import './gate.css';
 
@@ -36,7 +37,7 @@ export function Login(): JSX.Element {
           <span class="ow-b-gate-mark" aria-hidden="true">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6FDCB0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3z" /><path d="M16 10h3l2 3v4h-5" /><circle cx="7" cy="18" r="1.6" /><circle cx="18" cy="18" r="1.6" /></svg>
           </span>
-          <span><small>Mukasa Hardware</small><b>Buyer</b></span>
+          <span><small>{lastShopName()}</small><b>Buyer</b></span>
         </div>
         <p>Ask suppliers · plan the trip · hand in</p>
       </header>
