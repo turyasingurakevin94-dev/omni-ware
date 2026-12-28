@@ -59,7 +59,7 @@ Moses send today, with the link that opens the same ask. The shop's button is on
 | Not right + why | Not right → Corrected · Kept as it was | Tell the shop · query |
 
 What the shop says to them: Asked · Asked again · Not needed · Coming · Not today · Collected · Checked in · Goes back to you ·
-Price saved · Old price kept · Listed · Not listed · Bill 2207 (never PINV-0405) · due Sat 24 Oct · late 3 days · Paid · Cash / Mobile / Bank · Taken off · Goods left with us.
+Price saved · Old price kept · Listed · Not listed · Bill 2207 (never PINV-0405) · due Sat 24 Oct · late 3 days · Paid · Cash / Mobile / Bank · Taken off · Goods left with Mukasa (the shop says Goods left with us).
 
 Small words that sit beside those and name no new state: With Denis, With Esther (who has it now), Have it / Out (the switch on an item), Total, With Mukasa (what the shop still has to answer), How many / How much / Price / Pay day / Item / Not in the bank (the reasons behind Not right), Answer (what comes back), Fewer (sets how many
 are Ready), On the shelf / Sold (goods left with us), Agrees (the counts are level), and Wrong PIN, PIN locked, This link is old (coming in).

@@ -61,9 +61,9 @@ def full_sheet(hero, *rest):
             f'<span style="width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.25); align-self: center"></span>{"".join(hero)}</div>{"".join(rest)}')
 
 
-def at_foot(who, tabs=False):
+def at_foot(reasons, tabs=False):
     """Not right, in one place on every phone: the last thing before the edge, or before the tabs."""
-    return f'<div style="position: absolute; left: 16px; right: 16px; bottom: {88 if tabs else 18}px">{why.quiet(who=who)}</div>'
+    return f'<div style="position: absolute; left: 16px; right: 16px; bottom: {88 if tabs else 18}px">{why.card("EA", reasons)}</div>'
 
 
 def payer(title, right, tag="div"):
@@ -87,7 +87,7 @@ def bill_row(right="", chips="", icon=None, tone="warn"):
 def months():
     """Paid to them by month, drawn from zero; this month is solid, with its figure."""
     top = max(v for _, v in day.MONTHS); last = len(day.MONTHS) - 1
-    b = "".join(f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px">{mono(f"{v / 1e6:.1f}M", 12, 600, INK if i == last else SOFT, "line-height: 15px")}<span style="width: 100%; height: {v / top * 60:.0f}px; border-radius: 6px 6px 0 0; background: {GOOD if i == last else "#D9D4CA"}"></span></div>' for i, (m, v) in enumerate(day.MONTHS))
+    b = "".join(f'<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px">{mono(f"{v / 1e6:.1f}M", 12, 600, INK if i == last else SOFT, "line-height: 15px") if v in (top, OCT) else ""}<span style="width: 100%; height: {v / top * 60:.0f}px; border-radius: 6px 6px 0 0; background: {GOOD if i == last else "#D9D4CA"}"></span></div>' for i, (m, v) in enumerate(day.MONTHS))
     lab = "".join(f'<span style="flex: 1; text-align: center; font-size: 12px; line-height: 15px; font-weight: {700 if i == last else 600}; color: {INK if i == last else SOFT}">{m}</span>' for i, (m, _) in enumerate(day.MONTHS))
     return card(row(txt("Paid in October", 14, 700, SOFT), mono(n(OCT), 17, 600, GOOD), extra="justify-content: space-between"),
                 f'<div style="display: flex; gap: 8px; margin-top: 6px; border-bottom: 1.5px solid {DASH}">{b}</div><div style="display: flex; gap: 8px; margin-top: 4px">{lab}</div>', pad="10px 14px")
@@ -102,7 +102,7 @@ def paid_row(p, chev=True):
 
 
 # ── the four phones ──────────────────────────────────────────────────────────
-into_bill = payer(f'Bill {B["no"]}', row(txt(f'{B["item"]} · {B["qty"]}', 13, 600, ON), ic("chev", 18, 2, ON), gap=6), "button")
+into_bill = payer(f'Bill {B["no"]}', row(txt(f'{B["item"]} · {B["qty"]}', 13, 700, "#fff"), ic("chev", 18, 2, ON), gap=6), "button")
 paid_head = (f'<div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 4px">{txt("Paid to you", 17, 700)}'
              f'<button type="button" style="height: 44px; margin: -8px -4px; padding: 0 4px 0 12px; border: 0; background: none; color: {INK}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 2px">All{ic("chev", 18, 2.2)}</button></div>')
 money_page = owed_hero("NS", day.owed, B["due"], B["came"], "Came", foot=into_bill)
@@ -112,47 +112,46 @@ BILL_CHAIN = [("Bill recorded", "bill"), ("Due", "calendar"), ("Paid", "coins")]
 
 
 def counted(num):
-    """One cell per piece on the bill; green when Musa counted it."""
-    cells = "".join(f'<span style="height: 11px; border-radius: 4px; background: {GOOD}"></span>' for _ in range(num))
-    return f'<div style="display: grid; grid-template-columns: repeat(14,1fr); gap: 5px">{cells}</div>'
+    """One cell per piece on the bill, ten to a row; green when Musa counted it."""
+    cells = "".join(f'<span style="height: 8px; border-radius: 4px; background: {GOOD}"></span>' for _ in range(num))
+    return f'<div style="display: grid; grid-template-columns: repeat(10,1fr); gap: 4px 5px">{cells}</div>'
 
 
 def count_foot(words, when, right):
     return f'<div style="border-top: 1px solid {LINE}; padding-top: 11px">{row(av("MK", 40), grow(words, txt("Musa counted" + (f" · {short(when)}" if when else ""), 13, 600, SOFT)), right, gap=10)}</div>'
 
 
-paper = card(row(tile(B["icon"], "plain", 44), grow(txt(B["item"], 16, 700), txt(f'Came {B["came"]}', 13, 600, SOFT)), mono(f'{B["qty"]} × {n(B["price"])}', 15, 600), gap=12),
+paper = card(row(tile(B["icon"], "blue", 44), grow(txt(B["item"], 16, 700), txt(f'Came {B["came"]}', 13, 600, SOFT)), mono(f'{B["qty"]} × {n(B["price"])}', 15, 600), gap=12),
              f'<div style="margin: 14px 0 13px">{counted(B["qty"])}</div>',
              count_foot(txt(f'{B["qty"]} of {B["qty"]} checked in', 16, 700, GOOD), "", chip("Agrees", "good", "check")), pad="14px")
-strip2 = row(k.round_btn("x", "dark"), av("EA", 40, "rgba(255,255,255,.3)"), grow(txt(f'Bill {B["no"]}', 18, 700, "#fff"), txt("Esther · Accounts", 13, 600, ON)), gap=12)
+strip2 = row(av("EA", 40, "rgba(255,255,255,.3)"), grow(txt(f'Bill {B["no"]}', 18, 700, "#fff"), txt("Esther · Accounts", 13, 600, ON)), k.round_btn("x", "dark"), gap=12)
 p2 = k.phone(full_sheet((strip2, row(k.big(n(day.owed), 34), txt(f'in {B["days"]} days', 15, 700, MINT), extra="justify-content: space-between"),
-                         pt.steps(1, None, (short(B["came"]), short(B["due"])), dark=True, chain=BILL_CHAIN)), k.body(paper, k.sec("Bills before"), k.rows_card([paid_row(p) for p in day.PAID if p[4].startswith("Bill")]), gap=8)), at_foot("EA"))
+                         pt.steps(1, 0, (short(B["came"]), short(B["due"])), dark=True, chain=BILL_CHAIN)), k.body(paper, k.sec("Bill before"), card(paid_row(day.PAID[1]), pad="10px 12px"), gap=8)), at_foot(why.BILL))
 
 tick = f'<span style="width: 60px; height: 60px; border-radius: 999px; background: {MINT}; color: {NAVY}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px rgba(111,220,176,.16)">{ic("check", 30, 3)}</span>'
 fact = lambda lead, label, value, right="": row(lead, grow(txt(label, 12, 600, SOFT), value), right, gap=12, extra="min-height: 44px")
-nil = card(row(grow(txt("Mukasa owes you", 12, 600, SOFT), row(mono(n(day.owed), 15, 500, SOFT, "text-decoration: line-through"), ic("chev", 16, 2, SOFT), mono("0", 24, 600, GOOD), gap=8)), chip("On time", "good", "check")), pad="10px 14px")
 by = f'<span style="height: 30px; padding: 0 11px 0 9px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">{ic(ACC[PAY_ACC], 16)}{PAY_ACC}</span>'
 ZERO = lambda extra="": k.hero(k.hello("Money", PAY_DAY), col(k.over("Mukasa owes you"), k.big("0", 42), gap=2),
                                row(row(ic("check", 22, 2.6, MINT), txt("Paid today", 20, 700, "#fff"), gap=10), row(ic(ACC[PAY_ACC], 18, 2, ON), mono(n(day.owed), 15, 600, MINT), gap=6), extra="justify-content: space-between"), extra=extra)
-p3 = k.phone(full_sheet((row(k.round_btn("x", "dark"), txt(day.SHOP, 18, 700, "#fff"), gap=12),
+p3 = k.phone(full_sheet((row(txt(day.SHOP, 18, 700, "#fff", "flex: 1"), k.round_btn("x", "dark"), gap=12),
                          col(tick, txt("Paid", 22, 700, MINT, "margin-top: 12px; line-height: 26px"), mono(n(day.owed), 42, 600, "#fff", "line-height: 48px"), row(by, txt(f"{PAY_DAY}", 14, 600, ON), gap=10, extra="margin-top: 4px"), gap=2, extra="align-items: center; margin-top: -8px"),
                          pt.steps(3, None, (short(B["came"]), short(B["due"]), f"{short(PAY_DAY)} {PAY_TIME}"), dark=True, chain=BILL_CHAIN)),
              k.body(k.rows_card([fact(av("EA", 40), "From", txt("Esther · Accounts", 15, 700)),
                                  fact(tile(ACC[PAY_ACC], "good"), "Transaction ID", mono(TXN, 16), pill("Copy", "soft")),
-                                 fact(tile(B["icon"]), f'Bill {B["no"]}', txt(f'{B["item"]} · {B["qty"]}', 15, 700), row(ic("chev", 18, 2, SOFT)))]), nil, gap=8)), at_foot("EA"))
+                                 fact(tile(B["icon"], "blue"), f'Bill {B["no"]}', txt(f'{B["item"]} · {B["qty"]}', 15, 700), row(ic("chev", 18, 2, SOFT)))]), pad="16px 16px 0")), at_foot(WHY_PAID))
 
 
 def units():
     """One cell per thing left: sold is a filled tile, what is left is outlined."""
-    c = lambda s: f'<span style="height: 54px; box-sizing: border-box; border-radius: 12px; {"background: " + GOOD + "; color: #fff" if s else "background: #fff; border: 1.5px solid " + DASH + "; color: " + SOFT}; display: flex; align-items: center; justify-content: center">{ic("wbarrow", 26)}</span>'
-    return f'<div style="display: grid; grid-template-columns: repeat(5,1fr); gap: 8px">{"".join(c(i < sold) for i in range(L["left"]))}</div>'
+    c = lambda s: f'<span style="height: 38px; box-sizing: border-box; border-radius: 11px; {"background: " + GOOD + "; color: #fff" if s else "background: #fff; border: 1.5px solid " + DASH + "; color: " + SOFT}; display: flex; align-items: center; justify-content: center">{ic("wbarrow", 23)}</span>'
+    return f'<div style="display: grid; grid-template-columns: repeat(5,1fr); gap: 7px 8px">{"".join(c(i < sold) for i in range(L["left"]))}</div>'
 
 
-goods = card(row(tile("wbarrow", "plain", 44), grow(txt(L["item"], 16, 700), txt(f'{L["left"]} since {short(L["since"])}', 13, 600, SOFT)), mono(f"{sold} × {n(L['price'])}", 15, 600), gap=12),
-             f'<div style="margin: 14px 0 12px">{units()}</div>',
+goods = card(row(tile("wbarrow", "plain", 44), grow(txt(L["item"], 16, 700), txt(f'{L["left"]} since {short(L["since"])}', 13, 600, SOFT)), row(mono(sold, 15, 600, GOOD), mono(f"× {n(L['price'])}", 15, 600), gap=7), gap=12),
+             f'<div style="margin: 11px 0 11px">{units()}</div>',
              count_foot(row(txt(f"{sold} sold", 16, 700, GOOD), txt(f"· {shelf} left", 16, 700), gap=5), L["counted"], chip("Agrees", "good", "check")), pad="14px")
 p4 = k.phone(owed_hero("KF", due4, L["due"], "", "", foot=payer("Esther pays", row(ic(ACC[LEFT_ACC], 18, 2, ON), txt(LEFT_ACC, 14, 700, "#fff"), gap=6))),
-             k.body(k.sec("Goods left with Mukasa"), goods, gap=8, pad="14px 16px 0"), at_foot("EA", True), k.tabbar("Money"))
+             k.body(k.sec("Goods left with Mukasa"), goods, gap=8, pad="10px 16px 0"), at_foot(why.LEFT, True), k.tabbar("Money"))
 
 
 # ── beside the phones ────────────────────────────────────────────────────────
@@ -170,10 +169,8 @@ answer = lambda word, tone, *r: card(row(av("EA", 40), grow(txt(word, 16, 700, t
 fixed = card(*(row(txt(w, 13, 600, SOFT, "flex: 1"), mono(a, 14, 500, SOFT, "text-decoration: line-through"), mono(b, 17, 600, GOOD), gap=10, extra="min-height: 30px") for w, a, b in [("How many", B["qty"], FIXED), ("Mukasa owes you", was, now)]), pad="8px 12px")
 side = col('<div style="width: 360px; height: 440px; box-sizing: border-box; background: #fff; border: 1px solid ' + LINE + '; border-radius: 16px; padding: 16px"><!--SCORES--></div>',
            piece("2 · Esther answers · one of two", "hand-off 20 · 0 taps", answer("Corrected", GOOD), fixed, answer("Kept as it was", INK, mono(was, 16, 600))),
-           piece("2 · Not right, open", "hand-off 19 · one tap sends it", why.panel("EA", why.BILL, inline=True)),
-           piece("3 · Not right, on a payment", "hand-off 21 · one tap sends it", why.panel("EA", WHY_PAID, inline=True)),
-           piece("1 · Not right, on cash at the stall", "hand-off 9 · Denis paid it, so Denis hears", card(paid_row(day.PAID[0], False), pad="10px 12px"), why.panel("DO", why.CASH, inline=True)),
-           piece("1 · Taken off · Owino's app", "Esther gets: Not right · taken off", ledger((tile("bill"), OWINO["bill"], f'{OWINO["item"]} · {OWINO["qty"]}', n(next_bill), INK, False), (tile("minus", "warn"), "Taken off", f'{OWINO["never"]} {OWINO["item"]} never came', n(-taken), WARN, False), (tile("calendar", "good"), "Mukasa owes you", OWINO["due"], n(next_bill - taken), INK, True)), why.quiet(who="EA")),
+           piece("1 · Not right, on cash at the stall", "hand-off 9 · Denis paid it, so Denis hears", card(paid_row(day.PAID[0], False), pad="10px 12px"), why.card("DO", why.CASH)),
+           piece("1 · Taken off · Owino's app", "Esther gets: Not right · taken off", ledger((tile("bill"), OWINO["bill"], f'{OWINO["item"]} · {OWINO["qty"]}', n(next_bill), INK, False), (tile("minus", "warn"), "Taken off", f'{OWINO["never"]} {OWINO["item"]} never came', n(-taken), WARN, False), (tile("calendar", "good"), "Mukasa owes you", OWINO["due"], n(next_bill - taken), INK, True)), why.card("EA", why.taken(taken, OWINO["never"]))),
            piece("1 · Commission · only if they pay one", "hand-off 24 · one line, no push", ledger((tile("minus", "warn"), "Commission", f"{FEE[0]} · you pay Mukasa", n(-FEE[1]), WARN, False))),
            piece("1 · Late", "amber only when it is late", owed_hero("NS", day.owed, B["due"], B["came"], "Came", LATE, "border-radius: 20px")), gap=18, extra="padding-top: 23px")
 
@@ -184,22 +181,21 @@ def title(num, t): return row(f'<span style="min-width: 28px; height: 28px; padd
 
 def eight(reasons, subject, nothing, pay):
     """subject(chips, right) is the row the question is about."""
-    d = lambda state="": why.panel("EA", reasons, state, inline=True)
-    say = why.says(reasons)
+    d = lambda state="": why.card("EA", reasons, state)
     nxt = card(pt.steps(1, 1, (T2, "now"), chain=[("Not right", "alert"), ("With Esther", "clock"), ("Answer", "chat")]), pad="12px 8px")
     return k.states({
-        "default": d(), "pressed": d("pressed"), "disabled": subject(pt.held("EA")) + why.quiet("off", "EA"), "sending": d("sending"),
+        "default": d(), "pressed": d("pressed"), "disabled": subject("") + d("off"), "sending": d("sending"),
         "success": why.sent("EA", reasons[0][3]) + subject(pt.held("EA")) + nxt, "error": pt.error() + d("kept"),
-        "offline": pt.offline() + subject(chip(say, "warn", "clock"), pill("Undo", "line", "undo")),
-        "empty": nothing}, {"default": pay, "pressed": "the row says who gets it, and the words", "disabled": "asked already · Esther has it", "sending": "the reason holds its place", "success": "10 s to undo · the answer comes here", "error": "the reason is kept", "offline": "kept on this phone", "empty": "nothing to question"})
+        "offline": pt.offline() + subject("") + d("wait"),
+        "empty": nothing}, {"default": pay, "pressed": "Esther gets the words, not only Not right", "disabled": "asked already · Esther has it", "sending": "the reason holds its place", "success": "10 s to undo · the answer comes here", "error": "the reason is kept", "offline": "kept on this phone", "empty": "nothing to question"})
 
 
 def left_row(c, right=""): return card(k.line(tile("wbarrow"), L["item"], f"{sold} sold · {shelf} left", right or mono(n(due4), 15, 600), SOFT, c), pad="9px 12px")
 
 
-s1 = eight(why.BILL, lambda c, right="": bill_row(right or mono(n(day.owed), 15, 600), c), ZERO("border-radius: 20px"), "open · the bill · Not right · why")
-s2 = eight(why.LEFT, left_row, k.empty("box", "No goods left with Mukasa"), "open · Not right · why")
-assert why.LEFT[0][3] in H[23][8][3] and why.BILL[0][3] in H[19][8][3] and why.push(why.CASH) in H[9][8][3] and why.push(why.CASH, 1) in H[10][8][3] and WHY_PAID[0][3] in H[21][8][3]
+s1 = eight(why.BILL, lambda c, right="": bill_row(right or mono(n(day.owed), 15, 600), c), ZERO("border-radius: 20px"), "open · the bill · why")
+s2 = eight(why.LEFT, left_row, k.empty("box", "No goods left with Mukasa"), "open · why")
+assert why.LEFT[0][3] in H[23][8][3] and why.BILL[0][3] in H[19][8][3] and why.push(why.CASH) in H[9][8][3] and why.push(why.CASH, 1) in H[10][8][3] and why.taken(taken, 1)[0][3] in H[22][8][3] and WHY_PAID[0][3] in H[21][8][3]
 
 b = lambda key: (handoffs.cheapest(handoffs.B[key]), sum(handoffs.B[key][5]))
 paid, bill = b("paid"), b("bill")
@@ -213,4 +209,4 @@ bars = k.taps([(f'{handoffs.B["paid"][1]} · the app today: {app}', *paid), (f'{
 top = col(k.ids("Comes in", [(9, "Paid · Cash"), (19, "Bill recorded"), (20, "Corrected"), (21, "Paid"), (22, "Taken off"), (23, "Goods left with Mukasa"), (24, "Commission")], "in"),
           k.ids("Goes back", [(9, "How much"), (19, "How many"), (21, "Not in the bank"), (22, f"Taken off {n(taken)}"), (23, f"Sold {sold}")], "out"), gap=8, extra="align-items: flex-end")
 if __name__ == "__main__":
-    print(k.board("Money", "Money", f"supplier.html · tab 3 of 3 · {TODAY} to {PAY_DAY} · mirrors Agent Money", row(main, side, gap=40, a="flex-start") + bars, h=3080, top=top))
+    print(k.board("Money", "Money", f"supplier.html · tab 3 of 3 · {TODAY} to {PAY_DAY} · mirrors Agent Money", row(main, side, gap=40, a="flex-start") + bars, h=2545, top=top))

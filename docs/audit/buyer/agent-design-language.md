@@ -249,7 +249,7 @@ Same language, for someone outside the shop who mostly answers. Drawn on the "Su
 **Money**
 - **Calendar leaf**: the day the money comes, as a page off the wall calendar, beside the amount · Date chip.
 - **Day cells to pay day**: from the bill to the day it is paid, the money on its day; late days follow it in amber · Days track.
-- **Not right**: one outlined button that shows the face of who gets it. It opens the reasons, and a reason is the send, to the one person who can fix it, named with a face · Reasons are the button (section 10).
+- **Not right**: one outlined card with its reasons already on it and the face of who gets them. A reason is the send, with Undo; nothing opens first · Reasons are the button (section 10).
 
 **Coming in**
 - **Invite**: what will happen, as three joined rows (asks, coming, paid), and one red Open · Sign in.
