@@ -95,13 +95,13 @@ def book_lines(at):
 
 
 def lrow(x, chev=False):
-    """Book row: time · what · who took it · the amount over its account."""
+    """Book row: time · what · who took it, when not Esther · the amount over its account."""
     t, a, v, who, kind, by, ref = x
-    lead = k.tile(SHORT[who] if who in SHORT and kind == "cust" else "user" if kind == "agent" else KI[kind], "good" if v > 0 else "blue" if kind == "move" else "plain", 36)
+    lead = k.tile(SHORT[who] if who in SHORT and kind == "cust" else "PS" if kind == "agent" else KI[kind], "good" if v > 0 else "blue" if kind == "move" else "plain", 36)
     amt = mono(n(abs(v)) if kind == "move" else n(v, True), 15, 600, GOOD if v > 0 else "#3A3F9B" if kind == "move" else INK)
     sub = {"bonus": " · Bonus paid", "refund": " · Refund given"}.get(kind, f" · {ref}" if ref else "")
     return (f'<div style="display: flex; align-items: center; gap: 10px; min-height: 44px">{lead}{grow(txt(who, 14, 700, INK, "white-space: nowrap; overflow: hidden; text-overflow: ellipsis"), row(mono(t + sub, 12, 500, FAINT), gap=6), gap=3)}'
-            f'{k.av(by, 28)}{col(amt, txt("Moved" if kind == "move" else day.ACC[a], 12, 600, SOFT), gap=2, extra="align-items: flex-end; min-width: 78px")}{ic("down", 16, 2, SOFT) if chev else ""}</div>')
+            f'{k.av(by, 28) if by != "EA" else ""}{col(amt, txt("Moved" if kind == "move" else day.ACC[a], 12, 600, SOFT), gap=2, extra="align-items: flex-end; min-width: 78px")}{ic("down", 16, 2, SOFT) if chev else ""}</div>')
 
 
 def gapbar(book, count):
@@ -146,9 +146,10 @@ def fall(at):
 LOG = "in the log"   # the owner gets no push: his log shows it
 
 
-def close_dock(total, label, state="ready", inline=True, under="", icon="dbl"):
-    """Counted, who sees it, the slide. The gap is on the cash card and on the slide, not here."""
-    return k.dock(k.dock_total(txt("Counted", 14, 600, ON) + (under or k.sees("Joseph", LOG, True, state == "done")), n(total)), k.slide(label, state, icon), inline=inline)
+def close_dock(total, label, state="ready", inline=True, under="", icon="dbl", gap=GAP):
+    """Counted, what Joseph's log will say, the slide."""
+    see = "" if under else k.sees("Joseph", f"{LOG}: Closed · {gapped(gap)}", True, state == "done")
+    return k.dock(k.dock_total(txt("Counted", 14, 600, ON) + under, n(total)), see, k.slide(label, state, icon), inline=inline)
 
 
 
@@ -168,12 +169,12 @@ def inhand(v, right=""):
 p1 = k.phone(
     k.hero(k.hello("Cash book", "Sat 17 Oct"), days(17, MARKS), inhand(day.book(NOW), k.pill("Count", "ghost", "scale")), acct_tiles({a: day.book(NOW, a) for a in A})),
     k.body(card(row(dotkey(GOOD, "In", n(day.money_in(NOW))), dotkey(NAVY, "Out", n(day.money_out(NOW))), extra="justify-content: space-between"), hours(NOW), extra="display: flex; flex-direction: column; gap: 6px", pad="10px 12px 6px"),
-           k.rows_card([lrow(x) for x in SHOW] + [row(txt("Earlier", 14, 700), grow(), mono(str(len(REST)), 14, 600, SOFT), ic("chev", 16, 2, SOFT), extra="min-height: 44px")]).replace("padding: 10px 12px", "padding: 3px 12px")),
+           k.rows_card([lrow(x) for x in SHOW] + [row(row(txt("Earlier", 14, 700), mono(str(len(REST)), 13, 600, SOFT), a="baseline"), grow(), mono(f"{n(ri, True)} {n(-ro)}", 12, 500, SOFT), ic("chev", 16, 2, SOFT), extra="min-height: 44px")]).replace("padding: 10px 12px", "padding: 3px 12px")),
     k.tabbar("Cash book"))
 
 tot = sum(day.COUNT.values())
 p2 = k.phone(
-    k.sheet(k.strip("Close the day", "Sat 17 Oct · 18:05", right=k.chip("3 of 3", "good", "check")),
+    k.sheet(k.strip("Close the day", "Sat 17 Oct · 18:05"),
             count_cash(day.book(CLOSE, "cash"), day.COUNT["cash"], True),
             k.rows_card([same("momo", day.COUNT["momo"]), same("bank", day.COUNT["bank"])]),
             card(txt("Cash today", 15, 700), fall(CLOSE), extra="display: flex; flex-direction: column; gap: 10px"),
@@ -200,24 +201,19 @@ TB, OUT, SH = table(DONE)
 assert sum(day.OPEN.values()) + day.money_in(DONE) + OUT + SH == tot and OUT - (-day.money_out(CLOSE)) == 0
 
 
-def pic(kind):
-    """A picture that will be sent, drawn small: who owes (one bar per customer) or the day (three accounts)."""
-    if kind == "owes":
-        ow = sorted((day.owes(w, DONE) for w in day.DEBT), reverse=True)
-        assert sum(ow) == day.owed(DONE)
-        inner = f'<span style="height: 4px; margin: 6px 14px 0 5px; border-radius: 3px; background: {INK}"></span>' + "".join(f'<span style="height: 3px; margin: 0 5px; width: {v / ow[0] * 28:.0f}px; background: {AMBER}; border-radius: 3px"></span>' for v in ow)
-    else:
-        inner = f'<span style="height: 13px; background: {NAVY}; display: flex; align-items: center; justify-content: center; color: {MINT}">{ic("check", 9, 3)}</span>' + "".join(
-            f'<span style="height: 4px; margin: 0 5px; border-radius: 3px; background: {TILE}; display: flex"><span style="width: {max(8, day.COUNT[a] / day.COUNT["bank"] * 100):.0f}%; border-radius: 3px; background: {GOOD}"></span></span>' for a in A)
-    return f'<span aria-hidden="true" style="width: 40px; height: 44px; flex: none; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgba(27,36,56,.12); display: flex; flex-direction: column; gap: 3px; overflow: hidden">{inner}</span>'
+def pic():
+    """The picture that will be sent, drawn small: who owes, one bar per customer, longest first."""
+    ow = sorted((day.owes(w, DONE) for w in day.DEBT), reverse=True)
+    assert sum(ow) == day.owed(DONE)
+    inner = f'<span style="height: 5px; margin: 7px 18px 1px 6px; border-radius: 3px; background: {INK}"></span>' + "".join(f'<span style="height: 4px; margin: 0 6px; width: {v / ow[0] * 38:.0f}px; background: {AMBER}; border-radius: 3px"></span>' for v in ow)
+    return f'<span aria-hidden="true" style="width: 52px; height: 56px; flex: none; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 6px; background: #fff; box-shadow: 0 2px 6px rgba(27,36,56,.12); display: flex; flex-direction: column; gap: 4px; overflow: hidden">{inner}</span>'
 
 
 def pics(right=""):
-    """Who gets which picture: the faces, what it is, the picture itself (or how it went)."""
-    f = lambda ids: '<span style="width: 78px; flex: none; display: flex">' + "".join(f'<span style="display: flex; border-radius: 99px; {"margin-left: -3px;" if i else ""}">{k.av(x, 28, "#fff")}</span>' for i, x in enumerate(ids)) + "</span>"
-    names = lambda ids: ", ".join(k.PEOPLE[x][2] for x in ids)
-    one = lambda ids, what, p: row(f(ids), grow(txt(names(ids), 14, 700, INK, "white-space: nowrap"), txt(what, 12, 600, SOFT)), right or pic(p), gap=10, extra="min-height: 48px")
-    return k.rows_card([one(["GA", "BO", "FN"], "Who owes", "owes"), one(["JM"], "Who we owe · the day", "day")]).replace("padding: 10px 12px", "padding: 7px 12px")
+    """Who gets the picture: their faces, what it is, the picture itself (or how it went)."""
+    ids = ("GA", "BO", "FN")
+    f = "".join(f'<span style="display: flex; border-radius: 99px; {"margin-left: -3px;" if i else ""}">{k.av(x, 28, "#fff")}</span>' for i, x in enumerate(ids))
+    return card(row(f'<span style="flex: none; display: flex">{f}</span>', grow(txt(", ".join(k.PEOPLE[x][2] for x in ids), 14, 700, INK, "white-space: nowrap"), txt("Who owes", 12, 600, SOFT)), right or pic(), gap=10, extra="min-height: 56px"))
 
 
 def acct_row(a, count, g):
@@ -225,16 +221,12 @@ def acct_row(a, count, g):
     return row(k.tile(AI[a]), grow(txt(day.ACC[a], 13, 600, SOFT), mono(n(count), 20, 600)), k.chip(gapped(g), "warn" if g else "good", "scale" if g else "check"), gap=12)
 
 
-def eq(items):
-    return f'<div style="display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.08)">' + "".join(col(txt(w, 12, 600, ON), mono(v, 12, 600, c), gap=3) for w, v, c in items) + "</div>"
-
-
 BADGE = f'<span aria-hidden="true" style="width: 56px; height: 56px; flex: none; border-radius: 16px; background: {MINT}; color: {NAVY}; box-shadow: 0 0 0 5px rgba(111,220,176,.22); display: flex; align-items: center; justify-content: center">{ic("check", 28, 2.8)}</span>'
 p3 = k.phone(
     k.hero(row(BADGE, grow(txt("Closed", 26, 700, "#fff", "letter-spacing: -.01em"), mono("Sat 17 Oct · 18:12", 13, 500, ON), gap=3), k.round_btn("x", "dark"), gap=16),
            col(k.over("Counted"), k.big(n(tot), 40), gap=2), k.sees("Joseph", LOG, True, True)),
     k.body(k.rows_card([acct_row(a, day.COUNT[a], GAP if a == "cash" else 0) for a in A]).replace("padding: 10px 12px", "padding: 13px 12px"),
-           card(row(txt("The sums", 15, 700), ic("chev", 16, 2, SOFT), extra="justify-content: space-between; min-height: 44px"), pad="0 14px"), pics()),
+           card(row(txt("The sums", 15, 700), grow(), mono(f"{n(sum(day.OPEN.values()))} → {n(tot)}", 12, 500, SOFT), ic("chev", 16, 2, SOFT), extra="justify-content: space-between; min-height: 44px"), pad="0 14px"), pics()),
     k.dock(k.white_btn("Send who owes", "whats")))
 
 fbook, fcount = fri("cash"), day.OPEN["cash"]
@@ -250,15 +242,17 @@ fbk = sum(fri(a) for a in A)
 assert sum(THU.values()) + fin + fout == fbk and fbk + FRI_GAP == sum(day.OPEN.values())
 p4 = k.phone(
     k.hero(k.strip("Fri 16 Oct", right=k.chip("Not closed", "warn", "clock"), dark=True, close="back"), days(16, FM),
-           eq([("Opening", n(sum(THU.values())), "#fff"), ("In", n(fin, True), MINT), ("Out", n(fout), "#fff"), ("Book", n(fbk), "#fff")])),
+           row(*[row(txt(w, 13, 600, ON), mono(v, 15, 600, c), gap=8, a="baseline") for w, v, c in (("In", n(fin, True), MINT), ("Out", n(fout), "#fff"))], extra="justify-content: space-between; min-height: 24px")),
     k.body(count_cash(fbook, fcount, True), k.rows_card([same("momo", fri("momo")), same("bank", fri("bank"))]),
            closed_day("Thu 15 Oct", sum(THU.values()), "Closed 18:09", txt("Agrees", 12, 700, GOOD))),
-    close_dock(sum(day.OPEN.values()), f"Close · {gapped(FRI_GAP)}", inline=False))
+    close_dock(sum(day.OPEN.values()), f"Close · {gapped(FRI_GAP)}", inline=False, gap=FRI_GAP))
 
+WHOLE = [sum(B(j)[i] for j in ("Close the day, all agree", "Find and book a gap", "Send who owes to Sales")) for i in (0, 1)]
+assert WHOLE == [11, 7]
 phones = "".join([
     k.page(1, "The book", NOW, p1, f'a line, put right {B("Correct a payment")[0]} → {B("Correct a payment")[1]}'),
     k.page(2, "The close", CLOSE, p2, f'taps {B("Close the day, all agree")[0]} → {B("Close the day, all agree")[1]} · gap {B("Find and book a gap")[0]} → {B("Find and book a gap")[1]} · opens itself from 18:00'),
-    k.page(3, "Closed", DONE, p3, f'send {B("Send the day" + chr(39) + "s pictures")[0]} → {B("Send the day" + chr(39) + "s pictures")[1]} · whole close 11 → 7'),
+    k.page(3, "Closed", DONE, p3, f'send {B("Send who owes to Sales")[0]} → {B("Send who owes to Sales")[1]} · whole close {WHOLE[0]} → {WHOLE[1]}'),
     k.page(4, "A day not closed", EARLY, p4, f'taps {B("Close a missed day")[0]} → {B("Close a missed day")[1]} · {n(day.book(EARLY))} opens today')])
 
 # ---------- states ----------
@@ -273,7 +267,7 @@ S1 = k.states({
     "sending": mini(CC) + close_dock(tot, "Closing", "busy"),
     "success": mini(CC) + close_dock(tot, "Closed · 18:12", "done"),
     "error": k.banner("Not closed", "No answer · counts kept", "bad", "alert") + close_dock(tot, "Try again", icon="retry"),
-    "offline": k.banner("Not sent yet", "Kept on this phone", act=mono("18:06", 13, 600, WARNINK)) + k.dock(k.dock_total(txt("Counted", 14, 600, ON) + k.sees("Joseph", LOG, True), n(tot)), k.white_btn("Waiting for signal", "wifi", "off"), inline=True),
+    "offline": k.banner("Not sent yet", "Kept on this phone", act=mono("18:06", 13, 600, WARNINK)) + k.dock(k.dock_total(txt("Counted", 14, 600, ON), n(tot)), k.sees("Joseph", f"{LOG}: Closed · {gapped(GAP)}", True), k.white_btn("Waiting for signal", "wifi", "off"), inline=True),
     "empty": k.empty("check", "Every day is closed", "Fri 16 Oct · 08:03"),
 }, {"default": "one slide: the gap and the close", "pressed": "let go early: it goes back", "disabled": "no cash typed, no close", "sending": "locked, one key: never booked twice",
     "success": "opens phone 3", "error": "nothing booked · slide again", "offline": "closes itself when signal is back", "empty": "after phone 4, before the first sale"})
@@ -281,12 +275,12 @@ S1 = k.states({
 sb = lambda t="Send who owes", i="whats", s="ready": k.dock(k.white_btn(t, i, s), inline=True)
 S2 = k.states({
     "default": pics() + sb(), "pressed": pics() + sb(s="pressed"),
-    "disabled": pics(ic("spin", 20, 2, SOFT)) + sb("Drawing the pictures", s="off"), "sending": pics() + sb("Sending", s="busy"),
+    "disabled": pics(ic("spin", 20, 2, SOFT)) + sb("Drawing the picture", s="off"), "sending": pics() + sb("Sending", s="busy"),
     "success": pics(k.chip("Sent", "good", "check")) + sb("Back to Today", ""),
     "error": k.banner("Not sent", "WhatsApp did not open", "bad", "alert") + pics() + sb("Try again", "retry"),
     "offline": k.banner("Not sent yet", "Kept on this phone") + pics() + sb("Waiting for signal", "wifi", "off"),
-    "empty": card(row(k.tile("camera", "plain", 44), grow(txt("No pictures yet", 15, 700), mono("Sat 17 Oct · Not closed", 12, 500, FAINT)), k.pill("Count"), gap=12)),
-}, {"default": "then the same button: Send the day", "pressed": "WhatsApp opens", "disabled": "a second, while they are drawn", "sending": "until WhatsApp is back", "success": "the same button leads home", "error": "the day stays closed", "offline": "goes when signal is back", "empty": "only a closed day has pictures"})
+    "empty": card(row(k.tile("camera", "plain", 44), grow(txt("No picture yet", 15, 700), mono("Sat 17 Oct · Not closed", 12, 500, FAINT)), k.pill("Count"), gap=12)),
+}, {"default": "the button, then the share: 2", "pressed": "WhatsApp opens", "disabled": "a second, while it is drawn", "sending": "until WhatsApp is back", "success": "the same button leads home", "error": "the day stays closed", "offline": "goes when signal is back", "empty": "only a closed day has a picture"})
 
 GX = next(x for x in LS if x[3] == "Ggaba Stores"); GV = GX[2]
 mv = lambda a, sign: row(txt(day.ACC[a], 12, 600, SOFT, "width: 44px"), mono(n(day.book(NOW, a)), 12, 500, FAINT, "text-decoration: line-through"), mono(n(day.book(NOW, a) + sign * GV), 13, 600), gap=6)
@@ -324,7 +318,7 @@ r_out = piece(f"2 · Counting while Denis is out · {OUTT}", k.body(card(
     row(k.av("DO", 28), grow(txt("With Denis", 14, 700)), mono(n(day.with_denis(OUTT)), 15, 600, WARNINK), gap=10),
     k.bar([(day.drawer(OUTT) / day.book(OUTT, "cash"), GOOD), (day.with_denis(OUTT) / day.book(OUTT, "cash"), AMBER)], 10),
     pair("Book", mono(n(day.book(OUTT, "cash")), 13, 600)), extra="display: flex; flex-direction: column; gap: 10px"), pad="14px"), note="never short for cash that is with him")
-r_sums = piece("3 · The sums, opened · 18:12", k.body(card(row(txt("The sums", 15, 700), ic("down", 18, 2, SOFT), extra="justify-content: space-between; min-height: 32px"), TB, extra="display: flex; flex-direction: column; gap: 6px"), pad="14px"), note="one tap, only when she wants the proof")
+r_sums = piece("3 · The sums, opened · 18:12", k.body(card(row(txt("The sums", 15, 700), grow(), mono(f"{n(sum(day.OPEN.values()))} → {n(tot)}", 12, 500, SOFT), ic("down", 18, 2, SOFT), extra="justify-content: space-between; min-height: 32px"), TB, extra="display: flex; flex-direction: column; gap: 6px"), pad="14px"), note="one tap, only when she wants the proof")
 r_again = piece("4 · Open a closed day again", k.body(closed_day("Thu 15 Oct", sum(THU.values()), "Closed 18:09", txt("Agrees", 12, 700, GOOD)).replace(ic("chev", 16, 2, SOFT), ""), k.rows_card([row(k.tile(AI[a], "plain", 32), row(txt(day.ACC[a], 14, 600), mono(n(THU[a]), 15, 600), a="baseline", extra="flex: 1; justify-content: space-between"), ic("check", 16, 2.6, GOOD)) for a in A]),
     k.dock(k.slide("Open Thu 15 Oct again", icon="back2"), inline=True), pad="14px"), note="taps {} → {} · then it reads Not closed".format(*B("Open a closed day again")))
 r_first = piece("The first day", k.body(row(k.tile("calendar", "blue"), grow(txt("Opening balance", 16, 700), mono("Thu 1 Oct", 12, 500, FAINT)), gap=12),
@@ -332,9 +326,9 @@ r_first = piece("The first day", k.body(row(k.tile("calendar", "blue"), grow(txt
 scores = '<div style="width: 360px; min-height: 420px; box-sizing: border-box; background: #fff; border: 1px solid ' + LINE + '; border-radius: 16px; padding: 14px 16px"><!--SCORES--></div>'
 
 sect = lambda t, s: col(txt(t, 17, 700), s, gap=10)
-left = col(f'<div style="display: flex; gap: 40px">{phones}</div>', sect("The close · phones 2 and 4", S1), sect("Send pictures · phone 3", S2), sect("Correct a line · phone 1", S3), gap=26, extra="width: 1560px; flex: none")
+left = col(f'<div style="display: flex; gap: 40px">{phones}</div>', sect("The close · phones 2 and 4", S1), sect("Send who owes · phone 3", S2), sect("Correct a line · phone 1", S3), gap=26, extra="width: 1560px; flex: none")
 right = col(scores, r_denis, r_type, r_out, r_sums, r_again, r_first, gap=24, extra="width: 360px; flex: none; padding-top: 22px")
-J = ["Close the day, all agree", "Find and book a gap", "Send the day's pictures", "Close a missed day", "Open a closed day again", "Correct a payment", "Opening balance"]
+J = ["Close the day, all agree", "Find and book a gap", "Send who owes to Sales", "Close a missed day", "Open a closed day again", "Correct a payment", "Opening balance"]
 top = k.ids("Comes in", [(1, "Paid"), (2, "Counter sale"), (18, "Cash back"), (26, "Not closed")], "in") + k.ids("Goes back", [(26, f"Closed · {gapped(GAP)}"), (27, "Corrected")], "out")
 if __name__ == "__main__":
-    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3060, top=top))
+    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3012, top=top))

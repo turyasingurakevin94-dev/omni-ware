@@ -66,7 +66,7 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 | 22 | Rent alone | 9 | 3 | Bills · Rent · slide |
 | 23 | Loan in | 5 | 4 | + · Loan · amount · slide |
 | 24 | Loan paid back | 3 | 2 | Bills · slide, on the day |
-| 25 | Asset bought | 7 | 5 | + · Asset · amount · name · slide |
+| 25 | Asset bought | 7 | 6 | + · More · Asset · amount · name · slide |
 | 26 | Asset sold | 6 | 5 | + · Asset sold · which · price · slide |
 | 27 | Count a trip's cash | 3 | 2 | Count · slide |
 | 28 | Pay Denis what he paid over | 2 | 0 | in the same count |
@@ -77,14 +77,14 @@ A tap, a typed field, a slide and a share each count 1, from Today open; the sho
 | 33 | Ask Ruth for a credit note | 5 | 4 | Owed · customer · the bill · Damaged |
 | 34 | Close the day, all agree | 6 | 5 | Cash book · cash count · Same · Same · slide |
 | 35 | Find and book a gap | 2 | 0 | booked by the same slide |
-| 36 | Send the day's pictures | 3 | 2 | Send · Send: who owes, then the day |
+| 36 | Send who owes to Sales | 3 | 2 | Send who owes · share (Joseph has the log) |
 | 37 | Close a missed day | 6 | 5 | Count · three counts · slide |
 | 38 | Open a closed day again | 4 | 3 | Cash book · the day · slide |
 | 39 | Opening balance | 5 | 4 | Cash book · the first day · amount · Save |
-| | **39 jobs** | **158** | **108** | |
+| | **39 jobs** | **158** | **109** | |
 <!-- end:taps -->
 
-- **The whole close with a gap and the pictures: 11 → 7.** Seven counts: Cash book, the cash, Same, Same, slide, Send who owes, Send the day.
+- **The whole close with a gap, and who owes sent: 11 → 7.** Seven counts: Cash book, the cash, Same, Same, slide, Send who owes, share. Joseph's picture goes: the close is already in their log.
 - From 18:00 the Cash book tab opens on the count. Closed earlier, it is one tap more.
 - One job stays at 1: giving trip cash is one tap today. It gains Undo, and now it is in the books.
 - "Loan paid back" and "Wages and rent" are 2 on the day they fall due, when they are already ticked. Paid early they are 3.

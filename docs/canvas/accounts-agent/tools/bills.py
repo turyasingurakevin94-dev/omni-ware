@@ -42,6 +42,7 @@ EACH = BILL_N // BAGS0
 assert EACH * BAGS0 == BILL_N and EACH * BAGS == DELIV
 WAGE = sum(w[2] for w in day.WAGES)
 assert WAGE == IN["Wages"][2] and len(day.WAGES) == 11
+BANK2 = day.book(T2, "bank")
 WORKDAYS = 30  # the shop's own rule in every app today: WAGE_DAYS_PER_MONTH
 HASSAN = next(w for w in day.WAGES if w[1] == "Hassan")
 PAYS = [("Full pay", HASSAN[2]), ("Half pay", round(HASSAN[2] - HASSAN[2] / WORKDAYS / 2)), ("No pay", round(HASSAN[2] - HASSAN[2] / WORKDAYS))]
@@ -94,9 +95,9 @@ def list_card(rows):
     return f'<div style="background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; overflow: hidden">{"".join(f"""<div style="padding: 5px 12px; {"border-top: 1px solid " + k.LINE if i else ""}">{r}</div>""" for i, r in enumerate(rows))}</div>'
 
 
-def head_bill(title):
+def head_bill(title, quiet=""):
     """A section head that also takes a paper bill."""
-    return row(txt(title, 17, 700, extra="flex: 1"), k.pill("Bill", "soft", "plus", label="Record a paper bill"), extra="padding-left: 4px; min-height: 44px")
+    return row(row(txt(title, 14, 600, k.SOFT), mono(quiet, 14, 600, k.SOFT), gap=5, extra="flex: 1") if quiet else txt(title, 17, 700, extra="flex: 1"), k.pill("New bill", "soft", "bill", label="Record a paper bill"), extra="padding-left: 4px; min-height: 44px")
 
 
 def due_half(icon, title, items, when):
@@ -123,10 +124,10 @@ def pay_dock(state="ready", label=None, inline=False, on=True):
 
 
 def person(i, name, pay, off=False):
-    """One person's month as a tile you tap when they are off. The wage stays the wage; Off is a badge."""
+    """One person's month as a tile you tap when they are off. The wage stays the wage; Off takes the face's place."""
     st = f"background: {k.WARNBG}; box-shadow: inset 0 0 0 2px {k.NAVY}" if off else f"background: #fff; box-shadow: inset 0 0 0 1px {k.LINE}"
-    badge = f'<span style="position: absolute; top: -8px; right: -2px; height: 22px; padding: 0 8px; border-radius: 999px; background: {k.NAVY}; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center">Off</span>' if off else ""
-    return f'<button type="button" aria-pressed="{"true" if off else "false"}" aria-label="{name}, off" style="position: relative; height: 72px; border: 0; border-radius: 14px; padding: 0 10px; {st}; color: {k.INK}; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 6px">{badge}{row(k.av(i, 28), txt(name, 14, 700), gap=6)}{mono(n(pay), 13, 600, k.INK)}</button>'
+    face = f'<span style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: {k.NAVY}; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">Off</span>' if off else k.av(i, 28)
+    return f'<button type="button" aria-pressed="{"true" if off else "false"}" aria-label="{name}, off" style="height: 66px; border: 0; border-radius: 14px; padding: 0 10px; {st}; color: {k.INK}; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 5px">{row(face, txt(name, 14, 700), gap=6)}{mono(n(pay), 13, 600, k.INK)}</button>'
 
 
 def paper_bill():
@@ -152,7 +153,7 @@ assert now_owe == 0 and sum(x[1] for x in left(T1) if x[0] == "Nakawa Cement Dep
 bill_paid = row(k.tile("check", "good"), grow(txt("Bill 0932", 15, 700), mono(f"Cement, {BAGS0} bags", 12, 500, k.FAINT)), amount(BILL_N, txt(f"Paid {T3} · Bank", 12, 700, k.GOOD)), gap=12, extra="min-height: 44px")
 owe_us = row(k.tile("scale"), grow(txt("They owe us", 15, 700)), mono("0", 16, 600, k.FAINT), k.round_btn("plus", label="They owe us"), gap=12, extra="min-height: 44px")
 def rec_dock(btn, inline=False):
-    return k.dock(row(txt("We owe", 14, 700, "#fff"), mono(n(now_owe), 13, 500, k.ON, "text-decoration: line-through"), f'<span style="color: {k.ON}">→</span>', mono(n(DELIV), 15, 600, "#fff"), '<span style="flex: 1"></span>', k.told("Denis", "Bill recorded", True), gap=6), btn, inline=inline)
+    return k.dock(row(txt("We owe", 14, 700, "#fff"), mono(n(now_owe), 14, 500, k.ON), f'<span style="color: {k.ON}">→</span>', mono(n(DELIV), 15, 600, "#fff"), '<span style="flex: 1"></span>', k.told("Denis", "Bill recorded", True), gap=6), btn, inline=inline)
 number = k.field("Bill number", txt("If there is one", 15, 600, k.FAINT), "dash", k.round_btn("camera", label="Photo of the bill"))
 p2 = k.phone(k.sheet(
     k.strip("Nakawa Cement Depot", "Cement · 14 days to pay", k.tile("NC", s=44), close="back"),
@@ -168,11 +169,11 @@ def days(on=5, off=()):
     c = ""
     for i, w in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]):
         a = i == on
-        c += f'<button type="button" aria-pressed="{"true" if a else "false"}" style="flex: 1; height: 48px; border: 0; border-radius: 12px; background: {k.NAVY if a else "#fff"}; {"" if a else f"box-shadow: inset 0 0 0 1px {k.LINE};"} color: {"#fff" if a else k.INK}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span style="font-size: 12px; font-weight: 600; color: {k.ON if a else k.SOFT}">{w}</span>{mono(12 + i, 15, 600, "#fff" if a else k.INK)}</button>'
+        c += f'<button type="button" aria-pressed="{"true" if a else "false"}" style="flex: 1; height: 44px; border: 0; border-radius: 12px; background: {k.NAVY if a else "#fff"}; {"" if a else f"box-shadow: inset 0 0 0 1px {k.LINE};"} color: {"#fff" if a else k.INK}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span style="font-size: 12px; font-weight: 600; color: {k.ON if a else k.SOFT}">{w}</span>{mono(12 + i, 15, 600, "#fff" if a else k.INK)}</button>'
     return f'<div style="display: flex; gap: 6px">{c}</div>'
 
 
-grid = lambda off="HS", ws=day.WAGES: f'<div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 8px">{"".join(person(i, nm, v, i == off) for i, nm, v in ws)}</div>'
+grid = lambda off="HS", ws=day.WAGES: f'<div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 7px">{"".join(person(i, nm, v, i == off) for i, nm, v in ws)}</div>'
 
 
 def pay_picks(on="Full pay"):
@@ -189,8 +190,10 @@ def off_dock(btn, inline=False):
 
 
 wage_hero = k.hero(row(months(), '<span style="flex: 1"></span>', k.round_btn("x", "dark")),
-                   row(col(k.over("Wages · 11 people"), mono(n(WAGE), 34, 600, "#fff", "line-height: 38px"), gap=2), '<span style="flex: 1"></span>', txt("Sat 31 Oct", 14, 700, k.ON, "padding-bottom: 6px"), a="flex-end"), extra="gap: 12px; padding: 16px 20px 16px")
-p3 = k.phone(wage_hero, k.body(sec("Who was off?"), days(), grid(), gap=10, pad="10px 16px 0"), off_dock(k.white_btn("Save", "check")))
+                   row(col(k.over("Wages · 11 people"), mono(n(WAGE), 34, 600, "#fff", "line-height: 38px"), gap=2), '<span style="flex: 1"></span>', txt("Sat 31 Oct", 14, 700, k.ON, "padding-bottom: 6px"), a="flex-end"),
+                   k.bar([(BANK2 / WAGE, "#fff"), (1 - BANK2 / WAGE - .005, k.AMBER)], 8, "rgba(255,255,255,.12)"),
+                   row(txt("Bank", 13, 600, k.ON), mono(n(BANK2), 13, 600, "#fff"), '<span style="flex: 1"></span>', mono(n(WAGE - BANK2), 13, 600, k.AMBER), txt("more in Bank", 13, 700, k.AMBER), gap=6), extra="gap: 8px; padding: 12px 20px 14px")
+p3 = k.phone(wage_hero, k.body(sec("Who was off?"), days(), grid(), gap=8, pad="8px 16px 0"), off_dock(k.white_btn("Save", "check")))
 
 # ---- 4 after paying ----
 def paid_row(p, a):
@@ -207,9 +210,8 @@ def paid_card():
     return f'<div style="background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; overflow: hidden">{ln}</div>'
 
 
-katwe = card(row(k.tile("KF"), grow(txt("Katwe Fabricators", 15, 700, extra="white-space: nowrap"), mono(n(KATWE[1]), 14), txt("Goods left with us", 12, 600, k.SOFT)), k.pill("Pay early", "line"), gap=10), pad="7px 12px")
-p4 = k.phone(bills_hero(T3), k.body(paid_card(), head_bill("Next · Mon 19 Oct"), katwe, folds(REST[1:], "20–28"), gap=7, pad="10px 16px 0"), k.tabbar("Bills"))
-assert sum(x[1] for x in REST[1:]) + KATWE[1] + WAGE == day.to_pay(T3)
+p4 = k.phone(bills_hero(T3), k.body(paid_card(), head_bill("Next · Mon 19 Oct ·", n(KATWE[1])), folds(REST, "19–28"), gap=12, pad="14px 16px 0"), k.tabbar("Bills"))
+assert sum(x[1] for x in REST) + WAGE == day.to_pay(T3)
 
 
 # ---- the eight states, three times ----

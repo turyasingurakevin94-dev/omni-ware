@@ -34,7 +34,7 @@ def mini(i):
         lambda: [k.txt("Give cash", 14, 700), k.mono(k.n(day.TRIP["asked"]), 20), k.mono(f"{k.n(WITH)} of it Kato's", 12, 500, k.FAINT)],
         lambda: [k.txt("Denis's trip", 14, 700), k.mono(f"paid {k.n(day.TRIP['paid'])}", 13), k.mono(f"{k.n(SPENT)} of it Kato's", 12, 500, k.FAINT)],
         lambda: [k.txt("Bank the cash", 14, 700), k.mono(k.n(BANKED), 20), k.row(k.chip("Cash"), k.ic("send", 14), k.chip("Bank", "good"), gap=6)],
-        lambda: [k.row(k.txt("Bank", 12, 700), k.mono(k.n(B), 12), k.chip("Same", "good", "check"), gap=6), k.row(k.txt("Cash", 12, 700), k.mono(k.n(day.COUNT["cash"]), 12), k.chip(f"{k.n(C - day.COUNT['cash'])} short", "warn"), gap=6), k.mono("Closed · 18:12", 12, 600, k.GOOD)],
+        lambda: [k.row(k.txt("Bank", 12, 700), k.mono(k.n(B), 12), k.chip("Agrees", "good", "check"), gap=6), k.row(k.txt("Cash", 12, 700), k.mono(k.n(day.COUNT["cash"]), 12), k.chip(f"{k.n(C - day.COUNT['cash'])} short", "warn"), gap=6), k.mono("Closed · 18:12", 12, 600, k.GOOD)],
     ][i]()
     return k.card(k.col(*a, gap=8, extra="align-items: flex-start"), extra=f"height: 128px; box-sizing: border-box; width: {CW}px")
 
@@ -54,7 +54,7 @@ def places():
         cells = ""
         for s in S:
             v = s[5].get(name, 0)
-            cells += f'<div style="width: {CW}px; flex: none; height: 44px; border-radius: 12px; background: {k.TILE if not v else "#fff"}; {"border: 1px solid " + k.LINE if v else ""}; box-sizing: border-box; position: relative; overflow: hidden; display: flex; align-items: center; padding: 0 12px">' + (f'<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {v * 100 / T:.1f}%; background: {c}; opacity: .14"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: {c}"></span>{k.mono(k.n(v), 16, 600, c, "position: relative")}' if v else "") + "</div>"
+            cells += f'<div style="width: {CW}px; flex: none; height: 44px; border-radius: 12px; background: {k.TILE if not v else "#fff"}; {"border: 1px solid " + k.LINE if v else ""}; box-sizing: border-box; position: relative; overflow: hidden; display: flex; align-items: center; padding: 0 12px">' + (f'<span style="position: absolute; left: 0; top: 0; bottom: 0; width: {v * 100 / T:.1f}%; background: {c}; opacity: .14"></span><span style="position: absolute; left: 0; bottom: 0; height: 5px; width: {v * 100 / T:.1f}%; background: {c}"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: {c}"></span>{k.mono(k.n(v), 16, 600, c, "position: relative")}' if v else "") + "</div>"
         out += f'<div style="display: flex; align-items: center; gap: 8px; height: 24px; color: {c}; margin-top: 2px">{k.ic(icon, 17)}<span style="font-size: 14px; font-weight: 700; color: {k.INK}">{name}</span></div><div style="display: flex; gap: 20px">{cells}</div>'
     sums = "".join(f'<div style="width: {CW}px; flex: none">{k.row(k.ic("check", 16, 3, k.GOOD), k.mono(k.n(sum(s[5].values())), 14, 600, k.GOOD), gap=6)}</div>' for s in S)
     return k.col(k.sec("Where the 1,200,000 is"), out, f'<div style="display: flex; gap: 20px; border-top: 2px solid {k.INK}; padding-top: 10px">{sums}</div>', gap=8)
@@ -65,8 +65,8 @@ def account(key, name):
     mv = {"cash": -BANKED, "bank": BANKED}.get(key, 0)
     bk = o + i - u + mv; assert bk == day.book("18:05", key)
     d = c - bk
-    cols = [("Opening", o, k.INK), ("In", i, k.GOOD), ("Out", -u, k.BAD), ("Banked", mv, k.INK), ("Book", bk, k.INK), ("Counted", c, k.INK)]
-    return k.card(k.row(k.txt(name, 17, 700, k.INK, "width: 90px"), *(k.col(k.txt(t, 11, 600, k.SOFT), k.mono(k.n(v) if v else "0", 16, 600, col), gap=2, extra="width: 118px") for t, v, col in cols), k.chip("Same" if not d else f"{k.n(-d)} short", "warn" if d else "good", "check" if not d else ""), gap=8), pad="12px 18px", extra="flex: 1")
+    cols = [("Opening", o, k.INK), ("In", i, k.GOOD), ("Out", -u, k.BAD if u else k.SOFT), ("Banked", mv, k.INK), ("Book", bk, k.INK), ("Counted", c, k.INK)]
+    return k.card(k.row(k.txt(name, 17, 700, k.INK, "width: 90px"), *(k.col(k.txt(t, 11, 600, k.SOFT), k.mono(k.n(v) if v else "0", 16, 600, col), gap=2, extra="width: 118px") for t, v, col in cols), k.chip("Agrees" if not d else f"{k.n(-d)} short", "warn" if d else "good", "check" if not d else ""), gap=8), pad="12px 18px", extra="flex: 1")
 
 
 k.board("Shilling", "One shilling, end to end", "Kato's 1,200,000: ordered, delivered, billed, sent, paid, carried, spent, banked, counted. One write each; it is never in two places",

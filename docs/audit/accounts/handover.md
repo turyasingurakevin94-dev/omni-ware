@@ -20,7 +20,7 @@ One word per hand-off, the same on both phones. **NEW**: no push exists today.
 | 7 | Ruth, Manager | Balance and bills disagree | **Being checked** | `payment.ask` *(new words)* "Being checked · Ggaba · 25,000 apart" | Put it right | `ow_correct_payment` | Ruth, Grace · `payment.ask.decided` *(new words)* "Corrected · Kept as it was" |
 | 8 | Ruth, Manager | Bills an order (or it bills itself after 24 h) | **Bill to send** | `order.invoiced` *(new words)* "Bill to send · #0548 · Kato 430,000" | Send | `invoice_order` | Grace · `bill.sent` **NEW** "Bill sent · #0548" |
 | 9 | Ruth, Manager | Voids a bill that has money on it | **Refund** | `refund.due` **NEW** "Refund 200,000 · Kato · #0545 voided" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given · 200,000 cash" |
-| 10 | Ruth, Manager | Cancels an order that has money on it | **Refund** | `refund.due` **NEW** "Refund · Ggaba · #0556 cancelled (only when it was paid)" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given" |
+| 10 | Ruth, Manager | Cancels an order that has money on it | **Refund** | `refund.due` **NEW** "Refund · Ggaba · #0556 cancelled" | Give refund | `pay_refund` | Grace, Ruth · `refund.given` **NEW** "Refund given" |
 | 11 | Ruth, Manager | Credit note | **Credit note raised** | `credit_note.raised` "Lubowa · 5 Timber back · 56,250 off what they owe" | nothing, or Give refund | `raise_credit_note` | Grace, Ruth · `refund.given` **NEW** "Refund given, when it was cash back" |
 | 12 | Esther, Accounts | Takes a payment herself | **Paid** | `payment.taken` **NEW** "to Grace: Kyaligonza paid · 860,000 mobile · owes 1,450,000" | slide | `receive_payment` | — |
 | 27 | Esther, Accounts | Corrects a payment herself | **Corrected** | `payment.ask.decided` *(new words)* "to Faith: Corrected · Ggaba 600,000 · Bank" | Correct | `ow_correct_payment` | — |
@@ -180,3 +180,6 @@ Each is drawn with the suggested answer.
 | Q6 | The word for mobile money | **Mobile** |
 | Q7 | When can an agent pay for an order: when suppliers said yes, or when the shop confirmed it? | **When the shop confirmed it** |
 | Q8 | How much cash stays in the drawer overnight? The + suggests banking the rest | **200,000**, banking whole 100,000s |
+| Q9 | Joseph's end-of-day picture: the close is already in their log | **Drop it**; only the "who owes" picture goes out, to Sales |
+
+**Also to know.** A day off is priced on a 30-day month, the rule every app uses today; the canvas keeps it. Order #0553 is Ggaba on the Buyer canvas and here, and Kato on the Sales canvas; #0546 is Mukono here and on the Manager's, and Lubowa on the Store's. The sample shop needs one answer for each; `docs/canvas-cast.md` is the place.
