@@ -5,7 +5,7 @@
 import { dataError, type DataError } from '../datasource.ts';
 import type { Invite, Known, Said, SupplierDay, SupplierSession } from './types.ts';
 
-export interface PushTarget { platform: 'android' | 'web'; endpoint?: string; p256dh?: string; auth?: string; token?: string }
+export interface PushTarget { platform: 'android' | 'web'; endpoint?: string; p256dh?: string; auth?: string; /** The phone's own push address: `token` is always the login's. */ pushToken?: string; appBuild?: number }
 
 export interface SupplierSource {
   readonly kind: 'portal' | 'demo';

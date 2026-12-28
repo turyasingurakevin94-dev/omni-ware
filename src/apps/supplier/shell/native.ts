@@ -119,7 +119,7 @@ async function nativePush(P: any): Promise<void> {
     const A = (inPhoneApp()?.Plugins || {}).App, i = A && await A.getInfo();
     if (((i && Number(i.build)) || 0) < 2) return;
     if ((await P.checkPermissions()).receive !== 'granted' && (await P.requestPermissions()).receive !== 'granted') return;
-    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void took({ platform: 'android', token: t.value }).catch(() => undefined); }); }
+    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void took({ platform: 'android', pushToken: t.value, appBuild: Number(i && i.build) || 0 }).catch(() => undefined); }); }
     await P.register();
   } catch (_e) { /* none here: the shop falls back to WhatsApp */ }
 }

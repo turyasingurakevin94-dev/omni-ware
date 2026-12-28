@@ -37,6 +37,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+// The web push key a browser subscribes with (agent-nudge's; the private half never leaves the server).
+const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -232,6 +234,16 @@ async function shopForPhone(phone: string, livePin: boolean): Promise<string | n
   const { data } = await q.limit(2);
   if (!data || !data.length) return null;
   return data.length > 1 ? "many" : String(data[0].shop_id);
+}
+
+// Where browsers' pushes go. push-send posts to what is saved here, so
+// nothing else is saved.
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)\//;
+
+// supplier_day's own object (0198 names each key), with the web push key.
+function withPushKey(whole: Record<string, unknown>) {
+  if (VAPID_PUBLIC_KEY) whole.pushKey = VAPID_PUBLIC_KEY;
+  return whole;
 }
 
 async function sessionSupplier(shopId: string, token: string) {
@@ -530,7 +542,7 @@ Deno.serve(async (req) => {
   // The installed app has no invite link to read ?s= from, so signing in
   // may come without a shop: the phone finds it (shopForPhone). Every
   // other action needs the shop the session was made for.
-  const signingIn = action === "verify" || action === "ask_pin";
+  const signingIn = action === "verify" || action === "ask_pin" || action === "who" || action === "open";
   if (!action || (!shopId && !signingIn)) return json({ error: "shopId and action are required" }, 400);
 
   try {
@@ -597,6 +609,12 @@ Deno.serve(async (req) => {
     // the same thing whether or not the number has one.
     // -----------------------------------------------------------------
     if (action === "ask_pin") {
+      // From an old invite link: the phone does not know its number yet.
+      if (body.code && !body.phone) {
+        await admin.from("supplier_accounts").update({ pin_requested_at: new Date().toISOString() })
+          .eq("open_hash", await sha256Hex(String(body.code))).eq("status", "active");
+        return json({ ok: true });
+      }
       const phone = normalisePhone(body.phone);
       if (phone && !shopId) {
         const found = await shopForPhone(phone, false);
@@ -610,6 +628,22 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    // -----------------------------------------------------------------
+    // who / open — the one-time invite link (0198). The code is the login:
+    // who only says whose it is, open spends it for a session.
+    // -----------------------------------------------------------------
+    if (action === "who") {
+      const { data: invite, error } = await admin.rpc("supplier_open_who", { p_code: String(body.code ?? "") });
+      if (error) return json({ error: "It did not open. Try again" }, 500);
+      if (!invite) return json({ error: "This link is old. Ask for a new one", code: "gone" }, 404);
+      return json(invite);
+    }
+    if (action === "open") {
+      const { data: opened, error } = await admin.rpc("supplier_open", { p_code: String(body.code ?? ""), p_device: String(body.deviceId ?? "").trim().slice(0, 80) });
+      if (error) return json({ error: "It did not open. Try again" }, 500);
+      return json(opened, opened && opened.error ? 409 : 200);
+    }
+
     // Everything below needs a session.
     const session = await sessionSupplier(shopId, String(body.token ?? ""));
     if (!session) return json({ error: "Sign in again" }, 401);
@@ -618,7 +652,48 @@ Deno.serve(async (req) => {
     const today = todayISO();
 
     if (action === "signout") {
+      // Whoever holds this phone next hears nothing of theirs.
+      await admin.from("supplier_push_subscriptions").delete().eq("session_id", session.id);
       await admin.from("supplier_sessions").update({ revoked_at: new Date().toISOString() }).eq("id", session.id);
+      return json({ ok: true });
+    }
+
+    // -----------------------------------------------------------------
+    // day / say — the new app (docs/spec/04-screens-supplier-data.md). The
+    // rules live in 0198's functions, which build every key by name; the
+    // supplier is always the session's, never the body's.
+    // -----------------------------------------------------------------
+    if (action === "day") {
+      const { data: whole, error } = await admin.rpc("supplier_day", { p_shop: shopId, p_supplier: supplierId });
+      if (error || !whole) return json({ error: "It did not load. Try again" }, 500);
+      return json(withPushKey(whole));
+    }
+    if (action === "say") {
+      const { data: said, error } = await admin.rpc("supplier_say", { p_shop: shopId, p_supplier: supplierId, p_say: body });
+      if (error || !said) return json({ error: "It did not go. Try again" }, 500);
+      if (said.error) return json({ error: said.error, code: said.code }, 409);
+      return json({ ok: true, day: withPushKey(said.day) });
+    }
+
+    // -----------------------------------------------------------------
+    // subscribe / unsubscribe — this phone's pushes. A phone app's own
+    // token comes as pushToken: `token` is the session's.
+    // -----------------------------------------------------------------
+    if (action === "subscribe" || action === "unsubscribe") {
+      const web = body.platform !== "android";
+      const address = String((web ? body.endpoint : body.pushToken) ?? "").slice(0, 2000);
+      const by = web ? "endpoint" : "push_token";
+      if (!address || (web && !PUSH_HOSTS.test(address))) return json({ error: "This phone cannot take notifications" }, 400);
+      if (action === "unsubscribe") {
+        await admin.from("supplier_push_subscriptions").delete().eq(by, address).eq("shop_id", shopId).eq("supplier_id", supplierId);
+        return json({ ok: true });
+      }
+      const { error } = await admin.from("supplier_push_subscriptions").upsert({
+        shop_id: shopId, supplier_id: supplierId, session_id: session.id, platform: web ? "web" : "android",
+        endpoint: web ? address : null, p256dh: web ? String(body.p256dh ?? "") : null, auth_key: web ? String(body.auth ?? "") : null,
+        push_token: web ? null : address, app_build: Number(body.appBuild) || null,
+      }, { onConflict: by });
+      if (error) return json({ error: "Notifications did not turn on", stage: "subscribe" }, 500);
       return json({ ok: true });
     }
 
