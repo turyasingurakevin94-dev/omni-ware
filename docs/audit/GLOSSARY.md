@@ -116,6 +116,22 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | To pay | Everything the shop must pay, by the day it falls due | we owe (three sums); payables | Accounts redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
 | Money on a phone | Shown only to the roles allowed to see it, enforced in SQL by role. The yard's phone gets no money at all. | hidden in the browser only | Store, before the loop (0159, 0160) |
 
+## Suppliers (both sides say the same)
+
+| Word | Means | Never | Decided |
+|---|---|---|---|
+| Yes | A supplier has everything asked, at the price asked. The order's line becomes Found | Have it; has everything; Said have all; Yes · same | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Short · 40 of 60 | A supplier has some of it. Also the count at the stall | is short on some lines; Not found for a part | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Out | A supplier doesn't have it, on an ask or on their price list. The order's line becomes Not found | none; ✕; Out of stock now; They don't have it | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| New price · 27,000 (24,000) | A supplier's price is no longer the listed one, up or down | Changed; Price up / down; Cost up; sent a price | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| All same · Same | A supplier says the listed price still holds | Still the same; Still right; Mark checked | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Asked · Asked again · Not needed | What the shop tells a supplier about goods it wants, or no longer wants | — | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Coming → Ready → Collected → Checked in | A pickup as the supplier sees it: the buyer set off, the goods are ready, the buyer took them, the yard counted them | Rider; Counted at the shop (for the buyer's count); Have it ready | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Not right | A supplier disputes a count, a bill or a payment; the one who holds it answers Corrected or Kept as it was | query; Tell the shop | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Taken off | Money the shop holds back from a supplier's next bill | a bill of 0; credit (to a supplier) | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Price saved | Sourcing took a supplier's new price; “Old price kept” when not | accepted; approved; declined | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+| Bill 2207 | A supplier's bill, by the number on the paper | PINV-0405 to a supplier | Supplier redesign, 28 Dec 2026 (proposed, waits for Kevin's approval of the canvas) |
+
 ## Time
 
 | Word | Means | Never | Decided |
