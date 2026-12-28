@@ -127,6 +127,14 @@ const HOLD = 30;
     const y = await rig('', { store });
     await y.a.start();
     eq([y.src.got.get(k), y.a.unsent, y.sent.length], [1, false, 1], 'the next open sends it with the same key');
+    // Kept, then not asked any more once there is signal: known for good, past a reload too.
+    const store2 = memoryStore(), g = await rig('&offline=1', { store: store2 }); g.yes(); await sleep(HOLD * 3);
+    const gone = () => Promise.reject(Object.assign(new Error('Denis has set off'), { kind: 'refused', code: 'moved' }));
+    const h = await rig('', { store: store2, send: gone }); await h.a.start(); await sleep(5);
+    const h2 = await rig('', { store: store2, send: gone }); await h2.a.start();
+    eq([h.a.list.map((x) => [x.state, x.code]), h2.a.list.map((x) => [x.state, x.code]), h.a.unsent], [[['refused', 'moved']], [['refused', 'moved']], false], 'kept, then refused for good: it never offers Try again');
+    h.yes(); await sleep(5);
+    eq(h.a.list.map((x) => x.state), ['held'], 'answering again takes its place');
     const z = await rig('&offline=1'), kz = z.yes();
     await sleep(HOLD * 3);
     z.a.undo(kz); await sleep(5);

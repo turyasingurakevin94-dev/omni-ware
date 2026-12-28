@@ -57,7 +57,7 @@ function Facts(p: { x: Payment; b: Bill | null }): JSX.Element {
     <Rows>
       {b ? <div class="ow-u-money-fact"><Face who={x.by} size={40} /><span class="w"><small>From</small><b>{x.by.name} · {x.by.job}</b></span></div> : <PaidRow p={x} open={false} />}
       {x.txn && <div class="ow-u-money-fact"><Tile icon={HOW[x.how]} tone="good" /><span class="w"><small>Transaction ID</small><b class="mono txn">{x.txn}</b></span><Copy text={x.txn} /></div>}
-      {b && <button type="button" class="ow-u-money-fact" onClick={() => nav.push('money/bill', { id: b.id })}><Tile icon={itemIcon(b.lines[0] && b.lines[0].item.icon)} tone="blue" /><span class="w"><small>Bill {b.no}{b.lines.length > 0 && ` · ${billWhat(b)}`}</small><b>{owesYou()}</b></span><span class={cx('mono fig', !b.balance && 'none')}>{money(b.balance)}</span><Mark name="chevron-right" size={18} /></button>}
+      {b && <button type="button" class="ow-u-money-fact" onClick={() => nav.push('money/bill', { id: b.id })}><Tile icon={itemIcon(b.lines[0] && b.lines[0].item)} tone="blue" /><span class="w"><small>Bill {b.no}{b.lines.length > 0 && ` · ${billWhat(b)}`}</small><b>{owesYou()}</b></span><span class={cx('mono fig', !b.balance && 'none')}>{money(b.balance)}</span><Mark name="chevron-right" size={18} /></button>}
     </Rows>
   );
 }

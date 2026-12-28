@@ -48,7 +48,7 @@ function OnTheWay(p: { p: Pickup }): JSX.Element {
 }
 
 function PickupOnToday(p: { d: SupplierDay; k: Pickup }): JSX.Element {
-  const { d, k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), icon = itemIcon(k.lines[0]?.item.icon);
+  const { d, k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), icon = itemIcon(k.lines[0]?.item);
   useSeen(s);
   if (s && s.state === 'kept') return <NotSentYet said={s} lead={<Tile icon={icon} tone="blue" size={44} />} sub={<span class="mono">{money(k.lines.reduce((t, l) => t + (l.ready ?? l.asked) * l.price, 0))}</span>} />;
   const stuck = trying || (!!s && s.state === 'refused' && !s.code);
@@ -68,9 +68,9 @@ function WaitRow(p: { w: Waiting; d: SupplierDay }): JSX.Element {
   const to = () => { if (about && w.with.job === 'Buyer' && d.pickup) openPickup(); else nav.tab(about ? 'money' : 'prices'); };
   return (
     <button type="button" class="ow-u-today-wait" onClick={to}>
-      <Tile icon={about ? 'warning' : itemIcon(w.item?.icon)} tone="blue" size={44} />
+      <Tile icon={about ? 'warning' : itemIcon(w.item)} tone="blue" size={44} />
       <span class="w"><b>{w.item ? w.item.name : WORD[w.kind]}</b><span><WithWho who={[w.with]} /></span></span>
-      {(w.item || w.price != null) && <span class="fig"><small>{WORD[w.kind]}</small>{w.price != null && <span>{!!w.was && <Struck v={w.was} />}<b class="mono">{money(w.price)}</b></span>}</span>}
+      {(w.item || w.price != null) && <span class="fig"><small>{w.from ? `From ${w.from}` : WORD[w.kind]}</small>{w.price != null && <span>{!!w.was && <Struck v={w.was} />}<b class="mono">{money(w.price)}</b></span>}</span>}
       <Chev />
     </button>
   );
@@ -106,7 +106,7 @@ function Coming(): JSX.Element {
 }
 
 export function Today(): JSX.Element {
-  const d = day.value, ask = saidOn('ask');
+  const d = day.value, ask = saidOn('ask'), title = d ? `${greeting(now.value)}, ${firstWord(d.me.name)}` : '';
   useSeen(ask);
   if (!d) return <Coming />;
   const k = d.pickup, way = k && !k.steps.checkedIn ? k : null, next = d.owed.next, told = d.ask && d.ask.answered ? new Set(d.ask.lines.map((l) => l.item.id)) : null;
@@ -115,7 +115,7 @@ export function Today(): JSX.Element {
   const q = k ? saidOn(`not:pickup:${k.id}`) : null, stuck = !!q && (q.state === 'refused' || q.state === 'kept'), lost = !d.ask && !!ask && ask.state === 'refused';
   return (
     <main>
-      <Hero title={`${greeting(now.value)}, ${firstWord(d.me.name)}`} small class="ow-u-today-hero">
+      <Hero title={title} small class={cx('ow-u-today-hero', title.length > 22 && 'long')}>
         <div class="ow-u-today-owes"><Owes amount={d.owed.total} size={34} />{next && d.owed.total > 0 && <Leaf day={next.day} />}</div>
       </Hero>
       <div class={cx('su-body ow-u-today', !d.ask && !way && 'calm')}>

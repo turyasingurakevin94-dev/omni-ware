@@ -31,8 +31,8 @@ export function Went(p: { list: Waiting[]; end: End }): JSX.Element | null {
       <div class="su-card ow-u-prices-went">
         {p.list.map((w) => (
           <div key={`${w.at}${w.item ? w.item.id : ''}`}>
-            <Tile icon={w.kind === 'offer' ? 'tag' : itemIcon(w.item && w.item.icon)} tone="blue" size={44} />
-            <span><b>{w.item ? w.item.name : ''}</b>{w.price != null && (w.was != null ? <WasNow was={w.was} now={w.price} /> : <span class="mono">{money(w.price)}</span>)}</span>
+            <Tile icon={w.kind === 'offer' ? 'tag' : itemIcon(w.item)} tone="blue" size={44} />
+            <span><b>{w.item ? w.item.name : ''}</b>{w.price != null && (w.was != null ? <><WasNow was={w.was} now={w.price} />{w.from && <small> from {w.from}</small>}</> : <span class="mono">{money(w.price)}</span>)}</span>
           </div>
         ))}
       </div>

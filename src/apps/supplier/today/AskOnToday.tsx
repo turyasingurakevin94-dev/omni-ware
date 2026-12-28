@@ -36,7 +36,7 @@ export function useTrying(s: SaidNow | null): boolean {
 /** No signal: the answer as it waits here. One new price is named by its item; anything else by the slide's words. */
 function Kept(p: { ask: Ask; s: SaidNow }): JSX.Element {
   const all = answeredLines(p.ask), diff = all.filter((x) => x.word !== 'Yes'), one = diff.length === 1 && diff[0].word === 'New price' ? diff[0] : null;
-  if (one) return <NotSentYet said={p.s} lead={<Tile icon={itemIcon(one.line.item.icon)} tone="blue" size={44} />} title={one.line.item.name} sub={<WasNow was={one.line.price} now={one.price} />} />;
+  if (one) return <NotSentYet said={p.s} lead={<Tile icon={itemIcon(one.line.item)} tone="blue" size={44} />} title={one.line.item.name} sub={<WasNow was={one.line.price} now={one.price} />} />;
   return <NotSentYet said={p.s} lead={<Face who={p.ask.by} size={44} />} sub={<span class="mono">{money(all.reduce((t, x) => t + x.have * x.price, 0))}</span>} />;
 }
 

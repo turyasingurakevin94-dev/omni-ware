@@ -59,7 +59,7 @@ export interface Pickup {
   paid?: { amount: number; how: How; at: string };
   question?: Question;
 }
-export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; at: string }
+export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; /** The price holds from this many. */ from?: number; at: string }
 export interface Price {
   priceId: number;
   item: Item;

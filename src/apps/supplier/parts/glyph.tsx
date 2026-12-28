@@ -9,7 +9,7 @@
  */
 import type { JSX } from 'preact';
 import { faceOf } from '../../../core/supplier/rules.ts';
-import type { Who } from '../../../core/supplier/types.ts';
+import type { Item, Who } from '../../../core/supplier/types.ts';
 import { initials } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
@@ -47,9 +47,13 @@ export function Mark(p: { name: MarkName; size?: number; stroke?: number; class?
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class={c} dangerouslySetInnerHTML={{ __html: G[name] }} />;
 }
 
-/** The picture of an item, by the word the server gives (Item.icon). */
+/** The picture of an item: the word the server gives, else what its name says it is; a box when neither does. */
 const ITEMS: MarkName[] = ['roof', 'ridge', 'valley', 'gutter', 'screw', 'barrow', 'box', 'tag'];
-export const itemIcon = (icon?: string): MarkName => ITEMS.find((x) => x === icon) || 'box';
+const NAMED: [RegExp, MarkName][] = [[/ridge/i, 'ridge'], [/valley|flashing/i, 'valley'], [/gutter/i, 'gutter'], [/nail|screw|bolt/i, 'screw'], [/barrow/i, 'barrow'], [/sheet|roof|mabati/i, 'roof']];
+export function itemIcon(item?: Item | null): MarkName {
+  if (!item) return 'box';
+  return ITEMS.find((x) => x === item.icon) || (NAMED.find(([re]) => re.test(item.name)) || [null, 'box' as const])[1];
+}
 
 export type Tone = 'plain' | 'blue' | 'good' | 'warn' | 'bad' | 'navy' | 'white';
 export function Tile(p: { icon: MarkName; tone?: Tone; size?: number }): JSX.Element {

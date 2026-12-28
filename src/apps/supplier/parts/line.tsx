@@ -61,7 +61,7 @@ export function Line(p: LineProps): JSX.Element {
   return (
     <div class={cx('su-line', out && 'out', p.compact && 'compact')} style={{ minHeight: `${p.h || 68}px` }}>
       <button type="button" class="what" aria-label={`${p.item.name}: change it`} onClick={p.onOpen}>
-        <Tile icon={itemIcon(p.item.icon)} tone={out ? 'plain' : 'blue'} />
+        <Tile icon={itemIcon(p.item)} tone={out ? 'plain' : 'blue'} />
         <span><b>{p.item.name}</b><span class="fig"><span class="mono">{p.fig}</span>{(!out || p.compact) && <Mark name="edit" size={15} stroke={2.5} />}{p.after && <small>{p.after}</small>}</span></span>
       </button>
       {p.right || <Switch name={p.item.name} on={p.word} words={p.words || ['Yes', 'Out']} state={p.state} compact={p.compact} onPick={p.onPick} />}
@@ -98,7 +98,7 @@ export function Editor(p: EditorProps): JSX.Element {
   const out = p.word === 'Out';
   return (
     <section class="su-editor" aria-label={p.item.name}>
-      <div class="name"><Tile icon={itemIcon(p.item.icon)} tone={out ? 'plain' : 'blue'} /><b>{p.item.name}</b></div>
+      <div class="name"><Tile icon={itemIcon(p.item)} tone={out ? 'plain' : 'blue'} /><b>{p.item.name}</b></div>
       {!p.plain && <Switch wide name={p.item.name} on={p.word} words={p.words || ['Yes', 'Out']} onPick={(o) => p.onPick && p.onPick(o)} />}
       {!out && <div class="boxes">{p.fields.map((f) => {
         const on = f.key === p.focus;

@@ -121,6 +121,16 @@ Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplie
 
 ## 5. Changes the other apps need (for their sessions)
 
+**What the server gives them (0198, the contract in `docs/spec/04-screens-supplier-data.md`)**
+- `supplier.proposal` is now `supplier.priced`; Sourcing's push route needs the new kind. `decide_supplier_price(id, yes)` answers a price or an offer; a Yes to a new item only answers, listing it is its own step.
+- `suppliers_in_app(shop)` says who has the app and whether their phone takes pushes: push when it does, WhatsApp when not.
+- A supplier's new price reaches the Buyer as `short` with the detail in `changes`. Stops become `collecting` at Set off. Cash written on the stop at the stall says Paid at once.
+- `answer_supplier_question(id, corrected, now)` records the answer to a Not right (Buyer, Accounts; push kind `supplier.question`). It does not change the bill: correct the bill first.
+- Accounts keeps the transaction number in `cash_txns.ref`, or the supplier sees none.
+- Asking about many prices is one update of `prices.last_asked_at`: one push.
+
+**Sales and Sourcing**: an item typed by hand reaches the supplier as typed ("Gate for …"). A customer's name must not go in an item's name: say so where an item is typed, or keep the note apart from the name.
+
 **Buyer**
 1. Replies: show the supplier's own answer (Yes · Short · 40 of 60 · Out · New price 27,000), per line, with "Their app · 09:17". Short and Out touch only their own lines; Short offers "Take 40" and "Find 20 more". The pill "Not found" on a reply becomes **Out**.
 2. **Ask** and **Ask again** send the push when the supplier is in the app; WhatsApp with the link when not.

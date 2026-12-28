@@ -31,6 +31,8 @@ effect(() => {
     } else if (!h && shown) { shown = ''; toast.hide('held'); }
   });
 });
+// Signed out: nothing of theirs stays on the screen.
+effect(() => { if (phase.value === 'pin') untracked(() => toast.hide()); });
 effect(() => { const w = wentNow.value; if (w) untracked(() => toast.show(w.words, { sub: hasIt(w.who) })); });
 
 function TabBar(): JSX.Element {

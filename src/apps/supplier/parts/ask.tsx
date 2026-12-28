@@ -18,7 +18,7 @@ export const askTitle = (who: Who, again = false): string => `${who.name} asks${
 export const askSub = (who: Who, n: number, word: string): string => `${who.job} · ${counted(n, word)}`;
 
 /** How long they have waited; past 20 minutes it is solid. */
-export const Waited = (p: { mins: number }): JSX.Element => <span class={cx('su-waited', p.mins >= SLOW_MIN && 'slow')}><Mark name="clock" size={16} stroke={2.3} />{p.mins} min</span>;
+export const Waited = (p: { mins: number }): JSX.Element => <span class={cx('su-waited', p.mins >= SLOW_MIN && 'slow')}><Mark name="clock" size={16} stroke={2.3} />{p.mins ? `${p.mins} min` : 'now'}</span>;
 
 export function AskHead(p: { who: Who; title: string; sub: string; mins?: number; onClose?: () => void }): JSX.Element {
   return (

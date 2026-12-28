@@ -40,3 +40,7 @@
 .ow-u-prices-field { width: 100%; min-height: 60px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; color: var(--ink); padding: 8px 14px; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 1px; } .ow-u-prices-field.on { border: 2px solid var(--navy); padding: 7px 13px; }
 .ow-u-prices-field > span { font-size: 12px; font-weight: 600; color: var(--ink-soft); } .ow-u-prices-field input { width: 100%; padding: 0; border: 0; outline: none; background: none; } .ow-u-prices-field :is(input, b) { font-family: inherit; font-size: 19px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .ow-u-prices-field b.mono { height: 34px; font-family: var(--mono); font-size: 26px; font-weight: 600; display: flex; align-items: center; gap: 4px; } .ow-u-prices-field i { width: 2px; height: 28px; background: var(--navy); }
+
+/* A long name takes a second line: its end is what tells two items apart. A price with a unit lets its age go under it. */
+:is(.ow-u-prices-tab, .ow-u-prices-sheet) :is(.su-line b, .su-editor .name b, .ow-u-prices-went > div > span > b, .ow-u-prices-no b) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ow-u-prices-list .su-line .fig { flex-wrap: wrap; row-gap: 0; }

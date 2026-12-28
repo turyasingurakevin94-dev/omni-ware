@@ -18,7 +18,7 @@ import { Fig, Went } from './bits.tsx';
 import { Counts, Find, find, ListHead, openOffer, Rows, show } from './List.tsx';
 import { ItemStuck } from './ItemSheet.tsx';
 import { allPrices, findIn, lineWords, withSourcing } from './rules.ts';
-import { asIs, canRetry, lastSaid, onPrices, saidOf, seeItem, send, shownAgain } from './said.ts';
+import { asIs, canRetry, lastSaid, notThere, onPrices, saidOf, seeItem, send, shownAgain } from './said.ts';
 import { Kept, Refused, Told } from './trouble.tsx';
 
 function PricesAsked(p: { day: SupplierDay; ask: PriceAsk }): JSX.Element {
@@ -72,7 +72,7 @@ export function PricesTab(p: { params: Params }): JSX.Element {
   const items = saidOf('item').filter((x) => !!shownAgain<boolean>(x, canRetry(x) || null)), refs = items.map((x) => x.say.ref);
   const asks = d.itemAsks.filter((a) => !refs.includes(a.ref));
   const whole = !!p.params.all || (!ask && !d.itemAsks.length && !items.length), n = priceCounts(d).all;
-  const at = withSourcing(d, onPrices().filter((x) => x.state === 'kept').map((x) => x.at));
+  const at = withSourcing(d, onPrices().filter(notThere).map((x) => x.at));
   const list = whole ? findIn(order, show.value, find.value) : order.slice(0, 2);
   return (
     <main>

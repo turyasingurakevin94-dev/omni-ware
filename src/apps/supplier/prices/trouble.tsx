@@ -27,7 +27,7 @@ export function Kept(p: { day: SupplierDay }): JSX.Element | null {
     <div class="ow-u-prices-kept">
       {l.map((x) => {
         const w = keptWords(p.day, x.say, x.words, x.say.kind === 'item' ? seenItem(x.say.ref) : undefined);
-        return <NotSentYet key={x.key} said={x} title={w.title} sub={w.sub} lead={w.item ? <Tile icon={w.item.icon === 'tag' ? 'tag' : itemIcon(w.item.icon)} tone={w.out ? 'plain' : 'blue'} size={44} /> : <Face who={p.day.team.Sourcing} size={44} />} />;
+        return <NotSentYet key={x.key} said={x} title={w.title} sub={w.sub} lead={w.item ? <Tile icon={w.item.icon === 'tag' ? 'tag' : itemIcon(w.item)} tone={w.out ? 'plain' : 'blue'} size={44} /> : <Face who={p.day.team.Sourcing} size={44} />} />;
       })}
     </div>
   );

@@ -69,7 +69,7 @@ type Pickup = { id: string; by: Who; steps: { yes: string; coming?: string; read
                 pays: 'cash' | 'later'
                 lines: { item: Item; asked: number; ready?: number; collected?: number; checkedIn?: number; price: number }[]
                 paid?: { amount: number; how: 'Cash' | 'Mobile' | 'Bank'; at: string }; question?: Question }
-type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; at: string }
+type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; from?: number; at: string }
 type Price = { priceId: number; item: Item; price: number; day: string; out: boolean
                from?: { qty: number; price: number }; saved?: { was: number; at: string }; waiting?: { price: number } }
 type Money = { bills: Bill[]; paid: Payment[]; months: { month: string; amount: number }[]; left: Left | null
@@ -100,6 +100,8 @@ type Done = { pickupId: string; item: Item; qty: number; of: number; amount: num
 | `who` on a used or old code answers the same with `old: true`, not an error | The Open screen names who to ask for a new PIN |
 | `ask_pin` takes `{phone}` or `{code}` | With an old link there is no number on the phone yet |
 | The code after `#` is 16 or more of `A-Z a-z 0-9 _ -` | So it is never taken for a page or a push |
+| One item on two orders at two prices is two lines, in `ask.lines` and `Pickup.lines`. The first has the item's own id, the next `id@price`; send back the `item.id` you were given | A plain Yes keeps each order at its own price, and the total shown is the total recorded. One line at the higher price raised the other order |
+| Every line of an ask must be answered, with a `have` we can read; a price is a real number from 1 to 1,000,000,000 | A line left out or garbled was taken as a full yes |
 | A push carries `data {kind, ref?, id?, about?, answer?}` and `actions [{id, label}]` | `ref` is the ask; `id` the pickup, bill or payment; `about` what a question was on. The quick button's `id` is `yes`, `same` or `ready`, its label the slide's words: it is sent only if the answer still reads the same, else the app opens |
 
 `Bill.no` is the number on the supplier's own paper when Accounts typed one, else our own number without "PINV-".

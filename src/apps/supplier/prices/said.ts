@@ -38,3 +38,6 @@ const asked = new Map<string, ItemAsk>();
 /** An answer names the ask only by its ref; the item's name is kept from when it was on the screen. */
 export const seeItem = (a: ItemAsk): void => { asked.set(a.ref, a); };
 export const seenItem = (ref: string): ItemAsk | undefined => asked.get(ref);
+
+/** Only on this phone: kept with no signal, or refused before and going again. What waits its Undo is drawn as sent (the board). */
+export const notThere = (x: SaidNow): boolean => x.state === 'kept' || (x.state === 'sending' && shown.has(x.key));

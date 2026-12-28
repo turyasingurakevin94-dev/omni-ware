@@ -43,7 +43,7 @@ function Top(p: { d: SupplierDay; k: Pickup }): JSX.Element {
 }
 
 const Head = (p: { l: PickupLine; size: number; children?: JSX.Element | false }): JSX.Element => (
-  <div class="ow-u-pickup-item"><Tile icon={itemIcon(p.l.item.icon)} tone="blue" size={p.size} /><span><b>{p.l.item.name}</b><small class="mono">{`${money(p.l.price)} each`}</small></span>{p.children}</div>
+  <div class="ow-u-pickup-item"><Tile icon={itemIcon(p.l.item)} tone="blue" size={p.size} /><span><b>{p.l.item.name}</b><small class="mono">{`${money(p.l.price)} each`}</small></span>{p.children}</div>
 );
 
 /** One cell a piece, in tens, so 56 can be counted. */
@@ -54,9 +54,11 @@ function Cells(p: { have: number; asked: number }): JSX.Element {
 
 /** How many of it are ready: one less, one more, or typed. */
 function Setter(p: { l: PickupLine; v: number; text: string | null; onSet: (n: number) => void; onType: () => void }): JSX.Element {
-  const { l, v } = p, typing = p.text != null, miss = l.asked - v, blank = p.text === '';
+  const { l, v } = p, typing = p.text != null, miss = l.asked - v, blank = p.text === '', box = useRef<HTMLElement>(null);
+  // The line being typed, clear of the pad.
+  useEffect(() => { if (typing && box.current) box.current.scrollIntoView({ block: 'nearest' }); }, [typing]);
   return (
-    <section class="su-card ow-u-pickup-set">
+    <section ref={box} class="su-card ow-u-pickup-set">
       <Head l={l} size={48}>{!blank && miss > 0 && <span class={cx('chip', !v && 'out')}>{v ? `Short · ${miss}` : <><Mark name="ban" size={16} stroke={2.6} />Out</>}</span>}</Head>
       <div class="set">
         <button type="button" aria-label="One less" disabled={v <= 0} onClick={() => p.onSet(v - 1)}><Mark name="minus" size={26} stroke={2.4} /></button>

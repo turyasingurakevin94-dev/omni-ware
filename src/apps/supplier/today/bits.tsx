@@ -38,7 +38,7 @@ export function AnsweredRow(p: { a: Answered; by: Who }): JSX.Element {
   const { line: l, word, have, price } = p.a;
   return (
     <div class="ow-u-today-said">
-      <Tile icon={itemIcon(l.item.icon)} tone={word === 'Out' ? 'plain' : 'blue'} size={44} />
+      <Tile icon={itemIcon(l.item)} tone={word === 'Out' ? 'plain' : 'blue'} size={44} />
       <span class="w"><b>{l.item.name}</b>{word === 'New price' ? <WasNow was={l.price} now={price} /> : <small class="mono">{word === 'Short' ? `${have} of ${l.qty}` : l.qty}</small>}</span>
       {word === 'New price' ? <WithWho who={[p.by]} /> : word === 'Out' ? <Chip tone="out" icon="ban">Out</Chip> : word === 'Short' ? <Chip tone="warn" icon="minus">Short</Chip> : <Chip tone="good" icon="check">Yes</Chip>}
     </div>
@@ -47,7 +47,7 @@ export function AnsweredRow(p: { a: Answered; by: Who }): JSX.Element {
 
 /** Dropped from the ask. */
 export function GoneLine(p: { n: Notice }): JSX.Element {
-  return <div class="ow-u-today-gone"><Tile icon={itemIcon(p.n.item?.icon)} /><b>{p.n.item?.name}</b><Chip tone="blue" icon="ban">Not needed</Chip></div>;
+  return <div class="ow-u-today-gone"><Tile icon={itemIcon(p.n.item)} /><b>{p.n.item?.name}</b><Chip tone="blue" icon="ban">Not needed</Chip></div>;
 }
 export function NotTodayCard(p: { n: Notice; by: Who }): JSX.Element {
   const { n } = p, day = n.day as string;

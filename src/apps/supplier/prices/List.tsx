@@ -26,7 +26,7 @@ export const find = signal('');
 
 export function Counts(p: { day: SupplierDay }): JSX.Element {
   const n = priceCounts(p.day);
-  const one = (id: Show, v: number, w: string) => <button type="button" class={cx('ow-u-prices-count', id)} aria-pressed={show.value === id} aria-label={`${v} ${w}: show only these`} onClick={() => { show.value = show.value === id ? '' : id; }}><i /><b class="mono">{v}</b>{w}</button>;
+  const one = (id: Show, v: number, w: string) => <button type="button" class={cx('ow-u-prices-count', id)} disabled={!v && show.value !== id} aria-pressed={show.value === id} aria-label={`${v} ${w}: show only these`} onClick={() => { show.value = show.value === id ? '' : id; }}><i /><b class="mono">{v}</b>{w}</button>;
   return <div class="ow-u-prices-counts">{one('have', n.have, 'Have it')}{one('out', n.out, 'Out')}</div>;
 }
 export const Find = (): JSX.Element => <Search tone="navy" class="ow-u-prices-find" placeholder="Find an item" label="Find an item" value={find.value} onInput={(v) => { find.value = v; }} onClear={() => { find.value = ''; }} />;

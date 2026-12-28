@@ -43,7 +43,7 @@ export function ahead(day: SupplierDay, s: Say, now: number): SupplierDay {
       const p = row(s.priceId);
       if (!p) return day;
       p.waiting = { price: s.price };
-      wait({ kind: 'price', with: src, item: p.item, was: p.price, price: s.price, at });
+      wait({ kind: 'price', with: src, item: p.item, was: p.price, price: s.price, ...(s.from && s.from > 1 ? { from: s.from } : {}), at });
       return d;
     }
     case 'item': {

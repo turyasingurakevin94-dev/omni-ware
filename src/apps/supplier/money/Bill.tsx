@@ -56,7 +56,7 @@ function Paper(p: { b: Bill }): JSX.Element {
   const b = p.b, of = pieces(b), one = b.lines.length === 1, sub = `${b.came ? 'Came' : 'Bill'} ${dayLabel(b.day)}`;
   return (
     <section class={cx('su-card ow-u-money-paper', !one && 'many')}>
-      {b.lines.map((l, i) => <div class="ow-u-money-item" key={`${l.item.id}:${i}`}><Tile icon={itemIcon(l.item.icon)} tone="blue" size={one ? 44 : 40} /><span class="w"><b>{l.item.name}</b>{one && <small>{sub}</small>}</span><span class="x mono">{count(l.qty)} × {money(l.price)}</span></div>)}
+      {b.lines.map((l, i) => <div class="ow-u-money-item" key={`${l.item.id}:${i}`}><Tile icon={itemIcon(l.item)} tone="blue" size={one ? 44 : 40} /><span class="w"><b>{l.item.name}</b>{one && <small>{sub}</small>}</span><span class="x mono">{count(l.qty)} × {money(l.price)}</span></div>)}
       {b.came && of > 0 && (
         <>
           <Cells of={of} done={b.came.qty} unit={one ? b.lines[0].item.unit : undefined} />

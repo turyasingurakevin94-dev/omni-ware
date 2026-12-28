@@ -77,7 +77,7 @@ function GoodsLeft(p: { l: Left }): JSX.Element {
   );
 }
 function LeftCard(p: { i: LeftItem }): JSX.Element {
-  const i = p.i, icon = itemIcon(i.item.icon);
+  const i = p.i, icon = itemIcon(i.item);
   return (
     <section class="su-card ow-u-money-goods">
       <div class="ow-u-money-item"><Tile icon={icon} size={44} /><span class="w"><b>{i.item.name}</b><small>{count(i.came)} since {shortDay(dayLabel(i.since))}</small></span><span class="x"><strong>{count(i.sold)} sold</strong> <span class="mono">× {money(i.price)}</span></span></div>

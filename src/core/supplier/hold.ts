@@ -34,7 +34,7 @@ export interface SaidNow {
   /** gone, changed, moved, decided (S10): trying again cannot help. '' for anything else. */
   code: string;
 }
-interface Args { said: Said; words: string; who: string; at: number }
+interface Args { said: Said; words: string; who: string; at: number; code?: string }
 type Left = Pick<HeldLeft, 'all' | 'add' | 'drop'>;
 
 export interface AnswersPorts {
@@ -75,7 +75,8 @@ export class Answers {
     this.p = p;
     this.held = p.held || new Held();
     // A login that ran out keeps the answer on the phone: it goes after they sign in again.
-    const send = (_kind: string, a: unknown) => p.send((a as Args).said).catch((e) => { throw isDataError(e) && e.kind === 'signed-out' ? dataError('offline', e.message) : e; });
+    // Refused for good (a code): it is kept with the answer, so a reload still knows asking again cannot help.
+    const send = (_kind: string, a: unknown) => p.send((a as Args).said).catch((e) => { if (isDataError(e) && e.kind === 'refused') (a as Args).code = e.code; throw isDataError(e) && e.kind === 'signed-out' ? dataError('offline', e.message) : e; });
     this.box = new Outbox(p.store, send, p.now, { scopeOf: (_k, a) => scopeOf((a as Args).said), readsOk: p.readsOk });
     this.box.onChange((l) => { this.kept = l; this.tell(); });
     this.box.onSent((id, day) => { const k = this.kept.find((x) => x.id === id); if (k) this.went(this.ofKept(k), day as SupplierDay); });
@@ -109,6 +110,7 @@ export class Answers {
     const said = { ...say, key: newKey() } as Said, a: Args = { said, words, who, at: this.p.now() };
     // Said again on the same thing: what was refused there is answered by this one.
     this.mine.filter((x) => x.state === 'refused' && scopeOf(x.say) === scopeOf(say)).forEach((x) => this.forget(x.key));
+    this.kept.filter((k) => k.state === 'refused' && scopeOf((k.args as Args).said) === scopeOf(say)).forEach((k) => { void this.box.discard(k.id); });
     if (this.p.left) this.leftIds.set(said.key, this.p.left.add('say', [a], a.at));
     this.held.hold({ label: words, send: () => this.send(a), undo: () => this.forget(said.key) });
     this.put({ key: said.key, say, words, who, at: a.at, state: 'held', until: this.held.current ? this.held.current.until : a.at, why: '', code: '' });
@@ -162,7 +164,7 @@ export class Answers {
 
   private ofKept(k: Kept): SaidNow {
     const a = k.args as Args, { key, ...say } = a.said;
-    return { key, say: say as Say, words: a.words, who: a.who, at: a.at, state: k.state, until: 0, why: k.reason, code: '' };
+    return { key, say: say as Say, words: a.words, who: a.who, at: a.at, state: k.state, until: 0, why: k.reason, code: k.state === 'refused' ? a.code || '' : '' };
   }
   private went(x: SaidNow, day: SupplierDay): void { this.dayFns.forEach((fn) => fn(day, x)); }
   private put(x: SaidNow): void { this.mine = [...this.mine.filter((y) => y.key !== x.key), x]; this.tell(); }

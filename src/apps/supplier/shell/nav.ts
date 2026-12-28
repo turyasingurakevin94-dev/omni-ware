@@ -9,6 +9,6 @@ import { route, type Tab } from './routes.ts';
 
 export type { Params, ScreenDef, Tab };
 
-const s = createStack({ key: 'ow-supplier-view', home: 'today', kindOf: (id) => route(id)?.kind ?? null });
+const s = createStack({ key: 'ow-supplier-view', home: 'today', keepUnder: true, kindOf: (id) => route(id)?.kind ?? null });
 
 export const { nav, stack, top, under, isSheet, barTab, showTabBar, register, screen } = s;
