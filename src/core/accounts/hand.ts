@@ -133,11 +133,13 @@ export function week(b: Lines, day: Day, today: Day): { day: Day; mark: DayMark 
     .map((d) => ({ day: d, mark: isClosed(b, d) ? 'closed' : d === today ? 'now' : d > today ? 'none' : dayRow(b, d) || b.lines.some((l) => l.day === d) ? 'open' : 'none' }));
 }
 
-/** Earlier days left open, oldest first: those after the last close. With no day ever closed, only the latest. */
+/** Earlier days left open, oldest first: those after the last close, and any day opened again
+ * (it keeps its count but has no close), however old. With no day ever closed, only the latest. */
 export function notClosed(b: Lines, today: Day): Day[] {
   const used = [...new Set([...b.days.map((d) => d.day), ...b.lines.map((l) => l.day)])].filter((d) => d < today).sort();
   const last = used.filter((d) => isClosed(b, d)).pop();
-  return last ? used.filter((d) => d > last) : used.slice(-1);
+  const again = (d: Day) => { const r = dayRow(b, d); return !!r && r.closedAt == null && r.counted != null; };
+  return last ? used.filter((d) => d > last || again(d)) : used.filter((d, i) => i === used.length - 1 || again(d));
 }
 
 /** A split that is nothing at all. */
