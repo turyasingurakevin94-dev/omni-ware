@@ -152,7 +152,7 @@ const books = { paymentAsks: [
   { id: 'pa-cust', orderId: null, customerId: 'C002' },
   { id: 'pa-none', orderId: null, customerId: null },
 ] };
-const WANT = { orderId: '552', quote: '552', id: '101' };
+const WANT = { orderId: '552', quote: '552', id: '101', customerId: 'C002' };
 for (const k of sales) {
   const key = P.PUSHES[k].key, has = P.routeOf({ kind: k, [key]: k === 'payment.ask.decided' ? 'pa-order' : WANT[key] }, books);
   const bare = P.routeOf({ kind: k }, null);

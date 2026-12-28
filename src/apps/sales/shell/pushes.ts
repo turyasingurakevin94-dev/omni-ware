@@ -78,6 +78,8 @@ export const PUSHES: Record<string, PushOpen> = {
   'chat.note': chat,
   'chat.reply_by_other': chat,
   'customer.changed': { key: 'id', open: (v) => (v ? route('customers/customer', { id: v }) : route('customers')) },
+  /** Sourcing found we sell it (0194 send_to_sales): the client's page, or Sell for a walk-in. */
+  'client.wants': { key: 'customerId', open: (v) => (v ? route('customers/customer', { id: v }) : route('sell')) },
 };
 
 /** The page a push opens, or null for a kind the app has no page for. */

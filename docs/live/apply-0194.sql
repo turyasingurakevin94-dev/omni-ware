@@ -87,7 +87,7 @@ begin
     shape := shape || 'prices_ow_cost_up (0194)'::text; end if;
   if to_regprocedure('supplier_proposals_ow_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('supplier_proposals_ow_push()')) is distinct from '34412328bcdf3de2c728763a2e615932' then
     shape := shape || 'supplier_proposals_ow_push (0194)'::text; end if;
-  if to_regprocedure('send_to_sales(uuid, text, numeric, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) is distinct from '3bc84bcd13d342adabe7b1273af05093' then
+  if to_regprocedure('send_to_sales(uuid, text, numeric, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) is distinct from 'eb893ad8d10428c98c3f45669e5bebb2' then
     shape := shape || 'send_to_sales (0194)'::text; end if;
   if array_length(shape, 1) is not null then
     raise exception 'Not run: % changed since its migration. Compare it with the repo before going on.', array_to_string(shape, '; ');
@@ -182,7 +182,7 @@ begin
     shape := shape || 'prices_ow_cost_up (0194)'::text; end if;
   if to_regprocedure('supplier_proposals_ow_push()') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('supplier_proposals_ow_push()')) is distinct from '34412328bcdf3de2c728763a2e615932' then
     shape := shape || 'supplier_proposals_ow_push (0194)'::text; end if;
-  if to_regprocedure('send_to_sales(uuid, text, numeric, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) is distinct from '3bc84bcd13d342adabe7b1273af05093' then
+  if to_regprocedure('send_to_sales(uuid, text, numeric, text, text)') is not null and (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) is distinct from 'eb893ad8d10428c98c3f45669e5bebb2' then
     shape := shape || 'send_to_sales (0194)'::text; end if;
   if array_length(shape, 1) is not null then
     raise exception 'Not run: % changed since its migration. Compare it with the repo before going on.', array_to_string(shape, '; ');
@@ -776,8 +776,8 @@ begin
   perform ow_push(p_shop, 'client.wants', cname || ' wants ' || pname,
     trim_scale(greatest(coalesce(n, 0), 0))::text || ' on the shelf',
     taker, case when taker is null then 'quote.make' end, null,
-    jsonb_strip_nulls(jsonb_build_object('table', 'products', 'id', p_product_id, 'variantIdx', p_variant_idx,
-      'customerId', nullif(p_customer_id, ''), 'customerName', nullif(btrim(coalesce(p_customer_name, '')), ''))),
+    jsonb_build_object('table', 'products', 'id', p_product_id, 'variantIdx', p_variant_idx,
+      'customerId', nullif(p_customer_id, ''), 'customerName', nullif(btrim(coalesce(p_customer_name, '')), '')),
     'wants:' || coalesce(nullif(p_customer_id, ''), lower(coalesce(btrim(p_customer_name), ''))) || ':' || ow_stock_key(p_product_id, p_variant_idx) || ':' || ow_today());
   return jsonb_build_object('ok', true, 'to', coalesce(taker::text, 'quote.make'));
 end $$;
@@ -882,5 +882,5 @@ select m, case when ok then 'ok' else 'MISSING' end from (values
   ('0194 ow_lead_askers', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('ow_lead_askers(uuid, jsonb)')) = '5a51b70c4d194a6cd7799fe886f9d181'),
   ('0194 prices_ow_cost_up', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('prices_ow_cost_up()')) = 'b331734b87117a2e8e1f9f437faace31'),
   ('0194 supplier_proposals_ow_push', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('supplier_proposals_ow_push()')) = '34412328bcdf3de2c728763a2e615932'),
-  ('0194 send_to_sales', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) = '3bc84bcd13d342adabe7b1273af05093')
+  ('0194 send_to_sales', (select md5(translate(p.prosrc, chr(32) || chr(9) || chr(13) || chr(10), '')) from pg_proc p where p.oid = to_regprocedure('send_to_sales(uuid, text, numeric, text, text)')) = 'eb893ad8d10428c98c3f45669e5bebb2')
 ) as t(m, ok);

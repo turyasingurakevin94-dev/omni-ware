@@ -577,8 +577,8 @@ begin
   perform ow_push(p_shop, 'client.wants', cname || ' wants ' || pname,
     trim_scale(greatest(coalesce(n, 0), 0))::text || ' on the shelf',
     taker, case when taker is null then 'quote.make' end, null,
-    jsonb_strip_nulls(jsonb_build_object('table', 'products', 'id', p_product_id, 'variantIdx', p_variant_idx,
-      'customerId', nullif(p_customer_id, ''), 'customerName', nullif(btrim(coalesce(p_customer_name, '')), ''))),
+    jsonb_build_object('table', 'products', 'id', p_product_id, 'variantIdx', p_variant_idx,
+      'customerId', nullif(p_customer_id, ''), 'customerName', nullif(btrim(coalesce(p_customer_name, '')), '')),
     'wants:' || coalesce(nullif(p_customer_id, ''), lower(coalesce(btrim(p_customer_name), ''))) || ':' || ow_stock_key(p_product_id, p_variant_idx) || ':' || ow_today());
   return jsonb_build_object('ok', true, 'to', coalesce(taker::text, 'quote.make'));
 end $$;

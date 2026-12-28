@@ -139,6 +139,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `order.cancelled` | the salesperson, and the yard (`order.pick`) when it was packing | the Manager cancelled it (0177) | ✓ Sales (new Sales: `orders/order`); ✗ the yard |
 | `order.cancel.ask.decided` | who asked | the Manager said no, the order was voided another way, or it was invoiced first (0181) | ✓ (new Sales: `orders/order`, by the ask's `quote`) |
 | `customer.changed` | the salesperson who last sold to them | the Manager edited the customer (0158) | ✓ (new Sales: `customers/customer`) |
+| `client.wants` | the client's own salesperson (else `quote.make`) | Sourcing found we already sell what the client asked for: Send to Sales (0194 `send_to_sales`) | ✓ (new Sales: `customers/customer`, a walk-in opens `sell`) |
 | `trip.short` | the salesperson (or `quote.make`) | a trip came back short for an order | ✓ (new Sales: `orders/order`) |
 | `order.buying` | Buyer (`trip.plan`) | an order entered Buying (0131) | ✓ |
 | `supplier.answered` | Buyer (`supplier.confirm`) | a supplier answered in its app (0133) | ✓ |
