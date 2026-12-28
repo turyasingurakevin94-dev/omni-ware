@@ -153,7 +153,7 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 
 **Functions:** those §2 marks NEW, wider, mended, one split or by order, plus a key column on every money write, `cash_txns.ref` (unique per account, so a transaction ID books once), delivery and order ids on bills, and the closed-day guard for everyone.
 
-## 5. What each other app changes (for their own sessions, after approval)
+## 5. What each other app changes (for their own sessions; approved 28 Dec 2026)
 
 | App | Change |
 |---|---|
@@ -166,9 +166,9 @@ No shilling is booked in two places. A function marked NEW, wider or mended is p
 | **Supplier** | "When the shop records your bill, it shows here" |
 | **Console** | retire its own way of paying a claim (index.html:89773) |
 
-## 6. For Kevin
+## 6. Kevin's answers
 
-Each is drawn with the suggested answer.
+**Approved 28 Dec 2026** with the canvas: every suggested answer below is now the rule.
 
 | # | Question | Suggested |
 |---|---|---|
