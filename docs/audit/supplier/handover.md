@@ -22,7 +22,7 @@ One word per hand-off, the same on both sides. **(new)** = nothing is sent today
 | 8 | Denis, Buyer: puts the pickup off | **Not today** | `supplier.pickup` **(new)** Not today · Iron sheet G28 60 | nothing | nothing waits | A phone call, or nothing |
 | 9 | Denis, Buyer: loads and pays at the stall | **Collected · Paid** | `supplier.collected` **(new)** Collected 56 · Paid 2,128,000 · Cash | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · how much · paid 2,128,000 | Nothing |
 | 10 | Musa, Store: counts it into the yard | **Checked in** | `supplier.checked_in` **(new)** Checked in · 56 · agrees | nothing · Not right | Denis: `supplier.question` **(new)** Namanve Sheets · Not right · how many · 56 checked in | The app shows Denis's count and calls it the shop's |
-| 11 | Ruth, Manager: sends an extra back | **Goes back to you** | `supplier.goes_back` **(new)** Goes back to you · 2 Ridge cap 3 m · next trip | nothing | nothing waits | A phone call |
+| 11 | Ruth, Manager: sends an extra back | **Goes back to you** | `supplier.goes_back` **(new)** Goes back to you · 2 pcs Ridge cap 3 m · next trip | nothing | nothing waits | A phone call |
 | 12 | Moses, Sourcing: checks prices | **Asked** | `supplier.prices.ask` **(new)** Moses asks · 3 prices | slide · All same | Moses: `supplier.priced` *(new words)* Namanve Sheets · All same · 3 | WhatsApp; the app picks its own 3 and tells nobody “still” |
 | 13 | Moses, Sourcing: one has changed | **New price** | the same ask | tap · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Valley gutter 2.4 m 43,000 (41,000) | Pushes Moses; his app has no screen for it |
 | 27 | The supplier: is cheaper for many | **New price** | — | slide · New price | Moses: `supplier.priced` *(new words)* Namanve Sheets · New price · Flashing 2.4 m 17,500 from 20 | Pushes Moses; his app has no screen for it |
@@ -61,7 +61,7 @@ Moses send today, with the link that opens the same ask. The shop's button is on
 What the shop says to them: Asked · Asked again · Not needed · Coming · Not today · Collected · Checked in · Goes back to you ·
 Price saved · Old price kept · Listed · Not listed · Bill 2207 (never PINV-0405) · due Sat 24 Oct · late 3 days · Paid · Cash / Mobile / Bank · Taken off · Goods left with us.
 
-Small words that sit beside those and name no new state: With Denis, With Esther (who has it now), Have it / Out (the switch on an item), Fewer (sets how many
+Small words that sit beside those and name no new state: With Denis, With Esther (who has it now), Have it / Out (the switch on an item), Total, With Mukasa (what the shop still has to answer), How many / How much / Price / Pay day / Item / Not in the bank (the reasons behind Not right), Answer (what comes back), Fewer (sets how many
 are Ready), On the shelf / Sold (goods left with us), Agrees (the counts are level), and Wrong PIN, PIN locked, This link is old (coming in).
 A count is "Collected · 56" from Musa, and "Checked in · 56" from the yard; never "Counted at the shop" for Musa's figure.
 
@@ -126,8 +126,8 @@ Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplie
 4. Not right from a supplier: one row in Needs you, answered with Corrected or Kept as it was.
 
 **Sourcing**
-1. A supplier's answer lands on its own row under Waiting on others: **All same** clears it; **New price** opens the price sheet filled in, Save or Keep the old price. Both count to today's prices.
-2. Offers: a row in Clean-up, "Namanve Sheets · Offers Flashing 3 m · 21,000", List or No.
+1. A supplier's answer lands on its own row under Waiting on others: **All same** clears it; **New price** opens the price sheet filled in, Save (they see Price saved) or Keep the old price (Old price kept). Both count to today's prices.
+2. Offers: a row in Clean-up, "Namanve Sheets · Offers Flashing 3 m · 21,000", List (they see Listed) or No (Not listed).
 3. Suppliers → one: **Invite to the app**, **Send a new PIN** (if Q1 is yes). "They don't have it" becomes **Out**.
 4. **Ask on WhatsApp** becomes **Ask**, sent as a push when the supplier is in the app.
 

@@ -31,7 +31,7 @@ def owes_hero(greet):
     return k.hero(k.hello(greet, "Sat 17 Oct").replace("font-size: 24px", "font-size: 23px", 1), row(grow(k.over("Mukasa owes you"), k.big(n(day.owed), 34), gap=2), leaf(day.BILL["due"]), a="flex-end"), extra="padding-bottom: 16px; gap: 10px")
 
 
-def chain(done=0, now=None, times=(), extra=""): return card(pt.steps(done, now, times), extra, pad="10px 4px 9px")
+def chain(done=0, now=None, times=(), extra=""): return card(pt.steps(done, now, times), extra, pad="13px 2px 11px")
 AT = [ANSWERED, P["off"], P["ready_at"], P["got_at"], P["checked"]]
 def trip(done): return pt.steps(done, done - 1, AT[:done], True)
 def dark_btn(icon, label): return k.round_btn(icon, "dark", 44, label)
@@ -53,25 +53,25 @@ def brand():
 # ── 1 · open ─────────────────────────────────────────────────────────────────
 def day_step(lead, a, sub, end, last=False):
     """One step of what this app does; a line joins it to the next, so it reads as a sequence, not as news."""
-    ln = "" if last else f'<span style="position: absolute; left: 35px; top: 66px; height: 34px; border-left: 2.5px dashed {MINT}"></span>'
-    return f'<div style="position: relative; border-radius: 20px; background: {NAVY2}; padding: 14px 16px 14px 12px; display: flex; align-items: center; gap: 14px; height: 78px; box-sizing: border-box">{lead}{grow(txt(a, 18, 700, "#fff"), txt(sub, 13, 600, ON) if sub else "", gap=1)}{end}{ln}</div>'
-dot = lambda c, icon: f'<span style="width: 48px; height: 48px; flex: none; border-radius: 999px; background: {c}; color: {NAVY}; display: flex; align-items: center; justify-content: center">{ic(icon, 25, 2.4)}</span>'
+    ln = "" if last else f'<span style="position: absolute; left: 33px; top: 56px; height: 24px; border-left: 2.5px dashed {MINT}"></span>'
+    return f'<div style="position: relative; border-radius: 20px; background: {NAVY2}; padding: 0 12px; display: flex; align-items: center; gap: 12px; height: 64px; box-sizing: border-box">{lead}{grow(txt(a, 17, 700, "#fff", "white-space: nowrap"), txt(sub, 13, 600, ON), gap=0)}{end}{ln}</div>'
+dot = lambda c, icon: f'<span style="width: 44px; height: 44px; flex: none; border-radius: 999px; background: {c}; color: {NAVY}; display: flex; align-items: center; justify-content: center">{ic(icon, 25, 2.4)}</span>'
 said = lambda w, i="check": f'<span style="height: 36px; min-width: 87px; box-sizing: border-box; justify-content: center; padding: 0 12px 0 9px; border-radius: 999px; background: rgba(111,220,176,.16); color: {MINT}; display: inline-flex; align-items: center; gap: 5px; font-size: 15px; font-weight: 700">{ic(i, 17, 3)}{w}</span>'
 me_card = card(row(k.av("NS", 48), grow(txt("Namanve Sheets", 17, 700), mono(NUM, 13, 500, SOFT)), f'<span style="color: {GOOD}">{ic("check", 24, 3)}</span>', gap=12), pad="12px 14px")
 invited = row(k.av("ML", 34), txt("Moses invited you", 14, 700, SOFT), gap=9, extra="justify-content: center; min-height: 40px")
 paper = lambda top, *x: f'<div style="position: absolute; left: 0; right: 0; top: {top}px; bottom: 0; background: {BG}; border-radius: 28px 28px 0 0; padding: 20px 16px 0; display: flex; flex-direction: column; gap: 14px">{"".join(x)}</div>'
-p1 = k.phone(f'<div style="background: {NAVY}; height: 580px; padding: 24px 18px 0; box-sizing: border-box; display: flex; flex-direction: column">{brand()}<div style="height: 28px"></div>'
-             + col(day_step(k.av("DO", 48), "Denis asks", "Buyer", said("Yes")), day_step(dot("#F5B26B", "truck"), "Denis is coming", "", said("Ready")), day_step(dot(MINT, "out"), "Collected", "Cash or Bank", said("Paid"), True), gap=16)
-             + f'<div style="height: 36px"></div><div style="font-size: 38px; font-weight: 700; line-height: 44px; letter-spacing: -.01em; color: #fff">Say Yes.<br><span style="color: {MINT}">Get paid.</span></div></div>',
+p1 = k.phone(f'<div style="background: {NAVY}; height: 580px; padding: 24px 18px 0; box-sizing: border-box; display: flex; flex-direction: column">{brand()}<div style="height: 36px"></div>'
+             + col(day_step(k.av("DO", 44), "Denis asks", "Buyer", said("Yes")), day_step(dot("#F5B26B", "truck"), "Denis is coming", "To collect", said("Ready")), day_step(dot(MINT, "out"), "Collected", "Cash or Bank", said("Paid"), True), gap=16)
+             + f'<div style="height: 44px"></div><div style="font-size: 42px; font-weight: 700; line-height: 48px; letter-spacing: -.01em; color: #fff">Say Yes.<br><span style="color: {MINT}">Get paid.</span></div></div>',
              paper(520, me_card, red_btn("Open"), invited))
 
 
 # ── 2 · PIN ──────────────────────────────────────────────────────────────────
 def dots(f, tone="#fff", here=True):
-    return row(*[f'<span style="width: 62px; height: 66px; box-sizing: border-box; border-radius: 16px; border: 2px solid {tone if i < f or (here and i == f) else "rgba(255,255,255,.24)"}; background: rgba(255,255,255,.06); display: flex; align-items: center; justify-content: center">' + (f'<span style="width: 16px; height: 16px; border-radius: 999px; background: {tone}"></span>' if i < f else f'<span style="width: 2px; height: 28px; background: #fff"></span>' if here and i == f else "") + '</span>' for i in range(4)], gap=12, extra="justify-content: center")
+    return row(*[f'<span style="width: 64px; height: 72px; box-sizing: border-box; border-radius: 16px; border: 2px solid {"#fff" if here and i == f else tone if tone != "#fff" else "transparent"}; background: {NAVY2}; display: flex; align-items: center; justify-content: center">' + (f'<span style="width: 16px; height: 16px; border-radius: 999px; background: {tone}"></span>' if i < f else f'<span style="width: 2px; height: 28px; background: #fff"></span>' if here and i == f else "") + '</span>' for i in range(4)], gap=12, extra="justify-content: center")
 
 
-def pin_pad(h=50):
+def pin_pad(h=52):
     """The one pad (kit.keypad); 000 has no use in a PIN, so its place holds a plain eye that shows the digits."""
     s = k.keypad(h, True); a = s.index(">000</button>"); b = s.rindex("<button", 0, a)
     return s[:b] + f'<button type="button" aria-label="Show the PIN" style="height: {h}px; border: 0; background: none; color: {ON}; display: flex; align-items: center; justify-content: center">{ic("eye", 22, 1.8)}</button>' + s[a + len(">000</button>"):]
@@ -80,22 +80,22 @@ def pin_pad(h=50):
 me_row = f'<div style="border-radius: 20px; background: {NAVY2}; padding: 11px 16px 11px 12px; display: flex; align-items: center; gap: 12px">{k.av("NS", 48)}{grow(txt("Namanve Sheets", 17, 700, "#fff"), mono(NUM, 13, 500, ON))}<span style="color: {ON}">{ic("edit", 18, 2)}</span></div>'
 new_pin = lambda asked=False: card(row(k.av("ML", 44), grow(txt("New PIN asked" if asked else "Ask for a new PIN", 16, 700, GOOD if asked else INK), txt("Moses has it" if asked else "Moses sends it · WhatsApp", 13, 600, SOFT), gap=1), ic("check", 22, 3, GOOD) if asked else ic("chev", 20, 2, SOFT), gap=12, extra="min-height: 48px"), pad="8px 12px")
 pin_box = lambda f, *x, tone="#fff", here=True: f'<div style="background: {NAVY}; border-radius: 24px; padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 12px">{dots(f, tone, here)}{"".join(x)}</div>'
-p2 = k.phone(f'<div style="background: {NAVY}; height: 710px; padding: 24px 18px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">{brand()}{me_row}{col(txt("Your PIN", 24, 700, "#fff"), dots(3), gap=14, extra="align-items: center")}{pin_pad(75)}</div>',
-             paper(658, new_pin()))
+p2 = k.phone(f'<div style="background: {NAVY}; height: 710px; padding: 24px 18px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 42px">{brand()}{me_row}{col(txt("Your PIN", 26, 700, "#fff"), dots(3), gap=16, extra="align-items: center")}{pin_pad()}</div>',
+             paper(652, new_pin()))
 
 # ── 3 · an ask waits ─────────────────────────────────────────────────────────
 asks = lambda m=None, title="Denis asks", sub="Buyer · 2 items", **a: pt.face_head("DO", title, sub, mins(ASKED, OPENED) if m is None else m, **a)
-LINES = [pt.line(*l) for l in day.ASK]
-yes_foot = lambda sl=None, mode="card", who="Denis": pt.foot(sl or slide(YES), who, "", "This ask", T0, mode=mode)
+LINES = [pt.line(*l, h=78) for l in day.ASK]
+yes_foot = lambda sl=None, mode="card", who="Denis": pt.foot(sl or slide(YES), who, "", "Total", T0, mode=mode)
 yes_card = lambda ft=None: pt.ask_card(asks(), LINES, ft or yes_foot())
-p3 = k.phone(owes_hero("Good morning, Namanve"), k.body(yes_card(), chain(), gap=9, pad="10px 16px 0"), k.tabbar("Today", {"Today": 1}))
+p3 = k.phone(owes_hero("Good morning, Namanve"), k.body(yes_card(), chain(), gap=14, pad="16px 16px 0"), k.tabbar("Today", {"Today": 1}))
 
 # ── 4 · one line differs ─────────────────────────────────────────────────────
 UP = [1_000, 2_000, 3_000]; assert WAS + UP[2] == NOW
 ups = lambda on=f"+{n(UP[2])}", pad=True: pt.typed([f"+{n(u)}" for u in UP], on) if pad else pt.quick([f"+{n(u)}" for u in UP], on)
-line4 = card(pt.line(*G28, fields=False), pad="0 10px")
-foot4 = lambda sl, extra="", mode="inline", who="Denis, Moses", total=T1: pt.foot(sl, who, "", "This ask", total, extra, mode)
-p4 = k.phone(k.body(asks(mins(ASKED, SEEN), lead=k.round_btn("x", "white", 44), s=44), line4, pt.editor(*RIDGE, new=NOW, h=92), gap=10, pad="12px 16px 0"), foot4(slide(NEW1), ups(), "dock"))
+line4 = card(pt.line(*G28, h=66), pad="0 10px")
+foot4 = lambda sl, extra="", mode="inline", who="Denis, Moses", total=T1: pt.foot(sl, who, "", "", total, extra, mode)
+p4 = k.phone(k.body(asks(mins(ASKED, SEEN), lead=k.round_btn("x", "white", 44), s=44), line4, pt.editor(*RIDGE, new=NOW, h=98), gap=11, pad="14px 16px 0"), foot4(slide(NEW1), ups(), "dock"))
 
 
 # ── 5 · Denis is coming ──────────────────────────────────────────────────────
@@ -108,7 +108,7 @@ def cells(have, asked, h=37):
 
 def setter(v):
     b = lambda i, l: f'<button type="button" aria-label="{l}" style="width: 64px; height: 64px; flex: none; border: 0; border-radius: 18px; background: {TILE}; color: {INK}; display: flex; align-items: center; justify-content: center">{ic(i, 26, 2.4)}</button>'
-    f = f'<button type="button" style="flex: 1; height: 64px; padding: 0; box-sizing: border-box; border: 2px solid {NAVY}; border-radius: 18px; background: #fff; display: flex; align-items: baseline; justify-content: center; gap: 7px; line-height: 60px">{mono(v, 36)}{mono("of " + str(P["asked"]), 16, 500, SOFT)}</button>'
+    f = f'<button type="button" style="flex: 1; height: 64px; padding: 0; box-sizing: border-box; border: 2px solid {NAVY}; border-radius: 18px; background: #fff; display: flex; align-items: baseline; justify-content: center; gap: 7px; line-height: 60px">{mono(v, 36)}{mono("of " + str(P["asked"]), 16, 500, SOFT)}<span style="align-self: center; display: flex">{ic("edit", 16, 2.3)}</span></button>'
     return row(b("minus", "One less"), f, b("plus", "One more"), gap=8)
 
 
@@ -134,18 +134,19 @@ def counts():
     def r(who, w, v, c):
         have, all_ = v / P["asked"] * 100, v == P["asked"]
         bar = f'<span style="flex: 1; height: 18px; display: flex; gap: 2px"><span style="width: {have:.1f}%; background: {c}; border-radius: {"6px" if all_ else "6px 0 0 6px"}"></span>{"" if all_ else f"<span style={chr(34)}flex: 1; box-sizing: border-box; border: 1.5px dashed {WARN}; background: {WARNBG}; border-radius: 0 6px 6px 0{chr(34)}></span>"}</span>'
-        return row(k.av(who, 32), txt(w, 14, 700, INK, "width: 74px; flex: none; white-space: nowrap"), bar, mono(v, 20, 600, GOOD if c == GOOD else INK, "width: 28px; text-align: right"), gap=8, extra="height: 54px")
-    return card(row(tile("roof", "blue", 48), grow(txt(P["item"], 17, 700), mono(f"{P['ready']} × {n(P['price'])}", 13, 500, SOFT)), short_chip(FEW), gap=12, extra="padding-bottom: 6px"), r("DO", "Asked", P["asked"], "#A9B4D2"), r("NS", "Ready", P["ready"], NAVY), r("DO", "Collected", P["ready"], NAVY), r("MK", "Checked in", P["ready"], GOOD), pad="12px 12px 6px")
+        return row(k.av(who, 32), txt(w, 14, 700, INK, "width: 74px; flex: none; white-space: nowrap"), bar, mono(v, 20, 600, GOOD if c == GOOD else INK, "width: 28px; text-align: right"), gap=8, extra="height: 68px")
+    return card(row(tile("roof", "blue", 48), grow(txt(P["item"], 17, 700), mono(f"{n(P['price'])} each", 13, 500, SOFT)), short_chip(FEW), gap=12, extra="padding-bottom: 6px"), r("DO", "Asked", P["asked"], "#A9B4D2"), r("NS", "Ready", P["ready"], NAVY), r("MK", "Checked in", P["ready"], GOOD), pad="12px 12px 6px")
 
 
-def foot_tile(icon, w, tone=""):
-    """Track's foot: equal white tiles, icon over word."""
+def foot_tile(icon, w, tone="", who=""):
+    """Track's foot: equal white tiles, icon over word; who = the bell and the face of the one who gets it."""
     st = {"": f"background: #fff; color: {INK}", "off": f"background: {TILE}; color: {SOFT}"}[tone]
-    return f'<button type="button"{" disabled" if tone == "off" else ""} style="flex: 1; height: 62px; border: 1px solid {LINE}; border-radius: 16px; {st}; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px">{ic(icon, 20)}{w}</button>'
+    top = row(ic(icon, 20), row(ic("bell", 14, 2.2, SOFT), k.av(who, 26), gap=4) if who else "", gap=8, extra="height: 26px")
+    return f'<button type="button"{" disabled" if tone == "off" else ""} style="flex: 1; height: 66px; border: 1px solid {LINE}; border-radius: 16px; {st}; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">{top}{w}</button>'
 
 
-feet = lambda tone="": row(foot_tile("call", "Call Denis"), foot_tile("alert", "Not right", tone), gap=10)
-p6 = k.phone(sheet_hero(who_strip(), big_word("shop", "Checked in", f'<span style="{MF}">{P["ready"]}</span> · agrees · Musa', k.av("MK", 40)), trip(5)),
+feet = lambda tone="": row(foot_tile("call", "Call Denis"), foot_tile("alert", "Not right", tone, "DO"), gap=10)
+p6 = k.phone(sheet_hero(who_strip(), big_word("shop", "Checked in", "Musa · agrees"), trip(5)),
              k.body(paid_card(), counts(), gap=12, pad="16px 16px 0"), f'<div style="position: absolute; left: 16px; right: 16px; bottom: 16px">{feet()}</div>')
 
 # ── 7 · nothing waits ────────────────────────────────────────────────────────
@@ -155,10 +156,16 @@ def group(rows): return card(*[f'<div style="{"border-top: 1px solid " + LINE if
 def wait_row(who, name, icon, fig, t): return row(tile(icon, "blue", 44), grow(txt(name, 15, 700, INK, "white-space: nowrap"), row(pt.held(who), mono(t, 12, 500, SOFT), gap=7), gap=4), col(txt("New price", 12, 600, SOFT, "white-space: nowrap"), fig, gap=4, extra="align-items: flex-end"), go, gap=9, extra="min-height: 70px")
 WAITING = [("DO", RIDGE[0], "ridge", mono(n(NOW), 17), ANSWERED), ("ML", V["name"], "valley", mono(n(V["price"]), 17), "10:25")]
 assert AT == sorted(AT)
-waiting = col(k.sec("Waiting on Mukasa", str(len(WAITING))), group([wait_row(*w) for w in WAITING]), gap=8)
-job = card(row(tile("roof", "blue", 44), grow(txt(P["item"], 16, 700), mono(of, 13, 500, SOFT)), go, gap=11, extra="padding: 0 12px"), f'<div style="padding: 13px 2px 11px">{pt.steps(5, None, AT)}</div>',
-           f'<div style="background: {GOODBG}; border-radius: 0 0 15px 15px; padding: 9px 14px; display: flex; align-items: center; gap: 8px; color: {GOOD}">{ic("cash", 20, 2.2)}{txt("Paid · Cash", 14, 700, GOOD, "flex: 1")}{mono(n(day.pick_paid), 20, 600, GOOD)}</div>', pad="12px 0 0")
-p7 = k.phone(owes_hero("Good evening, Namanve"), k.body(clear, waiting, col(k.sec("Done today", "1"), job, gap=8), gap=18, pad="18px 16px 0"), k.tabbar("Today"))
+waiting = col(k.sec("With Mukasa", str(len(WAITING))), group([wait_row(*w) for w in WAITING]), gap=8)
+def ring(v, all_, s=104, w=9):
+    """The day's result, as the Agent's goal ring: green for what went, amber for what was short."""
+    rad = (s - w) / 2; c = 2 * 3.14159 * rad; go_, gap = v / all_ * c, 3
+    return (f'<span style="position: relative; width: {s}px; height: {s}px; flex: none"><svg width="{s}" height="{s}" viewBox="0 0 {s} {s}" aria-hidden="true"><g fill="none" stroke-width="{w}" transform="rotate(-90 {s / 2} {s / 2})"><circle cx="{s / 2}" cy="{s / 2}" r="{rad}" stroke="{GOOD}" stroke-dasharray="{go_ - gap:.1f} {c:.1f}"/>'
+            f'<circle cx="{s / 2}" cy="{s / 2}" r="{rad}" stroke="#F5B26B" stroke-dasharray="{c - go_ - gap:.1f} {c:.1f}" stroke-dashoffset="-{go_:.1f}"/></g></svg>'
+            f'<span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">{mono(v, 30, 600, INK, "line-height: 32px")}{txt(f"of {all_}", 13, 700, SOFT)}</span></span>')
+job = card(row(ring(P["ready"], P["asked"]), grow(row(txt(P["item"], 16, 700, INK, "flex: 1"), go), mono(n(day.pick_paid), 27, 600, GOOD, "line-height: 34px"), row(ic("cash", 18, 2.2, GOOD), txt("Paid · Cash", 14, 700, GOOD), gap=6), gap=3), gap=16),
+           f'<div style="border-top: 1px solid {LINE}; margin-top: 14px; padding-top: 12px">{pt.steps_done(("Yes", AT[0]), ("Checked in", AT[-1]))}</div>', pad="14px")
+p7 = k.phone(owes_hero("Good evening, Namanve"), k.body(clear, waiting, col(k.sec("Done today", "1"), job, gap=8), gap=16, pad="16px 16px 0"), k.tabbar("Today"))
 
 
 # ── beside the phones ────────────────────────────────────────────────────────
@@ -170,17 +177,17 @@ def piece(label, note, *inner):
 said_card = lambda who, t, sub, right="", tone=INK: card(row(k.av(who, 44), grow(txt(t, 17, 700, tone), sub if sub.startswith("<") else txt(sub, 13, 600, SOFT), gap=2), right, gap=12))
 named = lambda *ls: pt.things(*[(l[1], l[0], l[2]) for l in ls])
 lock = (f'<div style="position: relative; width: 360px; height: 780px; box-sizing: border-box; border-radius: 32px; overflow: hidden; background: {NAVY3}; padding: 34px 14px 0; display: flex; flex-direction: column; gap: 10px"><div style="text-align: center">{mono(ASKED, 60, 500, "#fff", "line-height: 66px")}<br>{txt("Saturday 17 October", 15, 600, "#D5DBEA")}</div><div style="height: 10px"></div>'
-        + pt.notice("DO", "Denis asks", named(*day.ASK) + f'<div style="border-top: 1px solid {LINE}; padding-top: 7px; display: flex; justify-content: space-between">{txt("This ask", 13, 700, SOFT)}{mono(n(T0), 15)}</div>', [YES, "Open"])
+        + pt.notice("DO", "Denis asks", named(*day.ASK) + f'<div style="border-top: 1px solid {LINE}; padding-top: 7px; display: flex; justify-content: space-between">{txt("Total", 13, 700, SOFT)}{mono(n(T0), 15)}</div>', [YES, "Open"])
         + f'<div style="text-align: center; line-height: 0">{ic("down", 20, 2.4, ON)}</div>' + pt.done(YES, "Denis") + '<div style="height: 14px"></div>'
         + pt.notice("DO", "Denis is coming", named(G28), [f"Ready · {P['asked']}", "Fewer"], P["off"]) + '</div>')
 gone_line = f'<div style="padding: 10px 0">{row(tile(RIDGE[1], "plain", 44), grow(txt(RIDGE[0], 15, 700, SOFT, "text-decoration: line-through")), k.chip("Not needed", "blue", "ban"), gap=8)}</div>'
-not_needed = piece("3 · Not needed", "one line dropped · the slide follows", pt.ask_card(asks(4, sub="Buyer · 1 item"), [pt.line(*G28), gone_line], pt.foot(slide(f"Yes · {G28[2]}"), "Denis", "", "This ask", Q1)))
+not_needed = piece("3 · Not needed", "one line dropped · the slide follows", pt.ask_card(asks(4, sub="Buyer · 1 item"), [pt.line(*G28), gone_line], pt.foot(slide(f"Yes · {G28[2]}"), "Denis", "", "Total", Q1)))
 again = piece("3 · Asked again", "30 min with no answer · the clock turns solid", pt.ask_card(asks(30, "Denis asks again"), LINES, yes_foot()))
 later = piece("5 · Not today · Mon", "Denis puts the pickup off", said_card("DO", "Not today · Mon", f"{P['item']} · {P['asked']}", leaf("Mon 19 Oct")))
 HAVE = 40
-short = piece("4 · Not all of it", "tap 60 · 40 · slide · Denis reads Short · 40 of 60", pt.editor(*G28, have=HAVE, focus="qty"), pt.foot(slide(pt.says((1, "Yes"), (1, "Short"))), "Denis", "", "This ask", T0 - (G28[2] - HAVE) * G28[4], pt.quick(["50", "40", "30"], "40"), "inline"))
-out = piece("3 · One is Out", "Out · slide · on the Today card", pt.ask_card(asks(), [pt.line(*G28), pt.line(*RIDGE, on="Out")], pt.foot(slide(pt.says((1, "Yes"), (1, "Out"))), "Denis", "", "This ask", Q1)))
-back = piece("6 · Goes back to you", "from the yard, with Denis's next trip", card(row(tile("back2", "warn", 44), grow(txt("Goes back to you", 16, 700), txt(f"{RIDGE[0]} · next trip", 13, 600, SOFT)), mono(2, 24), gap=12)))
+short = piece("4 · Not all of it", "tap 60 · 40 · slide · Denis reads Short · 40 of 60", pt.editor(*G28, have=HAVE, focus="qty"), pt.foot(slide(pt.says((1, "Yes"), (1, "Short"))), "Denis", "", "Total", T0 - (G28[2] - HAVE) * G28[4], pt.quick(["50", "40", "30"], "40"), "inline"))
+out = piece("3 · One is Out", "Out · slide · on the Today card", pt.ask_card(asks(), [pt.line(*G28), pt.line(*RIDGE, on="Out")], pt.foot(slide(pt.says((1, "Yes"), (1, "Out"))), "Denis", "", "Total", Q1)))
+back = piece("6 · Goes back to you", "from the yard, with Denis's next trip", card(row(tile("back2", "warn", 44), grow(txt("Goes back to you", 16, 700), txt(f"{RIDGE[0]} · next trip", 13, 600, SOFT)), row(mono(2, 24), txt("pcs", 13, 600, SOFT), gap=4, a="baseline"), gap=12)))
 LEFT_OUT = day.pick_paid - P["price"]                            # what they say they got: one sheet less, 55 × 38,000
 fixed = piece("6 · Corrected", "they said How much · Denis agrees", said_card("DO", "Corrected", row(struck(day.pick_paid, 14), mono(f"→ {n(LEFT_OUT)}", 17), gap=6), f'<span style="color: {GOOD}">{ic("check", 24, 3)}</span>', GOOD))
 kept = piece("6 · Kept as it was", "they said How much · Denis does not", said_card("DO", "Kept as it was", f"{mono(n(day.pick_paid), 15)}", k.round_btn("call", "plain", 44, "Call Denis")))
@@ -193,6 +200,10 @@ taken = piece("5 · Collected · Paid", "a push at the stall · 0 taps", pt.noti
 counted = piece("5 · Checked in", "a push from the yard · 0 taps", pt.notice("MK", f"Checked in · {P['ready']}", row(ic("check", 18, 3, GOOD), txt("Agrees", 15, 700, GOOD), gap=6), when=P["checked"]))
 
 
+# taps: always both sides together, a call or WhatsApp (the cheaper) → this app
+c = lambda key: f"by phone {handoffs.cheapest(handoffs.B[key])} → {sum(handoffs.B[key][5])}"
+
+
 # ── states ───────────────────────────────────────────────────────────────────
 def title(num, t): return row(f'<span style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{num}</span>', txt(t, 17, 700), gap=10)
 
@@ -200,7 +211,7 @@ def title(num, t): return row(f'<span style="min-width: 28px; height: 28px; padd
 no_signal = k.banner("No signal", "Opens when it is back", "warn", "wifi")
 undo = lambda lead, t, sub: card(row(lead, grow(txt(t, 16, 700, INK, "white-space: nowrap"), sub), pill("Undo", "line", "undo"), gap=10))
 bone = lambda w, h, r=6: f'<span style="width: {w}px; height: {h}px; border-radius: {r}px; background: {TILE}; flex: none"></span>'
-skel = f'<div style="padding: 9px 0 10px; display: flex; flex-direction: column; gap: 8px">{row(bone(44, 44, 12), bone(110, 14), gap=8)}{row(bone(128, 40, 12), bone(166, 40, 12), gap=8)}</div>'
+skel = row(bone(44, 44, 12), col(bone(98, 13), bone(82, 11), gap=9), '<span style="flex: 1"></span>', bone(124, 48, 14), gap=10, extra="min-height: 78px")
 END = "sends itself when signal is back"
 s1 = k.states({
     "default": me_card + red_btn("Open"), "pressed": me_card + red_btn("Open", "pressed"), "disabled": k.banner("This link is old", "", "warn", "link") + red_btn("Open", "off") + card(row(k.av("ML", 40), txt("Moses · Sourcing", 15, 700, INK, "flex: 1"), pill("Ask"), gap=12)),
@@ -217,7 +228,7 @@ s3 = k.states({
     "default": yes_card(), "pressed": yes_card(yes_foot(slide(YES, "pressed"))), "disabled": pt.ask_card(asks(), [skel, skel], pt.foot(slide("Loading", "off"))),
     "sending": yes_card(yes_foot(slide("Sending", "busy"), who="")), "success": pt.done(YES, "Denis") + chain(1, None, [OPENED], extra=change),
     "error": pt.error() + yes_card(yes_foot(SEND_AGAIN(), who="")), "offline": pt.offline() + undo(k.av("DO", 44), YES, mono(n(T0), 13, 500, SOFT)), "empty": clear},
-    {"default": "7 taps today · 1 slide", "disabled": "the lines are still coming", "success": "10 s to undo", "error": "every line stays as set", "offline": END, "empty": "phone 7"})
+    {"default": c("yes"), "disabled": "the lines are still coming", "success": "10 s to undo", "error": "every line stays as set", "offline": END, "empty": "phone 7"})
 ed4 = lambda **a: pt.editor(*RIDGE, **{"new": NOW, **a})
 priced = row(struck(WAS), mono(f"→ {n(NOW)}", 15), gap=6)
 s4 = k.states({
@@ -232,20 +243,17 @@ s5 = k.states({
     "sending": foot5(slide("Sending", "busy"), who=""), "success": pt.done(R, "Denis") + chain(3, None, [ANSWERED, P["off"], P["ready_at"]]),
     "error": pt.error() + foot5(SEND_AGAIN(), who=""), "offline": pt.offline() + undo(tile("roof", "blue", 44), R, mono(n(day.pick_paid), 13, 500, SOFT)), "empty": k.empty("truck", "No one is coming")},
     {"default": "starts at 60 · set to 56", "disabled": "the pickup is still coming", "success": "Denis knows before he loads", "error": "the 56 stays", "offline": END})
-NR = why.says(why.CASH)
 s6 = k.states({
     "default": feet() + why.panel("DO", why.CASH, inline=True), "pressed": why.panel("DO", why.CASH, "pressed", inline=True), "disabled": said_card("DO", "How much", mono(n(day.pick_paid), 15), pt.held("DO")) + feet("off"),
-    "sending": why.panel("DO", why.CASH, "sending", inline=True), "success": pt.done(NR, "Denis"), "error": pt.error() + why.panel("DO", why.CASH, "kept", inline=True),
+    "sending": why.panel("DO", why.CASH, "sending", inline=True), "success": why.sent("DO", "how much"), "error": pt.error() + why.panel("DO", why.CASH, "kept", inline=True),
     "offline": pt.offline() + undo(tile("alert", "warn", 44), "Not right", txt(f"How much · {n(day.pick_paid)}", 12, 600, SOFT, "white-space: nowrap")), "empty": k.empty("shop", "Nothing on its way")},
     {"default": "Not right opens it · the reason is the button", "disabled": "one question at a time", "success": "10 s to undo", "offline": END})
 
 # ── the board ────────────────────────────────────────────────────────────────
-b = lambda key: f"{handoffs.B[key][4]} → {handoffs.B[key][5][0]}"
-c = lambda key: f"{handoffs.cheapest(handoffs.B[key])} → {sum(handoffs.B[key][5])}"
-r1 = row(k.page(1, "Open", "08:40", p1, f"{b('open')} · the link, then Open"), k.page(2, "PIN", "08:41", p2, "number kept · 4 digits · no button"),
-         k.page(3, "An ask waits", OPENED, p3, f"Yes {b('yes')} · one is Out {b('out')}"), k.page(4, "One line differs", SEEN, p4, f"{b('price')} · with opening it"), k.page(5, "Denis is coming", "11:50", p5, f"{c('ready')} · fewer {c('fewer')}"), gap=40, a="flex-start")
+r1 = row(k.page(1, "Open", "08:40", p1, f"{sum(handoffs.B['open'][5])} taps · the link, Open"), k.page(2, "PIN", "08:41", p2, "number kept · 4 digits · no button"),
+         k.page(3, "An ask waits", OPENED, p3, f"{c('yes')} · one is Out {c('out')[9:]}"), k.page(4, "One line differs", SEEN, p4, c("price")), k.page(5, "Denis is coming", "11:50", p5, f"{c('ready')} · fewer {c('fewer')[9:]}"), gap=40, a="flex-start")
 scores = col('<div style="height: 14px"></div>', f'<div style="width: 360px; height: 780px; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>', gap=8)
-r2 = row(k.page(6, "Where it is", "14:56", p6, "0 taps · Not right 1 + why"), k.page(7, "Nothing waits", "17:10", p7, f"{b('paid')} · paid when? the first figure"), scores,
+r2 = row(k.page(6, "Where it is", "14:56", p6, f"Not right · {c('bill')}"), k.page(7, "Nothing waits", "17:10", p7, f"{c('paid')} · paid when?"), scores,
          k.page("3 · 5", "On the lock screen", ASKED, lock, "Yes, Ready and Fewer, without opening"), col(not_needed, later, gap=18), gap=40, a="flex-start")
 def block(num, t, s, *side): return row(col(title(num, t), s, gap=20, extra="width: 1560px; flex: none"), col(*side, gap=18, extra="padding-top: 48px"), gap=40, a="flex-start")
 main = block("1", "Open", s1, invite, asked_pin) + block("2", "PIN", s2, old, back) + block("3 · 7", "Yes · the ask on Today", s3, out, again) + block("4", "Send · one line differs", s4, short) + block("5", "Ready", s5, none, taken, counted) + block("6", "Not right", s6, fixed, kept)
@@ -253,4 +261,4 @@ bars = k.taps([(handoffs.B[x][1], handoffs.cheapest(handoffs.B[x]), sum(handoffs
 top = col(k.ids("Comes in", [(25, "Open"), (1, "Asked"), (5, "Asked again"), (6, "Not needed"), (7, "Coming"), (8, "Not today"), (9, "Collected · Paid"), (10, "Checked in"), (11, "Goes back to you")], "in"),
           k.ids("Goes back", [(25, "In the app"), (26, "New PIN"), (1, "Yes"), (2, "Short"), (3, "Out"), (4, "New price"), (7, "Ready"), ("9 10", "Not right")], "out"), gap=8, extra="align-items: flex-end")
 if __name__ == "__main__":
-    print(k.board("Today", "Today", "supplier.html · tab 1 of 3 · Sat 17 Oct · mirrors Agent Today", r1 + r2 + main + bars, h=7420, top=top))
+    print(k.board("Today", "Today", "supplier.html · tab 1 of 3 · Sat 17 Oct · mirrors Agent Today", r1 + r2 + main + bars, h=7110, top=top))

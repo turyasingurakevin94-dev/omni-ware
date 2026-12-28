@@ -47,7 +47,7 @@ taps, because a call ends with someone at the shop typing the answer in. WhatsAp
 | One price changed | 4 + 5 = 9 | 2 + 5 = 7 | 6 | **4 + 1 = 5** | open · tap the price · type · slide |
 | 3 prices still right | 4 + 3 = 7 | 2 + 3 = 5 | 6 | **1 + 1 = 2** | All same on the notification |
 | 1 of 3 prices changed | 4 + 6 = 10 | 2 + 6 = 8 | 8 | **4 + 2 = 6** | open · tap it · type · slide; Moses saves it |
-| Price an item Moses asks for | 4 + 4 = 8 | 2 + 4 = 6 | can’t | **3 + 2 = 5** | open · type · slide; Moses saves it |
+| Price an item Moses asks for | 4 + 4 = 8 | 2 + 4 = 6 | can’t | **3 + 2 = 5** | open · type · slide; Moses lists it |
 | The goods are ready | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **1 + 0 = 1** | Ready on the notification |
 | Ready, but not all of it | 4 + 1 = 5 | 2 + 2 = 4 | can’t | **3 + 0 = 3** | Fewer on the notification · type 56 · slide |
 | Out of an item | 4 + 4 = 8 | 3 + 4 = 7 | 4 | **4 + 0 = 4** | open · Prices · the item · Out |

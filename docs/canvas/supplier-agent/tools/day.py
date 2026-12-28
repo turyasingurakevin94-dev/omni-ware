@@ -9,7 +9,7 @@ ask_total = lambda new=False: sum(q * (NEW.get(i, p) if new else p) for i, _, q,
 # The pickup. Denis sets off 11:45. Ridge cap is not on it: its new price is with the shop.
 PICK = dict(item="Iron sheet G28", asked=60, ready=56, price=38_000, off="11:45", ready_at="12:05", got_at="13:40", back="14:40", checked="14:55")
 pick_asked, pick_paid = PICK["asked"] * PICK["price"], PICK["ready"] * PICK["price"]
-# Moses's ask for an item, 09:50 -> 10:25
+# Moses's ask for an item, 10:11 -> 10:25
 ITEM = dict(name="Valley flashing 3 m", qty=15, unit="pcs", price=28_000)
 # Moses's price check, Mon 19 Oct 09:15 (another day: on Sat the order's own answer already covered G28 and Ridge cap)
 CHECK = [("Iron sheet G30", "roof", "pc", 29_000, 34), ("Valley gutter 2.4 m", "gutter", "pc", 41_000, 36), ("Roofing nails 3 in", "screw", "kg", 8_000, 32)]

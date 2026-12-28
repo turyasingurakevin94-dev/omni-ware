@@ -52,7 +52,7 @@ def owed_hero(who, amount, due, start, word, today=TODAY, extra="", foot=""):
     return k.hero(k.hello("Money", today, "Live", who),
                   col(k.over("Mukasa owes you"), k.big(n(amount), 42), gap=2),
                   row(row(ic("calendar", 22, 2, c), txt(due, 22, 700, "#fff"), gap=10), txt(f"late {-left} days" if left < 0 else f"in {left} days", 15, 700, c), extra="justify-content: space-between"),
-                  days(start, due, word, today), foot, extra=extra)
+                  days(start, due, word, today) if start else "", foot, extra=extra)
 
 
 def full_sheet(hero, *rest):
@@ -63,7 +63,7 @@ def full_sheet(hero, *rest):
 
 def at_foot(who, tabs=False):
     """Not right, in one place on every phone: the last thing before the edge, or before the tabs."""
-    return f'<div style="position: absolute; left: 16px; right: 16px; bottom: {74 if tabs else 16}px">{why.quiet(who=who)}</div>'
+    return f'<div style="position: absolute; left: 16px; right: 16px; bottom: {88 if tabs else 18}px">{why.quiet(who=who)}</div>'
 
 
 def payer(title, right, tag="div"):
@@ -97,13 +97,16 @@ def paid_row(p, chev=True):
     """How it was paid and by whom, when and for what; opens to its proof and its Not right."""
     d, v, acc, who, what = p
     when = f'<b style="color: {GOOD}">Today</b>' if d == TODAY else short(d)
-    return row(tile(ACC[acc], "good"), grow(txt(f"{acc} · {who}", 15, 700), txt(f"{when} · {what.split(' · ')[0]}", 12, 600, SOFT, "white-space: nowrap")), mono(n(v), 15, 600), ic("chev", 18, 2, SOFT) if chev else "", gap=10, extra="min-height: 44px")
+    how = f'<span style="display: inline-flex; align-items: center; gap: 4px; color: {GOOD}; font-size: 13px; font-weight: 700">{ic(ACC[acc], 15, 2.2)}{acc}</span>'
+    return row(av("DO" if who == "Denis" else "EA", 40), grow(row(txt(who, 15, 700), how, gap=8), txt(f"{when} · {what.split(' · ')[0]}", 12, 600, SOFT, "white-space: nowrap")), mono(n(v), 15, 600), ic("chev", 18, 2, SOFT) if chev else "", gap=10, extra="min-height: 44px")
 
 
 # ── the four phones ──────────────────────────────────────────────────────────
 into_bill = payer(f'Bill {B["no"]}', row(txt(f'{B["item"]} · {B["qty"]}', 13, 600, ON), ic("chev", 18, 2, ON), gap=6), "button")
+paid_head = (f'<div style="display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 4px">{txt("Paid to you", 17, 700)}'
+             f'<button type="button" style="height: 44px; margin: -8px -4px; padding: 0 4px 0 12px; border: 0; background: none; color: {INK}; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 2px">All{ic("chev", 18, 2.2)}</button></div>')
 money_page = owed_hero("NS", day.owed, B["due"], B["came"], "Came", foot=into_bill)
-p1 = k.phone(money_page, k.body(k.sec("Paid to you", "All", link=True), k.rows_card([paid_row(p) for p in OCT_PAID]), months(), gap=8), k.tabbar("Money"))
+p1 = k.phone(money_page, k.body(paid_head, k.rows_card([paid_row(p) for p in OCT_PAID]), months(), gap=8), k.tabbar("Money"))
 
 BILL_CHAIN = [("Bill recorded", "bill"), ("Due", "calendar"), ("Paid", "coins")]
 
@@ -115,27 +118,28 @@ def counted(num):
 
 
 def count_foot(words, when, right):
-    return f'<div style="border-top: 1px solid {LINE}; padding-top: 11px">{row(av("MK", 40), grow(words, txt(f"Musa counted · {short(when)}", 13, 600, SOFT)), right, gap=10)}</div>'
+    return f'<div style="border-top: 1px solid {LINE}; padding-top: 11px">{row(av("MK", 40), grow(words, txt("Musa counted" + (f" · {short(when)}" if when else ""), 13, 600, SOFT)), right, gap=10)}</div>'
 
 
-paper = card(row(tile(B["icon"], "plain", 44), grow(txt(B["item"], 16, 700), txt(f"For {day.SHOP}", 13, 600, SOFT)), mono(f'{B["qty"]} × {n(B["price"])}', 15, 600), gap=12),
+paper = card(row(tile(B["icon"], "plain", 44), grow(txt(B["item"], 16, 700), txt(f'Came {B["came"]}', 13, 600, SOFT)), mono(f'{B["qty"]} × {n(B["price"])}', 15, 600), gap=12),
              f'<div style="margin: 14px 0 13px">{counted(B["qty"])}</div>',
-             count_foot(txt(f'{B["qty"]} of {B["qty"]} checked in', 16, 700, GOOD), B["came"], chip("Agrees", "good", "check")), pad="14px")
-strip2 = row(k.round_btn("x", "dark"), av("EA", 40, "rgba(255,255,255,.3)"), grow(txt(f'Bill {B["no"]}', 18, 700, "#fff"), txt("Bill recorded · Esther", 13, 600, ON)), gap=12)
-p2 = k.phone(full_sheet((strip2, row(k.big(n(day.owed), 34), f'<span style="height: 28px; padding: 0 11px; border-radius: 999px; background: {MINT}; color: {NAVY}; font-size: 13px; font-weight: 700; display: flex; align-items: center; white-space: nowrap">in {B["days"]} days</span>', extra="justify-content: space-between"),
-                         pt.steps(1, 1, (short(B["came"]), short(B["due"])), dark=True, chain=BILL_CHAIN)), k.body(paper, k.sec("The bill before"), card(paid_row(day.PAID[1]), pad="10px 12px"), gap=8)), at_foot("EA"))
+             count_foot(txt(f'{B["qty"]} of {B["qty"]} checked in', 16, 700, GOOD), "", chip("Agrees", "good", "check")), pad="14px")
+strip2 = row(k.round_btn("x", "dark"), av("EA", 40, "rgba(255,255,255,.3)"), grow(txt(f'Bill {B["no"]}', 18, 700, "#fff"), txt("Esther · Accounts", 13, 600, ON)), gap=12)
+p2 = k.phone(full_sheet((strip2, row(k.big(n(day.owed), 34), col(txt(B["due"], 16, 700, "#fff"), txt(f'in {B["days"]} days', 13, 700, MINT), gap=1, extra="align-items: flex-end"), extra="justify-content: space-between"),
+                         pt.steps(1, None, (short(B["came"]), short(B["due"])), dark=True, chain=BILL_CHAIN)), k.body(paper, k.sec("The bill before"), card(paid_row(day.PAID[1]), pad="10px 12px"), gap=8)), at_foot("EA"))
 
-tick = f'<span style="width: 68px; height: 68px; border-radius: 999px; background: {MINT}; color: {NAVY}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px rgba(111,220,176,.16)">{ic("check", 34, 3)}</span>'
+tick = f'<span style="width: 60px; height: 60px; border-radius: 999px; background: {MINT}; color: {NAVY}; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px rgba(111,220,176,.16)">{ic("check", 30, 3)}</span>'
 fact = lambda lead, label, value, right="": row(lead, grow(txt(label, 12, 600, SOFT), value), right, gap=12, extra="min-height: 44px")
 nil = card(row(grow(txt("Mukasa owes you", 12, 600, SOFT), row(mono(n(day.owed), 15, 500, SOFT, "text-decoration: line-through"), ic("chev", 16, 2, SOFT), mono("0", 24, 600, GOOD), gap=8)), chip("On time", "good", "check")), pad="10px 14px")
 by = f'<span style="height: 30px; padding: 0 11px 0 9px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">{ic(ACC[PAY_ACC], 16)}{PAY_ACC}</span>'
 ZERO = lambda extra="": k.hero(k.hello("Money", PAY_DAY), col(k.over("Mukasa owes you"), k.big("0", 42), gap=2),
                                row(row(ic("check", 22, 2.6, MINT), txt("Paid today", 20, 700, "#fff"), gap=10), row(ic(ACC[PAY_ACC], 18, 2, ON), mono(n(day.owed), 15, 600, MINT), gap=6), extra="justify-content: space-between"), extra=extra)
 p3 = k.phone(full_sheet((row(k.round_btn("x", "dark"), txt(day.SHOP, 18, 700, "#fff"), gap=12),
-                        col(tick, txt("Paid", 24, 700, MINT, "margin-top: 14px"), row(k.big(n(day.owed), 34), by, gap=10), txt(f"{PAY_DAY} · {PAY_TIME}", 14, 600, ON, "margin-top: 4px"), gap=4, extra="align-items: center; padding: 10px 0 8px")),
+                         col(tick, txt("Paid", 22, 700, MINT, "margin-top: 12px; line-height: 26px"), mono(n(day.owed), 42, 600, "#fff", "line-height: 48px"), row(by, txt(f"{PAY_DAY}", 14, 600, ON), gap=10, extra="margin-top: 4px"), gap=2, extra="align-items: center; margin-top: -8px"),
+                         pt.steps(3, None, (short(B["came"]), short(B["due"]), PAY_TIME), dark=True, chain=BILL_CHAIN)),
              k.body(k.rows_card([fact(av("EA", 40), "From", txt("Esther · Accounts", 15, 700)),
                                  fact(tile(ACC[PAY_ACC], "good"), "Transaction ID", mono(TXN, 16), pill("Copy", "soft")),
-                                 fact(tile(B["icon"]), f'Bill {B["no"]}', txt(f'{B["item"]} · {B["qty"]}', 15, 700), row(ic("chev", 18, 2, SOFT)))]), nil, gap=10)), at_foot("EA"))
+                                 fact(tile(B["icon"]), f'Bill {B["no"]}', txt(f'{B["item"]} · {B["qty"]}', 15, 700), row(ic("chev", 18, 2, SOFT)))]), nil, gap=8)), at_foot("EA"))
 
 
 def units():
@@ -147,8 +151,8 @@ def units():
 goods = card(row(tile("wbarrow", "plain", 44), grow(txt(L["item"], 16, 700), txt(f'{L["left"]} since {short(L["since"])}', 13, 600, SOFT)), mono(f"{sold} × {n(L['price'])}", 15, 600), gap=12),
              f'<div style="margin: 14px 0 12px">{units()}</div>',
              count_foot(row(txt(f"{sold} sold", 16, 700, GOOD), txt(f"· {shelf} left", 16, 700), gap=5), L["counted"], chip("Agrees", "good", "check")), pad="14px")
-p4 = k.phone(owed_hero("KF", due4, L["due"], L["counted"], "Counted", foot=payer("Esther pays", row(ic(ACC[LEFT_ACC], 18, 2, ON), txt(LEFT_ACC, 14, 700, "#fff"), gap=6))),
-             k.body(k.sec("Goods left with Mukasa"), goods, gap=8, pad="10px 16px 0"), at_foot("EA", True), k.tabbar("Money"))
+p4 = k.phone(owed_hero("KF", due4, L["due"], "", "", foot=payer("Esther pays", row(ic(ACC[LEFT_ACC], 18, 2, ON), txt(LEFT_ACC, 14, 700, "#fff"), gap=6))),
+             k.body(k.sec("Goods left with Mukasa"), goods, gap=8, pad="14px 16px 0"), at_foot("EA", True), k.tabbar("Money"))
 
 
 # ── beside the phones ────────────────────────────────────────────────────────

@@ -232,25 +232,25 @@ Same language, for someone outside the shop who mostly answers. Drawn on the "Su
 **Being asked**
 - **Three tabs, no +**: a supplier starts almost nothing, so the one red thing on a screen is the slide's knob · `.ax-tabs`.
 - **Ask card**: the face of who waits and for how long, the lines, and a navy foot that holds what they will hear, the money and the slide. Every line starts at the usual answer · Client pays card + dock.
-- **Answer pill**: the line's answer is itself the button (Yes, Same, the new price). Tap it only when it is different · `.ax-pill`.
-- **Line edit in place**: the touched line opens where it stands: Out, how many, price, was → now. No second screen · Change sheet.
-- **Lock-screen notice**: a push with its own answer on it (Yes · all 2, All same, Ready) · Bell line.
+- **Answer switch**: two words, the line's answer and Out. The lit half says the answer itself: Yes, Same, New price, Short. Touched only when it is different · Pay method tiles.
+- **Line edit in place**: the touched line opens where it stands: the switch, how many, price with the old one struck, and quick amounts (+1,000 +2,000 +3,000) above the pad. No second screen · Change sheet.
+- **Lock-screen notice**: a push with its own answer on it (Yes · all 2, All same, Ready, Fewer) · Bell line.
 
 **What happens next**
-- **Step track**: the agreed words as steps, done solid, now ringed, later dashed. The money's step is always on it · Track.
+- **Step track**: the agreed words as steps: done solid, the latest one ringed, later ones dashed. Nothing is ringed before it has happened. The money is a line of its own under the track, never a step of the goods · Track.
 - **Count cells**: one cell per piece asked; empty cells are what is short · Goal bar.
 - **Counts at each hand**: the same goods as they said, as collected, as checked in; bars that end level agree · Order money bar.
 
 **Prices and goods**
-- **Shelf**: one cell per item they sell: Have it, Asked, Out · Week strip.
+- **Shelf counts**: Asked, Have it and Out as three small counts that filter the list · Filter chips.
 - **Have it / Out**: a two-word switch; the word that is on is the state · Pay method tiles.
 - **Unit cells**: one cell per piece left with the shop, green with a tick once sold · Goal bar.
 
 **Money**
 - **Calendar leaf**: the day the money comes, as a page off the wall calendar, beside the amount · Date chip.
 - **Day cells to pay day**: from the bill to the day it is paid, the money on its day; late days follow it in amber · Days track.
-- **Not right**: a quiet outlined button. It opens the reasons, and a reason is the send, to the one person who can fix it, named with a face · Reasons are the button (section 10).
+- **Not right**: one outlined button that shows the face of who gets it. It opens the reasons, and a reason is the send, to the one person who can fix it, named with a face · Reasons are the button (section 10).
 
 **Coming in**
-- **Invite**: a glimpse of what waits, blurred until they open it, and one red Open · Sign in.
-- **PIN pad**: 62px keys, dots that say how many are left to type · Number pad.
+- **Invite**: what will happen, as three joined rows (asks, coming, paid), and one red Open · Sign in.
+- **PIN pad**: the same pad as a price, dots that say how many are left to type · Number pad.

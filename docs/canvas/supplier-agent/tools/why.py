@@ -4,7 +4,7 @@ How much / Price / Pay day / Item. One tap sends it to the one person who can fi
 
     why.panel("DO", why.CASH)                     open, in a dock at the foot of a phone (inline=True in a state panel)
     why.panel("DO", why.CASH, "pressed")          states: "" | pressed | sending | off (they have it) | kept (Send again)
-    why.quiet("", "DO")                           the closed Not right, a 44px text row; with who, it names who gets it
+    why.quiet("", "DO")                           the closed Not right, an outlined button; with who, their face and name on it
     why.sent("DO", "how much")                    the one success: "Not right · how much", "Denis has it", Undo
     why.says(why.CASH) / why.push(why.CASH)       "Not right · how much" / "Not right · how much · paid 2,128,000", as handoffs.py"""
 import day, kit as k, parts as pt
@@ -23,10 +23,12 @@ sent = lambda who, words: pt.done(f"Not right · {words}", name(who))
 
 
 def quiet(tone="", who=""):
-    """At rest: a text row, 44px, never louder than the page's good news. tone: "" | pressed | off."""
-    c, bg = {"": (SOFT, "transparent"), "pressed": (k.INK, k.TILE), "off": (SOFT, "transparent")}[tone]
-    return (f'<button type="button"{" disabled" if tone == "off" else ""} style="width: 100%; height: 44px; border: 0; border-radius: 999px; background: {bg}; color: {c}; font-size: 15px; font-weight: 700; '
-            f'display: flex; align-items: center; justify-content: center; gap: 7px">{ic("alert", 17)}Not right{f"<span style={chr(34)}margin-left: 9px; display: flex{chr(34)}>{pt.gets(name(who), on=False)}</span>" if who else ""}</button>')
+    """At rest: one outlined white button, 52px, as wide as its place; the face at its right is who gets it.
+    Tappable, never the page's main move. tone: "" | pressed | off."""
+    bg, c, edge = {"": ("#fff", k.INK, NAVY), "pressed": (k.TILE, k.INK, NAVY), "off": (k.TILE, SOFT, k.LINE)}[tone]
+    face = f'<span style="margin-left: auto; display: flex; align-items: center; gap: 7px">{k.av(who, 28)}{txt(name(who), 14, 700, c)}</span>' if who else ""
+    return (f'<button type="button"{" disabled" if tone == "off" else ""} style="width: 100%; height: 52px; box-sizing: border-box; border: 1.5px solid {edge}; border-radius: 999px; background: {bg}; color: {c}; padding: 0 {14 if who else 18}px 0 18px; font-size: 16px; font-weight: 700; '
+            f'display: flex; align-items: center; justify-content: {"flex-start" if who else "center"}; gap: 9px; white-space: nowrap">{ic("alert", 19)}Not right{face}</button>')
 
 
 def reason(who, r, on, state):
