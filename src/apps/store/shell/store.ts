@@ -11,6 +11,7 @@
  *   notDone   the bar: amber no signal · red "That did not save · tell Kevin · code" · blue someone else
  *   held      the write waiting its 10 s (Undo), or null
  */
+import { libReady } from '../../../core/supabase/client.ts';
 import { computed, effect, signal } from '@preact/signals';
 import { isDataError } from '../../../core/datasource.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
@@ -162,7 +163,7 @@ async function ready(s: StoreSession): Promise<void> {
 /** Start: the demo or the real books; signed in or the sign-in. With no signal it never hangs on a blank page. */
 export async function start(): Promise<void> {
   try {
-    if (isDemo) source = await loadDemo();
+    if (isDemo) source = await loadDemo(); else await libReady();
     const s = await src().session();
     if (!s) { phase.value = 'login'; return; }
     await ready(s);

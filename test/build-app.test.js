@@ -30,6 +30,10 @@ try { esbuild = require.resolve('esbuild', { paths: [ROOT] }); } catch (_e) { es
   const first = page.split('\n')[0];
   t.check(first.includes('GENERATED from src/'), 'its first line says GENERATED from src/ (test/file-size.test.js, test/retire-list.test.js)');
   t.check(page.includes(tool.SUPABASE_TAG), 'it loads the pinned supabase-js with the tag the old apps use');
+  for (const f of ['next/sales.html', 'buyer.html', 'store.html', 'manager.html', 'sourcing.html', 'accounts.html']) {
+    const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    t.check(h.indexOf(tool.SUPABASE_TAG) > h.lastIndexOf('<script>'), `${f}: the app draws first, supabase-js loads after it (a slow signal is never a blank page)`);
+  }
 
   // The phone apps swap that tag for their own copy (apps/sales/src/transform.js): the swap must still land.
   const transform = require(path.join(ROOT, 'apps/sales/src/transform.js'));

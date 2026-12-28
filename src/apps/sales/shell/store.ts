@@ -10,6 +10,7 @@
  *   online    signal on this phone; kept: what the outbox holds
  *   drafts    orders not placed yet (the red +'s count), kept on this phone
  */
+import { libReady } from '../../../core/supabase/client.ts';
 import { chooseShopOnPhone, chosenShop, forgetShop } from '../../../core/shop-choice.ts';
 import { computed, signal } from '@preact/signals';
 import { waitingChats } from '../../../core/chats.ts';
@@ -187,7 +188,7 @@ let timers: number[] = [];
 /** Start: who is signed in, then the books; timers while the app is open. */
 export async function start(): Promise<void> {
   try {
-    if (isDemo) source = await loadDemo();
+    if (isDemo) source = await loadDemo(); else await libReady();
     online.value = source.online();
     now.value = source.now();
     const s = await source.session();

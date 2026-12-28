@@ -10,6 +10,7 @@ import '../sales/app.css';
 import './shell/shell.css';
 import './shell/narrow.css';
 import { accountsSupabase } from '../../core/accounts/supabase.ts';
+import { libReady } from '../../core/supabase/client.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';
 import './shell/screens.ts';
@@ -20,4 +21,4 @@ render(<App />, document.getElementById('app') as HTMLElement);
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
-void start(async () => accountsSupabase()).then(() => { if (phase.value === 'ready') demoPush(); });
+void start(async () => { await libReady(); return accountsSupabase(); }).then(() => { if (phase.value === 'ready') demoPush(); });
