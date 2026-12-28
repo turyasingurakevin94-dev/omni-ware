@@ -29,7 +29,7 @@ export async function ok<T = Row>(p: Promise<{ data: T; error: unknown }>): Prom
 }
 
 /** sales.html:4031 issueRowId: a row id from the server's block (next_row_id_blocks, 0138). */
-async function rowId(sb: Sb, s: Session, kind: string, floor: number): Promise<number> {
+export async function rowId(sb: Sb, s: Session, kind: string, floor: number): Promise<number> {
   const data = await ok<Row>(sb.rpc('next_row_id_blocks', { p_shop_id: s.shopId, p_kinds: [kind], p_count: 1, p_floors: { [kind]: floor } }));
   const v = data && data[kind];
   if (v == null) throw dataError('refused', 'No id came back for ' + kind);

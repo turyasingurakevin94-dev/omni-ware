@@ -7,6 +7,7 @@
  *   <ReplyRow g={g} now={n} lead busy={null} … />
  */
 import type { JSX } from 'preact';
+import { noPrice } from '../../../core/buyer/noprice.ts';
 import type { SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { clock } from '../../../core/time.ts';
@@ -68,9 +69,11 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
       {p.busy === a ? <><span class="ow-spin" aria-hidden="true" />Saving</> : word}
     </button>
   );
+  // No price yet (R3NoPrice, phone 2): nothing for a yes to be the same as; their price is typed.
+  const none = g.lines.some((r) => noPrice(r.line));
   const lead = p.error
     ? <button type="button" class="ow-b-replies-pill navy" disabled={off} onClick={p.onRetry}><Icon name="undo" size={15} stroke={2.2} />Try again</button>
-    : pill('yes', 'Yes · same', p.lead ? 'navy' : 'ring');
+    : none ? pill('price', 'Type price', p.lead ? 'navy' : 'ring') : pill('yes', 'Yes · same', p.lead ? 'navy' : 'ring');
   return (
     <div class="ow-b-replies-row">
       <div class="ow-b-replies-top">
@@ -81,7 +84,7 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
           <b>{name}</b>
           {p.error
             ? <span class="mono bad">{`Not saved · ${p.error}`}</span>
-            : <span class="mono">{`Asked · ${g.askedAt ? clock(g.askedAt) : '—'} · ${lines}`}</span>}
+            : none ? <span class="ow-b-noprice">No price yet</span> : <span class="mono">{`Asked · ${g.askedAt ? clock(g.askedAt) : '—'} · ${lines}`}</span>}
         </span>
         {!g.late && !p.error && sellers.slice(0, 2).map((m) => <Avatar key={m.id} initials={m.initials} tint={m.tint} size={26} />)}
       </div>
@@ -97,9 +100,9 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
           </button>
         </div>
       )}
-      <div class="ow-b-replies-pills">
+      <div class={cx('ow-b-replies-pills', none && !p.error && 'two')}>
         {lead}
-        {pill('price', 'New price', 'soft')}
+        {(!none || p.error) && pill('price', none ? 'Type price' : 'New price', 'soft')}
         {pill('no', 'Not found', 'soft')}
       </div>
     </div>

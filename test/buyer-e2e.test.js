@@ -199,7 +199,7 @@ const small = new Set();
     await s.tap('Ask Nakawa Cement Depot, 1 line');
     await s.p.getByRole('button', { name: /^Not found: / }).click();
     await s.p.waitForTimeout(700);
-    t.check(/Cement 50 kg 20 bag × 34,000.*Client waits/.test(await s.text()), 'Ask sheet Not found: the Not found sheet opens, as Replies "No" does');
+    t.check(/Cement 50 kg 20 bags × 34,000.*Client waits/.test(await s.text()), 'Ask sheet Not found: the Not found sheet opens, as Replies "No" does');
 
     /* ---- Orders: the way in and the chip ---- */
     s = await open(b, '?demo&state=midday');

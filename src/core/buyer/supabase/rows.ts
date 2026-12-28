@@ -82,10 +82,10 @@ function lineOf(q: Q, it: Row, idx: number, products: Row[], trips: Row[]): BLin
   const cw = it.clientWaits && typeof it.clientWaits === 'object' ? it.clientWaits : it.clientWaits ? {} : null;
   return {
     idx, key: String(it.lineId), name: itemName(products, it.productId, it.variantIdx, String(it.productName || 'Item')),
-    productId: it.productId != null ? String(it.productId) : null, qty: Number(it.qty) || 0, unit: String(it.unit || ''),
+    productId: it.productId != null ? String(it.productId) : null, variantIdx: it.variantIdx == null || it.variantIdx === '' ? null : Number(it.variantIdx), qty: Number(it.qty) || 0, unit: String(it.unit || ''),
     cost: Math.round(Number(it.price) || 0), sell: Math.round(Number(it.sellPrice) || 0),
     supplierId: it.supplierId ? String(it.supplierId) : null,
-    priceWas: it.priceWas != null ? Math.round(Number(it.priceWas)) : null, repricedAt: ms(it.repricedAt),
+    priceWas: Number(it.priceWas) > 0 ? Math.round(Number(it.priceWas)) : null, repricedAt: ms(it.repricedAt),
     ruthDecides: priceWaits(it), priceComing: !!it.priceAsk, clientWaits: cw ? { at: ms(cw.at) || 0, via: cw.via === 'sourcing' ? 'sourcing' : null } : null,
     removed: null, switchedFrom: it.switchedFrom && it.switchedFrom.name ? String(it.switchedFrom.name) : null,
     got: gotFor(q, it, trips),
@@ -133,7 +133,7 @@ function supplierOf(s: Row, quotes: Q[], phones: Record<string, string>, now: Ms
 function listPriceOf(r: PriceRow, products: Row[]): ListPrice | null {
   const price = r.wholesale != null ? r.wholesale : r.retail;
   if (price == null) return null;
-  return { item: itemName(products, r.productId, r.variantIdx, 'Item'), productId: r.productId != null ? String(r.productId) : null, supplierId: String(r.supplierId), price: Math.round(price), unit: r.unit, at: ms(r.date) || 0 };
+  return { item: itemName(products, r.productId, r.variantIdx, 'Item'), productId: r.productId != null ? String(r.productId) : null, supplierId: String(r.supplierId), price: Math.round(price), unit: r.unit, variantIdx: r.variantIdx, packUnit: r.packUnit, packQty: r.packQty, at: ms(r.date) || 0 };
 }
 
 /** buyer.html:3841 roundCashAsk: today's open cash ask no round took yet, for these suppliers (any, when none given). */

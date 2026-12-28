@@ -330,8 +330,13 @@ export function intlPhone(p: string): string {
 
 /** The WhatsApp message one Ask sends: every line of that supplier, all orders together. */
 export function askMessage(supplier: Supplier, lines: BLine[], shop: string): string {
-  const rows = lines.map((l) => `- ${l.name}: ${l.qty} ${l.unit}`);
-  return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...rows].join('\n');
+  const row = (l: BLine): string => `- ${l.name}: ${l.qty} ${l.unit}`.trim();
+  // No price yet (noprice.ts): there is no price to be the same as, so it asks what it costs and how it is packed.
+  const known = lines.filter((l) => l.cost > 0), fresh = lines.filter((l) => !(l.cost > 0));
+  const ask = 'What is your price for 1, and how many come in a carton?';
+  if (!fresh.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row)].join('\n');
+  if (!known.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today? ${ask}`, ...fresh.map(row)].join('\n');
+  return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row), `And these? ${ask}`, ...fresh.map(row)].join('\n');
 }
 
 /** The wa.me link, with the message written when there is one. */

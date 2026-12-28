@@ -36,6 +36,8 @@ export interface BLine {
   key: string;
   name: string;
   productId: string | null;
+  /** Which size of the product (items[].variantIdx); null or absent when it has one only. */
+  variantIdx?: number | null;
   qty: number;
   unit: string;
   /** What it costs us a unit (items[].price): the supplier's price, the agreed one once answered. */
@@ -112,6 +114,10 @@ export interface ListPrice {
   supplierId: string;
   price: UGX;
   unit: string;
+  /** Which size it is the price of, and the pack it comes in ("Ctn", 20). */
+  variantIdx?: number | null;
+  packUnit?: string;
+  packQty?: number;
   /** When someone last confirmed it. */
   at: Ms;
 }

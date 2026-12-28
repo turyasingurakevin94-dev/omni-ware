@@ -22,6 +22,8 @@ export interface Done {
   moved: number[];
   /** The Found tile before the answer (for its "+1"). */
   foundBefore: number;
+  /** The first price of a size not on the list (R3NoPrice, phone 6), and whether the list has it now. */
+  first?: { name: string; orderId: number; cost: number; pack: number; unit: string; packUnit: string; listed: boolean };
 }
 
 export const done = signal<Done | null>(null);

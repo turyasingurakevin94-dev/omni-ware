@@ -14,7 +14,13 @@ import type { Session, UGX } from '../types.ts';
 import type { AskWay, BuyerBooks, YardWhy } from './types.ts';
 
 /** A line is named by its order and key (BLine.key: items[].lineId). */
-export interface PriceAnswer { orderId: number; key: string; cost: UGX }
+export interface PriceAnswer {
+  orderId: number;
+  key: string;
+  cost: UGX;
+  /** The first price of a size not on the list (noprice.ts): its unit, and the carton it comes in (0: none). It goes on the list too. */
+  size?: { unit: string; packUnit: string; packQty: number };
+}
 export interface StopCount { orderId: number; key: string; got: number }
 
 export interface BuyerSource {
