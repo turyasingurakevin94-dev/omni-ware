@@ -16,6 +16,8 @@
  *   below=".head"   the toast sits just under that element (the screen's navy head), never over it
  *   twoLine         a success or warning toast also shows its sub ("Brian sees: Asked · 11:15")
  *   hide={(t) => …} a toast that would only repeat what the screen already says is not drawn
+ *   bottom          the Sourcing boards' toast: a full-width navy card 20 px above the tab bar (or the
+ *                   screen's foot), a mint tick, the words, and with an Undo its 10 s countdown ring and ↶ Undo
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -25,7 +27,7 @@ import { Keep, cx } from './util.tsx';
 import './toast.css';
 
 type Kind = 'ok' | 'warn' | 'error';
-interface Toast { id: number; text: string; kind: Kind; sub: string; undo: (() => void) | null; retry: (() => void) | null; tag: string }
+interface Toast { id: number; text: string; kind: Kind; sub: string; undo: (() => void) | null; retry: (() => void) | null; tag: string; ms: number }
 
 /** `tag`: the screen a toast belongs to, so that screen takes it with it when it closes (hide(tag); Sales SAL-025). */
 type ShowOpts = { kind?: Kind; sub?: string; undo?: () => void; retry?: () => void; ms?: number; tag?: string };
@@ -75,8 +77,8 @@ function next(): void {
 
 export const toast = {
   show(text: string, o: ShowOpts = {}): void {
-    const t: Toast = { id: ++n, text, kind: o.kind || 'ok', sub: o.sub || '', undo: o.undo || null, retry: o.retry || null, tag: o.tag || '' };
-    const ms = o.ms ?? (t.undo ? UNDO_MS : t.kind === 'error' ? 8000 : 3200);
+    const ms = o.ms ?? (o.undo ? UNDO_MS : o.kind === 'error' ? 8000 : 3200);
+    const t: Toast = { id: ++n, text, kind: o.kind || 'ok', sub: o.sub || '', undo: o.undo || null, retry: o.retry || null, tag: o.tag || '', ms };
     const c = current.value, young = c && c.undo ? UNDO_HOLD_MS - (Date.now() - shownAt) : 0;
     if (young > 0) {
       // Behind a fresh Undo: it waits its turn, then shows (and any after it, one by one).
@@ -119,6 +121,9 @@ export interface ToastViewProps {
   top?: number;
   /** A success or warning toast shows its sub as a second line. */
   twoLine?: boolean;
+  /** The bottom card (ToastHost `bottom`); with an Undo, `ms` is how long its ring runs. */
+  bottom?: boolean;
+  ms?: number;
   onClose?: () => void;
 }
 
@@ -147,6 +152,7 @@ export function ToastView(p: ToastViewProps): JSX.Element {
       </div>
     );
   }
+  if (p.bottom) return <BottomToast {...p} close={close} />;
   const two = !!(p.twoLine && p.sub);
   const at = p.top != null && !p.inline ? { top: `max(calc(14px + var(--app-top)), ${Math.round(p.top)}px)` } : undefined;
   return (
@@ -158,8 +164,29 @@ export function ToastView(p: ToastViewProps): JSX.Element {
   );
 }
 
+/** The bottom card (the Sourcing boards' toast): tick, words (and the sub under them), the ring of the Undo's 10 s, ↶ Undo. */
+function BottomToast(p: ToastViewProps & { close: () => void }): JSX.Element {
+  const warn = p.kind === 'warn';
+  return (
+    <div role="status" class={cx('ow-toast-b', warn && 'warn', p.inline && 'inline')} style={p.inline ? undefined : { bottom: `${(p.above || 0) + 20}px` }}>
+      <span class="ow-toast-b-i" aria-hidden="true">{warn ? <Icon name="warning" size={18} stroke={2.2} /> : <Icon name="check" size={18} stroke={2.4} />}</span>
+      <span class="ow-toast-b-w"><b>{p.text}</b>{p.sub && <span>{p.sub}</span>}</span>
+      {p.undo && (
+        <svg class="ow-toast-b-ring" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+          <circle cx="11" cy="11" r="8.5" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3" />
+          <circle cx="11" cy="11" r="8.5" fill="none" stroke="var(--mint)" stroke-width="3" pathLength="100" stroke-dasharray="100" transform="rotate(-90 11 11)"
+            style={{ animationDuration: `${Math.max(0, p.ms ?? UNDO_MS)}ms` }} />
+        </svg>
+      )}
+      {p.undo && <button type="button" class="ow-toast-b-undo" onClick={() => { p.close(); p.undo && p.undo(); }}><Icon name="revert" size={14} stroke={2} />Undo</button>}
+    </div>
+  );
+}
+
 export interface ToastHostProps {
   above: number;
+  /** The bottom card (the Sourcing boards' toast) instead of the toast at the top. */
+  bottom?: boolean;
   /** A selector: a success or warning toast sits just under the first element it finds (the navy head). */
   below?: string;
   twoLine?: boolean;
@@ -172,9 +199,9 @@ export function ToastHost(p: ToastHostProps): JSX.Element | null {
   if (!t || (p.hide && p.hide(t))) return null;
   // The last match is the one on top (a sheet's head is drawn after the page under it).
   const all = p.below && t.kind !== 'error' && typeof document !== 'undefined' ? document.querySelectorAll(p.below) : null;
-  const el = all && all.length ? all[all.length - 1] : null;
+  const el = all && all.length && !p.bottom ? all[all.length - 1] : null;
   const top = el ? el.getBoundingClientRect().bottom + 8 : undefined;
-  return <ToastView key={t.id} text={t.text} kind={t.kind} sub={t.sub} undo={t.undo} retry={t.retry} above={p.above} top={top} twoLine={p.twoLine} />;
+  return <ToastView key={t.id} text={t.text} kind={t.kind} sub={t.sub} undo={t.undo} retry={t.retry} above={p.above} top={top} twoLine={p.twoLine} bottom={p.bottom && t.kind !== 'error'} ms={t.ms} />;
 }
 
 /**

@@ -71,6 +71,8 @@ export interface SearchProps {
   onEnter?: (v: string) => void;
   /** "Say it": the mic disc (light only). */
   onMic?: () => void;
+  /** The mic stays while typing (no clear: the Sourcing Capture board); default: the clear takes its place once typed. */
+  micAlways?: boolean;
   /** Navy: once typed, the ring turns white and a Clear disc takes the words away (OR03). */
   onClear?: () => void;
   autoFocus?: boolean;
@@ -88,7 +90,7 @@ export function Search(p: SearchProps): JSX.Element {
         onKeyDown={(e) => { if (e.key === 'Enter' && p.onEnter) p.onEnter((e.target as HTMLInputElement).value); }}
         onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} />
       {typed && <ClearButton navy disc={32} label="Clear" on={p.onClear as () => void} />}
-      {!navy && (focus && v
+      {!navy && (focus && v && !(p.micAlways && p.onMic)
         ? <ClearButton label="Clear the search" keepFocus tight on={() => p.onInput && p.onInput('')} />
         : p.onMic && <MicButton on={p.onMic} />)}
     </label>

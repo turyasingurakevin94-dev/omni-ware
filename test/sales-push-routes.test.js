@@ -47,6 +47,10 @@ const ELSEWHERE = [
   'credit.limit.ask', 'credit.limit.ask.decided',
   // Manager, Buyer (0184)
   'markup.wanted', 'promise.made', 'agent.change.decided',
+  // 0194's pushes to the salesperson (and agents), until Sales' map opens them (docs/audit/sourcing/handover.md, "Changes the other apps need": Sales)
+  'request.found', 'request.dropped', 'sourcing.waits',
+  // Manager, Sourcing (0194)
+  'markup.new', 'cost.up', 'supplier.proposal', 'name.ask',
   // Accounts
   'trip.cash','trip.cash.ask', 'trip.own_money', 'bill.due', 'bill.paper', 'payment.ask',
   // Sourcing
@@ -148,7 +152,7 @@ const books = { paymentAsks: [
   { id: 'pa-cust', orderId: null, customerId: 'C002' },
   { id: 'pa-none', orderId: null, customerId: null },
 ] };
-const WANT = { orderId: '552', quote: '552', id: '101' };
+const WANT = { orderId: '552', quote: '552', id: '101', customerId: 'C002' };
 for (const k of sales) {
   const key = P.PUSHES[k].key, has = P.routeOf({ kind: k, [key]: k === 'payment.ask.decided' ? 'pa-order' : WANT[key] }, books);
   const bare = P.routeOf({ kind: k }, null);

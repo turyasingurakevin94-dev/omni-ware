@@ -32,5 +32,7 @@ jobs:
         run: node tools/build-app.js store --check
       - name: The Manager page (switched, at the root) and its demo are what src/ builds, within budget
         run: node tools/build-app.js manager --check
+      - name: The new Sourcing page (next/, not switched) and its demo are what src/ builds, within budget
+        run: node tools/build-app.js sourcing --check
       - name: The core's tests, with the build present
         run: node test/build-app.test.js && node test/sales-core-demo.test.js && node test/store-shell.test.js

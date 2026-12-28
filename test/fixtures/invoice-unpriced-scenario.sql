@@ -122,6 +122,6 @@ insert into saved_quotes(id, shop_id, client_name, status, invoiced, amount_paid
 update saved_quotes set payload = jsonb_set(payload, '{items,1,clientWaits}', '{"at":1760900000000,"by":"00000000-0000-0000-0000-00000000000d"}') where id = 9510;
 update saved_quotes set payload = payload || '{"note":"saved again"}' where id = 9510;
 select _try('check: the waiting line is one Sourcing request, from the order, for that client', 'ok', $q$select _is($c$(select count(*) from sourcing_leads where id like 'CW-9510-%') = 1 and (select name = 'Glass Door Locks' and requests->0->>'source' = 'dropped' and requests->0->>'customerName' = 'Lubowa Builders' and (requests->0->>'orderId')::bigint = 9510 from sourcing_leads where id like 'CW-9510-%')$c$)$q$);
-select _try('check: Sourcing is pushed about it', 'ok', $q$select _is($c$exists(select 1 from push_outbox where kind = 'sourcing.dropped' and body like '%Glass Door Locks%')$c$)$q$);
+select _try('check: Sourcing is pushed about it', 'ok', $q$select _is($c$exists(select 1 from push_outbox where kind in ('sourcing.waits', 'sourcing.dropped') and body like '%Glass Door Locks%')$c$)$q$);
 
 select case when (expect = 'ok' and got = 'ok') or (expect like 'refused%' and got like expect || '%') then 'PASS' else 'FAIL' end, label, got from _r order by n;

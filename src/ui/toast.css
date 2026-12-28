@@ -47,3 +47,18 @@
 /* An Undo stays 10 s and then until the next tap (BUY-10): taps go through the toast to the screen under it; only Undo catches them. */
 .ow-toast { pointer-events: none; }
 .ow-toast-undo { pointer-events: auto; }
+/* The bottom card (ToastHost `bottom`; the Sourcing boards' toast), value for value: 52 px navy, 16 px corners, 12 px in from each side. */
+.ow-toast-b { position: fixed; left: 12px; right: 12px; z-index: 60; max-width: 456px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 6px 4px 14px; border-radius: 16px; background: var(--navy); color: #FFFFFF; box-shadow: 0 6px 20px rgba(27,36,56,.18); animation: owToastUp .2s ease-out; pointer-events: none; }
+.ow-toast-b.inline { position: relative; left: auto; right: auto; animation: none; }
+.ow-toast-b.warn { background: var(--warn-soft); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+.ow-toast-b-i { flex: none; display: flex; color: var(--mint); }
+.ow-toast-b.warn .ow-toast-b-i { color: var(--warn); }
+.ow-toast-b-w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ow-toast-b-w b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-toast-b-w span { font-size: 12px; font-weight: 600; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-toast-b-ring { flex: none; }
+.ow-toast-b-ring circle + circle { animation-name: owToastRing; animation-timing-function: linear; animation-fill-mode: forwards; }
+.ow-toast-b-undo { flex: none; height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: rgba(255,255,255,.12); color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 5px; pointer-events: auto; }
+.ow-toast-b-undo:active { background: rgba(255,255,255,.2); }
+@keyframes owToastRing { from { stroke-dashoffset: 0 } to { stroke-dashoffset: 100 } }
+@keyframes owToastUp { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
