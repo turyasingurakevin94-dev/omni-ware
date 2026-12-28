@@ -47,6 +47,12 @@ export function client(storageKey: string = AUTH_KEY): { sb: Sb; env: Env } | nu
   return made;
 }
 
+/*
+ * Signing out is this phone's only: every app calls auth.signOut({ scope: 'local' }). supabase-js signs the
+ * person out on every device by default, so a login typed in the wrong app, or one phone signed out, ended
+ * their work on the others (28 Dec 2026). test/sign-out-here-only.test.js holds it.
+ */
+
 /** No signal (sales.html isNetworkError). */
 export function isNetwork(e: unknown): boolean {
   return !!e && /fetch|network|Failed to fetch|NetworkError|Load failed/i.test(String((e as Error).message || e));

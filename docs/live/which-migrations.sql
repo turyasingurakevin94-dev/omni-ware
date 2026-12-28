@@ -596,7 +596,8 @@ with m(no, migration, kind, name, col) as (values
   ('0194', '0194_sourcing_pushes', 'trigger', 'sourcing_leads_ow_push2', ''),
   ('0194', '0194_sourcing_pushes', 'trigger', 'prices_ow_cost_up', ''),
   ('0194', '0194_sourcing_pushes', 'trigger', 'supplier_proposals_ow_push', ''),
-  ('0195', '0195_old_debt_lines_name_their_bill', 'none', '', '')
+  ('0195', '0195_old_debt_lines_name_their_bill', 'none', '', ''),
+  ('0196', '0196_a_pickup_says_so', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
