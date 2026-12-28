@@ -34,6 +34,7 @@ const G = {
   edit: '<path d="M4 20l4-1L20 7l-3-3L5 16z"/>',
   back2: '<path d="M9 7H4V2"/><path d="M4 7a9 9 0 1 1-1 8"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  exit: '<path d="M9 4H5v16h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/>',
   spin: '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
 } as const;
 export type GlyphName = keyof typeof G;

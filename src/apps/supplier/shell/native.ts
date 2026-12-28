@@ -10,11 +10,12 @@ import { idbStore } from '../../../core/outbox.ts';
 import { call, doorHere } from '../../../core/supplier/portal.ts';
 import type { Say } from '../../../core/supplier/types.ts';
 import { sheet } from '../../../ui/sheet.tsx';
+import { alerts, forgetAlerts, saidOff, took, wantAlerts } from './alerts.ts';
 import { leaveDoor, pushBox } from './door.ts';
 import { nav, stack, type Params } from './nav.ts';
 import { pushAnswer, pushData, pushRoute, readPush, type PushData } from './pushes.ts';
 import { route } from './routes.ts';
-import { day, isDemo, phase, refresh, say, session, subscribe } from './store.ts';
+import { day, isDemo, phase, refresh, say, session } from './store.ts';
 
 /** supplier.html's page and key, so a phone its layer updated settles here once switched. */
 export const SUPPLIER_APP: NativeApp = { role: 'supplier', source: 'https://omni-ware.vercel.app/supplier.html', key: 'ow-supplier-bundle', build: 'owSupplierBuild' };
@@ -24,7 +25,7 @@ export function goTo(id: string, params: Params = {}): void {
   const at = route(id);
   if (!at) return;
   if (sheet.isOpen) sheet.close();
-  nav.tab(at.area === 'signin' ? 'today' : at.area);
+  nav.tab(at.area === 'signin' || at.area === 'you' ? 'today' : at.area);
   if (at.kind === 'sheet') nav.push(id, params);
 }
 
@@ -59,16 +60,27 @@ async function sendPushLeft(): Promise<void> {
 
 const bytes = (b64: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(b64.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
+/** The Alerts switch turned on (You): asks this phone again. */
+export async function alertsOn(): Promise<void> {
+  wantAlerts(); asked = false;
+  if (isDemo) { alerts.value = 'on'; return; }
+  const C = inPhoneApp(), P = C && C.Plugins && C.Plugins.PushNotifications;
+  if (P) await nativePush(P); else await askForPushes();
+  // The phone app's token comes a moment after.
+  if (P) for (let i = 0; i < 20 && alerts.peek() !== 'on'; i += 1) await new Promise((r) => { setTimeout(r, 250); });
+  if (alerts.peek() !== 'on') alerts.value = 'none';
+}
+
 /** A browser: the worker, and this phone signed up once they allow it. Asked at the first answer, never on opening. */
 let asked = false;
 export async function askForPushes(): Promise<void> {
   const key = day.value && day.value.pushKey;
-  if (asked || isDemo || inPhoneApp() || !key || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission === 'denied') return;
+  if (asked || isDemo || saidOff() || inPhoneApp() || !key || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission === 'denied') return;
   asked = true;
   try {
     if (Notification.permission !== 'granted' && (await Notification.requestPermission()) !== 'granted') return;
     const reg = await navigator.serviceWorker.ready, sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) })), j = sub.toJSON();
-    await subscribe({ platform: 'web', endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth });
+    await took({ platform: 'web', endpoint: sub.endpoint, p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth });
   } catch (_e) { /* no pushes here: the shop falls back to WhatsApp */ }
 }
 
@@ -84,11 +96,11 @@ export function startNative(): void {
   if (first) { history.replaceState(history.state, '', location.pathname + location.search); void openPush(first); }
   const P = C && C.Plugins && C.Plugins.PushNotifications;
   phase.subscribe((p) => {
-    if (p !== 'ready') { if (p === 'pin') void leaveDoor(null); return; }
+    if (p !== 'ready') { if (p === 'pin') { void leaveDoor(null); forgetAlerts(); } return; }
     const door = doorHere(), s = session.peek();
     if (door && s && !C) void leaveDoor({ door, session: s });
     void sendPushLeft();
-    if (P) void nativePush(P);
+    if (P && !saidOff()) void nativePush(P);
   });
   if (P) P.addListener('pushNotificationActionPerformed', (a: Tap) => { const d = pushData((a.notification || {}).data); void openPush({ ...d, answer: a.actionId && a.actionId !== 'tap' ? a.actionId : undefined }); });
   if (C || !('serviceWorker' in navigator)) return;
@@ -107,7 +119,7 @@ async function nativePush(P: any): Promise<void> {
     const A = (inPhoneApp()?.Plugins || {}).App, i = A && await A.getInfo();
     if (((i && Number(i.build)) || 0) < 2) return;
     if ((await P.checkPermissions()).receive !== 'granted' && (await P.requestPermissions()).receive !== 'granted') return;
-    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void subscribe({ platform: 'android', token: t.value }).catch(() => undefined); }); }
+    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void took({ platform: 'android', token: t.value }).catch(() => undefined); }); }
     await P.register();
   } catch (_e) { /* none here: the shop falls back to WhatsApp */ }
 }

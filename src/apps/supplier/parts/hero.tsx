@@ -10,6 +10,7 @@ import { money } from '../../../core/money.ts';
 import { shopShort } from '../../../core/supplier/rules.ts';
 import { dayLabel } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
+import { nav } from '../shell/nav.ts';
 import { day, now, online } from '../shell/store.ts';
 import { Me } from './glyph.tsx';
 import './parts.css';
@@ -20,7 +21,7 @@ export function Hero(p: { title: string; small?: boolean; class?: string; childr
     <header class={cx('su-hero', p.class)}>
       <div class="su-hello">
         <div><h1 class={p.small ? 'small' : undefined}>{p.title}</h1><p>{dayLabel(now.value)}<span class={on ? 'live' : 'live no'}><i />{on ? 'Live' : 'No signal'}</span></p></div>
-        {d && <Me name={d.me.name} onNavy />}
+        {d && <button type="button" class="su-me" aria-label="You" onClick={() => nav.push('you')}><Me name={d.me.name} onNavy /></button>}
       </div>
       {p.children}
     </header>

@@ -8,7 +8,7 @@
  */
 import type { RouteKind } from '../../../ui/stack.ts';
 
-export type Area = 'signin' | 'today' | 'prices' | 'money';
+export type Area = 'signin' | 'today' | 'prices' | 'money' | 'you';
 export interface Route { id: string; area: Area; kind: RouteKind; params: string; boards: string }
 const r = (id: string, area: Area, kind: RouteKind, params: string, boards: string): Route => ({ id, area, kind, params, boards });
 
@@ -29,6 +29,9 @@ export const ROUTES: Route[] = [
   r('money', 'money', 'tab', '', 'Money 1 (15:00) · 4 (Katwe) · Late, Taken off, Commission · states 2 empty'),
   r('money/bill', 'money', 'sheet', '{ id }', 'Money 2 (15:01) · states 2 · Esther answers'),
   r('money/paid', 'money', 'sheet', '{ id }', 'Money 3 (Sat 24 Oct 10:20) · states 3 · Not right, on cash at the stall'),
+  r('money/all', 'money', 'sheet', '', 'Small 3 (15:02) · states 3'),
+
+  r('you', 'you', 'sheet', '', 'Small 2 (17:20) · states 2'),
 ];
 
 export const TABS = ['today', 'prices', 'money'] as const;

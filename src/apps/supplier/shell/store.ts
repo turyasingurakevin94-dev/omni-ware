@@ -197,3 +197,4 @@ export async function start(real?: () => SupplierSource): Promise<void> {
 }
 
 export const subscribe: SupplierSource['subscribe'] = (t) => src().subscribe(t);
+export const unsubscribe: SupplierSource['unsubscribe'] = (t) => src().unsubscribe(t);

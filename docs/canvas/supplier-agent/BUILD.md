@@ -75,8 +75,8 @@ A sheet is a page inside a scroller (`.su-over`): return `<main>`, put its body 
 - Tokens from `src/ui/tokens.css`, no new colours. CSS beside the file, classes `ow-u-<folder>-…`. No file over 500 lines.
 - No `any`, `enum` or `namespace`. Pure rules go in `<folder>/rules.ts`; say so in your reply.
 
-**Not drawn, so do not build; say so if you need it:** the page behind "All" on Money, changing the number on the PIN
-screen, and signing out (`signOut()` exists in `store.ts`, with nothing that calls it).
+**Drawn after this brief, approved 28 Dec 2026 (`Small.png`, `tools/small.py`):** the number on the PIN screen (`signin/`), You: alerts and
+sign out (`you/`), and Paid to you · All (`money/all`).
 
 ## Check your work (do not publish or commit)
 ```

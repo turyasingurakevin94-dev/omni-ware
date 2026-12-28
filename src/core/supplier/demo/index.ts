@@ -103,7 +103,7 @@ export function supplierDemo(search: string = '?demo', opts: { instant?: boolean
     code: () => (out === 'link' || out === 'old' ? 'demo-invite-code-1' : null),
     who: async () => invite(),
     open: async () => { await signal(); if (refuse) throw dataError('refused', 'It did not open'); out = null; return me; },
-    phone: () => (out === 'pin' ? F.PHONE_MASKED : ''),
+    phone: () => (!out || out === 'pin' ? F.PHONE_MASKED : ''),
     known: () => (out === 'pin' ? { name: F.ME, by: F.MOSES } : null),
     // 1234 opens it; any other is wrong, five times.
     signIn: async (_phone, pin) => {

@@ -1,0 +1,12 @@
+/* You (docs/canvas/supplier-agent/tools/small.py). */
+.ow-u-you-x { display: flex; justify-content: flex-end; margin-bottom: -58px; }
+.ow-u-you-who { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 6px; pointer-events: none; }
+.ow-u-you-who h1 { margin: 0; max-width: 100%; font-size: 22px; font-weight: 700; text-align: center; overflow-wrap: anywhere; } .ow-u-you-who .mono { font-size: 14px; font-weight: 500; color: var(--on-navy); }
+.ow-u-you-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; } .ow-u-you-row .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ow-u-you-row b { font-size: 16px; font-weight: 700; } .ow-u-you-row .w span { font-size: 13px; font-weight: 600; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ow-u-you-switch { flex: none; width: 60px; height: 44px; padding: 5px 0; border: 0; background: none; } .ow-u-you-switch::before { content: none; }
+.ow-u-you-switch i { display: block; width: 60px; height: 34px; border-radius: 999px; background: var(--dash); position: relative; transition: background .15s; }
+.ow-u-you-switch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 999px; background: #FFFFFF; transition: transform .15s; }
+.ow-u-you-switch[aria-checked='true'] i { background: var(--good); } .ow-u-you-switch[aria-checked='true'] i::after { transform: translateX(26px); } .ow-u-you-switch:disabled { opacity: .6; }
+.ow-u-you-out { width: 100%; height: 56px; border: 1px solid #E9C4BF; border-radius: 16px; background: #FFFFFF; color: var(--bad); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.ow-u-you-out:active { background: var(--bad-soft); border-color: var(--bad); } .ow-u-you-out:disabled { background: var(--tile); border-color: var(--line); color: var(--ink-soft); }
