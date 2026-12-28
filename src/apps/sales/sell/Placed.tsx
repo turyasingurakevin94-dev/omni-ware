@@ -21,7 +21,7 @@ import { books, chats, drafts } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { first } from './insights.ts';
 import { itemOf } from './model.ts';
-import { buyer, manager, sourcing, store } from './people.ts';
+import { buyer, manager, store } from './people.ts';
 import { lastPlaced, pictures, sendPicture } from './picture.ts';
 import '../../../ui/button.css';
 import '../../../ui/moment.css';
@@ -51,7 +51,7 @@ function whoOf(b: Books, o: Order, chatId: number | null): string | null {
 function steps(b: Books, o: Order, who: string | null): Step[] {
   const coming = o.lines.some((l) => l.price == null), costly = o.lines.some((l) => l.price == null && !l.cost), under = o.lines.some((l) => l.price != null && lineWaits(l));
   const buy = o.lines.filter((l) => l.from !== 'shelf');
-  const m = manager(b), s = sourcing(b), d = buyer(b), st = store(b);
+  const m = manager(b), d = buyer(b), st = store(b);
   if (o.stage === 'packing') {
     return [
       { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
@@ -61,7 +61,7 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   }
   // Checking is the suppliers being asked (spec 01 §1); the Manager only when a price or credit waits (X-3).
   const none = buy.filter((l) => l.from === 'none'), asked = buy.filter((l) => l.from !== 'none');
-  const why = coming ? (costly ? `${s.first} finds the cost · ${m.first} prices it` : `${m.first} sets the price`) : under ? `${m.first} decides the price` : o.credit ? `${m.first} decides the credit`
+  const why = coming ? (costly ? `${d.first} finds the cost` : `${m.first} sets the price`) : under ? `${m.first} decides the price` : o.credit ? `${m.first} decides the credit`
     : none.length && !asked.length ? `${d.first} finds a supplier` : `${d.first} asks the suppliers`;
   const out: Step[] = [{ icon: 'checking', title: 'Checking', sub: `now · ${why}`, now: true }];
   if (buy.length) out.push({ icon: 'cart', title: 'Buying', sub: `${d.first} buys ${buy.length <= 2 ? buy.map(bought).join(' and ') : `${buy.length} items`}${none.length && asked.length ? ` · finds a supplier for ${none.length === 1 ? bought(none[0]) : `${none.length} items`}` : ''}` });

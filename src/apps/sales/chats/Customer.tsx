@@ -46,7 +46,7 @@ export function ChatCustomer(p: ScreenProps): JSX.Element {
     feed.push({ at: o.placedAt, who: b.members.find((m) => m.id === o.placedBy), what: <>Placed <span class="mono">{orderNo(o.id)}</span>{` · ${money(o.toldTotal ?? orderTotal(o))}`}</>, sub: '' });
     o.lines.filter((l) => l.priceReview && l.priceReview.state === 'changed').forEach((l) => {
       const r = l.priceReview as NonNullable<typeof l.priceReview>;
-      feed.push({ at: r.at, who: b.members.find((m) => m.id === r.by), what: <><span class="mono">{orderNo(o.id)}</span>{` now ${money(orderTotal(o))} · ${firstWord(r.byName)}`}</>, sub: `${money(r.price)} a ${l.name.split(' · ')[0].split(' ').filter((w) => !/^G\d+$/.test(w)).pop()?.toLowerCase()}` });
+      feed.push({ at: r.at, who: b.members.find((m) => m.id === r.by), what: <><span class="mono">{orderNo(o.id)}</span>{` now ${money(orderTotal(o))} · ${r.by ? firstWord(r.byName) : 'the shop\'s price'}`}</>, sub: `${money(r.price)} a ${l.name.split(' · ')[0].split(' ').filter((w) => !/^G\d+$/.test(w)).pop()?.toLowerCase()}` });
     });
   });
   feed.sort((x, y) => y.at - x.at);
