@@ -1,0 +1,27 @@
+/* What the Owed area's pages share (kit.tsx): the raised page, its navy head and foot, cards, pills. */
+.ow-a-owed-up .ow-full-sheet { top: 36px; } .ow-a-owed-up .ow-full-back { height: 44px; }
+.ow-a-owed-head { flex: none; background: var(--navy); color: #FFFFFF; padding: 10px 20px 16px; display: flex; flex-direction: column; gap: 12px; } .ow-a-owed-head.flush { padding-bottom: 0; }
+.ow-a-owed-grab { align-self: center; width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.3); }
+.ow-dock.inline.ow-a-owed-foot { padding: 16px 16px calc(18px + var(--app-bottom)); gap: 12px; }
+.ow-a-owed-foot .ow-slide.s-blocked .ow-slide-l { color: var(--on-navy); }
+/* A toast sits above the foot (ToastHost only knows the tab bar's height), and the page ends above the toast: a tap
+   meant for Send never lands on Undo. */
+.ow-frame:has(.ow-a-owed-up) :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, 90px) + 8px) !important; }
+.ow-frame:has(.ow-toast-b, .ow-toast-error) .ow-a-owed-gap { flex: none; height: 68px; }
+.ow-a-owed-who { display: flex; align-items: center; gap: 10px; }
+.ow-a-owed-who-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-who-t h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-a-owed-who-t small { font-size: 12px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
+.ow-a-owed-round { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; } .ow-a-owed-round:active { background: rgba(255,255,255,.2); }
+.ow-a-owed-big { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .ow-a-owed-big small { font-weight: 600; color: var(--on-navy); } .ow-a-owed-big b { font-weight: 600; letter-spacing: -.02em; }
+.ow-a-owed-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ow-a-owed-rows { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; flex: none; } .ow-a-owed-rows > * + * { border-top: 1px solid var(--line); }
+.ow-a-owed-card { flex: none; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
+.ow-a-owed-line { padding: 10px 12px; display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ow-a-owed-none { padding: 16px 14px; display: flex; align-items: center; gap: 12px; }
+.ow-a-owed-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-t b { font-size: 15px; font-weight: 700; } .ow-a-owed-t small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ow-a-owed-t small.bad, .ow-a-owed-t small.good, .ow-a-owed-t small.warn { font-weight: 700; } .ow-a-owed-t small.bad { color: var(--bad); } .ow-a-owed-t small.good { color: var(--good); } .ow-a-owed-t small.warn { color: var(--warn); }
+.ow-a-owed-t small.plain { font-weight: 700; } .ow-a-owed-t small.late { font-weight: 700; color: var(--warn); }
+.ow-a-owed-v { flex: none; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+.ow-a-owed-was { display: flex; align-items: center; gap: 6px; white-space: nowrap; letter-spacing: -.02em; color: var(--ink-faint); } .ow-a-owed-was s { font-size: 14px; font-weight: 600; } .ow-a-owed-was i { font: 600 14px var(--font); } .ow-a-owed-was b { font-size: 17px; font-weight: 600; color: var(--ink); } .ow-a-owed-was.big b { font-size: 20px; }
+.ow-a-owed-pill { flex: none; height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.ow-a-owed-pill:active, .ow-a-owed-soft:active { background: #0B1224; color: #FFFFFF; transform: scale(.96); box-shadow: 0 0 0 4px rgba(22,32,60,.16); }
+.ow-a-owed-pill:disabled { background: var(--tile); color: var(--ink-faint); box-shadow: inset 0 0 0 1px var(--line); transform: none; }

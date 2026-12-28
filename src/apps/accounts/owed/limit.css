@@ -1,0 +1,14 @@
+/* Ask Ruth for a limit (Owed p4), value for value from docs/canvas/accounts-agent/tools/owed.py. */
+.ow-a-owed-over { display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-over > small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--on-navy); }
+.ow-a-owed-cols { display: flex; gap: 8px; align-items: flex-end; } .ow-a-owed-cols > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.ow-a-owed-cols em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--on-navy); white-space: nowrap; } .ow-a-owed-cols em.w { color: #FFFFFF; } .ow-a-owed-cols em.m { color: var(--mint); }
+.ow-a-owed-cols b { font-size: 13px; font-weight: 600; letter-spacing: -.02em; } .ow-a-owed-cols small { font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--on-navy); } .ow-a-owed-cols small.amber { color: var(--amber-on-navy); }
+.ow-a-owed-cols .col { width: 100%; box-sizing: border-box; padding-top: 9px; border-radius: 12px 12px 0 0; background: rgba(255,255,255,.16); display: flex; flex-direction: column; align-items: center; gap: 2px; } .ow-a-owed-cols .asked, .ow-a-owed-cols .asked small { color: var(--navy); } .ow-a-owed-cols .asked { background: var(--mint); }
+.ow-a-owed-cols .would { width: 100%; border-radius: 12px 12px 0 0; overflow: hidden; display: flex; flex-direction: column; } .ow-a-owed-cols .would > span { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.ow-a-owed-cols .more { background: repeating-linear-gradient(135deg, #8D99B5 0 5px, #5C6888 5px 10px); } .ow-a-owed-cols .more b { padding: 1px 6px; border-radius: 6px; background: var(--navy); }
+.ow-a-owed-cols .more + .owes { border-top: 2px solid var(--navy); } .ow-a-owed-cols .owes { background: #FFFFFF; color: var(--navy); } .ow-a-owed-cols .owes small { color: var(--ink-soft); }
+.ow-a-owed-seg-w { flex: none; display: flex; flex-direction: column; gap: 5px; } .ow-a-owed-seg-w > span { padding: 0 4px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.ow-a-owed-seg { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tile); }
+.ow-a-owed-seg button { flex: 1; height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-soft); font-size: 14px; font-weight: 700; white-space: nowrap; } .ow-a-owed-seg button[aria-pressed='true'] { background: #FFFFFF; color: var(--navy); box-shadow: 0 1px 4px rgba(27,36,56,.14); }
+.ow-a-owed-ask { border-radius: 999px; } .ow-a-owed-ask:active { background: #DDE2EE !important; transform: scale(.98); }
+.ow-a-owed-wait { width: 100%; height: 56px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: var(--on-navy); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }

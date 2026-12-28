@@ -1,0 +1,24 @@
+/* One customer (Owed p2) and a bill opened, value for value from docs/canvas/accounts-agent/tools/owed.py. */
+.ow-a-owed-late { flex: none; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--amber-on-navy); color: var(--navy); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap; }
+.ow-a-owed-track > div { display: flex; align-items: center; gap: 2px; height: 28px; } .ow-a-owed-track i { flex: 1; min-width: 0; height: 20px; border-radius: 3px; background: rgba(255,255,255,.2); } .ow-a-owed-track i.late { background: var(--amber-on-navy); } .ow-a-owed-track i.ahead { background: rgba(255,255,255,.07); }
+.ow-a-owed-track u { width: 2px; height: 28px; margin: -4px 1px; background: #FFFFFF; }
+.ow-a-owed-track p { position: relative; height: 16px; margin: 3px 0 0; font-size: 12px; font-weight: 600; color: var(--on-navy); } .ow-a-owed-track p span { position: absolute; left: 0; white-space: nowrap; }
+.ow-a-owed-track p .hold { color: #FFFFFF; transform: translateX(-50%); } .ow-a-owed-track p .now { color: var(--amber-on-navy); } .ow-a-owed-track p .mid { color: #FFFFFF; transform: translateX(-50%); } .ow-a-owed-track p .end { left: auto; right: 0; transform: none; }
+.ow-a-owed-stats { display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,.14); padding-top: 10px; } .ow-a-owed-stats > span { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.ow-a-owed-stats small { font-size: 12px; font-weight: 600; color: var(--on-navy); } .ow-a-owed-stats b { height: 22px; display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; } .ow-a-owed-stats .mint { font-size: 15px; color: var(--mint); } .ow-a-owed-stats .p { font-size: 12px; font-weight: 700; letter-spacing: 0; }
+.ow-a-owed-stats i { width: 12px; height: 12px; box-sizing: border-box; border-radius: 999px; border: 2.5px solid #F0A8A0; } .ow-a-owed-stats i.kept { border: 0; background: var(--mint); }
+.ow-a-owed-ruth { flex: none; width: 40px; height: 40px; border-radius: 999px; background: #E4E6FA; color: #3A3F9B; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.ow-a-owed-bill { padding: 10px 12px; } .ow-a-owed-bill.open { padding-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ow-a-owed-bill-h { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 10px; } .ow-a-owed-bill-h > svg { flex: none; color: var(--ink-faint); }
+.ow-a-owed-why { display: flex; gap: 6px; }
+.ow-a-owed-soft { flex: 1 1 auto; height: 44px; padding: 0 4px; border: 0; border-radius: 999px; background: var(--tile); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.ow-a-owed-soft:disabled { color: var(--ink-faint); box-shadow: inset 0 0 0 1px var(--line); transform: none; background: var(--tile); }
+.ow-a-owed-prom { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; } .ow-a-owed-prom-h { min-height: 24px; display: flex; align-items: center; justify-content: space-between; } .ow-a-owed-prom h2 { margin: 0; font-size: 15px; font-weight: 700; } .ow-a-owed-prom-h .bad { font-size: 13px; font-weight: 700; color: var(--bad); }
+.ow-a-owed-days { display: flex; gap: 6px; }
+.ow-a-owed-days button { flex: 1; min-width: 44px; height: 56px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; } .ow-a-owed-days span { font-size: 12px; font-weight: 600; } .ow-a-owed-days b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+.ow-a-owed-days button:active { background: #0B1224; color: #FFFFFF; border: 0; transform: scale(.96); box-shadow: 0 0 0 4px rgba(22,32,60,.16); }
+.ow-a-owed-days .on { background: var(--navy); color: #FFFFFF; border: 0; } .ow-a-owed-days .waits { background: var(--warn-soft); color: var(--warn-ink); border: 1.5px dashed var(--warn); } .ow-a-owed-days .refused { color: var(--bad); border: 2px solid var(--bad); }
+.ow-a-owed-days button:disabled { background: var(--tile); color: var(--ink-faint); border: 1px solid var(--line); transform: none; box-shadow: none; }
+.ow-a-owed-stmt { padding: 8px 12px; min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.ow-a-owed-two { display: flex; gap: 8px; } .ow-a-owed-two .ow-btn { flex: 1; width: auto; border-radius: 999px; }
+.ow-a-owed-ghost { flex: none; height: 56px; box-sizing: border-box; padding: 0 16px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; background: rgba(255,255,255,.08); color: #FFFFFF; font-size: 14px; font-weight: 700; white-space: nowrap; } .ow-a-owed-ghost.wide { flex: 1; } .ow-a-owed-ghost:active { background: rgba(255,255,255,.2); }
