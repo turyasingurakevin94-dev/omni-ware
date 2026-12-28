@@ -1,0 +1,22 @@
+/*
+ * The Sourcing app (docs/spec/04-screens-sourcing-data.md, the canvas "Sourcing — Agent language",
+ * docs/canvas/sourcing-agent/, built to BUILD.md there). Built by tools/build-app.js into
+ * next/sourcing.html; the old sourcing.html at the root stays as it is (frozen). ?demo opens the
+ * sample day (src/core/sourcing/demo, &state=0930|1310|1730 …); &push=<kind>&id=… taps a push.
+ */
+import { render } from 'preact';
+import '../../ui/tokens.css';
+import '../sales/app.css';
+import './shell/shell.css';
+import { sourcingSupabase } from '../../core/sourcing/supabase.ts';
+import { watchKeyboard } from '../../ui/keyboard.ts';
+import { App } from './shell/App.tsx';
+import './shell/screens.ts';
+import { demoPush, startNative } from './shell/native.ts';
+import { phase, start } from './shell/store.ts';
+
+render(<App />, document.getElementById('app') as HTMLElement);
+// Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
+startNative();
+watchKeyboard();
+void start(async () => sourcingSupabase()).then(() => { if (phase.value === 'ready') demoPush(); });

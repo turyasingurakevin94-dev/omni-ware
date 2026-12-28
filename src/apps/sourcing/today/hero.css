@@ -1,0 +1,56 @@
+/* Today's hero, Today's prices line and the On the move tiles (board Today p1), value for value. */
+.ow-s-today-hero { background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 14px 20px 12px; display: flex; flex-direction: column; gap: 7px; }
+.ow-s-today-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ow-s-today-hero-hi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ow-s-today-hero-greet { font-size: 24px; font-weight: 700; }
+.ow-s-today-hero-date { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--on-navy); }
+.ow-s-today-live { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 12px; }
+.ow-s-today-live > i { width: 7px; height: 7px; border-radius: 999px; background: var(--mint); box-shadow: 0 0 0 4px rgba(111,220,176,.25); }
+.ow-s-today-live.off > i { background: var(--amber-on-navy); box-shadow: 0 0 0 4px rgba(245,178,107,.25); }
+.ow-s-today-me { width: 44px; height: 44px; flex: none; border-radius: 999px; border: none; padding: 0; background: var(--navy-2); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 700; }
+.ow-s-today-hero-fig { display: flex; align-items: flex-end; gap: 8px; }
+.ow-s-today-hero-n { flex: none; border: none; background: none; padding: 0; color: #FFFFFF; font: inherit; display: flex; align-items: baseline; gap: 10px; min-height: 44px; }
+.ow-s-today-hero-n > .mono { font-size: 40px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.ow-s-today-hero-n > span:last-child { font-size: 15px; font-weight: 600; color: var(--on-navy); }
+.ow-s-today-week { margin-left: auto; display: flex; gap: 2px; }
+.ow-s-today-week-d { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 18px; }
+.ow-s-today-week-d .bar { height: 22px; display: flex; align-items: flex-end; }
+.ow-s-today-week-d .bar > i { display: block; width: 8px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.ow-s-today-week-d .bar > i.on { background: #FFFFFF; }
+.ow-s-today-week-d .bar > i.mint { background: var(--mint); }
+.ow-s-today-week-d .w { font-size: 11px; font-weight: 600; color: var(--on-navy); }
+.ow-s-today-week-d.today .w { color: #FFFFFF; }
+
+.ow-s-today-prices {
+  width: 100%; height: 44px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 14px; border: none; border-radius: 14px;
+  background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700;
+}
+.ow-s-today-prices:active { background: var(--tile); }
+.ow-s-today-prices > .t { flex: 1; text-align: left; white-space: nowrap; }
+.ow-s-today-prices > .bar { width: 56px; height: 6px; border-radius: 999px; background: #ECEAE5; overflow: hidden; display: block; }
+.ow-s-today-prices > .bar > i { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
+.ow-s-today-prices > .n { font-size: 13px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.ow-s-today-prices > .chev { color: var(--ink-soft); }
+.ow-s-today-prices.done > svg, .ow-s-today-prices.done > .n { color: var(--good); }
+.ow-s-today-prices.done > .bar { width: auto; flex: 0 1 88px; min-width: 24px; }
+.ow-s-today-prices.done > .bar > i { background: var(--good); }
+
+.ow-s-today-tiles { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ow-s-today-tile {
+  position: relative; height: 64px; border-radius: 12px; background: var(--ground); border: none; padding: 0; font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: var(--ink);
+}
+.ow-s-today-tile:active { background: var(--tile); transform: scale(.97); }
+.ow-s-today-tile.dash { background: transparent; border: 1.5px dashed var(--dash); }
+.ow-s-today-tile.zero { color: var(--ink-soft); }
+.ow-s-today-tile.on { background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--navy); border: none; }
+.ow-s-today-tile .n { display: flex; align-items: center; gap: 5px; }
+.ow-s-today-tile .n > b { font-size: 18px; font-weight: 600; }
+.ow-s-today-tile .l { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-today-tile .faces { display: flex; height: 20px; margin-top: 2px; }
+.ow-s-today-face { box-shadow: inset 0 0 0 1px rgba(28,34,51,.12), 0 0 0 2px var(--ground); }
+.ow-s-today-tile.dash .ow-s-today-face, .ow-s-today-tile.on .ow-s-today-face { box-shadow: inset 0 0 0 1px rgba(28,34,51,.12), 0 0 0 2px #FFFFFF; }
+.ow-s-today-tile .need {
+  position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
+  background: var(--oxide); color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF;
+}

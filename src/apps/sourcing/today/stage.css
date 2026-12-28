@@ -1,0 +1,28 @@
+/* An On the move stage (board Pipeline p1), value for value. */
+.ow-s-stage-hero { background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 16px 20px 18px; display: flex; align-items: center; gap: 12px; }
+.ow-s-stage-back { width: 44px; height: 44px; flex: none; border: none; border-radius: 999px; background: rgba(255,255,255,.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; padding: 0; }
+.ow-s-stage-back:active { background: rgba(255,255,255,.2); }
+.ow-s-stage-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ow-s-stage-t > .h { font-size: 20px; font-weight: 700; white-space: nowrap; }
+.ow-s-stage-t > .s { font-size: 12px; color: var(--on-navy); white-space: nowrap; }
+.ow-s-stage-main { padding: 12px 16px 100px; display: flex; flex-direction: column; gap: 8px; }
+.ow-s-stage-ask { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 8px; }
+.ow-s-stage-ask-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 4px 0; }
+.ow-s-stage-ask-h > .name { font-size: 17px; font-weight: 700; white-space: nowrap; }
+.ow-s-stage-ask-h > .qty { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.ow-s-stage-ask-h > .sp { flex: 1; }
+.ow-s-stage-none { padding: 12px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.ow-s-stage-listed {
+  min-height: 52px; border: none; padding: 0 14px; display: flex; align-items: center; gap: 8px; color: var(--ink); text-align: left; border-radius: 16px;
+  background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); font: inherit;
+}
+.ow-s-stage-listed:active { background: var(--tile); }
+.ow-s-stage-listed > .t { flex: 1; font-size: 14px; font-weight: 700; }
+.ow-s-stage-listed > .f { display: flex; }
+.ow-s-stage-listed > b { font-size: 15px; font-weight: 600; }
+.ow-s-stage-listed > .chev { color: var(--ink-soft); }
+.ow-s-stage-week { display: flex; flex-direction: column; padding: 4px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.ow-s-stage-week > .row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; border-top: 1px solid var(--tile); }
+.ow-s-stage-week > .row:first-child { border-top: none; }
+.ow-s-stage-week > .row > .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-stage-week > .row > .at { font-size: 12px; font-weight: 600; color: var(--ink-soft); }

@@ -11,6 +11,7 @@
     "build:buyer": "node tools/build-app.js buyer",
     "build:store": "node tools/build-app.js store",
     "build:manager": "node tools/build-app.js manager",
+    "build:sourcing": "node tools/build-app.js sourcing",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "e2e:sales": "node test/e2e/sales-flows.cjs",
     "e2e:sales:room": "node test/e2e/sales-room.cjs",

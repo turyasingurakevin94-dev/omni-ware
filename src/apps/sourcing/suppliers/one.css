@@ -1,0 +1,39 @@
+/* Suppliers · one supplier (Suppliers.dc.html phone 2), value for value. */
+.ow-s-one { min-height: calc(100dvh - var(--app-top, 0px)); box-sizing: border-box; padding-bottom: 190px; background: var(--ground); display: flex; flex-direction: column; }
+.ow-s-one-hero { background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ow-s-one-top { display: flex; align-items: center; gap: 10px; }
+.ow-s-one-round { width: 44px; height: 44px; flex: none; box-sizing: border-box; border-radius: 999px; border: none; padding: 0; background: rgba(255,255,255,.12); color: #FFFFFF; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.ow-s-one-round:active { background: rgba(255,255,255,.22); }
+.ow-s-one-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.ow-s-one-name h1 { margin: 0; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-one-calls { display: flex; gap: 6px; flex: none; }
+.ow-s-one-stats { display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
+.ow-s-one-stats > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ow-s-one-stats span { font-size: 12px; font-weight: 600; color: var(--on-navy); }
+.ow-s-one-stats b { font-size: 22px; font-weight: 600; color: #FFFFFF; }
+.ow-s-one-stats > i { width: 1px; align-self: stretch; background: rgba(255,255,255,.14); }
+.ow-s-one-body { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 0; }
+.ow-s-one-body .ow-sec { align-items: center; padding-top: 2px; }
+.ow-s-one-body .ow-sec-meta { font-weight: 600; }
+.ow-s-one-due { padding: 4px 12px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
+.ow-s-one-due-r { display: flex; align-items: center; gap: 8px; min-height: 30px; border-bottom: 1px solid var(--tile); }
+.ow-s-one-due-r:last-child { border-bottom: none; }
+.ow-s-one-due-r .n { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-one-due-r .d { font-size: 11px; color: var(--ink-soft); }
+.ow-s-one-due-r .c { font-size: 13px; font-weight: 600; }
+.ow-s-one-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ow-s-one-tile { height: 84px; border: none; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.ow-s-one-tile b { font-size: 20px; font-weight: 600; }
+.ow-s-one-tile span { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.ow-s-one-tile:active { background: var(--tile); }
+.ow-s-one-tile.on { box-shadow: inset 0 0 0 2px var(--navy); }
+.ow-s-one-none { padding: 18px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); text-align: center; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+/* The dock: words, then the white button (the shared ask dock, BRIEF round 5). */
+.ow-s-one-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: var(--frame-w, 480px); margin: 0 auto; background: var(--navy); border-radius: 26px 26px 0 0; padding: 14px 16px calc(18px + var(--app-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; box-shadow: var(--sh-up); }
+.ow-s-one-dock .w { color: var(--on-navy); font-size: 13px; font-weight: 600; }
+.ow-s-one-dock .w .amber { color: var(--amber-on-navy); }
+.ow-s-one-ask { height: 56px; border: none; border-radius: 999px; background: #FFFFFF; color: var(--navy); font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .08s; }
+.ow-s-one-ask:active:not(:disabled) { transform: scale(.98); background: #E6E3DD; }
+.ow-s-one-ask:disabled { color: var(--navy); opacity: .9; }
+.ow-s-one-ask.off { background: rgba(255,255,255,.12); color: var(--on-navy); opacity: 1; }
+.ow-s-one-ask .spin { width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 2.5px solid rgba(22,32,60,.25); border-top-color: var(--navy); animation: ow-s-sup-spin .8s linear infinite; }

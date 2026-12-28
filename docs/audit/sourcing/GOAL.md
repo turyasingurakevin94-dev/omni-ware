@@ -57,9 +57,25 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | 3. The Sourcing day from first principles | done · `flow.md`: Today · red + · Suppliers (Pipeline and Prices become views); taps 133 → 55 over five jobs; 10 open questions |
 | 4–5. Pages on the new canvas | done · canvas "Sourcing — Agent language" (https://claude.ai/artifact/DQKdydNEMCd4JiaajwrBZb): Main (hand-offs), Flow (taps), Today, Pipeline, Decide, Capture, Prices, Suppliers, Clean (28 phones, 8 states each), Scores; files and PNGs in `docs/canvas/sourcing-agent/`; one shared day in `BRIEF.md` |
 | 6. Scores | 8 independent rounds (a fresh reviewer each time, `docs/canvas/sourcing-agent/review/round1–8.json`). New: 7.6 → 7.5 → 8.0 → 8.46 → 8.58 → 8.54 → 8.50 → **8.47**; Agent 8.2–8.5; today 3.9–4.4. Pages at or above the Agent on all five: 0 → 0 → 0 → 3 → 12 → 12 → 9 → **15 of 28**. Stopped here for Kevin: the gap left is one point of polish on 13 pages and moves from reviewer to reviewer |
-| 7. Build (after approval) | not started |
+| 7. Build (after approval) | **on main, 28 Dec 2026** (Kevin: "Merge to main"): the new app at `/next/sourcing.html` (demo `?demo`), migration 0194 in the repo with `docs/live/apply-0194.sql` (not yet pasted into live). **Not switched**: phones still run the old `sourcing.html`. Next: Kevin tries it; paste 0194; then the switch |
 
 ## Waiting on Kevin
 
-- Approve the canvas before any code (or ask for more polish rounds on the 13 pages one point short).
+- **Canvas approved (Kevin, 28 Dec 2026: "Approve the canvas").** The open questions are built with the suggested answer below; each can be changed later.
+
 - The open questions in `flow.md` (10) and `handover.md`.
+
+## Open questions — built with the suggested answer (change any)
+
+| # | Question (flow.md) | Built as |
+|---|---|---|
+| 1 | Who tells the client | Whoever asked (Sales, the agent, the Buyer), from their own app; Sourcing tells only clients it captured itself |
+| 2 | Teach a name without a tap | No: one tap (Same) with Undo |
+| 3 | Hero figure | Listed this week |
+| 4 | Stage words | The glossary's: Asked · Looking · Found · Priced · Listed |
+| 5 | Client-waits lines | Per client by default: no Decide, no List; the first price hands it to the Buyer |
+| 6 | Markup idea | An optional "My idea" chip that rides Ruth's "New item to price" push; Ruth sets the markup |
+| 7 | Prices a day | On You |
+| 8 | Which prices were asked today | Kept on the phone (no migration) |
+| 9 | Market run | Dropped until the shop asks for it (not drawn) |
+| 10 | Stock it on a client's ask | No buy task: the Buyer buys the order's line once Sales sells it |

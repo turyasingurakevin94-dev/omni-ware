@@ -1,0 +1,13 @@
+/* The From chip, the face, the eye and bell lines (parts/marks.tsx). */
+.ow-s-from { display: inline-flex; align-items: center; gap: 5px; height: 24px; box-sizing: border-box; padding: 0 8px 0 2px; border-radius: 999px; background: var(--tile); font-size: 11px; font-weight: 700; white-space: nowrap; color: var(--ink); flex: none; }
+.ow-s-from .ow-av { box-shadow: inset 0 0 0 1px rgba(28,34,51,.12); }
+.ow-s-from .mono { font-weight: 600; }
+.ow-s-from.navy { background: rgba(255,255,255,.1); color: #FFFFFF; }
+.ow-s-face { flex: none; }
+.ow-s-face.web { border-radius: 999px; background: #FFFFFF; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; }
+.ow-s-sees { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; flex: none; }
+.ow-s-sees.wrap { white-space: normal; flex-wrap: wrap; line-height: 1.5; }
+.ow-s-sees b { color: var(--good); }
+.ow-s-sees b.warn { color: var(--warn-ink); }
+.ow-s-sees b.ink { color: var(--ink); }
+.ow-s-sees b.mint { color: var(--mint); }
