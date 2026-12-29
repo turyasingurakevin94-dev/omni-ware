@@ -23,7 +23,7 @@ can be built cleanly without losing a rule the shop depends on.
 | 05 | [Data](05-data.md) | Tables, what is in an order's `payload`, who can read and write what | decided 2026-10-28 |
 | 06 | [Offline, sync and pushes](06-offline-sync-push.md) | Bad signal, the queue, the phone's copy of the books, every push | decided 2026-10-28 |
 | 07 | [The stack](07-stack.md) | Tools for the new front end — **Kevin approves** | decided 2026-10-28 |
-| 08 | What we leave behind | Features the new apps do not carry over — **Kevin decides each** | to do |
+| 08 | [What we leave behind](08-what-we-leave-behind.md) | What each old app did that its new app does not, and why. Kevin left the choices to the review (29 Dec 2026); one books job waits for him (K1) | written 29 Dec 2026 |
 
 Words: [`docs/audit/GLOSSARY.md`](../audit/GLOSSARY.md) — one word per idea, shared by every app.
 
