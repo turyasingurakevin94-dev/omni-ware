@@ -210,7 +210,7 @@ They go with it, or their database half moves to a test of `src/core/`. The `nex
 phone asks for it.
 
 Goes with the old Owner page (`old/owner.html`, switched 2026-12-29, gone by 2027-01-28): the page with its own native
-layer, and the old app's tests, which now read `old/owner.html` (owner-app, audit-0143, audit-fail-with-a-reason,
+layer, and the old app's tests, which now read `old/owner.html` (owner-app, audit-0143, audit-fail-with-a-reason, phone-push, shop-picker,
 audit-live-refresh). They go with it.
 
 ## Baseline (2026-10-28)

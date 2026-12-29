@@ -62,5 +62,5 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 
 ## Waiting on Kevin
 
-- **Going live**: put `staff-link.html` live, apply 0203, deploy `invite-worker`, switch `owner.html`. In that order, only on his yes. Then try one real sign-in link: it has only met a stand-in for sign-in.
+- **Going live**: apply 0203, merge the branch (it switches `owner.html` and puts `staff-link.html` live), then deploy `invite-worker`. Kevin said "Put Owner app live" on 29 Dec; the check before it found 0203 leaned on 0199, which is not live, so it was stopped, 0203 was made to stand alone, and he is asked again. Then try one real sign-in link: it has only met a stand-in for sign-in.
 - Not in this app: the six role apps opening the right page from the owner's push (spec 06); each belongs to its own app.

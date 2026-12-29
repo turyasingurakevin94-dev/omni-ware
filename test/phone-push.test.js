@@ -25,7 +25,7 @@ const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'own
 // old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js. The same for
 // Sourcing (old/sourcing.html; test/sourcing-native-app.test.js).
 const NEW = ['buyer', 'store'];
-const pageOf = (a) => (['sales', 'manager', 'sourcing', 'accounts'].includes(a) ? `old/${a}.html` : `${a}.html`);
+const pageOf = (a) => (['sales', 'manager', 'sourcing', 'accounts', 'owner'].includes(a) ? `old/${a}.html` : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
