@@ -26,7 +26,7 @@ export const needs0197 = (what: string) => dataError('refused', `${what} comes w
 const notThere = (e: unknown): boolean => { const x = e as { code?: string; message?: string } | null; return !!x && (x.code === 'PGRST202' || x.code === '42883' || /Could not find the function/i.test(String(x.message || ''))); };
 
 /** Call a 0197 function; `before` does it today's way, or is the word for what has to wait. */
-async function call(c: Ctx, fn: string, args: Row, key: string | undefined, before: string | (() => Promise<unknown>)): Promise<void> {
+export async function call(c: Ctx, fn: string, args: Row, key: string | undefined, before: string | (() => Promise<unknown>)): Promise<void> {
   let r: { data: Row; error: unknown };
   try { r = await c.sb.rpc(fn, { p_shop_id: c.s.shopId, ...args, p_key: key || null }); } catch (e) { r = { data: {}, error: e }; }
   if (r.error && !isNetwork(r.error) && notThere(r.error)) {

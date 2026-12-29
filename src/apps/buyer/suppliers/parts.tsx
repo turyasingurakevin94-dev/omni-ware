@@ -25,7 +25,7 @@ export function SupTile(p: { name: string; size?: 32 | 38 | 40 | 44 | 52 }): JSX
 export function chipTone(st: LineState, late = false): 'good' | 'bad' | 'warn' | 'neutral' {
   if (st === 'found' || st === 'in') return 'good';
   if (st === 'notfound' || st === 'short' || st === 'removed') return 'bad';
-  if (st === 'priceup' || st === 'clientwaits' || (st === 'asked' && late)) return 'warn';
+  if (st === 'priceup' || st === 'newprice' || st === 'clientwaits' || (st === 'asked' && late)) return 'warn';
   return 'neutral';
 }
 

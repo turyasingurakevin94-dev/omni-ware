@@ -17,6 +17,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { Callout } from '../../../ui/Notice.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { cx } from '../../../ui/util.tsx';
+import { ReadyBar } from '../today/SaidParts.tsx';
 import { memberOf, stopLines, supplierOf } from './model.ts';
 import { OrderChip } from './parts.tsx';
 import './on.css';
@@ -80,7 +81,11 @@ export function StopCard(p: StopCardProps): JSX.Element {
             </button>
           )}
       </div>
-      {mode !== 'paid' && rows.map((r) => {
+      {mode !== 'paid' && rows.map((r, i) => {
+        // What they say is ready for this item, under its last line.
+        const same = (x: { orderId: number; key: string }, y: typeof r) => x.orderId === y.order.id && x.key === y.line.key;
+        const it = p.stop.ready?.items.find((x) => x.lines.some((l) => same(l, r)));
+        const last = it && !rows.slice(i + 1).some((y) => it.lines.some((l) => same(l, y))) ? it : null;
         const k = r.order.id + r.line.key, g = got[k];
         return (
           <div key={k} class="ow-b-on-line">
@@ -91,6 +96,7 @@ export function StopCard(p: StopCardProps): JSX.Element {
                 : <span class="mono ow-b-on-qty">{r.line.qty} <small>{unitOr(r.line.unit)}</small></span>}
             </div>
             {mode === 'short' && <span class="ow-b-on-lbar" aria-hidden="true"><i class={cx(g < r.line.qty && 'short')} style={{ width: `${r.line.qty ? (g / r.line.qty) * 100 : 0}%` }} /></span>}
+            {last && <ReadyBar have={last.have} asked={last.asked} />}
           </div>
         );
       })}

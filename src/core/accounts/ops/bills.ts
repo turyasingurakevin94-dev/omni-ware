@@ -22,7 +22,7 @@ export function recordBill(b: AccountsBooks, now: Ms, x: BillIn): void {
   if (!x.owesUs) b.bills.filter((y) => y.owesUs && y.supplierId === s.id).forEach((y) => { const off = Math.min(left, y.total - y.paid); y.paid += off; left -= off; });
   b.bills.push({
     id: 'bill-' + (b.bills.length + 1) + '-' + now, supplierId: s.id, supplier: s.name, number, day: dayOf(now), due: x.due, lines: x.lines, total: left, paid: 0, payments: [],
-    deliveryId: x.deliveryId || null, owesUs: !!x.owesUs, recordedAt: now, recordedBy: b.me.id,
+    deliveryId: x.deliveryId || null, owesUs: !!x.owesUs, orderId: null, recordedAt: now, recordedBy: b.me.id,
   });
   b.deliveries = b.deliveries.filter((d) => d.id !== x.deliveryId && (!x.differenceId || d.differenceId !== x.differenceId));
 }

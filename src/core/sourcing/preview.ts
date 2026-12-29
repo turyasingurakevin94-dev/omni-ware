@@ -11,6 +11,7 @@
  * or undone.
  */
 import * as O from './demo/ops.ts';
+import * as S from './demo/said.ts';
 import type { Heard, ListForm, PriceCheck, PriceIn, WriteName } from './source.ts';
 import type { SourcingBooks } from './types.ts';
 
@@ -33,6 +34,7 @@ const RUN: Partial<Record<WriteName, Run>> = {
   sameItem: (b, _t, a) => O.sameItem(b, s(a, 0), s(a, 1), (a[2] as string | null) ?? null),
   differentItems: (b, _t, a) => O.differentItems(b, s(a, 0), s(a, 1), (a[2] as string | null) ?? null),
   applyFix: (b, _t, a) => O.applyFix(b, s(a, 0)),
+  decidePrice: (b, t, a) => S.decidePrice(b, t, a[0] as string[], a[1] === true),
   moveAisle: (b, _t, a) => O.moveAisle(b, s(a, 0), s(a, 1)),
 };
 

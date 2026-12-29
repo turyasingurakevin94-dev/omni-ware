@@ -1,12 +1,15 @@
 /*
- * Ask on WhatsApp: the one wiring for every Ask (Today's rows, the ask sheet, a supplier's row and page; BRIEF
+ * Ask: the one wiring for every Ask (Today's rows, the ask sheet, a supplier's row and page; BRIEF
  * round 5, rule 4). WhatsApp opens inside the tap, before any wait (a phone blocks a window opened later);
  * then the ask is booked as a tap with its 10 s Undo (`tap`, shell/store.ts): its new state shows at once,
  * so the Ask pill is off at once and a second ask cannot be made. The app cannot see WhatsApp: opened = sent.
  *
- *   askOnWhatsApp(b, now, sid)                       their one message now (new asks + prices due)
- *   askOnWhatsApp(b, now, sid, { again })            Ask again: what they still owe
- *   askOnWhatsApp(b, now, sid, { text, ids, then })  the ask sheet: its own (edited) words; `then` books it once
+ * A supplier in their own app on a phone that takes pushes (takesAsks) is asked there: nothing opens, the ask is booked
+ * the same way and 0199 pushes it.
+ *
+ *   askThem(b, now, sid)                       their one message now (new asks + prices due)
+ *   askThem(b, now, sid, { again })            Ask again: what they still owe
+ *   askThem(b, now, sid, { text, ids, then })  the ask sheet: its own (edited) words; `then` books it once
  *                                                    the sheet has gone (parts/back.ts backThen)
  *
  * A row's state, one rule for every place (Suppliers.dc.html, the states row):
@@ -18,6 +21,7 @@
 import { signal } from '@preact/signals';
 import { waLink } from '../../../core/buyer/rules.ts';
 import { dueFor, message } from '../../../core/sourcing/prices.ts';
+import { takesAsks } from '../../../core/sourcing/said.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import { held, kept, session, tap } from '../shell/store.ts';
 import { hm, inMessage } from './rules.ts';
@@ -60,13 +64,16 @@ export function messageFor(b: SourcingBooks, now: number, sid: string, again: st
 
 export interface AskOpts { again?: string[]; text?: string; ids?: string[]; then?: (book: () => void) => void }
 
-/** The tap: WhatsApp opens now, inside the tap; then the ask is booked with its 10 s Undo. False: nothing was asked. */
-export function askOnWhatsApp(b: SourcingBooks, now: number, sid: string, o: AskOpts = {}): boolean {
+/** The words for an Ask button's label: which way it goes. */
+export const how = (b: SourcingBooks, sid: string): string => (takesAsks(b, sid) ? 'in their app' : 'on WhatsApp');
+
+/** The tap: WhatsApp opens now, inside the tap (or nothing does, for one asked in their app); then the ask is booked with its 10 s Undo. False: nothing was asked. */
+export function askThem(b: SourcingBooks, now: number, sid: string, o: AskOpts = {}): boolean {
   const s = b.suppliers.find((x) => x.id === sid);
   if (!s || keptAsk(sid)) return false;
   const msg = o.text != null ? { text: o.text, ids: o.ids || [] } : messageFor(b, now, sid, o.again);
   if (!msg) return false;
-  try { window.open(waLink(s.phone, msg.text), '_blank', 'noopener'); } catch (_e) {
+  if (!takesAsks(b, sid)) try { window.open(waLink(s.phone, msg.text), '_blank', 'noopener'); } catch (_e) {
     set(sid, { state: 'error', at: now, why: 'WhatsApp did not open' });
     return false;
   }

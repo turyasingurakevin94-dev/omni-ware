@@ -57,6 +57,7 @@ Built in `src/core/accounts/supabase/read.ts` (the rows) and `rows.ts`, `trips.t
 | `store_asks`, extra and accepted | 30 days | an extra Ruth took: a bill to record |
 | `invoice_asks` / `payment_asks`, `customer_asks` | 120 days / 60 days | asks to Ruth, asks from Sales |
 | `refunds_due` | all | refunds to give. **Not there: 0197 is not in**, and `books.keyed` is false |
+| `supplier_questions`, `task = 'bill.record'` | open, or answered today | what a supplier says is not right (0199). Not there yet: none, and nothing on screen changes |
 
 **Not read**: anything of the old app's reports (the console's work), quotes for prices, stock.
 
@@ -76,6 +77,8 @@ After 0197 every write calls its §1 function with the slide's key. Until then (
 | `payBills` | only wages and rent, all from one account: `pay_dues` (0141). Else refused | :6807 |
 | `giveRefund`, `recordBill`, `settleAgent`, `book`, `dayOff`, `closeDay`, `openDay`, `openingBalance` | refused | |
 | `askLimit` · `askBill` · `promise` | `ask_credit_limit` · an `invoice_asks` row · a `payment_promises` row. **Same after 0197**: no money moves | shared `src/core/supabase/write.ts` |
+| `correctBill` | `correct_bill` (**0202**, not 0197), with a key. Not there: refused, "Correcting a bill comes with the next update" | `supabase/questions.ts` |
+| `keepQuestion` | `answer_supplier_question(id, false)` (0199). No key: said again it changes nothing; if someone answered Corrected, it is refused | same |
 
 **No answer.** Today's functions take no key, so a slide with no answer may have booked. The app never sends it again by itself: it is refused `OWUNSURE`, "No answer came back. Look in the Cash book before you try again". With 0197 the same key is sent again and books once.
 
@@ -94,6 +97,7 @@ After 0197 every write calls its §1 function with the slide's key. Until then (
 | `refund.due` | `today/refund` |
 | `credit_note.raised`, `credit.limit.ask.decided`, `invoice.ask.decided`, `invoice.voided` | `owed/one`, that customer |
 | `delivery.checked`, `store.ask.decided`, `trip.difference.decided` | `bills/supplier`, the bill to record |
+| `supplier.question` | the bill, open to be put right (`bills/supplier`, `question`); what can't be put right here: `today` |
 | `bill.paper` | `bills/new` |
 | `agent.bonus.asked`, `pay.due`, `bill.due` | `bills` |
 | `day.open` | `cash/close`, that day |
@@ -119,11 +123,16 @@ All in `src/core/accounts/`. "Old" is the accounts.html line; **Changed** says w
 
 **5.8 Wages** (`wages.ts`). A month is 30 days (:4434). Half pay takes half a day off the wage, no pay a whole one. Once a month's figure was set by hand, that figure holds.
 
-**5.9 Needs you** (`needs.ts`). In this order: a day not closed · cash asked · cash back · a refund · receipts with no bill · asks from Sales · an agent's cash · a bill to record · bills, then statements, to send. A bill not sent stays for 14 days; a statement is due when they owe and had none in 30 (:1780).
+**5.9 Needs you** (`needs.ts`). In this order: a day not closed · cash asked · cash back · what a supplier says is not right · a refund · receipts with no bill · asks from Sales · an agent's cash · a bill to record · bills, then statements, to send. A bill not sent stays for 14 days; a statement is due when they owe and had none in 30 (:1780).
 
 **5.10 The + kinds** (`kinds.ts`). A tile books under the old app's category, so the owner's report still adds up: Fuel · Transport · Casual Labour · Airtime · Utilities (Power, water) · Other Expense · Equipment purchase · Capital Withdrawal · Loan Received · Asset Sale · Other Income · Owner Investment · Account Transfer.
 
 **5.11 A loan** (`loan.ts`, :4745–4880). The next instalment and what is left, from the loan's own terms.
+
+**5.12 Not right** (`question.ts`; Kevin approved the drawings 29 Dec 2026, `docs/canvas/supplier-shop-side/`). The row says who, the bill's total, "Bill 2207 · How many?" and "Their app · 15:01". Two answers, the ones Sales' asks have: **Correct** and **Leave it** (they read "Corrected", "Kept as it was"), each with the 10 s Undo every tap has.
+- **Correct** opens the bill: the counts for *how many*, the price each for *price* and *how much*, the day for *pay day*. Every line of the bill can be changed. "We owe" follows. The button is "Leave it" until something changes, then "Correct to 72"; two lines changed, the new total. Only what changed is sent, and the supplier is answered in the same write.
+- **Only a bill recorded by hand.** One an order raised says "Follows order #0550": it is put right on the order. A bill never comes to less than is paid on it.
+- **Leave it, or call them**, for the rest: an item, what was taken off, goods left with us, and a payment. Accounts has no write that corrects or takes back a payment to a supplier (`correct` is for customers' money).
 
 ## 6. Where the sources disagree, and what was built
 

@@ -26,7 +26,7 @@ export function isBuying(o: BOrder): boolean {
 }
 
 /** The line words that matter most to Sales come first. */
-const PRESS: LineState[] = ['notfound', 'nosupplier', 'priceup', 'clientwaits', 'toask', 'asked', 'found'];
+const PRESS: LineState[] = ['notfound', 'nosupplier', 'priceup', 'clientwaits', 'toask', 'asked', 'newprice', 'found'];
 
 export interface OrderSees { order: BOrder; word: string; push: boolean }
 
@@ -38,7 +38,7 @@ export function orderWord(o: BOrder, trip: Trip | null): OrderSees {
   if (isBuying(o)) return { order: o, word: 'Buying', push: false };
   const states = o.lines.filter((l) => !l.removed).map((l) => lineState(o, l, trip));
   const st = PRESS.find((s) => states.includes(s)) || 'found';
-  return { order: o, word: WORD[st], push: st === 'notfound' || st === 'priceup' };
+  return { order: o, word: WORD[st === 'newprice' ? 'asked' : st], push: st === 'notfound' || st === 'priceup' };
 }
 
 export function seller(b: BuyerBooks, o: BOrder): Member | null {

@@ -23,7 +23,7 @@ import { Held, HeldLeft, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { moveOf } from '../../../core/sourcing/moves.ts';
 import { ahead } from '../../../core/sourcing/preview.ts';
-import type { SourcingSource, WriteName } from '../../../core/sourcing/source.ts';
+import type { AppLink, SourcingSource, WriteName } from '../../../core/sourcing/source.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
@@ -195,7 +195,11 @@ export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: 
     if (r.kept) { online.value = false; void refresh(); } else await refresh();
     return { kept: r.kept };
   } catch (e) {
-    if (isDataError(e) && e.kind === 'refused') toast.show(e.message, { kind: 'error' });
+    if (isDataError(e) && e.kind === 'refused') {
+      // Answering a supplier's price: why not, and Try again unless it is answered (board Sourcing "Not saved").
+      if (kind === 'decidePrice') toast.show('Not saved', { kind: 'error', sub: e.message, retry: e.code === 'done' ? undefined : () => { void act(kind, ...args).catch(() => undefined); } });
+      else toast.show(e.message, { kind: 'error' });
+    }
     await refresh();
     throw e;
   }
@@ -212,6 +216,22 @@ export async function slideNow(kind: WriteName, ...args: unknown[]): Promise<voi
   try { await send(kind, args); } catch (e) { if (isOffline(e)) online.value = false; await refresh(); throw e; }
   keepMove(move, src().now());
   await refresh();
+}
+
+/**
+ * A supplier's one-time link. It never goes through the outbox and is kept nowhere: the page that asked holds it until
+ * it is left. No signal: it is not asked for.
+ */
+export async function appLink(supplierId: string): Promise<AppLink> {
+  if (!online.value || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw dataError('offline', 'Needs signal');
+  try { return await src().appLink(supplierId); } finally { void refresh(); }
+}
+
+let opens: Promise<boolean> | null = null;
+/** Whether the supplier page now live can open a link: asked once a visit; a No is asked again next time. */
+export function linksOpen(page: string): Promise<boolean> {
+  opens = opens || src().linksOpen(page).then((ok) => { if (!ok) opens = null; return ok; });
+  return opens;
 }
 
 /**

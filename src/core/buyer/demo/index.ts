@@ -4,7 +4,8 @@
  * stands in for would, after a short wait so "Sending…" is seen.
  *
  *   ?demo                 09:00, every line to ask
- *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)|cancelled|kept|noprice
+ *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)|cancelled|kept|noprice|answers|notright (&shut=counted|money)
+ *   &app=1                every supplier is in the supplier app: Ask goes there, WhatsApp stays shut
  *   &offline=1            no signal: writes are refused as offline (the outbox keeps them)
  */
 import { dataError } from '../../datasource.ts';
@@ -12,7 +13,7 @@ import type { Session, UGX } from '../../types.ts';
 import { readyForBuying, tripPlan, withStopDone } from '../rules.ts';
 import type { BuyerSource, PriceAnswer, StopCount } from '../source.ts';
 import type { AskWay, BLine, BOrder, BuyerBooks, Confirm } from '../types.ts';
-import { seed, type BuyerDemoState, type CartonDemo } from './seed.ts';
+import { seed, type BuyerDemoState, type CartonDemo, type ShutDemo } from './seed.ts';
 
 const WRITE_MS = 250;
 const copy = <T>(x: T): T => structuredClone(x);
@@ -22,16 +23,18 @@ export interface BuyerDemo extends BuyerSource {
   readonly shop: BuyerBooks;
 }
 
-export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo } {
+export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo; shut: ShutDemo; app: boolean } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
-  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' || s === 'noprice' ? s : null, offline: q.get('offline') === '1',
+  return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' || s === 'noprice' || s === 'answers' || s === 'notright' ? s : null,
+    shut: q.get('shut') === 'counted' || q.get('shut') === 'money' ? q.get('shut') as ShutDemo : null, offline: q.get('offline') === '1', app: q.get('app') === '1',
     carton: q.get('carton') === 'waiting' || q.get('carton') === 'ok' || q.get('carton') === 'no' ? q.get('carton') as CartonDemo : null };
 }
 
 export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } = {}): BuyerDemo {
   const f = readState(search);
-  const { books: b, now } = seed(f.state, f.carton);
+  const { books: b, now } = seed(f.state, f.carton, f.shut);
+  if (f.app) b.suppliers.forEach((s) => { s.inApp = true; });
   const session: Session = { userId: b.me.id, shopId: 'shop-mukasa', shopName: 'Mukasa Hardware', role: 'buyer', name: b.me.name };
   const clock = () => now;
   /** Lines given their size's first price (No price yet), for the Undo. */
@@ -88,6 +91,12 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
       });
       answer(sid, 'found'); settle();
     }),
+    takePrice: (sid, ps: PriceAnswer[]) => later(() => {
+      const ls = ps.map((p) => ({ l: lineOf(order(p.orderId), p.key), cost: p.cost }));
+      if (ls.some((x) => x.l.supplierId !== sid || x.l.newPrice !== x.cost)) throw dataError('refused', `${(b.suppliers.find((s) => s.id === sid)?.name || 'They').split(' ')[0]} changed it. Look again`, 'changed');
+      ls.forEach(({ l, cost }) => { l.priceWas = l.cost; l.cost = cost; l.newPrice = null; l.repricedAt = clock(); l.ruthDecides = !l.priceComing && cost > l.sell; });
+      settle();
+    }),
     answerNo: (sid) => later(() => answer(sid, 'notfound')),
     undoAnswer: (sid) => later(() => withSupplier(sid).forEach((o) => {
       const c = o.confirms[sid];
@@ -100,6 +109,11 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
     otherSupplier: (id, key, sid, cost: UGX) => later(() => {
       const o = order(id), l = lineOf(o, key);
       l.supplierId = sid; l.cost = cost; l.priceWas = null; l.ruthDecides = !l.priceComing && cost > l.sell;
+    }),
+    putBack: (id, key) => later(() => {
+      const l = lineOf(order(id), key);
+      if (!l.outOf || !l.supplierId) throw dataError('refused', 'That line has already changed');
+      l.supplierId = null;
     }),
     clientWaits: (id, key) => later(() => {
       const l = lineOf(order(id), key);
@@ -130,6 +144,7 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
       if (!t || t.state !== 'cash') throw dataError('refused', `${esther ? esther.name.split(' ')[0] : 'Accounts'} has given it`, 'given');
       t.state = 'planned'; t.cash = { ...t.cash, askedAt: null, givenAt: null, by: null };
     }),
+    setOff: () => later(() => undefined),
     stopDone: (sid, counts: StopCount[], paid: UGX) => later(() => {
       const s = b.trip?.stops.find((x) => x.supplierId === sid);
       if (!b.trip || !s) throw dataError('missing', 'No such stop');
@@ -159,6 +174,14 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
     handIn: () => later(() => {
       if (!b.trip) throw dataError('missing', 'No trip');
       b.trip.state = 'in'; b.trip.handedInAt = clock();
+    }),
+
+    leaveQuestion: (id) => later(() => { b.questions = (b.questions || []).filter((q) => q.id !== id); }),
+    correctPickup: (id, _tripId, lines: StopCount[]) => later(() => {
+      const q = (b.questions || []).find((x) => x.id === id);
+      if (!q || q.shut) throw dataError('refused', 'The Store has counted it in. Its count stands.');
+      lines.forEach((x) => { lineOf(order(x.orderId), x.key).got = x.got; });
+      b.questions = (b.questions || []).filter((x) => x.id !== id);
     }),
 
     confirmPrice: (sid, productId, item, price) => later(() => {

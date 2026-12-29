@@ -153,6 +153,6 @@ export function base(now: number): SourcingBooks {
       { id: 'h-twin', supplierId: SUP.nakawa, by: DENIS, at: on('2026-10-16', '15:40'), fixes: [{ field: 'same', was: 'Cement Tororo 50kg', now: 'Cement 50 kg', productId: ITEM.cement, otherId: ITEM.tororo, note: '20 bags bought while 60 sat on the shelf' }] },
       { id: 'h-owino', supplierId: SUP.owino, by: DENIS, at: tb('8:20'), fixes: [{ field: 'phone', was: '0772 410 220', now: '0701 410 220' }] },
     ],
-    perDay: 6, staleDays: 20, pricesAsked: {}, savedAt: now,
+    perDay: 6, staleDays: 20, pricesAsked: {}, apps: null, said: [], savedAt: now,
   };
 }

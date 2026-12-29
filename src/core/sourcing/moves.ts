@@ -43,6 +43,11 @@ export function moveOf(b: SourcingBooks, now: number, kind: WriteName, args: unk
     }).filter((x): x is PriceMoveRow => !!x);
     return rows.length ? { kind: 'prices', key, at: now, supplierId: s(0), same: kind === 'pricesSame', rows } : null;
   }
+  if (kind === 'decidePrice' && args[1] === true) {
+    const ids = args[0] as string[], said = b.said.filter((x) => ids.includes(x.id) && x.priceId && x.price != null);
+    const rows = said.map((x) => ({ priceId: x.priceId as string, item: x.item, was: x.was ?? (x.price as number), now: x.price as number }));
+    return rows.length ? { kind: 'prices', key, at: now, supplierId: said[0].supplierId, same: said.every((x) => x.kind === 'still'), rows } : null;
+  }
   const fixer = (fixId: string | null): { who: string; word: string } | undefined => {
     const f = fixId ? b.fixes.find((x) => x.id === fixId) : null;
     const n = f ? firstWord(nameOf(b, f.by)) : '';

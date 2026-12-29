@@ -34,7 +34,7 @@ import { buyingNow, done, notFoundQueue } from './state.ts';
 import './replies.css';
 
 const KIND: Record<Exclude<Answer, 'price'>, 'answerYes' | 'answerNo'> = { yes: 'answerYes', no: 'answerNo' };
-const KEPT_WORD: Record<string, string> = { answerYes: 'Yes · same', answerPrice: 'New price', answerNo: 'Not found' };
+const KEPT_WORD: Record<string, string> = { answerYes: 'Yes · same', answerPrice: 'New price', answerNo: 'Out' };
 
 /** The answer for this supplier kept on the phone or refused, if any. */
 function keptFor(list: Kept[], sid: string): Kept | null {
@@ -141,7 +141,7 @@ export function Replies(): JSX.Element {
   const askAgain = async (g: SupplierGroup): Promise<void> => {
     if (busy) return;
     try {
-      const r = await act('ask', g.supplier.id, g.orders.map((o) => o.confirms[g.supplier.id]?.how).find(Boolean) || 'whatsapp');
+      const r = await act('ask', g.supplier.id, g.supplier.inApp ? 'app' : g.orders.map((o) => o.confirms[g.supplier.id]?.how).find(Boolean) || 'whatsapp');
       toast.show(r.kept ? 'Kept · sends when back' : `Asked ${g.supplier.name} again`, { kind: r.kept ? 'warn' : 'ok' });
     } catch (e) { toast.show('Not saved', { kind: 'error', sub: reason(e), retry: () => void askAgain(g) }); }
   };
@@ -177,7 +177,7 @@ export function Replies(): JSX.Element {
           );
         })}
         {rows.length === 0 && !d && <Empty toask={t.toask} />}
-        <Answered b={b} now={n} />
+        <Answered b={b} />
         <SalesSees b={b} ids={ids} />
       </div>
     </main>

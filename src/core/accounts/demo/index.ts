@@ -6,6 +6,7 @@
  *   ?demo                    09:40, the Today board's first moment
  *   &state=0802|0940|1020|1130|1210|1442|1445|1540|1645|1805|1812 …   the shop at that time (any HHMM)
  *   &state=empty             a new shop: nothing booked
+ *   &state=notright         15:01, a supplier says a bill is not right (&ask=…: notright.ts)
  *   &offline=1               no signal: writes are refused as offline (the outbox keeps them)
  *   &push=<kind>&id=…        taps that push (shell/native.ts)
  */
@@ -16,6 +17,7 @@ import type { AccountsSource, WriteName } from '../source.ts';
 import { ARGS, KEYED } from '../source.ts';
 import type { AccountsBooks } from '../types.ts';
 import { dayUpTo, emptyDay, readTime } from './day.ts';
+import { askNotRight, NOT_RIGHT } from './notright.ts';
 
 const WRITE_MS = 250;
 
@@ -24,13 +26,15 @@ export interface AccountsDemo extends AccountsSource {
   readonly shop: AccountsBooks;
 }
 
-export function readState(search: string): { hm: string | null; empty: boolean; offline: boolean } {
+export function readState(search: string): { hm: string | null; empty: boolean; offline: boolean; notRight: boolean; ask: string | null } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search), s = q.get('state');
-  return { hm: readTime(s), empty: s === 'empty', offline: q.get('offline') === '1' };
+  const notRight = s === 'notright';
+  return { hm: notRight ? NOT_RIGHT : readTime(s), empty: s === 'empty', offline: q.get('offline') === '1', notRight, ask: q.get('ask') };
 }
 
 export function accountsDemo(search: string = '?demo', opts: { instant?: boolean } = {}): AccountsDemo {
   const f = readState(search), { books, now } = f.empty ? emptyDay() : dayUpTo(f.hm || '9:40');
+  if (f.notRight) askNotRight(books, f.ask);
   let b = books;
   const session: Session = { userId: b.me.id, shopId: b.shop.id, shopName: b.shop.name, role: 'accounts', name: b.me.name };
   const used = new Set<string>();

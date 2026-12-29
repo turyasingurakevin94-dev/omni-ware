@@ -57,6 +57,8 @@ Read with: [`05-data.md`](05-data.md), [`06-offline-sync-push.md`](06-offline-sy
 | 17 | `decision_log` | `task='supplier.edit'` and `'price.list'`, no window, 2000 | kept-apart pairs | `supplier.edit` only (`after.keptApart`) |
 | 18 | `search_misses` | 31 days | `searchMisses` | `Miss` |
 | 19 | `search_mutes`, `item_names`, `item_twins` | all | | `mutes`, `names`, `twins` |
+| 20 | `suppliers_in_app` (0199, a function) | shop | — | `apps` by supplier; **null while the server has no such function**: then §8 is off and the app is as before |
+| 21 | `supplier_proposals` (0132, 0199) | `status='pending'`, soft | — | `said` (`Said`); left empty while `apps` is null |
 
 ---
 
@@ -172,7 +174,7 @@ Old rule: the gates (`stageGateBlock` 1130) let a stage claim only what the data
 | Cost up reaches Ruth | D3 | `cost.up` — **gap: the trigger reads `wholesale`; a row with no pack keeps its price in `retail` (`deriveWholesaleRetail` 1310), so its rise is missed** |
 | Send to Sales | D1 | `send_to_sales(p_shop, p_product_id, p_variant_idx, p_customer_id, p_customer_name)`; the app falls back to "comes with the next update (0194)" while it is missing |
 | Client waits pushes the Buyer the supplier and price at the first price | S2, S8, S9 | `sourcing.waits` words, `sourcing.found` moved; recognises the request by `note = 'The client waits for it'` exactly (0139's words) |
-| Supplier proposals answered by Sourcing, never the owner | S23 | `supplier.proposal` + the price.list policy; **the app does not read `supplier_proposals` yet** (no board draws one beyond Main's row) |
+| Supplier proposals answered by Sourcing, never the owner | S23 | `supplier.proposal` + the price.list policy; read and answered since 29 Dec 2026 (§8) |
 | An agent's "teach a word" | S22 | `name.ask` + the product.edit policy; not read by the app yet |
 | Words of `prices.confirm`, `sourcing.dropped`, `request.listed` | S11, S27 | changed |
 | Quiet pushes (no sound) | `request.found`, `cost.up` | carried as `ref.quiet`; push-send does not honour it yet |
@@ -194,3 +196,30 @@ Not needing a migration: which prices were asked today (phone, Q8); listing per 
 | 7 | "The closest we sell" needs one shared word (pvc glue → PVC pipe 4 in); Sales' `src/core/find.ts closest` is a second rule for the same thing | Sourcing's rule kept here; **two copies disagree — for Kevin** |
 | 8 | A client-waits line whose item is not on the list has no product, so the first price cannot be written as a price-list row | the price stays on the ask; 0194's push carries supplier and price; the Buyer reads it (Buyer change) |
 | 9 | `waLink` lives in `src/core/buyer/rules.ts` and Sourcing imports it | move it to `src/core/names.ts` when the Buyer is next touched |
+
+---
+
+## 8. The supplier's own app (0199; board `docs/canvas/supplier-shop-side/` Sourcing, approved 29 Dec 2026)
+
+Everything here is off until `suppliers_in_app` answers.
+
+**Reads.** `src/core/sourcing/supabase/said.ts`. The figure of a proposal is the server's rule (`ow_sup_said`): `payload.said.price`, else `unitPrice`, else its first line; `said.from` is the quantity it starts at. Only the steps Save would change are drawn.
+
+**Writes** (`src/core/sourcing/supabase/app.ts`)
+
+| # | Write | How | Rule |
+|---|---|---|---|
+| W21 | Save · Keep old · No · All same | `decide_supplier_price(p_id, p_yes)` | held 10 s on the phone with Undo, then sent: **the server cannot take it back** (the supplier is told at once). Answered the other way on another phone: "Someone answered it already" |
+| W22 | List an offer (slide) | `products`, `prices`, `sourcing_leads` `SRC-O<proposal id>`, then `decide_supplier_price(…, true)` | the item of that name if we sell it, else a new one. The supplier goes on the ask **after** it is Listed, or 0199 tells them twice. A second try finishes the first |
+| W23 | Ask for prices, one in the app | `prices.last_asked_at` for all their due rows in **one** update | 0199 sends one push per update; not again within 30 minutes. An ask for an item is W2 as before (`askedAt`), which 0199 also pushes |
+| W24 | Invite · New link | `invite_supplier` (not joined) · `new_supplier_pin` (joined) | never in the outbox; the code stays in the open card only, never stored or logged |
+
+**Rules**
+- **Needs you**: Client waits → new prices suppliers sent → suppliers to ask → as before. **Clean-up**: items suppliers offer come first.
+- A price a supplier confirmed in their app (`confirmed_via 'supplier'`) counts in today's share by itself (D10). One they sent a new figure for is not asked for again.
+- **Ask**: a supplier in the app **whose phone takes pushes** is asked there (Ask, a bell; WhatsApp does not open). Anyone else: WhatsApp, as before.
+- A price for an item in sizes (`add`) has no Save: the server refuses it. The row says to add it on the price list.
+- **The Invite and New link buttons are drawn only when the supplier page now live can open a link** (it carries `owSupplierBuild`; the old page does not), so no dead link is sent.
+- Pushes: `supplier.priced`, `supplier.answered`, `supplier.proposal` open the row; `supplier.joined`, `supplier.pin.asked` the supplier.
+
+**Go-live order**: 0199 → `supplier.html` switched to the new page → the Invite button then appears by itself.

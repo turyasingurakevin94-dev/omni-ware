@@ -110,7 +110,7 @@ export function HeldRow(p: { b: BuyerBooks; supplierId: string; refs: LineRef[];
   const ids = [...new Set(p.refs.map((r) => r.order.id))];
   const asked = p.refs.find((r) => r.state === 'asked');
   const c = asked ? asked.order.confirms[p.supplierId] : null;
-  const why = asked ? `Asked${c && c.askedAt ? ' · ' + whenShort(c.askedAt, p.now) : ''}` : 'Price up';
+  const why = asked ? `Asked${c && c.askedAt ? ' · ' + whenShort(c.askedAt, p.now) : ''}` : p.refs.some((r) => r.state === 'newprice') ? 'New price' : 'Price up';
   return (
     <div class="ow-b-plan-off held">
       <span class="ow-b-plan-n off"><Icon name="clock" size={16} stroke={2} /></span>
