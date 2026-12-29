@@ -84,9 +84,12 @@ export function rungs(def: number): number[] {
 /* ---------------- D-31 move it on ---------------- */
 
 /** The stage after this one; null when delivered, cancelled or billed. */
-export function nextStage(o: Pick<MOrder, 'stage' | 'invoiced'>): Stage | null {
+export function nextStage(o: Pick<MOrder, 'stage' | 'invoiced'> & Partial<Pick<MOrder, 'lines'>>): Stage | null {
   const i = STAGES.indexOf(o.stage);
-  return o.invoiced || i < 0 || i >= STAGES.length - 1 ? null : STAGES[i + 1];
+  if (o.invoiced || i < 0 || i >= STAGES.length - 1) return null;
+  // Out of Checking with nothing to come from a supplier: Packing, not Buying (spec 01 §5 Q3; stage.ts stageAfter writes it so).
+  if (o.stage === 'draft' && o.lines && !o.lines.some((l) => l.supplierId && l.supplierId !== '__stock__')) return 'preparing';
+  return STAGES[i + 1];
 }
 
 /**

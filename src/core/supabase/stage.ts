@@ -8,6 +8,24 @@ import type { Row } from './client.ts';
 
 export const STATUS_ORDER = ['draft', 'awaiting_goods', 'preparing', 'pending_delivery', 'completed'];
 
+/** Our own shelf, as a line's supplier. */
+export const SHELF = '__stock__';
+/** A line bought in from a supplier (not off our shelf, and not one with no supplier yet). */
+export const boughtIn = (it: Row | null): boolean => !!(it && it.supplierId && it.supplierId !== SHELF);
+/** A bought-in line that has come in at the yard. */
+export const received = (it: Row | null): boolean => !!(it && it.receivedAt && Number(it.receivedQty) > 0);
+/**
+ * Goods still to come from a supplier. An order with none has nothing to buy: out of Checking it goes straight
+ * to Packing, never to Buying (spec 01 §5 Q3), whoever moves it: the Buyer's last yes or the Manager's "Move it on".
+ */
+export const awaitsGoods = (q: Row): boolean => (q.items || []).some((it: Row) => boughtIn(it) && !received(it));
+/** The stage after this one for the order as it stands; null at the end. */
+export function stageAfter(q: Row): string | null {
+  const i = STATUS_ORDER.indexOf(String(q.status || 'draft'));
+  if (i < 0 || i >= STATUS_ORDER.length - 1) return null;
+  return STATUS_ORDER[i] === 'draft' && !awaitsGoods(q) ? 'preparing' : STATUS_ORDER[i + 1];
+}
+
 export function setStage(q: Row, status: string, now: number, mark: Row): void {
   if (!STATUS_ORDER.includes(status)) return;
   if (q.status === 'preparing' && STATUS_ORDER.indexOf(status) > STATUS_ORDER.indexOf('preparing') && q.pickingStatus && q.pickingStatus !== 'done') q.pickingStatus = 'done';
