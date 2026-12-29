@@ -97,7 +97,6 @@ function fnBody(name) {
   t.check(/Safe to run twice/.test(raw) && /ROLLBACK/.test(raw) && /CHECK AFTERWARDS/.test(raw), 'the header says so, and how to check and roll back');
   const doc = read('docs/decision-rights.md');
   t.check(/\| 0119 \| /.test(doc), 'docs/decision-rights.md reserves 0119 for this build');
-  t.check(/'invoice_order', \{ p_shop_id: S\.shopId, p_quote_id: /.test(read('old/manager.html')), 'manager.html calls it by the same name and arguments');
 }
 
 /* ---------------- 5. on a real database ---------------- */

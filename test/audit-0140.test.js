@@ -26,7 +26,6 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('a payment as one write (0140)');
 const sql = read('supabase/migrations/0140_receive_payment_one_write.sql');
-const sales = read('old/sales.html'), manager = read('old/manager.html'), accounts = read('old/accounts.html');
 const fn = (() => { const at = sql.indexOf('create or replace function receive_payment('); const open = sql.indexOf('$$', at); return sql.slice(at, sql.indexOf('$$;', open + 2)); })();
 
 /* ---------------- 1. the function ---------------- */
@@ -49,22 +48,7 @@ t.check(/if left_amt > 0 then[\s\S]*'Payment — ' \|\| coalesce\(c\.name, c\.id
 t.check(/'bills', bills, 'before', debt0, 'after', debt,\s*'cashRows'/.test(fn), 'it hands back the Paid screen and the cash lines it wrote');
 t.check(/grant execute on function receive_payment\(uuid, text, numeric, text, bigint\[\], bigint\) to authenticated;/.test(sql), 'granted');
 
-/* ---------------- 2. the apps ---------------- */
-const CALL = "sb.rpc('receive_payment', { p_shop_id: S.shopId, p_customer_id: c0.id, p_amount: amount, p_method: a.method || 'cash', p_picks: a.mode === 'pick' ? (a.picks || []).map(Number) : null, p_order_id: null, p_over: over })";
-// Sales sends the same arguments through payRpc, which adds the transaction ID (0155) when one was typed.
-const ARGS = CALL.replace("sb.rpc('receive_payment', ", '').replace(/\)$/, '');
-// Manager round 1 (MGR-DATA-11, 0169): the Manager's call also carries the day it was paid and, before the order, 'Deposit'.
-const MGR_CALL = CALL.replace('p_over: over })', "p_over: over, p_date: otherDay, p_label: early ? 'Deposit' : null })");
-t.check(sales.includes("payRpc('receive_payment', " + ARGS + ', payRefOf(a))') && manager.includes(MGR_CALL), 'sales and manager: the customer payment is the one call, with the same arguments (the Manager adds its day and label)');
-t.check(sales.includes("payRpc('receive_payment', { p_shop_id: S.shopId, p_customer_id: null, p_amount: amount, p_method: a.method || 'cash', p_picks: null, p_order_id: Number(v.q.id), p_over: over }, payRefOf(a))"), 'sales: an order before its invoice is the same call with the order');
-t.check(/async function payRpc\(fn, args, ref\)\{\n  if \(!ref\) return sb\.rpc\(fn, args\);/.test(sales), 'sales: with no transaction ID it is exactly the one call');
-t.check(accounts.includes("sb.rpc('receive_payment', { p_shop_id: S.shopId, p_customer_id: c0.id, p_amount: Math.round(amount), p_method: method || 'cash', p_picks: picks && picks.length ? picks.map(Number) : null, p_order_id: null, p_over: over || null })"), 'accounts: recordPayment is the one call');
-for (const [name, src] of [['sales', sales], ['manager', manager], ['accounts', accounts]]) {
-  t.check(!/payCashRow\(/.test(src) && !/Stopped part-way/.test(src), `${name}: the pieces are no longer written by hand, and nothing can stop part-way`);
-  t.check(/\(d\.cashRows \|\| \[\]\)\.forEach\(row => \{ if \(!(D\(\)\.cashTxns\.some\(x => String\(x\.id\) === String\(row\.id\)\)|txnById\(row\.id\))\) D\(\)\.cashTxns\.push\(rowToTxn\(row\)\); \}\);/.test(src), `${name}: the lines it wrote land in the phone's copy once`);
-}
-t.check(/toast\(isNetworkError\(e\) \? 'No connection — nothing was recorded\. Try again\.' : 'Nothing was recorded: ' \+ \(e\.message \|\| e\), 6000\);/.test(sales) && /toast\(isNetworkError\(e\) \? 'No connection — nothing was recorded\. Try again\.' : 'Nothing was recorded: ' \+ \(e\.message \|\| e\), 6000\);/.test(manager), 'sales and manager: a failure is whole and names its reason');
-t.check(/function rowToTxn\(t\)\{ return \{ id: t\.id, date: t\.date, account: t\.account, type: t\.type, category: t\.category, amount: Number\(t\.amount\) \|\| 0/.test(sales) && /cashTxns: \(\(cashR && cashR\.data\) \|\| \[\]\)\.map\(rowToTxn\),/.test(sales) && /cashTxns: \(\(cashR && cashR\.data\) \|\| \[\]\)\.map\(rowToTxn\)(\.filter\(t => !t\.qa\))?,/.test(manager), 'sales and manager: one cash-row mapper, at boot and for a row handed back');
+// (2. The old Sales, Manager and Accounts pages' one call went with old/; the new apps call receive_payment through src/core/supabase/write.ts.)
 
 /* ---------------- 3. the fake ---------------- */
 const fake = require('./_fake-receive-payment');

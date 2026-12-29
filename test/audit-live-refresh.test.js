@@ -34,46 +34,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('the audit\'s live refresh and paging (0137)');
 // The Buyer and the Store old pages (old/buyer.html, old/store.html) went on 2026-12-24; the new apps read through src/core.
 // The Manager is switched: its old page's code, in old/manager.html until it goes.
-const apps = { sales: read('old/sales.html'), manager: read('old/manager.html'), accounts: read('old/accounts.html'), owner: read('old/owner.html') };
-const LIVE = /function liveQuoteFilter\(q\)\{ return q\.or\('status\.neq\.completed,invoiced\.eq\.false,voided\.eq\.true,invoiced_ts\.gte\.' \+ new Date\(Date\.now\(\) - 2 \* 864e5\)\.toISOString\(\)\); \}/;
-const MERGE = /function mergeQuotes\(rows\)\{\n  const list = D\(\)\.savedQuotes \|\| \[\], at = new Map\(list\.map\(\(q, i\) => \[Number\(q\.id\), i\]\)\);\n  rows\.forEach\(r => \{ const q = rowToQuote\(r\), i = at\.get\(Number\(q\.id\)\); if \(i == null\) list\.push\(q\); else list\[i\] = q; \}\);/;
-
-/* ---------------- 1. the live window, merged ---------------- */
-for (const a of Object.keys(apps)) {
-  t.check(LIVE.test(apps[a]) && MERGE.test(apps[a]), `${a}: has the live window and the merge`);
-}
-t.check(/const \[rows, sw\] = await Promise\.all\(\[selectAll\('saved_quotes', 'id', liveQuoteFilter\), switchesQuery\(\)\]\); mergeQuotes\(rows\);/.test(apps.sales), 'sales: refreshQuotes reads the live window and merges');
-for (const a of ['manager']) {
-  const fn = apps[a].slice(apps[a].indexOf('async function refreshLive()'), apps[a].indexOf('async function refreshLive()') + 1500);
-  t.check(/selectAll\('saved_quotes', 'id', liveQuoteFilter\)/.test(fn) && /mergeQuotes\(quotes\);/.test(fn) && !/S\.data\.savedQuotes = quotes\.map\(rowToQuote\)/.test(fn), `${a}: refreshLive reads the live window and merges`);
-}
-for (const a of Object.keys(apps)) {
-  // boot still reads everything: the figures on Today are whole
-  const boot = apps[a].slice(apps[a].indexOf('async function loadAll()'), apps[a].indexOf('async function loadAll()') + 2500);
-  t.check(/selectAll\('saved_quotes'\)/.test(boot), `${a}: boot still reads the whole order book`);
-}
-
-/* ---------------- 2. Accounts and Owner poll a live set ---------------- */
-t.check(/setInterval\(\(\) => \{ if \(document\.visibilityState === 'visible' && quiet\(\) && !S\.sheet\) refreshLive\(\)/.test(apps.accounts) && !/setInterval\(\(\) => \{ if \(document\.visibilityState === 'visible' && quiet\(\) && !S\.sheet\) loadAll\(\)/.test(apps.accounts), 'accounts: the 90 s timer calls refreshLive, not loadAll');
-t.check(/async function refreshLive\(\)\{\n  if \(!S\.data\) return loadAll\(\);/.test(apps.accounts) && /selectAll\('cash_txns', 'id', \['date', daysAgoISO\(2\)\]\)/.test(apps.accounts) && /if \(asks\) D\(\)\.asks = asks\.map\(rowToAsk\);/.test(apps.accounts) && /if \(payAsks\) D\(\)\.payAsks = payAsks\.map\(rowToPayAsk\);/.test(apps.accounts) && /if \(handoffs\) \{ D\(\)\.handoffs = accHandoffs\(handoffs\); D\(\)\.looseCash = accLooseCash\(handoffs\); \}/.test(apps.accounts), 'accounts: refreshLive reads orders, two days of cash, the asks and the hand-offs, through the same mappers as boot');
-t.check(/payAsks: \(payAsks \|\| \[\]\)\.map\(rowToPayAsk\),/.test(apps.accounts) && /handoffs: accHandoffs\(handoffs\),/.test(apps.accounts), 'accounts: boot uses those mappers too, so the two cannot drift');
-t.check(/setInterval\(\(\) => \{ if \(document\.visibilityState === 'visible' && quiet\(\) && !S\.sheet\) refreshLive\(\)/.test(apps.owner) && /selectAll\('decision_log', 'id', \['at', since\]\)/.test(apps.owner) && /D\(\)\.log = fresh\.reverse\(\)\.concat\(D\(\)\.log \|\| \[\]\)/.test(apps.owner), 'owner: the 90 s timer reads new log lines and live orders, newest first');
-
-/* ---------------- 3. no bare limit above 1,000 ---------------- */
-for (const a of Object.keys(apps)) {
-  const bare = [...apps[a].matchAll(/\.limit\((\d{4,})\)/g)].map(m => Number(m[1])).filter(n => n > 1000);
-  t.check(bare.length === 0, `${a}: no read asks for more than 1,000 rows in one page (PostgREST cuts it to 1,000, HTTP 200)${bare.length ? ' -- found ' + bare.join(', ') : ''}`);
-}
-t.check(/selectAll\('cash_txns', 'id', q => q\.gte\('date', monthStartISO\(\)\)\)\.then\(rows => \(\{ data: rows \}\)\)/.test(apps.sales), 'sales: the month\'s cash book is paged');
-t.check(/selectAll\('cash_txns', 'id', q => q\.gte\('date', cashFromISO\(\)\)\)\.then\(rows => \(\{ data: rows \}\)\)/.test(apps.manager) && /selectAll\('rival_prices'\)\.then\(rows => \(\{ data: rows \}\)/.test(apps.manager), 'manager: the cash book and rival prices are paged');
-t.check(/selectAll\('stock_log', 'id', q => q\.not\('pi_id', 'is', null\)\.gte\('date', daysAgoISO\(400\)\)\)/.test(apps.accounts) && /selectAll\('collection_trips', 'id', q => q\.gte\('created_at'/.test(apps.accounts), 'accounts: the stock log and the trips are paged');
-t.check(/selectAll\('decision_log', 'id', \['at', new Date\(Date\.now\(\) - 62 \* 864e5\)\.toISOString\(\)\]\)\.then\(rows => \(\{ data: rows\.slice\(\)\.reverse\(\) \}\)/.test(apps.owner), 'owner: the log is paged, newest first');
-for (const a of ['sales', 'manager']) t.check(/async function selectAll\(table, keyCol, filter\)\{[\s\S]{0,400}if \(filter\) q = filter\(q\);/.test(apps[a]), `${a}: selectAll takes a filter`);
-for (const a of ['accounts', 'owner']) t.check(/if \(typeof since === 'function'\) q = since\(q\); else if \(since\) q = q\.gte\(since\[0\], since\[1\]\);/.test(apps[a]), `${a}: selectAll takes a filter or a since`);
-
-/* ---------------- 4. the WhatsApp poll ---------------- */
-// The first tick reads the chats at once (the retest of 21 Oct: skipping it held Today's chats back 45 s).
-t.check(/const waTick = async \(\) => \{ if \(document\.visibilityState !== 'visible' \|\| S\.loginLost\) return; if \(S\.wa\.configured == null\) await waStatus\(\); if \(!S\.wa\.configured\) return; if \(S\.view !== 'chats' && S\.wa\.loadedAt && \(\+\+waTicks % 4\)\) return;/.test(apps.sales), 'sales: the chats poll asks once whether the shop has WhatsApp, reads them on the first tick, then ticks every minute unless Chats is open');
+// (1-4. The old Sales, Manager, Accounts and Owner pages' live window, polls and page sizes went with old/ on 2026-12-29.)
 
 /* ---------------- 5. the database client ---------------- */
 const fs = require('fs'), path = require('path');

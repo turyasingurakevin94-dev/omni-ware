@@ -27,7 +27,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('the audit fixes of 0138');
 const sql = read('supabase/migrations/0138_row_ids_one_sequence.sql');
 // The Buyer app: the new one (src/core/buyer), since old/buyer.html went on 2026-12-24.
-const buyer = read('src/core/buyer/supabase/write.ts'), accounts = read('old/accounts.html'), sales = read('old/sales.html');
+const buyer = read('src/core/buyer/supabase/write.ts');
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0138 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end); };
 
@@ -86,10 +86,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   t.check(/if new\.quote_id is null or coalesce\(ow_num\(new\.payload ->> 'amountPaid'\), 0\) <> 0/.test(b) && /ct\.supplier_id = new\.payload ->> 'supplierId' and ow_trip_is_cash\(ct\)/.test(b) && /new\.payload := coalesce\(new\.payload, '\{\}'::jsonb\) \|\| jsonb_build_object\('payments', pays, 'amountPaid', total\);/.test(b), 'a bill for goods a cash trip paid for is born paid by that trip');
   t.check(/create trigger purchase_invoices_born_paid before insert on purchase_invoices/.test(sql), 'before insert, so the hourly auto-invoice is covered too');
   // accounts: the slide is the one write
-  t.check(/const r = await sb\.rpc\('trip_cash_count', \{ p_shop_id: S\.shopId, p_trip_ids: g\.trips\.map\(t => t\.id\), p_counted: counted \}\);\s*if \(r\.error\) throw r\.error;/.test(accounts), 'accounts: the slide calls trip_cash_count');
-  t.check(/\(res\.cashRows \|\| \[\]\)\.forEach\(row => \{ if \(!txnById\(row\.id\)\) D\(\)\.cashTxns\.push\(rowToTxn\(row\)\); \}\);/.test(accounts) && /g\.trips\.forEach\(t => \{ t\.cashCount = res\.count/.test(accounts), 'and takes the lines it wrote into the phone\'s copy');
-  t.check(!/cid = await addCash\(\{ account: 'cash', type: diff < 0 \? 'payment' : 'receipt', category: diff < 0 \? CASH_SHORTAGE_CATEGORY : CASH_OVERAGE_CATEGORY, amount: Math\.abs\(diff\), description: `\$\{diff < 0 \? 'Short' : 'Over'\} on \$\{poss\(firstWord\(nm\)\)\} trip cash/.test(accounts), 'the old difference-only write is gone');
-  t.check(/paid at the stops is in the book/.test(accounts) && /paid at the stops → the book/.test(accounts), 'the screen says the stops\' money is in the book');
 }
 
 /* ---------------- 5. an invoice tells Accounts and the salesperson ---------------- */
@@ -99,8 +95,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   t.check(/perform ow_push\(new\.shop_id, 'order\.invoiced', 'Invoiced — send it',[\s\S]*null, 'invoice\.send', null, ref, 'invoiced:acc:' \|\| new\.id\);/.test(p), 'Accounts (invoice.send) is told');
   t.check(/perform ow_push\(new\.shop_id, 'order\.invoiced', 'Your order is invoiced',[\s\S]*ow_uuid\(new\.payload ->> 'takenBy'\), null, null, ref, 'invoiced:sales:' \|\| new\.id\);/.test(p), 'and whoever took the order');
   t.check(/create trigger saved_quotes_ow_push4 after update on saved_quotes/.test(sql), 'wired');
-  t.check(/\['price\.decided', 'price\.changed', 'credit\.decided', 'line\.dropped', 'order\.invoiced'\]\.includes\(k\)/.test(sales), 'sales: the push opens the order');
-  t.check(/\} else if \(k === 'order\.invoiced'\) \{\s*\/\/[^\n]*\n\s*go\('today'\); push\('invoices', \{\}\);/.test(accounts), 'accounts: the push opens Invoices');
   t.check(/0138 adds the invoice itself/.test(doc), 'docs/decision-rights.md lists the push');
 }
 

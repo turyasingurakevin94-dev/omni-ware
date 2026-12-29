@@ -21,7 +21,6 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const t = createReporter('manager staff role');
 const src = read('index.html');
 const worker = read('shared-worker.js');
-const app = read('old/manager.html');
 
 /* ---------------- 1. the floor ---------------- */
 {
@@ -64,7 +63,6 @@ const app = read('old/manager.html');
   t.check(/isManager \? "manager"/.test(invite) && /const DESK_ROLES = \["staff", "sales", "buyer", "store", "manager"(?:, "accounts")?(?:, "sourcing")?\]/.test(invite), 'as a manager member, which a later role change may move');
   t.check(!/"owner"|"admin"/.test(/const DESK_ROLES = \[[^\]]*\]/.exec(invite)[0]), 'and an owner\'s or admin\'s membership is still never touched');
   t.check(/0116_manager_role\.sql/.test(invite), 'a database without the role is told which migration to paste');
-  t.check(/const pick = await chooseShop\(rows\.filter\(m => \['manager', /.test(app), 'and the Manager app opens for a manager membership');
 }
 
 process.exit(t.done() ? 1 : 0);

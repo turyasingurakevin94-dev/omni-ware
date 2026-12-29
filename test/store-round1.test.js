@@ -20,7 +20,6 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('audit round 1: data integrity (0161)');
 const sql = read('supabase/migrations/0161_store_one_count_per_place.sql');
-const manager = read('old/manager.html'); // the Manager is switched: the old page's code
 
 /* ---------------- the SQL ---------------- */
 t.check(/create unique index if not exists stock_counts_one_open on stock_counts\(shop_id, place\) where status = 'sent'/.test(sql), 'one waiting count per place');
@@ -32,7 +31,6 @@ t.check(/\| 0161 \| /.test(read('docs/decision-rights.md')), 'docs/decision-righ
 /* ---------------- the app ---------------- */
 // The Store app: the new one (src/core/store), since old/store.html went on 2026-12-24.
 t.check(/sb\.rpc\('store_count_replace', /.test(read('src/core/store/supabase/yard.ts')), 'the Store app sends a count done again as a replace');
-t.check(/status === 'superseded'/.test(manager), 'the Manager app names a replaced count');
 
 /* ---------------- on a real database ---------------- */
 const conn = process.env.OW_PG;

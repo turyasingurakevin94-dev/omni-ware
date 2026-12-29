@@ -31,10 +31,8 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('the audit fixes of 0136');
 const sql = read('supabase/migrations/0136_counter_sale_one_write.sql');
-const sales = read('old/sales.html');
 // The Buyer app: the new one (src/core/buyer, src/apps/buyer), since old/buyer.html went on 2026-12-24.
 const buyerOrder = read('src/core/buyer/supabase/order.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerPushes = read('src/apps/buyer/shell/pushes.ts');
-const manager = read('old/manager.html'); // the Manager is switched: the old page's code
 const doc = read('docs/decision-rights.md');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0136 has no ' + name); const open = sql.indexOf('$$', at); const end = sql.indexOf('$$;', open + 2); return sql.slice(at, end + 3); };
 
@@ -51,13 +49,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   t.check(sql.includes('grant execute on function counter_sale(uuid, bigint, jsonb, text, numeric) to authenticated;'), 'every login may call it; the function checks the task');
   // sales.html: the one call, and nothing of the old two-phase path
   // Through payRpc: the same one call, with the transaction ID (0155) added only when one was typed.
-  t.check(/payRpc\('counter_sale', \{ p_shop_id: S\.shopId, p_quote_id: qid == null \? null : Number\(qid\), p_row: row \|\| null, p_method: method \|\| 'cash', p_given: Number\(given\) \|\| 0 \}, /.test(sales), 'sales.html sells through counter_sale');
-  t.check(!/async function ctPlace\(/.test(sales) && !/async function ctPay\(/.test(sales), 'the two-phase ctPlace/ctPay path is gone');
-  t.check(!/payCashRow\(ctx, pay, 'Sales Revenue'/.test(sales), 'the phone no longer writes the Sales Revenue receipt itself');
-  t.check(/if \(r\.waiting\) \{ S\.stack = S\.stack\.filter\(x => x\.type !== 'neworder' && x\.type !== 'counter'\); push\('counterwait', \{ id: r\.id, method \}\)/.test(sales), 'a waiting sale opens the wait screen');
-  t.check(/ACT\['slide:counterask'\] = ACT\['slide:counter'\];/.test(sales), 'asking the Manager is the same write');
-  t.check(/function ctFailWords\(e\)\{[\s\S]*return 'Not sold — ' \+ m/.test(sales) && /This login can’t sell over the counter \(counter\.sell\)/.test(sales), 'a refusal says why, with the database\'s own reason');
-  t.check(/refreshOne\(top\.args\.id\); \}, 6000\);/.test(sales) && /async function refreshOne\(id\)\{/.test(sales), 'the wait screen polls one row, not the whole table');
 }
 
 /* ---------------- 2. restock goods reach the shelf ---------------- */
@@ -89,8 +80,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   t.check(/from restock_buys where id = p_id for update/.test(h) && /has_task\(r\.shop_id, 'restock\.hold'\)/.test(h) && /manager_log_decision\(r\.shop_id, 'restock\.hold'/.test(h), 'hold_restock_buy holds the Buyer\'s line under restock.hold and logs it');
   t.check(/create trigger restock_buys_ow_push after update on restock_buys/.test(sql) && /'restock\.held'/.test(sql) && /'restock\.released'/.test(sql), 'the Buyer is pushed on a hold and on a release');
   t.check(/drop table if exists restock_lines;/.test(sql) && /drop function if exists hold_restock_line\(uuid, boolean\);/.test(sql), 'restock_lines and its function are retired');
-  t.check(/sb\.from\('restock_buys'\)\.select\('\*'\)\.eq\('shop_id', S\.shopId\)\.in\('status', \['planned', 'held'\]\)/.test(manager) && !/restock_lines/.test(manager.replace(/\/\*[\s\S]*?\*\//g, '')), 'the Manager reads restock_buys');
-  t.check(/callFn\('hold_restock_buy', \{ p_id: t\.dataset\.id, p_hold: hold \}\)/.test(manager) && !/hold_restock_line/.test(manager), 'and holds through hold_restock_buy');
   t.check(/const PLAN_KINDS = new Set\(\['restock\.held', 'restock\.released'/.test(buyerPushes), 'a tapped hold or release opens the Buyer\'s trip plan');
   // The old page's held-line read and its restock write errors went with it on 2026-12-24.
 }
@@ -100,7 +89,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
   const p3 = fn('saved_quotes_ow_push3');
   t.check(/perform ow_push\(new\.shop_id, 'line\.dropped', 'A line came off the bill'/.test(p3) && /taker, null, null, jsonb_build_object\('table', 'saved_quotes', 'id', new\.id\), 'dropped:' \|\| new\.id \|\| ':' \|\| i\)/.test(p3), 'line.dropped goes to takenBy, once per dropped line');
   t.check(/create trigger saved_quotes_ow_push3 after update on saved_quotes/.test(sql), 'as a trigger on the order');
-  t.check(/\['price\.decided', 'price\.changed', 'credit\.decided', 'line\.dropped', 'order\.invoiced'\]\.includes\(k\)/.test(sales), 'a tapped line.dropped opens the order in sales.html');
 }
 
 /* ---------------- 7. the invoice label keeps every digit ---------------- */
@@ -117,9 +105,6 @@ const fn = name => { const at = sql.indexOf('create or replace function ' + name
 {
   t.check(/const back = await patchOrder\(sb, s, Number\(id\), /.test(buyerWrite) && /const fresh = quoteOf\(back \|\| \{ \.\.\.row, /.test(buyerWrite), 'the Buyer reads the row back after a move (0165 ow_patch_order)');
   t.check(/held: q\.status !== before && fresh\.status === before && fresh\.gateHeldMove \? fresh\.gateHeldMove : null/.test(buyerWrite), 'and says when the gate held it');
-  t.check(/\.filter\(it => it\.productId && Number\(it\._stockTaken\) > 0\)\.map\(it => \(\{ key: stockKey\(it\.productId, it\.variantIdx\)[^}]*delta: Number\(it\._stockTaken\)/.test(manager), 'a void gives back what the invoice took (_stockTaken)');
-  t.check(/throw new Error\('Voided, but the supplier bills for it could not be voided — '/.test(manager) && !/void_sale_bills'[^\n]*\.catch\(e => console\.warn\(e\)\)/.test(manager), 'a failed bill reversal is said');
-  t.check(/it\.pickStatus === 'done' \|\| it\.pickStatus === 'short'/.test(manager) && !/pickStatus === 'picked'/.test(manager), 'the Manager counts the Store\'s pickStatus value');
 }
 
 /* ---------------- the record ---------------- */

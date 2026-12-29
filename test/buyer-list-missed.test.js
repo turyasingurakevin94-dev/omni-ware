@@ -5,6 +5,8 @@
  * docs/spec/08-what-we-leave-behind.md, the Buyer). The answer on the order stands, as before; what changed
  * is that the Buyer is told, as the old app told them in a toast, instead of nothing at all.
  *
+ * It reads the built buyer.html for the words.
+ *
  * Run: node test/buyer-list-missed.test.js
  */
 const path = require('path');

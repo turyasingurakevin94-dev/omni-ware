@@ -116,7 +116,6 @@ const m184 = read('supabase/migrations/0184_manager_pushes.sql');
   t.check(/onAuthStateChange\(/.test(idx) && /refresh: String\(x\.refresh_token\)/.test(idx) && /localStorage\.setItem\(MANAGER_AUTH_KEY, json\)/.test(idx),
     'the source tells the sign-in from Supabase, and keeps a renewed one where its client reads it');
   t.check(/function holdFromPush\(label: string, undo: \(\) => void\)/.test(read('src/apps/manager/shell/store.ts')), 'the strip is the one Held of every answer');
-  t.check(!/DecideBridge/.test(read('old/manager.html')), 'the old manager.html (frozen) is not touched');
 }
 
 process.exit(t.done() ? 1 : 0);
