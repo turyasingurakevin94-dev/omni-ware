@@ -10,6 +10,9 @@ import type { Params } from '../../../ui/stack.ts';
 export interface Opens { id: string; params: Params; gone?: boolean }
 type Data = Record<string, unknown>;
 
+/** Pushes that tell the Manager something and wait for no answer (spec 06 §6b): never "answered already". */
+export const TOLD = new Set(['store.closed', 'order.back', 'promise.made', 'cost.up', 'markup.new', 'trip.yard_note', 'trip.cash.counted', 'refund.given', 'owner.changed']);
+
 const num = (v: unknown): number | null => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
 
 export function pushRoute(kind: string, data: Data, b: ManagerBooks | null, waiting: string[]): Opens {
@@ -25,6 +28,8 @@ export function pushRoute(kind: string, data: Data, b: ManagerBooks | null, wait
   const byOrder = orderId != null ? asks.find((a) => a.orderId === orderId) : undefined;
   const hit = byRow || byOrder;
   if (hit) return { id: 'decide', params: { id: hit.key } };
-  if (orderId != null) return { id: 'orders/order', params: { id: orderId }, gone: true };
-  return { id: 'today', params: {}, gone: true };
+  // News asks nothing: its order, or Today, opens with no "Someone else just did this" (nobody did anything).
+  const gone = !TOLD.has(kind);
+  if (orderId != null) return gone ? { id: 'orders/order', params: { id: orderId }, gone } : { id: 'orders/order', params: { id: orderId } };
+  return gone ? { id: 'today', params: {}, gone } : { id: 'today', params: {} };
 }

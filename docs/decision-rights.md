@@ -448,6 +448,11 @@ on its way and money settled (`agent.bonus.asked`, `agent.cash.coming`,
 0131's `bill.due` per bill) and a day nobody closed at 08:00 (`day.open`). A
 paid counter sale tells nobody.
 
+0205 adds two handoffs the whole-project review found telling nobody: a new order in
+Checking with a line to ask a supplier for, to the Buyer (`order.to_ask`,
+`supplier.confirm`, once an order), and the Manager's "Approve" of a price as asked, to the
+salesperson (`price.decided`; at the counter the words end "Sell it.").
+
 A tap on a push opens the screen it is about: each app's `pushOpen` reads the
 push's kind and the ids it carries (push-send copies the ref into the data).
 
@@ -650,6 +655,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0202 | "Not right" put right (Kevin, 29 Dec 2026: "Approve the drawings"; `0202_put_right_what_a_supplier_says.sql`): `correct_bill` (`bill.record`, Accounts) changes a recorded bill's counts, prices or due day, and `correct_pickup` (`supplier.confirm`, the Buyer) the count taken at the stall until the Store has checked it in; each answers the supplier's question in the same write. A bill an order raised follows its order and is refused. No new right. |
 | 0203 | `0203_owner_app.sql`: the Owner redesign (Kevin approved the canvas 29 Dec 2026; docs/spec/04-screens-owner-data.md §1–§4, docs/audit/owner/handover.md §4). `owner_log_days`: one act is one entry (`decision_log.act_id`), and what stands out. The owner can also put back a limit, an order on credit, a restock, a person's goal and prices a day. One push, `owner.changed`, to whoever made the decision, never to an owner. The log lines nobody wrote, by triggers; the evening summary's words. `owner_set_goal`, `owner_save_person`, `delete_check`, `delete_for_good` (the owner alone). Money functions are not changed. No right changes hands, no `role_tasks` |
 | 0204 | The Owner app's round 1 (`0204_owner_round_one.sql`; docs/audit/owner/ROUND-1.md): `owner_save_login` gives a login with no staff record one with the owner's first change to them (`staff.edit`, the owner's already); a login handle is never a name in a push or the log; an older decision is not put back over a newer one, the owner's own included. No right changes hands, no `role_tasks`. |
+| 0205 | Nobody waits unseen (the whole-project review, step 4, 29 Dec 2026; `0205_nobody_waits_unseen.sql`): the Buyer (`supplier.confirm`) is told once of a new order in Checking with a line to ask a supplier for (`order.to_ask`), and the Manager's "Approve" of a price as asked tells the salesperson (`price.decided`, at the counter "Sell it."). `saved_quotes_ow_push` written out whole. No rights, no `role_tasks`. |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

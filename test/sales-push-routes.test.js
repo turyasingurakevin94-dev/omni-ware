@@ -29,32 +29,34 @@ const ELSEWHERE = [
   // What a supplier says (0199): Buyer (ready), Sourcing (priced, joined, pin.asked), Buyer or Accounts (question)
   'supplier.ready', 'supplier.priced', 'supplier.joined', 'supplier.pin.asked', 'supplier.question',
   // Manager
-  'price.waits', 'credit.hold', 'credit.ask', 'pick.short', 'order.delivered', 'invoice.held', 'invoice.ask', 'order.cancel.ask',
+  'price.waits', 'credit.hold', 'credit.ask', 'invoice.held', 'invoice.ask', 'order.cancel.ask',
   'agent.change', 'agent.cancel', 'carton.ask', 'trip.difference', 'trip.yard_note', 'stock.report', 'store.extra', 'store.closed',
   // Buyer
-  'price.find', 'order.buying', 'supplier.answered', 'restock.held', 'restock.released', 'store.restock', 'carton.refused', 'sourcing.found',
+  'price.find', 'order.to_ask', 'order.buying', 'supplier.answered', 'restock.held', 'restock.released', 'store.restock', 'carton.refused', 'sourcing.found',
   'trip.cash.ready', 'trip.sent', 'trip.taken', 'trip.cancelled',
   // Store
   'trip.back', 'job.given', 'credit.ask.decided', 'store.ask.decided', 'stock.report.decided', 'store.handover',
   'order.pick', 'order.moved', 'return.coming', 'stock.count.decided', 'stock.recount', 'trip.difference.decided',
   // Manager (0183)
-  'stock.count.sent', 'order.back',
+  'stock.count.sent',
   // Buyer, Sourcing (0183)
   'trip.checked', 'delivery.checked',
   // 0183's pushes to the salesperson, until Sales' map opens them (docs/audit/store/OTHER-APPS.md, Sales; spec 04-screens-store-data §6d)
-  'order.all_in', 'order.packed', 'order.unpaid_at_gate', 'order.ready', 'order.out', 'pick.settled',
+ 
   // 0184's pushes to the salesperson, until Sales' map opens them (docs/audit/manager/handover.md §5 S-6)
-  'invoice.voided', 'credit_note.raised', 'team.nudge', 'goal.set',
+ 
+  // To a salesperson too, with no page of their own in Sales: the tap opens the app at Today, where the goal, the day and what waits are
+  'goal.set', 'team.nudge', 'owner.changed', 'sourcing.waits',
   // 0184 §12's credit-limit ask: to the Manager; its answer to the asker (Sales or Accounts), until Sales' map opens it (handover.md §5 CL-S4)
-  'credit.limit.ask', 'credit.limit.ask.decided',
+  'credit.limit.ask',
   // Manager, Buyer (0184)
   'markup.wanted', 'promise.made', 'agent.change.decided',
   // 0194's pushes to the salesperson (and agents), until Sales' map opens them (docs/audit/sourcing/handover.md, "Changes the other apps need": Sales)
-  'request.found', 'request.dropped', 'sourcing.waits',
+ 
   // Manager, Sourcing (0194)
   'markup.new', 'cost.up', 'supplier.proposal', 'name.ask',
   // 0197's pushes to the salesperson, until Sales' map opens them (docs/audit/accounts/handover.md §4)
-  'payment.taken', 'bill.sent', 'refund.given',
+ 
   // Buyer (0197)
   'trip.cash.counted', 'bill.recorded',
   // The agent's own login (0197)
@@ -68,7 +70,7 @@ const ELSEWHERE = [
   // Owner
   'owner.digest',
   // 0203: whoever decided what the owner put back; the seller too on a limit or a goal, until Sales' map opens it (spec 06 §6b)
-  'owner.changed',
+ 
 ];
 
 /* ---- the migrations' pushes ---- */
@@ -114,10 +116,14 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort())
     if (a[1] === 'p_kind' && /function ow_(?:sup_)?tell\([^$]*\$\$[^$]*$/.test(s.slice(0, m.index))) continue; // ow_tell's own body
     if (!km) { t.fail(`${file}: a push whose kind is not written out (${a[1]})`); continue; }
     let ref = a[7] || '';
+    // `ref || jsonb_build_object(…)`: the function's ref with more keys (0184's credit_note.raised).
+    let more = '';
+    const cat = ref.match(/^ref \|\| jsonb_build_object\s*\(/);
+    if (cat) { more = ', ' + inner(ref, cat[0].length); ref = 'ref'; }
     if (/^ref$/.test(ref)) {
       // The function's own `ref := jsonb_build_object(…)`, the last one before the call.
       const before = s.slice(0, m.index), at = Math.max(before.lastIndexOf('ref jsonb := jsonb_build_object('), before.lastIndexOf('ref := jsonb_build_object('));
-      ref = at >= 0 ? 'jsonb_build_object(' + inner(before, before.indexOf('(', at) + 1) + ')' : '';
+      ref = at >= 0 ? 'jsonb_build_object(' + inner(before, before.indexOf('(', at) + 1) + more + ')' : '';
     }
     const rm = ref.match(/^jsonb_build_object\s*\(/);
     let data = null;
@@ -168,7 +174,7 @@ const books = { paymentAsks: [
   { id: 'pa-cust', orderId: null, customerId: 'C002' },
   { id: 'pa-none', orderId: null, customerId: null },
 ] };
-const WANT = { orderId: '552', quote: '552', id: '101', customerId: 'C002' };
+const WANT = { orderId: '552', quote: '552', id: '101', customerId: 'C002', customer: 'C002', order: '552' };
 for (const k of sales) {
   const key = P.PUSHES[k].key, has = P.routeOf({ kind: k, [key]: k === 'payment.ask.decided' ? 'pa-order' : WANT[key] }, books);
   const bare = P.routeOf({ kind: k }, null);

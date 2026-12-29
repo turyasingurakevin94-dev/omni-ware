@@ -43,6 +43,7 @@ const route = (id: string, params: Record<string, string | number> = {}): PushRo
 
 const order: PushOpen = { key: 'orderId', open: (v) => (v ? route('orders/order', { id: Number(v) }) : route('orders')) };
 const askedOrder: PushOpen = { key: 'quote', open: (v) => (v ? route('orders/order', { id: Number(v) }) : route('orders')) };
+const ask: PushOpen = { key: 'id', open: (v) => (v ? route('today/asks', { id: v }) : route('today/asks')) };
 const chat: PushOpen = { key: 'id', open: (v) => (v ? route('chats/chat', { id: Number(v) }) : route('chats')) };
 
 /**
@@ -73,11 +74,33 @@ export const PUSHES: Record<string, PushOpen> = {
   'invoice.ask.decided': askedOrder,
   'order.cancel.ask.decided': askedOrder,
   'payment.ask.decided': paymentAsk,
-  'request.listed': { key: 'id', open: (v) => (v ? route('today/asks', { id: v }) : route('today/asks')) },
+  'request.listed': ask,
   'chat.handed': chat,
   'chat.note': chat,
   'chat.reply_by_other': chat,
   'customer.changed': { key: 'id', open: (v) => (v ? route('customers/customer', { id: v }) : route('customers')) },
+  /* The yard's pushes about the salesperson's order (0183): its page, where the next step is (take the money, tell them). */
+  'order.all_in': order,
+  'order.packed': order,
+  'order.unpaid_at_gate': order,
+  'order.ready': order,
+  'order.out': order,
+  'order.delivered': order,
+  'order.back': order,
+  'pick.short': order,
+  'pick.settled': order,
+  /* The Manager's and Accounts' answers on its bill (0184, 0197). */
+  'invoice.voided': order,
+  'credit_note.raised': order,
+  'bill.sent': order,
+  'refund.given': order,
+  /** A payment Accounts took: its order, else the day's money. */
+  'payment.taken': { key: 'order', open: (v) => (v ? route('orders/order', { id: Number(v) }) : route('today/day', { view: 'money' })) },
+  /* Sourcing's answers to what Sales asked (0194): the ask, on Today's asks. */
+  'request.found': ask,
+  'request.dropped': ask,
+  /** The Manager's answer on a credit limit Sales asked for (0184 §12): the customer. */
+  'credit.limit.ask.decided': { key: 'customer', open: (v) => (v ? route('customers/customer', { id: v }) : route('customers')) },
   /** Sourcing found we sell it (0194 send_to_sales): the client's page, or Sell for a walk-in. */
   'client.wants': { key: 'customerId', open: (v) => (v ? route('customers/customer', { id: v }) : route('sell')) },
 };
