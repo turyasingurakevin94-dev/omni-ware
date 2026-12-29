@@ -32,7 +32,7 @@ const fakeReceivePayment = require('./_fake-receive-payment');
 
 const t = createReporter('manager app');
 const html = read('old/manager.html');
-const salesSrc = read('sales.html');
+const salesSrc = read('old/sales.html');
 const adminSrc = read('index.html');
 const workerSrc = read('shared-worker.js');
 const accountsSrc = read('old/accounts.html');
@@ -56,7 +56,7 @@ const same = (name, src, where) => {
 ['goodsTotal', 'pricedView', 'chargeAmount', 'chargesTotal', 'cashTotal', 'creditCharge', 'quoteTotal', 'balanceDue', 'quoteItemSellPrice', 'lineHasRule', 'linePriceToConfirm',
   'effectiveMarkupRule', 'effectiveStockMarkupRule', 'applyRule', 'sellSideFor', 'productPriceRows', 'customerOrdersFor', 'outstandingInvoices',
   'custTerms', 'custBillAge', 'custOverdue', 'custLimit', 'custOverLimit', 'nmInvoiceSales', 'nmInvoicesIn', 'nmIsSale', 'salesTarget', 'payPlan', 'issueRowId',
-  'supplierGroups', 'supplierTerms', 'confirmState'].forEach(n => same(n, salesSrc, 'sales.html'));
+  'supplierGroups', 'supplierTerms', 'confirmState'].forEach(n => same(n, salesSrc, 'old/sales.html'));
 // How old a debt is (19 Oct 2026 report, fix 9): no longer the oldest open
 // invoice's date (the sales desk's old custOldestAge), but the debt log's open
 // charges -- accounts.html's custOpenCharges, word for word -- so the Manager,
@@ -76,7 +76,7 @@ same('resetPickingProgress', workerSrc, 'shared-worker.js');
 same('staffEligibleForRole', workerSrc, 'shared-worker.js');
 {
   // The one change from the sales desk's goal: a personal goal (body.who) is not the shop's.
-  const mine = norm(extractFunction(app, 'nmTargetRow', 'old/manager.html')), theirs = norm(extractFunction(salesSrc, 'nmTargetRow', 'sales.html'));
+  const mine = norm(extractFunction(app, 'nmTargetRow', 'old/manager.html')), theirs = norm(extractFunction(salesSrc, 'nmTargetRow', 'old/sales.html'));
   t.check(mine === theirs.replace("return b.metric === 'sales' &&", "return !b.who && b.metric === 'sales' &&"), "the shop's goal is the sales desk's, with one person's goal left out of it");
 }
 {
@@ -86,7 +86,7 @@ same('staffEligibleForRole', workerSrc, 'shared-worker.js');
   // Manager round 1 (MGR-DATA-11): the Manager's pay screen also sends the day it was paid and, before the order, 'Deposit' (0169).
   const mgrArgs = grab(app, 'old/manager.html');
   t.check(mgrArgs.includes(norm(", p_date: otherDay, p_label: early ? 'Deposit' : null")), "the Manager's payment also carries its day and a Deposit label (0169)");
-  t.check(mgrArgs.replace(norm(", p_date: otherDay, p_label: early ? 'Deposit' : null"), '') === grab(salesSrc, 'sales.html'), 'a payment is the one write the sales desk makes, with the same arguments');
+  t.check(mgrArgs.replace(norm(", p_date: otherDay, p_label: early ? 'Deposit' : null"), '') === grab(salesSrc, 'old/sales.html'), 'a payment is the one write the sales desk makes, with the same arguments');
 }
 
 /* ---------------- the fixture: one shop on a Thursday ---------------- */

@@ -4,8 +4,8 @@
  * built and signs in on the test shop the same way (tools/test-shop/open.cjs), opened as the asker at 360 px.
  *   store.html as Musa       Today's "Done today" rows for what Ruth decided (the return, the count, the loss,
  *                            the check-in) and #0556 To load (its short settled)
- *   next/sales.html as Grace Orders: #0552 and #0556 out of Checking at the billed figure; #0558 gone (cancelled)
- *   next/sales.html as Faith Orders: #0570 packing (On credit); #0572 Not paid yet (Cash first, the race)
+ *   sales.html as Grace Orders: #0552 and #0556 out of Checking at the billed figure; #0558 gone (cancelled)
+ *   sales.html as Faith Orders: #0570 packing (On credit); #0572 Not paid yet (Cash first, the race)
  * The Buyer (buyer.html, Denis) draws no word for a check-in taken or a carton answered: its pushes are checked
  * in push_outbox only. Where an asker app says the answer in its own words, not the agreed one (handover §5,
  * the Store), the check is "known".

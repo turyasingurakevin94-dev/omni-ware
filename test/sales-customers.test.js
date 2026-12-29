@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 'use strict';
+// This test reads the built sales.html (switched 2026-12-29).
 /*
  * The Customers tab works, not only looks (boards CU01–CU43): on
- * next/sales.html?demo it taps from Today the way a finger does and checks
+ * sales.html?demo it taps from Today the way a finger does and checks
  * what each flow writes and where it lands:
  *   - Take payment, cash, all of it, from the list's row: Paid, owes now 0,
  *     the receipt sent; the list then has 3 who owe;
@@ -41,7 +42,7 @@ async function open(browser, flags = '') {
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(`${ORIGIN}/next/sales.html?demo${flags}`);
+  await p.goto(`${ORIGIN}/sales.html?demo${flags}`);
   await p.locator('#app > *').first().waitFor({ timeout: 8000 });
   await p.getByLabel('Customers', { exact: true }).or(p.getByText('Customers', { exact: true })).first().click();
   await p.waitForTimeout(200);
@@ -358,7 +359,7 @@ async function audit(browser, name, steps) {
     console.log('  (skipped: Playwright is not installed here; run it in a session: NODE_PATH=$(npm root -g) node test/sales-customers.test.js)');
     process.exit(t.done() ? 1 : 0);
   }
-  if (!fs.existsSync(path.join(ROOT, 'next/sales.html'))) { t.fail('next/sales.html is built (npm run build:sales)'); process.exit(t.done() ? 1 : 0); }
+  if (!fs.existsSync(path.join(ROOT, 'sales.html'))) { t.fail('sales.html is built (npm run build:sales)'); process.exit(t.done() ? 1 : 0); }
   const browser = await chromium.launch();
   try {
     await flows(browser);

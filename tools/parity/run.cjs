@@ -18,7 +18,7 @@
  *
  * The board is drawn as docs/canvas/sales-agent/tools/shot.cjs draws it (the
  * x-dc and helmet wrappers stripped, fonts through HTTPS_PROXY). The app is
- * next/sales.html?demo<flags>, served from this checkout (run
+ * sales.html?demo<flags>, served from this checkout (run
  * `npm run build:sales` first). Playwright is preinstalled:
  *   NODE_PATH=$(npm root -g) node tools/parity/run.cjs …
  *
@@ -57,7 +57,7 @@ const ORIGIN = 'http://omni.local';
  * own, and whether the page loads tabs after the first paint (Sales' per-tab loading marks <html data-tabs>).
  */
 const APPS = {
-  sales: { boards: 'docs/canvas/sales-agent/boards', page: 'next/sales.html', out: 'docs/audit/sales/parity', specs: (f) => !/^store-/.test(f), tabs: true },
+  sales: { boards: 'docs/canvas/sales-agent/boards', page: 'sales.html', out: 'docs/audit/sales/parity', specs: (f) => !/^store-/.test(f), tabs: true },
   store: { boards: 'docs/canvas/store-agent/boards', page: 'store.html', out: 'docs/audit/store/parity', specs: (f) => /^store-/.test(f), tabs: true },
 };
 let APP = APPS.sales;

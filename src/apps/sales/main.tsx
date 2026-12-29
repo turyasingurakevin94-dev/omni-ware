@@ -1,6 +1,6 @@
 /*
  * The Sales app (docs/spec/04-screens-sales.md). Built by tools/build-app.js
- * into next/sales.html. ?demo opens the sample shop (src/core/demo/README.md);
+ * into sales.html. ?demo opens the sample shop (src/core/demo/README.md);
  * ?demo&parts=main|main2 the parts gallery (src/ui/README.md).
  */
 import { render } from 'preact';
@@ -37,6 +37,6 @@ if (parts) {
   // The web keeps itself on the phone with the service worker; the page as the phone app ships it
   // (apps/sales: transform.js loaded) with its live update.
   if (!/[?&]demo(&|=|$)/.test(location.search) && !inPhoneApp() && !window.owAppTransform && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register(location.pathname.replace(/[^/]*$/, '') + 'sales-sw.js').catch(() => undefined);
+    navigator.serviceWorker.register(location.pathname.replace(/[^/]*$/, '') + 'sales-sw.js', { scope: location.pathname }).catch(() => undefined);
   }
 }

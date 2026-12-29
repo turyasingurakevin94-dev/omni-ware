@@ -32,7 +32,7 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const fakeReceivePayment = require('./_fake-receive-payment');
 
 const t = createReporter('sales app');
-const html = read('sales.html');
+const html = read('old/sales.html');
 const adminSrc = read('index.html');
 
 /* ---------------- the fixture: one small shop ---------------- */
@@ -715,7 +715,7 @@ t.check(P.linePriceToConfirm(matrix[5][1]) && P.quoteItemSellPrice(matrix[5][1])
     const acc = read('old/accounts.html'), normF = s2 => s2.replace(/^\s*\/\/.*$/gm, '').replace(/\s+/g, ' ').trim();
     // a one-line function is taken as its own line (the shared extractor reads past it)
     const fnOf = (src, n, where) => { const m = new RegExp('^function\\s+' + n + '\\s*\\(.*\\}\\s*$', 'm').exec(src); return m ? m[0] : extractFunction(src, n, where); };
-    ['custOpenCharges', 'custAging', 'bandOf', 'agingNoDate'].forEach(n => t.check(normF(fnOf(html, n, 'sales.html')) === normF(fnOf(acc, n, 'old/accounts.html')), `${n}() is accounts.html's, word for word`));
+    ['custOpenCharges', 'custAging', 'bandOf', 'agingNoDate'].forEach(n => t.check(normF(fnOf(html, n, 'old/sales.html')) === normF(fnOf(acc, n, 'old/accounts.html')), `${n}() is accounts.html's, word for word`));
     data.customers = [
       { id: 'C1', name: 'Ken Bwaise', debt: 600000, termsDays: 7, creditLimit: null, phone: '', phone2: '', location: 'Bwaise', notes: '', debtLog: [
         { id: 1, date: dayISO(42), type: 'charge', amount: 300000, quoteId: 1 },
@@ -810,7 +810,7 @@ t.check(P.linePriceToConfirm(matrix[5][1]) && P.quoteItemSellPrice(matrix[5][1])
       return { m, get length(){ return m.size; }, key: i => [...m.keys()][i] ?? null, getItem: k => (m.has(k) ? m.get(k) : null),
         setItem(k, v){ const was = m.get(k); m.set(k, String(v)); if (used() > cap) { if (was == null) m.delete(k); else m.set(k, was); throw new Error('QuotaExceededError'); } }, removeItem: k => { m.delete(k); } }; };
     const ls = mk(4000), st = {};
-    const F = compileScope(['owSnapKeys', 'owForgetCopies', 'owSave'].map(n => extractFunction(html, n, 'sales.html')), { localStorage: ls, S: st }, ['owSnapKeys', 'owForgetCopies', 'owSave']);
+    const F = compileScope(['owSnapKeys', 'owForgetCopies', 'owSave'].map(n => extractFunction(html, n, 'old/sales.html')), { localStorage: ls, S: st }, ['owSnapKeys', 'owForgetCopies', 'owSave']);
     ls.setItem('ow-owner-snap:u1', 'o'.repeat(1500)); ls.setItem('ow-manager-snap:u1', 'm'.repeat(1500)); ls.setItem('ow-sales-snap:u1', 's'.repeat(600)); ls.setItem('ow-shop:u1', 'shop1');
     const ok = F.owSave('ow-sales-draft:u1', 'd'.repeat(2000));
     t.check(ok && ls.getItem('ow-sales-draft:u1') && ls.getItem('ow-sales-snap:u1') && !ls.getItem('ow-owner-snap:u1'), 'storage full: other apps\' cached copies give way and the draft is kept');

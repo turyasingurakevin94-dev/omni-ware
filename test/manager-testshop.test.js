@@ -18,7 +18,7 @@
  *      line, and nothing else moved (every public table diffed)
  *   3. Undo writes nothing; two phones on one ask: "Someone else just did this"; Grace (sales) is told
  *      "This login is not in the Manager"
- *   4. the askers' apps on screen (store.html as Musa, next/sales.html as Grace and Faith)
+ *   4. the askers' apps on screen (store.html as Musa, sales.html as Grace and Faith)
  *   5. the five kept jobs: Details, a markup step, Move it on (and a gate refusal), Give a trip, an opening balance
  * With the decisions, the taps per decision: every tap and drag from Today to the sent answer (shop-drive.cjs
  * k.taps; a slide is 1), against day.md "From the app" (read from the file) less the tap that opens the app. A

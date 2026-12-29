@@ -2,7 +2,7 @@
  * The six tab modules (docs/spec/07-stack.md §4, "per-tab loading"). The
  * page ships the shell, src/ui, src/core and the Today tab. Chats, Sell,
  * Counter, Orders and Customers are each their own built file beside the
- * page (next/sales-<tab>.js, tools/build-app.js), loaded the first time
+ * page (sales-<tab>.js, tools/build-app.js), loaded the first time
  * one of their screens opens, and all of them quietly after the first paint
  * so they are on the phone before the signal goes.
  *

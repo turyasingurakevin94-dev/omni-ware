@@ -69,12 +69,12 @@ function localFonts(base) {
 }
 
 /** The page of an app: next/<app>.html, or <app>.html at the root once it is switched (docs/rebuild.md, the Store 2026-11-12, the Manager 2026-12-28). */
-const SWITCHED = ['store', 'manager'];
+const SWITCHED = ['store', 'manager', 'sales'];
 const pageOf = (app) => (SWITCHED.includes(app) ? '' : 'next/') + app + '.html';
 
 /**
  * A fresh phone on the app's page (pageOf) ?demo<flags>, at Today. Returns the flow's toolkit.
- *   opts.app    the app ('sales' by default, next/sales.html; 'store', the switched store.html)
+ *   opts.app    the app ('sales' by default, sales.html; 'store', the switched store.html)
  *   opts.init   [fn, arg] run in the page before it loads (page.addInitScript), e.g. the phone's large text
  *   opts.fonts  the phone app's own fonts (measuring room needs the real letters): the files apps/sales ships
  */

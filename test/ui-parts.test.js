@@ -2,7 +2,7 @@
 'use strict';
 /*
  * The shared parts act, not only look (src/ui/README.md): on
- * next/sales.html?demo&parts=try (src/ui/gallery/Try.tsx) this drives the
+ * sales.html?demo&parts=try (src/ui/gallery/Try.tsx) this drives the
  * live parts the way a finger and a keyboard do:
  *   - the slide: a tap without a drag asks for the slide; a short drag
  *     springs back; a full drag commits, says "Sending…", and the toast's
@@ -40,7 +40,7 @@ async function open(browser, q, viewport) {
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
-  await p.goto(`${ORIGIN}/next/sales.html?demo&parts=${q}`);
+  await p.goto(`${ORIGIN}/sales.html?demo&parts=${q}`);
   await p.locator('#app > *').first().waitFor({ timeout: 8000 });
   return { ctx, p, errors };
 }

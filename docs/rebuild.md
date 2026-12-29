@@ -150,7 +150,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Role | Page | Switched | Old gone by |
 |---|---|---|---|
 | Store | `store.html` | 2026-11-12 | 2026-12-12 |
-| Sales | `sales.html` | — | — |
+| Sales | `sales.html` | 2026-12-29 | 2027-01-28 |
 | Buyer | `buyer.html` | 2026-11-11 | 2026-12-11 |
 | Manager | `manager.html` | 2026-12-28 | 2027-01-27 |
 | Accounts | `accounts.html` | 2026-12-28 | 2027-01-27 |
@@ -201,6 +201,12 @@ Goes with the old Accounts page (`old/accounts.html`, switched 2026-12-28, gone 
 layer, and the old app's tests, which now read `old/accounts.html` (accounts-app, accounts-wages-whole, audit-0138, audit-0140,
 audit-0141, audit-fail-with-a-reason, audit-live-refresh, manager-app, phone-push, sales-app, shop-picker). They go with it, or
 their database half moves to a test of `src/core/accounts/`.
+
+Goes with the old Sales page (`old/sales.html`, switched 2026-12-29, gone by 2027-01-28): the page with its own native
+layer (it had no service worker), and the old app's tests, which now read `old/sales.html` (accounts-app, audit-0136, audit-0138,
+audit-0140, audit-fail-with-a-reason, audit-live-refresh, audit-manager-slides, checking-gate-db, manager-app, phone-push, sales-app).
+They go with it, or their database half moves to a test of `src/core/`. The `next/sales*` line in `vercel.json` goes once no
+phone asks for it.
 
 ## Baseline (2026-10-28)
 
@@ -352,4 +358,5 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-29** — The Buyer hears a price is wanted (Kevin: "yes"; `claude/buyer-price-alert`, 0201): "Daphine needs a price · #0626 · Black Screws · 20 boxes", once an order. Tapped, the Buyer app opens that item's Pick sheet. A push about an order the phone has not read yet now opens it once it is read, instead of stopping at Orders. No new screen.
 - **2026-12-29** — Supplier, tested against its canvas (Kevin: "yes do all"; `claude/supplier-answer-fixes`). Built: Change with nothing changed has nothing to send (`rules.ts` `askGo`); what is set and not sent is kept on the phone by the ask's ref, let go once sent, not asked, or signed out (`shell/drafts.ts`); signing out goes home, so the next sign-in lands on Today; New price opens at what waits with Moses (`waitingPrice`); cheaper for many is from 2 up; a change that did not go shows Not sent with Try again on Today (it showed the old answer). Drawn, approved (Kevin: "yes") and built: the board "Three answers put right". Out to everything, or none ready (`noneReady`), ends it: a red Out with its time, no track and no cash. Fewer at a new price is Short, its slide says "Short + new price", and the 40 stays on the card. `supplier-join.cjs` waits for the pickup page before Escape: it failed about one run in three. No migration, no new screen.
 - **2026-12-29** — Buyer: "Musa counted less" (Kevin: "go ahead"; `claude/musa-counted-less`). When the Store counts a stop otherwise, Today shows it first under Needs you ("PVC pipe 4 in · 10 ≠ 9", **Why?**), whatever trip is planned next; before, Tell Ruth why could not be reached once a new trip was planned. One rule, `core/buyer/rules.ts` `toExplain`: rounds handed in within two days, until the reason is sent or the Manager takes it; counted in "N jobs". Boards `docs/canvas/buyer/CountedLess*.dc.html`. No migration.
+- **2026-12-29** — **Sales switched** (Kevin). `sales.html` at the root is now the built new app (`npm run build:sales` writes `sales.html`, its five tab files, `sales-sw.js`, `sales-demo.js` and `sales-parts.js` there); the old page is `old/sales.html`, gone by 2027-01-28 (retire list), and the old app's tests read it. `next/sales*` is gone from the repo but still answers, with the same files (`vercel.json` rewrite): phones that installed the app before today update from there, and that update moves them to `sales.html`. The service worker is held to the Sales page (scope), so it never answers for another app at the root. The next Sales APK is versionCode 3 (2.0); installed phones need none. No migration.
 - **2026-12-29** — Supplier, the shop's side drawn (Kevin: "Draw the changes"; `docs/canvas/supplier-shop-side/`): what the Buyer, Sourcing and Accounts need so suppliers can move over. No new page: rows and states on pages they have, and a correction on a supplier's page. Approved 29 Dec and built in all three apps; 0202 puts a bill or a pickup right with the answer. Everything new stays hidden until 0199 and 0202 are live. Put on the site 29 Dec (Kevin: "Put them on the site"); no migration run.

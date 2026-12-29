@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// This test reads the built sales.html (switched 2026-12-29).
 /*
  * The audit of 19 October 2026, part two: what the phones read, and how often.
  *
@@ -33,7 +34,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('the audit\'s live refresh and paging (0137)');
 // The Buyer and the Store old pages (old/buyer.html, old/store.html) went on 2026-12-24; the new apps read through src/core.
 // The Manager is switched: its old page's code, in old/manager.html until it goes.
-const apps = { sales: read('sales.html'), manager: read('old/manager.html'), accounts: read('old/accounts.html'), owner: read('owner.html') };
+const apps = { sales: read('old/sales.html'), manager: read('old/manager.html'), accounts: read('old/accounts.html'), owner: read('owner.html') };
 const LIVE = /function liveQuoteFilter\(q\)\{ return q\.or\('status\.neq\.completed,invoiced\.eq\.false,voided\.eq\.true,invoiced_ts\.gte\.' \+ new Date\(Date\.now\(\) - 2 \* 864e5\)\.toISOString\(\)\); \}/;
 const MERGE = /function mergeQuotes\(rows\)\{\n  const list = D\(\)\.savedQuotes \|\| \[\], at = new Map\(list\.map\(\(q, i\) => \[Number\(q\.id\), i\]\)\);\n  rows\.forEach\(r => \{ const q = rowToQuote\(r\), i = at\.get\(Number\(q\.id\)\); if \(i == null\) list\.push\(q\); else list\[i\] = q; \}\);/;
 
@@ -78,12 +79,11 @@ t.check(/const waTick = async \(\) => \{ if \(document\.visibilityState !== 'vis
 const fs = require('fs'), path = require('path');
 for (const a of ['sales', 'buyer', 'store', 'manager', 'accounts', 'sourcing', 'owner', 'agent']) {
   // The Buyer, the Store and the Manager ship the built pages (the Buyer's and the Store's old pages went on 2026-12-24): only the transform is checked for them.
-  const built = ['buyer', 'store', 'manager', 'sourcing', 'accounts'].includes(a), src = built ? '' : read(a + '.html');
+  const built = ['sales', 'buyer', 'store', 'manager', 'sourcing', 'accounts'].includes(a), src = built ? '' : read(a + '.html');
   if (!built) t.check(src.includes('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>') && !/supabase-js@2\/dist/.test(src), `${a}: supabase-js is pinned`);
   if (!built) t.check(src.includes('<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>'), `${a}: and preconnected`);
   const tr = require(path.join(__dirname, '..', 'apps', a, 'src', 'transform.js'));
-  // The Sales phone app ships the new app's page, not the old sales.html (apps/sales/scripts/build-www.js).
-  const out = tr(a === 'sales' ? read('next/sales.html') : built ? read(`${a}.html`) : src);
+  const out = tr(built ? read(`${a}.html`) : src);
   t.check(out.includes('<script src="vendor/supabase.js"></script>') && !/cdn\.jsdelivr\.net/.test(out), `${a}: the app's transform still swaps it for the bundled copy and drops the preconnect`);
 }
 

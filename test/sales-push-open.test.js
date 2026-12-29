@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 'use strict';
+// This test reads the built sales.html (switched 2026-12-29).
 /*
  * A tapped push opens its page (docs/spec/06-offline-sync-push.md Q8, "Open from the copy, refresh
  * behind"; the map is src/apps/sales/shell/pushes.ts, paired by test/sales-push-routes.test.js). On
- * next/sales.html?demo, a push for an order, a chat and a customer each lands on its screen, with no
+ * sales.html?demo, a push for an order, a chat and a customer each lands on its screen, with no
  * console error, and Back lands on the list it lives in:
  *   - the demo's tap: ?demo&push=<kind>&<key>=<value>;
  *   - with no signal (&offline=1): the page still opens, from the copy;
@@ -48,7 +49,7 @@ async function open(browser, address, init) {
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await p.goto(`${ORIGIN}/next/sales.html${address}`);
+  await p.goto(`${ORIGIN}/sales.html${address}`);
   await p.locator('#app > *').first().waitFor({ timeout: 8000 });
   return { ctx, p, errors };
 }
@@ -127,7 +128,7 @@ async function main(browser) {
     console.log('  (skipped: Playwright is not installed here; run it in a session: node test/sales-push-open.test.js)');
     process.exit(t.done() ? 1 : 0);
   }
-  if (!fs.existsSync(path.join(ROOT, 'next/sales.html'))) { t.fail('next/sales.html is built (npm run build:sales)'); process.exit(t.done() ? 1 : 0); }
+  if (!fs.existsSync(path.join(ROOT, 'sales.html'))) { t.fail('sales.html is built (npm run build:sales)'); process.exit(t.done() ? 1 : 0); }
   const browser = await chromium.launch();
   try { await main(browser); } finally { await browser.close(); }
   process.exit(t.done() ? 1 : 0);

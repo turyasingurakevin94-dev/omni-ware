@@ -1,6 +1,6 @@
 name: Build sales app (Android)
 
-# The sales app is the new Sales app (next/sales.html and its tab files,
+# The sales app is the new Sales app (sales.html and its tab files,
 # built from src/apps/sales; docs/spec/07-stack.md §4) inside a native shell
 # (apps/sales). Every change to either is built, and Android hands back an
 # installable debug APK under the run's Artifacts. Installed phones then
@@ -10,7 +10,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'next/**'
+      - 'sales.html'
+      - 'sales-*.js'
       - 'src/**'
       - 'apps/sales/**'
       - '.github/workflows/build-sales-app.yml'
@@ -32,7 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: Build www from next/sales.html
+      - name: Build www from sales.html
         run: npm run build
       - run: npx cap sync android
       - name: Build debug APK
