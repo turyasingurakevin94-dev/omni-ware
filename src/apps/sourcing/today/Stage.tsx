@@ -36,7 +36,7 @@ function Top(p: { title: string; sub: string }): JSX.Element {
 function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): JSX.Element {
   const { b, a, n } = p;
   const waits = waitingOn(b, n).filter((r) => r.asks.some((x) => x.id === a.id));
-  const needs = needsYou(b, n).filter((r) => (r.kind === 'ask' ? r.asks.some((x) => x.id === a.id) : r.kind !== 'miss' && r.ask.id === a.id));
+  const needs = needsYou(b, n).filter((r) => (r.kind === 'ask' ? r.asks.some((x) => x.id === a.id) : 'ask' in r && r.ask.id === a.id));
   return (
     <section class="ow-s-stage-ask" id={'ask-' + a.id} data-focus={p.focus ? 'true' : undefined} aria-label={a.name}>
       <div class="ow-s-stage-ask-h">

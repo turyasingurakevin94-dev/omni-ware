@@ -7,6 +7,7 @@ import { dayOf } from '../../time.ts';
 import type { Member } from '../../types.ts';
 import type { Row } from '../../supabase/client.ts';
 import { sellsLike } from '../match.ts';
+import { appsOf, saidOf } from './said.ts';
 import type { Ask, Asker, Client, Fix, Item, Miss, PriceRow, Quote, SourcingBooks, Supplier } from '../types.ts';
 
 /** Everything readRaw brings back, unshaped. */
@@ -15,6 +16,9 @@ export interface Raw {
   team: Member[];
   leads: Row[]; agentAsks: Row[]; suppliers: Row[]; products: Row[]; prices: Row[]; quotes: Row[]; stock: Row[];
   customers: Row[]; agents: Row[]; presets: Row; log: Row[]; apartLog: Row[]; handoffs: Row[];
+  /** suppliers_in_app's rows, or null while the server has no such function (before 0199). */
+  apps: Row[] | null;
+  proposals: Row[];
   misses: Row[]; mutes: Row[]; names: Row[]; twins: Row[];
   pricesAsked: Record<string, number>;
   now: number;
@@ -157,6 +161,7 @@ export function booksOf(raw: Raw): SourcingBooks {
     return {
       id: String(r.id), productId: pid, item: p ? p.name + (vi != null ? ` · ${vi + 1}` : '') : pid, supplierId: String(r.supplier_id), cost: t.length ? t[0].price : 0,
       unit: String(r.unit || 'pc'), day: r.date ? String(r.date).slice(0, 10) : null, source: String(r.price_source || ''), inDemand: keys.has(stockKey(pid, r.variant_idx)),
+      bySupplier: String(r.date || '').slice(0, 10) === today && r.confirmed_via === 'supplier' && !r.confirmed_by,
       confirmedBy: line ? { by: line.by ? String(line.by) : null, name: String(line.by_name || ''), phone: !!(line.after && line.after.how === 'phone') || line.role === 'buyer' }
         : r.confirmed_by && String(r.date || '').slice(0, 10) === today ? confirmer(raw, String(r.confirmed_by), String(r.confirmed_via || '')) : null,
     };
@@ -191,7 +196,8 @@ export function booksOf(raw: Raw): SourcingBooks {
     names: raw.names.map((n) => ({ word: String(n.word || '').toLowerCase(), productId: String(n.product_id) })),
     twins: raw.twins.map((x) => ({ a: String(x.a), b: String(x.b), verdict: x.verdict === 'same' ? 'same' : 'different' })),
     keptApart: raw.apartLog.map((x) => (x.after && Array.isArray(x.after.keptApart) ? x.after.keptApart.map(String) : [])).filter((x: string[]) => x.length === 2) as [string, string][],
-    fixes, perDay, staleDays: Number(review.staleDays) > 0 ? Number(review.staleDays) : 30, pricesAsked: raw.pricesAsked, savedAt: raw.now,
+    fixes, perDay, staleDays: Number(review.staleDays) > 0 ? Number(review.staleDays) : 30, pricesAsked: raw.pricesAsked,
+    apps: appsOf(raw.apps), said: raw.apps ? saidOf(raw, items) : [], savedAt: raw.now,
   };
   b.asks = [
     ...raw.leads.map((l) => askOf(raw, l, b)).filter((a): a is Ask => !!a),

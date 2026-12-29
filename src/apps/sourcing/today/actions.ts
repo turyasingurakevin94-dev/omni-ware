@@ -11,10 +11,11 @@
  */
 import { signal } from '@preact/signals';
 import { dueFor, message, share } from '../../../core/sourcing/prices.ts';
+import { takesAsks } from '../../../core/sourcing/said.ts';
 import type { WriteName } from '../../../core/sourcing/source.ts';
 import { isSheet, nav } from '../shell/nav.ts';
 import { books, kept, now, session, tap } from '../shell/store.ts';
-import { askOnWhatsApp } from '../suppliers/ask.ts';
+import { askThem } from '../suppliers/ask.ts';
 
 export interface RowState { state: 'sending' | 'error' | 'kept'; msg?: string; retry?: () => void }
 export const rowState = signal<Record<string, RowState>>({});
@@ -47,11 +48,11 @@ export function askSupplier(key: string, sid: string, askIds: string[]): void {
   const s = b && b.suppliers.find((x) => x.id === sid);
   if (!b || !s) return;
   if (askKept(sid)) { setRow(key, { state: 'kept' }); return; }
-  if (!s.whatsapp || !s.phone) { nav.push('decide/ask', { supplier: sid }); return; }
+  if (!takesAsks(b, sid) && (!s.whatsapp || !s.phone)) { nav.push('decide/ask', { supplier: sid }); return; }
   const asks = b.asks.filter((a) => askIds.includes(a.id));
   const prices = b.pricesAsked[sid] ? [] : dueFor(b, now.value, sid);
   const text = message(s, asks, prices, b.me.name, session.value ? session.value.shopName : '');
-  askOnWhatsApp(b, now.value, sid, { text, ids: askIds });
+  askThem(b, now.value, sid, { text, ids: askIds });
 }
 
 /**

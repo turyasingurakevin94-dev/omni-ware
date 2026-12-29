@@ -10,7 +10,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { StopCount } from '../../../core/buyer/source.ts';
-import { handIn, shortWord } from '../../../core/buyer/rules.ts';
+import { handIn, readySum, shortWord } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks, Stop } from '../../../core/buyer/types.ts';
 import { counted, orderNo } from '../../../core/names.ts';
 import { clock, whenShort } from '../../../core/time.ts';
@@ -22,6 +22,7 @@ import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { cx } from '../../../ui/util.tsx';
+import { ReadyBar } from '../today/SaidParts.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, kept, now, online } from '../shell/store.ts';
 import { handInNow, justDone, UNDO_S } from './after.ts';
@@ -37,6 +38,14 @@ export function On(p: { b: BuyerBooks }): JSX.Element {
   const nowAt = stops.findIndex((s) => !s.done);
   // The stop now in full above the dock: a new stop now scrolls into view (scroll-margin leaves the dock's room).
   useEffect(() => { if (nowAt > 0 && card.current) card.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [nowAt]);
+  // Off on the trip: the round is written now, once, so each supplier sees who is coming and can say Ready. Quiet: a
+  // write that fails here is made again at the first stop done, as before.
+  const off = useRef(false);
+  useEffect(() => {
+    if (off.current || !t || t.state !== 'on' || t.id !== 'plan' || !online.value || waiting.size > 0) return;
+    off.current = true;
+    act('setOff').catch(() => undefined);
+  }, [t && t.id, t && t.state, online.value]);
   if (!t) return <main class="ow-b-trip" />;
   const done = stops.filter((s) => s.done), h = handIn(t, b), paid = h.paid;
   const all = stops.length > 0 && done.length === stops.length;
@@ -115,12 +124,13 @@ function StopRow(p: { b: BuyerBooks; n: number; stop: Stop; kept: boolean; next:
       </div>
     );
   }
+  const r = readySum(s);
   const ids = [...new Set(s.lines.map((l) => l.orderId))];
   const sub = [p.next ? `Next · ${counted(s.lines.length, 'line')}` : counted(s.lines.length, 'line'), ...ids.map(orderNo)].join(' · ');
   return (
-    <div class="ow-b-on-row" aria-label={`Stop ${p.n}, ${sup?.name}, ${sub}`}>
+    <div class="ow-b-on-row" aria-label={`Stop ${p.n}, ${sup?.name}, ${sub}${r ? `, ready ${r.have} of ${r.asked}` : ''}`}>
       <span class="mono ow-b-on-n">{p.n}</span>
-      <span class="ow-b-on-t"><b>{sup?.name}</b><span class="mono">{sub}</span></span>
+      <span class="ow-b-on-t"><b>{sup?.name}</b><span class="mono">{sub}</span>{r && <ReadyBar have={r.have} asked={r.asked} />}</span>
       <span class="mono ow-b-on-amt dim">{fig(s.planned)}</span>
     </div>
   );

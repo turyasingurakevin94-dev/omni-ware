@@ -38,7 +38,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
   const heldPrice = (sid: string): LineRef[] => plan.held.filter((r) => r.state === 'priceup' && r.line.supplierId === sid);
   const stopIds = new Set(plan.stops.map((s) => s.supplierId));
   const heldElse = new Map<string, LineRef[]>();
-  plan.held.filter((r) => r.line.supplierId && !stopIds.has(r.line.supplierId))
+  plan.held.filter((r) => r.line.supplierId && (r.state === 'newprice' || !stopIds.has(r.line.supplierId)))
     .forEach((r) => { const k = r.line.supplierId as string; heldElse.set(k, [...(heldElse.get(k) || []), r]); });
   const orders = [...new Set(on.flatMap((s) => s.lines.map((l) => l.orderId)))].map((id) => b.orders.find((o) => o.id === id)).filter((o) => !!o);
   const sees = sellersOf(b, orders as NonNullable<(typeof orders)[number]>[]);
@@ -47,7 +47,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
 
   const nodes: RouteNode[] = [{ kind: 'home', label: 'Shop' }];
   plan.stops.forEach((s, i) => { if (!s.off) nodes.push({ kind: 'todo', n: i + 1, label: supplierOf(b, s.supplierId)?.place || '' }); });
-  heldElse.forEach((_r, sid) => nodes.push({ kind: 'held', label: supplierOf(b, sid)?.place || '' }));
+  heldElse.forEach((_r, sid) => { if (!stopIds.has(sid)) nodes.push({ kind: 'held', label: supplierOf(b, sid)?.place || '' }); });
 
   const setOff = async (sid: string, off: boolean) => {
     setBusy(sid);

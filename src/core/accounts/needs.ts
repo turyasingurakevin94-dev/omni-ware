@@ -1,8 +1,8 @@
 /*
  * What needs Esther, and what she has done (spec §5.9). Today draws these; the count on "Needs you" is their number.
  *
- * The order: a day left open · cash the Buyer asks for · cash back to count · a refund · a payment with no bill,
- * then the asks (oldest first) · an agent's cash · a bill to record · bills and statements to send. What is to pay today has its
+ * The order: a day left open · cash the Buyer asks for · cash back to count · what a supplier says is not right · a refund ·
+ * a payment with no bill, then the asks (oldest first) · an agent's cash · a bill to record · bills and statements to send. What is to pay today has its
  * own row and is not counted: Bills holds it.
  */
 import { orderTotal } from '../money.ts';
@@ -14,6 +14,7 @@ import { gapWord } from './count.ts';
 import { linesOn, notClosed } from './hand.ts';
 import { matchFor, fixOf } from './match.ts';
 import { noBill } from './owed.ts';
+import { askedAmount } from './question.ts';
 import { ACCOUNTS, type AccountsBooks, type BookLine, type TripCash } from './types.ts';
 
 export interface ToSend { kind: 'bill' | 'statement'; id: string; customerId: string | null; orderId: number | null; amount: UGX; at: Ms }
@@ -61,7 +62,7 @@ export function tripBack(t: TripCash): { paid: UGX; back: UGX; over: UGX } {
   return { paid, back: Math.max(0, t.given - paid), over: Math.max(0, paid - t.given) };
 }
 
-export type NeedKind = 'day' | 'cashAsk' | 'cashBack' | 'refund' | 'match' | 'ask' | 'agentCash' | 'record' | 'send';
+export type NeedKind = 'day' | 'supplier' | 'cashAsk' | 'cashBack' | 'refund' | 'match' | 'ask' | 'agentCash' | 'record' | 'send';
 export interface Need { kind: NeedKind; id: string; at: Ms; amount: UGX; customerId: string | null; by: string | null }
 
 export function needsYou(b: AccountsBooks, now: Ms): Need[] {
@@ -70,6 +71,7 @@ export function needsYou(b: AccountsBooks, now: Ms): Need[] {
   notClosed(b, today).forEach((d) => put('day', d, 0, 0));
   b.trips.filter((t) => t.givenAt == null && !t.withdrawn).forEach((t) => put('cashAsk', t.id, t.askedAt, t.asked, null, t.who));
   b.trips.filter((t) => t.givenAt != null && t.handedInAt != null && t.countedAt == null).forEach((t) => put('cashBack', t.id, t.handedInAt as number, tripBack(t).back, null, t.who));
+  b.questions.filter((q) => q.status === 'open').sort((x, y) => x.at - y.at).forEach((q) => put('supplier', String(q.id), q.at, askedAmount(b, q)));
   b.refunds.filter((r) => r.paidAt == null).forEach((r) => put('refund', r.id, r.dueAt, r.amount, r.customerId));
   const asks = b.paymentAsks.filter((a) => a.status === 'sent');
   const check: Need[] = asks.map((a) => {
@@ -117,6 +119,7 @@ export function doneToday(b: AccountsBooks, now: Ms): Done[] {
 
   b.sent.filter((s) => on(s.at) && s.by === me).forEach((s) => put(s.at, s.kind === 'bill' ? 'Bill sent' : 'Statement sent'));
   b.paymentAsks.filter((a) => on(a.decidedAt) && a.decidedBy === me).forEach((a) => put(a.decidedAt as number, a.status === 'done' ? 'Corrected' : 'Kept as it was', null, first(a.by)));
+  b.questions.filter((q) => on(q.answeredAt) && q.answeredBy === me).forEach((q) => put(q.answeredAt as number, q.status === 'corrected' ? 'Corrected' : 'Kept as it was', null, firstWord((b.suppliers.find((s) => s.id === q.supplierId) || { name: '' }).name)));
   b.trips.forEach((t) => {
     if (on(t.givenAt)) put(t.givenAt as number, 'Gave', t.given, first(t.who), true);
     if (on(t.countedAt)) { const x = tripBack(t); put(t.countedAt as number, `Counted · ${gapWord((t.counted || 0) - x.back).replace('Agrees', 'agrees')}`, -x.paid, first(t.who)); }

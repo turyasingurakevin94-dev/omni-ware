@@ -16,6 +16,7 @@ import type { SourcingSource } from '../source.ts';
 import type { SourcingBooks } from '../types.ts';
 import { keepAsked, readRaw, readSourcingSession } from './read.ts';
 import { booksOf, type Raw } from './rows.ts';
+import * as A from './app.ts';
 import * as X from './tidy.ts';
 import * as W from './write.ts';
 
@@ -77,6 +78,7 @@ export function sourcingSupabase(): SourcingSource {
     ask: (sid, ids) => write(async (c, s, raw, b, now) => {
       const named = ids.length ? ids : asksFor(b, now, sid);
       await W.ask(c, s, raw, b, sid, named, now);
+      await A.askPrices(c, s, b, sid, now);
       keepAsked(s, now, sid);
     }),
     pricesIn: (sid, prices) => write((c, s, raw, b, now) => W.pricesIn(c, s, raw, b, sid, prices, now)),
@@ -100,6 +102,11 @@ export function sourcingSupabase(): SourcingSource {
     differentItems: (a, b2, fixId) => write((c, s, raw) => X.differentItems(c, s, raw, a, b2, fixId)),
     applyFix: (id) => write((c, s, raw) => X.applyFix(c, s, raw, id)),
     moveAisle: (pid, aisle) => write((c, s, raw) => X.moveAisle(c, s, raw, pid, aisle)),
+
+    decidePrice: (ids, yes) => write((c) => A.decide(c, ids, yes)),
+    listOffer: (id, form) => write((c, s, raw, b, now) => A.listOffer(c, s, raw, b, id, form, now)),
+    appLink: (sid) => write((c, s, _raw, b) => A.appLink(c, s, b, sid)),
+    linksOpen: A.linksOpen,
 
     addSupplier: (name, phone, place) => write((c, s, raw) => X.addSupplier(c, s, raw, name, phone, place)),
     editSupplier: (id, patch) => write((c, s) => X.editSupplier(c, s, id, patch)),

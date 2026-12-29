@@ -122,6 +122,9 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
   let trips: Row[];
   try { trips = await selectAll(sb, s.shopId, 'collection_trips'); } catch (e) { return readFail(e); }
   const fresh: Raw = { ...raw, trips };
+  // Written already: by "off on the trip", or by another phone of his.
+  const out = liveRound(fresh);
+  if (out) return out;
   const ask = pendingCashAsk(fresh, null);
   if (!ask) throw dataError('refused', 'Ask Accounts for the cash first', 'nocash');
   if (ask.status !== 'done') throw dataError('refused', 'Waiting for Accounts to hand over the cash', 'nocash');
@@ -145,7 +148,8 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
       })),
     };
   });
-  for (const r of rows) await ok(sb.from('collection_trips').insert(r));
+  // Every stop in one write: a round is never half on the books when the signal drops.
+  await ok(sb.from('collection_trips').insert(rows));
   // A carton's shelf part Ruth let go rides inside its order line: its restock row goes on this trip (buyer.html:5947).
   for (let i = 0; i < runs.length; i++) {
     for (const l of runs[i].lines) {
@@ -158,6 +162,14 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
   await ok(sb.from('buyer_handoffs').update({ payload: { ...(ask.payload || {}), round: stem(rows[0].id), v: 2 } }).eq('shop_id', s.shopId).eq('id', ask.id));
   setOff(s.userId, s.shopId, []);
   return rows;
+}
+
+/**
+ * Off on the trip (docs/spec/04-screens-buyer-data.md §6b): the round is written as he goes, not at the first stop
+ * done, so each supplier sees "coming" and can say Ready. A round on the books already is left as it is.
+ */
+export async function setOffNow(sb: Sb, s: Session, raw: Raw, now: number): Promise<void> {
+  if (!liveRound(raw)) await startRound(sb, s, raw, now);
 }
 
 /**

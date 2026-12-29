@@ -71,6 +71,8 @@ export function scopeOf(kind: string, args: unknown): string {
     case 'giveRefund': return 'refund:' + a[0];
     case 'giveCash': case 'countTrip': return 'trip:' + a[0];
     case 'recordBill': return 'bill:' + (x.deliveryId || x.number || a[1]);
+    case 'correctBill': return 'bill:' + x.billId;
+    case 'keepQuestion': return 'asked:' + a[0];
     case 'payBills': return 'pay';
     case 'settleAgent': return 'agent:' + a[0];
     case 'book': return 'book:' + a[5];

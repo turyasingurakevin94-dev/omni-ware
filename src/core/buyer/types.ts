@@ -17,7 +17,7 @@ import type { Member, Ms, UGX } from '../types.ts';
 export type LineState = LineWord;
 
 /** How the Buyer asked a supplier (supplierConfirms[sid].how). */
-export type AskWay = 'whatsapp' | 'call' | 'visit';
+export type AskWay = 'app' | 'whatsapp' | 'call' | 'visit';
 
 /** A supplier's answer for one order (saved_quotes.supplierConfirms[supplierId]). */
 export interface Confirm {
@@ -26,7 +26,12 @@ export interface Confirm {
   askedAt: Ms | null;
   answeredAt: Ms | null;
   how: AskWay | null;
+  /** They answered in their own app (rec.by 'supplier'): "Their app · 09:17". */
+  app?: boolean;
 }
+
+/** What a supplier could not give of a line (items[].outOf): of the `asked` on this order they have `have`. */
+export interface OutOf { supplierId: string; at: Ms; have: number; asked: number }
 
 /** One line of an order as the Buyer works it (saved_quotes.items[idx]). */
 export interface BLine {
@@ -42,6 +47,10 @@ export interface BLine {
   unit: string;
   /** What it costs us a unit (items[].price): the supplier's price, the agreed one once answered. */
   cost: UGX;
+  /** The price they said in their app, not taken yet (supplierConfirms[sid].said): `cost` is still the old one. */
+  newPrice?: UGX | null;
+  /** The part of a line its supplier does not have, while nobody else buys it. */
+  outOf?: OutOf | null;
   /** What the client pays a unit (items[].sellPrice). */
   sell: UGX;
   /** Who we buy it from (items[].supplierId); null when nobody does yet. */
@@ -129,10 +138,31 @@ export interface Supplier {
   place: string;
   phone: string;
   whatsapp: boolean;
+  /** In the supplier app with a phone that takes its pushes (0199 suppliers_in_app): one Ask goes there. */
+  inApp?: boolean;
   /** Of the last asks, how many found it, and how long they take to answer. */
   found: number;
   asked: number;
   replyMins: number | null;
+}
+
+/** One item at a stop as its supplier says it is ready (collection_trips.ready): `have` of the `asked`, for these lines. */
+export interface ReadyItem { have: number; asked: number; lines: StopLine[] }
+
+/** One line of a pickup a supplier says is not right: what the Buyer typed, and the most it can be. */
+export interface TookLine { orderId: number; key: string; name: string; unit: string; got: number; qty: number }
+
+/** "Not right" from a supplier (supplier_questions, task supplier.confirm), waiting for the Buyer. */
+export interface Question {
+  id: number;
+  supplierId: string;
+  why: string;
+  at: Ms;
+  /** The pickup it is about; '' when the books no longer have it. */
+  tripId: string;
+  lines: TookLine[];
+  /** Why the count cannot be put right here: the Store counted it in, it is about money, or it is not handed in. Null: it can. */
+  shut: 'counted' | 'money' | 'road' | null;
 }
 
 /** One line taken on a stop of the trip. */
@@ -153,6 +183,8 @@ export interface Stop {
   doneAt?: Ms | null;
   /** Taken off this trip before the cash ask. */
   off: boolean;
+  /** What the supplier says is ready for this stop, once they said it. */
+  ready?: { at: Ms; items: ReadyItem[] } | null;
   /** The Store's check-in of this stop, once Musa checked it in (collection_trips yard_checked_*, lines[].yardQty). */
   check?: StopCheck | null;
 }
@@ -199,6 +231,8 @@ export interface BuyerBooks {
   handedIn?: Trip | null;
   /** Stops handed in since yesterday that the Store counted otherwise, the Buyer's reason not sent yet (rules.toExplain). */
   differs?: { stop: Stop & { check: StopCheck }; backAt: Ms | null }[];
+  /** What suppliers say is not right, oldest first. */
+  questions?: Question[];
   /** When this copy was read. */
   savedAt: Ms;
 }

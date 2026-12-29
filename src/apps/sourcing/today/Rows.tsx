@@ -3,6 +3,7 @@
  *
  *   NeedView      Needs you: Client waits (Ask) · a supplier to ask (Ask) · nobody sells it (Ask) ·
  *                 a search that found nothing (Same / Ask for it) · Decide (Per client + Stock it, or Drop)
+ *                 a supplier's new price, an item they offer: Said.tsx
  *   DecideRow     the Decide card: who asked, the bell of List it, each supplier's bar, Per client / Stock it
  *   WaitView      Waiting on others: "Asked · 09:12", what was asked, Price · All same + Some changed · No reply
  *   CleanView     Clean-up: Merge (the slide sheet) · Same item · Apply · Move to {aisle} (10 s Undo)
@@ -22,6 +23,8 @@ import { EyeLine, FromChip, Sees } from '../parts/marks.tsx';
 import { Lead, Mono, Pill, Row } from './Row.tsx';
 import { askWords, priceLine, quoteBars } from './rules.ts';
 import { act, now } from '../shell/store.ts';
+import { OfferRow, SaidRow, StillRow } from './Said.tsx';
+import { how } from '../suppliers/ask.ts';
 
 const supName = (b: SourcingBooks, id: string): string => b.suppliers.find((s) => s.id === id)?.name || 'A supplier';
 const memberName = (b: SourcingBooks, id: string | null): string => (id && (b.team.find((m) => m.id === id) || b.agents.find((a) => a.id === id))?.name) || '';
@@ -49,7 +52,7 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
         on={() => nav.push('decide/ask', sid ? { supplier: sid } : { ask: r.ask.id })} onLabel={`${r.ask.name}: read the message`}
         sub={<>{x && <FromChip x={x} />}{r.ask.qty != null && <Mono>{`${r.ask.qty}${r.ask.unit ? ' ' + r.ask.unit : ''}`}</Mono>}</>}
         lines={[<><span class="ow-s-today-warnchip">{WORD.clientWaits}</span>{x && <EyeLine x={x} stage="looking" />}</>]}
-        pills={[{ word: WORD.ask, label: sid ? `Ask ${supName(b, sid)} for ${r.ask.name} on WhatsApp` : `Ask for ${r.ask.name}: pick a supplier`,
+        pills={[{ word: WORD.ask, label: sid ? `Ask ${supName(b, sid)} for ${r.ask.name} ${how(b, sid)}` : `Ask for ${r.ask.name}: pick a supplier`,
           on: () => (sid ? askSupplier(r.key, sid, [r.ask.id]) : nav.push('decide/ask', { ask: r.ask.id })) }]} />
     );
   }
@@ -62,7 +65,7 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
         on={() => nav.push('decide/ask', { supplier: r.supplierId })} onLabel={`${supName(b, r.supplierId)}: read the message`}
         sub={<Mono>{askWords(r, now.value)}</Mono>}
         lines={asks.length ? [<>{lead && lead.kind !== 'me' && <FromChip x={lead} />}{lead && <EyeLine x={lead} stage="looking" />}</>] : []}
-        pills={[{ word: WORD.ask, label: asks.length ? `Ask ${supName(b, r.supplierId)} for ${what} on WhatsApp` : `Ask ${supName(b, r.supplierId)} to confirm ${what} on WhatsApp`,
+        pills={[{ word: WORD.ask, label: asks.length ? `Ask ${supName(b, r.supplierId)} for ${what} ${how(b, r.supplierId)}` : `Ask ${supName(b, r.supplierId)} to confirm ${what} ${how(b, r.supplierId)}`,
           on: () => askSupplier(r.key, r.supplierId, asks.map((a) => a.id)) }]} />
     );
   }
@@ -85,6 +88,8 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
           : { word: WORD.askFor, label: `Ask for ${g.label}`, on: () => { void onRow(r.key, async () => { await act('missAskFor', g.label, g.norms); return { kept: false }; }, () => undefined); } }]} />
     );
   }
+  if (r.kind === 'said') return <SaidRow b={b} x={r.said} k={r.key} />;
+  if (r.kind === 'still') return <StillRow b={b} sid={r.supplierId} said={r.said} k={r.key} />;
   return <DecideRow b={b} ask={r.ask} drop={r.drop} k={r.key} />;
 }
 
@@ -155,6 +160,7 @@ export function WaitView(p: { b: SourcingBooks; r: WaitRow; ask?: string }): JSX
 
 export function CleanView(p: { b: SourcingBooks; r: CleanRow }): JSX.Element {
   const { b, r } = p;
+  if (r.kind === 'offer') return <OfferRow b={b} x={r.said} k={r.key} />;
   if (r.kind === 'merge') {
     const { keep, fold } = r.pair;
     return (

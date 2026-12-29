@@ -4,6 +4,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { intlPhone } from '../../../core/buyer/rules.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { LightSheet, useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -18,6 +19,11 @@ export function Pill(p: { children?: ComponentChildren; tone?: PillTone; icon?: 
       {p.busy ? <span class="ow-spin" /> : <>{p.icon && <Mark name={p.icon} size={16} />}{p.children}</>}
     </button>
   );
+}
+
+/** Call them: a pill like the rest. Nothing when there is no number. */
+export function CallPill(p: { name: string; phone: string }): JSX.Element | null {
+  return p.phone ? <a class="ow-a-today-pill tight" href={`tel:+${intlPhone(p.phone)}`} aria-label={`Call ${p.name}`}><Mark name="phone" size={16} />Call</a> : null;
 }
 
 export interface FrameProps {

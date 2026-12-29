@@ -128,6 +128,10 @@ The shop's side of 0199, for the apps' own sessions: `answer_supplier_question(p
 `supplier.html#<code>`. A "new PIN" is a new link: a PIN is hashed in the functions (PBKDF2), and a link opens in one tap.
 `suppliers_in_app` says who is in the app and whose phone takes pushes, for the shop's one Ask (a push, else WhatsApp).
 Answering a question records the answer and tells the supplier; the bill or the count is put right where it lives.
+`0202` does both in one write: `correct_bill(p_shop_id, p_bill_id, {lines[{i, qty, price}], due}, p_question, p_key)` (Accounts, `bill.record`;
+refused for a bill an order raised, which follows its order, and for less than is paid on it) and
+`correct_pickup(p_shop_id, p_trip_id, [{orderId, lineId, got}], p_question, p_key)` (the Buyer, `supplier.confirm`; until the Store
+has counted it in, and never what was paid).
 
 `Ask.pays` is the supplier's terms on file (`suppliers.terms_days`): days to pay is `later`, 0 is `cash`, none on file is left
 out. `Pickup.pays` is the trip's own: cash given to the Buyer or paid is `cash`.

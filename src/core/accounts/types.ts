@@ -119,8 +119,29 @@ export interface SupplierBill {
   payments: { at: Ms | null; day: Day; amount: UGX; account: Account | null }[];
   deliveryId: string | null;
   owesUs: boolean;
+  /** The order that raised it: it is put right there, never here. Null: recorded by hand. */
+  orderId: number | null;
   recordedAt: Ms | null;
   recordedBy: string | null;
+}
+
+export type QuestionWhy = 'how_many' | 'how_much' | 'price' | 'pay_day' | 'item' | 'not_in_bank' | 'taken_off' | 'sold';
+/** "Not right": what a supplier says in their app that Accounts answers (0199 supplier_questions, task bill.record). */
+export interface SupplierQuestion {
+  id: number;
+  supplierId: string;
+  about: 'bill' | 'payment' | 'left' | 'pickup';
+  /** The bill's id, for a bill. */
+  ref: string;
+  why: QuestionWhy;
+  /** "Bill 2207", "Paid", "Taken off", "Goods left with us". */
+  label: string;
+  /** The figure they were shown. */
+  was: UGX | null;
+  at: Ms;
+  status: 'open' | 'corrected' | 'kept';
+  answeredAt: Ms | null;
+  answeredBy: string | null;
 }
 
 /** Goods the yard checked in that have no bill yet (delivery.checked), or extra goods Ruth kept. */
@@ -242,6 +263,8 @@ export interface AccountsBooks {
   agents: Agent[];
   bonuses: Bonus[];
   sent: Sent[];
+  /** Open, and those answered today. None before 0199. */
+  questions: SupplierQuestion[];
   /**
    * The books take a key with every money write (migration 0197 is in), so a slide made with no signal can be
    * kept on the phone and sent once. Before it, a slide with no signal does not go.

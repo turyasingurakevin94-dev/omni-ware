@@ -93,7 +93,7 @@ const q212 = (items) => O.quoteOf({ id: 212, status: 'awaiting_goods', invoiced:
   t.check(lineWord({ ...f, priceWaits: true }) === 'priceup' && lineWord({ ...f, priceWaits: true, priceComing: true }) === 'toask', 'BUY-3: a Price coming line is still asked of its supplier; a price up waits first');
   t.check(lineWord({ ...f, asked: true }) === 'asked' && lineWord({ ...f, asked: true, answer: 'found' }) === 'found' && lineWord({ ...f, asked: true, answer: 'notfound' }) === 'notfound', 'asked → found / not found');
   t.check(!sure('nosupplier') && !sure('toask') && !sure('asked') && sure('found'), 'a tick only for what is sure to come');
-  t.check(Object.keys(LINE_WORD).length === 11 && LINE_WORD.nosupplier === 'Needs a supplier', 'eleven words, one list');
+  t.check(Object.keys(LINE_WORD).length === 12 && LINE_WORD.nosupplier === 'Needs a supplier', 'twelve words, one list');
 }
 
 process.exit(t.done() ? 1 : 0);

@@ -31,11 +31,20 @@ const HOLD = 30;
     eq([R.askGo(a, out).words, R.answerTotal(a, out)], ['1 Yes · 1 Out', 2280000], 'Out counts nothing');
     const short = { ...d, [g]: { ...d[g], have: 40 } };
     eq([R.askGo(a, short).words, R.answerTotal(a, short)], ['1 Short · 1 Yes', 1760000], 'Short counts what they have');
+    const both = { ...d, [g]: { ...d[g], have: 40, price: 39000 } };
+    eq([R.askGo(a, both).words, R.askWords(a, both)[0], R.answerTotal(a, both), R.askGo({ ...a, lines: a.lines.slice(0, 1) }, both).words], ['1 Short + new price · 1 Yes', 'Short', 1800000, 'Short · 40 of 60 · 39,000'], 'fewer at a new price says both');
+    const three = { ...a, lines: [...a.lines, { ...a.lines[1], item: { ...a.lines[1].item, id: 'x3' } }] };
+    eq(R.askGo(three, { ...both, [r]: { ...d[r], price: 27000 }, x3: { ...d[r], out: true } }).words, '1 Short · 1 New price · 1 Out', 'never longer than the slide');
+    const nr = await of('coming'), say0 = (n) => ahead(nr, R.readySay(nr.pickup, { [nr.pickup.lines[0].item.id]: n }), Date.parse(nr.now)).pickup, p0 = say0(0);
+    eq([R.noneReady(nr.pickup), R.noneReady(p0), R.noneReady(say0(1)), R.noneReady({ ...p0, steps: { ...p0.steps, collected: p0.steps.ready } })], [false, true, false, false], 'none ready ends it, unless it was collected all the same');
     eq(R.askGo(a, { ...d, [r]: { ...d[r], price: null } }), { words: 'Type the price', ok: false }, 'a rubbed-out price waits');
     eq(R.answerSay(a, out).lines, [{ itemId: g, have: 60, price: 38000 }, { itemId: r, have: 0, price: 24000 }], 'Out goes as have 0');
     const day = await of('ask');
     eq([R.names(R.hears(day, R.answerSay(a, d))), R.names(R.hears(day, R.answerSay(a, np)))], ['Denis', 'Denis, Moses'], 'Moses hears a new price too');
     eq([R.hasIt('Denis'), R.hasIt('Denis, Moses')], ['Denis has it', 'Denis, Moses have it'], 'who has it');
+    const done = { ...a, answered: { at: a.at, canChange: true, lines: R.answerSay(a, out).lines } }, dd = R.askDrafts(done);
+    eq(R.askGo(done, dd), { words: 'Nothing changed', ok: false }, 'the same answer again is not sent');
+    eq([R.askGo(done, d).words, R.askGo(done, { ...dd, [g]: { ...dd[g], have: 40 } }).words, R.askGo(done, { ...dd, [g]: { ...dd[g], price: 39000 } }).ok], ['Yes · all 2', '1 Short · 1 Out', true], 'a changed one is');
     const one = { ...a, lines: a.lines.slice(0, 1) };
     eq(R.askGo(one, d).words, 'Yes · 60', 'one line says how many');
   }
@@ -46,6 +55,9 @@ const HOLD = 30;
     eq([R.pricesGo(a, d).words, R.pricesGo(a, { ...d, [g]: { ...d[g], price: 43000 } }).words], ['All same · 3', '2 Same · 1 New price'], 'the check');
     const p = { price: 18000 };
     eq([R.priceGo(p, 18000).ok, R.priceGo(p, 19000).words, R.priceGo(p, 17500, 20).words, R.priceGo(p, 18000, 20).ok], [false, 'New price · 19,000', 'New price · 17,500 from 20', false], 'their own price');
+    eq([R.priceGo(p, 17500, 1), R.priceGo(p, 17500, 0).words, R.priceGo(p, 17500, 2).ok], [{ words: 'Type how many', ok: false }, 'Type how many', true], 'cheaper from two up, never from 1');
+    const ls = await of('list'), row = ls.prices.find((x) => x.item.name === 'Flashing 2.4 m'), up = ahead(ls, { kind: 'price', priceId: row.priceId, price: 19000 }, 0), w = R.waitingPrice(up, row);
+    eq([R.waitingPrice(ls, row), w.price, R.priceGo(row, 19000, null, w).words, R.priceGo(row, 20000, null, w).ok, R.priceGo(row, 17500, 20, w).ok], [null, 19000, 'Nothing changed', true, true], 'a price already with Moses is not sent twice');
     eq([R.offerGo('', 1).words, R.offerGo('Flashing 3 m', 21000).words, R.itemGo({ price: null, out: false }).words, R.itemGo({ price: 28000, out: false }).words], ['Item and price', 'Offer · 21,000', 'Price or Out?', 'New price · 28,000'], 'an offer, an item');
     const l = await of('list'), rows = R.priceList(l);
     eq([R.priceCounts(l), rows[0].item.name, rows[1].item.name, rows[2].item.name], [{ all: 32, have: 31, out: 1 }, 'Valley gutter 2.4 m', 'Gutter 4 in', 'Flashing 2.4 m'], 'saved, then Out, then the oldest');
@@ -164,6 +176,18 @@ const HOLD = 30;
     t.check(!same.priceAsk && pr.priceAsk.lines.every((l) => same.prices.find((p) => p.priceId === l.priceId).day === pr.today), 'All same dates the prices today');
     const q = ahead(await of('money'), { kind: 'question', about: 'bill', id: '2207', why: 'price' }, 0);
     eq([q.money.bills[0].question.with.name, q.money.bills[0].total], ['Esther', 2660000], 'a question changes no figure');
+  }
+
+  /* ---- what is set and not sent, past a reload ---- */
+  {
+    const D = require(path.join(ROOT, 'src/apps/supplier/shell/drafts.ts')), m = new Map(), store = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
+    const set = { 'ask-1': { G28: { have: 40, price: 38000, out: false }, RC: { have: 10, price: null, out: false } } };
+    D.writeDrafts(store, 'a', set);
+    eq([D.readDrafts(store, 'a'), D.readDrafts(store, 'b'), D.readDrafts(null, 'a')], [set, {}, {}], 'kept for this login only');
+    eq([D.onlyAsked(set, ['ask-1']) === set, D.onlyAsked(set, ['ask-2'])], [true, {}], 'an ask that changed starts clean');
+    D.writeDrafts(store, 'a', {}); eq(m.size, 0, 'nothing set leaves nothing');
+    m.set('ow_sup_drafts', '{"who":"a","set":{"x":{"i":{"have":"40"}}}}'); eq(D.readDrafts(store, 'a'), {}, 'a garbled one is nothing');
+    m.set('ow_sup_drafts', '{oops'); eq(D.readDrafts(store, 'a'), {}, 'nor is a broken one');
   }
 
   /* ---- pushes, routes, the door ---- */

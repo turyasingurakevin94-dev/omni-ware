@@ -144,5 +144,5 @@ export function twinFor(b: SourcingBooks, name: string, phone: string): { s: Sup
   return byName ? { s: byName, why: 'name' } : null;
 }
 
-/** Ask again opens 30 minutes after the ask (the DISABLED state: "Ask again opens at 09:42"). */
-export const AGAIN_MS = 30 * 60 * 1000;
+/** Ask again opens this long after the ask (the DISABLED state: "Ask again opens at 09:42"). */
+export { AGAIN_MS } from '../../../core/sourcing/prices.ts';

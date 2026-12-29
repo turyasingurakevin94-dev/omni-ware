@@ -27,7 +27,7 @@ function billOf(b: Row, names: Map<string, string>): SupplierBill {
     id: str(b.id), supplierId, supplier: names.get(supplierId) || str(p.supplierName) || 'Supplier', number: str(p.supplierRef || p.number), day: day(b.date || p.date), due: p.dueDate ? day(p.dueDate) : null,
     lines: items.map((x): BillLine => ({ productId: x.productId ? str(x.productId) : null, name: str(x.productName || x.name), qty: num(x.qty), unit: str(x.unit), price: x.price == null ? null : num(x.price) })),
     total: whole(p.owesUs ? p.owed : total), paid: whole(p.owesUs ? num(p.owed) - num(p.owedLeft) : p.amountPaid), payments: list(p.payments).map((x) => ({ at: ms(x.at), day: day(x.date), amount: whole(x.amount), account: x.account === 'momo' || x.account === 'bank' || x.account === 'cash' ? x.account : null })),
-    deliveryId: p.deliveryId || p.tripId ? str(p.deliveryId || p.tripId) : null, owesUs: !!p.owesUs, recordedAt: p.recordedBy ? ms(list(p.docLog)[0]?.at) || ms(b.created_at) : null, recordedBy: p.recordedBy ? str(p.recordedBy) : null,
+    deliveryId: p.deliveryId || p.tripId ? str(p.deliveryId || p.tripId) : null, owesUs: !!p.owesUs, orderId: b.quote_id == null ? null : num(b.quote_id), recordedAt: p.recordedBy ? ms(list(p.docLog)[0]?.at) || ms(b.created_at) : null, recordedBy: p.recordedBy ? str(p.recordedBy) : null,
   };
 }
 
