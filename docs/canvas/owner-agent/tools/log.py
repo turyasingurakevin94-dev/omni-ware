@@ -154,7 +154,7 @@ crow = lambda act=None, last="": look_card([look_row(VOID, act, last)], 9)
 call_states = k.states(dict(
     default=crow() + call_dock(inline=True),
     pressed=crow(call_pill("pressed")) + call_dock(state="pressed", inline=True),
-    disabled=crow(pill("Add number", "line", "plus")) + call_dock(t="Add Ruth’s number", icon="plus", inline=True),
+    disabled=call_dock(t="Add Ruth’s number", icon="plus", inline=True),
     sending=crow(call_pill("busy")) + call_dock(state="busy", t="Calling Ruth", inline=True),
     success=crow(last=k.chip("Called 19:06", "good", "check")) + call_dock(inline=True, t="Call again"),
     error=k.banner("Call didn’t start", "", "bad", "alert") + call_dock(t="Try again", icon="retry", inline=True),
