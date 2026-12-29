@@ -39,7 +39,6 @@ const { read, extractFunction, compileScope, createReporter } = require('./_extr
 const t = createReporter('auth login screens');
 const sharedJs = read('shared-worker.js');
 const adminHtml = read('index.html');
-const workerHtml = read('worker.html');
 const agentHtml = read('agent.html');
 
 const stripComments = (s) => s
@@ -68,9 +67,8 @@ const stripComments = (s) => s
   t.check(/typeof OW_APP_ROLE !== 'undefined'/.test(extractFunction(sharedJs, 'authAppRole', 'shared-worker.js')),
     'guarded with typeof, so an undeclared global is a fallback and not a ReferenceError');
 
-  const admin = stripComments(adminHtml), worker = stripComments(workerHtml);
+  const admin = stripComments(adminHtml);
   t.check(/var OW_APP_ROLE = 'admin';/.test(admin), 'the admin host declares itself');
-  t.check(/var OW_APP_ROLE = 'worker';/.test(worker), 'and so does the worker host');
   t.check(admin.indexOf("<script src=\"shared-worker.js\">") < admin.indexOf("var OW_APP_ROLE"),
     'after the shared file loads, which is why it has to be read at call time');
 }
@@ -182,15 +180,6 @@ const stripComments = (s) => s
     'and both respect a reduced-motion preference');
   t.check(/@media \(max-width:820px\)/.test(styles),
     'the admin split collapses on a narrow screen rather than squeezing two columns');
-}
-
-/* ---------- 6. the APK copy carries all of it ------------------------- */
-{
-  const wwShared = read('worker-www/shared-worker.js');
-  const wwIndex = read('worker-www/index.html');
-  t.check(wwShared === sharedJs, 'worker-www/shared-worker.js is byte-identical to the source');
-  t.check(/var OW_APP_ROLE = 'worker';/.test(stripComments(wwIndex)),
-    'and the packaged worker app declares its role, or it would ship the admin door');
 }
 
 /* ---------- 6. nobody creates a shop from a login screen -------------- *

@@ -37,7 +37,6 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('worker short pick');
 const indexHtml = read('index.html');
-const workerHtml = read('worker.html');
 const sharedJs = read('shared-worker.js');
 
 // The pick-state model, shared by both apps and by every section below.
@@ -494,124 +493,8 @@ const MODEL_NAMES = ['itemPickAnswered', 'itemOrderedQty', 'itemPickedQty',
         'along with the numbers that decision was about');
     }
 
-    /* ---------- 9. the worker records, the admin decides -------------- */
-    /*
-     * The seam. The worker app saves from a snapshot that can be hours old,
-     * so it writes only what it owns -- and the admin's decision is not on
-     * that list. If it were, a worker's stale save would revert a settlement
-     * made after their app last loaded.
-     */
-    {
-      const s5 = compileScope([
-        extractDeclaration(workerHtml, 'WORKER_OWNED_KEYS', 'worker.html'),
-        extractFunction(workerHtml, 'mergePickState', 'worker.html'),
-        'function __owned(){ return WORKER_OWNED_KEYS.slice(); }',
-      ], {}, ['mergePickState', '__owned']);
 
-      const owned = s5.__owned();
-      t.check(!owned.includes('pickShortfallAckAt'),
-        'the worker app does not claim the admin\'s decision about a shortfall');
-      t.check(!owned.includes('items') && !owned.includes('qty'),
-        'nor the quantities themselves, which is why it cannot amend the order');
 
-      // What it DOES have to get through: the numbers behind the decision.
-      const merged = s5.mergePickState(
-        [{ productName: 'Cement', qty: 5 }],
-        [{ productName: 'Cement', qty: 5, pickStatus: 'short', pickedQty: 3 }]
-      );
-      t.check(merged[0].pickStatus === 'short' && merged[0].pickedQty === 3,
-        'but a short pick does reach the server, laid onto the admin\'s own items');
-      t.check(merged[0].qty === 5,
-        'without the worker\'s idea of the ordered quantity coming with it');
-
-      // And the field has to be in the payload the admin app writes, or the
-      // settlement lives only in that browser tab.
-      const rows = extractFunction(indexHtml, 'buildSyncRows', 'index.html');
-      t.check(/pickShortfallAckAt:/.test(rows),
-        'the admin app persists the decision rather than holding it in memory');
-    }
-
-    /* ---------- 10. and all of it reaches the phone ------------------- */
-    {
-      t.check(read('worker-www/shared-worker.js') === sharedJs,
-        'the packaged copy of shared-worker.js carries this');
-      const css = read('worker-www/index.html');
-      t.check(/\.wv-carousel-badge\.short\{/.test(css) && /\.wv-qty-sheet\{/.test(css),
-        'and so does the styling for the short badge and the quantity sheet');
-      // 44px, like every other control on this screen: it is pressed at the
-      // shelf, one-handed, by someone who has not put anything down.
-      // Either min-height or an outright height counts -- the short-pick
-      // control is a square icon button in the corner now, so it sets both
-      // dimensions rather than filling the width.
-      const box = (cls) => {
-        const rule = new RegExp(`\\.${cls}\\{([^}]*)\\}`).exec(css);
-        if (!rule) return null;
-        const dim = (p) => {
-          const m = new RegExp(`(?:^|;)\\s*(?:min-)?${p}:(\\d+)px`).exec(rule[1]);
-          return m ? Number(m[1]) : null;
-        };
-        return { h: dim('height'), w: dim('width') };
-      };
-      [['wv-carousel-short', 'the short-pick control'],
-       ['wv-qty-none', 'the "none on the shelf" button']].forEach(([cls, what]) => {
-        const b = box(cls);
-        t.check(b && b.h >= 44, `${what} clears the 44px minimum (${b && b.h ? b.h : 'not set'}px tall)`);
-      });
-      // An icon carries no text to widen it, so it owes the width too.
-      const shortBox = box('wv-carousel-short');
-      t.check(shortBox && shortBox.w >= 44,
-        `and the icon-only one is wide enough to hit as well (${shortBox && shortBox.w ? shortBox.w : 'not set'}px)`);
-      const step = /\.wv-qty-step\{[^}]*height:(\d+)px/.exec(css);
-      t.check(step && Number(step[1]) >= 44, `and the − / + keys do too (${step ? step[1] : 'not set'}px)`);
-    }
-
-    /* ---------- 11. and is readable in warehouse glare ---------------- */
-    /*
-     * A third state needed a third colour, and picking one by eye on a dark
-     * ground is how the three AA failures worker-pick-card.test.js found got
-     * there in the first place. Measured, not trusted -- and measured on the
-     * REAL tokens, so a palette tweak that looks fine fails here.
-     */
-    {
-      const css = read('worker-www/index.html');
-      const root = /:root\{([\s\S]*?)\n  \}/.exec(css);
-      const decls = {};
-      (root ? root[1] : '').split(/\r?\n/).forEach(l => {
-        const m = /^\s*(--[\w-]+)\s*:\s*([^;]+);/.exec(l.replace(/\/\*[\s\S]*?\*\//g, ''));
-        if (m) decls[m[1]] = m[2].trim();
-      });
-      const resolve = (name, depth = 0) => {
-        const v = decls[name];
-        if (!v || depth > 6) return null;
-        const ref = /^var\((--[\w-]+)\)$/.exec(v);
-        return ref ? resolve(ref[1], depth + 1) : (/^#[0-9a-f]{6}$/i.test(v) ? v : null);
-      };
-      const lum = (hex) => {
-        const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-          .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-
-      const amber = resolve('--amber'), ink = resolve('--accent-ink'), panel = resolve('--panel');
-      const good = resolve('--good'), accent = resolve('--accent');
-      const AA = 4.5;
-      t.check(amber && ink && cr(ink, amber) >= AA,
-        `the digits on the short badge clear AA (${amber && ink ? cr(ink, amber).toFixed(2) : 'unresolved'}:1)`);
-      t.check(amber && panel && cr(amber, panel) >= AA,
-        `and the short-pick control's label on a card does too (${amber && panel ? cr(amber, panel).toFixed(2) : 'unresolved'}:1)`);
-      // The same reflex this file's neighbour already pins for the accent:
-      // white on a bright colour over a dark ground does not pass, which is
-      // why the badge takes dark ink.
-      t.check(amber && cr('#FFFFFF', amber) < AA,
-        `white on the amber would fail badly (${amber ? cr('#FFFFFF', amber).toFixed(2) : 'unresolved'}:1), which is why the ink is dark`);
-
-      // Three states need three colours. Sharing one with done or with the
-      // action colour is exactly the collision that made "already picked"
-      // and "press this" indistinguishable before the palette split.
-      t.check(amber && good && accent && amber !== good && amber !== accent,
-        'short is its own colour, not a shade of done or of the button');
-    }
 
     /* ---------- 11b. only the controls act on the card ----------------- */
     /*
@@ -644,6 +527,14 @@ const MODEL_NAMES = ['itemPickAnswered', 'itemOrderedQty', 'itemPickedQty',
       // button still counts as that button.
       t.check((handler.match(/e\.target\.closest\(/g) || []).length === 2,
         'both controls are matched by closest(), not by identity');
+    }
+
+    /* ---------- 9. the admin's decision is saved ---------------------- */
+    // (The Worker page's side of this, which fields its save owned, went with worker.html.)
+    {
+      const rows = extractFunction(indexHtml, 'buildSyncRows', 'index.html');
+      t.check(/pickShortfallAckAt:/.test(rows),
+        'the admin app persists the decision rather than holding it in memory');
     }
 
     /* ---------- 12. money already taken that the order no longer wants -- */

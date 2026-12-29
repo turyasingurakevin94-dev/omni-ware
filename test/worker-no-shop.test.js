@@ -21,7 +21,6 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('worker no shop');
 const sharedJs = read('shared-worker.js');
-const workerHtml = read('worker.html');
 const adminHtml = read('index.html');
 
 // The real ensureAuthAndShop, with each host's answer supplied or withheld.
@@ -105,28 +104,6 @@ function build({ memberships, hostAnswers }) {
     t.check(many.seen.includes('shopPicker') && many.scope.state().currentShopId === 'shop-2',
       `two memberships still ask which shop (host answers: ${hostAnswers})`);
   }
-}
-
-/* ---------- 4. the worker app actually provides the answer ------------ */
-{
-  t.check(/function showNoShopScreen\(\)/.test(workerHtml),
-    'worker.html defines it');
-  t.check(!/function showNoShopScreen\(\)/.test(adminHtml),
-    'and index.html deliberately does not — it falls back to the shared dead end');
-
-  const fn = extractFunction(workerHtml, 'showNoShopScreen', 'worker.html');
-  t.check(/return new Promise\(\(\)=>\{/.test(fn),
-    'it never resolves -- there is nothing to load, so boot stops with the message up');
-  t.check(/worker invite/i.test(fn), 'it says what to ask for');
-  t.check(/signOutAndReload/.test(fn),
-    'and offers a way out, since signing in with the wrong account is the usual cause');
-
-  // The shared file must only take the host's answer when there is one.
-  const shared = extractFunction(sharedJs, 'ensureAuthAndShop', 'shared-worker.js');
-  t.check(/if\(typeof showNoShopScreen === 'function'\)\{ await showNoShopScreen\(\); return; \}/.test(shared),
-    'and the shared file checks before calling, so a host without one is unaffected');
-  t.check(shared.indexOf('showNoShopScreen') < shared.indexOf('showNoShopDefaultScreen'),
-    'asking the host first, so a host with its own wording keeps it');
 }
 
 process.exit(t.done() ? 1 : 0);

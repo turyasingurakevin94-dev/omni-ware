@@ -242,8 +242,6 @@ const load = (over) => {
     'the short-pick quantity prompt still carries the class the guards look for');
   t.check(/document\.querySelector\('\.wv-assign-overlay'\)/.test(indexHtml),
     "the admin app's background poll holds off for it");
-  t.check(/document\.querySelector\('\.wv-assign-overlay'\)/.test(read('worker.html')),
-    'as the standalone worker app already did');
 }
 
 process.exit(t.done() ? 1 : 0);

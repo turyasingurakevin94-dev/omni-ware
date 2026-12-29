@@ -42,8 +42,6 @@ const worker = read('shared-worker.js');
   t.check(!scope.staffEligibleForRole(staff[1], 'worker') && scope.staffEligibleForRole(staff[0], 'delivery'), 'and the worker / delivery split is unchanged');
   t.check(scope.staffDispatchState(k).key === 'free', 'with a login and nothing in hand, they read Free');
   t.check(scope.staffInLine().map((x) => x.s.id).join() === 'W1,D1,K1', 'and they are in the line for the next order');
-  const nw = read('supabase/functions/notify-worker/index.ts');
-  t.check(/\.in\("role", \["worker", "store"\]\)/.test(nw), 'the "Next to pick" push reaches them too');
 }
 
 /* ---------------- 2. the form and the list ---------------- */

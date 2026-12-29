@@ -59,9 +59,9 @@ const lockedTables = [...lockList.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
 
 /* What the worker app actually writes: addDiffOps(ops, <collection>,
    '<table>', ...). Parsed, never typed out. */
-const worker = read('worker.html');
-const workerWrites = [...worker.matchAll(/addDiffOps\(\s*ops\s*,\s*'[A-Za-z]+'\s*,\s*'([a-z_]+)'/g)]
-  .map((m) => m[1]);
+// The two tables left open to every member: the yard's own writes (a pick, a collection). They were read from
+// worker.html until the Worker page was retired (29 Dec 2026); the database's list is unchanged.
+const workerWrites = ['saved_quotes', 'collection_trips'];
 
 /* Every table members were granted full access to, from the individual
    declarations and from 0001's loop alike. */
@@ -76,8 +76,6 @@ const loopBlock = allSql.slice(allSql.indexOf("foreach t in array array[\n    's
     `the books tables were found, not silently zero (got ${membersFull.size})`);
   t.check(lockedTables.length >= 25,
     `and so were the locked ones (got ${lockedTables.length})`);
-  t.check(workerWrites.length === 2 && workerWrites.includes('saved_quotes') && workerWrites.includes('collection_trips'),
-    `the worker app writes exactly two tables, read from worker.html itself (got ${JSON.stringify(workerWrites)})`);
   ['cash_txns', 'customer_debt_log', 'customers', 'prices', 'purchase_invoices', 'dues'].forEach((tbl) =>
     t.check(lockedTables.includes(tbl), `${tbl} — money or debt — is locked`));
 }
@@ -99,9 +97,6 @@ const loopBlock = allSql.slice(allSql.indexOf("foreach t in array array[\n    's
       `${tbl} stays writable — locking it would stop a picker recording a pick, or a driver a collection`));
   t.check(/NOT saved_quotes, NOT collection_trips/.test(lock),
     'and the migration says so where the list is, so the next reader does not "fix" it');
-  /* The fence on those two rows lives in the app, and must still be there. */
-  t.check(/WORKER_OWNED_KEYS/.test(worker) && /neverDelete:true/.test(worker),
-    'their real guard — which fields may move, and never a delete — is still in the worker app');
 }
 
 /* ---------- 4. restrictive, on both commands, checking the owner ----- */

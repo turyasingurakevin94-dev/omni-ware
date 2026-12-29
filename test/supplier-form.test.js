@@ -225,7 +225,6 @@ const save = (/__btn_s_save\.addEventListener[\s\S]*?\n\}\)\);/.exec(code) || ['
      field that quietly empties itself on the next reload. */
   t.check(/shopNo:s\.shop_no\|\|''/.test(src), 'the admin load carries shop_no in');
   t.check(/shop_no:s\.shopNo\|\|null/.test(src), 'the save maps it back to its column');
-  t.check(/shopNo:s\.shop_no\|\|''/.test(read('worker.html')), 'and the worker load carries it too');
 
   /* The label the collecting worker reads, from the shared code both
      apps run. */

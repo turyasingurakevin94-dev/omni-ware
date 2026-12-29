@@ -34,7 +34,6 @@ const src = read('index.html');
   t.check(!isLate({ date: '2026-09-30', createdAt: at('2026-09-28') }), 'dated ahead (a delivery booked for later): not');
   t.check(!isLate({ date: '2026-09-08' }), 'an old order with no record of when it was entered is never guessed to be one');
   t.check(!isLate(null) && !isLate({ date: 'soon', createdAt: at('2026-09-28') }), 'nothing and a malformed date are not');
-  t.check(read('worker-www/shared-worker.js') === sw, 'the Android worker app carries the same rules');
 }
 
 /* ---------- 2-5. what follows from it ------------------------------------ */

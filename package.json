@@ -2,9 +2,8 @@
   "name": "omniware-worker",
   "version": "1.0.0",
   "private": true,
-  "description": "Android app shell for the Omni-ware worker view (worker.html + shared-worker.js), built with Capacitor.",
+  "description": "Omni-ware: one wholesale hardware shop, run from phones. The role apps are built from src/; the console is index.html.",
   "scripts": {
-    "sync": "cap sync android",
     "test": "node test/run-all.js",
     "backup": "node tools/backup-shop-data.js",
     "build:sales": "node tools/build-app.js sales",

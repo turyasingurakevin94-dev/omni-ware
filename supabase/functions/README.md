@@ -20,29 +20,15 @@ notifications via Firebase Cloud Messaging.
    ```
    supabase secrets set FIREBASE_SERVICE_ACCOUNT_JSON="$(cat path/to/downloaded-file.json)"
    ```
-3. Rebuild the APK (push to `main` — see `.github/workflows/build-worker-apk.yml`)
-   so the new `google-services.json` is bundled in.
+3. Rebuild the app that needs it (its `build-<role>-app.yml` workflow) so the new `google-services.json` is bundled in.
 
-If `FIREBASE_SERVICE_ACCOUNT_JSON` isn't set, `notify-worker` just skips the
-send and logs why — no error, no crash.
-
-`notify-worker` sends two pushes. **New order to prepare** goes to the one
-worker an order was just put in front of. **Next to pick** goes to every
-worker in the shop when an order enters Preparing with nobody on it — it
-is in the pickers' queue on each phone, and the next free picker takes it.
-The second push exists from the order-tracking rebuild on, and only after
-the function is redeployed:
-```
-supabase functions deploy notify-worker --no-verify-jwt
-```
-Until then the queue still works — an open worker app polls it once a
-minute — but a closed app hears nothing about a new order until somebody
-finishes a pick and is handed the next one.
+`notify-worker`, the old Worker app's push, is retired (29 Dec 2026): its Database Webhook was switched off by
+migration 0206 and its source is out of the repo. The yard is told by `push-send` (`order.pick`), like every app.
 
 `notify-stock-count` sends one push: **Stock take done** to every owner,
 admin and manager of the shop when the Store app (`store.html`) sends a blind
 count to `stock_counts` (0115), with what differs. It uses the same
-`FIREBASE_SERVICE_ACCOUNT_JSON`. Deploy it open, like `notify-worker`, and add
+`FIREBASE_SERVICE_ACCOUNT_JSON`. Deploy it open (`--no-verify-jwt`), and add
 a Database Webhook on `stock_counts` INSERT pointing at it (header
 `x-webhook-secret` = `NOTIFY_STOCK_SECRET` once that secret is set):
 ```

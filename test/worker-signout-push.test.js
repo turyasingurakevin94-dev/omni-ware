@@ -147,9 +147,6 @@ function build(token, deleteError, confirmAnswer) {
     'removing a staff member cascades to their subscriptions');
   t.check(/user_id = auth\.uid\(\)/.test(mig),
     'and a device can only ever touch its own row, which is why the delete precedes the sign-out');
-  const notify = read('supabase/functions/notify-worker/index.ts');
-  t.check(/from\("push_subscriptions"\)\.delete\(\)\.eq\("id", sub\.id\)/.test(notify),
-    'and a token FCM has retired is cleaned up server-side');
 }
 
 process.exit(t.done() ? 1 : 0);

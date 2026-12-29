@@ -42,7 +42,7 @@ const t = createReporter('function name collisions');
    anchor is column zero. Comments are stripped first -- prose about a
    function is not a declaration of one, and the note above this very
    test names two of them. */
-const FILES = ['index.html', 'agent.html', 'worker.html', 'shared-worker.js'];
+const FILES = ['index.html', 'agent.html', 'shared-worker.js'];
 
 FILES.forEach((file) => {
   const src = read(file).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
