@@ -13,6 +13,31 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A real database for the 67 test files that try the money and stock
+    # functions on one (the whole-project review, step 11). Without it each
+    # printed "skip" and counted as passed: the check was green while no
+    # money function had been run. Each of those tests makes its own
+    # database on this server (the Supabase stand-in, then every migration),
+    # so nothing here is shared with the live project.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      OW_PG: host=localhost port=5432 user=postgres password=postgres
+      # A database test that skips is a failed run (test/run-all.js).
+      OW_PG_REQUIRED: '1'
+      # Four files side by side: the database tests each apply every
+      # migration, and one after another they add about 11 minutes.
+      OW_TEST_JOBS: '4'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,5 +67,9 @@ jobs:
       # were built with, and a newer @preact/signals-core changes them.
       - name: Install
         run: npm ci
+      # The database tests talk to Postgres through psql. The runner has it;
+      # this installs it only if a later image drops it.
+      - name: psql
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
       - name: Run tests
         run: npm test
