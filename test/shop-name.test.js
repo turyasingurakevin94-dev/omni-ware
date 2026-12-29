@@ -21,7 +21,7 @@ const ROLES = ['accounts', 'sourcing', 'manager', 'buyer'];
 for (const r of ROLES) {
   t.check(/async function ready\([^)]*\)[^{]*\{\s*session\.value = s;\s*keepShopName\(s\.shopName\);/.test(read(`src/apps/${r}/shell/store.ts`)), `${r}: signed in, the shop's name is kept`);
 }
-const pages = [ROOT, path.join(ROOT, 'next')].flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.html')).map((f) => path.join(d, f)))
+const pages = [ROOT, path.join(ROOT, 'next')].filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.html')).map((f) => path.join(d, f)))
   .filter((f) => fs.readFileSync(f, 'utf8').slice(0, 300).includes('GENERATED from src/'));
 t.check(pages.length >= 6, `the built pages are found (${pages.length})`);
 for (const f of pages) t.check(!fs.readFileSync(f, 'utf8').includes('Mukasa Hardware'), `${path.relative(ROOT, f)} carries no sample shop's name`);
