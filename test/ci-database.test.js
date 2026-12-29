@@ -34,6 +34,9 @@ const odd = dbTests.filter((f) => !SKIP_SRC.test(fs.readFileSync(path.join(dir, 
 t.check(odd.length === 0, `each says "skip   - OW_PG is not set" when it leaves the database out${odd.length ? ' — not: ' + odd.join(', ') : ''}`);
 t.check(/SKIPPED = \/\^skip\\s\+- OW_PG is not set/.test(runAll), 'the runner looks for those words');
 
+/* ---- side by side, two tests may make the server's roles at the same moment ---- */
+t.check((read('test/fixtures/supabase-shim.sql').match(/create role \w+ [^;]*; exception when duplicate_object or unique_violation then null;/g) || []).length === 3, 'the Supabase stand-in makes its three roles safely when two tests start together');
+
 /* ---- the runner itself, on a folder of stand-in tests ---- */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ow-run-all-'));
 fs.copyFileSync(path.join(dir, 'run-all.js'), path.join(tmp, 'run-all.js'));

@@ -3,9 +3,11 @@
 -- apply every migration to a plain Postgres and ask it real questions.
 -- Roles belong to the whole server, not to one database, so a second run
 -- finds them already there.
-do $$ begin create role authenticated nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role anon nologin; exception when duplicate_object then null; end $$;
-do $$ begin create role service_role nologin bypassrls; exception when duplicate_object then null; end $$;
+-- Roles belong to the whole server, and the tests run side by side (OW_TEST_JOBS): two that make the same role
+-- at the same moment meet as a unique_violation, not a duplicate_object. Either way it is there.
+do $$ begin create role authenticated nologin; exception when duplicate_object or unique_violation then null; end $$;
+do $$ begin create role anon nologin; exception when duplicate_object or unique_violation then null; end $$;
+do $$ begin create role service_role nologin bypassrls; exception when duplicate_object or unique_violation then null; end $$;
 create schema auth;
 create table auth.users (id uuid primary key, email text);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
