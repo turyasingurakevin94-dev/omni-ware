@@ -195,9 +195,9 @@ const accountsCode = codeOnly(accounts);
   // An APK has no invite link to read ?s= from. Only signing in may come
   // without a shop, the phone finds it, and the shop goes back only once
   // the PIN is right.
-  t.check(/const signingIn = action === "verify" \|\| action === "ask_pin"/.test(portalCode)
+  t.check(/const signingIn = action === "verify" \|\| action === "ask_pin" \|\| action === "who" \|\| action === "open";/.test(portalCode)
     && /\(!shopId && !signingIn\)/.test(portalCode),
-    'only verify and ask_pin may arrive without a shopId; every other action still needs one');
+    'only verify, ask_pin and the invite link (who, open) may arrive without a shopId; every other action still needs one');
   const finder = extractFunction(portalCode, 'shopForPhone', 'supplier-portal');
   t.check(/\.eq\("status", "active"\)/.test(finder) && /pin_hash/.test(finder) && /pin_expires_at/.test(finder),
     'the phone finds an active account, and for verify only one with a live PIN');

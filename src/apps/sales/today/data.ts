@@ -97,7 +97,7 @@ export function owing(b: Books, now: Ms): Owing[] {
 }
 
 /** The day a customer's oldest bill reaches the hold ("hold Fri 23 Oct"). */
-export const holdOf = (w: Owing, b: Books): Day | null => (w.bills.length ? holdDay(w.bills[0].day, b.settings.holdDays || HOLD_DAYS) : null);
+export const holdOf = (w: Owing, b: Books): Day | null => (w.bills.length && !w.undated ? holdDay(w.bills[0].day, b.settings.holdDays || HOLD_DAYS) : null);
 
 /** What taking a held order's money would ask for: what they owe plus the order (Mukono: Take 1.1M). */
 export const takeHeld = (w: Owing): UGX => takeWithHeld(w, w.c.id, w.held).amount;

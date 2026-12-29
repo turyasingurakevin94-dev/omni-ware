@@ -1,0 +1,41 @@
+/* Today 1 and 2: Open and the PIN (docs/canvas/supplier-agent/tools/today.py p1, p2, s1, s2), value for value. */
+.ow-u-signin { box-sizing: border-box; min-height: calc(100dvh - var(--app-top)); display: flex; flex-direction: column; background: var(--navy); }
+.ow-u-signin .top { flex: 1; color: #FFFFFF; padding: 24px 18px 28px; display: flex; flex-direction: column; }
+.ow-u-signin .top.pin { gap: 42px; padding-bottom: 38px; } .ow-u-signin .top.pin.banded { gap: 24px; }
+.ow-u-signin .paper { box-sizing: border-box; background: var(--ground); border-radius: 28px 28px 0 0; padding: 20px 16px calc(12px + var(--app-bottom)); min-height: 128px; display: flex; flex-direction: column; gap: 14px; }
+
+.ow-u-signin-brand { display: flex; align-items: center; gap: 12px; } .ow-u-signin-brand > span { width: 48px; height: 48px; border-radius: 14px; background: #FFFFFF; color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.ow-u-signin-brand div { min-width: 0; display: flex; flex-direction: column; } .ow-u-signin-brand b { font-size: 19px; font-weight: 700; } .ow-u-signin-brand small { font-size: 13px; font-weight: 700; color: var(--mint); }
+
+.ow-u-signin-next { list-style: none; margin: 38px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.ow-u-signin-next li { position: relative; box-sizing: border-box; height: 64px; padding: 0 12px; border-radius: 20px; background: var(--navy-2); display: flex; align-items: center; gap: 12px; }
+.ow-u-signin-next li:not(:last-child)::after { content: ''; position: absolute; left: 33px; top: 55px; height: 27px; border-left: 2.5px dashed var(--mint); z-index: 1; }
+.ow-u-signin-next i { width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--t4-bg); color: var(--t4-fg); display: flex; align-items: center; justify-content: center; }
+.ow-u-signin-next span { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ow-u-signin-next b { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-u-signin-next small { font-size: 13px; font-weight: 600; color: var(--on-navy); }
+.ow-u-signin-next em { box-sizing: border-box; height: 36px; min-width: 78px; padding: 0 14px; border: 1.5px solid rgba(111,220,176,.55); border-radius: 999px; color: var(--mint); font-size: 15px; font-weight: 700; font-style: normal; display: inline-flex; align-items: center; justify-content: center; }
+.ow-u-signin-say { margin: 44px 0 0; font-size: 46px; font-weight: 700; line-height: 52px; letter-spacing: -.01em; } .ow-u-signin-say span { color: var(--mint); }
+
+.ow-u-signin-me { display: flex; align-items: center; gap: 12px; padding: 12px 14px; } .ow-u-signin-me > svg { color: var(--good); }
+.ow-u-signin-me span:not(.ow-av), .ow-u-signin-row span:not(.ow-av):not(.su-sr) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-u-signin-me b, .ow-u-signin-row b { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-u-signin-me small, .ow-u-signin-row small { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.ow-u-signin-open { flex: none; width: 100%; height: 60px; border: 0; border-radius: 18px; background: var(--oxide); color: #FFFFFF; font-size: 19px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(201,58,48,.28); }
+.ow-u-signin-open:active { background: var(--oxide-pressed); transform: scale(.98); box-shadow: none; } .ow-u-signin-open.off { background: var(--tile); color: var(--ink-soft); box-shadow: none; transform: none; } .ow-u-signin-open.busy { background: var(--navy-2); box-shadow: none; transform: none; }
+.ow-u-signin-by { margin: 0; min-height: 40px; display: flex; align-items: center; justify-content: center; gap: 9px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
+.ow-u-signin-ask { display: flex; align-items: center; gap: 12px; } .ow-u-signin-ask > span:not(.ow-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ow-u-signin-ask b { font-size: 15px; font-weight: 700; } .ow-u-signin-ask small { font-size: 13px; font-weight: 600; color: var(--bad); }
+
+button.ow-u-signin-row { width: 100%; border: 0; color: #FFFFFF; text-align: left; } .ow-u-signin-row { box-sizing: border-box; min-height: 70px; border-radius: 20px; background: var(--navy-2); padding: 11px 16px 11px 12px; display: flex; align-items: center; gap: 12px; } .ow-u-signin-row small { color: var(--on-navy); }
+.ow-u-signin-pin { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; } .ow-u-signin-pin h1 { margin: 0; font-size: 26px; font-weight: 700; }
+.ow-u-signin-pin .dots { display: flex; gap: 12px; } .ow-u-signin-pin .dots span { box-sizing: border-box; width: 64px; height: 72px; border-radius: 16px; border: 2px solid transparent; background: var(--navy-2); display: flex; align-items: center; justify-content: center; }
+.ow-u-signin-pin .dots i { width: 16px; height: 16px; border-radius: 999px; background: #FFFFFF; } .ow-u-signin-pin .dots b { font-size: 28px; font-weight: 600; } .ow-u-signin-pin .dots .here { border-color: #FFFFFF; } .ow-u-signin-pin .dots .here::before { content: ''; width: 2px; height: 28px; background: #FFFFFF; }
+.ow-u-signin-pin .good { color: var(--mint); } .ow-u-signin-pin .bad { color: var(--rose-on-navy); } .ow-u-signin-pin .dots:is(.good, .bad) span { border-color: currentColor; } .ow-u-signin-pin .dots:is(.good, .bad) i { background: currentColor; }
+/* Under the dots, in the space before the pad: nothing moves when it is said. */
+.ow-u-signin-pin p { position: absolute; top: calc(100% + 11px); margin: 0; font-size: 15px; font-weight: 700; line-height: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; } .banded .ow-u-signin-pin p { top: calc(100% + 2px); }
+
+.ow-u-signin .top .gap { height: 60px; flex: none; }
+.ow-u-signin-number { width: 100%; height: 64px; box-sizing: border-box; padding: 0 16px; border: 2px solid var(--mint); border-radius: 18px; background: rgba(255,255,255,.06); color: #FFFFFF; display: flex; align-items: center; gap: 10px; } .ow-u-signin-number.bad { border-color: var(--rose-on-navy); color: #FFFFFF; } .ow-u-signin-number.quiet { border-color: var(--navy-3); }
+.ow-u-signin-number > svg, .ow-u-signin-number > .mono { flex: none; color: var(--on-navy); font-size: 20px; font-weight: 600; letter-spacing: -.02em; } .ow-u-signin-number > .mono + .mono { color: #FFFFFF; font-size: 22px; display: flex; align-items: center; gap: 3px; } .ow-u-signin-number b { font-weight: 600; white-space: pre; } .ow-u-signin-number i { width: 2px; height: 26px; border-radius: 2px; background: #FFFFFF; }
+.ow-u-signin-number > .edit { margin-left: auto; color: #FFFFFF; }
+.ow-u-signin-then { box-sizing: border-box; width: 100%; min-height: 66px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15px; font-weight: 700; color: var(--ink-soft); }
+
+.ow-u-signin-new { width: 100%; box-sizing: border-box; padding: 8px 12px; min-height: 66px; display: flex; align-items: center; gap: 12px; text-align: left; } .ow-u-signin-new:active { background: var(--tile); }
+.ow-u-signin-new > span:not(.ow-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .ow-u-signin-new b { font-size: 16px; font-weight: 700; } .ow-u-signin-new small { font-size: 13px; font-weight: 600; color: var(--ink-soft); } .ow-u-signin-new > svg { color: var(--ink-soft); }
+.ow-u-signin-new.done b, .ow-u-signin-new.done > svg { color: var(--good); }

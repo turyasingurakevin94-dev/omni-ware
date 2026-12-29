@@ -1,0 +1,402 @@
+{
+ "round": 4,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Open",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.5,
+    "glance": 9.0,
+    "polish": 8.7,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 8.3,
+    "taps": 7.6,
+    "glance": 8.6,
+    "polish": 8.9,
+    "step": 8.0
+   },
+   "fix": [
+    "Polish gap: the three discs in one column are three treatments (grey initials, solid amber truck, solid mint arrow); give them one 44px soft tile style so they read as one track, as the Agent's three cards do",
+    "Polish gap: about 45px of bare paper under Moses's line while the hero has loose gaps round the headline; share the space so the sheet ends as tightly as the Agent's",
+    "Row 3 shows only an up arrow and Collected, where rows 1 and 2 name Denis; say who (DO face) so the row is not read as upload",
+    "taste: the pill ticks already look done before anything has happened; an outline pill would read as 'your answer'"
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "PIN",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 9.1,
+    "glance": 9.2,
+    "polish": 8.9,
+    "step": 8.8
+   },
+   "agentScores": {
+    "consistency": 8.3,
+    "taps": 7.6,
+    "glance": 8.6,
+    "polish": 8.9,
+    "step": 8.0
+   },
+   "fix": [
+    "The eye sits bare on the navy while every other key has a tile; give it the key tile or drop it",
+    "The pencil on the number row is thin and faint and is the only sign the number can change; make it a 44px round like the other icon buttons",
+    "taste: pull Your PIN and the cells closer to the pad"
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "An ask waits",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.6,
+    "glance": 9.1,
+    "polish": 8.9,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 8.6,
+    "taps": 9.2,
+    "glance": 8.2,
+    "polish": 8.5,
+    "step": 8.8
+   },
+   "fix": [
+    "Step card: the track is left aligned, leaving about 25px empty on the right against 13px on the left, and Collected / Checked in are only about 6px apart; use five equal columns across the card",
+    "The step card has no money line under the track, though the design language says the money is a line of its own there; the trader does not see when the 2,520,000 comes",
+    "The badge on Today covers half of the sun icon; move it up and right so the icon stays whole (same on Prices)",
+    "The pencil is 12px and is the only hint that how many and price can be typed; give the 60 x 38,000 line a soft field ground",
+    "taste: about 80px empty over the tab bar; let the lines breathe instead"
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "One line differs",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.1,
+    "glance": 8.7,
+    "polish": 8.6,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 8.8,
+    "polish": 8.8,
+    "step": 7.9
+   },
+   "fix": [
+    "Consistency gap: How many is a bare number with no box and no pencil beside a boxed Price, though it is typed the same way; draw it as a quiet field (soft ground, same 1px edge), as the Agent's stepper stays visibly a control",
+    "Glance gap: the old 24,000 is small and grey in the far corner of the box; put it directly beside 27,000 so was and now read together",
+    "Polish gap: Ridge cap 3 m is squeezed to about 8px from the New price switch and will wrap or clip with a longer name; move the switch under the name or shorten it",
+    "taste: the total 2,550,000 has no label here, while phone 3 says Total",
+    "taste: the lit white +3,000 key is the brightest thing on the screen, brighter than the slide"
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Denis is coming",
+   "agent": "OkelloOut",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.3,
+    "glance": 9.2,
+    "polish": 9.1,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 8.8,
+    "glance": 8.7,
+    "polish": 8.9,
+    "step": 9.1
+   },
+   "fix": [
+    "Collected and Checked in labels almost touch in the track; five equal columns",
+    "The line still reads 60 x 38,000 while the count says 56; the money beneath already shows was and now, so show 38,000 each as phone 6 does",
+    "The count of taps depends on typing 56 (Fewer, type 56, slide), but no board draws the pad for it; add that state",
+    "taste: about 70px of empty paper between the card and the dock"
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Where it is",
+   "agent": "Track",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 9.1,
+    "glance": 8.9,
+    "polish": 8.6,
+    "step": 8.8
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 8.8,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "fix": [
+    "Consistency gap: Not right is a small tile with a triangle, a bell and a face but no name, while on Money it is a full outlined pill with Esther's face and name; use one shape for one action, with Denis named",
+    "Step gap: there is no Collected count. The design language asks for the count at each hand (said, collected, checked in) and the push says Collected 56; the bars jump from Ready to Checked in, so if they ever differ nobody sees where. When they are level, one row can carry both: DO MK, Collected and Checked in, 56",
+    "Step gap: an amber 4 short chip stays on a finished delivery whose head says Musa agrees; two opposite signals. Drop the chip (60 and 56 say it) or show a green Agrees",
+    "Polish gap: Collected and Checked in labels are about 6px apart in the head; five equal columns",
+    "Polish gap: three bars float in rows about 68px apart and the card then leaves 65px of dead paper; set the rows at about 48px",
+    "Ridge cap 3 m, from the same ask and still with Denis, is not on this screen; only phone 7 shows it. One row would close the ask",
+    "Musa is new here and has no job beside the name; say Musa · Store once"
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Nothing waits",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.2,
+    "glance": 9.1,
+    "polish": 8.9,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.1,
+    "glance": 8.6,
+    "polish": 9.0,
+    "step": 8.8
+   },
+   "fix": [
+    "Polish gap: in With Mukasa the pill, the time and the new price run nearly into each other (Valley flashing: With Moses, 10:25, 28,000 within about 12px); put the time under the price or drop it",
+    "Ridge cap says New price 27,000 with no old price; show 24,000 struck as the sent state does",
+    "taste: only the first and last of the five ticks are named; fine for a finished job"
+   ]
+  },
+  {
+   "page": "Prices-1",
+   "name": "Moses asks 3",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 9.4,
+    "glance": 8.8,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 8.6,
+    "taps": 9.2,
+    "glance": 8.2,
+    "polish": 8.5,
+    "step": 8.8
+   },
+   "fix": [
+    "Same is a lone solid green button with no Out beside it, though on Today the same kind of line has a Yes / Out switch; it looks like something to press three times. Use the same switch, which also takes one tap off Out",
+    "The badge covers part of the Prices icon",
+    "The hero counts (3 Asked, 28 Have it, 1 Out) look like buttons on an ask screen and take the space above the ask; keep them for phone 4",
+    "taste: the row icons turn grey when Out, a nice cue nobody is told about"
+   ]
+  },
+  {
+   "page": "Prices-2",
+   "name": "One changed",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 8.7,
+    "taps": 9.0,
+    "glance": 8.8,
+    "polish": 8.6,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 8.8,
+    "polish": 8.8,
+    "step": 7.9
+   },
+   "fix": [
+    "Consistency gap: Valley gutter is the second line on phone 1 and jumps to the bottom here. The written rule is that the touched line opens where it stands; keep the order",
+    "Consistency gap: the other two lines show a lone Same button while the open line shows a two-word switch, so one card has two controls for one question; one switch everywhere",
+    "Polish gap: Valley gutter 2.4 m breaks over two lines because the switch takes half the row; give the name the full width and put the switch below, or shorten New price's half",
+    "Polish gap: the list starts about 8px under the header and the cards sit 9px apart, tighter than the other sheets; same 12px rhythm as phone 3",
+    "Put 41,000 beside 43,000, not in the far corner"
+   ]
+  },
+  {
+   "page": "Prices-3",
+   "name": "An item Moses wants",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.3,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 8.7,
+    "glance": 7.9,
+    "polish": 8.7,
+    "step": 9.0
+   },
+   "fix": [
+    "Wants about and Price each are not in the agreed words; use How many (as on Today-4) and Price",
+    "Valley flashing 3 m wraps beside the switch; same fix as Prices-2",
+    "Moses tells you floats centred under the track and repeats its last step; put Moses's face on Listed instead"
+   ]
+  },
+  {
+   "page": "Prices-4",
+   "name": "Your prices",
+   "agent": "FindVariants",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.1,
+    "glance": 8.9,
+    "polish": 8.7,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.9,
+    "taps": 9.1,
+    "glance": 8.5,
+    "polish": 8.4,
+    "step": 7.8
+   },
+   "fix": [
+    "Have it / Out here sends at once, while the same switch in an ask waits for the slide; the only sign is a loose bell and Moses under it. Put the bell and face inside the row's right end, as the state pieces already do",
+    "The board's state pieces draw this row differently from the phone (Moses under the price against Moses under the switch); draw it once",
+    "Per pc is on two rows, missing on Gutter, Valley gutter and Flashing; all or none",
+    "taste: Offer an item competes with the list; it could be the last row"
+   ]
+  },
+  {
+   "page": "Money-1",
+   "name": "Money",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.4,
+    "glance": 9.2,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.6,
+    "taps": 8.9,
+    "glance": 8.5,
+    "polish": 9.0,
+    "step": 8.9
+   },
+   "fix": [
+    "The pay day is said three times in the hero (Sat 24 Oct, in 7 days, 24 Oct under the coin); drop the last one",
+    "Iron sheet G28 on Denis's row has no count, while the bill row says 70; add 56",
+    "taste: the six bars answer no question the supplier asked"
+   ]
+  },
+  {
+   "page": "Money-2",
+   "name": "Bill 2207",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.2,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 8.6,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 8.7,
+    "step": 8.7
+   },
+   "fix": [
+    "The date is in the head twice (Sat 24 Oct and Due 24 Oct); keep it on the step only",
+    "70 equal green cells repeat 70 of 70 and are the loudest thing on the screen; make them half the height",
+    "taste: The bill before belongs in Money, not in this sheet"
+   ]
+  },
+  {
+   "page": "Money-3",
+   "name": "Paid",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.4,
+    "glance": 9.5,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 8.4,
+    "taps": 9.2,
+    "glance": 8.8,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "fix": [
+    "The step under Paid says 10:20 where its neighbours give a date; say 24 Oct with 10:20 so the three read alike",
+    "taste: Due as a done step adds little once it is paid"
+   ]
+  },
+  {
+   "page": "Money-4",
+   "name": "Goods left with Mukasa",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.3,
+    "glance": 9.1,
+    "polish": 8.9,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 9.2,
+    "glance": 8.7,
+    "polish": 8.8,
+    "step": 8.4
+   },
+   "fix": [
+    "The hero drops the day cells that Money-1 uses for the same thing, so one tab has two heads; draw the days to Mon 19 Oct",
+    "The agreed words and the Main board say Goods left with us; phone, glossary and hand-off list must carry one wording",
+    "taste: Not right floats alone over the tab bar; it could be the foot of the card"
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Row 23 and the agreed words say Goods left with us; the phones, the Money board's strip and the empty state say Goods left with Mukasa. The foot claims the same words on both sides; pick one",
+   "Row 14 still runs to three lines while every other row has two; split Price saved and Old price kept",
+   "taste: the mono push names are for builders, not for Kevin; they could be lighter"
+  ],
+  "Flow": [
+   "First time in is 3 against 3: say plainly it is no fewer taps, or leave it out of a page about fewer taps"
+  ],
+  "Today": [
+   "Send again on the error slide, Try again on Open: the glossary's word after a failure is Try again; use it on every error state",
+   "State Corrected on phone 6: they said How much and it becomes 2,090,000, which is 55 x 38,000 while every count says 56; pick a figure that agrees with the count or show the count changing too",
+   "Phone 4's success row says With Denis only, though the bar above it says Denis and Moses both have it; show both faces"
+  ],
+  "Prices": [
+   "Have it / Out error state shows Have it lit with Send again beside it, so it does not say what will be sent; every other error keeps the answer. Keep Out lit and red-edged",
+   "Send again: use Try again"
+  ],
+  "Money": [
+   "After Not right, With Esther is dashed like a step still to come though it says now; on Prices the same step With Moses is solid. Draw both solid",
+   "Send again: use Try again",
+   "Disabled state keeps the whole reasons sheet open and greyed under With Esther; the row and its chip are enough, as on Today phone 6"
+  ]
+ }
+}

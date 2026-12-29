@@ -19,7 +19,7 @@ export function heldBills(b: Books, c: Customer | null, ids: number[] | null): O
   if (!c || !ids) return [];
   return b.orders.filter((o) => o.customerId === c.id && ids.includes(o.id) && !o.invoiced && !o.cancelled && !o.voided && !o.qa
     && o.stage !== 'delivered' && orderOwes(o) > 0).map((o) => ({
-    id: o.id, orderId: o.id, order: o, day: dayOf(o.placedAt), left: orderOwes(o), age: 0, past: false, checked: false, named: false,
+    id: o.id, orderId: o.id, order: o, day: dayOf(o.placedAt), left: orderOwes(o), age: 0, undated: false, past: false, checked: false, named: false,
   }));
 }
 

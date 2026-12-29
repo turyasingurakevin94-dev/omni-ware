@@ -4,7 +4,7 @@
  * who holds what. One rule each; the screens never work one out again.
  */
 import { personName } from '../names.ts';
-import { oldestDays } from './credit.ts';
+import { noDate, oldestDays } from './credit.ts';
 import type { Ask, Cust, Day, ManagerBooks, MOrder, Ms, Person, Stage, TeamRole, UGX } from './types.ts';
 import { limitsOf, onTheMove, pace, stuck } from './watch.ts';
 import { inStage, STAGE } from './words.ts';
@@ -119,7 +119,7 @@ export function custOf(b: Pick<ManagerBooks, 'customers'>, staffId: string, toda
 
 /** Customers past the credit hold line (Team p3: "Lubowa 25 d · Kyaligonza 38 d"), and all who owe by days. */
 export function holdLine(b: Pick<ManagerBooks, 'customers'>, today: Day, days: number): { all: { c: Cust; days: number }[]; past: { c: Cust; days: number }[] } {
-  const all = b.customers.filter((c) => !c.qa && c.owes > 0).map((c) => ({ c, days: oldestDays(c, today) })).sort((x, y) => x.days - y.days);
+  const all = b.customers.filter((c) => !c.qa && c.owes > 0 && !noDate(c)).map((c) => ({ c, days: oldestDays(c, today) })).sort((x, y) => x.days - y.days);
   return { all, past: all.filter((x) => x.days > days) };
 }
 

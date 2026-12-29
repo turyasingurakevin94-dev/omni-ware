@@ -11,7 +11,7 @@ import { isOffline } from '../../../core/outbox.ts';
 import { useState } from 'preact/hooks';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import { money, short } from '../../../core/money.ts';
-import { oldestDays } from '../../../core/manager/credit.ts';
+import { oldestDays, noDate } from '../../../core/manager/credit.ts';
 import { mayOpen } from '../../../core/manager/jobs.ts';
 import { afterOpening } from '../../../core/manager/money.ts';
 import { JOB } from '../../../core/manager/words.ts';
@@ -105,7 +105,7 @@ export function OpeningSheet(p: { params: Params }): JSX.Element | null {
           <div class="mg-mo-list">
             <div class="mg-mo-obrow"><i class="old" /><span class="n"><b>Old books</b><span class="mono">{`since ${dm(ob.since)}`}</span></span><b class="mono f">{money(ob.amount)}</b><span class="mg-mo-chip warn">new</span></div>
             <div class="mg-mo-obrow"><i /><span class="n"><b>{c.orders === 1 ? '1 order' : `${c.orders} orders`}</b>
-              <span class="mono">{firstBill ? `${dm(firstBill.day)} → ${dm(today)} · oldest ${oldestDays(c, today)} d` : ''}</span></span><b class="mono f">{money(Math.max(0, c.owes))}</b></div>
+              <span class="mono">{firstBill && !noDate(c) ? `${dm(firstBill.day)} → ${dm(today)} · oldest ${oldestDays(c, today)} d` : ''}</span></span><b class="mono f">{money(Math.max(0, c.owes))}</b></div>
           </div>
         </>
       )}

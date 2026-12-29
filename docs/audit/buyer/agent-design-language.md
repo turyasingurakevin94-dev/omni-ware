@@ -224,3 +224,33 @@ Same language, for a treasurer's work the Agent app does not have: a cash book, 
 - **Quiet +**: on a tab that holds a slide, the + is navy and flat, so the knob is the one red thing.
 
 **Reasons are the button**: Entered twice · Returned · Damaged · Wrong price each send the ask in one tap, with Undo · Change sheet.
+
+## 11. Parts added by the Supplier redesign (28 Dec 2026)
+
+Same language, for someone outside the shop who mostly answers. Drawn on the "Supplier — Agent language" canvas; every part is a function in `docs/canvas/supplier-agent/tools/`. After the dash: the Agent part it grows from.
+
+**Being asked**
+- **Three tabs, no +**: a supplier starts almost nothing, so the one red thing on a screen is the slide's knob · `.ax-tabs`.
+- **Ask card**: the face of who waits and for how long, the lines, and a navy foot that holds what they will hear, the money and the slide. Every line starts at the usual answer · Client pays card + dock.
+- **Answer switch**: two words, the line's answer and Out. The lit half says the answer itself: Yes, Same, New price, Short. Touched only when it is different · Pay method tiles.
+- **Line edit in place**: the touched line opens where it stands: the switch, how many, price with the old one struck, and quick amounts (+1,000 +2,000 +3,000) above the pad. No second screen · Change sheet.
+- **Lock-screen notice**: a push with its own answer on it (Yes · all 2, All same, Ready, Fewer) · Bell line.
+
+**What happens next**
+- **Step track**: the agreed words as steps: done solid, the latest one ringed, later ones dashed. Nothing is ringed before it has happened. The money is a line of its own under the track, never a step of the goods · Track.
+- **Count cells**: one cell per piece asked; empty cells are what is short · Goal bar.
+- **Counts at each hand**: the same goods as they said, as collected, as checked in; drawn as cells to true scale, so ends that are level agree · Order money bar.
+
+**Prices and goods**
+- **Shelf counts**: Asked, Have it and Out as three small counts that filter the list · Filter chips.
+- **Have it / Out**: the same two-word switch on every row of the list, one tap, no opening; the lit half is the state · Pay method tiles.
+- **Unit cells**: one cell per piece left with the shop, green with a tick once sold · Goal bar.
+
+**Money**
+- **Calendar leaf**: the day the money comes, as a page off the wall calendar, beside the amount · Date chip.
+- **Day cells to pay day**: from the bill to the day it is paid, the money on its day; late days follow it in amber · Days track.
+- **Not right**: one outlined card with its reasons already on it and the face of who gets them. A reason is the send, with Undo; nothing opens first · Reasons are the button (section 10).
+
+**Coming in**
+- **Invite**: what will happen, as three joined rows (asks, coming, paid), and one red Open · Sign in.
+- **PIN pad**: the same pad as a price, dots that say how many are left to type · Number pad.

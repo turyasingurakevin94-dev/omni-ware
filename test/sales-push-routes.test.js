@@ -26,6 +26,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 /** Pushes the migrations send to another app (§6b), never to a salesperson. */
 const ELSEWHERE = [
+  // What a supplier says (0199): Buyer (ready), Sourcing (priced, joined, pin.asked), Buyer or Accounts (question)
+  'supplier.ready', 'supplier.priced', 'supplier.joined', 'supplier.pin.asked', 'supplier.question',
   // Manager
   'price.waits', 'credit.hold', 'credit.ask', 'pick.short', 'order.delivered', 'invoice.held', 'invoice.ask', 'order.cancel.ask',
   'agent.change', 'agent.cancel', 'carton.ask', 'trip.difference', 'trip.yard_note', 'stock.report', 'store.extra', 'store.closed',
@@ -101,11 +103,13 @@ const dir = path.join(ROOT, 'supabase/migrations');
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
   const s = fs.readFileSync(path.join(dir, file), 'utf8').replace(/--[^\n]*/g, '');
   // ow_tell (0197) is ow_push with its title and body in one string: the same arguments, in the same places.
-  const re = /perform\s+ow_(?:push|tell)\s*\(/g; let m;
+  // ow_sup_tell (0199) is ow_tell with the supplier's name first: (shop, supplier, kind, words, user, task, ref, dedupe).
+  const re = /perform\s+ow_(push|tell|sup_tell)\s*\(/g; let m;
   while ((m = re.exec(s))) {
-    const a = args(inner(s, m.index + m[0].length).replace(/\s+/g, ' '));
+    let a = args(inner(s, m.index + m[0].length).replace(/\s+/g, ' '));
+    if (m[1] === 'sup_tell') a = [a[0], a[2], a[3], '', a[4], a[5], '', a[6], a[7]];
     const km = a[1] && a[1].match(/^'([a-z_.]+)'$/);
-    if (a[1] === 'p_kind' && /function ow_tell\([^$]*\$\$[^$]*$/.test(s.slice(0, m.index))) continue; // ow_tell's own body
+    if (a[1] === 'p_kind' && /function ow_(?:sup_)?tell\([^$]*\$\$[^$]*$/.test(s.slice(0, m.index))) continue; // ow_tell's own body
     if (!km) { t.fail(`${file}: a push whose kind is not written out (${a[1]})`); continue; }
     let ref = a[7] || '';
     if (/^ref$/.test(ref)) {

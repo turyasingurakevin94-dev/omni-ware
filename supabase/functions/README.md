@@ -64,6 +64,12 @@ Each phone app registers its FCM token in `push_subscriptions` with its own
 `user_id` (a login without a staff row, like the owner's, leaves `staff_id`
 empty), and needs its own `google-services.json` to get one.
 
+A row with `to_supplier` (0199) goes to that supplier's phones in
+`supplier_push_subscriptions` instead: a browser by Web Push with the same
+`VAPID_*` secrets as `agent-nudge`, the phone app by FCM. `supplier-portal`
+reads `VAPID_PUBLIC_KEY` too, for the browser to sign up with. Apply 0199
+first, then deploy both.
+
 `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are provided automatically to
 every deployed function — no need to set those.
 
