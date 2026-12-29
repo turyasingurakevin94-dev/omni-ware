@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Manager core (src/core/manager): the queue gives BRIEF.md's order back out of the
- * demo, the rules give its figures (on the move, age bands, stuck, limit chips, the
+ * The Manager core (src/core/manager): the queue gives the spec's order (04-screens-manager §3.1)
+ * back out of the demo, the rules give its figures (on the move, age bands, stuck, limit chips, the
  * shop's price, same gain), every answer moves the books as its server function would
  * and takes the ask off the queue, &offline keeps writes, &fail and &clash say so.
  *
@@ -25,15 +25,15 @@ const { managerDemo } = require(path.join(ROOT, 'src/core/manager/demo/index.ts'
 const demo = (q = '?demo') => managerDemo(q, { instant: true });
 
 (async () => {
-  /* ---- 09:40: the eight, in BRIEF's order ---- */
+  /* ---- 09:40: BRIEF's eight. The truck, then the orders that are stopped, then what can wait; oldest first in each (Kevin, 28 Dec 2026; spec §3.1) ---- */
   let d = demo(), b = await d.snapshot();
   const q = Q.queue(b);
-  t.check(q.map((a) => a.key).join() === 'storecredit:551,return:ia-547,price:552:1,loss:sr-31,price:555:0,cancel:ca-556,short:550,carton:rb-77',
-    'the queue: the truck first, then oldest (D-7, D-18, D-3, D-16, D-1, D-20, D-12, D-24)');
-  t.check(q.map((a) => Q.dOf(a)).join() === '7,18,3,16,1,20,12,24', 'each ask maps to its D number');
-  t.check(q.map((a) => WD.waited(a.at, b.at)).join() === '25 m,3 h,2 h 10,1 h 30,1 h 05,50 m,40 m,15 m', 'the ages as the boards write them');
-  t.check(Q.askerOf(b, q[0]).name === 'Musa Kiggundu' && Q.askerOf(b, q[2]).name === 'Denis Okello', 'who asked, by display name');
-  t.check(Q.isSlide(q[1]) && Q.isSlide(q[3]) && !Q.isSlide(q[0]) && !Q.isSlide(q[5], b), 'return and write-off are slides; credit and a cancel with nothing paid are taps');
+  t.check(q.map((a) => a.key).join() === 'storecredit:551,price:552:1,price:555:0,cancel:ca-556,short:550,return:ia-547,loss:sr-31,carton:rb-77',
+    'the queue: the truck, then the stopped orders, then the rest, oldest first in each (D-7 · D-3, D-1, D-20, D-12 · D-18, D-16, D-24)');
+  t.check(q.map((a) => Q.dOf(a)).join() === '7,3,1,20,12,18,16,24', 'each ask maps to its D number');
+  t.check(q.map((a) => WD.waited(a.at, b.at)).join() === '25 m,2 h 10,1 h 05,50 m,40 m,3 h,1 h 30,15 m', 'the ages as the boards write them');
+  t.check(Q.askerOf(b, q[0]).name === 'Musa Kiggundu' && Q.askerOf(b, q[1]).name === 'Denis Okello', 'who asked, by display name');
+  t.check(Q.isSlide(q[5]) && Q.isSlide(q[6]) && !Q.isSlide(q[0]) && !Q.isSlide(q[3], b), 'return and write-off are slides; credit and a cancel with nothing paid are taps');
   t.check(Q.byAsker(b, q).map((g) => `${g.group}${g.count}`).join() === 'sales3,store3,buyer2', 'the queue bar: Sales 3 · Store 3 · Buyer 2');
 
   /* ---- the watch ---- */
@@ -91,7 +91,7 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
 
   /* ---- later moments ---- */
   const m = await demo('?demo&at=1005').snapshot();
-  t.check(Q.queue(m).map((a) => a.key).join() === 'bill:561,price:562:0' && m.done.length === 10, '10:05: two can\'t bill themselves; the eight are in Today\'s answers');
+  t.check(Q.queue(m).map((a) => a.key).join() === 'price:562:0,bill:561' && m.done.length === 10, '10:05: a price to set stops #0562, so it goes before #0561\'s older bill; the eight are in Today\'s answers');
   t.check((await demo('?demo&state=empty').snapshot()).asks.length === 0, 'empty: nothing waits');
   {
     // Kevin, 24 Dec 2026: the chips cover their other orders not billed yet too.
