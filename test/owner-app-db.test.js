@@ -101,7 +101,7 @@ async function theDay({ db, j, log }) {
 (async () => {
   same(D.build(conn, OLD, '0203'), [], 'every migration before 0203 is in');
   const psql = (...a) => { const r = spawnSync('psql', [...a, '-qAt', '-v', 'ON_ERROR_STOP=1'], { encoding: 'utf8' }); return r.status === 0 ? '' : r.stderr; };
-  same([psql(conn, '-c', `create database ${NEW} template ${OLD}`), psql(`${conn} dbname=${NEW}`, '-f', here('..', 'supabase', 'migrations', '0203_owner_app.sql'))], ['', ''], 'and 0203, on a copy of it');
+  same([psql(conn, '-c', `create database ${NEW} template ${OLD}`), psql(`${conn} dbname=${NEW}`, '-f', here('..', 'supabase', 'migrations', '0203_owner_app.sql')), psql(`${conn} dbname=${NEW}`, '-f', here('..', 'supabase', 'migrations', '0204_owner_round_one.sql'))], ['', '', ''], 'and 0203 and 0204, on a copy of it');
   const kit = { t, same, S, WHO, uid, C, at, lit, theDay, open, ownerSupabase, later: (min = 1) => { clock += min * 60e3; }, now: () => clock };
   await require('./_owner-app-says')({ ...kit, NEW });
   await require('./_owner-app-old')({ ...kit, OLD });

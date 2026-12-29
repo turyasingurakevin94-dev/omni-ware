@@ -245,7 +245,7 @@ module.exports = async ({ t, same, S, WHO, uid, C, at, lit, theDay, open, ownerS
   await refused('A phone too short', hire({ id: 'W8', phone: '12' }), 'That phone number does not look right.');
   await refused('Somebody gone', hire({ id: 'W99', pay: 5 }), 'That person is no longer on the team.');
   // What the database would say in its own language is said in ours.
-  await refused('A login with no staff record', hire({ id: 'user:' + WHO.ADMIN, off: true }), 'This login has no staff record');
+  await refused('An admin with no staff record', hire({ id: 'user:' + WHO.ADMIN, off: true }), 'An owner is not changed here.');
   await refused('A broken id', { do: 'stepIn', actId: 'not-an-id', value: null }, 'The books did not take it');
   await refused('A figure that is no figure', { do: 'setNumber', set: 'priceReview', value: { perDay: 'x' } }, 'Prices a day is a whole number, 1 to 200.');
 

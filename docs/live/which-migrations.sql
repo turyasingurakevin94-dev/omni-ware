@@ -814,7 +814,11 @@ with m(no, migration, kind, name, col) as (values
   ('0203', '0203_owner_app', 'trigger', 'collection_trips_ow_owner_job', ''),
   ('0203', '0203_owner_app', 'trigger', 'push_outbox_ow_owner_held', ''),
   ('0203', '0203_owner_app', 'trigger', 'push_outbox_ow_owner_once', ''),
-  ('0203', '0203_owner_app', 'column', 'decision_log', 'act_id')
+  ('0203', '0203_owner_app', 'column', 'decision_log', 'act_id'),
+  ('0204', '0204_owner_round_one', 'function', 'ow_is_handle', ''),
+  ('0204', '0204_owner_round_one', 'function', 'decision_log_ow_real_name', ''),
+  ('0204', '0204_owner_round_one', 'function', 'owner_save_login', ''),
+  ('0204', '0204_owner_round_one', 'trigger', 'decision_log_ow_real_name', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

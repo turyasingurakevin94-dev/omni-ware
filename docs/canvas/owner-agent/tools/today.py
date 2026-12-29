@@ -144,8 +144,8 @@ s4 = k.states({
     "sending": p.alerts() + p.signout("busy", "Signing out"), "success": k.empty("lock", "Signed out", "the sign-in page opens"),
     "error": p.alerts() + k.banner("Not signed out", "You are still signed in", "bad", "alert") + p.signout(t="Try again"),
     "offline": p.alerts() + k.banner("No signal", "Sign out still works", "warn", "wifi") + p.signout(),
-    "empty": p.alerts(False, "Off on this phone", k.pill("Turn on", "line", "", extra=p.TIGHT)) + p.alerts(False, "Only in the phone app", k.chip("Off", "warn"))},
-    {"default": "tap a face: 1 · sign out: 1 more", "pressed": "one tap, no second question", "disabled": "said with no signal, not sent yet", "error": "nothing lost", "offline": "nothing waits to be sent", "empty": "in the phone app · in a browser"})
+    "empty": p.myname("") + p.alerts(False, "Off on this phone", k.pill("Turn on", "line", "", extra=p.TIGHT)) + p.alerts(False, "Only in the phone app", k.chip("Off", "warn"))},
+    {"default": "tap a face: 1 · sign out: 1 more", "pressed": "one tap, no second question", "disabled": "said with no signal, not sent yet", "error": "nothing lost", "offline": "nothing waits to be sent", "empty": "no name yet · in the phone app · in a browser"})
 
 # ── the board ────────────────────────────────────────────────────────────────
 AS = "18:40"

@@ -78,6 +78,24 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     t.check(Object.keys(T.TASKS).every((x) => doc.includes('`' + x + '`')), 'and every word a task in docs/decision-rights.md');
   }
 
+  /* ---- round 1 (docs/audit/owner/ROUND-1.md) ---- */
+  {
+    const M = require(path.join(ROOT, 'src/apps/owner/team/rules.ts')), L = '2026-10-17', on = (day, hm, more = {}) => ({ ...acts.find((a) => a.id === '28'), id: day + hm, day, at: C('time.ts').at(day, hm), ...more });
+    const morning = C('time.ts').at(L, '09:00'), with_ = (...l) => ({ ...b, log: { ...b.log, acts: l } });
+    const x = with_(on('2026-10-16', '18:59'), on('2026-10-16', '19:58'), on('2026-10-16', '20:10', { why: null }), on(L, '08:30', { why: null }));
+    eq([R.freshActs(x, morning).map((a) => a.id), R.decidedSays(x, morning).word, R.lookDay(x, morning)], [['2026-10-1619:58', L + '08:30'], '1 stands out', '2026-10-16'], 'OWN-005: what stood out after last evening’s summary is still there in the morning');
+    eq(R.freshActs(with_(on(L, '19:30')), C('time.ts').at('2026-10-19', '09:00')).length, 1, 'and Saturday night’s on a Monday');
+    eq([R.lookDay(with_(on(L, '08:00'), on('2026-10-16', '19:58')), morning), R.lookDay(with_(), morning)], [L, L], 'Decided opens today when today has something, or nothing has');
+    const nums = (n) => Object.fromEntries(M.numbersOf({ ...b, numbers: { ...b.numbers, ...n } }).map((y) => [y.key, y])), n = nums({ prices: 20, markup: null });
+    eq([n.markup.opts.map((o) => o.word), n.markup.at, n.markup.word, n.markup.say(0).value.wholesaleValue], [['None', '20%', '25%', '27%', '30%'], 0, 'None', 0], 'OWN-006: the shop’s markup can go back to None');
+    eq([M.numberBad(n.prices, 20), M.numberBad(n.prices, 201), M.numberBad(n.hold, 0), M.numberBad(n.hold, 365), n.summary.most], [null, '1 to 200', '1 to 200'.replace('200', '365'), null, null], 'any whole number the database takes can be typed; the hour is picked');
+    const p = { ...R.personOf(b, 'RN'), id: 'ST009', userId: 'login-9' };
+    eq([R.personOf({ people: [p] }, 'user:login-9')?.id, R.personOf({ people: [p] }, 'user:other')], ['ST009', null], 'OWN-001: the page open on a login finds them once they have a record');
+    eq([actOf({ id: 1, kind: 30, title: 'joseph94, for a trip', answered: { id: 2, by: 'joseph94', now: 'x' } }).title, actOf({ id: 1, answered: { id: 2, by: 'joseph94', now: 'x' } }).answered.by, actOf({ id: 1, title: 'Moses, for a trip' }).title], ['The owner, for a trip', 'The owner', 'Moses, for a trip'], 'OWN-002: a handle in an old line is never shown');
+    const d = demo(); await d.say({ do: 'setMyName', name: 'Joseph Sample', key: 'n1' });
+    eq([R.meOf(await d.books()).first, await refused(d.say({ do: 'setMyName', name: 'joseph94', key: 'n2' }), 'Use your name, not your login'), waits({ do: 'setMyName', name: 'x' })], ['Joseph', true, false], 'the owner’s own name');
+  }
+
   /* ---- the writes ---- */
   {
     const d = demo(), say = async (s, key) => { await d.say({ ...s, key: key || JSON.stringify(s) }); return d.books(); };

@@ -4,9 +4,10 @@
  * seller; and who decided how many. It counts what happened, never what waits.
  */
 import type { JSX } from 'preact';
-import { actsOn, byPerson, decided, decidedSays, hm, looksWith, meOf, moneySays, openOrders, ordersSay, ring, shares, stages, stuckOrders, TOP, worthALook } from '../../../core/owner/rules.ts';
+import { actsOn, byPerson, decided, decidedSays, freshActs, hm, lookDay, looksWith, meOf, moneySays, openOrders, ordersSay, ring, shares, stages, stuckOrders, TOP, worthALook } from '../../../core/owner/rules.ts';
 import type { OwnerBooks } from '../../../core/owner/types.ts';
 import { money } from '../../../core/money.ts';
+import { roleName } from '../../../core/supabase/rows.ts';
 import { dayOf, greeting, monthName } from '../../../core/time.ts';
 import type { Stage } from '../../../core/types.ts';
 import { cx } from '../../../ui/util.tsx';
@@ -60,19 +61,20 @@ function Deciders(p: { b: OwnerBooks }): JSX.Element | null {
 export function Today(): JSX.Element {
   const b = books.value, t = now.value;
   if (!b) return <main><Hero title={greeting(t)}><Verdicts items={['Money', 'Orders', 'Decided'].map((name) => ({ name, word: '–', sub: '–', tone: 'none' as const, on: () => undefined }))} /></Hero><div class="own-page"><ShopBands /></div></main>;
-  const me = meOf(b), all = worthALook(b, t), first = all.filter((x) => x.kind !== 'act'), d = decidedSays(b, t), acts = looksWith(actsOn(b, dayOf(t)), justNow());
+  const me = meOf(b), all = worthALook(b, t), first = all.filter((x) => x.kind !== 'act'), d = decidedSays(b, t), acts = looksWith(freshActs(b, t), justNow());
   const calm = quiet(all) && !justNow(), more = all.length > TOP, off = !online.value && asOf.value != null;
+  const toLog = () => { const day = lookDay(b, t); nav.tab('log'); nav.replace('log', day === dayOf(t) ? {} : { day }); };
   return (
     <main>
-      <Hero title={`${greeting(t)}${me ? `, ${me.first}` : ''}`}>
+      <Hero title={`${greeting(t)}${me && me.name !== roleName('owner') ? `, ${me.first}` : ''}`}>
         <Goal />
-        <Verdicts items={[{ name: 'Money', ...moneySays(b, t), on: () => nav.push('today/money') }, { name: 'Orders', ...ordersSay(b, t), on: () => nav.push('today/orders') }, { name: 'Decided', ...d, on: () => nav.tab('log') }]} />
+        <Verdicts items={[{ name: 'Money', ...moneySays(b, t), on: () => nav.push('today/money') }, { name: 'Orders', ...ordersSay(b, t), on: () => nav.push('today/orders') }, { name: 'Decided', ...d, on: toLog }]} />
       </Hero>
       <div class={cx('own-page ow-u-today', calm && 'calm')}>
         {/* The pill beside the date says No signal already. */}
         {off ? <Band tone="warn" title={`As of ${hm(asOf.value as number)}`} /> : <ShopBands />}
         {!all.length && !acts.length ? <Empty icon="check" title="All as usual" sub={`${d.n} decided`} />
-          : off ? null : more ? <Sec title="Worth a look" right={all.length} label={`${all.length} worth a look, open`} on={() => (first.length > TOP ? nav.push('today/orders') : nav.tab('log'))} /> : <Sec title="Worth a look" right={lookCount(all)} />}
+          : off ? null : more ? <Sec title="Worth a look" right={all.length} label={`${all.length} worth a look, open`} on={() => (first.length > TOP ? nav.push('today/orders') : toLog())} /> : <Sec title="Worth a look" right={lookCount(all)} />}
         {first.slice(0, TOP).map((x) => (x.kind === 'day' ? <OpenDayCard key="day" look={x} /> : x.kind === 'order' ? <StuckCard key={x.o.id} look={x} /> : null))}
         <Looks acts={acts} most={Math.max(0, TOP - first.length)} />
         {calm && b.sales.sellers.length ? <Sales b={b} /> : b.orders.length ? <OnTheMove b={b} /> : null}

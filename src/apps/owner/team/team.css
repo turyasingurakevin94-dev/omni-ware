@@ -9,6 +9,8 @@
 .ow-u-team .open .line { margin-top: 8px; min-height: 44px; display: flex; align-items: center; gap: 8px; } .ow-u-team .open .line i { flex: 1; } .ow-u-team .open .line .own-tell { margin-top: 0; } .ow-u-team .open .own-band { margin-top: 10px; } .ow-u-team .open .own-pill { margin: 0; }
 .ow-u-team .halves { display: flex; gap: 8px; } .ow-u-team .halves button { flex: 1 1 auto; height: 50px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 8px; } .ow-u-team .halves button:active { background: var(--tile); }
 
+.ow-u-team .own-pick > .own-pill { margin-top: 10px; } .ow-u-team-another { margin-top: 10px; } .ow-u-team-another .own-field { padding-right: 8px; }
+
 /* Save a copy, on the tab and large on 7 */
 .own-card.ow-u-team-copy { padding: 7px 8px 7px 10px; } .ow-u-team-copy > div:first-child { display: flex; align-items: center; gap: 10px; } .ow-u-team-copy > div:first-child > span:not(.own-tile) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-u-team-copy b { font-size: 15px; font-weight: 700; } .ow-u-team-copy small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ow-u-team-copy small.none { font-weight: 700; color: var(--warn-ink); }
 .own-card.ow-u-team-copy.big { padding: 14px; } .ow-u-team-copy.big > div:first-child { gap: 12px; } .ow-u-team-copy.big b { font-size: 17px; }

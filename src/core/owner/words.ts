@@ -86,6 +86,7 @@ export function tells(b: OwnerBooks, s: Say): Tells {
       if (s.set === 'digestHour') return { who: [], words: `Evening summary · ${hour(num(s.value))}`, how: 'none' };
       return { who: [], words: 'The desk prints it', how: 'none' };
     case 'setPayments': return { who: ['Agents'], words: `Mobile payments · ${s.on ? 'on' : 'off'}`, how: 'eye' };
+    case 'setMyName': return { who: [], words: `Your name · ${s.name}`, how: 'none' };
     case 'savePerson': {
       const p = s.person, old = p.id ? b.people.find((x) => x.id === p.id) : null, managers = byRole(b, 'manager');
       if (!old) return { who: firsts([...byRole(b, 'accounts'), ...managers]), words: `Hired · ${firstWord(p.name || '')}`, how: 'eye' };

@@ -23,7 +23,11 @@ export { onPace, pace };
 export type Tone = 'good' | 'look' | 'none';
 export interface Verdict { word: string; sub: string; tone: Tone }
 
-export const personOf = (b: Pick<OwnerBooks, 'people'>, id: string | null | undefined): Person | null => (id == null ? null : b.people.find((p) => p.id === id || p.userId === id) || null);
+export const personOf = (b: Pick<OwnerBooks, 'people'>, id: string | null | undefined): Person | null => {
+  // 'user:<login>' until their first change makes a staff record: the page open on them still finds them.
+  const login = id && id.startsWith('user:') ? id.slice(5) : id;
+  return id == null ? null : b.people.find((p) => p.id === id || p.userId === login) || null;
+};
 export const meOf = (b: OwnerBooks): Person | null => personOf(b, b.me);
 
 /* ---- Money ---- */
@@ -93,8 +97,24 @@ export const looks = (acts: Act[]): Act[] => acts.filter(standsOut).sort((x, y) 
 export const asUsual = (acts: Act[]): Act[] => acts.filter((a) => !standsOut(a));
 export const decided = (acts: Act[]): Act[] => acts.filter(COUNTED);
 
-export function decidedSays(b: Pick<OwnerBooks, 'log'>, now: Ms): Verdict & { n: number; out: number } {
-  const acts = actsOn(b, dayOf(now)), n = decided(acts).length, out = looks(acts).length;
+/** When the last evening summary before today went: the last working day's hour. */
+export function lastSummary(b: Pick<OwnerBooks, 'numbers'>, now: Ms): Ms {
+  const y = addDays(dayOf(now), -1), sunday = new Date(y + 'T00:00:00Z').getUTCDay() === 0;
+  return at(sunday ? addDays(y, -1) : y, `${b.numbers.summary}:00`);
+}
+/** Today's, and what stands out from after that summary: no summary told of it, and the owner looks in the morning (OWN-005). */
+export const freshActs = (b: Pick<OwnerBooks, 'log' | 'numbers'>, now: Ms): Act[] => {
+  const today = dayOf(now), from = lastSummary(b, now);
+  return b.log.acts.filter((a) => a.day === today || (a.day < today && a.at >= from && standsOut(a)));
+};
+/** The day of the log Decided opens: today's, or the last with something fresh when today has nothing to look at. */
+export const lookDay = (b: Pick<OwnerBooks, 'log' | 'numbers'>, now: Ms): Day => {
+  const out = looks(freshActs(b, now)).map((a) => a.day).sort();
+  return out[out.length - 1] || dayOf(now);
+};
+
+export function decidedSays(b: Pick<OwnerBooks, 'log' | 'numbers'>, now: Ms): Verdict & { n: number; out: number } {
+  const acts = freshActs(b, now), n = decided(acts).length, out = looks(acts).length;
   if (!n) return { word: 'None', sub: '0', tone: 'none', n, out };
   return out ? { word: `${out} ${out === 1 ? 'stands' : 'stand'} out`, sub: `of ${n}`, tone: 'look', n, out } : { word: 'All as usual', sub: n < 10 ? `${n} so far` : `${n} decided`, tone: 'good', n, out };
 }
@@ -133,7 +153,7 @@ export function worthALook(b: OwnerBooks, now: Ms): Look[] {
   return [
     ...(day ? [{ kind: 'day' as const, day, cash: dayCash(b, day), call: close }] : []),
     ...stuckOrders(b, now).map((x) => ({ kind: 'order' as const, ...x, call: personOf(b, x.o.holder) })),
-    ...looks(actsOn(b, dayOf(now))).map((act) => ({ kind: 'act' as const, act })),
+    ...looks(freshActs(b, now)).map((act) => ({ kind: 'act' as const, act })),
   ];
 }
 

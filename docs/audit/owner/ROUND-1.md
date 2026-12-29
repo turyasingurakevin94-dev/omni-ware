@@ -1,6 +1,6 @@
 # Owner · Round 1: interface and core workflows, live
 
-Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`, main at `5019ebad`), as the owner on "Omni-ware (old records)", at 360 px wide in desktop Chrome. Writes were read back in the database. Nothing here is fixed yet.
+Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`, main at `5019ebad`), as the owner on "Omni-ware (old records)", at 360 px wide in desktop Chrome. Writes were read back in the database. OWN-001 to 006, 008 and 011 are fixed on `claude/owner-round-1`, not live yet.
 
 ## Works (do not regress)
 
@@ -16,6 +16,21 @@ Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`,
 | "Sold December 0" | agrees with the database: no order is invoiced in December |
 
 Not tested: Delete for good, Hire, Save a copy, the Mobile payments switch, saving a goal, pay, phone or role, the limit sheet, a reload during Undo, 320 px, a real phone, pushes arriving.
+
+## Fixed, on the branch `claude/owner-round-1`
+
+| ID | What was built |
+|---|---|
+| OWN-001 | `0204 owner_save_login`: the first change makes their staff record, with their own name and the job their login has; then it is anybody's change. Test: `owner-round-one-db` |
+| OWN-002 | `0204 ow_is_handle`: a login handle is in no push and no new log line, whoever writes it; older lines are shown without it. You has Your name (`set_my_name`, there since 0164) |
+| OWN-003 | `team/person.tsx`: every job keeps the place it had when the page opened |
+| OWN-004 | `0204 ow_act_step`: the owner's own later change counts as one. An older decision whose value happens to stand again can still be put back: what it says is true |
+| OWN-005 | `core/owner/rules.ts freshActs`: today's, and what stood out after the last working day's summary; Decided opens that day. The two missed on 28 Dec were at 19:58 and 23:03. The next evening's summary still counts its own day only |
+| OWN-006 | Another value (prices 1 to 200, markup 1 to 200%, hold 1 to 365 days), and None for the shop's markup |
+| OWN-008 | Faces wrap six a row, "+10" past two rows; a long name is cut with dots, never printed over the next |
+| OWN-011 | No name yet: "Good morning" alone |
+
+Seen at 320 px, not fixed: figures in Today's top run to the edge. The shop's phones are 360.
 
 ## Serious
 

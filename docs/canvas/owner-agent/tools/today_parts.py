@@ -207,6 +207,13 @@ def alerts(on=True, sub="Evening summary · 19:00", right=None):
     return card(row(k.tile("bell", "good" if on else "warn", 40), grow(txt("Alerts", 15, 700), txt(sub, 12, 600, SOFT), gap=2), right or k.chip("On", "good", "check"), gap=12), extra="min-height: 68px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center")
 
 
+def myname(name="Joseph Mukasa"):
+    """What every phone and the log call the owner. With none yet it is an open line: a login is never a name."""
+    if not name:
+        return f'<div style="height: 52px; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 14px; background: #fff; display: flex; align-items: center; gap: 8px; padding: 0 3px 0 12px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: {FAINT}">Your name</span>{k.pill("Save", "off")}</div>'
+    return card(row(k.tile("user", "plain", 40), grow(txt("Your name", 15, 700), txt(name, 12, 600, SOFT), gap=2), k.pill("Change", "line", "edit"), gap=12), extra="min-height: 68px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center")
+
+
 def signout(state="line", t="Sign out"):
     """Outlined, never red: red is only for deleting for good."""
     st = {"line": f"background: #fff; color: {INK}; border: 1.5px solid {NAVY}", "pressed": "background: #0B1224; color: #fff; border: 1.5px solid #0B1224; transform: scale(.98); box-shadow: 0 0 0 4px rgba(22,32,60,.16)",
@@ -216,9 +223,9 @@ def signout(state="line", t="Sign out"):
 
 
 def you(under):
-    """Low over the page it was opened from: three things need no more room."""
+    """Low over the page it was opened from: four things need no more room."""
     return (f'{under}<div style="position: absolute; inset: 0; background: rgba(12,19,38,.72)"></div><div style="position: absolute; left: 0; right: 0; bottom: 0; background: {k.BG}; border-radius: 26px 26px 0 0">{you_head()}'
-            f'<div style="padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px">{alerts()}{signout()}</div></div>')
+            f'<div style="padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px">{myname()}{alerts()}{signout()}</div></div>')
 
 
 # ── board furniture ──────────────────────────────────────────────────────────

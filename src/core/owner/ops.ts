@@ -3,7 +3,7 @@
  * thing said before the server has it (the Undo, "Not sent yet"). The real books do their own (§2).
  */
 import { dataError } from '../datasource.ts';
-import { firstWord, initials, phone9, tintFor } from '../names.ts';
+import { firstWord, initials, looksHandle, phone9, tintFor } from '../names.ts';
 import { dayOf, monthOf } from '../time.ts';
 import type { Ms } from '../types.ts';
 import type { Act, Json, Markup, NumberKey, OwnerBooks, PresetKey, Say } from './types.ts';
@@ -22,6 +22,7 @@ export function scopeOf(s: Say): string {
     case 'setHold': return 'set:hold';
     case 'setGoal': return 'goal:' + monthOf(s.month);
     case 'setPayments': return 'set:payments';
+    case 'setMyName': return 'me:name';
     case 'savePerson': return s.person.id ? `person:${s.person.id}:${Object.keys(s.person).filter((k) => k !== 'id').sort().join()}` : 'hire:' + (s.person.phone || s.person.name || '');
   }
 }
@@ -71,6 +72,12 @@ export function apply(b: OwnerBooks, s: Say, at: Ms, answer = true): void {
       if (b.setup.mobile === 'test') return no('Test keys only');
       b.setup.mobile = s.on;
       return;
+    case 'setMyName': {
+      const me = b.people.find((p) => p.id === b.me), name = s.name.trim();
+      if (name.length < 2 || name.length > 60 || looksHandle(name)) return no('Use your name, not your login');
+      if (me) Object.assign(me, { name, first: firstWord(name), initials: initials(name) });
+      return;
+    }
     case 'savePerson': {
       const { id, ...p } = s.person;
       if (p.pay != null && !(p.pay >= 0)) return no('Pay is a figure, zero or more');

@@ -65,7 +65,7 @@ An act that was put back no longer stands out.
 
 | App's name | Function | Arguments | Does | Hears (`owner.changed`) |
 |---|---|---|---|---|
-| `stepIn` | `owner_step_in` | `p_log_id uuid`, `p_value jsonb default null`, `p_key` | puts the act's before back, or sets `p_value`, through the role's own function: `set_product_markup`, `set_shop_preset`, `set_person_goal`, `hold_restock_buy`, `set_prices_per_day`, and for a limit the new `ow_set_limit` below. Refuses if the value has been changed since by somebody else ("Ruth has changed it since: now 22%"), or the act was already answered | who decided it; also the salesperson (limit, goal) or the Buyer (restock) |
+| `stepIn` | `owner_step_in` | `p_log_id uuid`, `p_value jsonb default null`, `p_key` | puts the act's before back, or sets `p_value`, through the role's own function: `set_product_markup`, `set_shop_preset`, `set_person_goal`, `hold_restock_buy`, `set_prices_per_day`, and for a limit the new `ow_set_limit` below. Refuses if the value has been changed since, by anybody, the owner included (0204; "Ruth has changed it since: now 22%"), or the act was already answered | who decided it; also the salesperson (limit, goal) or the Buyer (restock) |
 | (inside) | `ow_set_limit` | shop, customer, `{limit, terms}` | writes the limit and terms, logs it whoever does it, calls `tell_customer_change` | |
 | `setTask` | `owner_set_task` | `p_shop_id`, `p_role`, `p_task`, `p_on`, `p_key` | as 0127 | everyone in that role |
 | `setNumber` | `owner_set_preset` | as 0127, then `p_key_once` | `priceReview`, `digestHour`, receipt lines, `categories` | prices a day: Sourcing, if it holds `price.confirm` (not the Buyer) |
@@ -73,6 +73,8 @@ An act that was put back no longer stands out.
 | `setGoal` | `owner_set_goal` | `p_shop_id`, `p_month date`, `p_amount numeric`, `p_key` | the shop's goal for that month (`manager_notes`, as the old app writes it), logged | `goal.set` holders |
 | `setPayments` | (the table, by policy 0022) | `on` | `shop_payment_providers.enabled` of the shop's live keys (`environment` `production`); off turns every one off. The app never reads the keys. No keys: "Add the keys on the desk". No live ones: "Test keys only", and it stays off. One `setup.set` line in `decision_log` a provider moved | nobody; the agents see it |
 | `savePerson` | `owner_save_person` | `p_shop_id`, `p_person jsonb` {id?, name, phone, role, pay, off}, `p_key` | hires (no id) or changes one person; one log line a change | pay: `payroll.run` holders. Role or day off: that person and the Manager. Hired: Accounts and the Manager see it, no push |
+| `savePerson`, for `user:<login>` | `owner_save_login` (0204) | as `owner_save_person` | somebody with a login and no staff record: makes the record (their own name, else their job's word; the job their login has), then the same change. Never an owner or admin | as above |
+| `setMyName` | `set_my_name` (0164) | `p_shop`, `p_name` | the owner's own name, from You. A login handle is refused on the phone | nobody |
 | `deleteCheck` | `delete_check` | `p_shop_id`, `p_kind` ('customer', 'supplier', 'product'), `p_id` | reads only: `{name, ok, why, owes, goes: [], stays: [], checks: [{words, sub, ok}], sees: [{id, name}]}`. `checks`: each thing looked at (`None on the shelf` / `None on its way`, `Still owes` / the sum, `2 open orders` / their numbers); `sub` may be null. `sees`: who will no longer find it on their list (customer: Sales, Accounts, the Manager; supplier: the Buyer, Sourcing, Accounts; item: Sales, Sourcing). `owes` is the sum either way, `why` says whose | nobody |
 | `deleteForGood` | `delete_for_good` | `p_shop_id`, `p_kind`, `p_id`, `p_name text`, `p_key` | the same checks again, `p_name` must equal the full name, one row deleted, logged (`delete.good`, governance) | nobody; it is not on the list any more |
 
@@ -105,6 +107,8 @@ One kind, never to an owner. Title `{Owner} put it back` · `{Owner} changed it`
 Before the tap the app shows the same words and the same people (`tells`, `src/core/owner/words.ts`): only people with a login are named, because nobody else gets a push. A job is called what `ow_task_word` calls it. `test/owner-app-db.test.js` holds the two together.
 
 A person may read a log line that answers one of their own (`steps_in`), so their app can show it.
+
+A login handle ("grace2", an address) is never a name, in a push or in the log (0204 `ow_is_handle`, the rule of `looksHandle`): the owner without a name is "The owner".
 
 **The evening summary** (`ow_owner_digest`, `owner.digest`): one push a day, at the owner's hour. Title `Closed · 5,000 short · Orders moving` (or `Not closed`, `1 order stuck`); body `7 stand out` then the first of them, `Markup · Cement 50 kg · 25% → 20%`. Nothing stands out and all is well: `All as usual` / `24 decided`. Nothing decided and nothing sold: no push. It counts acts.
 
@@ -142,7 +146,8 @@ The Owner app works nothing out that another app already does:
 New, in `src/core/owner/`:
 - **Money** says, in this order: `Not closed` (the last working day is not closed by 08:00) · `5,000 short` / `3,000 over` (the last close, any one account) · `All right`.
 - **Orders** says `1 stuck` when an order is past its stage limit, else `Moving`; with how many are open.
-- **Decided** says `7 stand out`, else `All as usual`.
+- **Decided** says `7 stand out`, else `All as usual`. It counts today, and what stands out from after the last working day's evening summary: no summary told of it. Its tap opens that day when today has nothing to look at.
+- **A number** opens on its usual values, None for the shop's markup, and Another value: 1 to 200 prices, 1 to 200%, 1 to 365 days. The hour is only picked.
 - **Pace** = the goal × days gone ÷ days in the month, counting today.
 - **Worth a look on Today**: an unclosed day and stuck orders first, then acts by `score`; three at most.
 - **Only you can now**: a task no other role in the shop still holds, by `role_tasks`, `shop_task_off` and who is in the team.

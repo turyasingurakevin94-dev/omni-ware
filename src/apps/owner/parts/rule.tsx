@@ -9,6 +9,7 @@
  *   <Field icon="person" label="Name" value={…} onInput={…} />
  */
 import type { ComponentChildren, JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import type { Person } from '../../../core/owner/types.ts';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
@@ -29,8 +30,11 @@ export function PickNumber<T extends string | number>(p: { icon: MarkName; name:
     </Card>
   );
 }
+/** More than a row of faces wraps, six a row; past two rows the rest wait behind "+10", so the numbers stay near. */
+const ROW = 6, FACES = 2 * ROW;
 export function TeamCard(p: { word: string; people: Person[] }): JSX.Element {
-  return <div class="own-team" style={{ flex: `${p.people.length} 1 0` }}><span>{p.word}</span><div>{p.people.map((x) => <button type="button" key={x.id} class={x.off ? 'off' : undefined} aria-label={x.off ? `${x.name}, off today` : x.name} onClick={() => nav.push('team/person', { id: x.id })}><Face who={x} size={40} /><b>{x.first}</b></button>)}</div></div>;
+  const [all, setAll] = useState(false), many = p.people.length > ROW, shown = all || p.people.length <= FACES ? p.people : p.people.slice(0, FACES - 1), rest = p.people.length - shown.length;
+  return <div class={cx('own-team', many && 'many')} style={{ flex: `${p.people.length} 1 0` }}><span>{p.word}</span><div>{shown.map((x) => <button type="button" key={x.id} class={x.off ? 'off' : undefined} aria-label={x.off ? `${x.name}, off today` : x.name} onClick={() => nav.push('team/person', { id: x.id })}><Face who={x} size={40} /><b>{x.first}</b></button>)}{rest > 0 && <button type="button" class="rest" aria-label={`${rest} more in ${p.word}`} onClick={() => setAll(true)}><i class="mono">{`+${rest}`}</i><b>More</b></button>}</div></div>;
 }
 export function Switch(p: { label: string; on: boolean; off?: boolean; busy?: boolean; onChange: (on: boolean) => void }): JSX.Element {
   return <button type="button" class="own-switch" role="switch" aria-checked={p.on} aria-label={p.label} aria-busy={p.busy || undefined} disabled={p.off || p.busy} onClick={() => p.onChange(!p.on)}><span><i>{p.busy && <Mark name="spin" size={14} stroke={2.6} />}</i></span></button>;

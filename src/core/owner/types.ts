@@ -150,6 +150,8 @@ export type Say =
   | { do: 'setGoal'; month: Day; amount: UGX }
   /** Only for a shop that has its keys already. */
   | { do: 'setPayments'; on: boolean }
+  /** The owner's own, as every phone and the log says it. */
+  | { do: 'setMyName'; name: string }
   | { do: 'savePerson'; person: PersonIn };
 export type Said = Say & { key: string };
 

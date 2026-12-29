@@ -93,13 +93,16 @@ function PhoneEdit(p: { b: OwnerBooks; who: Person; onDone: () => void }): JSX.E
 }
 
 export function PersonPage(p: { params: Params }): JSX.Element | null {
-  const b = books.value, who = b && personOf(b, String(p.params.id)), [open, setOpen] = useState(''), rest = useRef<{ role: string; tasks: Set<string> } | null>(null);
+  const b = books.value, who = b && personOf(b, String(p.params.id)), [open, setOpen] = useState(''), rest = useRef<{ role: string; tasks: Set<string>; order: string[] } | null>(null);
   if (!b) return null;
   if (!who) return <Paper><header class="ow-u-team-title"><h1>Team & rules</h1><button type="button" class="own-round" aria-label="Close" onClick={() => nav.back()}><Mark name="close" size={20} /></button></header><Empty icon="people" title="Not in the team any more" /></Paper>;
   const j = jobsOf(b, who, now.value), all = [...j.groups.flatMap((g) => g.jobs), ...j.rest];
   // A job stays where it was when the page opened, whatever its switch says.
-  if (!rest.current || rest.current.role !== who.role) rest.current = { role: who.role, tasks: new Set(j.rest.map((x) => x.task)) };
-  const still = rest.current.tasks, used = all.filter((x) => !still.has(x.task)), idle = all.filter((x) => still.has(x.task));
+  if (!rest.current || rest.current.role !== who.role) rest.current = { role: who.role, tasks: new Set(j.rest.map((x) => x.task)), order: all.map((x) => x.task) };
+  const still = rest.current.tasks, order = rest.current.order;
+  // Off sorts first in jobsOf: without this the switch would move from under the thumb, and the next tap hit another job.
+  all.sort((x, y) => order.indexOf(x.task) - order.indexOf(y.task));
+  const used = all.filter((x) => !still.has(x.task)), idle = all.filter((x) => still.has(x.task));
   const acts = actsBy(b, actsOn(b, dayOf(now.value)), who.id), out = looks(acts).length, payer = holdersOf(b, 'payroll.run')[0], many = b.people.filter((x) => loginRole(x.role) === loginRole(who.role));
   const toggle = (k: string) => setOpen(open === k ? '' : k), day = saidOn(`person:${who.id}:off`);
   const setOff = (off: boolean) => flip({ do: 'savePerson', person: { id: who.id, off } }, off ? 'Off today' : 'At work');

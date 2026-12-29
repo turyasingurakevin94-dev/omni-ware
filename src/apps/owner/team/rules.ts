@@ -22,21 +22,26 @@ export function cardRows<T extends { people: unknown[] }>(cards: T[]): T[][] {
 }
 
 /* ---- the numbers ---- */
-export interface Num { key: Exclude<NumberKey, 'goal'>; name: string; word: string; at: number | null; opts: { id: number; word: string }[]; say: (v: number) => Say; wordOf: (v: number) => string }
+export interface Num { key: Exclude<NumberKey, 'goal'>; name: string; word: string; at: number | null; opts: { id: number; word: string }[]; say: (v: number) => Say; wordOf: (v: number) => string; /** The most one typed can be; null: only the hours shown. */ most: number | null }
+/** Why a typed number can't be it; null: it can. */
+export const numberBad = (n: Num, v: number): string | null => (n.most == null || (Number.isInteger(v) && v >= 1 && v <= n.most) ? null : `1 to ${n.most}`);
+const MOST: Record<Num['key'], number | null> = { prices: 200, markup: 200, hold: 365, summary: null };
 /** The usual values, with the one it is at now in its place. */
 const around = (l: number[], now: number | null): number[] => (now == null || l.includes(now) ? l : [...l, now].sort((x, y) => x - y));
 /** A hold that is off. */
 const OFF = 0;
+/** No markup of the shop's own: each item's stands. */
+const NONE = 0;
 export function numbersOf(b: OwnerBooks): Num[] {
   const n = b.numbers, m = n.markup, percent = m ? (m.wholesaleType === 'percent' ? m.wholesaleValue : null) : 0;
-  const num = (key: Num['key'], name: string, word: string, at: number | null, l: number[], short: (v: number) => string, wordOf: (v: number) => string, say: Num['say']): Num => ({ key, name, word, at, opts: around(l, at).map((id) => ({ id, word: short(id) })), say, wordOf });
+  const num = (key: Num['key'], name: string, word: string, at: number | null, l: number[], short: (v: number) => string, wordOf: (v: number) => string, say: Num['say']): Num => ({ key, name, word, at, opts: around(l, at).map((id) => ({ id, word: short(id) })), say, wordOf, most: MOST[key] });
   return [
     num('prices', 'Prices a day', String(n.prices), n.prices, [4, 6, 8, 10], String, String, (v) => ({ do: 'setNumber', set: 'priceReview', value: { perDay: v } })),
     // The retail markup stays as it is: the shop's one number is what Sales sells at.
-    num('markup', 'Shop’s markup', markupWord(m), percent, [20, 25, 27, 30].filter((v) => v > 0), pct, (v) => (v ? pct(v) : 'None'), (v) => ({ do: 'setMarkup', value: { retailType: 'percent', retailValue: 0, ...(m || {}), wholesaleType: 'percent', wholesaleValue: v } })),
+    num('markup', 'Shop’s markup', markupWord(m), percent, [NONE, 20, 25, 27, 30], (v) => (v ? pct(v) : 'None'), (v) => (v ? pct(v) : 'None'), (v) => ({ do: 'setMarkup', value: { retailType: 'percent', retailValue: 0, ...(m || {}), wholesaleType: 'percent', wholesaleValue: v } })),
     num('hold', 'Hold credit after', n.hold.on ? days(n.hold.days) : 'Off', n.hold.on ? n.hold.days : OFF, [14, 21, 30, OFF], (v) => (v === OFF ? 'Off' : String(v)), (v) => (v === OFF ? 'Off' : days(v)), (v) => ({ do: 'setHold', value: v === OFF ? { days: n.hold.days, on: false } : { days: v, on: true } })),
     num('summary', 'Evening summary', hour(n.summary), n.summary, [18, 19, 20, 21], hour, hour, (v) => ({ do: 'setNumber', set: 'digestHour', value: v })),
-  ].map((x) => (x.key === 'hold' ? { ...x, opts: [...x.opts.filter((o) => o.id !== OFF), ...x.opts.filter((o) => o.id === OFF)] } : x.key === 'markup' ? { ...x, opts: x.opts.filter((o) => o.id > 0) } : x));
+  ].map((x) => (x.key === 'hold' ? { ...x, opts: [...x.opts.filter((o) => o.id !== OFF), ...x.opts.filter((o) => o.id === OFF)] } : x));
 }
 
 /* ---- the goal ---- */

@@ -3,7 +3,7 @@
  * into acts as §4 says. The words of an older line are the agreed ones (handover.md §1); what stands out is the
  * database's to say, so before 0203 only what is always a policy change does.
  */
-import { orderNo } from '../../names.ts';
+import { looksHandle, orderNo } from '../../names.ts';
 import { whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
 import { ms } from '../../supabase/rows.ts';
@@ -16,6 +16,8 @@ import { isLimit, valueWord } from '../words.ts';
 const str = (v: unknown): string => (v == null ? '' : String(v));
 const orNull = (v: unknown): string | null => (v == null || v === '' ? null : String(v));
 const obj = (v: unknown): Json | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : null);
+/** Lines written before 0204 can carry a login handle: never shown. */
+const called = (n: unknown): string => (looksHandle(str(n)) ? 'The owner' : str(n));
 const PRESETS = ['defaultMarkup', 'creditHold', 'orderStageLimits', 'priceReview'];
 
 /** A logged before or after in the shape the app and the role's function use: the setting itself; a limit as {limit, terms}; a person's goal as {aim, …}. */
@@ -36,10 +38,10 @@ export function actOf(r: Row): Act {
   const ref: Row = r.ref || {}, kind = Number(r.kind) || 0, at = ms(r.at) || 0;
   return {
     id: str(r.id), at, day: str(r.day).slice(0, 10) || dayOf(at), who: { id: orNull(r.who && r.who.id), name: str(r.who && r.who.name), role: str(r.who && r.who.role) },
-    task: str(r.task), kind, word: str(r.word), title: str(r.title), ref: refOf(ref), before: shapeOf(kind, r.before), after: shapeOf(kind, r.after), was: orNull(r.was), now: orNull(r.now),
+    task: str(r.task), kind, word: str(r.word), title: str(r.title).replace(/^\S+(?=, for a trip$)/, called), ref: refOf(ref), before: shapeOf(kind, r.before), after: shapeOf(kind, r.after), was: orNull(r.was), now: orNull(r.now),
     amount: r.amount == null ? null : whole(r.amount), note: orNull(r.note), why: r.why ? { code: r.why.code as WhyCode, words: str(r.why.words) } : null, score: Number(r.score) || 0,
     step: r.step === 'set' ? 'set' : 'call', instead: orNull(r.instead), heard: (Array.isArray(r.heard) ? r.heard : []).map((h: Row) => ({ id: orNull(h.id), name: str(h.name) })),
-    answered: r.answered ? { id: str(r.answered.id), at: ms(r.answered.at) || 0, by: str(r.answered.by && r.answered.by.name != null ? r.answered.by.name : r.answered.by), now: str(r.answered.now) } : null,
+    answered: r.answered ? { id: str(r.answered.id), at: ms(r.answered.at) || 0, by: called(r.answered.by && r.answered.by.name != null ? r.answered.by.name : r.answered.by), now: str(r.answered.now) } : null,
     answers: orNull(r.answers), lines: (Array.isArray(r.lines) ? r.lines : []).map((l: Row) => ({ id: str(l.id), what: str(l.what), amount: l.amount == null ? null : whole(l.amount) })),
   };
 }
