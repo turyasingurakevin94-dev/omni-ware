@@ -134,6 +134,16 @@ Consignment (Accounts); Worker view (Store). The sales desk mode went with them:
 Sales app, a yard login to the Store app. The screens are hidden and refused, not yet deleted
 (`RETIRED_TABS` in `index.html`; `test/console-retired-screens.test.js`).
 
+**Reports only** (review step 8; Kevin, 29 Dec 2026): Order tracking, Invoices, Customers, Debtors, Creditors
+and Inventory. A save made from one of them that would change orders, money, debts, stock or prices is refused
+whole, says which app does the job, and reads the books back (`REPORT_TABS`, `reportOnlyHolds` in `index.html`;
+`test/console-report-screens.test.js`). What those screens send through a database function still goes
+(`invoice_order`, `receive_payment`, `ow_correct_payment`, a customer's portal account). Their action buttons
+are still drawn; taking them off the screens is a drawing for Kevin first.
+
+Kevin, 29 Dec 2026: K1, K2 and K3 are **not now**, so Payroll & rent, Assets & loans and Staff keep saving as
+they did. That is what is left of whole-row saving in the console.
+
 Still in the console, on purpose: Payroll & rent (K2), Assets & loans (K1), Staff (K3), connecting MTN MoMo,
 backup, restore and clear all data, and every report, forecast and the AI manager. The jobs the review's Asks
 1 to 9 name (un-invoice, a customer's portal account, follow-ups and broadcasts, agents' invites and terms,

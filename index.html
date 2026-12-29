@@ -46585,6 +46585,8 @@ async function syncDataToServer(){
   addDiffOps(ops, 'productLinks', 'product_links', 'id', shopId, rows.productLinks);
   addDiffOps(ops, 'briefsSent', 'briefs_sent', 'id', shopId, rows.briefsSent);
   addDiffOps(ops, 'statementsSent', 'statements_sent', 'id', shopId, rows.statementsSent);
+  /* Every table's op is built and none has run: a report screen may refuse the save whole (the settings with it). */
+  if(typeof reportOnlyHolds === 'function' && reportOnlyHolds(ops)) return true;
   addSettingsDiffOp(ops, shopId, rows.settings);
   if(typeof salesDeskFilterOps === 'function') salesDeskFilterOps(ops);
   mergeStockOps(ops, shopId, rows);
@@ -46717,6 +46719,47 @@ function applyRetiredTabs(){
     if(!open) g.style.display = 'none';
   });
   NAV_INDEX = NAV_INDEX.filter(e=> !tabRetired(e.tab));
+}
+/* REPORT SCREENS (the whole-project review, step 8; Kevin, 29 Dec 2026:
+   "reports only"). Orders, bills, customers, who owes and who is owed, and
+   the shelf are read here and changed in the phone apps, each through one
+   database function. A save made from one of these screens that would
+   change the books is refused WHOLE -- never in part: one action here
+   often writes several tables (a payment is a cash line, a debt line and
+   the bill), and half of that in the database is worse than none. The
+   server's copy is then read back, so the screen shows the books as they
+   are. A save that touches none of the books (a photo's fingerprint, the
+   shop's settings) goes through as before, and so does everything the
+   screen sends through a database function. */
+const REPORT_TABS = { 'quote-saved':'Sales, Store or Manager', invoices:'Manager or Accounts', customers:'Sales or Manager',
+  'analytics-debtors':'Sales or Accounts', 'analytics-creditors':'Accounts', inventory:'Store or Manager' };
+const BOOKS_KEYS = ['savedQuotes', 'customers', 'debtLog', 'cashTxns', 'cashDays', 'stock', 'stockLots', 'stockLog', 'purchaseInvoices',
+  'paymentPromises', 'statementsSent', 'collectionTrips', 'supplierCommissions', 'prices', 'suppliers'];
+function reportOnlyTab(tab){ return Object.prototype.hasOwnProperty.call(REPORT_TABS, tab); }
+/* True when this save was refused: every op is dropped, said once, and the
+   books are read back. Called with the ops built and none yet run. */
+let reportHoldReading = false;
+function reportOnlyHolds(ops){
+  /* The read-back saves before it reads (pollForUpdatesNow), and what it
+     would send is exactly what was just refused: it must not go out by
+     that door, whichever screen is open by then. Anything else caught in
+     that half second is named rather than lost quietly. */
+  if(reportHoldReading){
+    if(ops.length && !(typeof currentActiveTab !== 'undefined' && reportOnlyTab(currentActiveTab))) toast('Not saved — the books were being read again. Try once more.', 5000);
+    ops.length = 0;
+    return true;
+  }
+  if(typeof currentActiveTab === 'undefined' || !reportOnlyTab(currentActiveTab)) return false;
+  if(!ops.some(op=> BOOKS_KEYS.includes(op.key))) return false;
+  ops.length = 0;
+  toast(`Not saved — this screen is a report now. Do it in the ${REPORT_TABS[currentActiveTab]} app.`, 6500);
+  reportHoldReading = true;
+  setTimeout(()=>{
+    const done = ()=>{ reportHoldReading = false; };
+    try{ Promise.resolve(typeof pollForUpdatesNow === 'function' ? pollForUpdatesNow({force:true}) : null).then(done, done); }
+    catch(e){ done(); }
+  }, 0);
+  return true;
 }
 let salesDesk = false;
 function salesDeskAllows(tab){ return !salesDesk || SALES_TABS.includes(tab); }
