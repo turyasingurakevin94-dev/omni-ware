@@ -68,11 +68,13 @@ jobs:
         with:
           version: latest
 
+      # --yes: the CLI asks to confirm, and a run has nobody to ask. Pressing
+      # the button, with the names typed, is the yes.
       - name: Deploy
         run: |
           for f in $FUNCTIONS; do
             echo "::group::$f"
-            supabase functions deploy "$f" --project-ref "$LIVE_PROJECT_REF"
+            supabase functions deploy "$f" --project-ref "$LIVE_PROJECT_REF" --yes
             echo "::endgroup::"
           done
 
