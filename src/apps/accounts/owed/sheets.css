@@ -7,7 +7,7 @@
 /* The page ends above a toast (shell.css sits it on the foot): a tap meant for Send never lands on Undo. */
 .ow-frame:has(.ow-toast-b, .ow-toast-error) .ow-a-owed-gap { flex: none; height: 68px; }
 .ow-a-owed-who { display: flex; align-items: center; gap: 10px; }
-.ow-a-owed-who-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-who-t h1 { margin: 0; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-a-owed-who-t small { font-size: 12px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
+.ow-a-owed-who-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-a-owed-who-t h1 { margin: 0; font-size: 17px; line-height: 21px; font-weight: 700; overflow-wrap: anywhere; } .ow-a-owed-who-t small { font-size: 12px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
 .ow-a-owed-round { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #FFFFFF; display: flex; align-items: center; justify-content: center; } .ow-a-owed-round:active { background: rgba(255,255,255,.2); }
 .ow-a-owed-big { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; } .ow-a-owed-big small { font-weight: 600; color: var(--on-navy); } .ow-a-owed-big b { font-weight: 600; letter-spacing: -.02em; }
 .ow-a-owed-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

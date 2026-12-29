@@ -73,7 +73,7 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
     if (!wasOpen.current) return;
     const { [day]: _gone, ...rest } = typedOn.peek();
     typedOn.value = rest;
-    nav.replace('cash/closed', { day });
+    nav.replace('cash/closed', { day, just: true });
   }, [closed]);
 
   const put = (a: Account, v: number | null) => { typedOn.value = { ...typedOn.peek(), [day]: { ...(typedOn.peek()[day] || {}), [a]: v } }; setError(null); };
@@ -142,7 +142,7 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
       <DayHero b={b} day={day} chip={<span class="ax-chip warn"><Mark name="clock" size={13} />Not closed</span>} />
       <div class="ow-a-cash-body">
         {counts}
-        {on == null && before && <ClosedCard c={before} on={() => nav.push('cash/closed', { day: before.day, again: true })} />}
+        {on == null && before && <ClosedCard c={before} on={() => nav.push('cash/closed', { day: before.day })} />}
       </div>
       {dock(false)}
     </main>

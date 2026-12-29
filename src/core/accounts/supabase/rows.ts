@@ -60,7 +60,7 @@ export function lineOfRow(t: Row, ctx: { orders: Map<number, AccountsOrder>; cus
     : s ? s.name : kind === 'cost' || kind === 'asset' ? category : kind === 'gap' ? (isIn ? 'Cash over' : 'Cash short') : named(text) || category;
   return {
     id, day, at: msOf(`${day}T${str(t.time) || '00:00'}:00+03:00`) || msOf(day) || 0, account, amount: (isIn ? 1 : -1) * Math.abs(whole(t.amount)), kind, who,
-    customerId, supplierId: s ? s.id : null, orderId, by: (kind === 'trip' && trip && ctx.buyerOf && ctx.buyerOf.get(stem(trip))) || (t.entered_by ? str(t.entered_by) : null), note: kind === 'cost' || kind === 'other' || kind === 'asset' ? text : '',
+    customerId, supplierId: s ? s.id : null, orderId, by: (kind === 'trip' && trip && ctx.buyerOf && ctx.buyerOf.get(stem(trip))) || (t.entered_by ? str(t.entered_by) : null), note: (kind === 'cost' || kind === 'other' || kind === 'asset') && text !== category ? text : '',
     ref: str(t.ref) || (/ · ref ([A-Za-z0-9._/:-]+)/.exec(text) || [])[1] || '', moveId: kind === 'move' ? 'tr-' + Math.min(id, other) : null, tripId: trip ? stem(trip) : null, category, count: 1,
   };
 }

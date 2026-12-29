@@ -44,7 +44,7 @@ export const ROUTES: Route[] = [
 
   r('cash', 'cash', 'tab', '{ day?, account?, line? }', 'Cash p1 (The book, 16:45) · a line, put right'),
   r('cash/close', 'cash', 'pushed', '{ day? }', 'Cash p2 (The close, 18:05) · p4 (A day not closed, 08:02)'),
-  r('cash/closed', 'cash', 'pushed', '{ day? }', 'Cash p3 (Closed, 18:12) · open a closed day again'),
+  r('cash/closed', 'cash', 'pushed', '{ day?, just?, again? }', 'Cash p3 (Closed, 18:12) · open a closed day again'),
   r('cash/opening', 'cash', 'sheet', '', 'Cash: the opening balance, the first day'),
 ];
 

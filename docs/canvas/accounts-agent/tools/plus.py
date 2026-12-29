@@ -11,7 +11,7 @@ AICON = {"cash": "cash", "momo": "phone", "bank": "bank"}
 SHADE = {"cash": "#FFFFFF", "momo": "#8FA0CC", "bank": "#4F5F8E"}  # one colour per account, as on Today's hero bar
 IN = [("Customer", "people"), ("Loan", "coins"), ("Asset sold", "box"), ("Other", "dots")]  # Owner puts in is inside Other
 OUT = [("Fuel", "fuel"), ("Transport", "truck"), ("Casual", "tool")]  # the three used most, then More
-MORE = [("Airtime", "phone"), ("Power, water", "bolt"), ("Asset", "box"), ("Owner", "user"), ("Other", "dots")]
+MORE = [("Airtime", "phone"), ("Power, water", "bolt"), ("Asset", "box"), ("Owner", "user"), ("Other cost", "dots")]
 MOVE = [("Bank the cash", "cash", "bank"), ("Mobile to Bank", "phone", "bank"), ("Bank to Cash", "bank", "cash")]
 KINDS = len(IN + OUT + MORE + MOVE); assert (len(IN), len(OUT), len(MORE), len(MOVE)) == (4, 3, 5, 3)
 
@@ -229,10 +229,17 @@ MUK = line_of("15:10", "Mukono Roofing", "bank")[2]
 U0, U1, UT = was_now("15:10", "bank"); M0, M1 = day.owes("Mukono Roofing", UT), day.owes("Mukono Roofing", "15:10"); assert U0 + MUK == U1 and M0 - MUK == M1
 mpart = mini("2 · Another amount · 15:10", dock(total("Mukono Roofing", flow(M0, M1), n(MUK, True), k.MINT), acct("bank", UT, U1), k.keypad(44, True), k.told("Grace", "Paid", True), k.slide(f"Take {n(MUK)}"), inline=True))
 
+def offered(name, last): return k.grow(txt(name, 16, 700, "#fff"), row(row(ic("edit", 13), txt("Note", 13, 600, k.ON), gap=5, extra=f"color: {k.ON}"), f'<span style="padding: 0 9px; border: 1px dashed rgba(255,255,255,.4); border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 20px; color: {k.ON}">{last}</span>', gap=12), gap=2)
+
+
+# ACC-008 to 011, 28 Dec 2026
+mfold = mini("1 · Last time was behind More", f'<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">{"".join([kind(w, [i], AMB) for w, i in OUT[:2]] + [kind("Airtime", ["phone"], AMB, True), kind("More", ["down"], (k.TILE, k.SOFT))])}</div>',
+             dock(row(offered("Airtime", "MTN for the yard"), mono("0", 30, 600, k.ON), extra="min-height: 44px"), k.slide("Type the amount", "off"), inline=True)) + mono("More stays · a tap takes the last note", 12, 500, k.SOFT)
+mshut = mini("Any slide that books money · the day is closed", dock(row(f'<div style="flex: 1; min-width: 0">{k.slide("Closed", "off")}</div>', f'<button type="button" style="flex: none; height: 56px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: {k.NAVY}; font-size: 15px; font-weight: 700">Open again</button>', gap=8), inline=True))
 mopen = mini("1 · ⇕ opens the accounts", dock(acct_open("cash", FT), inline=True))
 mmore = col(f'<div style="font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: {k.SOFT}">1 · More opened · same height</div>',
             f'<div style="height: 442px; overflow: hidden; border-bottom: 1.5px dashed {k.DASH}">{k.phone(full(kinds_more("Fuel")).replace("12px 16px 0", "0 16px 0"), DOCK1)}</div>')  # cut under the dock's first row; the rest is phone 1
-mother = mini("1 · In · Other opens", dock(total("Other", "", "0", k.ON), k.seg([("Other", "dots"), ("Owner puts in", "user")], "Other", True), acct("bank", FT), k.slide("Type the amount", "off"), inline=True))
+mother = mini("1 · In · Other opens", dock(total("Other", row(ic("edit", 13), txt("Note", 13, 600, k.ON), gap=5, extra=f"color: {k.ON}"), "0", k.ON), k.seg([("Other", "dots"), ("Owner puts in", "user")], "Other", True), acct("bank", FT), k.slide("Type the amount", "off"), inline=True))
 
 
 # ---- states --------------------------------------------------------------------------------------------------
@@ -284,10 +291,10 @@ pages = "".join([
     k.page(3, "Bank the cash", "16:40", p3, f"taps {t('Move money')} · amount suggested"),
     k.page(4, "Asset", AT4, p4, f"bought {t('Asset bought')} · sold {t('Asset sold')} · not slid here"),
 ])
-right = col(f'<div style="width: 360px; min-height: 780px; box-sizing: border-box; margin-top: 22px; background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>', mmore, mopen, mother, mpart, mloan, msold, gap=24, extra="width: 360px; flex: none")
+right = col(f'<div style="width: 360px; min-height: 780px; box-sizing: border-box; margin-top: 22px; background: #fff; border: 1px solid {k.LINE}; border-radius: 16px; padding: 16px"><!--SCORES--></div>', mmore, mfold, mshut, mopen, mother, mpart, mloan, msold, gap=24, extra="width: 360px; flex: none")
 num, frm_, what = next((h[0], h[1], h[2]) for h in handoffs.H if h[0] == 12)
 top = k.ids("Starts here", [(num, what)], "in") + k.ids("Goes out", [(num, "Paid · Grace " + ic("bell", 13))], "out")
 JOBS = ["Expense", "Take payment, from the +", "Move money", "Other income", "Loan in", "Asset bought", "Asset sold"]
 left = col(f'<div style="display: flex; gap: 40px">{pages}</div>', block("Money out · phones 1 and 4", s1), block("Customer pays · phone 2", s2), block("Bank the cash · phone 3", s3), gap=26)
 inner = f'<div style="display: flex; gap: 40px; align-items: flex-start">{left}{right}</div>' + k.taps([(j, *handoffs.B(j)) for j in JOBS])
-print(k.board("Plus", "The +", f"accounts.html · the red + on every tab · one sheet, {KINDS} kinds · Sat 17 Oct · mirrors Agent Find and Order", inner, h=3160, top=top))
+print(k.board("Plus", "The +", f"accounts.html · the red + on every tab · one sheet, {KINDS} kinds · Sat 17 Oct · mirrors Agent Find and Order", inner, h=3660, top=top))

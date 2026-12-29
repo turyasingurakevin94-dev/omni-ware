@@ -63,7 +63,7 @@ const adminScope = compileScope([extractFunction(admin, 'stockUnitFor'), extract
 /* ---------------- 3. the apps ---------------- */
 t.check(/sb\.rpc\('receive_trip', \{ p_shop: s\.shopId, p_trip: id, p_lines: p \}\)/.test(storeSb), 'the Store app puts a trip on the shelf through receive_trip');
 t.check(!/from\('(stock|stock_lots|stock_log)'\)\.(insert|update|upsert|delete)/.test(storeSb), 'the Store app never writes stock, lots or the stock log itself');
-t.check(/from\('stock_reports'\)\.insert\(\{[^}]*why: r\.why, photo_path: photo/.test(storeSb), 'the Store app reports into 0122\'s stock_reports, in its columns');
+t.check(/addOnce\('stock_reports', r\.id, \{[^}]*why: r\.why, photo_path: photo/.test(storeSb), 'the Store app reports into 0122\'s stock_reports, in its columns');
 // Since round 5 only through store_return_ask, which files it as a credit ask (0123) and prices it in the database.
 t.check(/sb\.rpc\('store_return_ask', \{ p_shop: s\.shopId, p_order: r\.orderId, p_lines: r\.lines, p_reason: r\.reason, p_note: note \}\)/.test(storeSb) && !/from\('invoice_asks'\)\.insert/.test(storeSb), 'goods back at the gate are a credit ask (0123), through store_return_ask');
 t.check(/from\('road_names'\)\.upsert/.test(storeSb), 'the Store app names directions');

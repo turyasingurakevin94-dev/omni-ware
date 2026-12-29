@@ -6,6 +6,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { handOn } from '../../../core/accounts/hand.ts';
 import { agentCash, toSend, tripBack, type Need } from '../../../core/accounts/needs.ts';
+import { billFrom } from '../../../core/accounts/pay.ts';
 import { billName } from '../../../core/accounts/owed.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
@@ -174,10 +175,10 @@ export function NeedRow(p: RowProps): JSX.Element | null {
     case 'record': {
       const d = b.deliveries.find((x) => x.id === n.id), s = d && b.suppliers.find((x) => x.id === d.supplierId), l = d && d.lines[0];
       if (!d || !s) return null;
-      const buyer = firstOf(byRole(b, 'buyer'));
+      const buyer = firstOf(byRole(b, 'buyer')), total = billFrom(b, d.id, dayOf(now))?.total, paper = d.lines.length === 1 && !d.lines[0].productId && !l?.unit;
       return (
-        <JobRow lead={<Face who={who} or={s.initials} />} title={d.owesUs ? `${firstWord(s.name)} owes us` : `${firstWord(s.name)} · bill`} kept={null}
-          change={<b>{l ? `${l.name} · ${l.qty} ${l.unit}${l.unit && l.qty !== 1 ? 's' : ''}${d.lines.length > 1 ? ` + ${d.lines.length - 1}` : ''}` : ''}</b>}
+        <JobRow lead={<Face who={who} or={s.initials} />} title={d.owesUs ? `${firstWord(s.name)} owes us` : `${firstWord(s.name)} · bill`} amount={total || undefined} kept={null}
+          change={<><b>{!l ? '' : paper ? l.name : `${l.name} · ${l.qty} ${l.unit}${l.unit && l.qty !== 1 ? 's' : ''}${d.lines.length > 1 ? ` + ${d.lines.length - 1}` : ''}`}</b>{` · ${dayLabel(dayOf(d.at))}`}</>}
           told={buyer ? <Told who={buyer} words="Bill recorded" /> : null}
           acts={<Pill on={() => nav.push('bills/supplier', { id: s.id, delivery: d.id })}>{d.owesUs ? 'Take it off' : 'Record'}</Pill>} />
       );

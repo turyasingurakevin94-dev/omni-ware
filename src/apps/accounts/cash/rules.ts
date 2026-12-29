@@ -3,12 +3,12 @@
  * again. Node runs this file as it is.
  */
 import { behind, sumsOf, type SumRow } from '../../../core/accounts/count.ts';
-import { dayMoney, dayRow, handOn, isClosed, linesOn, zero } from '../../../core/accounts/hand.ts';
+import { dayMoney, dayRow, handOn, heldBy, isClosed, linesOn, zero } from '../../../core/accounts/hand.ts';
 import type { BookRowView } from '../../../core/accounts/book.ts';
 import type { Account, AccountsBooks, BookLine, Split } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
-import type { Day, Ms, UGX } from '../../../core/types.ts';
+import type { Day, Member, Ms, UGX } from '../../../core/types.ts';
 import { pad } from '../parts/when.ts';
 
 /** From this hour the Cash book tab opens on the count (flow.md; BUILD.md). */
@@ -73,6 +73,15 @@ export function closedDay(b: Pick<AccountsBooks, 'lines' | 'days'>, day: Day): C
 export function closedBefore(b: Pick<AccountsBooks, 'lines' | 'days'>, day: Day): ClosedDay | null {
   const d = b.days.map((x) => x.day).filter((x) => x < day && isClosed(b, x)).sort().pop();
   return d ? closedDay(b, d) : null;
+}
+
+/** Shop cash that was with someone when the day was counted: a row each, beside the three counts (ACC-016). None when
+ * the count kept no such figure (before 0197). */
+export function outAtCount(b: Pick<AccountsBooks, 'lines' | 'days' | 'trips' | 'members'>, day: Day): { word: string; given: UGX; m: Member | null }[] {
+  const out = dayRow(b, day)?.out || 0, held = heldBy(handOn(b, day).trips);
+  if (!out) return [];
+  if (held.reduce((s, h) => s + h.given, 0) !== out) return [{ word: 'With the Buyer', given: out, m: null }];
+  return held.map((h) => ({ word: withWord(b, h.trips), given: h.given, m: b.members.find((x) => x.id === h.who) || null }));
 }
 
 /** The sums down to what was counted: cash still out at the count has its own row, so each column ends on its count. */

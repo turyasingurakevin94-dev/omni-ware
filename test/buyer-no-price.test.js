@@ -82,6 +82,13 @@ const db = (r) => { const d = new FakeDB({ rpcs: {} }); d.tables = { saved_quote
   const text = async (p) => (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
   const shot = (p, n) => p.screenshot({ path: path.join(require('os').tmpdir(), `buyer-noprice-${n}.png`) });
   const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth > 361);
+  {
+    // The push that a price is wanted (0201), tapped: that item's Pick sheet, over its order.
+    const q = await open('?demo&state=noprice&push=price.find&table=saved_quotes&id=561&line=L0');
+    const y = await text(q); await shot(q, 'push');
+    t.check(/Black screws/i.test(y) && /No price yet/.test(y) && /#0561/.test(y) && !q.errs.length, 'price.find tapped: the item is open, ready to ask');
+    await q.close();
+  }
   const p = await open('?demo&state=noprice');
   await p.getByRole('button', { name: /Black screws.*pick/i }).first().click(); await p.waitForTimeout(500);
   let x = await text(p); await shot(p, '1');
