@@ -1,0 +1,394 @@
+{
+ "round": 3,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Open",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.6,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.0,
+    "glance": 8.6,
+    "polish": 9.2,
+    "step": 8.0
+   },
+   "fix": [
+    "Polish: 'Denis is coming' is the only one of the three rows with no second line, so the rows do not match; give it one ('Buyer', or 'to collect').",
+    "taste: three full-width 78px rows are heavier than the Agent's small cards; 64px rows would leave the headline more room."
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "PIN",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.4,
+    "glance": 9.4,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.0,
+    "glance": 8.6,
+    "polish": 9.2,
+    "step": 8.0
+   },
+   "fix": [
+    "Consistency: this pad has 75px keys and the pads on Today-4, Prices-2 and Prices-3 have 44-52px keys with a different gap. Use one key drawing.",
+    "Polish: all four PIN boxes carry the same bright ring, so the box being typed does not stand out; ring only the next one."
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "An ask waits",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.7,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.2,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 8.3
+   },
+   "fix": [
+    "Consistency: each item is two stacked grey boxes (the Yes/Out switch, then the 60 x 38,000 bar), four in all, where an Agent row is one line. Drop the grey ground of the figure bar and keep the pencil.",
+    "Add Paid to the step track: it ends at Checked in, so the trader does not see when the 2,520,000 comes. Section 11 says the money's step is always on the track.",
+    "The first step (hand, Yes) is ringed solid before anything is answered; draw it dashed until sent (asked in round 2).",
+    "Darken the two pencils: they are the only sign that how many and the price can be changed, and they are the faintest marks on the card.",
+    "taste: 'Good morning, Namanve' greets half a company name; 'Namanve Sheets' or the trader's own name."
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "One line differs",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.3,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.3,
+    "glance": 9.0,
+    "polish": 9.2,
+    "step": 7.8
+   },
+   "fix": [
+    "Consistency: the selected half of the switch is indigo with white text. The Agent never uses indigo for a chosen button (white on beige, or navy). Use navy, and keep Yes green and Out red.",
+    "Glance: the sheet carries a switch, two figure boxes, three quick amounts, twelve keys, two faces, a total and a slide. Fold the quick amounts away once a figure is typed, or drop the total's caption.",
+    "Polish: the open card ends 10px above the dock and the first line sits 10px under the header, so everything touches; give the card 16px below."
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Denis is coming",
+   "agent": "OkelloOut",
+   "scores": {
+    "consistency": 9.4,
+    "taps": 9.4,
+    "glance": 9.3,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 8.8,
+    "glance": 9.0,
+    "polish": 9.2,
+    "step": 9.0
+   },
+   "fix": [
+    "Show how 56 is typed: the box looks like a field but no pad or cursor is drawn, and the 3-tap count ('Fewer, type 56, slide') depends on it.",
+    "Add Paid to the step track, or put the cash mark on Collected: cash is on the dock but not in the steps.",
+    "taste: a tick inside Coming while it is happening reads as finished; use the truck, as the Agent does on Out."
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Where it is",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.4,
+    "taps": 9.2,
+    "glance": 9.1,
+    "polish": 9.1,
+    "step": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 9.3,
+    "step": 9.0
+   },
+   "fix": [
+    "Polish: 56 is shown five times (subtitle, item line, three bars) and Musa's face twice. Take 'Musa' and the face out of the hero, or drop the Collected bar when it equals Ready.",
+    "Not right does not name who gets it, while the Money phones do (bell, Esther). Add the bell and Denis's face.",
+    "Ridge cap 3 m, from the same ask and still with Denis, is not on this screen (asked in round 2); one row would close the ask.",
+    "taste: two bottom buttons 157px wide; the Agent has three equal ones."
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Nothing waits",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.3,
+    "glance": 9.2,
+    "polish": 9.1,
+    "step": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 9.3,
+    "step": 8.9
+   },
+   "fix": [
+    "Polish: in Done today the track is wider than its card's padding: 'Checked in' ends 9px from the card edge while 'Yes' starts 14px in. Inset it evenly.",
+    "Consistency: the Agent's Today counts what is on the move in tiles; here the same idea is a list plus a full five-step track. Fold the finished track to one line (56 of 60, Checked in 14:55, Paid) and let a tap open it.",
+    "taste: 'Nothing waits' above a 'Waiting on Mukasa' list says wait twice for two people."
+   ]
+  },
+  {
+   "page": "Prices-1",
+   "name": "Moses asks 3",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.6,
+    "glance": 9.2,
+    "polish": 8.8,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.2,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 8.3
+   },
+   "fix": [
+    "Polish: the ask card and the list below are jammed: the last price pill ends 6px above the navy foot (the other two have 14px between them) and 'Your prices' starts 12px under the card. Give 12px and 20px.",
+    "Consistency: the price pill is a two-line green button with a pencil in it, a shape the Agent does not have, and Denis's ask shows the same job as a switch with a grey bar. Use one drawing for a price that can be changed.",
+    "taste: per pc on every row; say it only when it is not pc."
+   ]
+  },
+  {
+   "page": "Prices-2",
+   "name": "One changed",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 8.9,
+    "glance": 9.1,
+    "polish": 9.0,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.3,
+    "glance": 9.0,
+    "polish": 9.2,
+    "step": 7.8
+   },
+   "fix": [
+    "Taps: the two folded lines (Iron sheet G30, Roofing nails 3 in) are 28px apart with no pencil, so a second changed price cannot be reached from here without a miss. Make each a 44px row with the pencil, as Today-4 does with its other line.",
+    "Consistency: indigo New price button; use navy, as on Today-4.",
+    "Polish: the folded lines have no icon tile while every other item on the four boards has one; there is 25px free above the dock to pay for it."
+   ]
+  },
+  {
+   "page": "Prices-3",
+   "name": "An item Moses wants",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.5,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "fix": [
+    "Step: the track rings 'Sent' before anything is sent, and ends at Listed only. Start it at New price (now), then With Moses, then Listed; the Agent screen says in words what comes back.",
+    "Consistency: indigo New price button; use navy.",
+    "The clock is solid at 30 min but the title still says 'Moses asks'; on Today the solid clock comes with 'asks again'. Make the two agree.",
+    "Polish: '15' sits on bare white and the price in a ringed box, so the pair looks half built; give 15 the same quiet box as 'How many' on Today-4."
+   ]
+  },
+  {
+   "page": "Prices-4",
+   "name": "Your prices",
+   "agent": "FindVariants",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 8.7,
+    "polish": 8.8,
+    "step": 7.8
+   },
+   "fix": [
+    "Move the just-saved item to the top of the list or mark it there: Price saved is Valley gutter 2.4 m, and that item is not in the five rows shown.",
+    "Name who hears Out: the one-tap switch sends Moses a push and nothing on the open row says so.",
+    "taste: a search box, two counts, a banner, a heading with a button and five rows is a lot for one screen; search could wait for a scroll."
+   ]
+  },
+  {
+   "page": "Money-1",
+   "name": "Money",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.5,
+    "glance": 9.3,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 9.1,
+    "step": 8.7
+   },
+   "fix": [
+    "Consistency: 'All ›' is small grey mono with a typed arrow; every other link on these boards is a Figtree word or a drawn chevron. Use the drawn chevron with a 44px target.",
+    "The paid rows name Denis and Esther but show no face, while the bill row above does; use the face so a person who reads little knows who paid.",
+    "taste: the word order 'Cash · Denis' and 'Bank · Esther' puts the way before the person; the hero puts the person first."
+   ]
+  },
+  {
+   "page": "Money-2",
+   "name": "Bill 2207",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 8.9,
+    "glance": 8.9,
+    "polish": 8.9,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 8.8,
+    "step": 8.6
+   },
+   "fix": [
+    "Taps: Draw Not right as the outlined pill the design language names (1.5px line, ink text, 44px high): grey text beside a bell and a face reads as a caption, not a button. Use the same drawing as Today-6.",
+    "Consistency: the same words are a boxed button on Today-6 and loose text here.",
+    "Glance: 'Bill recorded' is said twice, 60px apart, and 'in 7 days' has no date until you find 24 Oct in the track. Put Sat 24 Oct beside the amount as on Money-1 and let the subtitle be 'Esther · Accounts'.",
+    "taste: drop 'For Mukasa Hardware', there is no other shop in the app."
+   ]
+  },
+  {
+   "page": "Money-3",
+   "name": "Paid",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.6,
+    "glance": 9.4,
+    "polish": 8.9,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 9.3,
+    "step": 9.0
+   },
+   "fix": [
+    "Consistency: Draw Not right as the outlined pill the design language names (1.5px line, ink text, 44px high): grey text beside a bell and a face reads as a caption, not a button. Use the same drawing as Today-6.",
+    "Polish: the hero is a centred stack but the amount is pushed about 25px left by the Bank pill. Centre the figure and put 'Bank' on the line with the date.",
+    "Polish: 90px of empty paper sits between the last card and a loose text line; boxing Not right at the foot fixes both.",
+    "taste: the green 0 in the owed card is larger than it needs to be."
+   ]
+  },
+  {
+   "page": "Money-4",
+   "name": "Goods left with Mukasa",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.1,
+    "glance": 9.2,
+    "polish": 8.8,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "taps": 9.4,
+    "glance": 9.0,
+    "polish": 9.2,
+    "step": 8.7
+   },
+   "fix": [
+    "Taps and consistency: Draw Not right as the outlined pill the design language names (1.5px line, ink text, 44px high): grey text beside a bell and a face reads as a caption, not a button. Use the same drawing as Today-6.",
+    "Polish: Not right is squeezed between the card and the tab bar (about 12px each side). Shorten the wheelbarrow cells from 54px to 46px and give it room.",
+    "Polish: the white 'today' cell is the brightest thing in the hero after the amount because there are only five cells; use the same small cells as Money-1.",
+    "taste: '4 sold' could carry the 380,000 beside it, so 4 x 95,000 is not left to work out."
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Row 14 runs to three lines in one cell while every other row has two; split Price saved and Old price kept.",
+   "Row 11 says '2 pcs' but the Goes back to you panel on Today shows a bare 2 (asked in round 2)."
+  ],
+  "Flow": [],
+  "Today": [
+   "The score panel (row 2, column 3) is an empty white box.",
+   "The captions compare with the app today ('Yes 7 → 1', '6 → 4') or a call ('4 → 1') and count the supplier alone, or both sides, without saying which; the bars at the foot use both sides (5 to 2). Use one basis.",
+   "'This ask', 'How much' and 'Answer' are on the phones but not in the agreed words; add them to the handover list or change them.",
+   "Panel '4 · Not all of it': the cursor touches 'pcs'."
+  ],
+  "Prices": [
+   "The score panel (column 5, top) is an empty white box.",
+   "Offline has no Undo on phones 1, 2 and 3; the same state on Today and Money has one. Phones 1 and 2 still show pencils on the waiting prices.",
+   "Empty is a small white 'Nothing waits' card here and a large green one on Today; use one drawing.",
+   "The word 'Answer' on the after-send track is not an agreed word; Price saved is.",
+   "From 20 · cheaper: the slide says '17,500 each from 20' while hand-off 27 is 'New price · 17,500 from 20'."
+  ],
+  "Money": [
+   "The score panel (column 5, top) is an empty white box.",
+   "Not right is loose grey text on three phones and the Taken off panel, and a boxed button on Today."
+  ]
+ }
+}

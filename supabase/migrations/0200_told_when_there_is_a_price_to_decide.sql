@@ -1,4 +1,4 @@
--- 0199: the Manager is told a price waits only when there is one to decide; and no shop's price
+-- 0200: the Manager is told a price waits only when there is one to decide; and no shop's price
 -- from a carton's markup with no carton size.
 --
 -- Both seen on the live test of 0198 (29 Dec 2026, #0626):
@@ -16,9 +16,9 @@
 -- Orders already placed keep the price written on them. No rights, no role_tasks. Safe to run twice.
 --
 -- CHECK AFTERWARDS (one row, true, true, true):
---   select position('0199' in pg_get_functiondef('saved_quotes_ow_push()'::regprocedure)) > 0,
---          position('0199' in pg_get_functiondef('ow_push_actions(uuid, text, text, jsonb)'::regprocedure)) > 0,
---          position('0199' in pg_get_functiondef('ow_line_sell_price(uuid, jsonb, jsonb)'::regprocedure)) > 0;
+--   select position('0200' in pg_get_functiondef('saved_quotes_ow_push()'::regprocedure)) > 0,
+--          position('0200' in pg_get_functiondef('ow_push_actions(uuid, text, text, jsonb)'::regprocedure)) > 0,
+--          position('0200' in pg_get_functiondef('ow_line_sell_price(uuid, jsonb, jsonb)'::regprocedure)) > 0;
 --
 -- ROLLBACK: run 0184_manager_pushes.sql again, and ow_line_sell_price from 0119_shared_foundation.sql.
 
@@ -45,7 +45,7 @@ begin
   if pack <= 0 then pack := coalesce(r.pack_qty, 0); end if;
   kind := ow_sell_side(r, qty, pack, p, vi, from_stock, p_presets);
   rule := ow_markup_rule(p, vi, kind, from_stock, p_presets);
-  -- 0199: a carton's markup in shillings and no carton size is no price.
+  -- 0200: a carton's markup in shillings and no carton size is no price.
   if rule ->> 'type' = 'fixed' and kind = 'wholesale' and pack <= 0 then return buy; end if;
   return coalesce(ow_apply_rule(rule, buy, kind, pack), buy);
 end $$;
@@ -55,7 +55,7 @@ declare
   src text := replace(pg_get_functiondef('saved_quotes_ow_push()'::regprocedure), chr(13), '');
   was1 text := $q$where ow_line_waits_price(new.shop_id, x.e, presets) order by x.k limit 1;$q$;
   now1 text := $q$where ow_line_waits_price(new.shop_id, x.e, presets)
-         -- 0199: no cost yet is the Buyer's to find; there is no price to decide.
+         -- 0200: no cost yet is the Buyer's to find; there is no price to decide.
          and not (coalesce(x.e ->> 'priceNote', '') = 'nocost' and coalesce(ow_num(x.e ->> 'price'), 0) <= 0 and coalesce(ow_num(x.e ->> 'sellPrice'), 0) <= 0)
        order by x.k limit 1;$q$;
   was2 text := $q$perform ow_push(new.shop_id, 'price.waits', t, b, null, 'price.approve', null, ref || jsonb_build_object('line', k), 'price:' || new.id || ':' || terms);$q$;
@@ -65,8 +65,8 @@ declare
           'price:' || new.id || ':' || md5(jsonb_build_array(line -> 'lineId', line -> 'productId', line -> 'variantIdx', line -> 'qty', line -> 'price', line -> 'sellPrice')::text));
       end if;$q$;
 begin
-  if position('0199' in src) > 0 then return; end if;
-  if position(was1 in src) = 0 or position(was2 in src) = 0 then raise exception '0199: saved_quotes_ow_push is not the shape 0184 left; not changed.'; end if;
+  if position('0200' in src) > 0 then return; end if;
+  if position(was1 in src) = 0 or position(was2 in src) = 0 then raise exception '0200: saved_quotes_ow_push is not the shape 0184 left; not changed.'; end if;
   execute replace(replace(src, was1, now1), was2, now2);
 end $mig$;
 
@@ -75,9 +75,9 @@ declare
   src text := replace(pg_get_functiondef('ow_push_actions(uuid, text, text, jsonb)'::regprocedure), chr(13), '');
   was text := $q$if shop_p > 0 and shop_p >= coalesce(cost, 0) then$q$;
 begin
-  if position('0199' in src) > 0 then return; end if;
-  if position(was in src) = 0 then raise exception '0199: ow_push_actions is not the shape 0184 left; not changed.'; end if;
-  execute replace(src, was, $q$if shop_p > 0 and shop_p > coalesce(cost, 0) then  -- 0199: the bare cost is no shop's price$q$);
+  if position('0200' in src) > 0 then return; end if;
+  if position(was in src) = 0 then raise exception '0200: ow_push_actions is not the shape 0184 left; not changed.'; end if;
+  execute replace(src, was, $q$if shop_p > 0 and shop_p > coalesce(cost, 0) then  -- 0200: the bare cost is no shop's price$q$);
 end $mig$;
 
 notify pgrst, 'reload schema';

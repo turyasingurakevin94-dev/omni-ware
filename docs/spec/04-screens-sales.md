@@ -112,7 +112,7 @@ Today and Customers had two copies that disagreed (Today read the debt log, bill
 
 | | The rule | Code |
 |---|---|---|
-| What they owe | The opening balance (the debt log's lines that name no order: charges less everything else, as the server sums them) plus what each live invoice still owes (invoiced, not voided, total less paid); never below 0. A charge with no order still counts | `owingOf` |
+| What they owe | The opening balance (the debt log's lines that name no order: charges less everything else, as the server sums them) plus what each live invoice still owes (invoiced, not voided, total less paid); never below 0. A charge with no order still counts. When none of its charges carries a day it is **undated**: "no date", no hold day, never late and never new (ACC-004, 28 Dec 2026) | `owingOf` |
 | Their open bills | Those invoices, oldest first, and one **Opening balance** bill when the lines with no order still owe something. A Take names it `debt` in `customers/pay { bills }` (`takeBills`, `readBills`), so a Take pays all its label says | `owingOf`, `takeBills`, `readBills`, `billNo` |
 | Being checked | An open ask to Accounts names the bill (`what: 'bill'`), or asks about the whole balance (`what: 'balance'`: every bill). A bill being checked is **shown apart**: it stays in what they owe (To collect 1,910,000 holds Ggaba's 125,000, Q9) but is never in a Take | `owingOf` (`checked`, `named`, `checkedIn`) |
 | Apart | When the bills say more than the balance (money paid that named no bill) and Accounts checks the balance: the difference (Lubowa: bills 349,000, balance 0) | `owingOf` (`apart`) |

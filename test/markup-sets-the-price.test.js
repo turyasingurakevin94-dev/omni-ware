@@ -67,8 +67,8 @@ fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => {
   if (r.status !== 0) failed.push(`${f}: ${(r.stderr || '').trim().split('\n')[0]}`);
 });
 t.check(failed.length === 0, `every migration applied, in order (${JSON.stringify(failed)})`);
-const again9 = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0199_told_when_there_is_a_price_to_decide.sql')]);
-t.check(again9.status === 0, `0199 runs a second time without error (${errs(again9)[0] || 'ok'})`);
+const again9 = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0200_told_when_there_is_a_price_to_decide.sql')]);
+t.check(again9.status === 0, `0200 runs a second time without error (${errs(again9)[0] || 'ok'})`);
 const again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0198_the_markup_sets_the_price.sql')]);
 t.check(again.status === 0, `0198 runs a second time without error (${errs(again)[0] || 'ok'})`);
 

@@ -115,7 +115,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 
 | Push | To | Sent by | Opens |
 |---|---|---|---|
-| `price.waits` | Manager (`price.approve`) | an order's price waits (0120, 0153), once there is a cost to price it on (0199) | ✓ |
+| `price.waits` | Manager (`price.approve`) | an order's price waits (0120, 0153), once there is a cost to price it on (0200) | ✓ |
 | `credit.hold` | Manager (`credit.release`) | an order held for credit (0120, 0174 names old debt) | ✓ |
 | `credit.ask` | Manager (`credit.release`) | the yard asks to let an unpaid order go (0156) | ✓ |
 | `pick.short` | Manager (`pick.settle`) | a line packed short (0120) | ✓ |

@@ -68,7 +68,7 @@ function Sheet(p: { b: Books; c: Customer; cb: ChatBooks | null }): JSX.Element 
 
   let picture: JSX.Element | null = null;
   if (m.apart > 0) picture = <ApartHead apart={m.apart} owes={m.owes} bills={m.bills} checker={esther} />;
-  else if (m.checkedIn > 0) picture = <SplitHead owes={m.owes} oldest={m.age} collect={m.canTake} checked={m.checkedIn} checker={esther} onChecked={() => checkBill(m.bills.find((x) => x.checked)!.id)} />;
+  else if (m.checkedIn > 0) picture = <SplitHead owes={m.owes} oldest={m.undated ? null : m.age} collect={m.canTake} checked={m.checkedIn} checker={esther} onChecked={() => checkBill(m.bills.find((x) => x.checked)!.id)} />;
   else if (m.owes > 0) picture = <AgeTrack owes={m.owes} bills={m.bills} limit={c.creditLimit} manager={first(ruth.name)} hold={b.settings.holdDays} />;
   else picture = <PaidUp deposit={Math.max(0, -c.owes)} limit={c.creditLimit} manager={first(ruth.name)} />;
   // Nothing owed: their last bills, paid, so the page still says how they pay (CU16).

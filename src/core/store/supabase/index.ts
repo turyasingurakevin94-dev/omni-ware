@@ -9,7 +9,7 @@
  * W7 (put back) is stamped on the order (0183 payload.putBack), so every phone sees it.
  */
 import { dataError, isDataError } from '../../datasource.ts';
-import { client, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
+import { client, signOutHere, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import type { StoreSource } from '../source.ts';
 import type { StoreSession, YardBooks } from '../types.ts';
@@ -79,7 +79,7 @@ export function storeSupabase(): StoreSource {
     },
     async signOut() {
       session = null; snap = null; books = null;
-      await sb().auth.signOut({ scope: 'local' });
+      await signOutHere(sb(), STORE_AUTH_KEY);
     },
     async resetPassword(email) {
       const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: location.origin + '/store.html' });

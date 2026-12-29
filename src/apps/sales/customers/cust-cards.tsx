@@ -20,8 +20,8 @@ export function BillRow(p: { b: OpenBill; onTake: () => void; onChecked?: () => 
   const b = p.b, d = new Date(b.day + 'T00:00:00Z');
   const inner = (
     <>
-      <span class="cu-bill-d"><span class="mono">{d.getUTCDate()}</span><span>{MONTHS[d.getUTCMonth()]}</span></span>
-      <span class="cu-bill-t"><span class="mono">{fig(b.left)}</span><span class={cx(p.sub && 'info')}>{p.sub || `${billNo(b.id)} · ${counted(b.age, 'day')}`}</span></span>
+      <span class="cu-bill-d"><span class="mono">{b.undated ? '–' : d.getUTCDate()}</span><span>{b.undated ? 'no date' : MONTHS[d.getUTCMonth()]}</span></span>
+      <span class="cu-bill-t"><span class="mono">{fig(b.left)}</span><span class={cx(p.sub && 'info')}>{p.sub || (b.undated ? billNo(b.id) : `${billNo(b.id)} · ${counted(b.age, 'day')}`)}</span></span>
       {b.checked
         ? <span class="cu-bill-act info"><Icon name="clock" size={14} stroke={2.2} />Being checked</span>
         : <span class="cu-bill-act"><Icon name="cash" size={14} stroke={2.2} />{`Take ${shortMoney(b.left)}`}</span>}

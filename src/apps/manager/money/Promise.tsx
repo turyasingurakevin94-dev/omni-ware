@@ -9,7 +9,7 @@ import { useRef, useState } from 'preact/hooks';
 import { addDays, dayLabel, dayOf, weekday } from '../../../core/time.ts';
 import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
-import { oldestDays } from '../../../core/manager/credit.ts';
+import { oldestSay } from '../../../core/manager/credit.ts';
 import { dayChip, firstPromiseDay, ifKept, promiseAmounts, promiseTally, promiseWeek } from '../../../core/manager/money.ts';
 import { ANSWER } from '../../../core/manager/words.ts';
 import { Icon } from '../../../ui/icons.tsx';
@@ -58,7 +58,7 @@ export function PromiseSheet(p: { params: Params }): JSX.Element | null {
   );
   return (
     <MoneySheet label="Promise" top={40} noBars={error}
-      head={<div class="mg-mo-sh"><Tile c={c} /><span class="mg-mo-pr-who"><b>{c.name}</b><span class="mono">{`owes ${money(c.owes)} · oldest ${oldestDays(c, today)} d`}</span></span></div>}
+      head={<div class="mg-mo-sh"><Tile c={c} /><span class="mg-mo-pr-who"><b>{c.name}</b><span class="mono">{`owes ${money(c.owes)} · oldest ${oldestSay(c, today)}`}</span></span></div>}
       dock={sent
         ? <MoneyDock strip={<HeldStrip word={sent} sub={seller ? `${firstWord(seller.name)} sees it` : ''} />} />
         : error ? <MoneyDock strip={<ErrStrip word={word} why={online.value ? 'Not saved' : 'Not saved · no signal'} retry={send} />} />

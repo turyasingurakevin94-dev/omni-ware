@@ -127,7 +127,7 @@ export interface PriceInput {
 
 /**
  * The shop's price each, or null when there is none: no cost, or no rule (spec 02 Q4, "Price coming"),
- * or a wholesale markup in shillings, which is a carton's, and no carton size to share it over (0198, 0199:
+ * or a wholesale markup in shillings, which is a carton's, and no carton size to share it over (0198, 0200:
  * the whole 10,000 went on one box, 21,000 for a box sold at 11,500; live, 29 Dec 2026).
  * sales.html:4367 quoteItemSellPrice + 4406 shopSellPrice + 4392 linePriceToConfirm.
  */

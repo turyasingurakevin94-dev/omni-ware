@@ -1,0 +1,391 @@
+{
+ "round": 5,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Open",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.6,
+    "glance": 8.9,
+    "polish": 8.9,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 8.7,
+    "taps": 8.2,
+    "glance": 8.8,
+    "polish": 8.7,
+    "step": 8.8
+   },
+   "fix": [
+    "Row 3 says 'Denis collects · Cash or Bank'. Denis pays only cash at the stall (phones 3 and 5 say 'Denis pays cash'); Bank is Esther's, on the pay day. Make it 'Denis pays · Cash', or 'Paid · Cash or Bank' without Denis.",
+    "All three chips carry a tick (Yes, Ready, Paid) before anything has happened, while everywhere else a tick means done. Draw them as plain words, or dashed like the step track.",
+    "Row 1 shows a face, rows 2 and 3 a truck and a banknote under Denis's name; use one rule for the round tile.",
+    "taste: the gap between the headline and the sheet is loose; the three rows could be larger."
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "PIN",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.0,
+    "glance": 9.3,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 8.7,
+    "taps": 8.2,
+    "glance": 8.8,
+    "polish": 8.7,
+    "step": 8.8
+   },
+   "fix": [
+    "The eye key sits bare in the pad while every other key has a ground: it reads as decoration. Give it the same key shape.",
+    "The pencil on the Namanve Sheets row is thin and grey for the only way to change the number; match the white pencils used on phones 4 and 5."
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "An ask waits",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.6,
+    "glance": 8.9,
+    "polish": 8.8,
+    "step": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 8.6,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "fix": [
+    "Two large mono totals compete within 300px (2,660,000 owed and 2,520,000 for this ask). Step the hero figure down while an ask waits, so the ask is read first.",
+    "'Checked in' in the step track pokes past the card's inner column (6px from the border, while 'Yes' has 28px on the left). Tighten the track or centre it.",
+    "The pencil beside 60 × 38,000 is the only sign that the count and price can be changed; it is about 11px wide. Make it bolder or put it in a small round ground."
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "One line differs",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.1,
+    "glance": 8.8,
+    "polish": 8.7,
+    "step": 9.4
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.1,
+    "glance": 9.0,
+    "polish": 8.9,
+    "step": 8.8
+   },
+   "fix": [
+    "Glance: 27,000 is printed twice within 100px (24,000 → 27,000 in the title row, then the field) with +3,000 lit below. Keep the struck 24,000 inside the Price field and drop the title-row copy.",
+    "Glance: 2,550,000 has no label here, while phones 3 and 5 and the Short panel on the same board all say 'Total'. Add it.",
+    "Consistency: the quick amounts are filled 12px-radius keys on the phone but outlined round pills in this phone's own state row (default, pressed, disabled) and in 'Not all of it'. Draw one shape.",
+    "Polish: the top is cramped: the Iron sheet card starts 8px under the header, and its rows sit closer together than on phone 3. The space saved by dropping the title-row price can go there."
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Denis is coming",
+   "agent": "OkelloOut",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.2,
+    "glance": 9.2,
+    "polish": 9.1,
+    "step": 9.5
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.9,
+    "glance": 8.7,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "fix": [
+    "'4 short' in the chip and '4 of 60' dashed cells say it well, but the slide says 'Ready · 56 of 60' and the agreed word is 'Short · 40 of 60': write the chip in the same form, 'Short · 4'.",
+    "The lone 'Total' label sits above the figure here and beside it on phone 3; use one place."
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Where it is",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 9.5
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.9,
+    "glance": 8.9,
+    "polish": 9.0,
+    "step": 9.2
+   },
+   "fix": [
+    "Four bars where three are the same 56: the eye has to find what matters. Make Checked in (the last word) the strong row and draw Ready and Collected lighter.",
+    "The step labels are off-centre as a group: 'Checked in' ends 19px from the edge, 'Yes' starts 38px in.",
+    "Ridge cap 3 m, asked in the same ask and still With Denis, is not mentioned; add one line so the 2,520,000 ask does not seem to have shrunk."
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Nothing waits",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.3,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.7,
+    "step": 8.8
+   },
+   "fix": [
+    "The Ridge cap row says 'With Denis', but the send on phone 4 went to Denis and Moses and its success state says 'With Denis, Moses'. Same item, same moment: one word.",
+    "Valley flashing is still 'With Moses' at 17:10 Sat, while the Prices board draws Moses's Listed push at 10:40 the same day. Change one of the two times.",
+    "The Ridge cap row carries a struck old price, the Valley flashing row the words 'New price' in the same slot; label both the same way.",
+    "The three middle ticks of the small track have no words; either name them or show only Yes and Checked in."
+   ]
+  },
+  {
+   "page": "Prices-1",
+   "name": "Moses asks 3",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.6,
+    "glance": 8.8,
+    "polish": 8.6,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 8.6,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "fix": [
+    "Consistency: the answer switch is 'Same | Out' with no icons, while Today's is a tick 'Yes' and a barred 'Out', and Prices-2 and -4 have the barred Out. Put the tick and the bar back; the words alone fail someone who reads little.",
+    "Polish: two clock icons stacked at the right of the head mean different things (6 min = Moses waits; over 30 days = age of the prices). Drop the clock on 'over 30 days', or move the age to the lines.",
+    "Polish: 'Same' has about 7px each side in its green half and the item tiles are 40px against 44 on phone Today-3; use the Today sizes.",
+    "The '/kg' on Roofing nails is missing on the lock-screen notice (8,000)."
+   ]
+  },
+  {
+   "page": "Prices-2",
+   "name": "One changed",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.1,
+    "glance": 8.9,
+    "polish": 8.8,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.1,
+    "glance": 9.0,
+    "polish": 8.9,
+    "step": 8.8
+   },
+   "fix": [
+    "Consistency: who hears it (bell + ML) sits inside the slide track here and nowhere else; on every other dock it is a line above with the name. Move it out and name Moses.",
+    "Consistency: the same icon-less Same | Out switch as phone 1, right beside an Out with an icon on the open line.",
+    "Glance: 43,000 twice (title row and field); keep the struck 41,000 in the field.",
+    "Polish: a pad key is 46px high here and 52px on Today-4 and Prices-3; the head and three cards are 8px apart with no air."
+   ]
+  },
+  {
+   "page": "Prices-3",
+   "name": "An item Moses wants",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 8.7,
+    "glance": 8.5,
+    "polish": 8.8,
+    "step": 9.1
+   },
+   "fix": [
+    "The Asked and Price tiles leave a wide hole between label and figure and are taller than the same tiles on Today-4; use one tile.",
+    "'New price' is glossed as 'no longer the listed one', but this item has no listed price: the lit half should read 'Price' (or the glossary line be widened).",
+    "15 × 28,000 = 420,000 is not shown, while every other dock with a quantity shows the total."
+   ]
+  },
+  {
+   "page": "Prices-4",
+   "name": "Your prices",
+   "agent": "FindVariants",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.1,
+    "glance": 8.6,
+    "polish": 8.6,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 8.4,
+    "polish": 8.3,
+    "step": 8.6
+   },
+   "fix": [
+    "Consistency: three outlined shapes for one kind of button on a screen: 'Offer an item' is a round pill, 'New price' a 12px rectangle, the count chips a third. Make New price the round pill.",
+    "The bell + ML floating between Out and New price is not tied to either: it reads as a third button. Put it under the switch or show it only after the tap.",
+    "The switch is there only for the open row; a closed 'Gutter 4 in · Out' needs two taps to come back to Have it. Let the Out word on the row open straight on the switch.",
+    "Row rules differ inside one card: full width under Gutter 4 in and Flashing, inset under Iron sheet and Ridge cap."
+   ]
+  },
+  {
+   "page": "Money-1",
+   "name": "Money",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.4,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.7,
+    "step": 9.0
+   },
+   "fix": [
+    "The month bars repeat the figures in 12px grey over grey; the trader needs only October. Keep the bars, label the best month and this one.",
+    "'Iron sheet G28 · 70' on the bill row is as light as a caption though it is what tells them which bill; raise it to white."
+   ]
+  },
+  {
+   "page": "Money-2",
+   "name": "Bill 2207",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 8.9,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 9.2,
+    "glance": 8.8,
+    "polish": 8.9,
+    "step": 8.8
+   },
+   "fix": [
+    "Taps: Not right takes two taps (open, then the reason) where the Receipt finishes in one. Show the likeliest reason, 'How many', on the screen beside Not right.",
+    "Consistency: the close X is top left here and on phone 3 but top right on Today-5 and Today-6, the same kind of navy sheet, and on every Agent sheet. Put it right.",
+    "Consistency: Iron sheet G28 has a beige tile here, a lavender one on Today and Prices, where beige means Out. Use lavender.",
+    "The 70 cells are 14 across, so nobody can count them; Today-5 groups in tens. Do the same (7 rows of 10)."
+   ]
+  },
+  {
+   "page": "Money-3",
+   "name": "Paid",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.4,
+    "glance": 9.4,
+    "polish": 9.1,
+    "step": 9.4
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 9.2,
+    "glance": 8.8,
+    "polish": 8.8,
+    "step": 9.2
+   },
+   "fix": [
+    "The close X is top left; every Agent sheet and Today-5/6 have it right.",
+    "The Iron sheet tile is beige (see Bill 2207).",
+    "The arrow in 2,660,000 > 0 is a chevron, elsewhere was → now is an arrow."
+   ]
+  },
+  {
+   "page": "Money-4",
+   "name": "Goods left with Mukasa",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.3,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 9.3,
+    "glance": 8.8,
+    "polish": 8.7,
+    "step": 8.8
+   },
+   "fix": [
+    "'4 × 95,000' stands with no word for sold; make the 4 green like the four sold cells so the sum to 380,000 is seen.",
+    "taste: 'Musa counted · 15 Oct' could move beside the Agrees chip."
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Moses's and Denis's faces are clear and all 27 hand-offs are there; the push names (supplier.ask) are for the build, not the reader, and could be dimmed."
+  ],
+  "Flow": [
+   "73 → 43 adds up over the 12 jobs. 'First time in' shows no gain (3 → 3) and is rightly outside the sum."
+  ],
+  "Today": [
+   "Lock-screen panel: the clock says 09:05 but the second notice is stamped 11:45. Draw two clocks or two panels.",
+   "State rows for phone 4: quick amounts are outlined pills, on the phone filled keys; the total has no label.",
+   "Panel '7 · Old price kept' is a Prices answer (Valley gutter, Mon) on Saturday's Today board; move it to Prices, where it is already drawn.",
+   "All eight states are drawn for phones 1 to 6; phone 7 shares phone 3's."
+  ],
+  "Prices": [
+   "'3 · After send' shows Listed at 10:40 Sat; Today-7 still has it With Moses at 17:10 Sat.",
+   "Lock-screen notice drops '/kg' on Roofing nails 8,000.",
+   "All eight states are drawn for the four main actions; New price and Offer an item have only the default."
+  ],
+  "Money": [
+   "All eight states are drawn for both Not right blocks; Not in the bank and Taken off share them.",
+   "'Bill recorded' is ticked, but no step is ringed as now, so the track does not say where it stands."
+  ]
+ }
+}

@@ -1,0 +1,31 @@
+/* The line, its switch, and the line opened: parts.py switch, line, editor, value for value. */
+.su-switch { flex: none; display: flex; gap: 2px; padding: 2px; border-radius: 14px; background: var(--tile); }
+.su-switch.wide { flex: 1; }
+.su-switch button { box-sizing: border-box; height: 44px; min-width: 44px; padding: 0 6px 0 5px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+.su-switch.wide button { flex: 1; }
+.su-switch.compact button { min-width: 75px; padding: 0 2px; } .su-switch.compact button + button { min-width: 47px; }
+.su-switch button:active { background: #DAD5CA; }
+.su-switch button.good { background: var(--good); color: #FFFFFF; } .su-switch button.navy { background: var(--navy); color: #FFFFFF; } .su-switch button.warn { background: var(--warn); color: #FFFFFF; }
+.su-switch button.out { background: var(--oxide-soft); color: var(--oxide-pressed); } .su-switch button.failed { box-shadow: inset 0 0 0 1.5px var(--oxide-pressed); }
+.su-switch button:disabled { color: var(--ink-soft); background: transparent; } .su-switch button.busy:disabled { background: var(--navy-2); color: #FFFFFF; }
+
+.su-line { display: flex; align-items: center; gap: 5px; padding: 4px 0; box-sizing: border-box; }
+.su-line .what { flex: 1; min-width: 0; min-height: 52px; border: 0; background: none; padding: 0; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 8px; }
+.su-line .what > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.su-line b { font-size: 15px; font-weight: 700; line-height: 18px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.su-line .fig { display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 14px; font-weight: 600; line-height: 18px; }
+.su-line .fig .mono { letter-spacing: -.04em; }
+.su-line .fig small { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.su-line.out .what { color: var(--ink-soft); } .su-line.out:not(.compact) b { text-decoration: line-through; }
+.su-line.compact { gap: 4px; padding: 0; } .su-line.compact .what { min-height: 50px; } .su-line.compact b { font-size: 14px; } .su-line.compact.out b { color: var(--ink); }
+.su-line.compact .fig { font-size: 15px; } .su-line.compact .fig svg { color: var(--ink); }
+
+.su-editor { background: #FFFFFF; border-radius: 20px; box-shadow: var(--su-lift); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.su-editor .name { display: flex; align-items: center; gap: 9px; } .su-editor .name b { font-size: 16px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.su-editor .boxes { display: flex; gap: 8px; }
+.su-editor .box { flex: 1; min-width: 0; height: 66px; box-sizing: border-box; border: 1px solid var(--dash); border-radius: 14px; background: #FFFFFF; color: var(--ink); text-align: left; padding: 7px 11px; display: flex; flex-direction: column; justify-content: space-between; }
+.su-editor .box.price { flex: 1.2; } .su-editor .box.on { border-color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); } .su-editor .box.fixed { border: 0; background: var(--tile); }
+.su-editor .l { width: 100%; height: 18px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.su-editor .l s { font-size: 14px; font-weight: 500; letter-spacing: -.02em; } .su-editor .l svg { margin-left: auto; color: var(--ink); }
+.su-editor .v { height: 34px; display: flex; align-items: center; gap: 4px; } .su-editor .v b { font-size: 28px; font-weight: 600; letter-spacing: -.02em; } .su-editor .v small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.su-editor .v i { width: 2px; height: 30px; border-radius: 2px; background: var(--navy); margin-right: 4px; }

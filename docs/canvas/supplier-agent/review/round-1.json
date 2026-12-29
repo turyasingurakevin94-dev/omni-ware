@@ -1,0 +1,447 @@
+{
+ "round": 1,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Open",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.6,
+    "glance": 8.7,
+    "polish": 8.5,
+    "step": 8.4
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 6.5,
+    "glance": 7.6,
+    "polish": 8.9,
+    "step": 7.8
+   },
+   "fix": [
+    "Bottom row reads 'Moses · Sourcing' then bell 'Moses · In the app': Moses twice, and 'In the app' means nothing to a supplier. Keep only Moses's face and 'Moses invited you'; drop the bell line.",
+    "The three hero cards look like real events (Paid 2,128,000 before they have ever opened it). Drop the exact figure, or make them clearly a sequence joined by a line: asks, coming, paid.",
+    "About 90px of empty navy under 'Get paid.' and 60px of empty paper under the Moses row; move the sheet up or enlarge the cards.",
+    "'Denis' has no job here and it is the first time they meet the name: 'Denis · Buyer'.",
+    "ML avatar initials are 10px (minimum 12)."
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "PIN",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 8.8,
+    "glance": 9.2,
+    "polish": 8.7,
+    "step": 8.2
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 6.5,
+    "glance": 7.6,
+    "polish": 8.9,
+    "step": 7.8
+   },
+   "fix": [
+    "'Moses · New PIN asked' under Ask for a new PIN is past tense before anyone has tapped; it reads as already asked. Say 'Moses sends it' and show 'New PIN asked' only after the tap.",
+    "The number is locked with a green tick and there is no way to change it if the phone is shared or the number is wrong; make the number row tappable (chevron or pencil).",
+    "The person is missing: phone 1 shows NS Namanve Sheets, phone 2 only a masked number. Put the NS face and name on that row.",
+    "Empty bottom-left key and a borderless delete key make the pad look unfinished beside the dock pads on Today-4 and Prices-2; use one pad."
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "An ask waits",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.6,
+    "glance": 8.9,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.8,
+    "glance": 8.0,
+    "polish": 8.8,
+    "step": 8.6
+   },
+   "fix": [
+    "Nothing shows that a line can be changed. The Yes pill looks like a status; the state 'One is Out' says tapping it turns to Out, phone 4 says the row opens an editor. Pick one and draw it (a chevron or an edit mark on the row).",
+    "The step strip already shows a tick on 'Yes' before they have answered, next to a slide that also says Yes. Draw Yes as the open, current step without a tick until the server has it.",
+    "Two seven-digit figures that look alike, 2,660,000 (owed) and 2,520,000 (this ask), and the second has no label. Label it 'This ask' or 'Denis pays', with the cash mark.",
+    "The steps leave out Collected and Checked in; Today-5 and Today-6 show five steps. Use one chain everywhere.",
+    "'Denis · Yes · all 2' in the dock says the same as the slide 40px below and reads as already sent.",
+    "Clock chip is mono here ('1 min') and Figtree on Prices-1 ('6 min'); the greeting drops the name the Agent app always shows."
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "One line differs",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 8.7,
+    "glance": 8.4,
+    "polish": 8.6,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 8.6,
+    "polish": 8.9,
+    "step": 7.9
+   },
+   "fix": [
+    "'How many' does not look tappable (grey, no pencil) next to the outlined Price, yet Short depends on it. Give both the same field look, with only the focus ring different.",
+    "No quick prices: 27,000 is five key taps counted as one. Offer +1,000 / +2,000 / +3,000 chips above the pad, as the Agent's screen offers +40.",
+    "Out here is an outlined pill with a cross; on Prices-2, 3 and 4 it is a crossed circle. One icon for Out.",
+    "The step chip has gone, so they cannot see that the new price waits for the shop while the 60 is already Yes. Prices-2 shows this with Send, Saves it, Price saved; show the same here.",
+    "95px of empty paper between the editor and the dock while the item, quantity and price are squeezed; let the editor take the space.",
+    "Slide words change shape between states: 'Yes, 1 new price', '40 of 60, 1 Yes', '1 Yes, 1 Out'. Use one order and the agreed 'Short · 40 of 60'."
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Denis is coming",
+   "agent": "OkelloOut",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 8.7
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.2,
+    "glance": 8.7,
+    "polish": 8.9,
+    "step": 8.7
+   },
+   "fix": [
+    "Collected is missing from the steps. The agreed chain is Coming, Ready, Collected, Checked in, and the push says 'Collected 56'. Make the step 'Collected' or 'Collected · Paid'.",
+    "The taps table promises 'Fewer on the notification' in 3 taps, but the lock screen only has 'Ready · 60' and Open. Draw Fewer or correct the count.",
+    "The unlabelled struck 2,280,000 over 2,128,000 can read as a price cut by Denis; tie it to '4 short' (−152,000).",
+    "'Ready · 56 of 60' appears twice in the dock, 25px apart, and the bell line reads as already sent.",
+    "Ridge cap 'With Denis' sits on the pickup screen though it is not in this pickup; it will be read as something he collects. Move it to Today.",
+    "DO initials in the chip are 10px."
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Where it is",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 8.8,
+    "glance": 9.1,
+    "polish": 9.0,
+    "step": 8.5
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.3,
+    "glance": 8.6,
+    "polish": 9.0,
+    "step": 8.4
+   },
+   "fix": [
+    "Collected has a bar but no step: the header runs Yes, Coming, Ready, Paid, Checked in. Add Collected so the push, the step and the bar agree.",
+    "'Not right' opens light pills 'Paid 2,128,000 / 56 in' on this board, but a navy 'Not right?' panel with How much / How many for the same cash on Money. One panel, one set of words; '56 in' is not an agreed word.",
+    "Checked in, 56 and agrees are said three times (header, step, green bar and chip) while the 4 that were short are never named. Say '4 short' on the Asked bar.",
+    "Call does not say who: Denis or Musa. The header has both faces.",
+    "Ridge cap is not part of this pickup and sits under it as if it were.",
+    "About 100px empty above the two buttons."
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Nothing waits",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 8.6,
+    "step": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 8.6,
+    "glance": 8.3,
+    "polish": 9.1,
+    "step": 8.3
+   },
+   "fix": [
+    "Valley flashing 28,000 is listed under Done, but Moses has not saved it; Ridge cap's new price in the same position is 'With Denis'. Two waiting prices, shown two ways. Show both as waiting with the person's face.",
+    "Rows mix events (Checked in, Paid, Ready) with item names (Valley flashing, Iron sheet G28), so the list cannot be scanned. Use the agreed word first on every row, the item under it.",
+    "Collected is missing between Ready 12:05 and Paid 13:40.",
+    "Rows have no chevron though each should open Where it is; the day strip S S M T W T F has two S and two T with no dates.",
+    "Ridge cap has no heading of its own ('Waiting on Mukasa · 1'), and a big green 'Nothing waits' above a thing that waits is confusing.",
+    "Avatar initials are 10px in five rows."
+   ]
+  },
+  {
+   "page": "Prices-1",
+   "name": "Moses asks 3",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 9.6,
+    "glance": 9.0,
+    "polish": 8.7,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.8,
+    "glance": 8.0,
+    "polish": 8.8,
+    "step": 8.6
+   },
+   "fix": [
+    "The ask card is a different part from Denis's on Today-3: here the slide floats on white with the bell line under it; there it sits in a navy foot with the line above. Use one ask card.",
+    "The price button 'Same' does not say it can be tapped to change; add the edit mark that New price already has.",
+    "'34 days' has no word: age of the price is not obvious to someone who reads little. A clock icon or an age bar would say it.",
+    "Subtitle 'Sourcing · 3 prices' is mono, Denis's 'Buyer · 2 items' is Figtree; also 4.4:1 in the open sheet.",
+    "The bare green 32 beside the title explains nothing, and '32 ›' repeats it lower down."
+   ]
+  },
+  {
+   "page": "Prices-2",
+   "name": "One changed",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 8.7,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 9.2,
+    "glance": 8.6,
+    "polish": 8.9,
+    "step": 7.9
+   },
+   "fix": [
+    "Struck 41,000 on the beige field is 4.1:1 and small; it is the figure they compare with. Use ink-soft on white.",
+    "Same missing help as Today-4: five digits to type for a 2,000 rise. Offer +1,000 / +2,000 chips.",
+    "The steps promise 'Price saved' as if certain; the glossary has 'Old price kept' and it is drawn nowhere.",
+    "The outlined editor is about 5px wider than the rows on each side and nearly touches the card's edge, so two outlines crowd each other.",
+    "The price editor is not the one on Today-4 (two fields, old price top right) although both are 'New price' on a line. Use one editor."
+   ]
+  },
+  {
+   "page": "Prices-3",
+   "name": "An item Moses wants",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 9.1,
+    "glance": 8.9,
+    "polish": 8.6,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 8.7,
+    "taps": 7.2,
+    "glance": 8.0,
+    "polish": 8.6,
+    "step": 8.5
+   },
+   "fix": [
+    "The drawing is the largest thing on the screen, does not look like a flashing (a flat tray), and a real ask will have no such drawing. Use the item tile, or Moses's photo, and give the space to 15 pcs.",
+    "The quantity 15 is not something they can be Short on, unlike Denis's ask; either say it is only a guide or allow it.",
+    "The price field has no 'Price' label or icon; only 'per pc' tells them what to type.",
+    "Price is said four times: field, 'New price · … 28,000', slide 'Send · 28,000', and 420,000 line. Drop the bell line or the figure on the slide.",
+    "'Sourcing · 1 item' is 4.4:1."
+   ]
+  },
+  {
+   "page": "Prices-4",
+   "name": "Your prices",
+   "agent": "FindVariants",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.5,
+    "step": 8.5
+   },
+   "agentScores": {
+    "consistency": 9.1,
+    "taps": 8.4,
+    "glance": 8.0,
+    "polish": 8.6,
+    "step": 7.8
+   },
+   "fix": [
+    "Four controls open on one item (Have it, Out, New price, Cheaper for many) plus Offer an item; too much for someone who reads little. Fold Cheaper for many behind New price.",
+    "Dashed means 'not started' in this language but Cheaper for many and Offer an item use it as a button style, side by side with a solid New price.",
+    "The list shows only 3 of 32 rows and has no order or count heading; Out items should lead, then oldest.",
+    "Price saved from Moses has no time and says 'Valley gutter' where the other screens say 'Valley gutter 2.4 m'; struck 41,000 is 4.2:1.",
+    "No screen or panel shows 'Old price kept'."
+   ]
+  },
+  {
+   "page": "Money-1",
+   "name": "Money",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.6,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 8.7
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.6,
+    "glance": 8.4,
+    "polish": 9.2,
+    "step": 8.2
+   },
+   "fix": [
+    "The Bill 2207 row repeats the hero's 2,660,000 and date with nothing new; add its state ('Checked in · 70') or merge it into the hero.",
+    "The two payments have no heading and only the date tells them from bills; add 'Paid to you' and a chevron, since Not right on cash is reached from here.",
+    "On time 11 of 12 has one amber cell with no way to know which payment was late; it earns little. Drop it or fold it.",
+    "Month bars from May are history, not a job; they push the payments down to the tab bar edge.",
+    "Avatar initials 10px; Esther's is solid navy, everyone else's is tinted."
+   ]
+  },
+  {
+   "page": "Money-2",
+   "name": "Bill 2207",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 8.8,
+    "taps": 8.9,
+    "glance": 8.7,
+    "polish": 8.8,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 8.6,
+    "taps": 8.2,
+    "glance": 8.5,
+    "polish": 8.6,
+    "step": 8.0
+   },
+   "fix": [
+    "The amber Due step says late. The board's own rule is 'amber only when it is late' and the chip above says 'in 7 days' in mint. Make Due the mint current step.",
+    "The screen is drawn with Not right? already open, so the bill at rest is never shown; draw the closed state with its one Not right button.",
+    "'Day · Sat 24 Oct' is the pay day, but Came Sat 10 Oct is also on the page; say 'Pay day'.",
+    "Each reason sends on one touch with no hint that it sends; put the bell line on the pressed tile ('Esther · how many').",
+    "Checked in, 70, agrees and Came 10 Oct each appear twice; the total equals the only line and appears three times. Drop the Total row for a one-line bill.",
+    "'From Esther · Accounts' under a bill that Namanve Sheets sent: it is their bill, recorded by Esther. Use 'Bill recorded · Esther'."
+   ]
+  },
+  {
+   "page": "Money-3",
+   "name": "Paid",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.7,
+    "glance": 9.4,
+    "polish": 9.2,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.4,
+    "glance": 8.6,
+    "polish": 9.0,
+    "step": 8.6
+   },
+   "fix": [
+    "The word Bank is missing; only an icon beside Transaction ID says how it was paid, though the agreed push is 'Paid 2,660,000 · Bank'. Put 'Bank' beside the figure.",
+    "'Not right' is the loudest control on a good-news screen; make it a quiet text row and let the paper end sooner.",
+    "The Paid in October bar has two unlabelled greens; label them 'before' and 'today' or drop the card.",
+    "The time sits alone at the top right at a different height from the close button's centre line."
+   ]
+  },
+  {
+   "page": "Money-4",
+   "name": "Goods left with Mukasa",
+   "agent": "Client",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.3,
+    "glance": 9.1,
+    "polish": 8.7,
+    "step": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.7,
+    "glance": 8.6,
+    "polish": 8.9,
+    "step": 7.8
+   },
+   "fix": [
+    "570,000 on the shelf is drawn the same size as 380,000 sold and can be read as owed. Show only '6' there, no money.",
+    "The agreed name is 'Goods left with us' (push, glossary); the screen says 'Left with Mukasa' and never names the thing. Give the card the one heading.",
+    "The green tick badges hang off the tiles and mean 'sold' here but 'Yes' and 'agrees' elsewhere; use a filled tile with no tick.",
+    "'6 · agrees' reports a count of the shelf, but the money rests on the 4 sold; let the count say '4 sold, 6 left'.",
+    "Not right is as strong as on the Paid screen and pushes against the tab bar."
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Reads well and the counts add up (27 = 6+5+8+6+2; 16 pushes to add). No customer, order number, selling price or margin.",
+   "'Old price kept' (glossary) has no row: hand-off 14 only covers Price saved, and 18 only Listed, so a No from Moses is silent.",
+   "Row 9 says 'Collected · Paid' but the app's steps say only Paid; make them match.",
+   "Row 22 says '28,000 taken off your next bill · 1 never came'; no word for the item (PVC pipe).",
+   "Three pushes wrap to two lines with the bracketed old price alone ('(24,000)', '(41,000)') or a bare '20'; on a phone they will be cut. Put the figure first."
+  ],
+  "Flow": [
+   "'Ready, but not all of it' counts 3 taps from 'Fewer on the notification'; no notification on any board has Fewer. With Open it is 4, not fewer than a call.",
+   "'One item is out' (3 taps, tick to Out) and phone 4 (open the row, then Out) are two ways; the count holds only for the first.",
+   "A typed price counts as 1 tap; 27,000 is at least three key presses (2, 7, 000). Say so beside the 73 to 43 claim.",
+   "'When am I paid?' was already 1 tap in the app today; the -5 shown on the Today and Money boards compares with a phone call only.",
+   "Icons differ from the phones: the box is Checked in here and Ready on Today-5; Ready is a tick here.",
+   "'First time in' has no bars to compare and leaves a half-empty card and an empty row."
+  ],
+  "Today": [
+   "All eight states are drawn for Open, PIN, Yes, Send, Ready and Not right; no green tick while sending. Good.",
+   "Yes, success: 'Yes · all 2' is written four times in three stacked cards, and 'Coming' is ringed as current though Denis has not set off; Coming means he has.",
+   "Open, success: the strip shows a tick on Yes for a person who has not been asked anything yet.",
+   "Open, offline: caption says 'sends itself', banner says 'Opens when it is back'; there is nothing to send. Keep the banner's words.",
+   "Not right uses light pills here ('Paid 2,128,000', '56 in') and a navy panel on Money for the same hand-off 9.",
+   "Success titles differ: 'Sent', 'Yes · all 2', 'Not right', and on Money 'Not right sent'. Errors differ: 'Your answer is kept', 'Your prices are kept', 'Esther has nothing'. One pattern.",
+   "Lock screen: 'Ready · 60' and Open only; Fewer is missing. Quantities have icons but no item names, so 60 and 10 can be mistaken.",
+   "Only Corrected is drawn for Denis's answer; Kept as it was is a caption.",
+   "Not needed and Asked again are clear. Not today gives no next day.",
+   "Asked again shows '30 min' in the same soft amber as '1 min'; age never looks more urgent.",
+   "Loading and Open (disabled) labels are 4.1:1; board labels are 11px (not on phones)."
+  ],
+  "Prices": [
+   "Eight states drawn for all three actions; phones 1 and 2 share a block whose default is phone 2, so the pressed, sending, error and offline states of 'All same · 3' are not drawn.",
+   "Old price kept is missing from every state and panel.",
+   "New price on an item adds an Out button beside a field, though the same card on phone 4 already has Have it / Out.",
+   "Cheaper for many: which is the total and which the price each is not said; 'per pc' is only in the header, and the pad is not drawn. Its bell line stops at 'New price' where hand-off 27 says 'Flashing 2.4 m 17,500 from 20'.",
+   "Selected Out is navy on Prices and red-soft with a cross on Today; three icons and two colours for one word.",
+   "The lock screen differs from Today's: names and prices in rows here, icons and counts there; a two-line head here, one there. One notification part.",
+   "Offer an item is clear and shows what comes back."
+  ],
+  "Money": [
+   "Eight states drawn for both Not right blocks; the sending tile shows a spinner, no tick. Good.",
+   "Phone 2's amber Due breaks the board's own caption 'amber only when it is late'.",
+   "Offline puts 'Not right · how many' as loose text beside Undo, outside the card, where success has it as a chip.",
+   "The 'With Esther' step uses an eye, which in this language means 'only seen, no push'; Esther does get a push.",
+   "Figures agree: 70 x 38,000 = 2,660,000; 72 x 38,000 = 2,736,000; 4,028,000 + 2,660,000 = 6,688,000; 448,000 - 28,000 = 420,000.",
+   "The id strip says 'Goods left' where the word is 'Goods left with us'; the taken-off panel says 'You get' where the hero says 'Mukasa owes you'.",
+   "Commission 20,000 has no sign or colour to show it is money going the other way."
+  ]
+ }
+}

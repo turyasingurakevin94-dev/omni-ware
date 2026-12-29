@@ -3,6 +3,7 @@
  * the part Accounts is checking hatched. Past 21 days: take it now (Play all, or one by one).
  * Under: a held order's money first (Mukono: 780,000 + #0551), else a reminder on WhatsApp.
  */
+import { ageSay } from '../../../core/owing.ts';
 import type { JSX } from 'preact';
 import { money, short } from '../../../core/money.ts';
 import { counted, firstWord, orderNo, sayName } from '../../../core/names.ts';
@@ -63,8 +64,8 @@ function OweRow(p: { b: Books; w: Owing; past?: boolean }): JSX.Element {
   const chat = chats.value ? chats.value.chats.find((x) => x.customerId === c.id) : null;
   const amount = p.past ? w.take : w.held ? takeHeld(w) : 0;
   const sub = p.past && takeBills.length === 1 && takeBills[0].orderId ? `${orderNo(takeBills[0].orderId)} · ${counted(takeBills[0].age, 'day')}`
-    : amount > 0 ? `${counted(w.age, 'day')} · ${counted(w.bills.length, 'bill')}`
-    : <><span class="mono">{money(w.owes)}</span>{` · hold ${dayLabel(holdOf(w, b) || today)}`}</>;
+    : amount > 0 ? `${ageSay(w)} · ${counted(w.bills.length, 'bill')}`
+    : <><span class="mono">{money(w.owes)}</span>{w.undated ? ' · no date' : ` · hold ${dayLabel(holdOf(w, b) || today)}`}</>;
   const pay = () => go('customers/pay', takeOf(w, !!p.past));
   return (
     <div class={'td-owe' + (amount > 0 && !(w.checked > 0 || w.held || promise) ? ' tight' : '')}>

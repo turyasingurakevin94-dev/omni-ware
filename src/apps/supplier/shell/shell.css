@@ -1,0 +1,18 @@
+/* The Supplier's frame: the bar of three (kit.py tabbar), a sheet over the page, the toast (parts.py done), the placeholders. */
+.ow-frame.su { --tabbar-h: 72px; box-sizing: border-box; }
+.su-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: var(--frame-w, 480px); margin: 0 auto; height: calc(var(--tabbar-h) + var(--app-bottom)); box-sizing: border-box; padding: 4px 8px 0; background: #FFFFFF; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; }
+.su-tabs button { height: 60px; padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; } .su-tabs button[aria-current] { color: var(--navy); font-weight: 700; }
+.su-tabs span { position: relative; display: flex; }
+.su-tabs i { position: absolute; top: -7px; left: 19px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 12px; font-weight: 600; font-style: normal; display: flex; align-items: center; justify-content: center; }
+/* A sheet covers the whole screen and scrolls by itself; its dock (parts/foot) is fixed over it. */
+.su-over { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; background: var(--ground); }
+.su-over > * { box-sizing: border-box; min-height: 100%; padding-bottom: calc(var(--dock-h, var(--app-bottom)) + 16px); } .su [tabindex='-1']:focus { outline: none; }
+.su-opening { min-height: 100dvh; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); }
+.su-unsent { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tabbar-h) + var(--app-bottom) + 12px); z-index: 19; max-width: 456px; margin: 0 auto; } .su:has(> .ow-toast-b) > .su-unsent { visibility: hidden; }
+/* The toast on the dock when a sheet has one, else over the bar. */
+.su > .ow-toast-b { min-height: 60px; padding: 8px 8px 8px 14px; bottom: calc(var(--dock-h, var(--app-bottom)) + 12px) !important; } .su.with-bar > .ow-toast-b { bottom: calc(var(--tabbar-h) + var(--app-bottom) + 12px) !important; }
+.su > .ow-toast-b .ow-toast-b-w b { font-size: 16px; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .su > .ow-toast-b .ow-toast-b-w span { font-size: 13px; font-weight: 700; opacity: 1; color: var(--mint); }
+.su > .ow-toast-b:has(.ow-toast-b-undo) .ow-toast-b-w span { color: var(--on-navy); }
+.su > .ow-toast-b .ow-toast-b-w span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4'/%3E%3C/svg%3E"); }
+.su-ph .ow-todo { min-height: calc(100dvh - var(--app-top) - var(--tabbar-h)); }

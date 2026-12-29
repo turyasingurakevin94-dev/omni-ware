@@ -9,7 +9,8 @@ import { dayOf, dayLabel } from '../../../core/time.ts';
 import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
 import { chaseWords, dayChip, holdShare, inTodayTotal, isHeld, openPromise } from '../../../core/manager/money.ts';
-import { BANDS, bands, debtors, type BandKey } from '../../../core/manager/watch.ts';
+import { noDate } from '../../../core/manager/credit.ts';
+import { BANDS, bands, debtors, type Banded } from '../../../core/manager/watch.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
 import { ANSWER, hm, JOB } from '../../../core/manager/words.ts';
 import { toSet } from '../../../core/manager/jobs.ts';
@@ -30,7 +31,7 @@ const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 export function nudge(b: ManagerBooks, c: Cust, days: number, spot?: InPlace): void {
   const who = sellerOf(b, c);
   if (!who) return;
-  const label = `${ANSWER.nudged} ${firstWord(who.name)}`, args = [who.id, null, chaseWords(c, days, money)];
+  const label = `${ANSWER.nudged} ${firstWord(who.name)}`, args = [who.id, null, chaseWords(c, noDate(c) ? null : days, money)];
   // On the debtor's page the answer shows in its dock (the board's success in place), not as a toast over the first bill.
   if (spot) spot.go(label, 'nudge', args);
   else answer(null, label, 'nudge', args);
@@ -42,19 +43,20 @@ export function sellerOf(b: ManagerBooks, c: Cust): Person | null {
   return b.team.find((x) => x.id === c.sellers[0]) || (sales.length === 1 ? sales[0] : null);
 }
 
-function Bands(p: { b: Record<BandKey, number>; hold: number }): JSX.Element {
-  const total = p.b.u7 + p.b.u21 + p.b.u30 + p.b.o30, at = pct(holdShare(p.b, p.hold));
+function Bands(p: { b: Banded; hold: number }): JSX.Element {
+  const total = p.b.u7 + p.b.u21 + p.b.u30 + p.b.o30 + (p.b.none || 0), none = p.b.none || 0, at = pct(holdShare(p.b, p.hold));
   return (
-    <div class="mg-mo-card mg-mo-bands" role="img" aria-label={BANDS.map((x) => `${x.label} ${money(p.b[x.key])}`).join(', ')}>
+    <div class="mg-mo-card mg-mo-bands" role="img" aria-label={[...BANDS.map((x) => `${x.label} ${money(p.b[x.key])}`), ...(none ? [`no date ${money(none)}`] : [])].join(', ')}>
       <div class="mg-mo-bands-at"><span style={{ left: `clamp(38px, ${at}, calc(100% - 38px))` }}>Held at <b class="mono">{`${p.hold} d`}</b></span></div>
       <div class="mg-mo-bands-bar">
-        <div>{BANDS.map((x) => p.b[x.key] > 0 && <i key={x.key} style={{ width: pct(p.b[x.key] / total), background: BAND_INK[x.key] }} />)}</div>
+        <div>{BANDS.map((x) => p.b[x.key] > 0 && <i key={x.key} style={{ width: pct(p.b[x.key] / total), background: BAND_INK[x.key] }} />)}{none > 0 && <i style={{ width: pct(none / total), background: 'var(--ink-faint)' }} />}</div>
         <i class="line" style={{ left: at }} />
       </div>
       <div class="mg-mo-bands-k">
-        {BANDS.map((x) => (
+        {BANDS.filter((x) => !none || p.b[x.key] > 0).map((x) => (
           <span key={x.key}><span><i style={{ background: BAND_INK[x.key] }} />{x.label}</span><b class="mono">{money(p.b[x.key])}</b></span>
         ))}
+        {none > 0 && <span><span><i style={{ background: 'var(--ink-faint)' }} />no date</span><b class="mono">{money(none)}</b></span>}
       </div>
     </div>
   );
@@ -123,8 +125,8 @@ export function Money(): JSX.Element | null {
                       <span class="n">
                         <b>{d.c.name}</b>
                         <span class="s">
-                          <Track days={d.days} hold={hold} band={d.band} w={48} />
-                          <span class="mono d">{`${d.days} d`}</span>
+                          {!d.undated && <Track days={d.days} hold={hold} band={d.band} w={48} />}
+                          <span class="mono d">{d.undated ? 'no date' : `${d.days} d`}</span>
                           {pr && <span class="pr"><Icon name="calendar" size={12} stroke={2.2} />Promised <b class="mono">{dayChip(pr.on)}</b></span>}
                         </span>
                       </span>

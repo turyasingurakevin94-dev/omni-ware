@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
 import { dayLabel, dayOf, daysApart } from '../../../../core/time.ts';
-import { creditWhy, limitChip, limitChoices, oldestDays, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
+import { creditWhy, limitChip, limitChoices, noDate, oldestDays, oldestSay, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
 import { gaugeMax, holdTrack, orderLeft, promiseCounts } from '../../../../core/manager/decide-money.ts';
 import type { CreditAsk, Cust, MOrder } from '../../../../core/manager/types.ts';
 import { ANSWER, creditChip } from '../../../../core/manager/words.ts';
@@ -29,7 +29,7 @@ function held(c: Ctx<CreditAsk>, cu: Cust, today: string): JSX.Element {
   return (
     <>
       <div class="mg-card">
-        <div class="mg-card-h"><span>Oldest bill</span><b class="mg-big">{`${old} d`}</b></div>
+        <div class="mg-card-h"><span>Oldest bill</span><b class="mg-big">{noDate(cu) ? 'no date' : `${old} d`}</b></div>
         <div class="mg-ow-hold" role="img" aria-label={`Oldest bill ${old} days, held from ${hold} days`}>
           <div class="tr">
             <i class="in" style={{ width: `${t.hold}%` }} />
@@ -38,7 +38,7 @@ function held(c: Ctx<CreditAsk>, cu: Cust, today: string): JSX.Element {
           <i class="line" style={{ left: `${t.hold}%` }} />
           {t.dots.map((d, i) => <i key={i} class="dot" style={{ left: `${d}%` }} />)}
           <span class="lb mid" style={{ left: `${t.hold}%` }}>{`held from ${hold} d`}</span>
-          {open[0] && <span class="lb end">{dayLabel(open[0].day).split(' ').slice(1).join(' ')}</span>}
+          {open[0] && !open[0].undated && <span class="lb end">{dayLabel(open[0].day).split(' ').slice(1).join(' ')}</span>}
         </div>
         {(pr.kept > 0 || pr.broken > 0) && (
           <div class="mg-ow-prom"><span>Promises</span>
@@ -52,7 +52,7 @@ function held(c: Ctx<CreditAsk>, cu: Cust, today: string): JSX.Element {
           {open.map((b, i) => (
             <div key={b.orderId + ':' + i}>
               <span class="i"><Icon name="receipt" size={15} stroke={2} /></span>
-              <span class="t"><b>{dayLabel(b.day)}</b><span>{`${i === 0 ? 'oldest bill' : 'bill'} · ${daysApart(b.day, today)} d`}</span></span>
+              <span class="t"><b>{b.undated ? 'No date' : dayLabel(b.day)}</b><span>{b.undated ? 'old books' : `${i === 0 ? 'oldest bill' : 'bill'} · ${daysApart(b.day, today)} d`}</span></span>
               <b>{money(b.left)}</b>
             </div>
           ))}
@@ -80,14 +80,13 @@ export const kind: Kind<CreditAsk> = (c) => {
     const [on, setOn] = c.pick<number | null>('limit', 0);
     const pick = on != null ? choices[on] : null;
     const marks: GMark[] = pick ? [{ v: pick.limit, label: `${cu.limit ? '' : 'new '}limit ${limitChip(pick.limit, pick.days).split(' · ')[0]}`, tone: 'good' }] : [];
-    const oldest = oldestDays(cu, today);
     return {
       chip,
       evidence: (
         <>
           <OweGauge label="Would owe" parts={parts} max={gaugeMax([need, pick && pick.limit])} marks={marks} />
           <Facts rows={[
-            { icon: 'clock', k: 'Oldest bill', v: cu.bills.length ? `${oldest} d` : 'none' },
+            { icon: 'clock', k: 'Oldest bill', v: cu.bills.length ? oldestSay(cu, today) : 'none' },
             { icon: 'receipt', k: `${no} · ${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}`, v: money(left) },
             { icon: 'lock', k: 'Limit', v: cu.limit ? money(cu.limit) : 'none' },
           ]} />

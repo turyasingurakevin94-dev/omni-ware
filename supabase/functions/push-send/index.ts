@@ -25,7 +25,13 @@
 // notification block, so the app's own DecideMessagingService draws it with
 // its button. title, body, outboxId and actions (JSON) ride in the data.
 // Every other row, and every older phone, gets the plain push as before.
+//
+// A row with to_supplier (0199) is for one supplier, who is no login of
+// ours: it goes to supplier_push_subscriptions, a browser by Web Push
+// (VAPID, agent-nudge's keys and code) or the phone app by FCM. Only named
+// fields are sent, never the row's ref as it stands.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -34,6 +40,9 @@ const FIREBASE_SERVICE_ACCOUNT_JSON = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSO
 // Supabase JWT. Set PUSH_SEND_SECRET and the same value in the webhook's
 // x-webhook-secret header. The body is never trusted either way: the
 // function only sends what is already in the outbox.
+const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";
+const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
+const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:owner@omni-ware.app";
 const PUSH_SEND_SECRET = Deno.env.get("PUSH_SEND_SECRET");
 const BATCH = 100;
 
@@ -44,6 +53,11 @@ if (FIREBASE_SERVICE_ACCOUNT_JSON) {
   } catch (e) {
     console.error("push-send: FIREBASE_SERVICE_ACCOUNT_JSON did not parse as JSON", e);
   }
+}
+
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  try { webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY); }
+  catch (e) { console.error("push-send: VAPID keys did not load", e); }
 }
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -93,7 +107,7 @@ async function getFcmAccessToken(sa: { client_email: string; private_key: string
 
 type Row = {
   id: number; shop_id: string; kind: string; title: string; body: string; ref: Record<string, unknown> | null;
-  tries: number; delivered: number[] | null; actions: { id: string; label: string }[] | null;
+  tries: number; delivered: number[] | null; actions: { id: string; label: string }[] | null; to_supplier?: string | null;
 };
 
 /** The first build of an app that draws a push's answer button itself (handover §6 N-7). */
@@ -111,6 +125,57 @@ export function messageFor(row: Row, sub: { fcm_token: string; app_build?: numbe
     };
   }
   return { token: sub.fcm_token, notification: { title: row.title, body: row.body }, data, android: { priority: "high" } };
+}
+
+/** What a supplier's phone is given (src/apps/supplier/shell/pushes.ts reads it): the kind, and what to open. */
+export function supplierData(row: Row): Record<string, string> {
+  const data: Record<string, string> = { kind: String(row.kind) };
+  for (const k of ["ref", "id", "about"]) if (row.ref && row.ref[k] != null) data[k] = String(row.ref[k]);
+  return data;
+}
+
+type SupplierPhone = { id: number; platform: string; endpoint: string | null; p256dh: string | null; auth_key: string | null; push_token: string | null; app_build: number | null };
+
+/* The same for a supplier's row: every phone of theirs that does not have it. */
+async function deliverSupplier(token: string, row: Row): Promise<{ delivered: number[]; errors: string[] }> {
+  const done = new Set<number>((row.delivered ?? []).map(Number));
+  // Only phones on a session that still stands (0199).
+  const { data: subs, error } = await admin.rpc("supplier_phones", { p_shop: row.shop_id, p_supplier: row.to_supplier });
+  if (error) throw new Error(`supplier subscriptions: ${error.message}`);
+  const data = supplierData(row);
+  const errors: string[] = [];
+  const drop = (id: number) => admin.from("supplier_push_subscriptions").delete().eq("id", id);
+  await Promise.all(((subs ?? []) as SupplierPhone[]).filter((s) => !done.has(Number(s.id))).map(async (s) => {
+    try {
+      if (s.platform === "web") {
+        // No key: this project sends no web push. Not an error to retry.
+        if (!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY)) return;
+        await webpush.sendNotification(
+          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } },
+          JSON.stringify({ title: row.title, body: row.body, ...data, actions: row.actions || [] }),
+          { TTL: 6 * 3600 },
+        );
+        done.add(Number(s.id));
+        return;
+      }
+      if (!token) { errors.push("no FCM sign-in"); return; }
+      const resp = await fetch(`https://fcm.googleapis.com/v1/projects/${fsa!.project_id}/messages:send`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: messageFor(row, { fcm_token: String(s.push_token), app_build: s.app_build }, data) }),
+      });
+      if (resp.ok) { done.add(Number(s.id)); return; }
+      const status = (await resp.json().catch(() => ({})))?.error?.status;
+      if (status === "UNREGISTERED" || status === "NOT_FOUND" || resp.status === 404) { await drop(s.id); return; }
+      errors.push(`${resp.status} ${status || ""}`.trim());
+    } catch (e) {
+      const code = (e as { statusCode?: number })?.statusCode;
+      // A browser that has let go of its subscription is dropped too.
+      if (code === 404 || code === 410) { await drop(s.id); return; }
+      errors.push(code ? `web ${code}` : String((e as Error)?.message || e).slice(0, 80));
+    }
+  }));
+  return { delivered: [...done], errors };
 }
 
 /* One outbox row to every phone it is for that does not have it yet.
@@ -174,28 +239,37 @@ Deno.serve(async (req) => {
   } else {
     console.warn("push-send: PUSH_SEND_SECRET is not set -- anyone can ask this function to send what is already in the outbox");
   }
-  if (!fsa) return json({ ok: true, skipped: "FIREBASE_SERVICE_ACCOUNT_JSON not configured" });
+  const web = !!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+  if (!fsa && !web) return json({ ok: true, skipped: "FIREBASE_SERVICE_ACCOUNT_JSON not configured" });
 
   const { data: rows, error } = await admin.rpc("ow_push_claim", { p_limit: BATCH });
   if (error) return json({ error: error.message, stage: "claim" }, 500);
   if (!rows?.length) return json({ ok: true, sent: 0 });
 
-  let token: string;
+  let token = "";
   try {
-    token = await getFcmAccessToken(fsa);
+    if (fsa) token = await getFcmAccessToken(fsa);
   } catch (e) {
     console.error("push-send: FCM auth failed", e);
-    return json({ error: "FCM auth failed" }, 500);
+    if (!web) return json({ error: "FCM auth failed" }, 500);
+    // Web push does not need it: a supplier's browser still gets its own below.
   }
 
   const results = [];
   for (const row of rows as Row[]) {
     try {
-      const { delivered, errors } = await deliver(token, row);
+      if (!token && !row.to_supplier) {
+        // Google did not let us in: the row stays claimed for its 2 minutes and is swept again, as before. With no
+        // FCM set up at all it was never ours to claim: put back as it was.
+        if (!fsa) await admin.from("push_outbox").update({ claimed_at: null, tries: Math.max(0, row.tries - 1) }).eq("id", row.id);
+        continue;
+      }
+      const { delivered, errors } = row.to_supplier ? await deliverSupplier(token, row) : await deliver(token, row);
       const finished = !errors.length;
       await admin.from("push_outbox").update({
         delivered,
-        claimed_at: null,
+        // No sign-in to FCM: the next try waits out the claim, so a short failure does not use up all five.
+        ...(finished || token ? { claimed_at: null } : {}),
         ...(finished ? { sent_at: new Date().toISOString(), sent_to: delivered.length, last_error: null }
                      : { last_error: `FCM refused: ${errors.join(", ")}`.slice(0, 300) }),
       }).eq("id", row.id);
@@ -207,5 +281,6 @@ Deno.serve(async (req) => {
     }
   }
   console.log("push-send: results", results);
+  if (fsa && !token) return json({ error: "FCM auth failed", results }, 500);
   return json({ ok: true, rows: rows.length, results });
 });

@@ -76,7 +76,7 @@ select _put(708,'{"sellPrice":5200,"priceNote":"under"}');
 select _is('another price typed drops the shop''s mark, and an under price waits', _line(708) -> 'shopPriced' is null and _line(708) ->> 'sellPrice' = '5200' and ow_gate_reason('11111111-1111-1111-1111-111111111111',(select payload from saved_quotes where id=708),0) = 'price', _line(708)::text);
 select _is('given away stays given away', _put(709,'{"price":5000,"sellPrice":0}') = 'ok' and _line(709) ->> 'sellPrice' = '0', _line(709)::text);
 select _is('the Buyer still cannot write the Manager''s word', _put(709,'{"priceReview":{"state":"changed","price":9000}}') like '42501%', 'refused');
--- 0199: told only when there is a price to decide.
+-- 0200: told only when there is a price to decide.
 select _put(711,'{"supplierId":"S2","qty":21}');
 select _is('no cost yet: the Manager is not told, whatever else changes', _pushes(711,'price.waits') = 0, _pushes(711,'price.waits')::text);
 select _is('the cost is in and the markup cannot price it: told once, with the cost', (select count(*) = 1 and bool_and(body like '%cost 11,000%') from _bodies(702)), (select string_agg(body, ' | ') from _bodies(702)));

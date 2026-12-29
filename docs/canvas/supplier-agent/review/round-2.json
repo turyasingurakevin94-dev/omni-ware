@@ -1,0 +1,412 @@
+{
+ "round": 2,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Open",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.6,
+    "glance": 9.0,
+    "polish": 8.7,
+    "step": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 7.0,
+    "glance": 8.4,
+    "polish": 9.0,
+    "step": 7.2
+   },
+   "fix": [
+    "polish (8.7 v 9.0): about 60px of empty navy sits between 'Get paid.' and the sheet while the three steps are packed tight above. Even out the spacing, or move the headline down to sit just above the sheet",
+    "polish: 'Denis asks' has 'Denis · Buyer' under it, the name twice. Make the second line 'Buyer'",
+    "polish: step 3 ends in a bare tick while steps 1 and 2 end in a pill. Give Paid the same green pill",
+    "step: show Bank or Cash on the Paid step so the reward is as concrete as the two answers",
+    "taste: tilt or offset the three cards a little, as SignIn does"
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "PIN",
+   "agent": "SignIn",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 8.8,
+    "glance": 9.3,
+    "polish": 8.8,
+    "step": 8.3
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 7.0,
+    "glance": 8.4,
+    "polish": 9.0,
+    "step": 7.2
+   },
+   "fix": [
+    "consistency (8.9 v 9.2): the sign-in page has lost the navy hero that carries SignIn and Open: a 92px strip, a pale middle and a navy block. Put the supplier's card and 'Your PIN' on the navy so phones 1 and 2 are one family",
+    "polish (8.8 v 9.0): uneven gaps (36px above the Ask row, 58px below) leave it adrift. Tie it to the dots or sit it directly above the pad",
+    "polish: the eye key is as heavy as a digit. Make it a plain icon on the pad, without a tile",
+    "step: before the tap, say how the PIN arrives ('Moses sends it · WhatsApp')"
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "An ask waits",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.5,
+    "glance": 8.5,
+    "polish": 8.7,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 8.6,
+    "glance": 8.1,
+    "polish": 8.5,
+    "step": 8.2
+   },
+   "fix": [
+    "glance: two items cost eight outlined controls (Yes, Out, count and price on each). Yes and Out are the everyday answer; draw the count and price as figures with one light pencil, not as four form boxes",
+    "glance: 'Yes · all 2' is written twice within 60px (Denis gets, and the slide). While they match, show Denis's face on the slide and drop the line",
+    "polish: the track's first step is the raised hand labelled Yes before anything is answered, ringed as if it had happened. Draw it as the next step (dashed), then solid on success",
+    "taste: the calendar leaf repeats 'Sat' three rows under 'Sat 17 Oct'"
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "One line differs",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.3,
+    "polish": 8.6,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.8,
+    "step": 7.6
+   },
+   "fix": [
+    "glance (8.3 v 8.6): the changed line still shows a solid green Yes, so the picture says 'yes' while the slide says '1 new price'. The lit answer must read New price (blue, as on Prices); the same goes for Short in the Not all of it state",
+    "polish (8.6 v 8.8): the dock stacks six bands (told and total, chips, four key rows, slide) and takes over half the phone. Tighten it to match Prices 2: chips, keys, told, slide",
+    "step: slide wording differs between twins: '1 Yes · 1 new price' here, 'Send · 1 new, 2 same' on Prices 2, 'Yes, 1 new price' on Flow. Choose one pattern",
+    "step: 'Denis, Moses get:' and 'New price waits for Denis' are two claims about who decides. Keep one line with two faces",
+    "taste: 'How many' beside 'Price' does not need its own pencil once Price is being typed"
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Denis is coming",
+   "agent": "OkelloOut",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.0,
+    "glance": 9.2,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.2,
+    "glance": 8.8,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "fix": [
+    "glance: 60 x 38,000 = 2,280,000, -152,000 and 2,128,000 are three figures in three places. Keep the struck 2,280,000 beside 2,128,000 in the dock and drop the -152,000 row",
+    "step: 'Set off 11:45 · 5 min' can read as arrives in 5 min. Say '5 min ago'",
+    "taste: group the 60 cells in tens so 56 can be counted"
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Where it is",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 8.9,
+    "glance": 9.1,
+    "polish": 8.9,
+    "step": 9.3
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.2,
+    "glance": 9.0,
+    "polish": 9.0,
+    "step": 8.8
+   },
+   "fix": [
+    "polish (8.9 v 9.0): the Paid chip hangs under Collected and leaves the hero's foot lopsided. The green Paid card directly below says it already, so remove the chip or make Paid a real step",
+    "polish: Call Denis is an outlined pill and Not right is bare text, so the foot looks half drawn. Use two equal tiles, as Track does",
+    "glance: bars at 56 of 60 are hard to tell from full. Use the 60 cells, or mark the missing 4 at the end of each bar",
+    "step: Ridge cap 3 m, still waiting on Denis, is not on this screen; one row 'New price · With Denis' would close the ask"
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Nothing waits",
+   "agent": "TodayGoalHit",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "taps": 8.4,
+    "glance": 8.4,
+    "polish": 9.2,
+    "step": 8.0
+   },
+   "fix": [
+    "consistency (9.1 v 9.4): below the hero it is only six identical rows; the Agent's day has a ring and stage tiles. Fold the four Iron sheet G28 rows into one card with the step track already used on phones 3, 5 and 6",
+    "polish (8.8 v 9.2): the banner and two list heads have 10 to 14px of air while 32px lies empty above the tab bar. Folding the rows fixes it; then use one 20px gap between blocks",
+    "polish: the week strip repeats the date and the pay day already on the calendar leaf. Keep one",
+    "step: 'Waiting on Mukasa' does not say what comes back. Put 'With Denis' and 'With Moses' on the rows, the agreed words"
+   ]
+  },
+  {
+   "page": "Prices-1",
+   "name": "Moses asks 3",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.5,
+    "glance": 9.1,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.8,
+    "taps": 8.6,
+    "glance": 8.1,
+    "polish": 8.5,
+    "step": 8.2
+   },
+   "fix": [
+    "glance: 34, 36 and 32 days are why he asks, yet they are the quietest text on the row and the same style as 11 days below. Turn the clock amber at 30 days or more",
+    "polish: the Out pill and the price on Gutter 4 in touch (about 8px) and the row reads as three things; put Out where the price's 'per pc' is",
+    "polish: the shelf of 32 slivers has no use beyond its legend. Make the three counts tappable filters or let the bar go",
+    "taste: 'All same · 3' appears twice within 50px"
+   ]
+  },
+  {
+   "page": "Prices-2",
+   "name": "One changed",
+   "agent": "FindQty",
+   "scores": {
+    "consistency": 9.1,
+    "taps": 9.0,
+    "glance": 9.0,
+    "polish": 8.8,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.8,
+    "step": 7.6
+   },
+   "fix": [
+    "step: match the slide to Today 4: same order, same words",
+    "glance: the changed line has no New price label while typing; the default state below it has the blue one. Show it on the open line",
+    "polish: Roofing nails sits 10px above the dock and its shadow touches it. Take 8px out of the open line",
+    "taste: put Moses's 'gets' line directly above the slide on every dock, or never"
+   ]
+  },
+  {
+   "page": "Prices-3",
+   "name": "An item Moses wants",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 9.2,
+    "glance": 8.9,
+    "polish": 8.8,
+    "step": 8.7
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 7.6,
+    "glance": 7.7,
+    "polish": 8.7,
+    "step": 8.8
+   },
+   "fix": [
+    "step (8.7 v 8.8): the track ends 'Price saved | Not listed'. The hand-off table (18) says an item priced ends Listed or Not listed. Change 'Price saved' to 'Listed' here and in the success state",
+    "step: 'Moses gets: New price' names no item or figure; the hand-off says 'New price · Valley flashing 3 m 28,000'",
+    "consistency (8.9 v 9.0): the outcome fork (two dashed pills on the end of a track) belongs to no Agent screen, whose track ends in one ringed step. End it in one 'Answer' step, as Money's Not right success already does",
+    "polish: Out stands alone beside the price box at a third height, 48px against 86px. Match the heights"
+   ]
+  },
+  {
+   "page": "Prices-4",
+   "name": "Your prices",
+   "agent": "FindVariants",
+   "scores": {
+    "consistency": 9.0,
+    "taps": 9.0,
+    "glance": 8.6,
+    "polish": 8.6,
+    "step": 8.7
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "taps": 8.7,
+    "glance": 7.9,
+    "polish": 8.8,
+    "step": 7.4
+   },
+   "fix": [
+    "polish (8.6 v 8.8): the last row ends 7px above the tab bar, so the page looks cropped. Let the next row run under the bar, or give 16px of clear space",
+    "polish: the open row splits the list into three separate cards. Keep one card and open the row inside it",
+    "glance: five blocks above the fold (bar, search, Price saved, head with Offer, list) where the brief allows four. Drop the shelf bar here and keep '31 Have it · 1 Out'",
+    "step: Ridge cap 27,000 was a new price waiting on Saturday and is simply listed now. Mark it 'Price saved' for a day as Valley gutter is"
+   ]
+  },
+  {
+   "page": "Money-1",
+   "name": "Money",
+   "agent": "MoneyPro",
+   "scores": {
+    "consistency": 9.3,
+    "taps": 9.4,
+    "glance": 9.2,
+    "polish": 9.0,
+    "step": 8.7
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "taps": 8.5,
+    "glance": 8.3,
+    "polish": 9.2,
+    "step": 8.2
+   },
+   "fix": [
+    "polish (9.0 v 9.2): the month bars are 16 to 30px stubs with no values and no baseline, so Aug to Oct looks like a small difference (5,320,000 v 4,028,000). Give them 56px of height from zero, using the 46px empty above the tab bar",
+    "step: the hero does not say who pays. Put Esther's face or 'Esther · Accounts' on the Bill 2207 row, as Today does for Denis",
+    "taste: '11 of 12 on time' would back up 24 Oct in a few words; round 1 was right that the bar did not earn its place",
+    "taste: 'today' and 'Today' within 100px"
+   ]
+  },
+  {
+   "page": "Money-2",
+   "name": "Bill 2207",
+   "agent": "Receipt",
+   "scores": {
+    "consistency": 8.9,
+    "taps": 8.9,
+    "glance": 9.0,
+    "polish": 8.7,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 8.7,
+    "taps": 8.6,
+    "glance": 8.5,
+    "polish": 8.8,
+    "step": 7.8
+   },
+   "fix": [
+    "polish (8.7 v 8.8): 2,660,000 shows twice 130px apart, dimmed behind and lit in the sheet. Raise the sheet to cover the figure, as Paid does",
+    "polish: 90px of nothing under Not right while the card above is crammed with tile-in-tile boxes. Drop the inner fills or set Not right at the foot as on Today 6",
+    "consistency: Back arrow here, a cross on Bill 2207 when Paid, a cross on Track. One sheet, one way out",
+    "glance: 38,000 x 70 is never written; '70 x 38,000' beside the total proves the figure"
+   ]
+  },
+  {
+   "page": "Money-3",
+   "name": "Paid",
+   "agent": "MukasaPay",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.5,
+    "glance": 9.5,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.9,
+    "glance": 8.7,
+    "polish": 9.0,
+    "step": 8.9
+   },
+   "fix": [
+    "step: let Not right name who gets it (Esther) before the tap; today it is a bare grey line",
+    "polish: 'Bill 2207' is the sheet title and again a row label. Title it with the shop's name or drop the label",
+    "taste: the navy EA disc is heavier than every other face in the app"
+   ]
+  },
+  {
+   "page": "Money-4",
+   "name": "Goods left with Mukasa",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.2,
+    "taps": 9.1,
+    "glance": 9.2,
+    "polish": 8.9,
+    "step": 8.6
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "taps": 8.8,
+    "glance": 8.5,
+    "polish": 9.0,
+    "step": 7.6
+   },
+   "fix": [
+    "polish (8.9 v 9.0): 85px of empty paper under a floating Not right. Add the earlier settlements as rows (date, sold, paid), which fills the page with the next question they ask",
+    "step: nobody is named as the payer. Musa counted, but Esther pays; put her on the hero's date line",
+    "step: the page does not say how it comes (Mobile, per hand-off 23)",
+    "glance: '10' alone at the top right can read as 10 left. Label it '10 left with Mukasa', or drop it as the cells count it"
+   ]
+  }
+ ],
+ "boards": {
+  "Main": [
+   "Row 11, 'Goes back to you', gives the figure after the bell but the Today panel puts it at the far right with no unit: '2 pcs' on both",
+   "'Asked' covers goods, prices and a new item (1, 12, 15). Fine for the supplier, but the shop's side needs the kind on it",
+   "taste: five pushes wrap to two lines; widen that column"
+  ],
+  "Flow": [
+   "'Answers: Yes, 1 new price' is a third wording of the slide on Today 4 and Prices 2",
+   "Ready is 3 taps in the day and 1 in the table; both are right (56, or all 60) but the day should say 'Fewer'",
+   "First time in is 3 to 3, no gain; the card should say what is saved (nine digits and a PIN to type), not draw equal bars"
+  ],
+  "Today": [
+   "Section 6 extras do not follow from the action: the supplier says How much 2,128,000, the answer shows '54 -> 56 Checked in'. 54 is nowhere else in the day",
+   "Section 4 states: Yes stays lit green for New price and for Short 40 of 60",
+   "'1 Yes · Short 40 of 60' and 'Denis gets: Short 40 of 60' drop the agreed dot: 'Short · 40 of 60'",
+   "Section 5 disabled (0 of 60) leaves a dead slide 'How many?'. None ready should be answerable as Out",
+   "The score card still shows round 1"
+  ],
+  "Prices": [
+   "Empty says 'Nothing waits' in sections 1, 2 and 3 but 'Nothing waits for you' on Today. One wording",
+   "'Price saved' must be 'Listed' in section 3 success",
+   "'Moses decides' (New price panel) and 'With Moses' (track) are two wordings for one state",
+   "Section 2 default, pressed, sending and error show the ask at 6 min, the phone shows 7 min",
+   "Section 2 states redraw it as the Today-style card with no pad, while the phone is a full page with a pad: say which screen the slide lives on"
+  ],
+  "Money": [
+   "Success says 'Sent' here but 'Not right · how much' on Today for the same act. Use Today's",
+   "The reasons differ for the same dispute: Today 6 has How much and How many in one column, Money 2 has four tiles in two; keep one layout",
+   "The chosen reason's icon turns into a bell, so the picture of what is wrong is lost exactly when it is sent",
+   "Taken off has no Not right in its panel though hand-off 22 allows it"
+  ]
+ }
+}

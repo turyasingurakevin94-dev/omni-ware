@@ -27,6 +27,8 @@ const FILTERS: { id: OwedFilter; word: string; none: string }[] = [{ id: 'all', 
 /** The money by oldest bill, a tick at the hold, one figure under each band. */
 function AgeBar(p: { ws: Ower[]; total: UGX; hold: number }): JSX.Element {
   const bs = bands(p.ws, p.hold), at = ((bs[0].amount + bs[1].amount) / p.total) * 100;
+  // "No date" is a fifth figure: the empty bands give it their room, and five full ones are said short.
+  const extra = bs.length > 4, say = extra ? bs.filter((x) => x.amount > 0) : bs, brief = say.length > 4;
   return (
     <div class="ow-a-owed-age">
       <div class="ow-a-owed-age-b">
@@ -35,7 +37,7 @@ function AgeBar(p: { ws: Ower[]; total: UGX; hold: number }): JSX.Element {
         <span aria-hidden="true">{bs.map((x) => x.amount > 0 && <i key={x.tone} class={x.tone} style={{ flexGrow: x.amount }} />)}</span>
         <u aria-hidden="true" style={{ left: `${at}%` }} />
       </div>
-      <div class="ow-a-owed-age-n">{bs.map((x) => <span key={x.tone}><small><i class={x.tone} />{x.word}</small><b class="mono">{fig(x.amount, x.amount >= 1e8)}</b></span>)}</div>
+      <div class="ow-a-owed-age-n">{say.map((x) => <span key={x.tone}><small><i class={x.tone} />{x.word}</small><b class="mono">{fig(x.amount, brief || x.amount >= 1e8)}</b></span>)}</div>
     </div>
   );
 }

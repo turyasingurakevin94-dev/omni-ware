@@ -17,6 +17,7 @@
  *                                            at the root: Sourcing is switched (docs/rebuild.md)
  *   node tools/build-app.js accounts         accounts.html, accounts-demo.js
  *                                            at the root: Accounts is switched (docs/rebuild.md)
+ *   node tools/build-app.js supplier         next/supplier.html, supplier-demo.js, supplier-sw.js: tried in next/ until it switches
  *   node tools/build-app.js sales --check    builds in memory; fails if any file differs or is over its budget
  *
  * The page is one self-contained file, like the old apps: the script and the
@@ -86,6 +87,13 @@ const ROLES = {
     title: 'Accounts', theme: '#16203C', manifest: '/manifest-accounts.json', demo: 'src/core/accounts/demo/entry.ts', parts: null,
     lazy: [], sw: null, dir: '',
   },
+  // The new Supplier app (docs/canvas/supplier-agent/BUILD.md, docs/spec/04-screens-supplier-data.md): one page, no lazy
+  // tabs; the demo on ?demo; its service worker shows and answers the shop's notifications, and caches nothing.
+  // Not switched: next/supplier.html. The root's supplier.html and supplier-sw.js are the old app's.
+  supplier: {
+    title: 'Supplier', theme: '#16203C', manifest: '/manifest-supplier.json', demo: 'src/core/supplier/demo/entry.ts', parts: null,
+    lazy: [], sw: 'src/apps/supplier/sw.ts', client: false, // it talks only to supplier-portal: no database client to load
+  },
   // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
   // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.
   // Switched (docs/rebuild.md, 2026-11-12): built to the root, store.html, store-<area>.js and store-demo.js;
@@ -130,7 +138,7 @@ function page(role, js, css, files) {
     '<div id="app"></div>',
     // The app first: it draws its opening screen while the client loads (client.ts libReady waits for it).
     `<script>${safeJs}</script>`,
-    SUPABASE_TAG,
+    ...(r.client === false ? [] : [SUPABASE_TAG]),
     '</body>',
     '</html>',
     '',
@@ -218,7 +226,7 @@ async function build(role) {
   const id = crypto.createHash('sha256').update(p.js + p.css + tabs.map((t) => t.text).join('')).digest('hex').slice(0, 12);
   tabs.forEach((t) => { t.text = t.text.split(BUILD_MARK).join(id); });
   const files = tabs.map((t) => t.file);
-  // The build id the phone app's live update reads (src/native/update.ts NativeApp.build): owSalesBuild, owBuyerBuild, owStoreBuild, owManagerBuild, owSourcingBuild, owAccountsBuild.
+  // The build id the phone app's live update reads (src/native/update.ts NativeApp.build): owSalesBuild, owBuyerBuild, owStoreBuild, owManagerBuild, owSourcingBuild, owAccountsBuild, owSupplierBuild.
   const html = page(role, `window.ow${role[0].toUpperCase() + role.slice(1)}Build=${JSON.stringify(id)};\n${p.js}`, p.css, files);
 
   // 4. The service worker: this build's page and tab files, kept together (a role without one has none yet).
