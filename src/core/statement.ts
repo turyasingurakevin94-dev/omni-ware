@@ -9,6 +9,6 @@ import type { Books, Customer, Day } from './types.ts';
 
 export function statementText(b: Pick<Books, 'orders' | 'paymentAsks' | 'settings' | 'shop'>, c: Customer, today: Day): string {
   const m = owingOf(b, c, today);
-  const lines = m.bills.map((x) => `${billNo(x.id)} · ${dayLabel(x.day)} · ${money(x.left)}`);
+  const lines = m.bills.map((x) => `${billNo(x.id)}${x.undated ? '' : ` · ${dayLabel(x.day)}`} · ${money(x.left)}`);
   return [`${b.shop.name} · statement for ${c.name}`, ...lines, `Owes ${money(m.owes)}`].join('\n');
 }

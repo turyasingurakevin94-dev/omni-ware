@@ -12,7 +12,7 @@ PROMISED = {LB: "Mon 19"}
 KEPT, BROKEN = [("Mon 21 Sep", 400_000)], [("Fri 2 Oct", 1_000_000), ("Fri 9 Oct", 1_000_000)]
 LIMIT, ASKED, TERMS, BUYING = 2_000_000, 3_000_000, "14 days", ("#0553", 775_000)
 k.I.setdefault("call", '<path d="M6 3h4l2 5-2.500 1.500a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>')   # the Agent's phone glyph; the kit has only the handset
-days_ = lambda d: "today" if d == 0 else f"{d} day" + "s" * (d > 1)
+days_ = lambda d: "No date" if d < 0 else "today" if d == 0 else f"{d} day" + "s" * (d > 1)
 
 M1, M3, M4 = "09:40", "15:40", "11:30"
 WHO = sorted(day.DEBT, key=lambda w: -day.OLDEST[w])
@@ -20,6 +20,7 @@ OWES1 = {w: day.owes(w, M1) for w in WHO}
 TOTAL = day.owed(M1); assert sum(OWES1.values()) == TOTAL
 assert all(max(b[2] for b in day.BILLS_OF[w]) == day.OLDEST[w] for w in WHO)
 BANDS = [("0–7 d", 0, 7, MINT), ("8–21 d", 8, 21, "#FFFFFF"), ("22–30 d", 22, 30, AMBER), ("30+ d", 31, 999, "#F0A8A0")]
+NODATE = "#7E8AA8"
 BAND = [sum(OWES1[w] for w in WHO if lo <= day.OLDEST[w] <= hi) for _, lo, hi, _ in BANDS]
 assert sum(BAND) == TOTAL and BAND == [878_000, 2_829_000, 662_000, 2_310_000]   # as the Manager's Money tab
 LATE = [w for w in WHO if day.OLDEST[w] > HOLD]
@@ -37,7 +38,7 @@ SEEN = next(x for x in day.LINES if x[3] == GS and x[1] == "momo")
 
 
 # ---- parts the kit lacks -------------------------------------------------------------
-def tone(d): return (BAD, BAD) if d > 30 else (WARN, WARN) if d > HOLD else (NAVY, SOFT) if d > 7 else (GOOD, GOOD)
+def tone(d): return (SOFT, SOFT) if d < 0 else (BAD, BAD) if d > 30 else (WARN, WARN) if d > HOLD else (NAVY, SOFT) if d > 7 else (GOOD, GOOD)
 
 
 def ring(who, d, s=44, dark=False):
@@ -47,15 +48,15 @@ def ring(who, d, s=44, dark=False):
     bg, fg = ("rgba(255,255,255,.12)", "#fff") if dark else (TILE, INK)
     return (f'<span aria-hidden="true" style="position: relative; width: {s}px; height: {s}px; flex: none; display: flex; align-items: center; justify-content: center">'
             f'<svg width="{s}" height="{s}" viewBox="0 0 {s} {s}" fill="none" stroke-width="3" style="position: absolute; inset: 0"><circle cx="{s/2}" cy="{s/2}" r="{r}" stroke="{"rgba(255,255,255,.14)" if dark else LINE}"/>'
-            f'<circle cx="{s/2}" cy="{s/2}" r="{r}" stroke="{c}" stroke-linecap="round" stroke-dasharray="{f:.1f} {L:.1f}" transform="rotate(-90 {s/2} {s/2})"/></svg>'
+            + ("" if d < 0 else f'<circle cx="{s/2}" cy="{s/2}" r="{r}" stroke="{c}" stroke-linecap="round" stroke-dasharray="{f:.1f} {L:.1f}" transform="rotate(-90 {s/2} {s/2})"/>') + '</svg>'
             f'<span style="width: {s-10}px; height: {s-10}px; border-radius: 999px; background: {bg}; color: {fg}; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{INI[who]}</span></span>')
 
 
-def agebar():
+def agebar(BAND=BAND, BANDS=BANDS, TOTAL=TOTAL, brief=False):
     """Age bar in the hero: money by oldest bill, a tick at 21 days, one figure under each band."""
     seg = "".join(f'<span style="flex: {v} 0 0; background: {c}; height: 100%"></span>' for v, (_, _, _, c) in zip(BAND, BANDS))
     at = sum(BAND[:2]) / TOTAL * 100
-    cells = "".join(f'<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: {ON}; white-space: nowrap"><i style="width: 8px; height: 8px; border-radius: 3px; background: {c}"></i>{t}</span>{mono(n(v), 13, 600, "#fff")}</span>' for v, (t, _, _, c) in zip(BAND, BANDS))
+    cells = "".join(f'<span style="display: flex; flex-direction: column; gap: 1px"><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: {ON}; white-space: nowrap"><i style="width: 8px; height: 8px; border-radius: 3px; background: {c}"></i>{t}</span>{mono(f"{v / 1e6:.1f}M" if brief and v >= 1e6 else f"{v // 1000}K" if brief else n(v), 13, 600, "#fff")}</span>' for v, (t, _, _, c) in zip(BAND, BANDS))
     return (f'<div style="position: relative; padding-top: 20px"><span style="position: absolute; top: 0; left: 0; font-size: 12px; font-weight: 600; color: {ON}">By oldest bill</span><span style="position: absolute; top: 0; left: {at:.1f}%; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap">21 days</span>'
             f'<div style="height: 12px; border-radius: 999px; overflow: hidden; display: flex; gap: 2px">{seg}</div>'
             f'<span style="position: absolute; top: 17px; left: {at:.1f}%; width: 2px; height: 18px; margin-left: -2px; background: #fff; box-shadow: 0 0 0 2px {NAVY}"></span></div>'
@@ -277,6 +278,12 @@ right = col(
     piece("4 · Ruth answers · 11:41 and 14:20", answers(f"Limit {n(ASKED)}", "good", "check", txt(f"{TERMS} · Ggaba", 12, 600, SOFT)), answers("Cash only", "plain", "cash", txt("the other answer", 12, 600, SOFT)),
           answers("Voided · #0545", "good", "check", mono(f"{n(day.owes(KC, '14:05'))} → {n(day.owes(KC, '14:20'))}", 12, 600, SOFT)), answers("Kept as billed", "plain", "bill", txt("the other answer", 12, 600, SOFT)), note="Kato owes · 200,000 refund goes to Today"),
     piece("1 · the list after · 15:40", k.rows_card([debtor(w, OWES4[w], "", "", OLD4[w]) for w in sorted(WHO, key=lambda w: -OLD4[w])]), row(txt("Owed", 13, 600, SOFT), mono(n(day.owed(M3)), 16), extra="justify-content: space-between; padding: 0 4px"), note="Lubowa's Tue 22 Sep is paid: 11 days now"),
+    # An opening balance typed with no day (ACC-004, 28 Dec 2026): not new, not late. Its own part, last, and an empty ring.
+    piece("1 and 2 · an old debt with no date",
+          f'<div style="background: {NAVY}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">{agebar([*BAND, 1_200_000], [*BANDS, ("No date", 0, 0, NODATE)], TOTAL + 1_200_000, True)}</div>',
+          k.rows_card([debtor(GS, 1_200_000, None, "", -1)]),
+          f'<div style="background: {NAVY}; border-radius: 16px; padding: 14px">{row(k.big(n(1_200_000), 32), f"""<span style="height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap">No date</span>""", extra="justify-content: space-between")}</div>',
+          note="no day track; the statement says Up to today"),
     piece("3 · as it opens", choose(KS_BILLS[0][0]), ways("Cash"), d_(who_told, k.slide(f"Take {n(KS_BILLS[0][1])}")), note="oldest bill, Cash: 3 taps from Today"),
     piece("3 · another amount", k.field("Amount", mono(n(PART), 22), "on"), k.keypad(44), row(txt("Owes", 13, 600, SOFT), row(mono(n(KS_OWES), 13, 600, FAINT, "text-decoration: line-through;"), txt("→", 14, 600, FAINT), mono(n(KS_OWES - PART), 16), gap=6), extra="justify-content: space-between; padding: 0 4px"), note="goes on the oldest bill first"), gap=22)
 if __name__ == "__main__":
@@ -286,4 +293,4 @@ if __name__ == "__main__":
              + k.taps([(a, *handoffs.B(b)) for a, b in (("Take payment", "Take payment, from who owes"), ("Statement", "Send a statement"), ("Promise", "Promise to pay"), ("Void", "Ask Ruth to void"), ("Return", "Ask Ruth for a credit note"))]))
     top = row(k.ids("Comes in", [(1, "Paid"), (13, f"Limit {n(ASKED)} · {TERMS}"), (14, "Voided")], "in"),
               k.ids("Goes back", [(12, "Paid"), (13, "Credit asked"), (14, "Void asked · Return asked"), (15, "Promise recorded")], "out"), gap=12)
-    print(k.board("Owed", "Owed", "accounts.html · tab 2 of 4 · Sat 17 Oct · mirrors Agent Clients", inner, h=3076, top=top))
+    print(k.board("Owed", "Owed", "accounts.html · tab 2 of 4 · Sat 17 Oct · mirrors Agent Clients", inner, h=3440, top=top))

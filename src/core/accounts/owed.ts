@@ -17,17 +17,21 @@ type OwedBooks = Pick<AccountsBooks, 'customers' | 'orders' | 'paymentAsks' | 's
  * ("Mon 14 Sep"), which is how a customer says it. The opening balance says so (GLOSSARY).
  */
 export function billName(x: Pick<OpenBill, 'orderId' | 'day' | 'age'>): string {
-  if (x.orderId == null) return `Opening balance · ${dayLabel(x.day).split(' ').slice(1).join(' ')}`;
+  if (x.orderId == null) return x.age < 0 ? 'Opening balance' : `Opening balance · ${dayLabel(x.day).split(' ').slice(1).join(' ')}`;
   return x.age <= 2 ? orderNo(x.orderId) : dayLabel(x.day);
 }
 
+/** An opening balance with no date (owing.ts undated) has this age here: "No date", never late and never new. */
+export const NO_DATE = -1;
+
 /** good: under 8 days · plain: to 21 · late: past the hold · bad: past 30. One tone for the ring and the words. */
-export type AgeTone = 'good' | 'plain' | 'late' | 'bad';
+export type AgeTone = 'good' | 'plain' | 'late' | 'bad' | 'none';
 export function ageTone(age: number, hold: number = HOLD_DAYS): AgeTone {
+  if (age < 0) return 'none';
   return age > 30 ? 'bad' : age > hold ? 'late' : age > 7 ? 'plain' : 'good';
 }
 /** "today", "1 day", "16 days". */
-export const ageWord = (age: number): string => (age <= 0 ? 'today' : `${age} day${age === 1 ? '' : 's'}`);
+export const ageWord = (age: number): string => (age < 0 ? 'No date' : age === 0 ? 'today' : `${age} day${age === 1 ? '' : 's'}`);
 
 /** A receipt from a customer that is on no bill and no balance yet ("being checked"). */
 export function noBill(b: Pick<AccountsBooks, 'orders' | 'customers'>, l: BookLine): boolean {
@@ -47,7 +51,8 @@ export interface Ower extends Owing {
 }
 
 export function owerOf(b: OwedBooks, c: Customer, now: Ms): Ower {
-  const today = dayOf(now), w = owingOf(b, c, today);
+  const today = dayOf(now), o = owingOf(b, c, today);
+  const w = { ...o, age: o.undated ? NO_DATE : o.age, bills: o.bills.map((x) => (x.undated ? { ...x, age: NO_DATE } : x)) };
   const loose = b.lines.filter((l) => l.customerId === c.id && noBill(b, l)).reduce((s, l) => s + l.amount, 0);
   const said = b.paymentAsks.filter((a) => a.customerId === c.id && a.status === 'sent' && a.what === 'bill' && a.paymentId == null)
     .reduce((s, a) => s + (w.bills.find((x) => x.orderId === a.orderId)?.left || 0), 0);
@@ -76,6 +81,8 @@ export function bands(ws: Pick<Ower, 'owes' | 'age'>[], hold: number = HOLD_DAYS
     { word: '0–7 d', from: 0, to: 7, tone: 'good', amount: 0 }, { word: `8–${hold} d`, from: 8, to: hold, tone: 'plain', amount: 0 },
     { word: `${hold + 1}–30 d`, from: hold + 1, to: 30, tone: 'late', amount: 0 }, { word: '30+ d', from: 31, to: null, tone: 'bad', amount: 0 },
   ];
+  // What has no date is in no band of days: its own, last, only when there is some.
+  if (ws.some((w) => w.age < 0)) b.push({ word: 'No date', from: NO_DATE, to: NO_DATE, tone: 'none', amount: 0 });
   ws.forEach((w) => { const t = ageTone(w.age, hold); (b.find((x) => x.tone === t) as Band).amount += w.owes; });
   return b;
 }

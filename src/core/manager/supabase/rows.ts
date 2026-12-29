@@ -161,7 +161,7 @@ export function customersOf(x: Ctx): Cust[] {
     return {
       id: c.id, name: c.name, initials: c.initials, phone: c.phone, place: c.place, owes: whole(r.debt),
       limit: num(r.credit_limit) > 0 ? whole(r.credit_limit) : null, termsDays: r.terms_days == null ? null : num(r.terms_days),
-      bills: w.bills.map((b) => ({ orderId: b.orderId ?? 0, day: b.day, left: b.left })),
+      bills: w.bills.map((b) => ({ orderId: b.orderId ?? 0, day: b.day, left: b.left, ...(b.undated ? { undated: true } : {}) })),
       promises: x.raw.promises.filter((p) => String(p.customer_id) === c.id).sort((a, b) => String(a.promised_on).localeCompare(String(b.promised_on)))
         .map((p) => {
           const pp = { on: String(p.promised_on), madeOn: String(p.made_on), amount: p.amount == null ? null : whole(p.amount) };

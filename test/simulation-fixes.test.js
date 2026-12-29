@@ -31,9 +31,9 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 
 async function main() {
   /* ---- 1. sign out here only ---- */
-  const calls = walk(path.join(ROOT, 'src')).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*\*/.test(l)).flatMap((l) => (l.match(/\.auth\.signOut\([^)]*\)/g) || []).map((c) => [path.relative(ROOT, f), c])));
+  const calls = walk(path.join(ROOT, 'src')).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*\*/.test(l)).flatMap((l) => (l.match(/\.auth\.signOut\([^)]*\)|\bsignOutHere\(sb\(\)[^)]*\)/g) || []).map((c) => [path.relative(ROOT, f), c])));
   t.check(calls.length >= 6, `the apps' sign-outs were found (${calls.length})`);
-  t.check(calls.every(([, c]) => /scope: 'local'/.test(c)), `every one is this device's only${calls.filter(([, c]) => !/scope: 'local'/.test(c)).map(([f]) => ' · not ' + f).join('')}`);
+  t.check(calls.every(([, c]) => /scope: 'local'|^signOutHere/.test(c)), `every one is this device's only${calls.filter(([, c]) => !/scope: 'local'|^signOutHere/.test(c)).map(([f]) => ' · not ' + f).join('')}`);
 
   /* ---- 2. no cash for a Buyer who cannot record a stop ---- */
   const T = load("export { askCash } from './src/core/buyer/supabase/trip.ts';");

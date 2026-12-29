@@ -5,7 +5,7 @@
  */
 import { addDays, dayOf, daysApart, daysLeftInMonth } from '../time.ts';
 import type { Cust, Day, ManagerBooks, MOrder, Ms, Person, Shop, Stage, UGX } from './types.ts';
-import { oldestDays } from './credit.ts';
+import { noDate, oldestDays } from './credit.ts';
 
 /** The suggested stage limits in minutes (manager.html:1639), used until the shop sets its own. */
 export const SUGGESTED_LIMITS: Partial<Record<Stage, number>> = { draft: 120, awaiting_goods: 1440, preparing: 120, pending_delivery: 240 };
@@ -122,18 +122,21 @@ export const BANDS = [
 ] as const;
 export type BandKey = (typeof BANDS)[number]['key'];
 
+/** The money in each band; `none`: owed with no date, in no band of days. */
+export type Banded = Record<BandKey, UGX> & { none?: UGX };
+
 export function bandOf(days: number): BandKey {
   return (BANDS.find((b) => days <= b.max) || BANDS[3]).key;
 }
 
-export function debtors(b: Pick<ManagerBooks, 'customers'>, today: Day): { c: Cust; days: number; band: BandKey }[] {
+export function debtors(b: Pick<ManagerBooks, 'customers'>, today: Day): { c: Cust; days: number; band: BandKey; undated: boolean }[] {
   return b.customers.filter((c) => !c.qa && c.owes > 0)
-    .map((c) => { const days = oldestDays(c, today); return { c, days, band: bandOf(days) }; })
+    .map((c) => { const days = oldestDays(c, today); return { c, days, band: bandOf(days), undated: noDate(c) }; })
     .sort((x, y) => y.days - x.days || y.c.owes - x.c.owes);
 }
 
-export function bands(b: Pick<ManagerBooks, 'customers'>, today: Day): Record<BandKey, UGX> {
-  const out: Record<BandKey, UGX> = { u7: 0, u21: 0, u30: 0, o30: 0 };
-  debtors(b, today).forEach((d) => { out[d.band] += d.c.owes; });
+export function bands(b: Pick<ManagerBooks, 'customers'>, today: Day): Banded {
+  const out: Banded = { u7: 0, u21: 0, u30: 0, o30: 0 };
+  debtors(b, today).forEach((d) => { if (d.undated) out.none = (out.none || 0) + d.c.owes; else out[d.band] += d.c.owes; });
   return out;
 }

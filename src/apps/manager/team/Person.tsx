@@ -6,6 +6,7 @@
  * Empty (Team states): "Nothing in hand", and the job the app would give her.
  */
 import type { JSX } from 'preact';
+import { noDate } from '../../../core/manager/credit.ts';
 import { useState } from 'preact/hooks';
 import { aboutOrder, aboutPace, CALL_ME, nudgeTitle } from '../../../core/manager/nudge.ts';
 import { aboutOf, askOn, custOf, dayRate, freeMove, holdsNow, inM } from '../../../core/manager/team.ts';
@@ -91,14 +92,14 @@ function Owe(p: { b: ManagerBooks; x: P }): JSX.Element | null {
             <span class="mg-tp-sq" aria-hidden="true">{c.initials}</span>
             <span class="mg-tp-main" style={{ gap: '6px' }}>
               <span class="mg-tp-ln"><b>{c.name}</b><span class="mg-mono" style={{ fontSize: '13px', fontWeight: 600 }}>{money(c.owes)}</span></span>
-              <span class="mg-tp-age" role="img" aria-label={`Oldest bill ${days} days; credit holds at ${hold} days`}>
+              {!noDate(c) && <span class="mg-tp-age" role="img" aria-label={`Oldest bill ${days} days; credit holds at ${hold} days`}>
                 <i style={{ width: pc(7 / scale), borderRadius: '999px 0 0 999px', background: 'var(--good-soft)' }} />
                 <i style={{ width: pc((hold - 7) / scale), background: 'var(--warn-soft)' }} />
                 <i style={{ flex: 1, borderRadius: '0 999px 999px 0', background: 'var(--bad-soft)' }} />
                 <i class="mk" style={{ left: pc(hold / scale) }} />
                 <i class="dot" style={{ left: pc(days / scale), background: days > hold ? 'var(--bad)' : 'var(--warn)' }} />
-              </span>
-              <span class="mg-tp-soft">{`${days} d · holds at ${hold} d`}</span>
+              </span>}
+              <span class="mg-tp-soft">{noDate(c) ? 'no date' : `${days} d · holds at ${hold} d`}</span>
             </span>
           </div>
         );

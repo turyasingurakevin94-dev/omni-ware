@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { daysApart, dayLabel, dayOf } from '../../../core/time.ts';
 import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
-import { oldestDays } from '../../../core/manager/credit.ts';
+import { noDate, oldestDays } from '../../../core/manager/credit.ts';
 import { isHeld, promiseLine, promiseTally } from '../../../core/manager/money.ts';
 import { bandOf } from '../../../core/manager/watch.ts';
 import type { Promise_ } from '../../../core/manager/types.ts';
@@ -69,7 +69,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
           </button>
           <span class="mg-mo-big mono">{money(Math.max(0, c.owes))} <small>UGX</small></span>
           {days > 0 && <div class="mg-mo-dtrack"><Track days={days} hold={hold} band={bandOf(days)} w={260} navy /><b class="mono">{`${days} d`}</b></div>}
-          <span class="mg-mo-soft">oldest bill · new orders held from <b>{`${hold} d`}</b></span>
+          <span class="mg-mo-soft">{noDate(c) ? 'no date' : 'oldest bill'} · new orders held from <b>{`${hold} d`}</b></span>
         </div>
       </CustHead>
       <div class="mg-mo-body">
@@ -80,7 +80,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
             {open.map((x, i) => (
               <div class="mg-mo-bill" key={`${x.orderId}-${x.day}`}>
                 <span class="i"><Icon name="receipt" size={18} stroke={2} /></span>
-                <span class="n"><b class="mono">{dayLabel(x.day)}</b><span class="mono">{`${x.orderId === 0 ? 'old books' : i === 0 ? 'oldest bill' : 'bill'} · ${daysApart(x.day, today)} d`}</span></span>
+                <span class="n"><b class="mono">{x.undated ? 'No date' : dayLabel(x.day)}</b><span class="mono">{x.undated ? 'old books' : `${x.orderId === 0 ? 'old books' : i === 0 ? 'oldest bill' : 'bill'} · ${daysApart(x.day, today)} d`}</span></span>
                 <b class="mono f">{money(x.left)}</b>
               </div>
             ))}

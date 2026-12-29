@@ -7,7 +7,7 @@ import { counted } from '../../../core/names.ts';
 import { orderOwes } from '../../../core/money.ts';
 import { addDays, clock, dayLabel, dayOf, weekday } from '../../../core/time.ts';
 import type { Books, Customer, Day, Ms, PayPromise } from '../../../core/types.ts';
-import { owingOf, type Owing } from '../../../core/owing.ts';
+import { ageSay, owingOf, type Owing } from '../../../core/owing.ts';
 import { customersOf, promiseOf, rhythmOf, waitingOnMe, type Rhythm } from './data.ts';
 
 export interface Who {
@@ -61,10 +61,10 @@ export function listData(b: Books, today: Day): ListData {
 
 /** "67 days · 2 bills" past the hold; under it "9 days · promised today" or "15 days · hold Fri 23 Oct". */
 export function oweSub(w: Who, today: Day): string {
-  const n = w.m.bills.length, age = `${counted(w.m.age, 'day')}`;
+  const n = w.m.bills.length, age = ageSay(w.m);
   if (w.m.pastHold) return `${age} · ${counted(n, 'bill')}`;
   if (w.promise) return `${age} · promised ${w.promise.on === today ? 'today' : weekday(w.promise.on)}`;
-  return `${age} · hold ${w.m.hold ? dayLabel(w.m.hold) : ''}`;
+  return w.m.hold ? `${age} · hold ${dayLabel(w.m.hold)}` : `${age} · ${counted(n, 'bill')}`;
 }
 
 /** "4 days late · every 14 days", "Due today · every 7 days", "Due Tue 27 Oct". */

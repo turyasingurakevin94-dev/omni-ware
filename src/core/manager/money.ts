@@ -6,7 +6,7 @@
  */
 import { addDays, daysApart, weekday } from '../time.ts';
 import { LADDER } from './credit.ts';
-import type { BandKey } from './watch.ts';
+import type { Banded } from './watch.ts';
 import type { Bill, Cust, Day, ManagerBooks, Promise_, UGX } from './types.ts';
 
 /** Money In today: cash + mobile money + bank (test payments are already left out by the source). */
@@ -26,16 +26,16 @@ export function isHeld(days: number, holdDays: number): boolean {
 }
 
 /** Where "Held at 21 d" sits on the age-band bar: the share of what is owed in the bands under the hold line. */
-export function holdShare(bands: Record<BandKey, UGX>, holdDays: number): number {
-  const total = bands.u7 + bands.u21 + bands.u30 + bands.o30;
+export function holdShare(bands: Banded, holdDays: number): number {
+  const total = bands.u7 + bands.u21 + bands.u30 + bands.o30 + (bands.none || 0);
   if (!total) return 0;
   const under = (holdDays >= 7 ? bands.u7 : 0) + (holdDays >= 21 ? bands.u21 : 0) + (holdDays >= 30 ? bands.u30 : 0);
   return under / total;
 }
 
 /** The words a nudge sends the salesperson (D-30): who owes, how much, how old. */
-export function chaseWords(c: Pick<Cust, 'name' | 'owes'>, days: number, money: (n: number) => string): string {
-  return `${c.name} owes ${money(c.owes)} · oldest bill ${days} d`;
+export function chaseWords(c: Pick<Cust, 'name' | 'owes'>, days: number | null, money: (n: number) => string): string {
+  return `${c.name} owes ${money(c.owes)} · ${days == null ? 'no date on it' : `oldest bill ${days} d`}`;
 }
 
 /* ---------------- promises (D-28) ---------------- */

@@ -91,7 +91,7 @@ function Statement(p: { b: AccountsBooks; w: Ower; today: Day }): JSX.Element {
     window.open(waLink(w.c.phone, statementText(b, w.c, today)), '_blank', 'noopener');
     tap('Statement sent', 'billSent', ['statement', id]);
   };
-  const sub = `${shortDay(w.bills[0].day)} to today`;
+  const sub = w.undated ? 'Up to today' : `${shortDay(w.bills[0].day)} to today`;
   const s = waits && waits.state === 'refused' ? { lead: <Tile what="warning" tone="bad" size={36} />, sub: 'Not sent', tone: 'bad', right: <TryAgain on={() => { void retry(waits.id); }} /> }
     : waits ? { lead: <Tile what="receipt" size={36} />, sub, tone: '', right: <NotSent /> }
       : sent ? { lead: <Tile what="check" tone="good" size={36} />, sub: 'Statement sent', tone: 'good', right: <span class="ax-chip good"><Icon name="check" size={13} stroke={2.6} />{`Sent ${pad(sent.at)}`}</span> }
@@ -111,8 +111,8 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
       head={(
         <>
           <Who c={c} age={w.age} hold={hold} sub={seller ? `${seller} sells here` : ''} call onClose={nav.back} />
-          <div class="ow-a-owed-sum"><Big v={w.owes} size={32} />{late > 0 && <span class="ow-a-owed-late">{`${late} ${late === 1 ? 'day' : 'days'} late`}</span>}</div>
-          {owes && <Track first={w.bills[0].day} age={w.age} hold={hold} />}
+          <div class="ow-a-owed-sum"><Big v={w.owes} size={32} />{late > 0 && <span class="ow-a-owed-late">{`${late} ${late === 1 ? 'day' : 'days'} late`}</span>}{w.undated && <span class="ow-a-owed-late none">No date</span>}</div>
+          {owes && !w.undated && <Track first={w.bills[0].day} age={w.age} hold={hold} />}
           <Stats b={b} c={c} today={today} />
         </>
       )}

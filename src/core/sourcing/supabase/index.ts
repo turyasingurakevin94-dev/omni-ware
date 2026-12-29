@@ -9,7 +9,7 @@
  */
 import { dataError, isDataError } from '../../datasource.ts';
 import type { Session } from '../../types.ts';
-import { client, isNetwork, type Sb } from '../../supabase/client.ts';
+import { client, signOutHere, isNetwork, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import { asksFor } from '../rules.ts';
 import type { SourcingSource } from '../source.ts';
@@ -70,7 +70,7 @@ export function sourcingSupabase(): SourcingSource {
       if (!s) throw dataError('signed-out', 'Sign in again');
       return s;
     },
-    async signOut() { session = null; last = null; await sb().auth.signOut({ scope: 'local' }); },
+    async signOut() { session = null; last = null; await signOutHere(sb(), SOURCING_AUTH_KEY); },
     async books() { return (await read()).books; },
     async pushOn() { const r = await pushOnShared(sb(), me()); return { on: !!r.on }; },
 

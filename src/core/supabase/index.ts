@@ -10,7 +10,7 @@ import { invoiceNo } from '../names.ts';
 import { startStage } from '../orders.ts';
 import { dayOf } from '../time.ts';
 import type { Books, Order, Session } from '../types.ts';
-import { client, isNetwork, type Sb } from './client.ts';
+import { client, signOutHere, isNetwork, type Sb } from './client.ts';
 import { readBooks, readChats, readOrder, readSession, readThread } from './read.ts';
 import * as W from './write.ts';
 import { chosenShop, forgetShop } from '../shop-choice.ts';
@@ -70,7 +70,7 @@ export function supabaseSource(): DataSource {
       try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && /^ow-[a-z]+-snap:/.test(k)) localStorage.removeItem(k); } } catch (_e) { /* nothing kept */ }
       forgetShop();
       session = null; last = null;
-      await sb().auth.signOut({ scope: 'local' });
+      await signOutHere(sb());
     },
 
     async books() {
