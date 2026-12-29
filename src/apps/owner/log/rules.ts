@@ -7,7 +7,7 @@ import { firstWord, initials, tintFor, unitA } from '../../../core/names.ts';
 import { owingOf } from '../../../core/owing.ts';
 import { numberIn, numberNow, personOf, priceAt, shortTitle, valueFor } from '../../../core/owner/rules.ts';
 import type { Act, Json, OwnerBooks, Person } from '../../../core/owner/types.ts';
-import { days as daysWord, holdersOf, isLimit, pct } from '../../../core/owner/words.ts';
+import { days as daysWord, holdersOf, isLimit, markupSide, pct } from '../../../core/owner/words.ts';
 import type { PickItem } from '../parts/step.tsx';
 import { addDays, dayLabel, dayOf, daysApart, monthOf } from '../../../core/time.ts';
 import type { Day, Ms, Tint, UGX } from '../../../core/types.ts';
@@ -48,15 +48,15 @@ export function plainName(a: Act): string {
 }
 
 /* ---- the price a markup makes ---- */
-const isFixed = (v: Json | null): boolean => !!v && (v.wholesaleMarkupType === 'fixed' || v.wholesaleType === 'fixed');
-export function priceWith(cost: UGX, v: Json | null): UGX | null {
-  const n = numberIn(2, v);
-  return n == null ? null : isFixed(v) ? cost + n : priceAt(cost, n);
+const isFixed = (v: Json | null, other: Json | null = null): boolean => !!v && v[markupSide(v, other) + 'Type'] === 'fixed';
+export function priceWith(cost: UGX, v: Json | null, other: Json | null = null): UGX | null {
+  const n = numberIn(2, v, other);
+  return n == null ? null : isFixed(v, other) ? cost + n : priceAt(cost, n);
 }
 export interface Priced { cost: UGX; unit: string; was: UGX | null; now: UGX | null }
 export function priced(b: Pick<OwnerBooks, 'items'>, a: Act): Priced | null {
   const item = a.kind === 2 ? b.items.find((x) => x.id === a.ref.product) : null;
-  return item && item.cost ? { cost: item.cost, unit: unitA(item.unit), was: priceWith(item.cost, a.before), now: priceWith(item.cost, a.after) } : null;
+  return item && item.cost ? { cost: item.cost, unit: unitA(item.unit), was: priceWith(item.cost, a.before, a.after), now: priceWith(item.cost, a.after, a.before) } : null;
 }
 
 /* ---- another value ---- */
@@ -84,8 +84,8 @@ export const inMillions = (n: UGX): string => (n >= 1e6 ? `${Math.round(n / 1e4)
 
 /** null: this kind takes no other value (Put back, or a call, is all there is). */
 export function choiceOf(b: OwnerBooks, a: Act): Choice | null {
-  const now = numberNow(a), was = numberIn(a.kind, a.before);
-  if (a.step !== 'set' || now == null || valueFor(a, 1) == null || isFixed(a.after) || isFixed(a.before)) return null;
+  const now = numberNow(a), was = numberIn(a.kind, a.before, a.after);
+  if (a.step !== 'set' || now == null || valueFor(a, 1) == null || isFixed(a.after, a.before) || isFixed(a.before, a.after)) return null;
   const tag = (v: number, used?: UGX | null) => (v === now ? 'Now' : v === was ? 'Was' : used && v === used ? 'Used' : undefined), free = () => null;
   if (a.kind === 2 || a.kind === 3) {
     const p = priced(b, a), price = (n: number) => (p ? ` · ${money(priceAt(p.cost, n))}` : '');

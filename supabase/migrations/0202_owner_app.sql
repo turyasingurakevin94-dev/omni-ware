@@ -27,8 +27,8 @@
 --   decide_payment_ask                                0130   writes its line (N7); nothing else changes
 -- NEW: owner_log_days, owner_set_goal, owner_save_person, delete_check, delete_for_good, ow_set_limit
 --   (inside), and what they read: ow_acts, ow_act_*, ow_delete_*.
--- AN ORDER that names, newly, a customer, supplier or item deleted for good is refused (22023, OWGONE), so a delete and an
---   order written at the same moment can't miss each other. Nothing else about writing an order changes.
+-- ORDERS are never refused or slowed by this file. One that arrives after its customer, supplier or item was deleted for
+--   good is kept, with the names it carries, as past orders are.
 -- PUSH: owner.changed, never to an owner. While the owner steps in, the role function's own
 --   push of the same change (goal.set, restock.held, restock.released, customer.changed) is not sent too.
 -- RIGHTS: none changes hands; no role_tasks row. A person may read the line that answers their own.
@@ -42,7 +42,7 @@
 -- CHECK AFTERWARDS (read-only):
 --   select count(*) from pg_proc where proname in ('owner_step_in', 'owner_set_task', 'owner_set_preset',
 --     'ow_owner_digest', 'owner_log_days', 'owner_set_goal', 'owner_save_person', 'delete_check', 'delete_for_good');  -- 9
---   select count(*) from pg_trigger where tgname like '%\_ow\_owner\_%';                                              -- 12
+--   select count(*) from pg_trigger where tgname like '%\_ow\_owner\_%';                                              -- 11
 --   select jobname, schedule from cron.job where jobname = 'ow-owner-digest';                                         -- 0 * * * *
 --
 -- ROLLBACK: drop every trigger named like '%_ow_owner_%' and the policy "the answer to your own line"; drop
@@ -54,8 +54,6 @@ alter table decision_log add column if not exists act_id uuid;
 create index if not exists decision_log_act_idx on decision_log (shop_id, act_id) where act_id is not null;
 -- What happened since to the same thing (a customer, an item, a number of the shop's).
 create index if not exists decision_log_ref_idx on decision_log (shop_id, (ref ->> 'table'), (ref ->> 'id'), at desc);
--- What was deleted for good: a handful of rows, asked when an order names something new.
-create index if not exists decision_log_gone_idx on decision_log (shop_id, (ref ->> 'table'), (ref ->> 'id')) where task = 'delete.good';
 -- A customer's orders, newest first: whose customer they are (ow_taker, twice for every limit in the log) read every order.
 create index if not exists saved_quotes_customer_idx on saved_quotes (shop_id, (payload ->> 'customerId'), id desc);
 
@@ -108,7 +106,7 @@ create or replace function ow_preset_word(p_key text, j jsonb, j2 jsonb) returns
 language sql immutable as $$
   select case when j is null or jsonb_typeof(j) <> 'object' then null
     when p_key = 'defaultMarkup' then ow_markup_word(j, j2)
-    when p_key = 'creditHold' then case when j ->> 'on' = 'false' then 'Off' else trim_scale(ow_num(j ->> 'days')) || ' days' end
+    when p_key = 'creditHold' then case when j ->> 'on' = 'false' then 'Off' else trim_scale(ow_num(j ->> 'days')) || case when ow_num(j ->> 'days') = 1 then ' day' else ' days' end end
     when p_key = 'orderStageLimits' then ow_mins_word(ow_num(j ->> ow_stage_changed(j, j2)))
     when p_key = 'priceReview' then ow_count(ow_num(j ->> 'perDay')) end $$;
 
@@ -1433,6 +1431,8 @@ language sql stable security definer set search_path = public as $$
   with o(n, one, many, goes) as (
     select count(*), 'promise to pay', 'promises to pay', true from payment_promises x where p_kind = 'customer' and x.shop_id = p_shop and x.customer_id = p_id
     union all select count(*), 'old follow-up', 'old follow-ups', true from follow_ups x where x.shop_id = p_shop and case p_kind when 'customer' then x.customer_id = p_id when 'product' then x.product_id = p_id else false end
+    union all select count(*), 'price they sent', 'prices they sent', true from supplier_proposals x where p_kind = 'supplier' and x.shop_id = p_shop and x.supplier_id = p_id
+    union all select count(*), 'answer they gave', 'answers they gave', true from supplier_answers x where p_kind = 'supplier' and x.shop_id = p_shop and x.supplier_id = p_id
     union all select count(*), 'customer''s tie to them', 'customers'' ties to them', true from customers x where p_kind = 'supplier' and x.shop_id = p_shop and x.linked_supplier_id = p_id
     union all select count(*), 'empty commission line', 'empty commission lines', true from supplier_commissions x where p_kind = 'supplier' and x.shop_id = p_shop and x.supplier_id = p_id and coalesce(x.amount, 0) = 0
     union all select count(*), 'agents'' bonus that ended', 'agents'' bonuses that ended', true from agent_promotions x where x.shop_id = p_shop and case p_kind when 'supplier' then x.supplier_id = p_id when 'product' then x.product_id = p_id else false end
@@ -1441,6 +1441,9 @@ language sql stable security definer set search_path = public as $$
     union all select count(*), 'other name for it', 'other names for it', true from item_names x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
     union all select count(*), 'price at another shop', 'prices at other shops', true from rival_prices x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
     union all select count(*), 'link to another item', 'links to other items', true from product_links x where p_kind = 'product' and x.shop_id = p_shop and p_id in (x.from_id, x.to_id)
+    union all select count(*), 'old price kept for the agents', 'old prices kept for the agents', true from agent_price_snapshots x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
+    union all select count(*), 'empty shelf line', 'empty shelf lines', true from (select 1 from stock x where p_kind = 'product' and x.shop_id = p_shop and split_part(x.key, '::', 1) = p_id
+        union all select 1 from stock_lots x where p_kind = 'product' and x.shop_id = p_shop and split_part(x.key, '::', 1) = p_id) x
     union all select count(*), 'statement sent', 'statements sent', false from statements_sent x where p_kind = 'customer' and x.shop_id = p_shop and x.customer_id = p_id
     union all select count(*), 'answered ask', 'answered asks', false from (select 1 from customer_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id
         union all select 1 from supplier_asks a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id) x
@@ -1536,13 +1539,11 @@ begin
   if not is_shop_owner(p_shop_id) then raise exception 'Only the owner deletes for good.' using errcode = '42501'; end if;
   seen := ow_key_seen(p_shop_id, 'delete_for_good', p_key);
   if seen is not null then return seen; end if;
-  -- No order that names something new is being written now, nor will be until this is done (saved_quotes_ow_owner_gone).
-  -- It waits a moment for one that is, and gives up before it could ever cost that order anything.
+  -- The row is held: nothing is billed or paid between the check and the delete. It waits a moment for a payment being
+  -- booked, and gives up before it could ever cost that payment anything.
   wait_was := current_setting('lock_timeout');
   perform set_config('lock_timeout', '800ms', true);
   begin
-  perform pg_advisory_xact_lock(hashtext('ow:gone'), hashtext(p_shop_id::text));
-  -- The row is held: nothing is billed or paid between the check and the delete.
   if p_kind = 'customer' then perform 1 from customers where shop_id = p_shop_id and id = p_id for update;
   elsif p_kind = 'supplier' then perform 1 from suppliers where shop_id = p_shop_id and id = p_id for update;
   elsif p_kind = 'product' then perform 1 from products where shop_id = p_shop_id and id = p_id for update; end if;
@@ -1576,37 +1577,11 @@ begin
   return ow_key_keep(p_shop_id, 'delete_for_good', p_key, jsonb_build_object('ok', true, 'kind', p_kind, 'id', p_id, 'name', c -> 'name'));
 end $$;
 
--- An order can't name a customer, supplier or item that was deleted for good, and the two never cross: there is no foreign
--- key from an order, so an order written while the delete runs would point at nothing. Only what the order names NEW is
--- looked at; an order that stays as it is, or a past one, is not. The lock is shared: orders never wait for each other.
-create or replace function ow_order_names(p jsonb) returns text[]
-language sql immutable as $$
-  select coalesce(array_agg(distinct x.t), '{}') from (
-    select 'customers:' || (p ->> 'customerId') as t where coalesce(p ->> 'customerId', '') <> ''
-    union all select v.t from jsonb_array_elements(case when jsonb_typeof(p -> 'items') = 'array' then p -> 'items' else '[]'::jsonb end) e
-      cross join lateral (values ('products:' || nullif(e ->> 'productId', '')), ('suppliers:' || nullif(e ->> 'supplierId', ''))) v(t) where v.t is not null) x $$;
-
-create or replace function saved_quotes_ow_owner_gone() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare names text[]; g text;
-begin
-  if tg_op = 'UPDATE' then
-    if new.payload -> 'customerId' is not distinct from old.payload -> 'customerId' and new.payload -> 'items' is not distinct from old.payload -> 'items' then return new; end if;
-    select array(select unnest(ow_order_names(new.payload)) except select unnest(ow_order_names(old.payload))) into names;
-  -- A save over an order that is there comes round again as an update.
-  elsif exists (select 1 from saved_quotes q where q.id = new.id) then return new;
-  else names := ow_order_names(new.payload); end if;
-  if cardinality(names) = 0 then return new; end if;
-  perform pg_advisory_xact_lock_shared(hashtext('ow:gone'), hashtext(new.shop_id::text));
-  select d.before ->> 'name' into g from unnest(names) t join decision_log d on d.shop_id = new.shop_id and d.task = 'delete.good' and d.ref ->> 'table' = split_part(t, ':', 1) and d.ref ->> 'id' = substr(t, strpos(t, ':') + 1)
-   where case split_part(t, ':', 1) when 'customers' then not exists (select 1 from customers c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id')
-              when 'suppliers' then not exists (select 1 from suppliers c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id')
-              else not exists (select 1 from products c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id') end limit 1;
-  if found then raise exception '% was deleted for good. Pick another.', coalesce(g, 'That one') using errcode = '22023', hint = 'OWGONE'; end if;
-  return new;
-end $$;
+-- An early draft of this file refused an order that named something deleted: money taken and not booked. Gone, wherever it ran.
 drop trigger if exists saved_quotes_ow_owner_gone on saved_quotes;
-create trigger saved_quotes_ow_owner_gone before insert or update of payload on saved_quotes for each row execute function saved_quotes_ow_owner_gone();
+drop function if exists saved_quotes_ow_owner_gone();
+drop function if exists ow_order_names(jsonb);
+drop index if exists decision_log_gone_idx;
 
 -- =====================================================================
 -- 8. THE EVENING SUMMARY (ow_owner_digest, 0127: the same hourly job)
@@ -1668,7 +1643,7 @@ declare
   own constant text[] := array['owner_log_days', 'owner_step_in', 'owner_set_task', 'owner_set_preset', 'owner_set_goal', 'owner_save_person', 'delete_check', 'delete_for_good', 'decide_payment_ask', 'ow_log_is_mine'];
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
-             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_count', 'ow_delete_open', 'ow_delete_rest', 'ow_order_names', 'ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
+             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_count', 'ow_delete_open', 'ow_delete_rest', 'ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
                   'ow_gap_words', 'ow_role_word', 'ow_task_word', 'ow_owner_word', 'ow_role_who', 'ow_own_log', 'ow_acts', 'ow_acts_read', 'ow_set_limit', 'ow_consign_owed', 'ow_orders_stuck', 'ow_owner_digest')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.proname = any (own) then execute format('grant execute on function %s to authenticated', f.sig); end if;

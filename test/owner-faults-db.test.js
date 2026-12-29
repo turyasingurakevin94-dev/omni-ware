@@ -173,16 +173,19 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
       insert into supplier_commissions (shop_id, supplier_id, period, amount) values ('${S}', 'X', '2026-09', 0);
       insert into agent_promotions (shop_id, product_id, supplier_id, bonus_type, bonus_value, ends_at) values ('${S}', 'P1', 'X', 'fixed', 500, '2026-01-01'), ('${S}', 'X', null, 'fixed', 500, '2026-01-01');
       insert into agent_clusters (shop_id, agent_id, product_id) values ('${S}', 'A1', 'X'); insert into agent_feed_pins (shop_id, product_id) values ('${S}', 'X');
+      insert into agent_price_snapshots (shop_id, product_id, price, taken_on) values ('${S}', 'X', 1, '2026-10-01'); insert into stock (shop_id, key, product_id, qty) values ('${S}', 'X', 'X', 0);
+      insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', 'X', ''); insert into supplier_proposals (shop_id, supplier_id, kind, status) values ('${S}', 'X', 'price', 'accepted'); insert into supplier_answers (shop_id, supplier_id, order_id, state, terms, folded_at) values ('${S}', 'X', 549, 'confirmed', '', now());
       insert into item_names (shop_id, product_id, word) values ('${S}', 'X', 'bawaba'); insert into rival_prices (shop_id, product_id, rival, price, seen_on) values ('${S}', 'X', 'x', 1, '2026-10-01');
       insert into product_links (shop_id, id, from_id, to_id, verb) values ('${S}', 1, 'P1', 'X', 'with'); update customers set linked_supplier_id = 'X' where id = 'C1'`);
     const goes = async (k) => { const c = await check(k, 'X'); return [c.ok, c.goes.slice(1), c.stays]; };
     same(await goes('customer'), [true, ['1 promise to pay', '1 old follow-up'], ['1 statement sent']], 'a customer: each thing that goes is said');
-    same(await goes('supplier'), [true, ['1 customer\'s tie to them', '1 empty commission line', '1 agents\' bonus that ended'], []], 'a supplier too');
-    same(await goes('product'), [true, ['1 old follow-up', '1 agents\' bonus that ended', '1 agent\'s own list', '1 pin at the top for agents', '1 other name for it', '1 price at another shop', '1 link to another item'], []], 'and an item');
+    same(await goes('supplier'), [true, ['Their sign-in to the app', '1 price they sent', '1 answer they gave', '1 customer\'s tie to them', '1 empty commission line', '1 agents\' bonus that ended'], []], 'a supplier too');
+    same(await goes('product'), [true, ['1 old follow-up', '1 agents\' bonus that ended', '1 agent\'s own list', '1 pin at the top for agents', '1 other name for it', '1 price at another shop', '1 link to another item', '1 old price kept for the agents', '1 empty shelf line'], []], 'and an item');
     for (const k of ['customer', 'supplier', 'product']) await one.ask(gone(k, 'X', NAMES[k]), JOSEPH);
     same(await j(`select json_build_array((select count(*) from payment_promises where customer_id = 'X'), (select count(*) from follow_ups where 'X' in (customer_id, product_id)), (select count(*) from agent_promotions where 'X' in (product_id, supplier_id) or supplier_id is null),
-      (select count(*) from item_names where product_id = 'X'), (select count(*) from rival_prices where product_id = 'X'), (select count(*) from product_links where 'X' in (from_id, to_id)), (select count(*) from customers where linked_supplier_id = 'X'), (select count(*) from statements_sent where customer_id = 'X'))`),
-    [0, 0, 0, 0, 0, 0, 0, 1], 'and it went; what is history stayed');
+      (select count(*) from item_names where product_id = 'X'), (select count(*) from rival_prices where product_id = 'X'), (select count(*) from product_links where 'X' in (from_id, to_id)), (select count(*) from customers where linked_supplier_id = 'X'), (select count(*) from statements_sent where customer_id = 'X'),
+      (select count(*) from supplier_proposals where supplier_id = 'X') + (select count(*) from supplier_answers where supplier_id = 'X') + (select count(*) from agent_price_snapshots where product_id = 'X') + (select count(*) from stock where product_id = 'X'))`),
+    [0, 0, 0, 0, 0, 0, 0, 1, 0], 'and it went; what is history stayed');
   });
   await fault('every table that names one', async () => {
     // Read in the four functions, or kept as history or a phone's own sign-in that goes with the account.
@@ -192,40 +195,75 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
          and c.column_name ~ '(customer|supplier|product)_id$' and f.d !~ ('\\m' || c.table_name || '\\M')`), known, 'no table names a customer, supplier or item without the delete knowing it');
   });
 
-  /* ==== 6. A delete and a new order at one moment ==== */
+  /* ==== 6. An order is never refused or slowed by a delete ==== */
   const order = (id, cust, item = 'P1') => `insert into saved_quotes (id, shop_id, client_name, status, payload) overriding system value values (${id}, '${S}', 'x', 'draft', '{"customerId": "${cust}", "items": [{"productId": "${item}", "productName": "x", "qty": 1, "price": 1, "sellPrice": 2, "supplierId": "S1"}]}')`;
-  await fault('the order first', async () => {
+  await fault('an open order', async () => {
     await row(`insert into customers (shop_id, id, name, phone, debt) values ('${S}', 'Y', 'Kato Yard', '', 0)`);
-    const writing = two.ask(`${order(801, 'Y')}; select pg_sleep(0.5)`, GRACE);
-    await wait(150);
-    same(await tried(one.ask(gone('customer', 'Y', 'Kato Yard'), JOSEPH)), '22023 #0801 is still open.', 'an order being written for them: the delete waits, sees it and stops');
-    await writing;
+    await one.ask(order(801, 'Y'), GRACE);
+    same(await tried(one.ask(gone('customer', 'Y', 'Kato Yard'), JOSEPH)), '22023 #0801 is still open.', 'an order that is open stops the delete');
   });
-  await fault('a slow order', async () => {
-    const writing = two.ask(`${order(802, 'Y')}; select pg_sleep(1.6)`, GRACE);
+  await fault('a slow payment', async () => {
+    await row(`update saved_quotes set status = 'cancelled', voided = true where id = 801`);
+    const paying = two.ask(`update customers set debt = 0 where id = 'Y'; select pg_sleep(1.6)`, ESTHER);
     await wait(150);
-    same(await tried(one.ask(gone('customer', 'Y', 'Kato Yard'), JOSEPH)), '55P03 Someone is using it this moment. Try again.', 'one that takes long: the delete gives up');
-    same(await tried(writing), 'went through', 'never the order');
+    same(await tried(one.ask(gone('customer', 'Y', 'Kato Yard'), JOSEPH)), '55P03 Someone is using it this moment. Try again.', 'a payment being booked: the delete gives up');
+    same(await tried(paying), 'went through', 'never the payment');
   });
+  // A phone that has not heard: money taken over the counter is money in the book.
+  const sale = (cust, name, key) => `select counter_sale('${S}', null, '{"client_name": "${name}", "payload": {"customerId": "${cust}", "counter": true, "items": [{"lineId": 1, "productId": "P4", "productName": "Iron sheet G28", "unit": "piece", "qty": 2, "price": 38000, "sellPrice": 47500, "supplierId": "__stock__"}]}}', 'cash', 95000, null, '${key}')`;
+  const booked = () => j(`select json_agg(json_build_array(q.client_name, q.status, q.invoiced, q.amount_paid, (select sum(c.amount) from cash_txns c where c.quote_id = q.id)) order by q.id) from saved_quotes q where q.payload ->> 'customerId' = 'Z' and q.invoiced`);
+  const SOLD = ['Lubowa Yard', 'completed', true, 95000, 95000];
   await fault('the delete first', async () => {
     await row(`insert into customers (shop_id, id, name, phone, debt) values ('${S}', 'Z', 'Lubowa Yard', '', 0); insert into products (shop_id, id, name) values ('${S}', 'Z', 'Hasp')`);
-    const going = two.ask(`${gone('customer', 'Z', 'Lubowa Yard')}; ${gone('product', 'Z', 'Hasp')}; select pg_sleep(0.6)`, JOSEPH);
+    const going = two.ask(`${gone('customer', 'Z', 'Lubowa Yard')}; ${gone('product', 'Z', 'Hasp')}; select pg_sleep(0.8)`, JOSEPH);
     await wait(200);
-    same(await tried(one.ask(order(803, 'Z'), GRACE)), '22023 Lubowa Yard was deleted for good. Pick another.', 'a new order for one being deleted: refused in plain words');
+    const from = process.hrtime.bigint();
+    same(await tried(one.ask(sale('Z', 'Lubowa Yard', 'late-0001'), GRACE)), 'went through', 'a cash sale to someone being deleted this moment goes through');
+    const ms = Number(process.hrtime.bigint() - from) / 1e6;
+    t.check(ms < 450, `and does not wait for the delete (${Math.round(ms)} ms)`);
     await going;
-    same(await tried(one.ask(order(803, 'C1', 'Z'), GRACE)), '22023 Hasp was deleted for good. Pick another.', 'and one that names a deleted item');
-    same(await tried(one.ask(order(803, 'C1', 'never-was'), GRACE)), 'went through', 'an item the shop never had on its list is nobody’s business here');
+    same(await tried(one.ask(sale('Z', 'Lubowa Yard', 'late-0002'), GRACE)), 'went through', 'and one from a phone that was offline, after it');
+    same([await j(`select count(*) from customers where id = 'Z'`), await booked()], [0, [SOLD, SOLD]], 'both are billed and paid, the money in the cash book, under the name they carry');
+    same(await tried(one.ask(order(9803, 'Z', 'Z'), GRACE)), 'went through', 'an order naming both a deleted customer and a deleted item is kept');
+    same(await tried(one.ask(order(9806, 'brand-new'), GRACE)), 'went through', 'an offline order for a brand-new customer, here before the customer, goes through');
+  });
+  await fault('put back', async () => {
+    const id = await j(`select min(id) from saved_quotes where payload ->> 'customerId' = 'Z' and invoiced`);
+    await root(`create table back as select * from saved_quotes where id = ${id}`);
+    await root('grant select on back to authenticated');
+    await row(`delete from saved_quotes where id = ${id}`);
+    same(await tried(one.ask(`insert into saved_quotes overriding system value select * from back on conflict (id) do update set payload = excluded.payload`, JOSEPH)), 'went through', 'a billed order of a deleted customer is put back from a backup');
+    same(await booked(), [SOLD, SOLD], 'as it was');
+    same(await tried(one.ask(`insert into saved_quotes overriding system value select * from back on conflict (id) do update set payload = excluded.payload || '{"items": []}'`, JOSEPH)), 'went through', 'and over one that is there');
+    await row(`update saved_quotes q set payload = b.payload from back b where b.id = q.id`);
+  });
+  await fault('read by the apps', async () => {
+    const C = (f) => require(path.join(__dirname, '..', 'src', 'core', f));
+    const users = {}; for (const k of ['0a', '0b', '0c']) users[uid(k)] = `u${k}@sample.test`;
+    const sb = D.client(one, users), id = await j(`select min(id) from saved_quotes where payload ->> 'customerId' = 'Z' and invoiced`);
+    sb.auth.getSession = async () => ({ data: { session: sb.who.id ? { user: { id: sb.who.id, email: users[sb.who.id], user_metadata: {} } } : null }, error: null });
+    const who = async (u, from, ...a) => { sb.who.id = u; return from(sb, ...a); };
+    const read = C('supabase/read.ts'), m = C('manager/supabase/read.ts'), o = C('owner/supabase/read.ts');
+    const gs = await who(GRACE, read.readSession), g = await read.readBooks(sb, gs, clock);
+    const mine = g.orders.find((x) => x.id === id);
+    same([!!mine, JSON.stringify(mine || '').includes('Lubowa Yard')], [true, true], 'Sales reads it, by its name');
+    const rs = await who(RUTH, m.readManagerSession), b = C('manager/supabase/rows.ts').booksOf(await m.readSnapshot(sb, rs, clock), rs, clock);
+    same([b.orders.some((x) => x.id === id), b.orders.some((x) => x.id === 9803)], [true, true], 'so does the Manager, and the open one');
+    sb.who.id = JOSEPH;
+    const js = await read.readSession(sb, ['owner', 'admin'], 'Owner'), ob = C('owner/supabase/rows.ts').booksOf(await o.readOwner(sb, js, clock));
+    t.check(!!ob, 'and the Owner');
+    const d = new Date(clock + 3 * 3600e3).toISOString().slice(0, 10);
+    same((await j(`owner_log_days('${S}', '${d}', '${d}')`, JOSEPH)).acts.filter((a) => a.kind === 36).map((a) => a.title), ['Lubowa Yard', 'Lubowa Yard'], 'the log names them too');
   });
   await fault('ordinary orders', async () => {
-    const held = two.ask(`${order(804, 'C1')}; select pg_sleep(1.2)`, GRACE);
+    const held = two.ask(`${order(9804, 'C1')}; select pg_sleep(1.2)`, GRACE);
     await wait(150);
     const from = process.hrtime.bigint();
-    await one.ask(order(805, 'C1'), GRACE);
+    await one.ask(order(9805, 'C1'), GRACE);
     const ms = Number(process.hrtime.bigint() - from) / 1e6;
     t.check(ms < 700, `two orders at once never wait for each other (${Math.round(ms)} ms)`);
     await held;
-    await row(`update saved_quotes set payload = jsonb_set(payload, '{customerId}', '"Z"') where id = 805`);
-    same(await tried(one.ask(`update saved_quotes set payload = payload || '{"note": "x"}' where id = 805`, GRACE)), 'went through', 'nor is an old order stopped for what it already names');
+    same(await j(`select json_build_array((select count(*) from pg_trigger where tgname = 'saved_quotes_ow_owner_gone'), (select count(*) from pg_proc where proname in ('saved_quotes_ow_owner_gone', 'ow_order_names')))`), [0, 0], 'nothing of 0202 stands in front of an order');
   });
 
   /* ==== Another shop's owner, and a yard worker, at every new function ==== */

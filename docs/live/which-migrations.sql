@@ -798,8 +798,6 @@ with m(no, migration, kind, name, col) as (values
   ('0202', '0202_owner_app', 'function', 'ow_delete_rest', ''),
   ('0202', '0202_owner_app', 'function', 'delete_check', ''),
   ('0202', '0202_owner_app', 'function', 'delete_for_good', ''),
-  ('0202', '0202_owner_app', 'function', 'ow_order_names', ''),
-  ('0202', '0202_owner_app', 'function', 'saved_quotes_ow_owner_gone', ''),
   ('0202', '0202_owner_app', 'function', 'ow_orders_stuck', ''),
   ('0202', '0202_owner_app', 'trigger', 'decision_log_ow_owner_fill', ''),
   ('0202', '0202_owner_app', 'trigger', 'decision_log_ow_owner_after', ''),
@@ -812,7 +810,6 @@ with m(no, migration, kind, name, col) as (values
   ('0202', '0202_owner_app', 'trigger', 'collection_trips_ow_owner_job', ''),
   ('0202', '0202_owner_app', 'trigger', 'push_outbox_ow_owner_held', ''),
   ('0202', '0202_owner_app', 'trigger', 'push_outbox_ow_owner_once', ''),
-  ('0202', '0202_owner_app', 'trigger', 'saved_quotes_ow_owner_gone', ''),
   ('0202', '0202_owner_app', 'column', 'decision_log', 'act_id')
 ), found as (
   select no, migration, kind, name, col,

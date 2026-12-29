@@ -27,6 +27,8 @@ export function shapeOf(kind: number, v: unknown): Json | null {
   // A person's goal: the one set, and the last of those it took the place of.
   if (kind === 19 && ('goal' in o || 'goals' in o)) return obj(o.goal) || obj((Array.isArray(o.goals) ? o.goals : []).slice(-1)[0]);
   if (isLimit(kind) && 'credit_limit' in o) return { limit: o.credit_limit ?? null, terms: o.terms_days ?? null };
+  // On credit: what was decided about the order, with the limit given inside it.
+  if (kind === 6 && 'decision' in o) { const l = obj(o.limit); return l && l.limit != null ? { limit: l.limit, terms: l.days ?? null } : null; }
   return o;
 }
 
@@ -100,14 +102,14 @@ export function groupLines(rows: Row[], names: NameBook): Act[] {
     const l = [...ls].sort((x, y) => rank(x) - rank(y))[0], [kind, word] = kindOf(l), at = ms(l.at) || 0, ref = refOf(l.ref || {});
     const order = ref.order != null ? names.orders.get(String(ref.order)) : null, auto = l.role === 'auto' || !l.by;
     const title = (ref.customer && names.customers.get(ref.customer)) || (order && order.client) || (ref.product && names.products.get(ref.product)) || (ref.supplier && names.suppliers.get(ref.supplier)) || str(l.what);
-    const before = shapeOf(kind, l.before), after = shapeOf(kind, l.after), shows = [2, 3, 4, 5, 32].includes(kind), now = shows && after ? valueWord(kind, after) : null;
+    const before = shapeOf(kind, l.before), after = shapeOf(kind, l.after), shows = [2, 3, 4, 5, 32].includes(kind), now = shows && after ? valueWord(kind, after, before) : null;
     const back = ls.map((x) => answers.get(str(x.id))).find(Boolean), step = oldStep(l), policy = [2, 3, 5, 32].includes(kind) && now;
     return {
       id: str(l.id), at, day: dayOf(at), who: { id: auto ? null : str(l.by), name: auto ? 'By itself' : str(l.by_name) || 'A colleague', role: auto ? 'auto' : str(l.role) }, task: str(l.task), kind, word, title,
-      ref: { ...ref, customer: ref.customer || (order ? order.customer : null) }, before, after, was: shows && before ? valueWord(kind, before) : null, now, amount: l.amount == null ? null : Math.abs(whole(l.amount)), note: null,
+      ref: { ...ref, customer: ref.customer || (order ? order.customer : null) }, before, after, was: shows && before ? valueWord(kind, before, after) : null, now, amount: l.amount == null ? null : Math.abs(whole(l.amount)), note: null,
       why: policy ? { code: 'policy', words: kind === 2 ? `New orders use ${now}` : kind === 3 ? 'Every price moves' : kind === 32 ? `${now} prices a day` : now === 'Stage limits' ? 'Stage limits' : `Hold after ${now}` } : null, score: policy ? 50 : 0,
-      step: step ? 'set' : 'call', instead: step ? null : isLimit(kind) ? NEXT : 'Call who decided', heard: step && l.by ? [{ id: str(l.by), name: str(l.by_name) }] : [],
-      answered: back ? { id: str(back.id), at: ms(back.at) || 0, by: str(back.by_name).split(' ')[0] || 'Owner', now: shapeOf(kind, back.after) ? valueWord(kind, shapeOf(kind, back.after) as Json) : 'Put back' } : null,
+      step: step ? 'set' : 'call', instead: step ? null : isLimit(kind) ? NEXT : 'Call who decided', heard: [], // before 0202 a step-in tells nobody
+      answered: back ? { id: str(back.id), at: ms(back.at) || 0, by: str(back.by_name).split(' ')[0] || 'Owner', now: shapeOf(kind, back.after) ? valueWord(kind, shapeOf(kind, back.after) as Json, shapeOf(kind, back.before)) : 'Put back' } : null,
       answers: null, lines: ls.filter((x) => x !== l).map((x) => ({ id: str(x.id), what: str(x.what), amount: x.amount == null ? null : whole(x.amount) })),
     };
   }).sort((x, y) => y.at - x.at);

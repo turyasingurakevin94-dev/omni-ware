@@ -28,15 +28,15 @@ create function pg_catalog.now() returns timestamptz language sql stable paralle
   $$ select coalesce(nullif(pg_catalog.current_setting('ow.now', true), '')::timestamptz, pg_catalog.now_real()) $$;
 `;
 
-/** A fresh database holding every migration. Returns what went wrong, file by file. */
-function build(conn, db) {
+/** A fresh database holding every migration, or those `before` one ('0202'). Returns what went wrong, file by file. */
+function build(conn, db, before = null) {
   const psql = (to, args, input) => spawnSync('psql', [to, '-qAt', '-v', 'ON_ERROR_STOP=1', ...args], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
   const bad = [], on = `${conn} dbname=${db}`;
   const run = (name, r) => { if (r.status !== 0) bad.push(`${name}: ${(r.stderr || '').trim().split('\n')[0]}`); };
   run('create', psql(conn, ['-c', `drop database if exists ${db}`, '-c', `create database ${db}`]));
   run('shim', psql(on, [], fs.readFileSync(here('fixtures', 'supabase-shim.sql'), 'utf8') + LIKE_SUPABASE));
   const dir = here('..', 'supabase', 'migrations');
-  fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => run(f, psql(on, ['-f', path.join(dir, f)])));
+  fs.readdirSync(dir).filter((f) => f.endsWith('.sql') && (!before || f < before)).sort().forEach((f) => run(f, psql(on, ['-f', path.join(dir, f)])));
   return bad;
 }
 const drop = (conn, db) => spawnSync('psql', [conn, '-qAt', '-c', `drop database if exists ${db} with (force)`]);
@@ -84,12 +84,14 @@ function orSql(text) {
 
 /** The client: `who.id` is the login every call is made with. `lose(n)`: the next n answers are lost after they were booked. */
 function client(db, users) {
-  const who = { id: null }, calls = [];
+  // `asked`: every request, as the network panel would show it: what, whether it was refused, the bytes that came back.
+  const who = { id: null }, calls = [], asked = [];
   let lost = 0;
   const argsOf = new Map();
-  const answer = async (run) => {
+  const answer = async (run, what = '') => {
     let r;
     try { r = { data: await run(), error: null }; } catch (e) { r = { data: null, error: { code: e.code, message: e.message } }; }
+    asked.push({ what, error: r.error, bytes: Buffer.byteLength(JSON.stringify(r.data) || '') });
     if (lost > 0) { lost -= 1; throw new TypeError('Failed to fetch'); }
     return r;
   };
@@ -105,6 +107,8 @@ function client(db, users) {
     eq(c, v) { return this.f(c, '=', v); }
     gt(c, v) { return this.f(c, '>', v); }
     gte(c, v) { return this.f(c, '>=', v); }
+    lt(c, v) { return this.f(c, '<', v); }
+    neq(c, v) { return this.f(c, '<>', v); }
     in(c, vs) { this.where.push(`${col(c)} in (${vs.map(lit).join(', ') || 'null'})`); return this; }
     or(text) { this.where.push(`(${orSql(text)})`); return this; }
     order(c, o) { this.by += `${this.by ? ', ' : ' order by '}${col(c)} ${o && o.ascending === false ? 'desc' : 'asc'}`; return this; }
@@ -133,7 +137,7 @@ function client(db, users) {
         if (!this.back) { await db.ask(sql, who.id); return null; }
         const list = this.cols === '*' ? `${t}.*` : this.cols.split(',').map((c) => `${t}.${col(c.trim())}`).join(', ');
         return json(`with x as (${sql} returning ${list}) select coalesce(json_agg(x), '[]') from x`);
-      });
+      }, `${this.op} ${this.table}`);
       if (this.one && r.data) r.data = r.data[0] || null;
       return { ...r, count };
     }
@@ -152,10 +156,10 @@ function client(db, users) {
     const a = `with a as (select * from json_to_record(${lit(JSON.stringify(sent))}) as r(${keys.map((k) => `${col(k)} ${type(k)}`).join(', ') || 'x text'}))`;
     if (f[0].void) { await db.ask(`${a} select ${call}`, who.id); return null; }
     return json(f[0].set ? `${a} select coalesce(json_agg(t), '[]') from ${call} t` : `${a} select to_json(${call})`);
-  });
+  }, `rpc ${fn}`);
 
   return {
-    who, calls, lose: (n) => { lost = n; },
+    who, calls, asked, lose: (n) => { lost = n; },
     from: (table) => new Query(table), rpc,
     storage: { from: (bucket) => ({ upload: (name, _file, _o) => answer(async () => { await db.ask(`insert into storage.objects (bucket_id, name, owner) values (${lit(bucket)}, ${lit(name)}, auth.uid())`, who.id); return { path: name }; }) }) },
     auth: {

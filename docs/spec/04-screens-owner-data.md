@@ -84,9 +84,9 @@ Refused by `delete_for_good`:
 - an open order that names it;
 - open work: an ask not answered (a customer's limit, payment, cancel or invoice; the Buyer's to a supplier; an agent's, the yard's or the website's about an item), an open follow-up, a supplier's answer or price nobody has taken, an agents' bonus that runs, an item Sourcing is finding, a shelf count or a damage report not decided.
 
-Each is an entry in `checks` with `ok: false`, only when there is one (`1 ask waits` / `For the Manager or Accounts`); the first gives `why`. `goes` names everything deleted with it (promises, old follow-ups, prices, agents' lists and pins, other names, prices at other shops, links to other items, ended bonuses, sign-ins). `stays` is history: past orders keep the name they were written with, so do bills, the stock book, statements and answered asks.
+Each is an entry in `checks` with `ok: false`, only when there is one (`1 ask waits` / `For the Manager or Accounts`); the first gives `why`. `goes` names everything deleted with it (promises, old follow-ups, prices, the old prices kept for the agents, a supplier's sign-in with the prices and answers they sent, agents' lists and pins, empty shelf lines, other names, prices at other shops, links to other items, ended bonuses, sign-ins). `stays` is history: past orders keep the name they were written with, so do bills, the stock book, statements and answered asks.
 
-An order can't newly name something deleted for good: `22023`, hint `OWGONE`, "Ggaba Stores 2 was deleted for good. Pick another." A delete waits under a second for an order being written, then answers `55P03`, "Someone is using it this moment. Try again."; an order never waits for another order.
+An order is never refused or slowed for this: it carries its own names, so one that arrives after the delete (a phone that was offline, a backup put back) is kept, as past orders are. A delete waits under a second for a payment being booked, then answers `55P03`, "Someone is using it this moment. Try again."
 
 A step-in holds what it changes before it judges "changed since", and compares the figure that stands with the act's own: a change nobody logged reads "Somebody has changed it since".
 
@@ -101,6 +101,8 @@ A step-in holds what it changes before it judges "changed since", and compares t
 ## 3. The push `owner.changed` (0202)
 
 One kind, never to an owner. Title `{Owner} put it back` · `{Owner} changed it` · `{Owner} changed your jobs`; body in the words of `handover.md` §1 and §2: `Markup · Cement 50 kg · 25% again`, `Limit · Nansana Hardware · cash only again`, `Void · off for you`, `Pay · Joy · 650,000 a month`. The phone holds a step-in for 10 seconds (Undo) and only then sends it, so an undone one tells nobody.
+
+Before the tap the app shows the same words and the same people (`tells`, `src/core/owner/words.ts`): only people with a login are named, because nobody else gets a push. A job is called what `ow_task_word` calls it. `test/owner-app-db.test.js` holds the two together.
 
 A person may read a log line that answers one of their own (`steps_in`), so their app can show it.
 
@@ -151,7 +153,7 @@ A step-in, a switch and a number: one tap, Undo for 10 seconds, then sent; with 
 
 ## 8. Before 0202 is live
 
-The old functions do what they can (`owner_step_in` for a markup, the shop's markup, hold and stage limits; `owner_set_task`; `owner_set_preset`), and the log is read straight from `decision_log` and grouped as in §4. What needs 0202 is refused with "This comes with the next update (0202)". Nothing in the app writes a money row.
+The old functions do what they can (`owner_step_in` for a markup, the shop's markup, hold and stage limits; `owner_set_task`; `owner_set_preset`), and the log is read straight from `decision_log` and grouped as in §4. What needs 0202 is refused with "This comes with the next update (0202)". The old functions push nothing, so the app says nobody is told. Nothing in the app writes a money row.
 
 ## 9. Not in this app
 

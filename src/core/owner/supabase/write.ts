@@ -41,7 +41,10 @@ export async function say(c: Ctx, s: Said): Promise<void> {
     case 'setHold': await rpc(c, 'set_shop_preset', { ...shop, p_key: 'creditHold', p_value: s.value }); return;
     case 'setGoal': await call(c, 'owner_set_goal', { ...shop, p_month: s.month, p_amount: s.amount, p_key: s.key }, null); return;
     case 'setPayments': await payments(c, s.on); return;
-    case 'savePerson': await call(c, 'owner_save_person', { ...shop, p_person: s.person, p_key: s.key }, null); return;
+    case 'savePerson':
+      // A login with no staff record has no row to change.
+      if (s.person.id && s.person.id.startsWith('user:')) throw dataError('refused', 'This login has no staff record');
+      await call(c, 'owner_save_person', { ...shop, p_person: s.person, p_key: s.key }, null); return;
   }
 }
 

@@ -13,8 +13,10 @@ import * as W from './write.ts';
 
 export const OWNER_AUTH_KEY = 'ow-owner-auth';
 
+/** What the database says in its own language (a broken id, a rule of a table), not a sentence one of our functions raised. */
+const RAW = /^(?:08|2[0-7](?!023$)|28|3|4(?!2501$)|5[34678]|F0|HV|P0(?!00[12]$)|XX|PGRST)/, RAW_WORDS = /row-level security|permission denied for|schema cache/i;
 function classify(e: unknown): never {
-  if (isDataError(e)) throw e;
+  if (isDataError(e)) throw e.kind !== 'offline' && (RAW.test(e.code || '') || RAW_WORDS.test(e.message)) ? dataError('refused', 'The books did not take it', e.code) : e;
   if (isNetwork(e)) throw dataError('offline', 'No signal');
   throw dataError('refused', String((e as Error)?.message || e));
 }

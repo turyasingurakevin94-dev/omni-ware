@@ -15,7 +15,7 @@ import { addDays, at, clock, dayOf, daysApart, monthOf } from '../time.ts';
 import type { Day, Ms, Stage, UGX } from '../types.ts';
 import { GROUPS, kindGroup, loginRole, taskOf, TEAM_ORDER, type Group, type KindGroup } from './tasks.ts';
 import type { Act, Json, LogDay, OwnerBooks, OwnerOrder, Person } from './types.ts';
-import { holdersOf, isLimit } from './words.ts';
+import { holdersOf, isLimit, markupSide } from './words.ts';
 
 export { onPace, pace };
 
@@ -188,19 +188,20 @@ export const askers = (b: Pick<OwnerBooks, 'people'>, task: string): Person[] =>
 
 const num = (v: unknown): number => Number(v) || 0;
 /** The number in an act's before or after: 25 for "25%", 1500000 for a limit; null with none. */
-export function numberIn(kind: number, v: Json | null): number | null {
+export function numberIn(kind: number, v: Json | null, other: Json | null = null): number | null {
   if (!v) return null;
-  const x = kind === 2 ? v.wholesaleMarkupValue : kind === 3 ? v.wholesaleValue : isLimit(kind) ? v.limit : kind === 5 ? v.days : kind === 32 ? v.perDay : kind === 19 ? v.aim ?? v.amount : null;
+  const x = kind === 2 || kind === 3 ? v[markupSide(v, other) + 'Value'] : isLimit(kind) ? v.limit : kind === 5 ? v.days : kind === 32 ? v.perDay : kind === 19 ? v.aim ?? v.amount : null;
   return x == null ? null : num(x);
 }
 /** What it was set to, as a number: from the log, else from its own word (an order on credit keeps no limit of its own). */
-export const numberNow = (a: Act): number | null => numberIn(a.kind, a.after) ?? (a.now && /^[\d,.]+%?$/.test(a.now) ? Number(a.now.replace(/[,%]/g, '')) : null);
+export const numberNow = (a: Act): number | null => numberIn(a.kind, a.after, a.before) ?? (a.now && /^[\d,.]+%?( · \d+ d)?$/.test(a.now) ? Number(a.now.split(' · ')[0].replace(/[,%]/g, '')) : null);
 /** Another value, in the shape the role's function takes. Limits keep the days they had. null: this kind takes no other value. */
 export function valueFor(a: Act, n: number): Json | null {
-  if (a.kind === 2) return { wholesaleMarkupType: 'percent', wholesaleMarkupValue: n };
-  if (a.kind === 3) return { ...(a.after || {}), wholesaleType: 'percent', wholesaleValue: n };
-  // Days it does not know are left out, and the server keeps those the customer has.
-  if (isLimit(a.kind)) return { limit: n > 0 ? n : null, ...(a.after && 'terms' in a.after ? { terms: a.after.terms } : {}) };
+  // The side that was changed: the retail markup of an item is not its wholesale one.
+  if (a.kind === 2) { const k = markupSide(a.after || {}, a.before); return { [k + 'Type']: 'percent', [k + 'Value']: n }; }
+  if (a.kind === 3) { const k = a.after ? markupSide(a.after, a.before) : 'wholesale'; return { ...(a.after || {}), [k + 'Type']: 'percent', [k + 'Value']: n }; }
+  // Cash only has no days. Days it does not know are left out, and the server keeps those the customer has.
+  if (isLimit(a.kind)) return n <= 0 ? { limit: null, terms: null } : { limit: n, ...(a.after && 'terms' in a.after ? { terms: a.after.terms } : {}) };
   if (a.kind === 5 && a.task === 'credit.set') return { ...(a.after || {}), days: n };
   if (a.kind === 32) return { perDay: n };
   if (a.kind === 19) return { ...(a.after || {}), aim: n };
