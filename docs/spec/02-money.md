@@ -118,6 +118,7 @@ stock line (supplierId '__stock__') first tries stock<Kind>Markup on the variant
 side (sellSideFor): the side the supplier row priced at this qty; else natural side;
    if natural side has no rule and the other has, the other
 applyRule: fixed  → cost + value   (wholesale with packQty: cost + value / packQty)
+           (wholesale with no packQty: no price, "Price coming"; a markup in shillings is a carton's. 0198, 0199)
            percent→ cost × (1 + value/100)
 shop's price (shopSellPrice) = round(applyRule(...)) — null with no cost or no rule
 ```

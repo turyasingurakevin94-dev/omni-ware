@@ -21,7 +21,7 @@ insert into products(id, shop_id, name, wholesale_markup_type, wholesale_markup_
 insert into saved_quotes(id, shop_id, client_name, date, status, payload) overriding system value
 select v.id, '11111111-1111-1111-1111-111111111111', 'Ken', ow_today(), 'draft', jsonb_build_object('takenBy','00000000-0000-0000-0000-00000000000d','payments','[]'::jsonb,
   'items', jsonb_build_array(jsonb_build_object('lineId',1,'productId',v.p,'productName','Item','qty',20,'price',0,'sellPrice',null,'supplierId','S1','priceBy','00000000-0000-0000-0000-00000000000d','priceNote','nocost','priceAsk',true)))
-from (values (701,'PF'),(702,'PF'),(703,'PP'),(704,'PN'),(705,'PP'),(706,'PP'),(707,'PP'),(708,'PP'),(709,'PP')) v(id,p);
+from (values (701,'PF'),(702,'PF'),(703,'PP'),(704,'PN'),(705,'PP'),(706,'PP'),(707,'PP'),(708,'PP'),(709,'PP'),(710,'PP'),(711,'PP')) v(id,p);
 set session_replication_role = origin;
 
 create table _r(n serial, label text, ok boolean, got text);
@@ -39,6 +39,13 @@ create function _yes(p bigint) returns jsonb language sql security definer as $$
   select jsonb_build_object('supplierConfirms', jsonb_build_object('S1', jsonb_build_object('state','confirmed','terms', ow_supplier_terms(payload -> 'items', 'S1')))) from saved_quotes where id = p $$;
 create function _pushes(p bigint, k text) returns bigint language sql security definer as $$
   select count(*) from push_outbox where kind = k and ref ->> 'id' = p::text $$;
+create function _bodies(p bigint) returns table(title text, body text) language sql security definer as $$
+  select o.title, o.body from push_outbox o where o.kind = 'price.waits' and o.ref ->> 'id' = p::text $$;
+create function _two() returns text language plpgsql as $$
+begin
+  update saved_quotes set payload = jsonb_set(payload, '{items}', (payload -> 'items') || '[{"lineId":2,"productId":"PP","productName":"Nails under","qty":5,"price":5000,"sellPrice":5200,"supplierId":"S1","priceBy":"00000000-0000-0000-0000-00000000000d","priceNote":"under"}]') where id = 710;
+  return 'ok';
+end $$;
 grant execute on all functions in schema public to authenticated;
 
 set role authenticated;
@@ -69,5 +76,12 @@ select _put(708,'{"sellPrice":5200,"priceNote":"under"}');
 select _is('another price typed drops the shop''s mark, and an under price waits', _line(708) -> 'shopPriced' is null and _line(708) ->> 'sellPrice' = '5200' and ow_gate_reason('11111111-1111-1111-1111-111111111111',(select payload from saved_quotes where id=708),0) = 'price', _line(708)::text);
 select _is('given away stays given away', _put(709,'{"price":5000,"sellPrice":0}') = 'ok' and _line(709) ->> 'sellPrice' = '0', _line(709)::text);
 select _is('the Buyer still cannot write the Manager''s word', _put(709,'{"priceReview":{"state":"changed","price":9000}}') like '42501%', 'refused');
+-- 0199: told only when there is a price to decide.
+select _put(711,'{"supplierId":"S2","qty":21}');
+select _is('no cost yet: the Manager is not told, whatever else changes', _pushes(711,'price.waits') = 0, _pushes(711,'price.waits')::text);
+select _is('the cost is in and the markup cannot price it: told once, with the cost', (select count(*) = 1 and bool_and(body like '%cost 11,000%') from _bodies(702)), (select string_agg(body, ' | ') from _bodies(702)));
+select _is('an under price beside a line with no cost is told, about that line', _two() = 'ok' and (select count(*) = 1 and bool_and(title like '%Under the shop%' and body like 'Nails under%') from _bodies(710)), (select string_agg(title || ' ' || body, ' | ') from _bodies(710)));
+select _is('a carton markup with no carton size is no shop''s price', ow_line_sell_price('11111111-1111-1111-1111-111111111111','{"productId":"PF","qty":1,"price":11000,"supplierId":"__stock__"}','{}') = 11000, ow_line_sell_price('11111111-1111-1111-1111-111111111111','{"productId":"PF","qty":1,"price":11000,"supplierId":"__stock__"}','{}')::text);
+select _is('with the carton size it is shared', ow_line_sell_price('11111111-1111-1111-1111-111111111111','{"productId":"PF","qty":20,"packQty":20,"price":11000,"supplierId":"__stock__"}','{}') = 11500, ow_line_sell_price('11111111-1111-1111-1111-111111111111','{"productId":"PF","qty":20,"packQty":20,"price":11000,"supplierId":"__stock__"}','{}')::text);
 reset role;
 select case when ok then 'PASS' else 'FAIL' end || E'\t' || label || E'\t' || got from _r order by n;

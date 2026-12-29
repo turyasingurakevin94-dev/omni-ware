@@ -659,7 +659,8 @@ with m(no, migration, kind, name, col) as (values
   ('0198', '0198_the_markup_sets_the_price', 'function', 'saved_quotes_shop_price', ''),
   ('0198', '0198_the_markup_sets_the_price', 'function', 'saved_quotes_push_shop_price', ''),
   ('0198', '0198_the_markup_sets_the_price', 'trigger', 'saved_quotes_ow_b_shop_price', ''),
-  ('0198', '0198_the_markup_sets_the_price', 'trigger', 'saved_quotes_ow_push_shop_price', '')
+  ('0198', '0198_the_markup_sets_the_price', 'trigger', 'saved_quotes_ow_push_shop_price', ''),
+  ('0199', '0199_told_when_there_is_a_price_to_decide', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
