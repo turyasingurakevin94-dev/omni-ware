@@ -297,17 +297,10 @@ const arrived = (n) => ({ receivedQty: n, receivedPrice: 300000, receivedAt: '20
   t.check(stepper.indexOf('wv-carousel-owed') < stepper.indexOf('wv-carousel-kept'),
     'and the short warning wins the slot, being the one that costs a customer');
   t.check(/\$\{ICON_WARN_SMALL\}/.test(stepper) && /const ICON_WARN_SMALL = /.test(shared),
-    'using an icon the shared file owns — worker.html has no ICON_WARN to borrow, and would throw reaching for one');
+    'using an icon the shared file owns');
 
-  /* --warn-ink is amber ink on the phone's dark ground and dark brown on
-     the admin's light one, so the two hosts cannot share a fill. Taking
-     the admin's cream panel to the phone put #D9A03A on #FBEFD9: about
-     1.9:1, invisible. */
-  const wsrc = read('worker.html');
-  t.check(/\.wv-carousel-owed\{[^}]*background:rgba\(217,160,58,\.15\)/.test(wsrc),
-    'the phone washes the amber over its dark ground rather than borrowing the admin’s cream');
   t.check(/\.wv-carousel-owed\{[^}]*background:var\(--ow-amber-soft/.test(src),
-    'while the admin app keeps the cream panel that suits its own ground');
+    'on the cream panel that suits the console\'s ground');
 }
 
 process.exit(t.done() ? 1 : 0);

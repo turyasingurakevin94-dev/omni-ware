@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The worker app must not be able to delete an order.
+ * The worker view must not be able to delete an order. (Written for the Worker app, retired
+ * on 29 Dec 2026; the diff and the view are still the console's.)
  *
  * addDiffOps derives deletes by subtraction: anything lastSynced remembers
  * that `data` no longer has is taken as removed, and one statement deletes
@@ -27,7 +28,6 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('worker never deletes');
 const sharedJs = read('shared-worker.js');
-const workerHtml = read('worker.html');
 const indexHtml = read('index.html');
 
 /* ---------- 1. the diff, driven directly ------------------------------ */
@@ -113,23 +113,20 @@ const indexHtml = read('index.html');
   }
 }
 
-/* ---------- 2. the worker app asks for it, the admin does not --------- */
+/* ---------- 2. the console does not ask for it --------- */
 {
-  t.check(/addDiffOps\(ops, 'savedQuotes', 'saved_quotes', 'id', shopId, rows\.savedQuotes, \{neverDelete:true\}\)/.test(workerHtml),
-    'the worker app passes neverDelete on its only diff');
-
   const adminCalls = (indexHtml.match(/addDiffOps\(ops,[^\n]*\)/g) || []);
   t.check(adminCalls.length >= 14, `the admin app still diffs its collections (${adminCalls.length} found)`);
   t.check(!adminCalls.some((c) => /neverDelete/.test(c)),
     'and none of them suppress deletes, because it really can delete things');
 }
 
-/* ---------- 3. nothing in the worker app removes an order ------------- */
+/* ---------- 3. nothing in the worker view removes an order ------------- */
 {
   // The premise the flag rests on. If this stops being true, the flag is
   // wrong rather than merely unnecessary, and this should be what says so.
   const removers = [];
-  [['worker.html', workerHtml], ['shared-worker.js', sharedJs]].forEach(([name, src]) => {
+  [['shared-worker.js', sharedJs]].forEach(([name, src]) => {
     const lines = src.split(/\r?\n/);
     lines.forEach((line, i) => {
       if (/^\s*\/\//.test(line)) return;
@@ -143,8 +140,8 @@ const indexHtml = read('index.html');
   });
   t.check(removers.length === 0,
     removers.length
-      ? `the worker app can now remove orders, so neverDelete needs rethinking: ${removers.join('; ')}`
-      : 'nothing in the worker app removes an order from its own copy');
+      ? `the worker view can now remove orders, so neverDelete needs rethinking: ${removers.join('; ')}`
+      : 'nothing in the worker view removes an order from its own copy');
 }
 
 process.exit(t.done() ? 1 : 0);

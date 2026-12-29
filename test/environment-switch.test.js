@@ -19,9 +19,8 @@
  * checked here by evaluating the real block, not by reading it.
  *
  * The second is that the block is copied into five files. It has to be,
- * because worker-www/ may hold only the three files Capacitor packs and
- * client.html is asserted to ship no key at all, so there is nowhere
- * shared to put it. Copies drift. These checks say the copies are the
+ * because these pages have no build step and client.html is asserted to
+ * ship no key at all, so there is nowhere shared to put it. Copies drift. These checks say the copies are the
  * same bytes, and that the portal copy differs from the app copy in
  * exactly one way: the key lines are gone.
  *

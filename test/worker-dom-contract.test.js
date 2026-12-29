@@ -3,21 +3,20 @@
 /*
  * shared-worker.js reaches into markup it does not own.
  *
- * Its header lists the elements the host page must provide, and both hosts
- * -- worker.html and the admin app's Worker tab -- have to keep providing
- * them. Nothing checked that, and the failure is not graceful:
+ * Its header lists the elements the host page must provide, and the host --
+ * the console's Worker tab -- has to keep providing them. (The Worker app was
+ * a second host until it was retired on 29 Dec 2026.) Nothing checked that, and the failure is not graceful:
  *
  *   document.getElementById('wv_enablePushBtn').addEventListener(...)
  *
  * runs at the top level of the script. A host missing that one element does
  * not lose a button; it throws while the file is still loading, and every
  * function defined below that line never gets defined. The whole app is
- * gone, in both hosts, over a renamed id in one of them.
+ * gone over a renamed id.
  *
  * So the ids are derived from the source rather than listed here, and split
  * by whether the access is guarded. An unguarded one -- dereferenced on the
- * spot -- must exist in both hosts. A guarded one is a deliberate
- * difference between them and only has to parse.
+ * spot -- must exist in the host. A guarded one may be missing.
  *
  * Run: node test/worker-dom-contract.test.js   (or: npm test)
  */
@@ -26,7 +25,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('worker DOM contract');
 const sharedRaw = read('shared-worker.js');
 const shared = sharedRaw.split(/\r?\n/).map((l) => l.replace(/(?<!:)\/\/.*$/, '')).join('\n');
-const hosts = { 'worker.html': read('worker.html'), 'index.html': read('index.html') };
+const hosts = { 'index.html': read('index.html') };
 
 // Ids the shared file writes into the DOM itself, so no host supplies them.
 const selfMade = new Set(
@@ -55,7 +54,7 @@ shared.split('\n').forEach((line) => {
 t.check(all.size >= 10, `the sweep found the element ids in use (${all.size})`);
 t.check(unguarded.size >= 3, `and the ones dereferenced on the spot (${unguarded.size})`);
 
-/* ---------- 1. every unguarded id exists in both hosts ---------------- */
+/* ---------- 1. every unguarded id exists in the host ---------------- */
 {
   const missing = [];
   [...unguarded].sort().forEach((id) => {
@@ -67,7 +66,7 @@ t.check(unguarded.size >= 3, `and the ones dereferenced on the spot (${unguarded
   t.check(missing.length === 0,
     missing.length
       ? `shared-worker.js dereferences these without the host providing them: ${missing.join(', ')}`
-      : `every id used unguarded is provided by both hosts (${[...unguarded].filter((i) => !selfMade.has(i)).length} checked)`);
+      : `every id used unguarded is provided by the host (${[...unguarded].filter((i) => !selfMade.has(i)).length} checked)`);
 }
 
 /* ---------- 2. the top-level one in particular ------------------------ */
@@ -101,8 +100,8 @@ t.check(unguarded.size >= 3, `and the ones dereferenced on the spot (${unguarded
   });
   t.check(unprotected.length === 0,
     unprotected.length
-      ? `these exist in only one host and are read without a null check: ${unprotected.join(', ')}`
-      : `ids that only one host provides are all null-checked (${hostSpecific.length}: ${hostSpecific.join(', ') || 'none'})`);
+      ? `these are not in the host and are read without a null check: ${unprotected.join(', ')}`
+      : `ids the host does not provide are all null-checked (${hostSpecific.length}: ${hostSpecific.join(', ') || 'none'})`);
 }
 
 /* ---------- 4. the header's list has not gone stale ------------------- */

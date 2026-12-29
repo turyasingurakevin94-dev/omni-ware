@@ -31,7 +31,7 @@ const t = createReporter('decision rights');
 const doc = read('docs/decision-rights.md');
 const claude = read('CLAUDE.md');
 
-// staff: a yard worker's login (worker.html, the Store app), holding the yard's tasks (0179).
+// staff: a yard worker's login (the Store app), holding the yard's tasks (0179).
 const ROLES = ['sales', 'buyer', 'store', 'manager', 'accounts', 'sourcing', 'staff'];
 
 /* ---- the table, as the file writes it ---- */

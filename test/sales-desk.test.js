@@ -144,7 +144,6 @@ const invite = read('supabase/functions/invite-worker/index.ts');
 {
   t.check(/key: collectionKey, table: tableName,/.test(shared) && /key: collectionKey, table: tableName, deletes: true,/.test(shared),
     'every sync op names its collection, so the desk can tell them apart before any runs');
-  t.check(read('worker-www/shared-worker.js') === shared, 'and the APK copy of shared-worker.js matches');
 
   const toasts = [];
   const make = (desk) => compileScope([

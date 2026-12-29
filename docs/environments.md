@@ -183,8 +183,7 @@ block is copied into five files and they must stay byte-identical;
 `test/environment-switch.test.js` fails if they drift, so make the change
 once and copy it, then run the tests.
 
-In `index.html`, `agent.html`, `worker.html` (and its packaged copy
-`worker-www/index.html`), `client.html` and `catalogue.html`:
+In `index.html`, `agent.html`, `worker.html`, `client.html` and `catalogue.html`:
 
 ```js
 const STAGING = {
@@ -201,13 +200,9 @@ Both halves, in the same commit. Either alone does nothing, by design.
 Commit this to **main** as well as the redesign branch — identical
 values on both. The host decides at run time; the checkout never does.
 
-Six byte-identical edits is a poor thing to do in GitHub's web editor, and
+Five byte-identical edits are a poor thing to do in GitHub's web editor, and
 `environment-switch.test.js` fails the moment two of them differ. Hand the
 three values to Claude and let it make the edit, run the suite and push.
-
-After it, the packaged Android copy has to be re-synced or
-`worker-packaging.test.js` will say the bundle is stale — which the same
-push handles.
 
 ## Part 4 — working on the redesign
 
@@ -266,9 +261,9 @@ database.
 - **The Android APK.** Capacitor serves the bundle from `localhost`, so
   the hostname says nothing about which database it wants. A shipped APK
   is the real shop, and the block treats `window.Capacitor` as production
-  for exactly that reason. Testing the worker app against staging means a
+  for exactly that reason. Testing a phone app against staging means a
   separate build with the block edited — not a rule that could ever make
-  a worker's phone show an empty shop.
+  somebody's phone show an empty shop.
 - **Live third-party credentials.** Covered above, and worth repeating:
   the WhatsApp, MTN, Airtel and Firebase secrets belong to production
   only.

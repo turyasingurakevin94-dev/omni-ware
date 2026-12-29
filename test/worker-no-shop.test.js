@@ -21,7 +21,6 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('worker no shop');
 const sharedJs = read('shared-worker.js');
-const workerHtml = read('worker.html');
 const adminHtml = read('index.html');
 
 // The real ensureAuthAndShop, with each host's answer supplied or withheld.
@@ -107,19 +106,10 @@ function build({ memberships, hostAnswers }) {
   }
 }
 
-/* ---------- 4. the worker app actually provides the answer ------------ */
+/* ---------- 4. the console falls back to the dead end ------------ */
 {
-  t.check(/function showNoShopScreen\(\)/.test(workerHtml),
-    'worker.html defines it');
   t.check(!/function showNoShopScreen\(\)/.test(adminHtml),
-    'and index.html deliberately does not — it falls back to the shared dead end');
-
-  const fn = extractFunction(workerHtml, 'showNoShopScreen', 'worker.html');
-  t.check(/return new Promise\(\(\)=>\{/.test(fn),
-    'it never resolves -- there is nothing to load, so boot stops with the message up');
-  t.check(/worker invite/i.test(fn), 'it says what to ask for');
-  t.check(/signOutAndReload/.test(fn),
-    'and offers a way out, since signing in with the wrong account is the usual cause');
+    'index.html deliberately defines no answer of its own — it falls back to the shared dead end');
 
   // The shared file must only take the host's answer when there is one.
   const shared = extractFunction(sharedJs, 'ensureAuthAndShop', 'shared-worker.js');

@@ -33,7 +33,6 @@ const eq = (got, want, msg) => t.check(JSON.stringify(got) === JSON.stringify(wa
   `${msg} (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`);
 const src = read('index.html');
 const sharedJs = read('shared-worker.js');
-const workerHtml = read('worker.html');
 const mig = read('supabase/migrations/0107_data_integrity.sql');
 
 const { mergeStageLog } = compileScope([extractFunction(sharedJs, 'mergeStageLog', 'shared-worker.js')], {}, ['mergeStageLog']);
@@ -109,8 +108,6 @@ const SYNC = [
   t.check(s.loadOrder(7, { kind: 'hired', name: 'Kato Transport' }) === true, 'the worker loads an order out');
   eq(q.stageLog.length, 2, 'and the move is appended to the log it already had');
   eq(q.stageLog[1], { status: 'pending_delivery', at: q.stageEnteredAt }, 'as the console writes it, at the same moment');
-  t.check(/stageLog:q\.stageLog\|\|null/.test(extractFunction(workerHtml, 'buildWorkerSyncRows', 'worker.html')),
-    'and it goes up with the rest of the worker\'s row');
 }
 
 /* ---------- 3. two copies, made one ----------------------------------- */
@@ -272,57 +269,6 @@ const SYNC = [
     t.check(ops[0].run().plain === true, 'a collection with no hook still upserts directly, without an await in between');
     const tie = /addDiffOps\(ops, 'savedQuotes', 'saved_quotes', 'id', shopId, rows\.savedQuotes, \{beforeUpsert: \(r\)=> mergeServerStageLogs\(shopId, r\)\}\);/;
     t.check(tie.test(extractFunction(src, 'syncDataToServer', 'index.html')), 'and the console\'s orders are saved through the hook');
-  }
-
-  /* ---------- 5. a worker save after the console's entry --------------- */
-  {
-    let server = { id: 12, shop_id: 'shop-1', status: 'preparing',
-      payload: { items: [], stageLog: [{ status: 'preparing', at: 1000 }, { status: 'draft', at: 1500 }, { status: 'preparing', at: 2000 }] } };
-    const s = compileScope([
-      extractDeclaration(workerHtml, 'WORKER_OWNED_KEYS', 'worker.html'),
-      extractDeclaration(workerHtml, 'WORKER_STATUS_MOVES', 'worker.html'),
-      extractFunction(workerHtml, 'mergePickState', 'worker.html'),
-      extractFunction(workerHtml, 'mergeOntoServerRows', 'worker.html'),
-      extractFunction(workerHtml, 'hasUnsavedWork', 'worker.html'),
-      extractFunction(sharedJs, 'mergeStageLog', 'shared-worker.js'),
-      'function __owned(){ return WORKER_OWNED_KEYS.slice(); }',
-      'function __set(d, ls){ data = d; lastSynced = ls; }',
-      'var data = null, lastSynced = null, currentShopId = "shop-1";',
-    ], {
-      sb: { from: () => ({ select: () => ({ eq: () => ({ in: () => Promise.resolve({ data: [server], error: null }) }) }) }) },
-    }, ['mergeOntoServerRows', 'hasUnsavedWork', '__owned', '__set']);
-    const [row] = await s.mergeOntoServerRows('shop-1', [{ id: 12, shop_id: 'shop-1', status: 'pending_delivery',
-      payload: { items: [], stageLog: [{ status: 'preparing', at: 1000 }, { status: 'pending_delivery', at: 3000 }] } }]);
-    eq(row.payload.stageLog.map((e) => e.status + '@' + e.at),
-      ['preparing@1000', 'draft@1500', 'preparing@2000', 'pending_delivery@3000'],
-      'the worker\'s save keeps the console\'s entries and adds its own, in order');
-
-    /* A MOVE REFUSED LEAVES NO ENTRY. The worker taps Loaded on a copy
-       the console has already moved on -- sent out by the autopilot, or
-       completed -- so the status stays the server's, and the worker's
-       entry must not ride in with it: 0107 keeps every entry it sees,
-       and one written here would stand for good as a move that never
-       happened. */
-    const stale = (at) => ({ id: 12, shop_id: 'shop-1', status: 'pending_delivery',
-      payload: { items: [], stageLog: [{ status: 'preparing', at: 1000 }, { status: 'pending_delivery', at }] } });
-    const serverLog = [{ status: 'preparing', at: 1000 }, { status: 'pending_delivery', at: 2000 }, { status: 'completed', at: 5000 }];
-    server = { id: 12, shop_id: 'shop-1', status: 'completed', payload: { items: [], stageLog: serverLog } };
-    const [done] = await s.mergeOntoServerRows('shop-1', [stale(6000)]);
-    eq(done.status, 'completed', 'an order the console completed stays completed');
-    eq(done.payload.stageLog, serverLog, 'and its log comes back exactly as the server had it');
-    server = { id: 12, shop_id: 'shop-1', status: 'pending_delivery',
-      payload: { items: [], stageLog: serverLog.slice(0, 2) } };
-    const [out] = await s.mergeOntoServerRows('shop-1', [stale(3000)]);
-    eq(out.status, 'pending_delivery', 'an order the console already sent out is out once');
-    eq(out.payload.stageLog, serverLog.slice(0, 2), 'with no second "sent out" from the worker\'s late tap');
-
-    t.check(!s.__owned().includes('stageLog'), 'stageLog is not one of the keys the worker owns');
-    /* Only the log differs between memory and what was last synced: that
-       is not unsaved work, or a merged log would hold off every refresh. */
-    const q = { id: 12, status: 'pending_delivery', items: [], stageLog: [{ status: 'pending_delivery', at: 3000 }] };
-    s.__set({ savedQuotes: [q] }, { savedQuotes: { 12: { id: 12, status: 'pending_delivery', payload: { items: [],
-      stageLog: [{ status: 'preparing', at: 1000 }, { status: 'pending_delivery', at: 3000 }] } } } });
-    eq(s.hasUnsavedWork(), false, 'and a log that differs only by the other app\'s entries is not unsaved work');
   }
 
   /* ---------- 6. and the database keeps the union too ------------------ */

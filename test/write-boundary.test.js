@@ -20,9 +20,9 @@
  *                      by 0083 or on the worker allowlist. A future
  *                      migration that adds a books table and forgets
  *                      the lock fails HERE, before it ships.
- *   THE ALLOWLIST IS THE APP  the exempt tables are exactly the tables
- *                      worker.html actually writes. The exemption
- *                      cannot drift from the app that needs it.
+ *   THE ALLOWLIST IS TWO TABLES  orders and trips, which every role's
+ *                      app writes. (It was read from the Worker app,
+ *                      the first to need it, retired on 29 Dec 2026.)
  *   RESTRICTIVE, NOT PERMISSIVE  a permissive policy would GRANT
  *                      writes to everyone instead of narrowing them --
  *                      the same word that makes 0058 work.
@@ -57,11 +57,8 @@ const lockedTables = [...lockList.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
 [...allSql.matchAll(/create policy "owner writes only" on ([a-z_]+)/g)]
   .forEach((m) => { if (!lockedTables.includes(m[1])) lockedTables.push(m[1]); });
 
-/* What the worker app actually writes: addDiffOps(ops, <collection>,
-   '<table>', ...). Parsed, never typed out. */
-const worker = read('worker.html');
-const workerWrites = [...worker.matchAll(/addDiffOps\(\s*ops\s*,\s*'[A-Za-z]+'\s*,\s*'([a-z_]+)'/g)]
-  .map((m) => m[1]);
+/* What members may write directly: 0083 names both, and why. */
+const workerWrites = ['saved_quotes', 'collection_trips'];
 
 /* Every table members were granted full access to, from the individual
    declarations and from 0001's loop alike. */
@@ -76,8 +73,6 @@ const loopBlock = allSql.slice(allSql.indexOf("foreach t in array array[\n    's
     `the books tables were found, not silently zero (got ${membersFull.size})`);
   t.check(lockedTables.length >= 25,
     `and so were the locked ones (got ${lockedTables.length})`);
-  t.check(workerWrites.length === 2 && workerWrites.includes('saved_quotes') && workerWrites.includes('collection_trips'),
-    `the worker app writes exactly two tables, read from worker.html itself (got ${JSON.stringify(workerWrites)})`);
   ['cash_txns', 'customer_debt_log', 'customers', 'prices', 'purchase_invoices', 'dues'].forEach((tbl) =>
     t.check(lockedTables.includes(tbl), `${tbl} — money or debt — is locked`));
 }
@@ -86,22 +81,19 @@ const loopBlock = allSql.slice(allSql.indexOf("foreach t in array array[\n    's
 {
   const missed = [...membersFull].filter((tbl) => !lockedTables.includes(tbl) && !workerWrites.includes(tbl));
   t.check(missed.length === 0,
-    `every table members can write is either locked or named as the worker's — nothing left open by accident (open: ${JSON.stringify(missed)})`);
+    `every table members can write is either locked or one of the two members write — nothing left open by accident (open: ${JSON.stringify(missed)})`);
   const strays = lockedTables.filter((tbl) => !membersFull.has(tbl));
   t.check(strays.length === 0,
     `and nothing is locked that members were never granted — a typo would lock a table that does not exist (${JSON.stringify(strays)})`);
 }
 
-/* ---------- 3. the worker keeps working ----------------------------- */
+/* ---------- 3. the yard keeps working ----------------------------- */
 {
   workerWrites.forEach((tbl) =>
     t.check(!lockedTables.includes(tbl),
       `${tbl} stays writable — locking it would stop a picker recording a pick, or a driver a collection`));
   t.check(/NOT saved_quotes, NOT collection_trips/.test(lock),
     'and the migration says so where the list is, so the next reader does not "fix" it');
-  /* The fence on those two rows lives in the app, and must still be there. */
-  t.check(/WORKER_OWNED_KEYS/.test(worker) && /neverDelete:true/.test(worker),
-    'their real guard — which fields may move, and never a delete — is still in the worker app');
 }
 
 /* ---------- 4. restrictive, on both commands, checking the owner ----- */

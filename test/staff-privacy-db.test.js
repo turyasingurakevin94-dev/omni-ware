@@ -35,12 +35,12 @@ const tables = closed.map((s) => s.slice(1, -1));
   t.check(/as restrictive for all to authenticated/.test(sql) && /using \(not ow_yard_worker\(shop_id\)\) with check \(not ow_yard_worker\(shop_id\)\)/.test(sql),
     'a restrictive policy on every operation, reads and writes');
   t.check(/m\.role = 'staff'/.test(sql) && /security definer/.test(sql), 'ow_yard_worker: a staff login in that shop');
-  // The worker app is left as it is: it must read none of what is closed.
-  const worker = read('worker.html');
-  const reads = [...new Set((worker.match(/\.from\(\s*['"]([a-z_]+)['"]/g) || []).map((s) => s.match(/['"]([a-z_]+)['"]/)[1]))];
-  t.check(reads.length > 0, `worker.html reads tables directly (${reads.join(', ')})`);
+  // A yard worker works in the Store app (the Worker app was retired on 29 Dec 2026): it must read none of what is closed.
+  const dir = 'src/core/store/supabase', store = require('fs').readdirSync(require('path').join(__dirname, '..', dir)).map((f) => read(`${dir}/${f}`)).join('\n');
+  const reads = [...new Set((store.match(/\.from\(\s*['"]([a-z_]+)['"]/g) || []).map((s) => s.match(/['"]([a-z_]+)['"]/)[1]))];
+  t.check(reads.length > 0, `the Store app reads tables directly (${reads.join(', ')})`);
   const hit = reads.filter((x) => tables.includes(x));
-  t.check(hit.length === 0, `worker.html reads none of the closed tables (${JSON.stringify(hit)})`);
+  t.check(hit.length === 0, `the Store app reads none of the closed tables (${JSON.stringify(hit)})`);
   const dr = read('docs/decision-rights.md');
   ['order.pick', 'order.load', 'order.deliver'].forEach((k) => t.check(new RegExp('`' + k.replace('.', '\\.') + '` \\| Store, Staff \\|').test(dr), `docs/decision-rights.md gives ${k} to Store, Staff`));
   t.check(/\('staff', 'order\.pick'\), \('staff', 'order\.load'\), \('staff', 'order\.deliver'\)/.test(sql), 'role_tasks gives staff the same three');

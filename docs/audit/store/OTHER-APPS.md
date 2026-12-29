@@ -111,5 +111,5 @@ The next free number after 0181, added to the reserved-number table in `docs/dec
 - Agent: "Being packed now" / "Musa is packing it" / "Packed" / "Not paid yet" / **"Ready to collect"** (PK07: "Peter sees: Ready to collect") / "Coming back to the shop" / "Delivered" / **"Delivered · collected"** (OU11), never "Done · Delivered" or "Done · Collected"; an invoiced order reads **"Delivered · settle up"**, not "Done · Settle up".
 - Client: a pickup in `pending_delivery` reads **"Ready to collect at the shop"**, never "It has left the shop"; a delivery that comes back reads "Coming back to the shop".
 
-## Worker app (`worker.html`)
-- IM-08: the same rule as the Store for an order given to a packer (`awaiting_accept`). The Store app replaces the worker app for the yard; once the new Store is built, retire the worker app's packing screens.
+## Worker app (retired 29 Dec 2026)
+- IM-08: closed. The Store app is the yard's only app: an order given to a packer (`awaiting_accept`) is that packer's "For you" job, and nobody else's (`test/yard-worker-testshop.test.js`).

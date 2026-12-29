@@ -33,8 +33,8 @@ is clearly better.** Kevin set this goal on 2026-10-28.
    replaced its old app.
 4. **The old app is frozen while its new one is built.** Urgent fixes only, no
    new features; otherwise everything is built twice.
-5. **Leave alone what works and rarely changes**: Owner, Worker, and
-   the console for now. (Supplier left this list on 2026-12-28: Kevin approved its canvas.)
+5. **Leave alone what works and rarely changes**: Owner and
+   the console for now. (Worker left this list on 2026-12-29: retired, the Store app does its work. Supplier left this list on 2026-12-28: Kevin approved its canvas.)
 6. **Small files.** No source file over 1,000 lines (aim 200–500).
    `test/file-size.test.js` guards it.
 7. **Plan for the shop we have** (one business, two shops, a few dozen staff),
@@ -58,7 +58,7 @@ is clearly better.** Kevin set this goal on 2026-10-28.
       (Kevin, 2026-10-29: the Sales canvas in the agent app's language,
       `docs/canvas/sales-agent/`), then Store, Buyer, Manager, Accounts. Each is tried on a preview link,
       then its role switches over; the old app stays one release as fallback.
-- [ ] **5. Later, if ever:** Owner, Worker, Agent, the console.
+- [ ] **5. Later, if ever:** Owner, Agent, the console. (Worker: retired 2026-12-29, not rebuilt.)
 
 ## Backend fixes decided (2026-10-28)
 
@@ -201,6 +201,14 @@ Goes with the old Accounts page (`old/accounts.html`, switched 2026-12-28, gone 
 layer, and the old app's tests, which now read `old/accounts.html` (accounts-app, accounts-wages-whole, audit-0138, audit-0140,
 audit-0141, audit-fail-with-a-reason, audit-live-refresh, manager-app, phone-push, sales-app, shop-picker). They go with it, or
 their database half moves to a test of `src/core/accounts/`.
+
+**Gone 2026-12-29: the Worker app** (Kevin: "the worker app is not needed since we have the store app"). Packers and
+drivers work in the Store app on the login they have (`staff`). Deleted: the old page, its phone app (`android/`,
+`worker-www/`, `capacitor.config.json`, `build-worker-apk.yml`, `manifest-worker.json`, the root Capacitor packages) and
+its tests (`worker-app`, `worker-boot-resilience`, `worker-packaging`, `worker-tap-targets`, `worker-unsaved-work`, and the
+page's half of 18 others). Kept: `shared-worker.js`, which the console runs (its order checks are now `worker-view`), and
+`worker.html` as a door: old links go to `store.html`, and an invite chooses its password there first
+(`test/worker-door.test.js`). It can go once the Store app asks for that password itself.
 
 ## Baseline (2026-10-28)
 
@@ -346,3 +354,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-28** — Two designs built as drawn (Kevin: "yes"; canvas "Store count and Manager Today", boards in `docs/canvas/manager/today-stopped/`). Store: the job card for a trip back at the yard names what to count, not how many were bought. Manager: Today is Orders stopped (five, then Show more) and Can wait (folded); the queue puts stopped orders before the rest (`queue.ts` `stopsOrder`, so the + badge's round follows); Watch is rows. No migration.
 - **2026-12-29** — Told only when there is a price to decide (Kevin: "yes"; `claude/price-alert-and-carton`, 0200). The live test of 0198 (#0626) showed two things: the Manager was pushed three times for a line with no cost yet, and Sales showed 21,000 for a box because a carton's 10,000 went on one box. The push now waits for the cost; with no carton size there is no shop's price ("Price coming"). One item in the shop changes. No new screen.
 - **2026-12-29** — Accounts, round 1 fixes put live (Kevin: "merge"), combined with the markup price (0198) and the Manager's new Today. No migration.
+- **2026-12-29** — **Worker app retired** for the Store app (Kevin: "yes"). Checked first on the test shop as a yard worker's login: an order the Manager gives to a packer is pushed to them, is their next job, and is packed, loaded and delivered (`test/yard-worker-testshop.test.js`). Found on the way, not fixed here: the rebuilt Buyer, Store, Manager, Sourcing and Accounts apps have no "choose a password" step, so an invite or a password-reset link signs in once and sets nothing. No migration, no function to deploy.

@@ -152,7 +152,7 @@ const fn = (n) => extractFunction(src, n, 'agent.html');
 
 /* ---------- 11. the shop and the payment agree on "checked" ------------ */
 {
-  for (const f of ['shared-worker.js', 'worker-www/shared-worker.js']) {
+  for (const f of ['shared-worker.js']) {
     const sw = read(f);
     const { agentOrderConfirmed } = compileScope(['agentOrderTerms', 'agentOrderSuppliersConfirmed', 'agentOrderConfirmed'].map((n) => extractFunction(sw, n, f)), {}, ['agentOrderConfirmed']);
     const q = { items: [{ productId: 'a', variantIdx: null, qty: 2, price: 10, sellPrice: 12, supplierId: 'S1' }, { productId: 'b', variantIdx: null, qty: 1, price: 5, sellPrice: 6, supplierId: '__stock__' }],

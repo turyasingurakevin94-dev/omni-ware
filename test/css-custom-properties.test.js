@@ -12,7 +12,7 @@
  *
  *     .sq-assign-btn:hover{background:var(--accent-deep);}
  *
- * --accent-deep is defined in worker.html and not in index.html, so on the
+ * --accent-deep was defined in worker.html (the Worker app, since retired) and not in index.html, so on the
  * admin app's white card the hover state painted no background at all and
  * left white text on white. It looked like a hover animation that deleted
  * the button.
@@ -124,7 +124,7 @@ t.check(problems.length === 0,
   // the admin app has its own name for the same idea.
   const admin = read('index.html');
   t.check(!/var\(--accent-deep\)/.test(admin),
-    'index.html does not reach for --accent-deep, which only worker.html defines');
+    'index.html does not reach for --accent-deep, which only the retired Worker app defined');
   // The selector is grouped -- .sq-confirm-btn shares the pill's look while
   // deliberately NOT sharing its class, because the board wires every
   // .sq-assign-btn to the assign-staff modal. What is pinned is the

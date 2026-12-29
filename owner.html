@@ -3247,8 +3247,8 @@ const ROLES = {
   buyer:    { label: 'Buyer',    tint: ['#F6E4F1', '#7A3268'], ring: '#D59BC6', app: 'buyer.html' },
   store:    { label: 'Store',    tint: ['#E4F4EA', '#0F6B43'], ring: '#6FDCB0', app: 'store.html' },
   sourcing: { label: 'Sourcing', tint: ['#DDF1F3', '#0E6470'], ring: '#6FC9DC', app: 'sourcing.html' },
-  worker:   { label: 'Packers',  tint: ['#E3E8EF', '#3E4C63'], ring: '#9AA6C2', app: 'worker.html' },
-  delivery: { label: 'Drivers',  tint: ['#ECEAE5', '#5F6980'], ring: '#9AA6C2', app: 'worker.html' },
+  worker:   { label: 'Packers',  tint: ['#E3E8EF', '#3E4C63'], ring: '#9AA6C2', app: 'store.html' },
+  delivery: { label: 'Drivers',  tint: ['#ECEAE5', '#5F6980'], ring: '#9AA6C2', app: 'store.html' },
   owner:    { label: 'You',      tint: ['#16203C', '#FFFFFF'], ring: '#FFFFFF' },
   admin:    { label: 'Admin',    tint: ['#E3E8EF', '#3E4C63'], ring: '#9AA6C2' },
   auto:     { label: 'The 24-hour run', tint: ['#ECEAE5', '#5F6980'], ring: '#5C6788' },
@@ -3256,7 +3256,7 @@ const ROLES = {
 // The staff form's roles (index.html SF_ROLES), in the order a shop hires.
 const HIRE_ROLES = ['sales', 'manager', 'accounts', 'buyer', 'store', 'sourcing', 'worker', 'delivery'];
 const CHIP_WORDS = { sales: 'Sales', manager: 'Manager', accounts: 'Accounts', buyer: 'Buyer', store: 'Store', sourcing: 'Sourcing', worker: 'Packer', delivery: 'Driver' };
-// A staff role's login role (supabase/functions/invite-worker): the two yard roles share the worker app.
+// A staff role's login role (supabase/functions/invite-worker): the two yard roles work in the Store app on a 'staff' login.
 function memberRoleOf(staffRole){ return ['worker', 'delivery'].includes(staffRole) ? 'staff' : staffRole; }
 function roleOf(key){ return ROLES[key] || { label: key ? key[0].toUpperCase() + key.slice(1) : 'Someone', tint: ['#ECEAE5', '#5F6980'], ring: '#9AA6C2' }; }
 

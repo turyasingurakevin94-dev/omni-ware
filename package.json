@@ -1,10 +1,9 @@
 {
-  "name": "omniware-worker",
+  "name": "omni-ware",
   "version": "1.0.0",
   "private": true,
-  "description": "Android app shell for the Omni-ware worker view (worker.html + shared-worker.js), built with Capacitor.",
+  "description": "Omni-ware: the shop's apps, built from src/ into the pages at the root, and their tests. The phone apps are in apps/.",
   "scripts": {
-    "sync": "cap sync android",
     "test": "node test/run-all.js",
     "backup": "node tools/backup-shop-data.js",
     "build:sales": "node tools/build-app.js sales",
@@ -21,14 +20,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.120.0",
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/push-notifications": "^6.0.5",
-    "preact": "10.29.8",
-    "@preact/signals": "2.11.4"
+    "@preact/signals": "2.11.4",
+    "preact": "10.29.8"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2",
     "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }

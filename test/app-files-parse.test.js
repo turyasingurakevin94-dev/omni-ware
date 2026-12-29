@@ -36,7 +36,7 @@ function lineAt(src, offset) {
 }
 
 const HTML_FILES = ['index.html', 'agent.html', 'worker.html', 'catalogue.html'];
-const JS_FILES = ['shared-worker.js', 'worker-www/shared-worker.js'];
+const JS_FILES = ['shared-worker.js'];
 
 for (const file of HTML_FILES) {
   const src = read(file);

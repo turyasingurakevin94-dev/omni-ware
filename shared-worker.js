@@ -1,7 +1,7 @@
-// Shared between index.html (the admin app's "Worker view" tab) and
-// worker.html (the standalone worker app) -- this is the actual pick &
-// pack UI/logic, iterated on heavily, that both apps must stay identical
-// on. It expects the HOST page to already have declared these globals
+// The console's (index.html) "Worker view" tab and the rules it shares with
+// the rest of that page. It was also the standalone Worker app's, which was
+// retired for the Store app on 29 Dec 2026 (docs/rebuild.md).
+// It expects the HOST page to already have declared these globals
 // before this script runs any of its top-level side effects: `sb`,
 // `data`, `saveData`, `currentShopId`, `currentUser`, `currentMemberRole`,
 // `myStaff`, `hasPushSubscription`,

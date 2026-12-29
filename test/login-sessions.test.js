@@ -28,7 +28,6 @@ const t = createReporter('login sessions');
 const src = read('index.html');
 const sharedJs = read('shared-worker.js');
 const agentHtml = read('agent.html');
-const workerHtml = read('worker.html');
 
 const NAMES = ['lsIsLive', 'lsAgo', 'lsWhoName', 'lsSortRows'];
 const scope = compileScope([
@@ -241,7 +240,6 @@ const agoMin = (m) => new Date(NOW - m * 60000).toISOString();
   t.check(/\.eq\('device_id', owDeviceId\(\)\)\.eq\('app', 'agent'\)/.test(agentHtml),
     'and looks its own session up under that same name');
   t.check(/owSessionBeat\(\);/.test(src), 'the admin poll carries the heartbeat');
-  t.check(/owSessionBeat\(\);/.test(workerHtml), 'and so does the worker\'s');
 
   /* The heartbeat is also how a revoked device learns it is out. */
   const touch = extractFunction(sharedJs, 'owTouchSession', 'shared-worker.js');

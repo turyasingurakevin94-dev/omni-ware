@@ -9,15 +9,16 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-// Where the invite email's link lands a worker -- the standalone worker
-// app, not the admin app, so they land straight on their orders instead of
-// having to find their way there. Override via `supabase secrets set
-// WORKER_APP_URL=...` if the production domain ever changes; this must
-// also be added to Supabase Auth's Redirect URLs allow-list (Dashboard ->
-// Authentication -> URL Configuration) or the link will be rejected.
+// Where the invite email's link lands a yard worker (a packer or a driver).
+// They work in the Store app; worker.html is only the door to it: it asks
+// them to choose a password, which an invite link does not, then opens
+// store.html. The Worker app itself was retired on 29 Dec 2026. Override via
+// `supabase secrets set WORKER_APP_URL=...` if the production domain ever
+// changes; it must also be in Supabase Auth's Redirect URLs allow-list
+// (Dashboard -> Authentication -> URL Configuration) or the link is rejected.
 const WORKER_APP_URL = Deno.env.get("WORKER_APP_URL") || "https://omni-ware.vercel.app/worker.html";
-// A Sales login works in the admin app, on the Sales desk -- not in the
-// worker app -- so its invite lands there instead. Same allow-list rule.
+// A Sales login works in the admin app, on the Sales desk, so its invite
+// lands there instead. Same allow-list rule.
 const ADMIN_APP_URL = Deno.env.get("ADMIN_APP_URL") || "https://omni-ware.vercel.app/";
 // A Buyer login works in the Buyer app (buyer.html). Same allow-list rule.
 const BUYER_APP_URL = Deno.env.get("BUYER_APP_URL") || "https://omni-ware.vercel.app/buyer.html";
@@ -137,7 +138,7 @@ Deno.serve(async (req) => {
     // Who they are decides where they sign in and what the database lets
     // them write: somebody who sells joins as 'sales' (0113), somebody who
     // buys as 'buyer' (0113 allowed it, 0114 gave it its tasks), everybody
-    // else as 'staff' on the worker app, exactly as before.
+    // else as 'staff', who work the yard in the Store app.
     const isSales = staffRow.role === "sales";
     const isBuyer = staffRow.role === "buyer";
     // Somebody who runs the store joins as 'store' (0113 allowed it, 0115
