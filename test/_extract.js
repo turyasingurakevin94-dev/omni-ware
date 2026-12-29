@@ -170,7 +170,8 @@ function createReporter(title) {
   let failures = 0;
   return {
     pass(m) { console.log('ok     - ' + m); },
-    fail(m) { failures++; console.error('not ok - ' + m); },
+    // The exit code is set here, so a file that ends with a bare t.done() (or never gets to it) still fails the run.
+    fail(m) { failures++; process.exitCode = 1; console.error('not ok - ' + m); },
     check(cond, m) { cond ? this.pass(m) : this.fail(m); },
     done() {
       console.log(failures ? `\n${failures} check(s) failed in ${title}.` : `\nAll ${title} checks passed.`);
