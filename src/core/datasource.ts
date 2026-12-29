@@ -188,6 +188,8 @@ export interface DataSource {
 
   /* chats */
   send(chatId: number, text: string): Promise<Message>;
+  /** A statement went to this customer: the one record of it (mark_sent, 0197), the same one Accounts writes. Once per key. */
+  statementSent(customerId: string, key: string): Promise<void>;
   /** After the 24-hour window: the shop's approved reply template, their words inside it. */
   sendTemplate(chatId: number, text: string): Promise<Message>;
   /**

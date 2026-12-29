@@ -20,6 +20,7 @@ export const salesScope: ScopeOf = (kind, args) => {
   if (kind === 'askBill' && o.orderId != null) return 'order:' + String(o.orderId);
   if (kind === 'receivePayment') return o.customerId ? 'customer:' + String(o.customerId) : o.orderId != null ? 'order:' + String(o.orderId) : '*';
   if (kind === 'recordPromise' && o.customerId) return 'customer:' + String(o.customerId);
+  if (kind === 'statementSent' && a != null) return 'customer:' + String(a);
   if ((kind === 'withdrawBillAsk' || kind === 'withdrawPaymentAsk') && a != null) return 'ask:' + String(a);
   if (kind === 'askPaymentFix' && o.paymentId != null) return 'payment:' + String(o.paymentId);
   if (kind === 'addCustomer') return 'customer:new:' + String(o.name || '');

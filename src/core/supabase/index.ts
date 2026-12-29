@@ -148,6 +148,7 @@ export function supabaseSource(): DataSource {
     pushOff: () => Push.pushOff(sb(), me()),
 
     send: (chatId, text) => W.waSend(sb(), me(), chatId, text, false, Date.now()),
+    statementSent: (customerId, key) => W.statementSent(sb(), me(), customerId, key),
     sendTemplate: (chatId, text) => W.waSend(sb(), me(), chatId, text, true, Date.now()),
     sendImage: (chatId, file, caption) => W.waSendImage(sb(), me(), chatId, file, caption, Date.now()),
     sendCatalog: (chatId) => W.waSendCatalog(sb(), me(), chatId, Date.now()),
