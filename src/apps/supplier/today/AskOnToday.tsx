@@ -43,10 +43,13 @@ function Kept(p: { ask: Ask; s: SaidNow }): JSX.Element {
 export function AskOnToday(p: { d: SupplierDay; ask: Ask }): JSX.Element {
   const { d, ask } = p, s = saidOn('ask'), trying = useTrying(s);
   if (s && s.state === 'kept') return <Kept ask={ask} s={s} />;
-  if (ask.answered && !trying) {
+  // A change that did not go is shown as set, with Try again: never the old answer as if it had.
+  const stuck = !!s && s.state === 'refused' && !s.code;
+  if (ask.answered && !trying && !stuck) {
     const lines = answeredLines(ask);
     return (
       <>
+        {s && s.state === 'refused' && <NotSent said={s} />}
         {lines.some((x) => x.word !== 'Yes') && <Rows>{lines.map((a) => <AnsweredRow key={a.line.item.id} a={a} by={ask.by} />)}</Rows>}
         <Chain>
           <Steps done={1} times={[hm(ask.answered.at)]} />
@@ -60,8 +63,8 @@ export function AskOnToday(p: { d: SupplierDay; ask: Ask }): JSX.Element {
     <>
       {s && s.state === 'refused' && <NotSent said={s} />}
       <AskCard head={<AskHead who={ask.by} title={askTitle(ask.by, ask.again)} sub={askSub(ask.by, ask.lines.length, 'item')} mins={minsSince(ask.at, now.value)} />}
-        foot={<Foot go={go} who={hears(d, a)} total={go.ok ? answerTotal(ask, x) : null} said={s} onSend={() => { say(a, go.words); }} />}>
-        {ask.lines.map((l) => <AskLineRow key={l.item.id} l={l} d={x[l.item.id]} h={78} onOpen={(at) => nav.push('today/ask', { item: l.item.id, at })} onPick={(out) => setLine(ask, x, l.item.id, { ...x[l.item.id], out })} />)}
+        foot={<Foot go={go} who={hears(d, a)} total={go.ok || trying ? answerTotal(ask, x) : null} said={s} onSend={() => { say(a, go.words); }} />}>
+        {ask.lines.map((l) => <AskLineRow key={l.item.id} l={l} d={x[l.item.id]} h={78} onOpen={(at) => nav.push('today/ask', { item: l.item.id, at })} onPick={(out) => { setLine(ask, x, l.item.id, { ...x[l.item.id], out }); if (ask.answered) nav.push('today/ask'); }} />)}
         {notNeeded(d).inAsk.map((n) => <GoneLine key={n.at} n={n} />)}
       </AskCard>
       {!s && <Chain><Steps done={0} />{ask.pays === 'cash' && <MoneyLine words={`${ask.by.name} pays cash`} when="when collected" />}</Chain>}

@@ -101,11 +101,17 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     await to('09:05');
     for (const o of [88550, 88551]) await ask(`update saved_quotes set payload = jsonb_set(jsonb_set(payload, '{supplierConfirms}', coalesce(payload -> 'supplierConfirms', '{}')), '{supplierConfirms,S1}', '{"state": "pending", "askedAt": ${clock}, "askedHow": "app"}') where id = ${o}`, DENIS);
     await back(); await sees('Denis asks', 'Denis’ Ask is on Today'); await sees('2,520,000', 'with its money'); await shot('ask');
+    await page.getByRole('group').getByRole('button', { name: 'Out' }).first().click(); await page.reload(); await page.waitForTimeout(700);
+    same(await page.getByRole('group').getByRole('button', { name: 'Out' }).first().getAttribute('aria-pressed'), 'true', 'an Out not sent yet is still there after a reload');
+    await page.getByRole('group').getByRole('button', { name: 'Yes' }).first().click();
     await slide(); await sees('Undo', 'the slide holds it, with Undo');
     same(await j('select count(*) from supplier_answers'), 0, 'nothing is written while it is held');
     await sent();
     same(await j('select json_agg(state) from (select state from supplier_answers order by order_id) x'), ['confirmed', 'confirmed'], 'after the 10 seconds both orders have their Yes');
     await sees('Until Denis sets off', 'and the app says it can still change'); await shot('answered');
+
+    await page.getByRole('button', { name: 'Change' }).click(); await sees('Nothing changed', 'Change with nothing changed has nothing to send');
+    await page.getByRole('button', { name: 'Close' }).last().click(); await page.waitForTimeout(300);
 
     /* the pick-up */
     await to('11:45');
@@ -117,7 +123,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     same(await j("select ready is not null from collection_trips where id = 'TRIP-A-1'"), true, 'Ready is on the trip'); await shot('ready');
     await to('13:40');
     await ask("update collection_trips set status = 'collected', collected_at = now(), pay = '{\"amount\": 2280000}', lines = (select jsonb_agg(l || jsonb_build_object('gotQty', (l ->> 'qty')::int, 'gotPrice', 38000)) from jsonb_array_elements(lines) l) where id = 'TRIP-A-1'", DENIS);
-    await back(); await sees('Collected', 'collected, on the same page'); await page.getByText('Denis collected').first().click(); await sees('2,280,000', 'and paid'); await shot('collected');
+    await back(); await sees('Collected', 'collected, on the same page'); await page.getByText('Denis collected').first().click(); await sees('2,280,000', 'and paid'); await page.locator('.su-over').waitFor(); await page.waitForTimeout(400); await shot('collected');
 
     /* no signal: an Out is kept, and goes when it is back */
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);

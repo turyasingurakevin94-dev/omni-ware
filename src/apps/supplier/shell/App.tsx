@@ -7,7 +7,7 @@
  */
 import { effect, untracked } from '@preact/signals';
 import type { JSX } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { badges, hasIt, tabOf } from '../../../core/supplier/rules.ts';
 import { SheetHost } from '../../../ui/sheet.tsx';
 import { toast, ToastHost } from '../../../ui/toast.tsx';
@@ -75,8 +75,15 @@ function useSheetKeys(): void {
   }, [key, on]);
 }
 
+/** Signed out: the next one in lands on Today, not on the page the last one left (states 1, success). */
+function useHomeOnSignOut(): void {
+  const open = phase.value === 'ready', was = useRef(open);
+  useEffect(() => { if (was.current && !open) nav.home(); was.current = open; }, [open]);
+}
+
 export function App(): JSX.Element {
   useSheetKeys();
+  useHomeOnSignOut();
   const ph = phase.value;
   if (ph === 'starting') return <div class="ow-frame su"><main class="su-opening" aria-busy="true"><Mark name="spin" size={28} /><span class="su-sr">Opening</span></main></div>;
   if (ph !== 'ready') return <div class="ow-frame su"><View id={ph === 'open' ? 'signin/open' : 'signin/pin'} params={{}} k={0} /><SheetHost /><ToastHost bottom above={0} /></div>;

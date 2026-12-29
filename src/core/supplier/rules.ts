@@ -6,7 +6,7 @@
 import { money } from '../money.ts';
 import { clock, daysApart } from '../time.ts';
 import type {
-  About, Ask, AskLine, Bill, ItemAsk, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Who, Why,
+  About, Ask, AskLine, Bill, ItemAsk, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why,
 } from './types.ts';
 
 /* ---- time ---- */
@@ -77,8 +77,17 @@ const go = (words: string): Go => ({ words, ok: true }), wait = (words: string):
 /* ---- an ask ---- */
 const draftOf = (l: AskLine, d: Drafts): Draft => d[l.item.id] || { have: l.qty, price: l.price, out: false };
 export const askWords = (ask: Ask, d: Drafts): Word[] => ask.lines.map((l) => wordOf(l, draftOf(l, d)));
+/** Answered, and set to the same again: sending it would only tell the Buyer twice. */
+function saidAlready(ask: Ask, d: Drafts): boolean {
+  const said = new Map((ask.answered ? ask.answered.lines : []).map((l) => [l.itemId, l]));
+  return !!ask.answered && ask.lines.every((l) => {
+    const x = draftOf(l, d), was = said.get(l.item.id), have = x.out ? 0 : x.have;
+    return !!was && was.have === have && (have === 0 || was.price === x.price);
+  });
+}
 export function askGo(ask: Ask, d: Drafts): Go {
   if (ask.lines.some((l) => { const x = draftOf(l, d); return !x.out && x.have > 0 && !x.price; })) return wait('Type the price');
+  if (saidAlready(ask, d)) return wait('Nothing changed');
   const ws = askWords(ask, d);
   if (ask.lines.length !== 1) return go(says(ws));
   const l = ask.lines[0], x = draftOf(l, d);
@@ -110,11 +119,15 @@ export function itemGo(d: { price: number | null; out: boolean }): Go {
   return d.out ? go('Out') : d.price ? go(`New price · ${money(d.price)}`) : wait('Price or Out?');
 }
 export const itemSay = (a: ItemAsk, d: { price: number | null; out: boolean }): Say => (d.out ? { kind: 'item', ref: a.ref, out: true } : { kind: 'item', ref: a.ref, price: d.price || 0 });
-/** A price they change themselves; `from` when it is cheaper for many. */
-export function priceGo(p: Price, price: number | null, from: number | null = null): Go {
+/** Their new price on this item that Sourcing has not answered yet: the sheet opens at it, and it is not sent twice. */
+export const waitingPrice = (d: SupplierDay, p: Price): Waiting | null => d.waiting.find((w) => w.kind === 'price' && w.with.job === 'Sourcing' && !!w.item && w.item.id === p.item.id) || null;
+/** A price they change themselves; `from` when it is cheaper for many, so from two up. `sent`: what waits with Sourcing. */
+export function priceGo(p: Price, price: number | null, from: number | null = null, sent: Waiting | null = null): Go {
+  if (from != null && from < 2) return wait('Type how many');
   if (!price) return wait('Type the price');
+  if (sent && sent.price === price && (sent.from ?? null) === from) return wait('Nothing changed');
   if (from == null) return price === p.price ? wait('Nothing changed') : go(`New price · ${money(price)}`);
-  return from > 0 && price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
+  return price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
 }
 export function offerGo(name: string, price: number | null): Go {
   return !name.trim() ? wait('Item and price') : price ? go(`Offer · ${money(price)}`) : wait('Type the price');
