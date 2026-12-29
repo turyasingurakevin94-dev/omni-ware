@@ -63,16 +63,21 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # A fixed version, never `latest`: CLI v3 changed what these commands
+      # need, and broke this overnight. Change it here and in staging.yml
+      # together (test/supabase-cli.test.js), after reading the release notes.
       - name: Install the Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
 
+      # --yes because the CLI cannot ask here: whoever pressed "Run workflow"
+      # and named the functions has already said yes.
       - name: Deploy
         run: |
           for f in $FUNCTIONS; do
             echo "::group::$f"
-            supabase functions deploy "$f" --project-ref "$LIVE_PROJECT_REF"
+            supabase functions deploy "$f" --remote="$LIVE_PROJECT_REF" --yes
             echo "::endgroup::"
           done
 
