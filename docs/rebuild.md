@@ -33,8 +33,8 @@ is clearly better.** Kevin set this goal on 2026-10-28.
    replaced its old app.
 4. **The old app is frozen while its new one is built.** Urgent fixes only, no
    new features; otherwise everything is built twice.
-5. **Leave alone what works and rarely changes**: Owner, Worker, and
-   the console for now. (Supplier left this list on 2026-12-28: Kevin approved its canvas.)
+5. **Leave alone what works and rarely changes**: Worker, and
+   the console for now. (Supplier left this list on 2026-12-28 and Owner on 2026-12-29: Kevin approved their canvases.)
 6. **Small files.** No source file over 1,000 lines (aim 200–500).
    `test/file-size.test.js` guards it.
 7. **Plan for the shop we have** (one business, two shops, a few dozen staff),
@@ -58,7 +58,7 @@ is clearly better.** Kevin set this goal on 2026-10-28.
       (Kevin, 2026-10-29: the Sales canvas in the agent app's language,
       `docs/canvas/sales-agent/`), then Store, Buyer, Manager, Accounts. Each is tried on a preview link,
       then its role switches over; the old app stays one release as fallback.
-- [ ] **5. Later, if ever:** Owner, Worker, Agent, the console.
+- [ ] **5. Later, if ever:** Worker, Agent, the console.
 
 ## Backend fixes decided (2026-10-28)
 
@@ -346,3 +346,5 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-28** — Two designs built as drawn (Kevin: "yes"; canvas "Store count and Manager Today", boards in `docs/canvas/manager/today-stopped/`). Store: the job card for a trip back at the yard names what to count, not how many were bought. Manager: Today is Orders stopped (five, then Show more) and Can wait (folded); the queue puts stopped orders before the rest (`queue.ts` `stopsOrder`, so the + badge's round follows); Watch is rows. No migration.
 - **2026-12-29** — Told only when there is a price to decide (Kevin: "yes"; `claude/price-alert-and-carton`, 0200). The live test of 0198 (#0626) showed two things: the Manager was pushed three times for a line with no cost yet, and Sales showed 21,000 for a box because a carton's 10,000 went on one box. The push now waits for the cost; with no carton size there is no shop's price ("Price coming"). One item in the shop changes. No new screen.
 - **2026-12-29** — Accounts, round 1 fixes put live (Kevin: "merge"), combined with the markup price (0198) and the Manager's new Today. No migration.
+- **2026-12-29** — The Buyer hears a price is wanted (Kevin: "yes"; `claude/buyer-price-alert`, 0201): "Daphine needs a price · #0626 · Black Screws · 20 boxes", once an order. Tapped, the Buyer app opens that item's Pick sheet. A push about an order the phone has not read yet now opens it once it is read, instead of stopping at Orders. No new screen.
+- **2026-12-29** — Owner, canvas approved (Kevin: "Approve the canvas"; `docs/canvas/owner-agent/`, the three answers as suggested). `0202` reserved. The old `owner.html` is frozen while the new one is built at `next/owner.html`. Spec first: `docs/spec/04-screens-owner-data.md`.

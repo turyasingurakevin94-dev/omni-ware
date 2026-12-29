@@ -79,7 +79,7 @@ D1–D21, with file and line, are in `evidence/apps.md` §6. The ones that matte
 - **D8** Six tasks show as raw code words.
 - **D18** Pay or role changes tell nobody.
 
-## 4. Migration 0201 (reserved, not written; only after Kevin approves)
+## 4. Migration 0202 (reserved; canvas approved 29 Dec 2026)
 **One push kind, `owner.changed`**, never to the owner, quiet at night like the others:
 1. from `owner_step_in`, to the person who made the decision (and the salesperson for a limit or a goal, the Buyer for a restock): `Joseph put it back` / `Markup · Cement 50 kg · 25% again`; with another value, `Joseph changed it` / `Markup · Cement 50 kg · 22%`. Undo within 10 seconds sends nothing: the phone waits before it sends.
 2. from `owner_set_task`, to everyone in the role: `Joseph changed your jobs` / `Void · off for you`.
@@ -119,7 +119,7 @@ Not in the migration, on purpose: N8 (a price confirmed the same is not a decisi
 | **Store** | Nothing but the hidden buttons. "Off today" is the one word for off (D17). |
 | **The console** | Restore reads the phone's copy (D5) and asks for the shop's name typed (D20). |
 
-## 6. Questions for Kevin
+## 6. Kevin's answers (29 Dec 2026: canvas approved with every suggestion)
 1. **Restore and Clear on the phone?** Suggested: not now. Build Delete for good on the phone; keep the other two on the desk with the same guard, because the phone would replace the whole books over a weak signal. Both are drawn, so either answer is ready.
 2. **Does Accounts hear a pay change?** Suggested: yes, by push, because Accounts pays from it. The person hears it from you.
 3. **Drop the units, places and money word lists?** Suggested: yes, no role app reads them.

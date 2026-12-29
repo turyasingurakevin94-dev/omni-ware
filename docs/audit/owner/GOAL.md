@@ -54,13 +54,12 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | Step | State |
 | --- | --- |
 | 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; the Owner parts are its §12 (three verdicts, reason chip, day strip, put back, call, goes and stays) |
-| 2. Flow map | done · `handover.md`: 37 decision kinds in, 11 settings out, 3 permanent things, one word each; every disagreement; what migration 0201 must add; what each role app must change. Evidence in `evidence/` |
+| 2. Flow map | done · `handover.md`: 37 decision kinds in, 11 settings out, 3 permanent things, one word each; every disagreement; what migration 0202 must add; what each role app must change. Evidence in `evidence/` |
 | 3. The owner's part from first principles | done · `flow.md`: three tabs, no badge and nothing to approve; the unusual ranked above the routine; 50 → 32 taps, a markup put back 4 → 1 |
 | 4–5. Pages on the new canvas | done · "Owner — Agent language" (https://claude.ai/artifact/B3oVbHGE96u69faas1psc4): five-second check, every flow, Today, Log, Team & rules, Scores (23 phones, all 8 states). Files in `docs/canvas/owner-agent/`; one shared day that adds up, checked by `tools/day.py` |
 | 6. Scores | done · three rounds by one independent reviewer, from the rendered screens. Owner 8.99 → 9.20 → **9.25**, Agent 9.12. Every one of the 23 pages is at or above its Agent screen; the closest margins are 0.02 to 0.06, within the reviewer's judgement. Nine pages still trail on one or two of the five measures, by 0.2 at most. Small touches after round 3 (states for Mobile payments and Aisles, the Undo seconds, the old price struck) are not re-scored. Files: `docs/canvas/owner-agent/review/` |
-| 7. Build | **waiting for Kevin to approve the canvas.** Then spec first, `next/owner.html`, migration 0201 |
+| 7. Build | **started 29 Dec 2026.** Kevin: "Approve the canvas", with the three suggested answers (`handover.md` §6): Restore and Clear stay on the desk; Accounts hears a pay change; units, places and money words leave the settings. Order: spec, 0202, the core, the shell, the tabs. (0201 went to the Buyer's price alert, so the Owner's migration is 0202) |
 
 ## Waiting on Kevin
 
-- Approve the canvas.
-- Three small answers, each with a suggestion: `handover.md` §6.
+- Nothing now. Going live (applying 0202 and switching `owner.html`) is asked for when the new app is ready to try.

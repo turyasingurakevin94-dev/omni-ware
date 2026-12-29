@@ -44,7 +44,7 @@ const TM = core('manager/team.ts'), O = core('manager/orders.ts'), { owingOf } =
 
   /* words */
   t.check(W.inStage(201217) === '139 d' && W.inStage(160) === '2 h 40 m' && W.inStage(2820) === '47 h 00 m', 'a clock reads in days from two days on');
-  t.check(T.watchTiles(b, b.at)[0].figure === '+138 d' || T.watchTiles(b, b.at)[0].figure === '+139 d', 'Watch says days, not minutes');
+  t.check(/^13[89] d over its limit · /.test(T.watchTiles(b, b.at)[0].sub), 'Watch says days, not minutes');
   t.check(W.doWord('Cancelled · #0608') === 'Cancel order · #0608' && W.doWord('Kept as sold') === 'Keep as sold' && W.doWord('Kept') === 'Keep order' && W.doWord('Nudge Grace') === 'Nudge Grace', 'buttons say what they do; the longest word wins; others stay');
 
   /* labels */

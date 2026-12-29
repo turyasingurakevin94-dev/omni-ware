@@ -54,7 +54,7 @@ def main():
     out += heads(["The owner changes", "Through", "Apps that change", "Who hears, in their words", "Missing today"], W2)
     out += group("Rules out", "from Team & rules to every app", len(h.G), map(out_row, h.G), k.av("JM", 28)) + group("For good", "a slide, with the thing named in full", len(h.P), map(good_row, h.P), k.tile("trash", s=28))
     c = lambda n, t, col=k.INK: k.card(k.row(k.mono(n, 28, 600, col), k.txt(t, 14, 700), gap=12), extra="flex: 1", pad="12px 18px")
-    foot = k.row(c(len(h.K), "decision kinds, one word each"), c(len(h.STEP), "put back in one tap, the role told", k.GOOD), c(len(h.CALL), "say Call, and why"), c(1, "new push, one migration · 0201", k.WARN), c(0, "that wait for the owner", k.GOOD), gap=16)
+    foot = k.row(c(len(h.K), "decision kinds, one word each"), c(len(h.STEP), "put back in one tap, the role told", k.GOOD), c(len(h.CALL), "say Call, and why"), c(1, "new push, one migration · 0202", k.WARN), c(0, "that wait for the owner", k.GOOD), gap=16)
     k.board("Main", "Every flow, in and out", "each decision a role makes → the log → stepping in → who hears · then what the owner sets, and which apps change", foot + out, h=int(__import__("os").environ.get("H", 3370)))
 
 

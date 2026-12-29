@@ -25,6 +25,14 @@ for (const kind of ['agent.change.decided', 'order.cancelled']) {
 for (const kind of ['restock.held', 'restock.released', 'carton.refused']) {
   t.check(r({ kind, table: 'restock_buys', id: '552' }).id === 'trip', `${kind} → the trip plan (the carton's card), never an order by the restock row's id`);
 }
+// price.find (0201): the item's Pick sheet while it still needs one, else the order.
+{
+  const L = (more) => ({ orders: [{ id: 560, lines: [{ key: '1', supplierId: null, cost: 0, ...more }] }] });
+  const at = (books, line = '1') => pushRoute({ kind: 'price.find', table: 'saved_quotes', id: '560', line }, books);
+  t.check(at(L({})).id === 'orders/order' && at(L({})).line === '1', 'price.find → the order, with that item\'s Pick sheet');
+  t.check(at(L({ supplierId: 's1' })).line === undefined && at(L({ cost: 900 })).line === undefined && at(L({}), '9').line === undefined, 'asked, found or gone since: the order alone');
+  t.check(at({ orders: [] }).id === 'orders', 'not read yet → Orders (opened once it is read)');
+}
 // Kept as they were.
 t.check(r({ kind: 'supplier.answered' }).id === 'replies', 'supplier.answered → Replies');
 t.check(r({ kind: 'order.buying', orderId: '554' }).params.id === 554 && r({ kind: 'sourcing.found', id: '1' }).id === 'orders', 'order.buying / sourcing.found → the order or Orders');
