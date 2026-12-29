@@ -67,6 +67,16 @@ const ops = (...keys) => keys.map((key) => ({ key, run() {}, commit() {} }));
   t.check(tickAt > 0 && tickAt < src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') && src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') - tickAt < 200, 'Autopilot\'s tick stops first thing while Order tracking is a report: no move every 4 seconds for the save to refuse');
   t.check(acts.includes('#tab-quote-saved .of-auto'), 'and its switch is off the screen');
 
+  /* ---- the day's cash record is Accounts': this page sends none ---- */
+  {
+    const d = compileScope([extractFunction(src, 'dropCashDays', 'index.html')], {}, ['dropCashDays']);
+    const o2 = ops('cashTxns', 'cashDays', 'fixedAssets', 'cashDays');
+    d.dropCashDays(o2);
+    t.check(o2.map((x) => x.key).join() === 'cashTxns,fixedAssets', 'a cash day made by reading a day is never sent; the rest of the save goes');
+    const sync2 = extractFunction(src, 'syncDataToServer', 'index.html');
+    t.check(sync2.indexOf('dropCashDays(ops);') > sync2.lastIndexOf("addDiffOps(ops, '") && sync2.indexOf('dropCashDays(ops);') < sync2.indexOf('reportOnlyHolds(ops)) return true;'), 'dropped once every op is built, before anything else looks at them');
+  }
+
   /* ---- where it sits ---- */
   const sync = extractFunction(src, 'syncDataToServer', 'index.html');
   const at = sync.indexOf('reportOnlyHolds(ops)) return true;');
