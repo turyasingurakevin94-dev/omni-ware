@@ -62,6 +62,11 @@ const ops = (...keys) => keys.map((key) => ({ key, run() {}, commit() {} }));
   t.check(/st\.textContent = REPORT_ACTIONS\.join\(','\) \+ '\{display:none !important;\}';/.test(extractFunction(src, 'hideReportActions', 'index.html')) && /\n  hideReportActions\(\);\n/.test(src), 'by one rule, set at start, so a redraw cannot bring one back');
   for (const id of ['c_add_btn', 'inv_count_btn', 'inv_receive_btn']) t.check(new RegExp(`id="${id}"`).test(src), `${id} is still what the screen draws`);
 
+  /* ---- the order board moves nothing by itself ---- */
+  const tickAt = src.indexOf("if (typeof reportOnlyTab === 'function' && reportOnlyTab('quote-saved')) return;");
+  t.check(tickAt > 0 && tickAt < src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') && src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') - tickAt < 200, 'Autopilot\'s tick stops first thing while Order tracking is a report: no move every 4 seconds for the save to refuse');
+  t.check(acts.includes('#tab-quote-saved .of-auto'), 'and its switch is off the screen');
+
   /* ---- where it sits ---- */
   const sync = extractFunction(src, 'syncDataToServer', 'index.html');
   const at = sync.indexOf('reportOnlyHolds(ops)) return true;');

@@ -46739,6 +46739,8 @@ function reportOnlyTab(tab){ return Object.prototype.hasOwnProperty.call(REPORT_
    the screen rather than left to refuse. Listed by the id or class each is
    drawn with; a door not listed here still refuses at the save. */
 const REPORT_ACTIONS = ['#c_add_btn', '#inv_count_btn', '#inv_receive_btn',
+  // Order tracking: the Autopilot switch (the board moves nothing by itself any more).
+  '#tab-quote-saved .of-auto',
   // Debtors: the whole "Take a payment" part (its label, the quick amounts, the field, Receive, the bar and the hint). "Draft the chase" stays.
   '#tab-analytics-debtors .deb-receive', '#tab-analytics-debtors .ow-dx-act > .ow-mt-l', '#tab-analytics-debtors .ow-dx-qk',
   '#tab-analytics-debtors .ow-dx-pay', '#tab-analytics-debtors .ow-dx-out', '#tab-analytics-debtors .ow-dx-hint'];
@@ -71473,6 +71475,9 @@ class OrderFlowBoard extends Component {
   /* Autopilot. Moves only what the books already say is ready, through the
      same functions a tap would use. It never sends, orders or pays. */
   tick() {
+    /* The board is a report now (REPORT_TABS): it moves nothing by itself. Left on, each move was a save the
+       report screen refuses, said again on every tick. The Store and the Buyer move an order, in their apps. */
+    if (typeof reportOnlyTab === 'function' && reportOnlyTab('quote-saved')) return;
     if (!this.state.auto || !ofBoardVisible()) return;
     ofSync(this);
     var self = this, orders = this.state.orders, moved = 0;
