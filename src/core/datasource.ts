@@ -76,6 +76,8 @@ export interface CounterPay {
    * hold it (counter_sale p_quote_id; sales.html:11098 slide:counterpay). The draft is not read then.
    */
   quote?: number | null;
+  /** This slide's key: the same slide sent again is the same sale (counter_sale p_key, 0197). */
+  key?: string;
 }
 
 export interface CounterResult {
@@ -100,6 +102,8 @@ export interface PayArgs {
   picks: number[] | null;
   /** More than owed: change (handed back) or a deposit (kept). spec 02 §6. */
   over: 'change' | 'deposit' | null;
+  /** This slide's key: the same slide sent again books once (receive_payment p_key, 0197). */
+  key?: string;
 }
 
 export interface PayResult {

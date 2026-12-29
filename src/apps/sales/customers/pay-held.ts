@@ -31,13 +31,15 @@ export function writesFor(args: PayArgs, held: OpenBill[], applied: { id: number
   const heldIds = held.map((x) => x.id), on = (id: number) => (applied.find((y) => y.id === id) || { applied: 0 }).applied;
   const orders = held.map((x) => ({ id: x.id, amount: on(x.id) })).filter((x) => x.amount > 0);
   if (!orders.length || !args.customerId) return [args];
+  // One slide, several writes: each its own key, the same on every send (0197).
+  const part = (n: number) => (args.key ? { key: args.key + ':' + n } : {});
   const billsPart = applied.filter((x) => !heldIds.includes(x.id)).reduce((s, x) => s + x.applied, 0);
   const extra = args.over === 'deposit' ? Math.max(0, args.amount - billsPart - orders.reduce((s, x) => s + x.amount, 0)) : 0;
   const out: PayArgs[] = [];
-  if (billsPart > 0) out.push({ ...args, amount: billsPart, picks: (args.picks || []).filter((id) => !heldIds.includes(id)), over: null });
+  if (billsPart > 0) out.push({ ...args, ...part(0), amount: billsPart, picks: (args.picks || []).filter((id) => !heldIds.includes(id)), over: null });
   orders.forEach((x, i) => {
     const last = i === orders.length - 1;
-    out.push({ ...args, orderId: x.id, picks: null, amount: x.amount + (last ? extra : 0), over: last && extra > 0 ? 'deposit' : null });
+    out.push({ ...args, ...part(i + 1), orderId: x.id, picks: null, amount: x.amount + (last ? extra : 0), over: last && extra > 0 ? 'deposit' : null });
   });
   return out;
 }

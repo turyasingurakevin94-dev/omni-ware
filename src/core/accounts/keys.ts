@@ -8,16 +8,14 @@
  * A key not answered is kept on the phone for ten minutes (the app may close while it sends). After that, or with
  * another amount, it is a new slide: an old key must never swallow the next cost of the same size.
  */
+import { newKey } from '../key.ts';
 import type { Ms } from '../types.ts';
 import { ARGS, KEYED, type WriteName } from './source.ts';
 
 export const KEY_MS = 600000;
 interface Open { slot: string; sig: string; key: string; at: Ms }
 
-export function newKey(): string {
-  const c = typeof crypto === 'undefined' ? null : crypto;
-  return c && c.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-}
+export { newKey };
 
 /** A write's arguments with its key last; one that takes none (an ask to Ruth) is left as it is. */
 export function withKey(kind: WriteName, args: unknown[], key: string = newKey()): unknown[] {

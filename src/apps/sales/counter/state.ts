@@ -13,6 +13,7 @@
  */
 import { signal } from '@preact/signals';
 import { dataError, isDataError, type CounterResult, type OrderDraft } from '../../../core/datasource.ts';
+import { newKey, sigOf } from '../../../core/key.ts';
 import { cashTotal } from '../../../core/money.ts';
 import { priceNote } from '../../../core/orders.ts';
 import type { Item, Line, Method, Order } from '../../../core/types.ts';
@@ -35,9 +36,11 @@ export interface Sale {
   quote: number | null;
   /** What this sale asked of Sourcing (KC21 → KC25): asked once per sale. */
   asked: string[];
+  /** This sale's key (0197): with what it sells, the key its slide carries, so the same slide sent again is one sale. */
+  key: string;
 }
 
-const fresh = (): Sale => ({ lines: [], open: null, pricing: null, customerId: null, method: 'cash', given: 'exact', counted: null, ref: '', quote: null, asked: [] });
+const fresh = (): Sale => ({ lines: [], open: null, pricing: null, customerId: null, method: 'cash', given: 'exact', counted: null, ref: '', quote: null, asked: [], key: newKey() });
 
 export const sale = signal<Sale>(fresh());
 export const q = signal('');
@@ -140,6 +143,10 @@ export function draftOf(s: Sale): OrderDraft {
 
 /* ---------------- selling ---------------- */
 
+/** The slide's key: the same sale again is the same key; other lines, another way to pay or another sale is a new one. */
+export const slideKey = (s: Sale): string =>
+  s.key + ':' + sigOf([s.quote, s.customerId, s.method, s.lines.map((l) => [l.itemId, l.variantIdx ?? null, l.qty, l.price])]);
+
 const sameLines = (a: Line[], b: Line[]) => a.length === b.length && a.every((l, i) => l.itemId === b[i].itemId && l.qty === b[i].qty && l.price === b[i].price);
 
 /**
@@ -155,7 +162,7 @@ export async function sell(given: number): Promise<CounterResult | null> {
       const held = b.orders.find((o) => o.id === s.quote);
       if (held && !sameLines(held.lines, s.lines)) await act('counterLines', s.quote, s.lines);
     }
-    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, given: s.method === 'cash' ? given : 0, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote });
+    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, given: s.method === 'cash' ? given : 0, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote, key: slideKey(s) });
     // A sale is never kept to send later: money changes hands now (KC13 "nothing can double-sell").
     if (r.kept) { await discardKept(r.id); throw dataError('offline', 'No signal'); }
     const res = r.value;

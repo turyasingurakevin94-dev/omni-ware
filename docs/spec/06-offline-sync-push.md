@@ -200,3 +200,14 @@ Found live: one kept ask to cancel #0586 (an order not in the books) failed eigh
 | The outbox is sent on open, when the app comes back (visible, focus), every 30 s while something waits, and on `online` — not only on `online`. | `src/apps/sales/shell/store.ts`, `src/apps/buyer/shell/store.ts` |
 | The head never says Live while anything waits: "N waiting to send" (amber). Sales' Today lists it first in Needs you; its sheet shows each write, a refused one with why, Remove (asked first) and Try again. | `src/ui/Hero.tsx`, `src/apps/sales/today/NotSent.tsx`, `src/apps/buyer/today/Head.tsx` |
 | A draft is placed once (SAL-4): the same `placeOrder` on a draft key already kept is that one; a kept place locks the draft ("Waiting to send") until it goes or is refused. The server already places a key once (0180). | `Outbox.run`, `src/apps/sales/shell/placing.ts` |
+
+### 7b. Money sent twice is booked once (whole-project review, step 2, 29 Dec 2026; `docs/review-2026-12-29.md`)
+
+Found by the review: Sales sent a customer's payment and a counter sale with no key, so a write whose answer was lost on bad signal, or one left "sending" when the app shut, was sent again and booked again. The database has taken a key for both since 0197, and Accounts sends one.
+
+| Rule | Where | Test |
+|---|---|---|
+| Every money write a phone sends carries a **key**: made on the phone, the same one each time that slide is sent. The database gives the first answer again and books nothing more (`ow_key_seen`, `money_keys`). | `0197_accounts_money.sql` (`receive_payment`, `counter_sale`); `src/core/key.ts` (`newKey`, the one maker of keys) | `test/accounts-money-db.test.js` |
+| Sales' payment: one key per slide; a slide that makes several writes (bills, then each held order) gives each its own, `key:0`, `key:1`…; a kept write that is fixed keeps its key. | `src/apps/sales/customers/Pay.tsx`, `pay-held.ts` (`writesFor`), `src/core/supabase/write.ts` (`receivePayment`) | `test/sales-money-once.test.js` |
+| Sales' counter sale: the sale's key with a mark of what it sells (its lines, the customer, how they pay, the waiting sale's number). The same slide again is the same sale; other lines or another way to pay is another. | `src/apps/sales/counter/state.ts` (`slideKey`), `src/core/supabase/write.ts` (`counterSale`) | `test/sales-money-once.test.js` |
+| A database without the key (before 0197) takes the write as it always did. | `rpcWithRef` | `test/sales-money-once.test.js` |
