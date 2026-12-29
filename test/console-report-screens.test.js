@@ -62,6 +62,9 @@ const ops = (...keys) => keys.map((key) => ({ key, run() {}, commit() {} }));
   t.check(/st\.textContent = REPORT_ACTIONS\.join\(','\) \+ '\{display:none !important;\}';/.test(extractFunction(src, 'hideReportActions', 'index.html')) && /\n  hideReportActions\(\);\n/.test(src), 'by one rule, set at start, so a redraw cannot bring one back');
   for (const id of ['c_add_btn', 'inv_count_btn', 'inv_receive_btn']) t.check(new RegExp(`id="${id}"`).test(src), `${id} is still what the screen draws`);
 
+  for (const sel of ['.inv-doc-receive', '.inv-doc-unbill', '#invDocModal [data-ed-act="undo"]', '#invDocModal [data-ed-act="void"]', '#invDocModal [data-ed-act="save"]', '#invDocModal [data-ed-act="saveprint"]', '#invDocModal [data-ed-act="receive"]']) t.check(acts.includes(sel), `a bill loses ${sel}`);
+  t.check(!acts.includes('[data-ed-act="print"]') && !acts.includes('[data-ed-act="close"]') && !acts.includes('[data-ed-act="receipt"]'), 'and keeps Print, the receipt and Close');
+
   /* ---- the order board moves nothing by itself ---- */
   const tickAt = src.indexOf("if (typeof reportOnlyTab === 'function' && reportOnlyTab('quote-saved')) return;");
   t.check(tickAt > 0 && tickAt < src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') && src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') - tickAt < 200, 'Autopilot\'s tick stops first thing while Order tracking is a report: no move every 4 seconds for the save to refuse');
