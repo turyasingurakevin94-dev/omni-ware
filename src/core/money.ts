@@ -131,8 +131,17 @@ export function creditBack(o: Pick<Order, 'credit'>, goods: UGX): UGX {
 /** The label of that one line, everywhere. */
 export const CREDIT_CHARGE = 'Credit charge';
 
-/** The order total: cash total + credit charge, never below 0. spec 02 §2 quoteTotal; §8 Q2. */
-export function orderTotal(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit'>): UGX {
+/**
+ * The order total: cash total + credit charge, less its credit notes, never below 0. spec 02 §2 quoteTotal; §8 Q2.
+ * A return's credit note comes off the bill here as it does on the server (0165 ow_order_total, `credited`), so
+ * what is still to pay and what a customer owes are the books' figures. A draft has no credit notes.
+ */
+export function orderTotal(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit' | 'credited'>): UGX {
+  return Math.max(0, billedTotal(o) - whole(o.credited || 0));
+}
+
+/** The bill as it was billed, before any credit note: what a month's Sales invoiced counts, its notes taken off by their own day (sold.ts). */
+export function billedTotal(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit'>): UGX {
   return Math.max(0, cashTotal(o) + creditCharge(o));
 }
 
@@ -155,7 +164,7 @@ export function extraRows(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'cre
 /* ---------------- what is owed, paid over, change, deposit ---------------- */
 
 /** Still to pay on one order: total less what was paid, never below 0. spec 02 §2 balanceDue / orderDue (sales.html:4594-4597). */
-export function orderOwes(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit' | 'paid'>): UGX {
+export function orderOwes(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'credit' | 'credited' | 'paid'>): UGX {
   return Math.max(0, orderTotal(o) - whole(o.paid));
 }
 

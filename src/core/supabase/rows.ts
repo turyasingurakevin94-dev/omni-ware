@@ -216,6 +216,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     charges: (Array.isArray(p.charges) ? p.charges : []).map((c: Row, i: number) => ({ id: num(c.id) || i + 1, label: String(c.label || c.service || 'Charge'), type: c.type === 'percent' ? 'percent' : 'fixed', value: num(c.value) })),
     credit: p.credit && Number(p.credit.pct) > 0 ? { pct: Number(p.credit.pct), days: num(p.credit.days) } : null,
     discount: whole(p.discount),
+    credited: (Array.isArray(p.creditNotes) ? p.creditNotes : []).reduce((s: number, n: Row) => s + (n && typeof n === 'object' && n.voided !== true && n.voided !== 'true' ? whole(n.amount) : 0), 0),
     payments, paid: whole(q.amount_paid),
     invoiced: !!q.invoiced, invoicedAt: ms(q.invoiced_ts) || ms(q.invoiced_at),
     voided: !!q.voided,

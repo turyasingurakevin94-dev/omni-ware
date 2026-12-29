@@ -184,6 +184,8 @@ export interface Order {
   /** payload.credit: on credit terms (the Credit charge line, money.ts). */
   credit: { pct: number; days: number } | null;
   discount: UGX;
+  /** Credit notes on the bill, not voided, added up (payload.creditNotes[].amount): they come off its total (spec 02 §2). */
+  credited?: UGX;
   payments: OrderPayment[];
   /** saved_quotes.amount_paid = the sum of payments. */
   paid: UGX;
