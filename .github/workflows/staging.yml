@@ -85,17 +85,24 @@ jobs:
           path: staging-bootstrap.sql
           retention-days: 7
 
+      # A fixed version, never `latest`: CLI v3 changed what these commands
+      # need, and broke this overnight. Change it here and in deploy-functions.yml
+      # together (test/supabase-cli.test.js), after reading the release notes.
       - name: Install the Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
 
       - name: Link to the staging project
         run: supabase link --project-ref "$STAGING_PROJECT_REF" --password "$STAGING_DB_PASSWORD"
 
+      # Without --remote, `db push` means a database on this machine. The
+      # project is named, not left to the link, so it is the one the guard
+      # checked. --yes because the CLI cannot ask here: pressing the button
+      # was the yes.
       - name: Push the schema
         if: ${{ inputs.what == 'both' || inputs.what == 'schema' || inputs.what == 'rehearse' }}
-        run: supabase db push --password "$STAGING_DB_PASSWORD"
+        run: supabase db push --remote="$STAGING_PROJECT_REF" --password "$STAGING_DB_PASSWORD" --yes
 
       # All eighteen at once, which is only safe because config.toml now
       # says which of them are reachable without a JWT. Deploying them
@@ -103,7 +110,7 @@ jobs:
       # flag is what got forgotten.
       - name: Deploy the edge functions
         if: ${{ inputs.what == 'both' || inputs.what == 'functions' }}
-        run: supabase functions deploy
+        run: supabase functions deploy --remote="$STAGING_PROJECT_REF" --yes
 
       # A dress rehearsal of docs/fresh-start.md on a made-up shop
       # (tools/staging/sample-shop.sql): the preview, the copy, the move,
