@@ -66,6 +66,9 @@ const firsts = (ps: Pick<Person, 'first'>[]): string[] => [...new Set(ps.map((p)
 /** "650,000 a month": what pay is by. */
 export const perWord = (per: PayPer): string => (per === 'weekly' ? 'a week' : per === 'daily' ? 'a day' : 'a month');
 
+/** Who a change is about: by their record, or by the login they were known by before they had one ('user:<login>'). */
+export const samePerson = (id: string) => (x: Pick<Person, 'id' | 'userId'>): boolean => x.id === id || (!!x.userId && `user:${x.userId}` === id);
+
 export function tells(b: OwnerBooks, s: Say): Tells {
   // Before 0203 nobody is told. After it, only who has a login: a push reaches nobody else, nor the one who did it.
   const bell = (who: string[], words: string): Tells => (who.length && b.ready !== false ? { who, words, how: 'bell' } : { who: [], words, how: 'none' });
@@ -88,7 +91,7 @@ export function tells(b: OwnerBooks, s: Say): Tells {
     case 'setPayments': return { who: ['Agents'], words: `Mobile payments · ${s.on ? 'on' : 'off'}`, how: 'eye' };
     case 'setMyName': return { who: [], words: `Your name · ${s.name}`, how: 'none' };
     case 'savePerson': {
-      const p = s.person, old = p.id ? b.people.find((x) => x.id === p.id) : null, managers = byRole(b, 'manager');
+      const p = s.person, old = p.id ? b.people.find(samePerson(p.id)) : null, managers = byRole(b, 'manager');
       if (!old) return { who: firsts([...byRole(b, 'accounts'), ...managers]), words: `Hired · ${firstWord(p.name || '')}`, how: 'eye' };
       if (p.pay !== undefined) return bell(reach(holdersOf(b, 'payroll.run')), `Pay · ${old.first} · ${!p.pay ? 'none' : `${money(p.pay as UGX)} ${perWord(old.per)}`}`);
       if (p.phone !== undefined) return { who: [], words: `Phone · ${old.first} · ${phoneText(p.phone)}`, how: 'none' };

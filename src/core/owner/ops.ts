@@ -7,7 +7,7 @@ import { firstWord, initials, looksHandle, phone9, tintFor } from '../names.ts';
 import { dayOf, monthOf } from '../time.ts';
 import type { Ms } from '../types.ts';
 import type { Act, Json, Markup, NumberKey, OwnerBooks, PresetKey, Say } from './types.ts';
-import { willBe } from './words.ts';
+import { samePerson, willBe } from './words.ts';
 
 const no = (m: string): never => { throw dataError('refused', m, '22023'); };
 const num = (v: unknown): number => Number(v) || 0;
@@ -81,11 +81,11 @@ export function apply(b: OwnerBooks, s: Say, at: Ms, answer = true): void {
     case 'savePerson': {
       const { id, ...p } = s.person;
       if (p.pay != null && !(p.pay >= 0)) return no('Pay is a figure, zero or more');
-      const taken = p.phone && b.people.find((x) => x.id !== id && phone9(x.phone) === phone9(p.phone as string));
+      const taken = p.phone && b.people.find((x) => !(id && samePerson(id)(x)) && phone9(x.phone) === phone9(p.phone as string));
       if (p.phone !== undefined && !phone9(p.phone)) return no('That phone number does not look right');
       if (taken) return no(`${taken.first} has that phone`);
       if (id) {
-        const old = b.people.find((x) => x.id === id);
+        const old = b.people.find(samePerson(id));
         if (!old) return no('They are not in the team any more');
         Object.assign(old, p);
         if (p.name) Object.assign(old, { first: firstWord(p.name), initials: initials(p.name) });
