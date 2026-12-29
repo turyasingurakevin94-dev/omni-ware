@@ -13,21 +13,21 @@ Screens: the approved canvas, `docs/canvas/supplier-agent/` (Kevin, 28 Dec 2026)
 | S2 | Never sent to a supplier: a customer (name, phone, id), an order number, an agent, a selling price, markup or margin, another supplier, the shop's own stock | supplier-platform.md C3; GOAL.md |
 | S3 | Replies are built key by key from named fields. A row is never passed through | supplier-portal header |
 | S4 | An answer never writes an order or a price. The Buyer folds an order's answer in; Moses saves a new price. Two exceptions, both the supplier's own facts: **Out / Have it**, and **All same**, which dates the price today and counts to the day's share | 0132 C4, C5; Kevin's Q2 |
-| S5 | One ask per supplier: only lines the Buyer has asked them about, the same item once with its quantities added. Never "every order in Checking" (D4) | handover 0198 c; Q5 |
+| S5 | One ask per supplier: only lines the Buyer has asked them about, the same item once with its quantities added. Never "every order in Checking" (D4) | handover 0199 c; Q5 |
 | S6 | Short: the goods go to the oldest order first. The Buyer can move them | Q4 |
 | S7 | An answer can be given again until Denis sets off (an order) or Moses decides (a price). The last one stands | Q3 |
 | S8 | Undo is on the phone. The answer waits 10 seconds in the app's outbox, then goes. Leaving the app sends it at once. So a stray tap undone reaches nobody, and closing the app loses nothing | handover §4 |
 | S9 | Every write carries a key made on the phone, and is done once however often it is sent | 0197's keys |
 | S10 | Refused in plain words, never silently: `{error, code}`. Codes: `gone` (not asked any more), `changed` (the ask changed while they looked), `moved` (Denis has set off), `decided` (Moses has decided) | — |
-| S11 | Questions about goods and cash at the stall go to who holds `supplier.confirm`; a recorded bill or any payment to who holds `bill.record` | handover 0198 g; decision-rights.md |
+| S11 | Questions about goods and cash at the stall go to who holds `supplier.confirm`; a recorded bill or any payment to who holds `bill.record` | handover 0199 g; decision-rights.md |
 | S12 | A person of the shop is a first name and their job. Never a phone number, except the shop's own line behind Call | supplier-portal readTrips |
 
-`docs/decision-rights.md` keeps its rights as they are; only the number 0198 is reserved there.
+`docs/decision-rights.md` keeps its rights as they are; only the number 0199 is reserved there.
 
 ## 2. `supplier-portal`: the new actions
 
 The old actions stay, unchanged, while the old page is live. The new ones are thin: they check the session and call one
-database function each (service role only), so the rules live once, in 0198, and are tested on a real database.
+database function each (service role only), so the rules live once, in 0199, and are tested on a real database.
 
 | Action | Body | Database function |
 |---|---|---|
@@ -87,7 +87,7 @@ type Notice = { kind: 'not_needed' | 'not_today' | 'goes_back' | 'saved' | 'kept
 type Done = { pickupId: string; item: Item; qty: number; of: number; amount: number; how: string }
 ```
 
-**Added while the app was founded (28 Dec 2026); 0198 and the portal must send them too:**
+**Added while the app was founded (28 Dec 2026); 0199 and the portal must send them too:**
 
 | Field or behaviour | Why |
 |---|---|
@@ -121,7 +121,7 @@ type Done = { pickupId: string; item: Item; qty: number; of: number; amount: num
 
 `why` is one of `how_many`, `how_much`, `price`, `pay_day`, `item`, `not_in_bank`, `taken_off`, `sold`.
 
-The shop's side of 0198, for the apps' own sessions: `answer_supplier_question(p_id, p_corrected, p_now)`,
+The shop's side of 0199, for the apps' own sessions: `answer_supplier_question(p_id, p_corrected, p_now)`,
 `decide_supplier_price(p_id, p_yes)`, `invite_supplier(p_shop_id, p_supplier)`, `new_supplier_pin(p_shop_id, p_supplier)`
 (Q1: `supplier.edit`) and `suppliers_in_app(p_shop_id)`. A supplier's id is only unique in one shop, so the shop is named.
 `invite_supplier` and `new_supplier_pin` answer `{code, expiresAt, name, phone, shop}`: the code is told once, for the link

@@ -1,7 +1,7 @@
 'use strict';
 /*
  * The new Supplier app and its server together: next/supplier.html in a phone-sized Chromium, the real supplier-portal
- * function, the real 0198 on a local database (test/fixtures/supplier-day-shop.sql). Nothing leaves this machine:
+ * function, the real 0199 on a local database (test/fixtures/supplier-day-shop.sql). Nothing leaves this machine:
  * every request but the page's own files is answered here. The shop's side is written as its apps write it.
  *
  * Run: npm run build:supplier; OW_PG="host=/var/tmp/owpg port=5499 user=postgres" node test/e2e/supplier-join.cjs [shots folder]

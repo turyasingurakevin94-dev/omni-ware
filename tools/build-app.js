@@ -136,8 +136,9 @@ function page(role, js, css, files) {
     '</head>',
     '<body>',
     '<div id="app"></div>',
-    ...(r.client === false ? [] : [SUPABASE_TAG]),
+    // The app first: it draws its opening screen while the client loads (client.ts libReady waits for it).
     `<script>${safeJs}</script>`,
+    ...(r.client === false ? [] : [SUPABASE_TAG]),
     '</body>',
     '</html>',
     '',

@@ -26,7 +26,7 @@
 // its button. title, body, outboxId and actions (JSON) ride in the data.
 // Every other row, and every older phone, gets the plain push as before.
 //
-// A row with to_supplier (0198) is for one supplier, who is no login of
+// A row with to_supplier (0199) is for one supplier, who is no login of
 // ours: it goes to supplier_push_subscriptions, a browser by Web Push
 // (VAPID, agent-nudge's keys and code) or the phone app by FCM. Only named
 // fields are sent, never the row's ref as it stands.
@@ -139,7 +139,7 @@ type SupplierPhone = { id: number; platform: string; endpoint: string | null; p2
 /* The same for a supplier's row: every phone of theirs that does not have it. */
 async function deliverSupplier(token: string, row: Row): Promise<{ delivered: number[]; errors: string[] }> {
   const done = new Set<number>((row.delivered ?? []).map(Number));
-  // Only phones on a session that still stands (0198).
+  // Only phones on a session that still stands (0199).
   const { data: subs, error } = await admin.rpc("supplier_phones", { p_shop: row.shop_id, p_supplier: row.to_supplier });
   if (error) throw new Error(`supplier subscriptions: ${error.message}`);
   const data = supplierData(row);

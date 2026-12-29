@@ -6,6 +6,7 @@
  * on the line and on the list. The rules, the write on a fake Supabase, then the built page at 360 × 780.
  *
  * Run: node test/buyer-no-price.test.js
+ * It reads the built buyer.html in a browser.
  */
 const path = require('path');
 const { ROOT, createReporter } = require('./_extract');
@@ -75,6 +76,7 @@ const db = (r) => { const d = new FakeDB({ rpcs: {} }); d.tables = { saved_quote
     const p = await (await br.newContext({ viewport: { width: 360, height: 780 } })).newPage(); p.errs = [];
     p.on('pageerror', (e) => p.errs.push(e.message));
     await p.addInitScript(() => { window.sent = []; window.open = (u) => { window.sent.push(decodeURIComponent(u)); return null; }; });
+// reads the built buyer.html (retire-list)
     await p.goto('file://' + path.join(ROOT, 'buyer.html') + q); await p.waitForTimeout(900); return p;
   };
   const text = async (p) => (await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');

@@ -79,7 +79,7 @@ row in the same commit. The test fails on any mismatch, in either direction.
 | **Sell over the counter: pay and go, for goods on the shelf** | `counter.sell` | Sales | — | — (the Manager's log; no push, it waits on nobody) | yes |
 | **Forward an item we don't sell to Sourcing, while taking the order** | `sourcing.ask` | Sales | — | Sourcing | yes |
 | **Sell below the shop's price (at or above cost)** | `price.approve` | Manager | Sales | Sales, owner's log | yes |
-| **Price a line that has no selling price or no known cost** | `price.approve` | Manager | Sales, Buyer | Sales, owner's log | yes |
+| **Price a line that has no selling price or no known cost, when the shop's markup cannot** (0198) | `price.approve` | Manager | Sales, Buyer | Sales, owner's log | yes |
 | **Change a product's markups or the shop's default markup** | `markup.set` | Manager | Manager | owner's log | yes |
 | **See costs and margins** | `margin.see` | Manager | — | — | yes |
 | Take a supplier's new price on an order line | `line.reprice` | Buyer | — | Manager (margin) | yes |
@@ -273,6 +273,13 @@ flowchart LR
 
 The same gate covers `nomargin` and `nocost` lines. A `nocost` line waits for
 the Buyer's cost first.
+
+**The shop's markup prices a `nocost` line by itself when its cost comes in**
+(Kevin, 28 Dec 2026; 0198). The shop's price never needed a yes, so the line
+waits for nobody and Sales gets "Tell them". It waits for the Manager only when
+the shop's price cannot be known: no markup, or a wholesale markup in shillings
+(a carton's) with no carton size. The line keeps `shopPriced: { price, cost, at }`;
+`priceReview` stays the Manager's own word.
 
 **Data.** The decision is kept on the order line, in `saved_quotes.payload.items[]`:
 
@@ -632,7 +639,8 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0195 | Money, 28 Dec 2026 (Kevin: "now fix them all", from the live test of the new Manager app; `0195_old_debt_lines_name_their_bill.sql`): old debt-log lines that name their bill only in the note get its `quote_id`, so `ow_customer_balance` and the Sales app stop counting those bills twice. Data only: no function, no rights, no `role_tasks`. |
 | 0196 | A pickup says so (the live order test of 28 Dec 2026; `0196_a_pickup_says_so.sql`): `place_order` (0180) keeps an empty `deliverTo`, which is what Sales sends for an order the customer collects, so the Store no longer takes it for an old order and sends it to the customer's address. One line of one function; no rights, no `role_tasks`. |
 | 0197 | `0197_accounts_money.sql`: the Accounts redesign's money writes and pushes (docs/spec/04-screens-accounts-data.md §1, docs/audit/accounts/handover.md §4). Each write takes a key and books once, all or none, and a closed day refuses it from anyone. A refund waits in `refunds_due` until Accounts gives it (`pay_refund`); `void_invoice`, `cancel_order` and `raise_credit_note` book no money out. A transaction ID books once in an account. New: `keep_payment_ask`, `mark_sent`, `give_trip_cash`, `record_bill`, `pay_bills`, `book_money`, `mark_day_off`, `close_day`, `open_day_again`, `set_opening_money`, `agent_cash_coming`. New pushes: `payment.taken`, `refund.due`, `refund.given`, `bill.sent`, `trip.cash.withdrawn`, `trip.cash.counted`, `bill.recorded`, `agent.bonus.asked`, `agent.cash.coming`, `agent.paid`, `pay.due` (07:00, in place of `bill.due`), `day.open` (08:00). No role or task changes. |
-| 0198 | `0198_supplier_app.sql`: the Supplier redesign (Kevin approved the canvas 28 Dec 2026; docs/spec/04-screens-supplier-data.md, docs/audit/supplier/handover.md §4): what the new Supplier app reads and says, pushes that reach a supplier, their questions, Ready on a trip, and inviting a supplier by link (`supplier.edit`). No right changes hands |
+| 0198 | The shop's markup sets the price of a "Price coming" line when its cost comes in (Kevin, 28 Dec 2026; `0198_the_markup_sets_the_price.sql`): a before-update trigger on `saved_quotes` ahead of the Checking gate, for drafts only, and `price.decided` to the salesperson. The Manager still decides a line with no markup, or a wholesale markup in shillings and no carton size. No rights, no `role_tasks`. |
+| 0199 | `0199_supplier_app.sql`: the Supplier redesign (Kevin approved the canvas 28 Dec 2026; docs/spec/04-screens-supplier-data.md, docs/audit/supplier/handover.md §4): what the new Supplier app reads and says, pushes that reach a supplier, their questions, Ready on a trip, and inviting a supplier by link (`supplier.edit`). No right changes hands |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

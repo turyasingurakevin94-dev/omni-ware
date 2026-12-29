@@ -106,7 +106,7 @@ export interface StageStep {
  */
 export type LineState = 'waiting' | 'came' | 'packed' | 'short' | 'dropped' | 'notfound' | 'nosupplier' | 'clientwaits';
 
-/** The Manager's answer on a line's price (items[].priceReview, written only with price.approve). */
+/** The Manager's answer on a line's price (items[].priceReview, written only with price.approve), or the shop's markup's (items[].shopPriced, 0198: by '', "The shop"). */
 export interface PriceReview {
   state: 'approved' | 'changed';
   price: UGX;

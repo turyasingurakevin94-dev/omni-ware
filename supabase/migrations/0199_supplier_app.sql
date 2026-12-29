@@ -1,4 +1,4 @@
--- 0198 — the Supplier app: the day it draws, what a supplier can say, and the
+-- 0199 — the Supplier app: the day it draws, what a supplier can say, and the
 -- pushes both ways.
 --
 -- Kevin approved the Supplier canvas on 28 Dec 2026 (docs/canvas/supplier-agent/).

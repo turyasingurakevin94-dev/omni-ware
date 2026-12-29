@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * A supplier's whole day on a database holding every migration (0198 last): the sample day of the approved canvas
+ * A supplier's whole day on a database holding every migration (0199 last): the sample day of the approved canvas
  * (docs/canvas/supplier-agent/tools/day.py) through every hand-off of docs/audit/supplier/handover.md section 1. Each
  * step is written the way its app writes it, then: who was pushed and in what exact words, and what the supplier's one
  * read (supplier_day) says. The day also holds what a supplier must never get (docs/spec/04 S2): customers, their
@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { createReporter } = require('./_extract');
 
-const t = createReporter('A supplier’s day on a real database (0198)');
+const t = createReporter('A supplier’s day on a real database (0199)');
 const conn = process.env.OW_PG;
 if (!conn) {
   console.log('skip   - OW_PG is not set, so the day is not run on a database (see the header of this file)');
@@ -73,8 +73,8 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   const j = async (sql, as) => { const x = await db.ask(`select to_json((${sql}))`, as); return x === '' ? null : JSON.parse(x); };
   const no = async (sql, as, code, msg) => { try { await db.ask(sql, as); t.check(false, `${msg}: it went through`); } catch (e) { t.check(e.code === code, e.code === code ? msg : `${msg}: got ${e.code} ${e.message}, wanted ${code}`); } };
   await root(fs.readFileSync(path.join(__dirname, 'fixtures', 'supplier-day-shop.sql'), 'utf8'));
-  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0198_supplier_app.sql'), 'utf8'));
-  t.check(true, '0198 runs a second time, on a shop with books');
+  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0199_supplier_app.sql'), 'utf8'));
+  t.check(true, '0199 runs a second time, on a shop with books');
 
   let seen = 0, shapes = 0;
   const clean = async (what, sup = NAM) => {

@@ -93,6 +93,7 @@ const TAG = 'manager on the test shop';
     perDecision.push([`${x.d} ${x.name}`, res.fail.length === n]);
   };
   try {
+    if (on('decisions')) await K.openLists(k);
     if (on('decisions')) t.check((await k.p.locator('.mg-today-rowwrap').count()) === DECISIONS.length, `Ruth signs in: ${DECISIONS.length} decisions wait on Today (the tester's 20 and D-32, 0184 §12)`);
     if (on('decisions')) {
       console.log('\n[D-2 with no signal]');

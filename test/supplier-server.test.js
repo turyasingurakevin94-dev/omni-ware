@@ -115,7 +115,7 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   const done = s.writes.find((w) => w.table === 'push_outbox').body;
   same([done.delivered.slice().sort(), done.sent_to, done.last_error], [[1, 3, 6], 3, null], 'and the row is sent');
   same(s.rpcs.some(([n]) => n === 'ow_push_recipients'), false, 'the shop’s own people are not asked for');
-  same(s.rpcs[1], ['supplier_phones', { p_shop: 'H', p_supplier: 'S1' }], 'its phones are only those still signed in (supplier_phones, 0198)');
+  same(s.rpcs[1], ['supplier_phones', { p_shop: 'H', p_supplier: 'S1' }], 'its phones are only those still signed in (supplier_phones, 0199)');
   s = await send(VAPID);
   same([s.web.length, s.fcm.length, s.r.body.ok], [2, 0, true], 'web push alone reaches the browsers');
   const outbox = (x) => x.writes.filter((w) => w.table === 'push_outbox').map((w) => [w.where.id, w.body]);

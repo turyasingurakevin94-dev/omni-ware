@@ -7,6 +7,7 @@
  *   - an ask for that supplier already kept on this phone (no signal): nothing is sent twice.
  */
 import { askGroups, askMessage, replyRows, waLink, type SupplierGroup } from '../../../core/buyer/rules.ts';
+import { sizesOf } from '../../../core/buyer/noprice.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { openAskSheet } from '../today/AskSheet.tsx';
 import { act, books, kept, now, session } from './store.ts';
@@ -31,7 +32,7 @@ export async function askSupplier(b: BuyerBooks, sid: string): Promise<{ kept: b
   if (!s || !g) return null;
   if (askKept(sid)) return { kept: true };
   if (!s.whatsapp) { openAskSheet(now0, g); return null; }
-  openWhatsApp(s.phone, askMessage(s, g.lines.map((r) => r.line), shopName()));
+  openWhatsApp(s.phone, askMessage(s, g.lines.map((r) => ({ ...r.line, unit: sizesOf(now0, r.line).unit })), shopName()));
   return act('ask', sid, 'whatsapp');
 }
 

@@ -72,36 +72,36 @@ Those are the line's state in the shop; the supplier's answer is Yes, Short, Out
 
 | # | What | Where | Closed by |
 |---|---|---|---|
-| D1 | A supplier hears nothing, ever: no subscription table, the page never subscribes, the server sends no WhatsApp | supplier.html:1655; 0103 has it for agents only | 0198 a, b |
+| D1 | A supplier hears nothing, ever: no subscription table, the page never subscribes, the server sends no WhatsApp | supplier.html:1655; 0103 has it for agents only | 0199 a, b |
 | D2 | **Short** reaches Denis as **Not found on every line** of that supplier; the "40" and the note are on no screen of his | core/buyer/supabase/write.ts:244-261 | Buyer 1 |
-| D3 | A new price given with an order lives in a note Denis cannot see | same | Buyer 1, 0198 c |
-| D4 | The supplier's app shows orders Denis has **not asked** about yet (any order in Checking that names them) | supplier-portal:413-423 | 0198 c |
-| D5 | Asked again after "none" or "short", the supplier sees nothing | supplier-portal:434 | 0198 c |
+| D3 | A new price given with an order lives in a note Denis cannot see | same | Buyer 1, 0199 c |
+| D4 | The supplier's app shows orders Denis has **not asked** about yet (any order in Checking that names them) | supplier-portal:413-423 | 0199 c |
+| D5 | Asked again after "none" or "short", the supplier sees nothing | supplier-portal:434 | 0199 c |
 | D6 | "Ask again" books the ask and sends nothing | apps/buyer/replies/Replies.tsx:141 | Buyer 2 |
-| D7 | An order cancelled, changed, or bought elsewhere: the supplier is not told and may pack it | supplier-portal:676-695 | 0198 b |
-| D8 | "Still right" pushes nobody, and never counts to Moses's day | 0194:514; core/sourcing/prices.ts:15 | 0198 d, Sourcing 1 |
+| D7 | An order cancelled, changed, or bought elsewhere: the supplier is not told and may pack it | supplier-portal:676-695 | 0199 b |
+| D8 | "Still right" pushes nobody, and never counts to Moses's day | 0194:514; core/sourcing/prices.ts:15 | 0199 d, Sourcing 1 |
 | D9 | A new price pushes Moses, whose app has no screen for it; only the old console can answer | apps/sourcing/shell/pushes.ts:32 | Sourcing 1 |
-| D10 | An accepted supplier price is stored as `supplier`, which does not count to the day's share | core/sourcing/prices.ts:15; 0194 | 0198 d |
-| D11 | Moses asks for prices on WhatsApp and the app does not know; the app asks for its own three, older than 30 days whatever the shop set | core/sourcing/supabase/read.ts:33; supplier-portal:639 | 0198 d |
-| D12 | Moses asks for an item the shop doesn't have: not in the supplier's app at all | core/sourcing/supabase/write.ts:113 | 0198 d |
-| D13 | Offers (add, new) push nobody and no app lists them | 0194:514 | 0198 d, Sourcing 2 |
-| D14 | The shop's reason for declining is typed "they see it in their app"; the app never gets it | supplier-portal products | 0198 d |
-| D15 | Out marked by a supplier tells nobody, even with an order waiting on it | supplier-portal:762 | 0198 d |
+| D10 | An accepted supplier price is stored as `supplier`, which does not count to the day's share | core/sourcing/prices.ts:15; 0194 | 0199 d |
+| D11 | Moses asks for prices on WhatsApp and the app does not know; the app asks for its own three, older than 30 days whatever the shop set | core/sourcing/supabase/read.ts:33; supplier-portal:639 | 0199 d |
+| D12 | Moses asks for an item the shop doesn't have: not in the supplier's app at all | core/sourcing/supabase/write.ts:113 | 0199 d |
+| D13 | Offers (add, new) push nobody and no app lists them | 0194:514 | 0199 d, Sourcing 2 |
+| D14 | The shop's reason for declining is typed "they see it in their app"; the app never gets it | supplier-portal products | 0199 d |
+| D15 | Out marked by a supplier tells nobody, even with an order waiting on it | supplier-portal:762 | 0199 d |
 | D16 | The supplier cannot see a trip until its **first stop is done**; at the first stall, never | core/buyer/supabase/trip.ts:119-169 | Buyer 3 |
-| D17 | No "ready": Denis phones, or finds out at the stall | nowhere | 0198 e, Buyer 3 |
-| D18 | "Counted at the shop" shows **Denis's** count, not the yard's | supplier-portal:466; supplier.html:935 | 0198 e |
-| D19 | Cash paid at the stall is not shown to the person who took it | — | 0198 e |
-| D20 | The yard's count, and goods sent back, reach the supplier by phone or not at all | apps/store/in | 0198 e |
-| D21 | One bill, two names: Accounts "Bill 4471", supplier "PINV-0405" | supplier-portal money | 0198 f |
-| D22 | No push when paid; the account (Cash, Mobile, Bank) and the transaction ID are not sent, and Accounts never asks for the ID on a supplier's payment | 0197:2285-2288 | 0198 f, Accounts 1 |
-| D23 | "They owe us" is a bill of 0 marked paid to the supplier | 0197:1969; supplier-portal | 0198 f |
-| D24 | "Not right? Tell the shop" opens WhatsApp to nobody in particular; no one owns the answer | supplier.html ROUTES.bill | 0198 g, Accounts 2 |
-| D25 | Goods left with us that sold are not in "owes you" until a settlement bill exists | supplier-portal:887-919 | 0198 f |
-| D26 | A new PIN asked for shows in the old console and pushes nobody | supplier-portal:599 | 0198 h, Sourcing 3 |
+| D17 | No "ready": Denis phones, or finds out at the stall | nowhere | 0199 e, Buyer 3 |
+| D18 | "Counted at the shop" shows **Denis's** count, not the yard's | supplier-portal:466; supplier.html:935 | 0199 e |
+| D19 | Cash paid at the stall is not shown to the person who took it | — | 0199 e |
+| D20 | The yard's count, and goods sent back, reach the supplier by phone or not at all | apps/store/in | 0199 e |
+| D21 | One bill, two names: Accounts "Bill 4471", supplier "PINV-0405" | supplier-portal money | 0199 f |
+| D22 | No push when paid; the account (Cash, Mobile, Bank) and the transaction ID are not sent, and Accounts never asks for the ID on a supplier's payment | 0197:2285-2288 | 0199 f, Accounts 1 |
+| D23 | "They owe us" is a bill of 0 marked paid to the supplier | 0197:1969; supplier-portal | 0199 f |
+| D24 | "Not right? Tell the shop" opens WhatsApp to nobody in particular; no one owns the answer | supplier.html ROUTES.bill | 0199 g, Accounts 2 |
+| D25 | Goods left with us that sold are not in "owes you" until a settlement bill exists | supplier-portal:887-919 | 0199 f |
+| D26 | A new PIN asked for shows in the old console and pushes nobody | supplier-portal:599 | 0199 h, Sourcing 3 |
 | D27 | Inviting a supplier is a shop admin's job in the old console; the decision file gives suppliers to Sourcing (`supplier.edit`) | supplier-accounts:117 | Q1 |
 | D28 | An asked supplier is "Asked · 09:12" on Moses's rows but "Looking" on his tiles | apps/sourcing | none: the tile is the request's stage, not the supplier's |
 
-## 4. The migration (number **0198**, reserved; approved 28 Dec 2026)
+## 4. The migration (number **0199**, reserved; approved 28 Dec 2026)
 
 | | What | Notes |
 |---|---|---|
@@ -121,7 +121,7 @@ Pushes to add: 16. Pushes that change their words: `supplier.answered`, `supplie
 
 ## 5. Changes the other apps need (for their sessions)
 
-**What the server gives them (0198, the contract in `docs/spec/04-screens-supplier-data.md`)**
+**What the server gives them (0199, the contract in `docs/spec/04-screens-supplier-data.md`)**
 - `supplier.proposal` is now `supplier.priced`; Sourcing's push route needs the new kind. `decide_supplier_price(id, yes)` answers a price or an offer; a Yes to a new item only answers, listing it is its own step.
 - `suppliers_in_app(shop)` says who has the app and whether their phone takes pushes: push when it does, WhatsApp when not.
 - A supplier's new price reaches the Buyer as `short` with the detail in `changes`. Stops become `collecting` at Set off. Cash written on the stop at the stall says Paid at once.

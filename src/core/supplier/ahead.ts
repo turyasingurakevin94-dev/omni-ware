@@ -1,6 +1,6 @@
 /*
  * The day with an answer already in it: shown at once while the answer waits its Undo, and what the sample day's
- * server does with it (demo/). The same as 0198 will do on the shop's: an answer never changes an order or a price
+ * server does with it (demo/). The same as 0199 will do on the shop's: an answer never changes an order or a price
  * (S4), except Out / Have it and a price that is still the same.
  */
 import { dayOf } from '../time.ts';

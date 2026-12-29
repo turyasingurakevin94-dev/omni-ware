@@ -137,7 +137,7 @@ Each rule is written once in code (the place named is where the new app keeps it
 
 | Rule | Where in code | Source |
 |---|---|---|
-| **The check-in is blind**: the books never show; the Buyer's figure for a line shows only once the line is counted. Quick tiles in the unit you can see ("1 bundle · 20", "2 ctn", "+1") make most lines one tap; a count unlike Denis's asks why on that line only | `core/store/checkin.ts` | STORE-TODAY §5; IN02, IN03; IM-36 |
+| **The check-in is blind**: Today's job card names the items to count, never how many were bought (Kevin, 28 Dec 2026); the books never show; the Buyer's figure for a line shows only once the line is counted. Quick tiles in the unit you can see ("1 bundle · 20", "2 ctn", "+1") make most lines one tap; a count unlike Denis's asks why on that line only | `core/store/checkin.ts` | STORE-TODAY §5; IN02, IN03; IM-36 |
 | **The why chips**: Never came · Torn or broken · Wrong brand · I miscounted (keeps nothing and reopens the number); over: bought extra · sent by mistake (what was bought goes to the shelf, the rest is kept aside as an extra ask to Ruth) | `checkin.ts` | `store.html:3750–3754 WHY, WHY_OVER`, `3995 checkInRound`; FLOW-06 |
 | **Grouped by where it goes**: the order's drop, or the shelf. A carton bought for one pack: the order takes what its line asks, the rest goes on the shelf; an order already out the gate, or cancelled, takes nothing and it all goes on the shelf | `checkin.ts` `shareOf` | `store.html:3767 rcShareOf`; IN02 |
 | **A trip is one check-in**, whatever its stops ("Denis's trip · 2 suppliers"); never "round" | `checkin.ts` | `store.html:1569–1573`; WORD-08 |

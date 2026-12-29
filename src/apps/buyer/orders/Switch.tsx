@@ -140,7 +140,7 @@ export function SwitchScreen({ params }: { params: Params }): JSX.Element {
     <FullSheet onBack={() => nav.back()} backLabel={null} head={head} foot={none ? undefined : foot} pad="4px 16px 16px" gap={8}>
       {off && <Notice kind="offline">Offline · it sends when back</Notice>}
       {!none && <div class="ow-b-orders-lh"><span>On the price list</span>
-        {priceComing(l) ? <span class="sells">{`Price coming · ${ruth ? firstWord(ruth.name) : 'the Manager'} prices it`}</span> : <span class="sells">sells <span class="mono">{fig(l.sell)}</span></span>}</div>}
+        {priceComing(l) ? <span class="sells">{l.cost > 0 ? `Price coming · ${ruth ? firstWord(ruth.name) : 'the Manager'} prices it` : 'Price coming'}</span> : <span class="sells">sells <span class="mono">{fig(l.sell)}</span></span>}</div>}
       {rows.map((r, i) => (
         <Option key={`${r.price.supplierId}|${r.price.item}`} r={r} sell={l.sell} qty={l.qty} best={i === 0} ruth={ruth ? firstWord(ruth.name) : 'Ruth'}
           busy={busy === `${r.price.supplierId}|${r.price.item}`} disabled={!!busy} on={() => { void pick(r); }} />

@@ -240,7 +240,7 @@ async function shopForPhone(phone: string, livePin: boolean): Promise<string | n
 // nothing else is saved.
 const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)\//;
 
-// supplier_day's own object (0198 names each key), with the web push key.
+// supplier_day's own object (0199 names each key), with the web push key.
 function withPushKey(whole: Record<string, unknown>) {
   if (VAPID_PUBLIC_KEY) whole.pushKey = VAPID_PUBLIC_KEY;
   return whole;
@@ -641,7 +641,7 @@ Deno.serve(async (req) => {
     }
 
     // -----------------------------------------------------------------
-    // who / open — the one-time invite link (0198). The code is the login:
+    // who / open — the one-time invite link (0199). The code is the login:
     // who only says whose it is, open spends it for a session.
     // -----------------------------------------------------------------
     if (action === "who") {
@@ -672,7 +672,7 @@ Deno.serve(async (req) => {
 
     // -----------------------------------------------------------------
     // day / say — the new app (docs/spec/04-screens-supplier-data.md). The
-    // rules live in 0198's functions, which build every key by name; the
+    // rules live in 0199's functions, which build every key by name; the
     // supplier is always the session's, never the body's.
     // -----------------------------------------------------------------
     if (action === "day") {
