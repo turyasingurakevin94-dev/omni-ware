@@ -22,7 +22,6 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter("the treasurer's one-write actions (0141)");
 const sql = read('supabase/migrations/0141_accounts_one_write.sql');
-const acc = read('old/accounts.html');
 const fn = name => { const at = sql.indexOf('create or replace function ' + name + '('); if (at < 0) throw new Error('0141 has no ' + name); const open = sql.indexOf('$$', at); return sql.slice(at, sql.indexOf('$$;', open + 2)); };
 
 /* ---------------- 1. the functions ---------------- */
@@ -60,20 +59,6 @@ for (const g of ['pay_dues(uuid, jsonb, text)', 'repay_loan(uuid, bigint, numeri
 }
 
 /* ---------------- 2. the app ---------------- */
-const LAND = "(d.cashRows || []).forEach(row => { if (!txnById(row.id)) D().cashTxns.push(rowToTxn(row)); });";
-t.check(acc.split(LAND).length - 1 >= 7, 'every one-write action takes the cash lines it wrote into the phone\'s copy once');
-t.check(/sb\.rpc\('pay_dues', \{ p_shop_id: S\.shopId, p_dues: dues, p_account: a\.acct \}\)/.test(acc) && /id: d\.virtual \? null : d\.id, kind: d\.kind, refId: String\(d\.refId\), period: d\.period/.test(acc) && /pay: Math\.round\(P\.bal\(d\)\)/.test(acc), 'payroll: the month\'s ticked dues, imagined ones with no id, each with its balance');
-t.check(/\(d\.dues \|\| \[\]\)\.forEach\(row => \{ const got = rowToDue\(row\)/.test(acc), 'and the dues come back onto the phone');
-t.check(/sb\.rpc\('repay_loan', \{ p_shop_id: S\.shopId, p_loan_id: Number\(l\.id\), p_amount: amt, p_account: a\.acct \}\)/.test(acc) && /if \(d\.loan\) Object\.assign\(l, rowToLoan\(d\.loan\)\);/.test(acc), 'a repayment is the one call');
-t.check(/sb\.rpc\('receive_loan', \{ p_shop_id: S\.shopId, p_row: \{ lender, principal: amt, ratePct: a\.rate == null \? 20 : a\.rate, termMonths: a\.months \|\| 12, fees \}, p_account: a\.acct \}\)/.test(acc) && /if \(d\.loan\) D\(\)\.loans\.push\(rowToLoan\(d\.loan\)\);/.test(acc), 'a loan received is the one call');
-t.check(/sb\.rpc\('buy_asset', \{ p_shop_id: S\.shopId, p_row: \{ name, category: a\.cat, cost, years: a\.years \|\| 5, from: a\.from \|\| '' \}, p_account: a\.acct, p_photo: a\.photo \|\| null \}\)/.test(acc) && /if \(d\.asset\) D\(\)\.fixedAssets\.push\(rowToAsset\(d\.asset\)\);/.test(acc), 'an asset bought is the one call, photo and all');
-t.check(/sb\.rpc\('dispose_asset', \{ p_shop_id: S\.shopId, p_asset_id: Number\(x\.id\), p_how: a\.how \|\| 'sold', p_proceeds: proceeds, p_account: a\.acct, p_nbv: nbv \}\)/.test(acc) && /if \(d\.asset\) Object\.assign\(x, rowToAsset\(d\.asset\)\);/.test(acc), 'an asset sold or gone is the one call');
-t.check(/sb\.rpc\('settle_agent', \{ p_shop_id: S\.shopId, p_agent_id: String\(a\.aid\), p_account: a\.acct \|\| 'cash' \}\)/.test(acc), 'an agent settled is the one call');
-const two = [...acc.matchAll(/await addCash\(\{[^\n]*\n[^\n]*await sb\.from\('(dues|loans|fixed_assets|agent_commission_claims|saved_quotes)'\)/g)].length;
-t.check(two === 0, 'no action writes a cash line and then one of those rows by hand');
-const addCashLeft = [...acc.matchAll(/await addCash\(/g)].length;
-t.check(addCashLeft === 2 && /await addCash\(\{ account: a\.acct, type: 'payment', category, amount: amt, description: what, photo: a\.photo \}\);/.test(acc) && /await addCash\(\{ account: a\.acct, type: 'receipt', category, amount: amt, description: \(a\.note \|\| ''\)\.trim\(\) \|\| category \}\);/.test(acc), 'addCash stays for the two single-line actions only: an expense, other income');
-t.check(!/ensureDue\(x\.d\)/.test(acc) && /ensureDue\(dueFor\('wage', a\.sid, curPeriod\(\)\)\)/.test(acc), 'ensureDue serves only the absence screen now');
 
 t.check(/\| 0141 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0141 for it');
 

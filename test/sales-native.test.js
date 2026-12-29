@@ -111,7 +111,6 @@ function phone(o = {}) {
     t.check(!!mine && mine.files.length === 5 && real.includes(`window.owSalesBuild="${mine.build}"`), `the committed sales.html passes it (build ${mine && mine.build}, ${mine && mine.files.length} files)`);
     // Switched 2026-12-29 (this test reads the built sales.html). Phones installed before it still ask next/sales*:
     // vercel.json answers them with the same files, or they would never update again.
-    t.check(U.builtPage(read('old/sales.html')) === null, 'the old page, old/sales.html, is refused');
     const rw = (JSON.parse(read('vercel.json')).rewrites || []).find((x) => x.source === '/next/:file(sales.*)');
     t.check(!!rw && rw.destination === '/:file', 'next/sales.html and its files still answer, with the root ones');
 

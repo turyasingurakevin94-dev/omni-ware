@@ -27,7 +27,6 @@ const t = createReporter('supplier portal');
 const portal = read('supabase/functions/supplier-portal/index.ts');
 const accounts = read('supabase/functions/supplier-accounts/index.ts');
 const clientPortal = read('supabase/functions/client-portal/index.ts');
-const page = read('old/supplier.html');
 const index = read('index.html');
 // The Buyer app: the new one (src/core/buyer/supabase), since old/buyer.html went on 2026-12-24.
 const buyerRead = read('src/core/buyer/supabase/read.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerIndex = read('src/core/buyer/supabase/index.ts');
@@ -173,42 +172,7 @@ const accountsCode = codeOnly(accounts);
     'no policy grants anon anything on the supplier tables');
 }
 
-/* ---------- 8. the page ---------------------------------------------- */
-{
-  const script = (page.match(/<script>([\s\S]*?)<\/script>/g) || []).join('\n');
-  t.check(!/sellPrice|client_name|client_phone|customerName/.test(page), 'supplier.html never names the buyer or the sell price');
-  t.check(!/sb_publishable|eyJhbGci/.test(page), 'supplier.html ships no Supabase key');
-  t.check(/\/supplier-portal'/.test(script) && !/supplier-accounts/.test(script),
-    'supplier.html talks to supplier-portal only');
-  t.check(!/sign ?up|create (an )?account|register/i.test(page.replace(/serviceWorker\.register/g, '')),
-    'there is no sign-up anywhere on the page');
-  t.check(/maxlength="4"|length === 4|\.length >= 4|PIN_LEN = 4/.test(script), 'the PIN pad takes four digits');
-  t.check(fs.existsSync(path.join(ROOT, 'manifest-supplier.json')) && /manifest-supplier\.json/.test(page),
-    'the page installs as its own app');
-  let ok = true;
-  try { new Function(script.replace(/<\/?script>/g, '')); } catch (e) { ok = false; t.check(false, 'inline script parses: ' + e.message); }
-  if (ok) t.check(true, 'the inline script parses');
-}
-
-/* ---------- 9. the installed app signs in without a shop id ---------- */
-{
-  // An APK has no invite link to read ?s= from. Only signing in may come
-  // without a shop, the phone finds it, and the shop goes back only once
-  // the PIN is right.
-  t.check(/const signingIn = action === "verify" \|\| action === "ask_pin" \|\| action === "who" \|\| action === "open";/.test(portalCode)
-    && /\(!shopId && !signingIn\)/.test(portalCode),
-    'only verify, ask_pin and the invite link (who, open) may arrive without a shopId; every other action still needs one');
-  const finder = extractFunction(portalCode, 'shopForPhone', 'supplier-portal');
-  t.check(/\.eq\("status", "active"\)/.test(finder) && /pin_hash/.test(finder) && /pin_expires_at/.test(finder),
-    'the phone finds an active account, and for verify only one with a live PIN');
-  t.check(/limit\(2\)/.test(finder) && /"many"/.test(finder),
-    'a number that supplies two shops is not guessed between');
-  const verify = portalCode.slice(portalCode.indexOf('if (action === "verify")'), portalCode.indexOf('if (action === "ask_pin")'));
-  t.check(verify.indexOf('shopId });') > verify.indexOf('safeEqual('),
-    'the shop id is returned only after the PIN has been checked');
-  t.check(/const DEMO = [^\n]*\(!shopId\(\) && !NATIVE\)/.test(page) && /store\(K_SHOP, r\.shopId\)/.test(page),
-    'inside the app no shop is not demo mode, and the shop from sign-in is kept');
-}
+// (8, 9. The old page's own checks went with old/supplier.html; the new app's are test/supplier-*.test.js.)
 
 /* ---------- 10. an order reaches the supplier, named and answered ---- */
 {
@@ -229,7 +193,6 @@ const accountsCode = codeOnly(accounts);
   t.check(/variant:/.test(extractFunction(portal, 'lineView', 'supplier-portal')) && /lineView\(it, variants\)/.test(portalCode),
     'an order line carries its variant, so the supplier knows which one');
   t.check(/variantText\(prod\.variants\[vi\]\)/.test(portalCode), 'and so does each row of their price list');
-  t.check(/l\.variant \? `<span class="variant">/.test(page), 'the app shows the variant under the item\'s name');
 
   // The answer reaches the Buyer, who records it (decision-rights:
   // supplier.confirm), on the Buyer app's own reads.

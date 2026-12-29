@@ -35,7 +35,6 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sour
     && /owSourcingBuild/.test(build) && /'sourcing-demo\.js'/.test(build),
     'the build packages the built sourcing.html (and its demo) and fails without its build id or native layer');
   t.check(!!U.builtPage(src), 'the built page passes the live update\'s safety rule (its build id and file list)');
-  t.check(U.builtPage(read('old/sourcing.html')) === null, 'and the old page does not: an installed new app never turns back into the old one');
 }
 
 /* ---------- 2. the native layer ---------- */

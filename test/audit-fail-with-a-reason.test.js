@@ -36,30 +36,14 @@ const path = require('path');
 const walk = d => fs.readdirSync(path.join(__dirname, '..', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []);
 const newApp = role => [...walk(`src/core/${role}`), ...walk(`src/apps/${role}`)].map(f => read(f)).join('\n');
 const store = newApp('store'), buyer = newApp('buyer');
-const accounts = read('old/accounts.html'), supplier = read('old/supplier.html'), owner = read('old/owner.html'), sales = read('old/sales.html'), manager = read('old/manager.html'); // the Manager is switched: the old page's words
 
-// accounts
-t.check(/S\.landed = \{ id, amount: row\.amount, category: row\.category, account: row\.account, at: Date\.now\(\) \};/.test(accounts), 'accounts: addCash remembers the line it landed');
-t.check(/function booksChanged\(\)\{ S\.loadedAt = Date\.now\(\); S\.landed = null; saveSnapshot\(\); \}/.test(accounts), 'accounts: a finished action forgets it');
-t.check(/async function afterFail\(e\)\{\n  const l = S\.landed; S\.landed = null;\n  if \(l && Date\.now\(\) - l\.at < 120000\) toast\(`\$\{l\.category\} of \$\{n0\(l\.amount\)\} is in the \$\{ACCT_WORD\[l\.account\] \|\| l\.account\} book \(line \$\{l\.id\}\), but the rest did not save — \$\{\(e && e\.message\) \|\| e\}/.test(accounts), 'accounts: a failure after the cash line landed names the line, the amount and the reason, never "nothing was changed"');
-t.check(/else toast\(failWord\(e\), 7000\);/.test(accounts), 'accounts: and says nothing was changed only when nothing was');
+// The old pages' own words for a failed write went with them (store, buyer on 2026-12-24; the rest on 2026-12-29).
 
-// store, buyer: the old pages' own words for a failed write went with them on 2026-12-24 (the mechanical rule below still covers the new apps).
-
-// supplier
-t.check(/try\{ await api\('ask_pin', \{ phone: ph \}\); SI\.requested = true; SI\.msg = ''; \}catch\(e\)\{ SI\.requested = false; SI\.msg = \(e && e\.message\) \|\| 'The shop could not be reached'; \}/.test(supplier), 'supplier: a PIN request that fails shows the reason, not "Asked"');
-
-// owner
-t.check(/const \{ error \} = await sb\.from\('decision_log'\)\.insert\(/.test(owner) && /toast\('Done — but the line for your log did not save: ' \+ \(\(e && e\.message\) \|\| e\), 6000\);/.test(owner), 'owner: a log line that did not save is said');
-
-// sales and manager payments: one write since 0139, so a failure is whole and names its reason
-for (const [name, src] of [['sales', sales], ['manager', manager]]) {
-  t.check(!/Stopped part-way/.test(src) && /toast\(isNetworkError\(e\) \? 'No connection — nothing was recorded\. Try again\.' : 'Nothing was recorded: ' \+ \(e\.message \|\| e\), 6000\);/.test(src), `${name}: a payment that fails says nothing was recorded, and why`);
-}
-t.check(!/Stopped part-way/.test(accounts), 'accounts: the same');
-
-// the rule itself, mechanically: no write whose result is thrown away with an empty catch in the seven role apps
-for (const [name, src] of Object.entries({ sales, buyer, store, manager, accounts, owner, supplier })) {
+// the rule itself, mechanically: no write whose result is thrown away with an empty catch in the eight role apps
+const fs2 = require('fs');
+const roles = ['sales', 'buyer', 'store', 'manager', 'accounts', 'owner', 'supplier', 'sourcing'];
+const all = Object.fromEntries(roles.map(r => [r, r === 'buyer' ? buyer : r === 'store' ? store : [...(fs2.existsSync(path.join(__dirname, '..', `src/core/${r}`)) ? walk(`src/core/${r}`) : walk('src/core/supabase')), ...walk(`src/apps/${r}`)].map(f => read(f)).join('\n')]));
+for (const [name, src] of Object.entries(all)) {
   const empties = [...src.matchAll(/await sb\.from\('[a-z_]+'\)\.(insert|update|upsert|delete)\([^\n]*\n?[^\n]*catch \(_e\) \{\}/g)].length;
   t.check(empties === 0, `${name}: no database write is awaited into an empty catch${empties ? ' (' + empties + ' found)' : ''}`);
 }

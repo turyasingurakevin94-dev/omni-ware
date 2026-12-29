@@ -33,19 +33,9 @@ const g = fn('cash_txns_accounts_guard');
 t.check(/if tg_op = 'INSERT' then\s*if cash_day_is_closed\(new\.shop_id, new\.date\) then\s*raise exception 'That day is closed\. Reopen it from Days first\.'/.test(g), 'an Accounts login cannot insert a line on a closed day');
 t.check(/create trigger cash_txns_accounts_guard before insert or update on cash_txns/.test(sql), 'the guard runs on insert and update');
 
-const sourcing = read('old/sourcing.html');
-t.check(/function mergeRequests\(server, local\)\{/.test(sourcing) && /const cur = await sb\.from\('sourcing_leads'\)\.select\('requests'\)\.eq\('shop_id', S\.shopId\)\.eq\('id', l\.id\)\.maybeSingle\(\);\s*if \(cur\.error\) throw cur\.error;\s*if \(cur\.data\) l\.requests = mergeRequests\(cur\.data\.requests, l\.requests\);/.test(sourcing), "sourcing: a lead's requests are merged with the server's before the save");
-{
-  const src = sourcing.slice(sourcing.indexOf('function mergeRequests(server, local){'), sourcing.indexOf('async function saveLead(l){'));
-  const merge = new Function(src + '; return mergeRequests;')();
-  const server = [{ at: '1', source: 'sourcing.ask', customerId: 'C1', qty: 2 }, { at: '2', source: 'sourcing.ask', customerId: 'C2', qty: 5 }];
-  const local = [{ at: '1', source: 'sourcing.ask', customerId: 'C1', qty: 2, withdrawn: true }];
-  const out = merge(server, local);
-  t.check(out.length === 2 && out[0].withdrawn === true && out[1].customerId === 'C2', "an ask Sales appended meanwhile is kept, and this phone's withdrawal of its own entry lands");
-}
+// (7. The old Sourcing page's mergeRequests went with old/sourcing.html.)
 // The Buyer: the new app's push map (src/apps/buyer/shell/pushes.ts), since old/buyer.html went on 2026-12-24; it opens Replies, where the answer is.
 t.check(/if \(k === 'supplier\.answered'\) return \{ id: 'replies' \};/.test(read('src/apps/buyer/shell/pushes.ts')), "buyer: a supplier's answer opens Replies");
-t.check(/sales:\s*\{ label: 'Sales',[^\n]*app: 'sales\.html' \}/.test(read('old/owner.html')), 'owner: the Sales app is sales.html');
 t.check(/\| 0143 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0143 for it');
 
 process.exit(t.done() ? 1 : 0);

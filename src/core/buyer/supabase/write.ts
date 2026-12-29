@@ -181,6 +181,10 @@ export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, pri
   await toList(sb, s, raw, sid, listed, now);
 }
 
+/** How many list rows a price answer could not write since this was last asked (BUY-5: said, never silent). */
+let listMissed = 0;
+export function takeListMissed(): number { const n = listMissed; listMissed = 0; return n; }
+
 /** The prices they said, on their list rows. A list that cannot be updated does not undo the answer. */
 async function toList(sb: Sb, s: Session, raw: Raw, sid: string, listed: Listed[], now: number): Promise<void> {
   const rows = raw.prices.map(priceRowOf);
@@ -199,10 +203,10 @@ async function toList(sb: Sb, s: Session, raw: Raw, sid: string, listed: Listed[
       try {
         if (row) await ok(sb.from('prices').update(vals).eq('shop_id', s.shopId).eq('id', row.id));
         else { floor = await rowId(sb, s, 'row:price', floor); await ok(sb.from('prices').insert({ id: floor, shop_id: s.shopId, product_id: l.pid, variant_idx: vi, supplier_id: sid, tiers: [], ...vals })); }
-      } catch (_e) { /* the answer stands; the list can be put right in Sourcing */ }
+      } catch (_e) { listMissed++; /* the answer stands; the list can be put right in Sourcing, and the Buyer is told */ }
       continue;
     }
-    if (row) await sb.rpc('buyer_confirm_price', { p_shop_id: s.shopId, p_price_id: row.id, p_wholesale: l.each, p_qty: l.qty || null }).then(() => undefined, () => undefined);
+    if (row) await sb.rpc('buyer_confirm_price', { p_shop_id: s.shopId, p_price_id: row.id, p_wholesale: l.each, p_qty: l.qty || null }).then((r: { error?: unknown } | null) => { if (r && r.error) listMissed++; }, () => { listMissed++; });
   }
 }
 

@@ -13,6 +13,8 @@
 import { libReady } from '../../../core/supabase/client.ts';
 import { computed, signal } from '@preact/signals';
 import { buyerSupabase } from '../../../core/buyer/supabase.ts';
+import { takeListMissed } from '../../../core/buyer/supabase/write.ts';
+import { toast } from '../../../ui/toast.tsx';
 import type { BuyerSource } from '../../../core/buyer/source.ts';
 import { isDataError } from '../../../core/datasource.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
@@ -199,6 +201,7 @@ export async function act(kind: keyof BuyerSource, ...args: unknown[]): Promise<
   const r = await outbox.run(kind, args);
   // Kept with no signal: the screen answers now; the read would only wait on the same dead line.
   if (r.kept) { online.value = false; void refresh(); } else await refresh();
+  sayListMissed();
   return { kept: r.kept };
 }
 
@@ -206,6 +209,12 @@ export async function flush(): Promise<void> {
   if (!outbox) return;
   await outbox.flush();
   await refresh();
+  sayListMissed();
+}
+
+/** A price answer is saved on its order, but the supplier's list row was not: say so, as the old app did (BUY-5). */
+function sayListMissed(): void {
+  if (takeListMissed() > 0) toast.show('Price list not updated', { kind: 'warn', sub: 'The answer is saved · Sourcing can put the list right' });
 }
 
 export async function discard(id: string): Promise<void> {
