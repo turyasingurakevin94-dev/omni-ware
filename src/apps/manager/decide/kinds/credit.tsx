@@ -67,7 +67,8 @@ export const kind: Kind<CreditAsk> = (c) => {
   const cu = o && o.customerId ? c.b.customers.find((x) => x.id === o.customerId) : null;
   if (!o || !cu) return gone;
   const today = dayOf(c.now);
-  const why = creditWhy(cu, o, today, c.b.shop.holdDays) || c.a.why;
+  // The ask's own reason first, so the row on Today and this sheet say the same thing (asks.ts follows the server's order: over the limit, an old bill, no limit set).
+  const why = c.a.why || creditWhy(cu, o, today, c.b.shop.holdDays);
   const need = wouldOwe(cu, o), left = orderLeft(o), no = orderNo(o.id);
   const told = [c.a.askerId || o.sellerId || ''];
   const chip = { text: creditChip(why, oldestDays(cu, today)), tone: 'amber' as const };

@@ -15,7 +15,7 @@
 import { dataError } from '../../datasource.ts';
 import { orderNo } from '../../names.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
-import { STATUS_ORDER, setStage } from '../../supabase/stage.ts';
+import { STATUS_ORDER, setStage, stageAfter } from '../../supabase/stage.ts';
 import { ok, patchOrder } from '../../supabase/write.ts';
 import type { Stage } from '../types.ts';
 import { JOB, STAGE } from '../words.ts';
@@ -60,7 +60,8 @@ export function jobWrites({ sb, s, ctx }: { sb: Sb; s: MSession; ctx: () => Ctx 
       q.status = String(row.status || 'draft');
       const i = STATUS_ORDER.indexOf(q.status);
       if (!isLive(q) || q.invoiced || q.status !== from || i < 0 || i >= STATUS_ORDER.length - 1) throw clash();
-      const to = STATUS_ORDER[i + 1], now = Date.now();
+      // Nothing to come from a supplier: out of Checking it goes to Packing, not Buying (spec 01 §5 Q3; the Buyer's leaveDraft does the same).
+      const to = stageAfter(q) as string, now = Date.now();
       setStage(q, to, now, { by: 'manager' });
       if (to === 'completed' && !q.deliveredAt) q.deliveredAt = new Date(now).toISOString();
       const keys = MOVE_KEYS.concat(row.payload && 'status' in row.payload ? ['status'] : []);

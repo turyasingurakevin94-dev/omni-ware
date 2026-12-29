@@ -13,13 +13,13 @@
  *   patchOf            2443 changeOrder's patch: ORDER_KEYS only, a key set to nothing dropped
  */
 import type { Row } from '../../supabase/client.ts';
-import { setStage } from '../../supabase/stage.ts';
+import { SHELF, awaitsGoods, boughtIn, received, setStage } from '../../supabase/stage.ts';
 
 export type Q = Row;
 
 /** buyer.html:2434: the only payload keys the Buyer ever sends. */
 export const ORDER_KEYS = ['items', 'supplierConfirms', 'droppedLines', 'stageEnteredAt', 'stageLog', 'shopConfirmedAt', 'shopConfirmedTerms', 'pickingStatus'];
-export const SHELF = '__stock__';
+export { SHELF, boughtIn, received };
 
 /** buyer.html:782 rowToQuote + 794 withLineIds: a line with no lineId gets 'L<orderId>-<index>', kept once written back. */
 export function quoteOf(r: Row): Q {
@@ -53,9 +53,6 @@ export function agedOff(q: Q, now: number): boolean {
  */
 export const buyable = (held: number[] | undefined) => (q: Q): boolean => !q.qa && !(held || []).includes(Number(q.id));
 
-export const boughtIn = (it: Row | null): boolean => !!(it && it.supplierId && it.supplierId !== SHELF);
-export const received = (it: Row | null): boolean => !!(it && it.receivedAt && Number(it.receivedQty) > 0);
-const awaitsGoods = (q: Q): boolean => (q.items || []).some((it: Row) => boughtIn(it) && !received(it));
 
 /** buyer.html:1041 orderSupplierGroups: the lines by supplier, skipping our shelf and lines with no supplier. */
 export function supplierGroups(q: Q): { supplierId: string; lines: Row[] }[] {

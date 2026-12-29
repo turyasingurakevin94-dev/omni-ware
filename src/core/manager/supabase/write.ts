@@ -386,7 +386,8 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
         }
         if (o.status === 'pending_delivery') {
           o.assignedDeliveryId = String(st.id);
-          o.carrier = { kind: 'staff', name: String(st.name || ''), what: '', phone: '', at: Date.now(), by: 'manager' };
+          // staffId, as the Store writes it (src/core/store/supabase/order.ts carrierOf): the Store's "his stops", who is out, and the push's page read it.
+          o.carrier = { kind: 'staff', staffId: String(st.id), name: String(st.name || ''), what: '', phone: '', at: Date.now(), by: 'manager' };
           return true;
         }
         return false;
