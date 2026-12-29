@@ -3,6 +3,8 @@
  * node test can require it (test/buyer-pushes.test.js). The kinds, each onto a drawn screen (board R2Answers):
  *
  *   supplier.answered                               Replies
+ *   supplier.ready                                  the trip, where the stop says what is ready
+ *   supplier.question                               Today, where Not right waits
  *   order.buying · sourcing.found                   the order (Orders when it is gone)
  *   agent.change.decided · order.cancelled          the order Ruth answered (Orders when it is gone)
  *   trip.difference.decided                         the handed-in trip, where Ruth's answer shows (the trip when none)
@@ -26,6 +28,7 @@ export function pushRoute(d: PushData, b: BuyerBooks | null): Opens {
   const id = d.table && d.table !== 'saved_quotes' ? Number(d.orderId || 0) : Number(d.orderId || d.id || 0);
   const order = id && b && b.orders.some((o) => o.id === id) ? { id: 'orders/order', params: { id } } : null;
   if (k === 'supplier.answered') return { id: 'replies' };
+  if (k === 'supplier.ready') return { id: 'trip' };
   if (ORDER_KINDS.has(k)) return order || { id: 'orders' };
   if (k === 'trip.difference.decided') return b && handedInTrip(b) ? { id: 'trip/done' } : { id: 'trip' };
   if (PLAN_KINDS.has(k) || /^trip\./.test(k)) return { id: 'trip' };

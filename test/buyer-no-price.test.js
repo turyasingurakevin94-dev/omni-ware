@@ -90,7 +90,7 @@ const db = (r) => { const d = new FakeDB({ rpcs: {} }); d.tables = { saved_quote
   t.check(/how many come in a carton/.test((await p.evaluate(() => window.sent)).join()), 'the WhatsApp message asks for both');
   await p.getByRole('button', { name: /^Asked/ }).first().click(); await p.waitForTimeout(600);
   x = await text(p); await shot(p, '2');
-  t.check(/No price yet/.test(x) && /Type price Not found/.test(x) && !/Yes · same/.test(x), 'Replies: Type price, and no "Yes · same"');
+  t.check(/No price yet/.test(x) && /Type price Out/.test(x) && !/Yes · same/.test(x), 'Replies: Type price, and no "Yes · same"');
   await p.getByRole('button', { name: /^Type price/ }).click(); await p.waitForTimeout(500); await shot(p, '3');
   t.check(await p.evaluate(() => /Black screws/.test(document.activeElement.getAttribute('aria-label') || '')), 'the line with no price is first, ready to type');
   const btn = (n) => p.getByRole('button', { name: n, exact: true });

@@ -37,7 +37,7 @@ export const ROUTES: Route[] = [
   r('plus/loan', 'plus', 'sheet', '', 'Plus: Loan opens'),
 
   r('bills', 'bills', 'tab', '', 'Bills p1 (09:40) · p4 (after paying, 10:20)'),
-  r('bills/supplier', 'bills', 'pushed', '{ id, delivery? }', 'Bills p2 (Nakawa, 12:10)'),
+  r('bills/supplier', 'bills', 'pushed', '{ id, delivery?, question? }', 'Bills p2 (Nakawa, 12:10) · a supplier says it is not right (supplier-shop-side, Accounts 2 and 3)'),
   r('bills/new', 'bills', 'sheet', '{ supplier?, owesUs? }', 'Bills: New bill, by hand · They owe us'),
   r('bills/wages', 'bills', 'pushed', '{ month?, person? }', 'Bills p3 (Wages, a day off, 12:20)'),
   r('bills/later', 'bills', 'sheet', '', 'Bills: Later · 5, opened; tick one to pay it now (Rent alone)'),

@@ -5,6 +5,7 @@ import type { AccountsBooks } from '../types.ts';
 import * as B from './bills.ts';
 import * as D from './day.ts';
 import * as M from './money.ts';
+import * as Q from './question.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Op = (b: AccountsBooks, now: Ms, ...args: any[]) => unknown;
@@ -16,6 +17,7 @@ export const OPS: Record<WriteName, Op> = {
   giveCash: M.giveCash, countTrip: M.countTrip, settleAgent: M.settleAgent,
   recordBill: B.recordBill, payBills: B.payBills, book: B.book, dayOff: B.dayOff,
   askLimit: B.askLimit, askBill: B.askBill, promise: B.promise,
+  correctBill: Q.correctBill, keepQuestion: Q.keepQuestion,
   closeDay: D.closeDay, openDay: D.openDay, openingBalance: D.openingBalance,
 };
 

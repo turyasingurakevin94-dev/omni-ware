@@ -41,11 +41,15 @@ export interface Heard {
   join?: string | null;
 }
 
+/** A supplier's one-time link, as the server tells it once: never kept, never logged, never in the outbox. */
+export interface AppLink { code: string; phone: string; name: string; shop: string; expiresAt: number }
+
 export type WriteName =
   | 'ask' | 'pricesIn' | 'notFound' | 'pricesSame' | 'pricesChecked'
   | 'list' | 'drop' | 'capture' | 'sendToSales'
   | 'missSame' | 'missAskFor' | 'missNotOurs'
   | 'merge' | 'keepApart' | 'sameItem' | 'differentItems' | 'applyFix' | 'moveAisle'
+  | 'decidePrice' | 'listOffer'
   | 'addSupplier' | 'editSupplier' | 'setPerDay';
 
 export interface SourcingSource {
@@ -110,6 +114,16 @@ export interface SourcingSource {
   applyFix(fixId: string): Promise<void>;
   /** Move to {aisle} (products.category; product.edit). */
   moveAisle(productId: string, aisle: string): Promise<void>;
+
+  /* ---- the supplier's own app (0199; hidden while books.apps is null) ---- */
+  /** Save (their price goes on the list, dated today) or Keep old, for each of `ids` (decide_supplier_price). They hear which. */
+  decidePrice(ids: string[], yes: boolean): Promise<void>;
+  /** List an item a supplier offers (slide): the item, their price, the ask Listed; then their offer answered yes. */
+  listOffer(id: string, form: ListForm): Promise<void>;
+  /** A fresh one-time link: the invite, or a new way in for one who has joined. Any link sent before it stops working. */
+  appLink(supplierId: string): Promise<AppLink>;
+  /** Whether the supplier page at this address can open a link (the old page cannot). */
+  linksOpen(page: string): Promise<boolean>;
 
   /* ---- suppliers, You ---- */
   addSupplier(name: string, phone: string, place: string): Promise<string>;

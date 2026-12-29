@@ -43,7 +43,7 @@ export function keepAsked(s: Session, now: number, supplierId: string): void {
 export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
   const id = s.shopId, since31 = new Date(now - 31 * DAY_MS).toISOString();
   try {
-    const [leads, suppliers, products, prices, quotes, customers, staff, agents, agentAsks, stock, settings, log, apartLog, handoffs, misses, mutes, names, twins, members] = await Promise.all([
+    const [leads, suppliers, products, prices, quotes, customers, staff, agents, agentAsks, stock, settings, log, apartLog, handoffs, misses, mutes, names, twins, members, apps, proposals] = await Promise.all([
       selectAll(sb, id, 'sourcing_leads'), selectAll(sb, id, 'suppliers'), selectAll(sb, id, 'products'), selectAll(sb, id, 'prices'), selectAll(sb, id, 'saved_quotes'),
       quiet(selectAll(sb, id, 'customers')), quiet(selectAll(sb, id, 'staff')), quiet(selectAll(sb, id, 'agents')),
       quiet(selectAll(sb, id, 'agent_requests', 'id', (q) => q.eq('kind', 'stock'))), quiet(selectAll(sb, id, 'stock', 'key')),
@@ -56,13 +56,16 @@ export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
       quiet(selectAll(sb, id, 'search_misses', 'id', (q) => q.gte('at', since31))), quiet(selectAll(sb, id, 'search_mutes')),
       quiet(selectAll(sb, id, 'item_names')), quiet(selectAll(sb, id, 'item_twins')),
       rows(sb.from('shop_members').select('user_id, role, display_name').eq('shop_id', id)),
+      // Who is in the supplier app, and what they said (0199). No such function: null, and the app is as it was.
+      Promise.resolve(sb.rpc('suppliers_in_app', { p_shop_id: id })).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data as Row[] : null), () => null),
+      quiet(selectAll(sb, id, 'supplier_proposals', 'id', (q) => q.eq('status', 'pending'))),
     ]);
     const team: Member[] = membersOf(members, staff, [], s.userId);
     const me = team.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: 'on', presenceSince: null, inChat: null, typingIn: null };
     return {
       me, team, leads, agentAsks, suppliers, products, prices, quotes, stock, customers, agents,
       presets: (settings[0] && settings[0].presets) || {}, log, apartLog: apartLog.filter((x) => x.after && Array.isArray(x.after.keptApart)),
-      handoffs, misses, mutes, names, twins, pricesAsked: pricesAsked(s, now), now,
+      handoffs, misses, mutes, names, twins, apps, proposals, pricesAsked: pricesAsked(s, now), now,
     };
   } catch (e) { return readFail(e); }
 }

@@ -10,14 +10,15 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { counted, firstWord } from '../../../core/names.ts';
 import { ageDays, dueFor, message } from '../../../core/sourcing/prices.ts';
-import { leadAsker, stageOf, STAGE_WORD } from '../../../core/sourcing/rules.ts';
+import { leadAsker, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
+import { takesAsks } from '../../../core/sourcing/said.ts';
 import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, session } from '../shell/store.ts';
-import { askOnWhatsApp } from '../suppliers/ask.ts';
+import { askThem, how } from '../suppliers/ask.ts';
 import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { EyeLine, FromChip } from '../parts/marks.tsx';
@@ -36,18 +37,19 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
   const fresh = rows.filter((r) => r.isNew).map((r) => r.ask);
   const prices = b.pricesAsked[s.id] ? [] : dueFor(b, t, s.id);
   const text = edit ?? message(s, fresh, prices, b.me.name, session.value?.shopName || '');
+  const inApp = takesAsks(b, s.id);
   const nothing = !fresh.length && !prices.length;
   const words = nothing ? 'Every supplier asked' : [fresh.length ? counted(fresh.length, 'new ask') : '', prices.length ? counted(prices.length, 'price') : ''].filter(Boolean).join(' · ');
 
   // The one Ask (suppliers/ask.ts): WhatsApp inside the tap, then booked with its Undo once the sheet has gone.
-  const send = () => { askOnWhatsApp(b, t, s.id, { text, ids: fresh.map((a) => a.id), then: backThen }); };
+  const send = () => { askThem(b, t, s.id, { text, ids: fresh.map((a) => a.id), then: backThen }); };
 
   return (
-    <Sheet label={`${s.name}, one message`} tile={initialsOf(s.name)} title={s.name} sub={`${s.phone} · ${s.whatsapp ? 'WhatsApp' : 'call'}`}
+    <Sheet label={`${s.name}, one message`} tile={initialsOf(s.name)} title={s.name} sub={`${s.phone} · ${inApp ? 'In the app' : s.whatsapp ? 'WhatsApp' : 'call'}`}
       extra={<a class="ow-x-tile ow-s-decide-call" href={`tel:${s.phone.replace(/\s/g, '')}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={18} stroke={2} /></a>}
       foot={(
         <Foot words={words}>
-          <Button kind="white" icon="bubble" class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} on WhatsApp`}>Ask on WhatsApp</Button>
+          <Button kind="white" icon={inApp ? 'bell' : 'bubble'} class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} ${how(b, s.id)}`}>{inApp ? WORD.ask : WORD.askOnWhatsApp}</Button>
         </Foot>
       )}>
       {rows.length > 0 && <Head title="Their asks" count={rows.length} />}
@@ -71,7 +73,8 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
         </div>
       )}
       {nothing && <div class="ow-s-decide-empty"><span><Icon name="check" size={18} stroke={2.4} /></span>Every supplier asked</div>}
-      {!nothing && (
+      {/* In their app they see the asks themselves: there is no message to read. */}
+      {!nothing && !inApp && (
         <>
           <Head title="Message" right={edit == null
             ? <button type="button" class="ow-s-decide-edit" aria-label="Edit the message" onClick={() => setEdit(text)}><Icon name="pen" size={14} stroke={2} />Edit</button>

@@ -179,23 +179,13 @@ export async function pricesChecked(sb: Sb, s: Session, raw: Raw, checks: PriceC
   for (const c of checks) await confirm(sb, s, raw, c.priceId, c.price, now);
 }
 
-/**
- * List it (sourcing.html:1663 listLead, the console's graduateSourcingLead): the product first (markups 0:
- * it sells at the shop's default until Ruth sets its own), then a price row per supplier with a price, then
- * the lead Listed. Ruth's "New item to price" push is 0194's.
- */
-export async function list(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId: string, f: ListForm, now: number): Promise<void> {
-  const name = f.name.trim();
-  if (!name) throw dataError('refused', 'Name it to list', 'noname');
-  const cur = await readLead(sb, s, askId);
-  if (!cur) throw dataError('missing', 'That ask has gone');
-  const cands: Row[] = (cur.candidates || []).filter((c: Row) => !c.kind && !c.noStock && c.supplierId && Array.isArray(c.tiers) && c.tiers.some((t: Row) => Number(t.price) > 0));
-  if (!cands.length) throw dataError('refused', 'No supplier has a price yet', 'noprice');
-  let pid = cur.product_id ? String(cur.product_id) : '';
+/** An item on the list (markups 0: it sells at the shop's default until Ruth sets its own), then a price row per supplier with a price. */
+export async function putOnList(sb: Sb, s: Session, raw: Raw, x: { pid: string; name: string; aisle: string; notes?: string | null; image?: string | null }, cands: Row[], now: number): Promise<string> {
+  let pid = x.pid;
   if (!pid) {
     pid = await entityId(sb, s, 'product', 'P', raw.products);
     await ok(sb.from('products').insert({
-      shop_id: s.shopId, id: pid, name, type: 'simple', category: f.aisle || null, subcategory: null, notes: cur.notes || null, short_description: null, image: cur.image || null,
+      shop_id: s.shopId, id: pid, name: x.name, type: 'simple', category: x.aisle || null, subcategory: null, notes: x.notes || null, short_description: null, image: x.image || null,
       wholesale_markup_type: 'percent', wholesale_markup_value: 0, retail_markup_type: 'percent', retail_markup_value: 0, stock_wholesale_markup_type: 'percent', stock_wholesale_markup_value: 0,
       stock_retail_markup_type: 'percent', stock_retail_markup_value: 0, agent_discount_wholesale_pct: null, agent_discount_retail_pct: null, variant_attributes: [], variants: [],
     }));
@@ -208,14 +198,31 @@ export async function list(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId
     const d = derive(tiers, Number(c.packQty) || 0);
     await ok(sb.from('prices').upsert({ id, shop_id: s.shopId, product_id: pid, variant_idx: null, supplier_id: c.supplierId, wholesale: d.wholesale, retail: d.retail, date: dayOf(now), unit: String(c.unit || 'pc'), pack_unit: String(c.packUnit || ''), pack_qty: Number(c.packQty) || 0, pieces_per_unit: null, price_source: 'manual', out_of_stock: false, supplier_sku: null, out_of_stock_since: null, tiers }, { onConflict: 'id' }));
   }
-  await changeLead(sb, s, raw, b, askId, now, (l) => {
-    Object.assign(l, { name, product_id: pid, graduated_at: iso(now), status: 'listed', stage_entered_at: now });
-    let meta = (l.candidates || []).find((c: Row) => c.kind === 'meta');
-    if (!meta) { meta = { kind: 'meta' }; l.candidates = [...(l.candidates || []), meta]; }
-    meta.hold = { kind: f.hold === 'stock' ? 'stock' : 'special', at: iso(now) };
-    meta.aisle = f.aisle;
-    if (f.idea != null) meta.markupSuggestion = { pct: f.idea, kind: 'wholesale', by: s.userId };
-  });
+  return pid;
+}
+
+/** What makes a lead Listed: its item, when, how it is held, its aisle and Moses's markup idea. */
+export function asListed(l: Row, name: string, pid: string, f: ListForm, s: Session, now: number): Row {
+  const cands: Row[] = Array.isArray(l.candidates) ? l.candidates : [], had = cands.find((c) => c.kind === 'meta');
+  const meta: Row = { ...(had || { kind: 'meta' }), hold: { kind: f.hold === 'stock' ? 'stock' : 'special', at: iso(now) }, aisle: f.aisle };
+  if (f.idea != null) meta.markupSuggestion = { pct: f.idea, kind: 'wholesale', by: s.userId };
+  return { name, product_id: pid, graduated_at: iso(now), status: 'listed', stage_entered_at: now, candidates: had ? cands.map((c) => (c === had ? meta : c)) : [...cands, meta] };
+}
+
+/**
+ * List it (sourcing.html:1663 listLead, the console's graduateSourcingLead): the product first (markups 0:
+ * it sells at the shop's default until Ruth sets its own), then a price row per supplier with a price, then
+ * the lead Listed. Ruth's "New item to price" push is 0194's.
+ */
+export async function list(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId: string, f: ListForm, now: number): Promise<void> {
+  const name = f.name.trim();
+  if (!name) throw dataError('refused', 'Name it to list', 'noname');
+  const cur = await readLead(sb, s, askId);
+  if (!cur) throw dataError('missing', 'That ask has gone');
+  const cands: Row[] = (cur.candidates || []).filter((c: Row) => !c.kind && !c.noStock && c.supplierId && Array.isArray(c.tiers) && c.tiers.some((t: Row) => Number(t.price) > 0));
+  if (!cands.length) throw dataError('refused', 'No supplier has a price yet', 'noprice');
+  const pid = await putOnList(sb, s, raw, { pid: cur.product_id ? String(cur.product_id) : '', name, aisle: f.aisle, notes: cur.notes, image: cur.image }, cands, now);
+  await changeLead(sb, s, raw, b, askId, now, (l) => { Object.assign(l, asListed(l, name, pid, f, s, now)); });
   const cost = Math.min(...cands.map((c) => Number(c.tiers[0].price) || Infinity));
   await logIt(sb, s, 'product.edit', `Listed “${name}” from ${cands.length} supplier${cands.length === 1 ? '' : 's'} — sells at the shop's default; the Manager sets its own markup`,
     { amount: Number.isFinite(cost) ? cost : null, ref: { table: 'products', id: pid }, after: { leadId: askId, suppliers: cands.map((c) => c.supplierId), hold: f.hold, idea: f.idea } });

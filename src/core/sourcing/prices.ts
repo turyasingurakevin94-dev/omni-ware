@@ -3,6 +3,7 @@
  *
  *   share(b, now)                 today's share: how many a day, done, left, the rows due (todaysShare)
  *   dueFor(b, now, supplierId)    that supplier's rows in today's share, not confirmed yet
+ *   repriced(b, priceId)          the supplier's own new figure for it waits on Moses: it is not asked about again
  *   message(…)                    the one message: the new asks, then "Are these prices still right?"
  *   moved(was, now)               a confirmed figure that moved: Price up / Price down / null (a check)
  */
@@ -52,12 +53,20 @@ export function share(b: SourcingBooks, now: number): Share {
 }
 
 export function dueFor(b: SourcingBooks, now: number, supplierId: string): PriceRow[] {
-  return share(b, now).due.filter((r) => r.supplierId === supplierId);
+  return share(b, now).due.filter((r) => r.supplierId === supplierId && !repriced(b, r.id));
 }
+
+export const repriced = (b: SourcingBooks, priceId: string): boolean => b.said.some((x) => x.kind === 'price' && x.priceId === priceId);
+
+/** A supplier is not asked the same thing again sooner than this. */
+export const AGAIN_MS = 30 * 60 * 1000;
 
 /** "pairs" for 20, "pc" kept as written: the unit as a supplier reads it. */
 const qtyWord = (a: Ask): string => (a.qty ? ` We need ${a.qty}${a.unit ? ' ' + a.unit : ''}.` : '');
 const n0 = (n: UGX): string => Math.round(n).toLocaleString('en-US');
+
+/** The shop's name as a supplier reads it: without a bracketed note. */
+export const plainShop = (shop: string): string => shop.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim() || 'the shop';
 
 /**
  * The one message per supplier (flow.md Job 1–2; sourcing.html:7275 for the prices part): every new ask
@@ -65,7 +74,7 @@ const n0 = (n: UGX): string => Math.round(n).toLocaleString('en-US');
  * The name is the person's display name; the shop's name drops a bracketed note (sourcing.html:1025).
  */
 export function message(s: Supplier, asks: Ask[], prices: PriceRow[], me: string, shop: string): string {
-  const shopName = shop.replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ').trim() || 'the shop';
+  const shopName = plainShop(shop);
   const lines = [`Hello, this is ${me ? me.split(/\s+/)[0] + ' from ' : ''}${shopName}.`];
   asks.forEach((a) => lines.push(`Do you have ${a.name}?${qtyWord(a)} Your price?`));
   if (prices.length) {

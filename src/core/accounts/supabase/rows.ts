@@ -11,6 +11,7 @@ import { dayOf } from '../../time.ts';
 import type { Member, Ms } from '../../types.ts';
 import { ACCOUNTS, type Account, type AccountsAsk, type AccountsBooks, type AccountsOrder, type BookLine, type CashDay, type LimitAsk, type LineKind, type Refund, type Sent, type Split } from '../types.ts';
 import { payingOf, whoOf, type Whose } from './paying.ts';
+import { questionOf } from './questions.ts';
 import type { Raw } from './read.ts';
 import { buyersOf, deliveriesOf, stem, tripsOf } from './trips.ts';
 
@@ -130,6 +131,7 @@ export function booksOf(raw: Raw, moveWord: (from: Account, to: Account) => stri
     paymentAsks: raw.payAsks.map(askRow), billAsks: raw.billAsks.map(billAskOf), limitAsks: raw.limitAsks.map(limitRow), promises: raw.promises.map(promiseOf),
     lines, days: raw.days.map(dayOfRow), refunds: (raw.refunds || []).map(refundRow), trips: tripsOf(raw), deliveries: deliveriesOf(raw), sent: sentOf(raw),
     ...payingOf(raw, dayOf(raw.now)),
+    questions: (raw.questions || []).map(questionOf),
     keyed: raw.refunds != null,
   };
 }

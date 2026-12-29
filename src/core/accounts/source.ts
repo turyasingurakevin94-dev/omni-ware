@@ -56,6 +56,9 @@ export interface BillIn {
   photo?: string;
 }
 
+/** A supplier's bill put right: only what changed (`i`: the line's place on it), and the question it answers. */
+export interface FixBillIn { billId: string; lines: { i: number; qty?: number; price?: UGX }[]; due: Day | null; questionId: number | null }
+
 export type PayKind = 'supplier' | 'consignor' | 'bonus' | 'rent' | 'wages' | 'loan';
 /** `month` ('YYYY-MM') says which month's wage; without it, the first not paid. */
 export interface PayLine { kind: PayKind; id: string; amount: UGX; account: Account; month?: string }
@@ -71,18 +74,18 @@ export interface AskBillIn { orderId: number; kind: 'void' | 'credit'; amount: U
 export type WriteName =
   | 'takePayment' | 'correct' | 'keepAsk' | 'settleOver' | 'billSent' | 'giveRefund' | 'giveCash' | 'countTrip'
   | 'recordBill' | 'payBills' | 'settleAgent' | 'book' | 'dayOff' | 'closeDay' | 'openDay' | 'openingBalance'
-  | 'askLimit' | 'askBill' | 'promise';
+  | 'askLimit' | 'askBill' | 'promise' | 'correctBill' | 'keepQuestion';
 
-/** The writes of §1: the shell adds their key. The asks to Ruth keep today's writes, which take none. */
+/** The writes of §1: the shell adds their key. The asks to Ruth keep today's writes, which take none; nor does an answer a supplier gets once. */
 export const KEYED: ReadonlySet<WriteName> = new Set<WriteName>([
   'takePayment', 'correct', 'keepAsk', 'settleOver', 'billSent', 'giveRefund', 'giveCash', 'countTrip',
-  'recordBill', 'payBills', 'settleAgent', 'book', 'dayOff', 'closeDay', 'openDay', 'openingBalance',
+  'recordBill', 'payBills', 'settleAgent', 'book', 'dayOff', 'closeDay', 'openDay', 'openingBalance', 'correctBill',
 ]);
 
 /** How many arguments each write has before its key: the shell fills the ones left out, so a key is never read as one. */
 export const ARGS: Readonly<Record<WriteName, number>> = {
   takePayment: 1, correct: 1, keepAsk: 2, settleOver: 3, billSent: 2, giveRefund: 2, giveCash: 3, countTrip: 3, recordBill: 1, payBills: 1, settleAgent: 4, book: 5, dayOff: 3,
-  closeDay: 2, openDay: 1, openingBalance: 2, askLimit: 4, askBill: 1, promise: 3,
+  closeDay: 2, openDay: 1, openingBalance: 2, askLimit: 4, askBill: 1, promise: 3, correctBill: 1, keepQuestion: 1,
 };
 
 export interface AccountsSource {
@@ -120,6 +123,10 @@ export interface AccountsSource {
   settleAgent(agentId: string, orders: number[], account: Account, counted: UGX, key?: string): Promise<void>;
   book(kind: BookKind, amount: UGX, account: Account, to: Account | null, row: BookRow, key?: string): Promise<void>;
   dayOff(personId: string, day: Day, pay: DayPay, key?: string): Promise<void>;
+  /** A bill recorded by hand put right, and the supplier told "Corrected", in one write (0202). */
+  correctBill(a: FixBillIn, key?: string): Promise<void>;
+  /** A supplier's question left as it is: they are told "Kept as it was" (0199). */
+  keepQuestion(id: number): Promise<void>;
 
   /** A slip's or a bill's photo into the shop's private folder; the path goes with the write. Needs signal. */
   keepPhoto(file: Blob): Promise<string>;

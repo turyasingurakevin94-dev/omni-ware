@@ -13,7 +13,7 @@ import { LoadingHead, SkeletonRows } from '../../../ui/Skeleton.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
-import { askOnWhatsApp, askState, clearAsk } from './ask.ts';
+import { askThem, how, askState, clearAsk } from './ask.ts';
 import { AskPill, SupTile } from './parts.tsx';
 import { findRows, GROUP_WORD, hm, supplierRows, type Group, type SupRow } from './rules.ts';
 import './list.css';
@@ -84,7 +84,7 @@ function NewButton(p: { words: string }): JSX.Element {
 function Row(p: { b: SourcingBooks; r: SupRow; now: number }): JSX.Element {
   const { r } = p, s = r.s;
   const st = askState(s.id, r.askedAt);
-  const ask = () => { clearAsk(s.id); askOnWhatsApp(p.b, p.now, s.id); };
+  const ask = () => { clearAsk(s.id); askThem(p.b, p.now, s.id); };
   // The row holds its place while it asks: its second line says how it went.
   const line = !st ? r.line : st.state === 'sending' ? null : st.state === 'asked' ? `${r.prices} prices · Asked · ${hm(st.at)}` : st.state === 'error' ? st.why : r.line;
   const what = r.more && r.group === 'toask' ? r.more.replace(/ \+\d+$/, '') : '';
@@ -103,8 +103,8 @@ function Row(p: { b: SourcingBooks; r: SupRow; now: number }): JSX.Element {
       </button>
       {r.group === 'toask' && (!st || st.state === 'sending' || st.state === 'error') ? (
         st && st.state === 'error'
-          ? <AskPill word="Try again" label={`Try again: ask ${s.name} on WhatsApp`} on={ask} />
-          : <AskPill word="Ask" label={`Ask ${s.name}${what ? ` for ${what}` : ''} on WhatsApp`} state={st ? 'sending' : 'idle'} on={ask} />
+          ? <AskPill word="Try again" label={`Try again: ask ${s.name} ${how(p.b, s.id)}`} on={ask} />
+          : <AskPill word="Ask" label={`Ask ${s.name}${what ? ` for ${what}` : ''} ${how(p.b, s.id)}`} state={st ? 'sending' : 'idle'} on={ask} />
       ) : <span class="ow-s-sups-chev" aria-hidden="true"><Icon name="chevron-right" size={18} stroke={2} /></span>}
     </div>
   );

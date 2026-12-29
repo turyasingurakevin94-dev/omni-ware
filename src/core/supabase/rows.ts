@@ -146,7 +146,7 @@ function buyWord(it: Row, p: Row): LineState | null {
   if (sid === '__stock__') return null;
   const c: Row = sid ? ((p.supplierConfirms || {})[sid] || {}) : {};
   const w = lineWord({
-    removed: false, got: null, qty: num(it.qty), supplierId: sid || null, clientWaits: !!it.clientWaits, onTrip: false,
+    removed: false, got: null, qty: num(it.qty), supplierId: sid || null, clientWaits: !!it.clientWaits, outOf: !!it.outOf, onTrip: false,
     priceWaits: false, priceComing: false, asked: !!(c.askedAt || c.state === 'confirmed' || c.state === 'problem'),
     answer: c.state === 'confirmed' ? 'found' : c.state === 'problem' ? 'notfound' : null,
   });

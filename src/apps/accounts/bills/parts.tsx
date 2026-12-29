@@ -5,12 +5,14 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
+import type { Supplier } from '../../../core/accounts/types.ts';
+import { intlPhone } from '../../../core/buyer/rules.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import '../../../ui/dock.css';
 import { LightSheet, useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, type MarkName, type TileTone } from '../parts/glyph.tsx';
-import { isSheet, nav, top } from '../shell/nav.ts';
+import { backTo, isSheet, nav, top } from '../shell/nav.ts';
 import './bills.css';
 
 /** Fixed to the foot (above the tab bar on the tab itself), or the last thing in a sheet. */
@@ -31,6 +33,19 @@ export function RouteSheet(p: { title: string; sub?: string; foot?: ComponentChi
         {p.foot}
       </div>
     </div>
+  );
+}
+
+/** Whose page it is: the way back, who they are and what they sell; the call, where a page asks for one. */
+export function SupplierHead(p: { s: Supplier | null | undefined; call?: boolean }): JSX.Element {
+  const { s } = p;
+  return (
+    <header class="ow-a-bills-sup">
+      <button type="button" class="ow-a-bills-round" aria-label={backTo.value} onClick={() => nav.back()}><Mark name="back" size={20} /></button>
+      <Tile letters={s ? s.initials : '?'} size={44} />
+      <span class="ow-a-bills-lt"><h1>{s ? s.name : 'Supplier'}</h1><small class="mono">{s ? [s.sells, s.termsDays != null ? `${s.termsDays} days to pay` : ''].filter(Boolean).join(' · ') : ''}</small></span>
+      {p.call && s && s.phone && <a class="ow-a-bills-round" href={`tel:+${intlPhone(s.phone)}`} aria-label={`Call ${s.name}`}><Mark name="phone" size={20} /></a>}
+    </header>
   );
 }
 

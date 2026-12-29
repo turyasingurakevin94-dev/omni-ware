@@ -19,6 +19,7 @@
 import { LINE_WORD, lineWord } from '../lineword.ts';
 import { phone9, unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
+import { priceJobs } from './said.ts';
 import type { BLine, BOrder, BuyerBooks, Carton, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
 
 /** An ask with no answer is late after this long (buyer.html's chase after 30 minutes). */
@@ -39,7 +40,7 @@ const onTrip = (trip: Trip | null, o: BOrder, l: BLine): Stop | null => {
 export function lineState(o: BOrder, l: BLine, trip: Trip | null = null): LineState {
   const c = l.supplierId ? o.confirms[l.supplierId] : undefined;
   return lineWord({
-    removed: !!l.removed, got: l.got, qty: l.qty, supplierId: l.supplierId, clientWaits: !!l.clientWaits,
+    removed: !!l.removed, got: l.got, qty: l.qty, supplierId: l.supplierId, clientWaits: !!l.clientWaits, outOf: !!l.outOf, newPrice: l.newPrice != null,
     onTrip: !!l.supplierId && !!onTrip(trip, o, l), priceWaits: l.ruthDecides, priceComing: !!l.priceComing,
     asked: !!(c && c.askedAt), answer: c && (c.state === 'found' || c.state === 'notfound') ? c.state : null,
   });
@@ -102,9 +103,9 @@ export function replyRows(b: BuyerBooks, now: Ms): SupplierGroup[] {
 
 /** Suppliers that answered, newest answer first, with the state they answered (Found, Not found, Price up). */
 export function answeredRows(b: BuyerBooks, now: Ms): (SupplierGroup & { state: LineState })[] {
-  const refs = lineRefs(b).filter((r) => r.state === 'found' || r.state === 'notfound' || r.state === 'priceup');
+  const refs = lineRefs(b).filter((r) => r.state === 'found' || r.state === 'notfound' || r.state === 'priceup' || r.state === 'newprice');
   return group(b, refs, now).map((g) => {
-    const st: LineState = g.lines.some((r) => r.state === 'priceup') ? 'priceup' : g.lines.some((r) => r.state === 'notfound') ? 'notfound' : 'found';
+    const st: LineState = g.lines.some((r) => r.state === 'priceup') ? 'priceup' : g.lines.some((r) => r.state === 'newprice') ? 'newprice' : g.lines.some((r) => r.state === 'notfound') ? 'notfound' : 'found';
     return { ...g, state: st };
   }).sort((x, y) => (y.answeredAt || 0) - (x.answeredAt || 0));
 }
@@ -146,10 +147,10 @@ export function checking(b: BuyerBooks): BOrder[] {
   return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o) && buysFor(o)).sort((x, y) => x.placedAt - y.placedAt);
 }
 
-/** Needs you: one job per row Today draws — each supplier to ask, each line with no supplier, each Not found line. */
+/** Needs you: one job per row Today draws — each supplier to ask, each line with no supplier, each Not found line, each new price, each Not right. */
 export function jobs(b: BuyerBooks, now: Ms): number {
   const refs = lineRefs(b);
-  return askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
+  return askGroups(b, now).length + priceJobs(b).length + (b.questions || []).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
 }
 
 /**
@@ -225,7 +226,7 @@ export function tripPlan(b: BuyerBooks): TripPlan {
   const planned = b.trip && (b.trip.state === 'planned' || b.trip.state === 'cash') ? b.trip : null;
   // Once there is a planned trip its own stops are the plan: they hold what can be bought now (past Checking), and
   // Today said 760,450 against the plan's 776,000 when it added the lines up for itself (28 Dec 2026).
-  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'asked');
+  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'newprice' || r.state === 'asked');
   const isHeld = new Set(held.map((r) => `${r.order.id}|${r.line.key}`));
   const go = (planned ? planned.stops : stops).filter((s) => !s.off && s.lines.some((l) => !isHeld.has(`${l.orderId}|${l.key}`)));
   return { stops: go, cash: tripCash(go), held };
@@ -405,3 +406,10 @@ export function cartonOf(need: number, out: { units: number; rate: number; force
 }
 /** What the shelf part adds to its stop: only once Ruth said Shelf part OK. */
 export const cartonAdds = (c: Carton | null | undefined): UGX => (c && c.state === 'ok' ? Math.round(c.shelf * c.rate) : 0);
+
+/** What a stop's supplier says is ready, as one figure: the count of its one item, or how many of its items are all there. */
+export function readySum(s: Stop): { have: number; asked: number } | null {
+  const it = s.ready ? s.ready.items : [];
+  if (!it.length) return null;
+  return it.length === 1 ? { have: it[0].have, asked: it[0].asked } : { have: it.filter((x) => x.have >= x.asked).length, asked: it.length };
+}

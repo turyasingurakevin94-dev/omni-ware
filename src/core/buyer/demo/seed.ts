@@ -15,6 +15,10 @@
  *   cancelled 12:06 · midday; Brian asked to cancel #0554 and Ruth cancelled it at 12:05: stop buying (R2Answers B-5)
  *   kept      12:06 · the same, but Ruth kept it: back to its stage
  *   noprice   9:00 · #0561 wants a size of black screws that is on nobody's list; Kiseka sells three others (R3NoPrice)
+ *   answers   09:21 · midday, and what they said in their own app: Namanve has 40 of our 60 sheets and wants 27,000 for
+ *             the ridge cap; Kiseka is out; everyone is in the app but Nakawa (docs/canvas/supplier-shop-side, Buyer)
+ *   notright  14:11 · handed in at 14:05, not counted in yet; Namanve says the 56 sheets he typed are not right.
+ *             &shut=counted|money: one that can only be left as it was
  *   taken     15:21 · the same, Denis told Ruth why at 15:10, Ruth took Musa's check-in at 15:20
  */
 import { at } from '../../time.ts';
@@ -23,7 +27,8 @@ import { BRIAN, DENIS, ESTHER, FAITH, GRACE, MOSES, MUSA, RUTH, people } from '.
 import { cartonOf } from '../rules.ts';
 import type { BLine, BOrder, BuyerBooks, Confirm, ListPrice, Supplier } from '../types.ts';
 
-export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept' | 'noprice';
+export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept' | 'noprice' | 'answers' | 'notright';
+export type ShutDemo = 'counted' | 'money' | null;
 export type CartonDemo = 'waiting' | 'ok' | 'no' | null;
 
 const DAY = '2026-10-17';
@@ -146,17 +151,52 @@ function noPriceYet(b: BuyerBooks): void {
   b.prices.push(p('Black screws 8 × ¾″', 14, 11000, 20), p('Black screws 8 × 1½″', 20, 11250, 16), p('Black screws 6 × 1½″', 6, 15400, 12));
 }
 
+/** The answers as their app gave them: 40 of the 60 sheets (#0552 waits for its 20), a new price on the ridge cap. */
+function answers(b: BuyerBooks): void {
+  const by = (id: number) => b.orders.find((o) => o.id === id) as BOrder, said = tb('9:17');
+  const o550 = by(550), o552 = by(552), o553 = by(553), [sheets, cap] = o552.lines;
+  b.suppliers.forEach((s) => { s.inApp = s.id !== SUP.nakawa; });
+  b.prices.push({ item: 'Iron sheet G28', productId: 'p-iron-sheet-g28', supplierId: SUP.katwe, price: 39000, unit: 'sht', at: tb('8:00') - 12 * 86400000 });
+  [o550, o552].forEach((o) => { o.confirms[SUP.namanve] = { state: 'found', askedAt: tb('9:05'), answeredAt: said, how: 'app', app: true }; });
+  sheets.outOf = { supplierId: SUP.namanve, at: said, have: 0, asked: 20 }; sheets.supplierId = null;
+  Object.assign(cap, { cost: 24000, priceWas: null, repricedAt: null, ruthDecides: false, newPrice: 27000 });
+  o553.confirms[SUP.kiseka] = { ...o553.confirms[SUP.kiseka], how: 'app', app: true, answeredAt: tb('9:15') };
+  o553.confirms[SUP.owino] = { ...o553.confirms[SUP.owino], how: 'app', app: true, answeredAt: tb('9:12') };
+  o553.confirms[SUP.kiseka].askedAt = tb('9:05'); o553.confirms[SUP.owino].askedAt = tb('9:05');
+  o550.confirms[SUP.nakawa].answeredAt = tb('9:10');
+  by(554).confirms[SUP.ndeeba] = { state: 'asked', askedAt: tb('9:12'), answeredAt: null, how: 'app' };
+}
+
+/** What each stop's supplier says is ready, before he drives there. */
+function ready(b: BuyerBooks): void {
+  const say = (sid: string, have: number, asked: number) => {
+    const s = b.trip && b.trip.stops.find((x) => x.supplierId === sid);
+    if (s) s.ready = { at: tb('11:42'), items: [{ have, asked, lines: s.lines.slice() }] };
+  };
+  say(SUP.nakawa, 20, 20); say(SUP.namanve, 56, 60);
+}
+
+/** Handed in at 14:05 with 56 sheets typed at Namanve; at 14:10 Namanve says that is not right. */
+function notRight(b: BuyerBooks, shut: ShutDemo): void {
+  const t = b.trip as NonNullable<BuyerBooks['trip']>, l = b.orders.find((o) => o.id === 552)?.lines[0] as BLine;
+  t.stops.forEach((s) => { delete s.check; });
+  t.handedInAt = tb('14:05'); l.got = 16;
+  const line = (orderId: number, got: number, qty: number) => ({ orderId, key: 'L0', name: 'Iron sheet G28', unit: 'sht', got, qty });
+  b.questions = [{ id: 71, supplierId: SUP.namanve, why: shut === 'money' ? 'how_much' : 'how_many', at: tb('14:10'), tripId: 'TRIP-1017-3', lines: [line(550, 40, 40), line(552, 16, 20)], shut }];
+}
+
 export interface Seeded { books: BuyerBooks; now: Ms }
 
-export function seed(state: BuyerDemoState | null, carton: CartonDemo = null): Seeded {
+export function seed(state: BuyerDemoState | null, carton: CartonDemo = null, shut: ShutDemo = null): Seeded {
   const st = state || 'morning';
   const os = st === 'empty' ? orders().filter((o) => o.status !== 'draft') : orders();
   const me = team().find((m) => m.id === DENIS) as Member;
   const books: BuyerBooks = { me, team: team(), orders: os, suppliers: suppliers(), prices: prices(), trip: null, savedAt: 0 };
   let now = tb('9:00');
   if (st === 'noprice') noPriceYet(books);
-  const back = st === 'in' || st === 'taken';
-  if (st === 'midday' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
+  const back = st === 'in' || st === 'taken' || st === 'notright';
+  if (st === 'answers' || st === 'midday' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
+  if (st === 'answers') { answers(books); now = tb('9:21'); }
   if (st === 'carton') now = wallPlugs(os, carton);
   if (st === 'cancelled' || st === 'kept') {
     midday(os); now = tb('12:06');
@@ -177,6 +217,8 @@ export function seed(state: BuyerDemoState | null, carton: CartonDemo = null): S
     };
   }
   if (back && books.trip) { handedIn(books, st === 'taken'); now = tb(st === 'taken' ? '15:21' : '15:06'); }
+  if (st === 'trip') ready(books);
+  if (st === 'notright') { notRight(books, shut); now = tb('14:11'); }
   books.savedAt = now;
   void MOSES; void MUSA; void RUTH;
   return { books, now };

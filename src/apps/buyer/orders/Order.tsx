@@ -32,7 +32,7 @@ import { FromChip, Initials, Pause, Sees, SeesCard, StateWord, Strip } from './p
 import { answerOf, byRole, hm, HOLD_INK, holdOf, INK, lineSees, orderView, PILL, priceComing, type CancelAnswer, type LineView } from './rules.ts';
 
 const TILE: Partial<Record<LineState, IconName>> = {
-  found: 'check', in: 'check', notfound: 'close', priceup: 'warning', asked: 'clock', toask: 'send', nosupplier: 'search',
+  found: 'check', in: 'check', notfound: 'close', priceup: 'warning', asked: 'clock', toask: 'send', nosupplier: 'search', newprice: 'tag',
   clientwaits: 'hourglass', removed: 'trash', ontrip: 'truck', short: 'warning',
 };
 

@@ -11,6 +11,7 @@
 
   .ow-frame .ow-a-today-hero h1 { font-size: 20px; }
   .ow-frame .ow-a-today-t > :is(b, small) { white-space: normal; }
+  .ow-frame .ow-a-today-job .t:has(> strong) { flex-wrap: wrap; height: auto; column-gap: 7px; }
   .ow-frame .ow-a-today-foot { flex-wrap: wrap; justify-content: flex-end; }
   .ow-frame .ow-a-today-done { flex-wrap: wrap; column-gap: 6px; row-gap: 0; padding: 3px 0; } .ow-frame .ow-a-today-done > b { min-width: 0; flex: 1; white-space: normal; }
   .ow-frame .ow-a-today-done .w { order: 1; flex: 1 0 100%; box-sizing: border-box; padding-left: 41px; }

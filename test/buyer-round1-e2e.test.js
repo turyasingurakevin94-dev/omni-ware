@@ -155,7 +155,7 @@ async function open(b, q, shaped) {
     txt = await s.text();
     t.check(/#0554 Buying/.test(txt) && /BO Brian sees: Buying #0554/.test(txt), 'the answer lands on Replies: #0554 Buying, and the foot says Brian sees: Buying');
     await s.p.getByRole('button', { name: /^Answered, \d+$/ }).first().click(); await s.p.waitForTimeout(300);
-    await s.p.getByRole('button', { name: /^Ndeeba Timber Works: Found/ }).first().click(); await s.p.waitForTimeout(600);
+    await s.p.getByRole('button', { name: /^Ndeeba Timber Works/ }).first().click(); await s.p.waitForTimeout(600);
     txt = await s.text();
     t.check(/Lubowa Builders.*CLIENT PAYS 575,000 UGX COST 475,000/.test(txt), 'BUY-02: after the new price #0554 Client pays is still 575,000, the Cost 475,000');
     t.check(/was 9,000/.test(txt) && /Brian sees: Buying/.test(txt), 'BUY-13 · BUY-04: "was 9,000"; the order says Brian sees: Buying, as Replies does');

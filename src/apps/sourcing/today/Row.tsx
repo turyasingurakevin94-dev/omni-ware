@@ -29,14 +29,14 @@ export function Lead(p: { text?: string; icon?: IconName; tone?: LeadTone; size?
 /** A mono line inside a row ("0 clients · seen at a rival shop · Wed"). */
 export const Mono = (p: { children: ComponentChildren; strong?: boolean }): JSX.Element => <span class={cx('mono ow-s-today-mono', p.strong && 'strong')}>{p.children}</span>;
 
-export interface PillDef { word: string; label: string; on: () => void; outline?: boolean }
+export interface PillDef { word: string; label: string; on: () => void; outline?: boolean; /** The second choice on its tile (Keep old, No). */ soft?: boolean; off?: boolean; /** Said beside the spinner while it goes ('Saving'). */ busy?: string }
 
 export function Pill(p: PillDef & { sending?: boolean }): JSX.Element {
   return (
-    <button type="button" class={cx('ow-s-today-pill', p.outline && 'outline', p.sending && 'sending')} aria-label={p.sending ? 'Sending' : p.label}
-      aria-busy={p.sending ? 'true' : undefined} disabled={p.sending}
+    <button type="button" class={cx('ow-s-today-pill', p.outline && 'outline', p.soft && 'soft', p.sending && 'sending', p.sending && p.busy && 'words')} aria-label={p.sending ? p.busy || 'Sending' : p.label}
+      aria-busy={p.sending ? 'true' : undefined} disabled={p.sending || p.off}
       onClick={(e) => { e.stopPropagation(); p.on(); }}>
-      {p.sending ? <i class="ow-s-today-spin" aria-hidden="true" /> : p.word}
+      {p.sending ? <><i class="ow-s-today-spin" aria-hidden="true" />{p.busy}</> : p.word}
     </button>
   );
 }
@@ -52,6 +52,10 @@ export interface RowProps {
   /** Full-width lines under (chips, eye and bell lines, figures). */
   lines?: ComponentChildren[];
   pills?: PillDef[];
+  /** The pills on a line of their own under the lines (a supplier's price or offer). */
+  under?: boolean;
+  /** The first pill is on its way. */
+  sending?: boolean;
   /** The body opens the detail. */
   on?: () => void;
   onLabel?: string;
@@ -60,11 +64,16 @@ export interface RowProps {
 
 export function Row(p: RowProps): JSX.Element {
   const st = rowState.value[p.k];
-  const sending = st && st.state === 'sending', err = st && st.state === 'error', kept = st && st.state === 'kept';
+  const sending = p.sending || (st && st.state === 'sending'), err = st && st.state === 'error', kept = st && st.state === 'kept';
   const pills = err && st.retry ? [{ word: 'Try again', label: 'Try again', on: st.retry }] : kept ? [] : p.pills || [];
   const lines = (p.lines || []).filter(Boolean);
+  const bar = pills.length > 0 && (
+    <span class={cx('ow-s-today-row-pills', p.under && 'under')}>
+      {pills.map((x, i) => <Pill key={x.word} {...x} sending={!!sending && i === 0} />)}
+    </span>
+  );
   return (
-    <div class={cx('ow-s-today-row', err && 'err')} aria-label={p.label}>
+    <div class={cx('ow-s-today-row', err && 'err')} aria-label={p.label} data-row={p.k}>
       <span class="ow-s-today-row-lead">{err ? <Lead icon="warning" tone="warn" /> : kept ? <Lead icon="offline" tone="warn" /> : p.lead}</span>
       <span class="ow-s-today-row-t">
         {p.on ? <button type="button" class="ow-s-today-row-name" aria-label={p.onLabel || p.title} onClick={p.on}>{p.title}</button>
@@ -72,14 +81,11 @@ export function Row(p: RowProps): JSX.Element {
         {p.aside}
       </span>
       <span class="ow-s-today-row-sub">
-        {sending ? <Mono>Sending…</Mono> : err ? <span class="ow-s-today-row-why">{st.msg || 'Not saved'}</span> : p.sub}
+        {sending && !p.under ? <Mono>Sending…</Mono> : err ? <span class="ow-s-today-row-why">{st.msg || 'Not saved'}</span> : p.sub}
       </span>
-      {pills.length > 0 && (
-        <span class="ow-s-today-row-pills">
-          {pills.map((x, i) => <Pill key={x.word} {...x} sending={sending && i === 0} />)}
-        </span>
-      )}
+      {!p.under && bar}
       {lines.map((l, i) => <span key={i} class="ow-s-today-row-line">{l}</span>)}
+      {p.under && bar}
       {kept && <span class="ow-s-today-row-line"><span class="ow-s-today-kept">Not sent yet · Kept on this phone</span></span>}
     </div>
   );

@@ -88,7 +88,7 @@ export function seed(): AccountsBooks {
   ];
   const bill = (id: string, supplierId: string, number: string, day: Day, due: Day, name: string, unit: string, qty: number, total: UGX): SupplierBill => ({
     id, supplierId, supplier: (suppliers.find((s) => s.id === supplierId) as { name: string }).name, number, day, due, lines: [{ productId: null, name, unit, qty, price: total / qty }], total, paid: 0, payments: [],
-    deliveryId: null, owesUs: false, recordedAt: at(day, '15:00'), recordedBy: 'EA',
+    deliveryId: null, owesUs: false, orderId: null, recordedAt: at(day, '15:00'), recordedBy: 'EA',
   });
 
   const wage = (personId: string, base: UGX) => {
@@ -132,6 +132,7 @@ export function seed(): AccountsBooks {
       ...orders.filter((o) => o.invoiced && o.id !== 546).map((o) => ({ kind: 'bill' as const, id: String(o.id), at: (o.invoicedAt as number) + 36e5, by: 'EA' })),
       ...[MR, KC, LB].map((c) => ({ kind: 'statement' as const, id: c.id, at: at('2026-10-10', '10:00'), by: 'EA' })),
     ],
+    questions: [],
     keyed: true,
   };
   balances(b, b.at);

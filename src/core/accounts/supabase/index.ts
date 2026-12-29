@@ -11,6 +11,7 @@ import { moveWord } from '../ops/bills.ts';
 import type { AccountsSource } from '../source.ts';
 import type { AccountsBooks } from '../types.ts';
 import { readAccountsSession, readRaw, type Raw } from './read.ts';
+import * as Q from './questions.ts';
 import { booksOf } from './rows.ts';
 import * as W from './write.ts';
 
@@ -99,6 +100,8 @@ export function accountsSupabase(): AccountsSource {
     openingBalance: (day, counts, key) => write((c) => W.openingBalance(c, day, counts, key)),
     askLimit: (id, amount, days, why) => write((c) => W.askLimit(c, id, amount, days, why)),
     askBill: (a) => write((c) => W.askBill(c, a)),
+    correctBill: (a, key) => write((c) => Q.correctBill(c, a, key)),
+    keepQuestion: (id) => write((c) => Q.keepQuestion(c, id)),
     promise: (id, on, amount) => write((c) => W.promise(c, id, on, amount)),
   };
   return src;

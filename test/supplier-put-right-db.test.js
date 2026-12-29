@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * 0201 on a database holding every migration: a supplier says "Not right"; Accounts corrects the bill, the Buyer the
+ * 0202 on a database holding every migration: a supplier says "Not right"; Accounts corrects the bill, the Buyer the
  * pickup, each in one write with the answer. Then what must be refused: the wrong role, a bill an order raised, less
  * than is paid, a pickup the Store has counted, another question, the same question twice.
  *
@@ -11,10 +11,10 @@ const fs = require('fs');
 const path = require('path');
 const { createReporter } = require('./_extract');
 
-const t = createReporter('"Not right" put right (0201)');
+const t = createReporter('"Not right" put right (0202)');
 const conn = process.env.OW_PG;
 if (!conn) {
-  console.log('skip   - OW_PG is not set, so 0201 is not run on a database (see the header of this file)');
+  console.log('skip   - OW_PG is not set, so 0202 is not run on a database (see the header of this file)');
   process.exit(t.done() ? 1 : 0);
 }
 const D = require('./_accounts-day-db');
@@ -32,7 +32,7 @@ const same = (got, want, msg) => { const a = JSON.stringify(got), b = JSON.strin
   const j = async (sql, as) => { const x = await db.ask(`select to_json((${sql}))`, as); return x === '' ? null : JSON.parse(x); };
   const no = async (sql, as, re, msg) => { try { await db.ask(`select ${sql}`, as); t.check(false, `${msg}: it went through`); } catch (e) { t.check(re.test(e.message), re.test(e.message) ? msg : `${msg}: ${e.message}`); } };
   await root(fs.readFileSync(path.join(__dirname, 'fixtures', 'supplier-day-shop.sql'), 'utf8'));
-  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0201_put_right_what_a_supplier_says.sql'), 'utf8'));
+  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0202_put_right_what_a_supplier_says.sql'), 'utf8'));
   await root(`insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', 'S1', '700000201') on conflict do nothing`);
   let n = 0;
   const say = async (about, id, why) => { const r = await j(`supplier_say('${S}', 'S1', ${lit(JSON.stringify({ key: `put-right-${(n += 1)}`, kind: 'question', about, id: String(id), why }))}::jsonb)`); if (!r.ok) t.check(false, `they could not ask: ${JSON.stringify(r)}`); };

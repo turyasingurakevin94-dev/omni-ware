@@ -3,6 +3,7 @@
  * sheet's other supplier, a supplier's Ask again):
  *   - a supplier with WhatsApp: WhatsApp opens with the message written (inside the tap, so the phone
  *     allows it), then the ask is booked, so Sales sees "Asked";
+ *   - one in the supplier app with its pushes on: the ask goes there (the server sends the push), nothing opens;
  *   - one without WhatsApp: the Ask sheet opens (call them, then say what they said), nothing is booked yet;
  *   - an ask for that supplier already kept on this phone (no signal): nothing is sent twice.
  */
@@ -31,6 +32,7 @@ export async function askSupplier(b: BuyerBooks, sid: string): Promise<{ kept: b
   const g = groupOf(now0, sid);
   if (!s || !g) return null;
   if (askKept(sid)) return { kept: true };
+  if (s.inApp) return act('ask', sid, 'app');
   if (!s.whatsapp) { openAskSheet(now0, g); return null; }
   openWhatsApp(s.phone, askMessage(s, g.lines.map((r) => ({ ...r.line, unit: sizesOf(now0, r.line).unit })), shopName()));
   return act('ask', sid, 'whatsapp');

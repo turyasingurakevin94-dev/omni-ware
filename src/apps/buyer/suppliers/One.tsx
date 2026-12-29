@@ -19,7 +19,7 @@ import { chipTone, Face, byRole, first, keptFor, member, OffBand, SeesWhenBack, 
 import { ageWord, boughtFrom, intlPhone, isFast, withThem } from './rules.ts';
 import './one.css';
 
-const ICON: Partial<Record<LineState, IconName>> = { found: 'check', priceup: 'trend', notfound: 'close', asked: 'clock', toask: 'clock', clientwaits: 'hourglass', ontrip: 'truck' };
+const ICON: Partial<Record<LineState, IconName>> = { found: 'check', priceup: 'trend', newprice: 'tag', notfound: 'close', asked: 'clock', toask: 'clock', clientwaits: 'hourglass', ontrip: 'truck' };
 
 export function One(p: { params: Record<string, unknown> }): JSX.Element {
   const b = books.value, id = String(p.params.id || '');
@@ -83,7 +83,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
                     <IconTile tone={tone} icon={ICON[r.state] || 'clock'} size={38} />
                     <span class="ow-b-suppliers-wl-t">
                       <span>{r.line.name} <span class="mono">{`× ${r.line.qty}`}</span></span>
-                      <span><span class="mono">{orderNo(r.order.id)}</span>{` · ${first(seller, 'Sales')} sees: `}<span class={cx('st', 't-' + tone)}>{WORD[r.state]}</span></span>
+                      <span><span class="mono">{orderNo(r.order.id)}</span>{` · ${first(seller, 'Sales')} sees: `}<span class={cx('st', 't-' + tone)}>{WORD[r.state === 'newprice' ? 'asked' : r.state]}</span></span>
                     </span>
                     {r.line.ruthDecides && <span class="ow-b-suppliers-bell"><Icon name="bell" size={13} stroke={2} />{ruth}</span>}
                     <Face m={seller} size={30} />

@@ -21,6 +21,8 @@ export interface Raw {
   trips: Row[]; handoffs: Row[]; storeAsks: Row[]; agents: Row[]; claims: Row[]; billAsks: Row[]; payAsks: Row[]; limitAsks: Row[];
   /** refunds_due; null: the table is not there (before 0197). */
   refunds: Row[] | null;
+  /** supplier_questions of Accounts' (0199): open, or answered today. Not there: none. */
+  questions?: Row[];
 }
 
 const DAY_MS = 86400000;
@@ -41,7 +43,7 @@ export async function readRaw(sb: Sb, s: Session, now: Ms): Promise<Raw> {
       rows(sb.from('app_settings').select('presets').eq('shop_id', id).limit(1)),
       rows(sb.from('shop_members').select('user_id, role, display_name').eq('shop_id', id)),
     ]);
-    const [dues, loans, assets, rents, trips, agents, claims, billAsks, payAsks, handoffs, storeAsks, limitAsks, refunds] = await Promise.all([
+    const [dues, loans, assets, rents, trips, agents, claims, billAsks, payAsks, handoffs, storeAsks, limitAsks, refunds, questions] = await Promise.all([
       orNone(all('dues')), orNone(all('loans')), orNone(all('fixed_assets')), orNone(all('rent_agreements')),
       orNone(all('collection_trips', 'id', (q) => q.gte('created_at', ago(60)))), orNone(all('agents')),
       rows(sb.from('agent_commission_claims').select('*').eq('shop_id', id)),
@@ -51,10 +53,11 @@ export async function readRaw(sb: Sb, s: Session, now: Ms): Promise<Raw> {
       rows(sb.from('store_asks').select('*').eq('shop_id', id).eq('kind', 'extra').eq('status', 'accepted').gte('created_at', ago(30))),
       since('customer_asks', 60),
       all('refunds_due').catch((e): null => { if (isNetwork(e)) throw e; return null; }),
+      rows(sb.from('supplier_questions').select('*').eq('shop_id', id).eq('task', 'bill.record').or(`status.eq.open,answered_at.gte.${new Date(`${today}T00:00:00+03:00`).toISOString()}`)),
     ]);
     return {
       now, session: s, presets: (settings[0] && settings[0].presets) || {}, customers, debtLog, products, prices, quotes, suppliers, staff, members, txns, days, bills, statements, promises,
-      dues, loans, assets, rents, trips, handoffs, storeAsks, agents, claims, billAsks, payAsks, limitAsks, refunds,
+      dues, loans, assets, rents, trips, handoffs, storeAsks, agents, claims, billAsks, payAsks, limitAsks, refunds, questions,
     };
   } catch (e) {
     if (isNetwork(e)) throw dataError('offline', 'No signal');

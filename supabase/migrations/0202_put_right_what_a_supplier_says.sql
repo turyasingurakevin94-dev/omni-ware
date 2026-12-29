@@ -1,4 +1,4 @@
--- 0201 — "Not right" put right (Kevin approved the drawings 29 Dec 2026,
+-- 0202 — "Not right" put right (Kevin approved the drawings 29 Dec 2026,
 -- docs/canvas/supplier-shop-side/). 0199 records the answer to a supplier's
 -- question; nothing could change the bill or the count it is about. Two writes,
 -- each with the answer inside it: put right and told, or neither.

@@ -1,5 +1,5 @@
 /* Today's sheets and pills (docs/canvas/accounts-agent/tools/today.py p3, side, states 2 and 3; kit.py pill), value for value. */
-.ow-a-today-pill { flex: none; box-sizing: border-box; height: 44px; min-width: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.ow-a-today-pill { flex: none; box-sizing: border-box; height: 44px; min-width: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; text-decoration: none; }
 .ow-a-today-pill.tight { padding: 0 12px; } .ow-a-today-pill:active:not(:disabled) { background: #0B1224; transform: scale(.96); box-shadow: 0 0 0 4px rgba(22,32,60,.16); }
 .ow-a-today-pill.soft { background: var(--tile); color: var(--ink); } .ow-a-today-pill.soft:active { background: var(--line); }
 .ow-a-today-pill.line { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--navy); } .ow-a-today-pill.line:active { background: var(--tile); }

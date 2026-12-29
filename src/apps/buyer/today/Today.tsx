@@ -1,6 +1,7 @@
 /*
  * Today (board docs/canvas/buyer/Today.dc.html). One screen; the books decide what it shows:
  *
+ *   said          first in Needs you: Not right, Short and New price from the suppliers' app (Said.tsx)
  *   to ask        Needs you: one row per supplier, every order together, the navy Ask pill
  *   asks out      Replies due: "Yes · same" on the row; late (30 min) → "Ask again"
  *   trip ready    every supplier asked and one said yes: Next move, the trip card (the red + starts it);
@@ -13,6 +14,7 @@
  */
 import type { JSX } from 'preact';
 import { UNIT, answeredRows, askGroups, checking, jobs, lineRefs, replyRows } from '../../../core/buyer/rules.ts';
+import { priceJobs, shortOf } from '../../../core/buyer/said.ts';
 import { counted } from '../../../core/names.ts';
 import { whenShort } from '../../../core/time.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
@@ -24,6 +26,7 @@ import { books, flush, kept, now, online } from '../shell/store.ts';
 import { AllClear, NextTrip, WaitingOn } from './Cards.tsx';
 import { Head } from './Head.tsx';
 import { AskRow, Chip, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees } from './Rows.tsx';
+import { PriceRow, QuestionRow, ShortRow } from './Said.tsx';
 import { calm, sellersOf, tripReady, waitingOn } from './rules.ts';
 import { MoveTiles } from './Tiles.tsx';
 import './today.css';
@@ -64,7 +67,9 @@ export function Today(): JSX.Element {
   const b = books.value, n = now.value, off = !online.value, k = kept.value.length;
   if (!b) return <main class="ow-b-today-wait-main" aria-busy="true" />;
 
-  const nf = lineRefs(b).filter((r) => r.state === 'notfound');
+  // Short in their app: they have part of it (its own row, first); the rest of the Not found lines are a plain no.
+  const no = lineRefs(b).filter((r) => r.state === 'notfound');
+  const short = no.filter((r) => (shortOf(b, r.line)?.have || 0) > 0), nf = no.filter((r) => !short.includes(r));
   // X-2: a line nobody sells yet is the Buyer's to pick; "Every supplier asked" only when none is left (BUY-2).
   const needs = lineRefs(b).filter((r) => r.state === 'nosupplier');
   const asks = askGroups(b, n), reps = replyRows(b, n);
@@ -96,6 +101,9 @@ export function Today(): JSX.Element {
             {nJobs > 0 ? (
               <>
                 <Sec title="Needs you" dot="on" meta={counted(nJobs, UNIT.needs)} />
+                {(b.questions || []).map((q) => <QuestionRow key={`q-${q.id}`} b={b} q={q} />)}
+                {short.map((r) => <ShortRow key={`s-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
+                {priceJobs(b).map((j) => <PriceRow key={j.key} b={b} j={j} />)}
                 {nf.map((r) => <NotFoundRow key={`${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {needs.map((r) => <NeedsSupplierRow key={`ns-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {asks.map((g) => <AskRow key={g.supplier.id} b={b} g={g} />)}

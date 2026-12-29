@@ -25,6 +25,7 @@ export function openPush(d: PushData): void {
     if (sheet.isOpen) sheet.close();
     nav.home();
     if (r.id !== 'today') nav.push(r.id, r.params || {});
+    else if (r.params) nav.replace('today', r.params);
     if (phase.value === 'ready') void refresh();
   };
   if (books.value) { go(); return; }
