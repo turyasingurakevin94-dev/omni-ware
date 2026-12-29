@@ -32,11 +32,11 @@ yet draws a placeholder by itself.
 | **owed** | `owed` (`filter?`: all·late·promised) · `owed/one` (`customer`, `bill?`) · `owed/take` (`customer`, `bill?`) · `owed/limit` (`customer`) | Owed p1 · p2, and a bill opened (void, return) · p3 · p4 |
 | **plus** (the red +) | `plus` (`kind?`, `more?`) · `plus/customer` (`customer?`, `bill?`) · `plus/move` (`from`, `to`) · `plus/asset` · `plus/sold` · `plus/loan` | Plus p1, More, Other in · p2 · p3 and the two other moves · p4 · Asset sold · Loan |
 | **bills** | `bills` · `bills/supplier` (`id`, `delivery?`) · `bills/new` (`supplier?`, `owesUs?`) · `bills/wages` (`month?`, `person?`) · `bills/later` | Bills p1 (09:40), p4 (10:20) · p2 (12:10) · New bill, They owe us · p3 (12:20) · Later opened |
-| **cash** | `cash` (`day?`, `account?`, `line?`) · `cash/close` (`day?`) · `cash/closed` (`day?`) · `cash/opening` | Cash p1 (16:45), a line put right · p2 (18:05), p4 (08:02) · p3 (18:12), open again · the first day |
+| **cash** | `cash` (`day?`, `account?`, `line?`) · `cash/close` (`day?`) · `cash/closed` (`day?`, `just?`, `again?`) · `cash/opening` | Cash p1 (16:45), a line put right · p2 (18:05), p4 (08:02) · p3 (18:12), open again · the first day |
 
 Between areas: a bill's Take, and `owed/one`'s button → `owed/take`; Today's cash asked → `today/give`, cash back →
 `today/trip`, bill to record → `bills/supplier` with `delivery`; a day not closed → `cash/close` with `day`; the
-close done → `nav.replace('cash/closed', { day })`. `nav.tab(id)` takes no params; to land on a tab with some, use
+close done → `nav.replace('cash/closed', { day, just: true })`. `nav.tab(id)` takes no params; to land on a tab with some, use
 `nav.replace('cash', { day })`. From 18:00 the Cash book tab opens on the count by itself (the shell).
 
 Kinds: `tab` and `pushed` pages are the navy hero (a pushed one has the back arrow). A `sheet` rises over the dimmed
@@ -51,7 +51,7 @@ page: draw your own scrim, use `LightSheet` in a fixed container, `tabBar: false
 | owed | `owers`, `owedTotal`, `filterOwers`, `bands`, `owerOf` · `ageTone`, `ageWord`, `daysLate`, `lastPaid`, `promisesOf` · `takePlan(w, amount, picks)` · `limitPlan`, `LIMIT_DAYS` · `lastWay(b, customerId)` |
 | plus | `lastCost(b)` (what it opens on) · `toBank(drawer)` · `yearly(cost, years)` · the owed ones for a customer |
 | bills | `toPay`, `dueStrip`, `payPlan(items, accounts)`, `payAll`, `payee` · `supplierView`, `billFrom(b, deliveryId, today)` · `wageMonth(b, month, bank)`, `dayPays`, `wageMonths`, `thisMonth` · `loanNext` |
-| cash | `bookRows(b, day, account)`, `rowsSum` · `week`, `hours`, `dayMoney`, `openingOf`, `isClosed`, `notClosed` · `countOf(b, day, typed)`, `behind`, `sumsOf`, `toBank` · `kindOfCategory` |
+| cash | `bookRows(b, day, account)`, `rowsSum` · `dayPage`, `pageOf` (the strip), `hours`, `dayMoney`, `openingOf`, `isClosed`, `notClosed` · `countOf(b, day, typed)`, `behind`, `sumsOf`, `toBank` · `kindOfCategory` |
 
 `now` is `now.value`; `day`/`today` is `dayOf(now.value)`. `b` is `books.value`.
 

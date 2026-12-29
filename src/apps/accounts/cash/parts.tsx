@@ -1,7 +1,8 @@
 /* What two or more Cash screens draw: the hero of a day, a small card with a mark, the closed day's card, the way between days. */
 import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import { gapWord } from '../../../core/accounts/count.ts';
-import { dayMoney, isClosed, sumOf, week } from '../../../core/accounts/hand.ts';
+import { dayMoney, dayPage, isClosed, notClosed, pageOf, sumOf } from '../../../core/accounts/hand.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
@@ -31,13 +32,21 @@ export const hint = (): void => { toast.show('Slide the red button across', { ki
 
 export const ownerName = (b: AccountsBooks): string => { const m = b.members.find((x) => x.role === 'owner'); return m ? firstWord(m.name) : 'The owner'; };
 
-/** The days strip's tap, from any Cash page: a closed day (to open again), a day not closed (its count), or today's book. */
+/** The days strip's tap, from any Cash page: a closed day (to open again), a day not closed (its count),
+ * or a day's book: today's, or an old day nobody ever closed, to read. */
 export function pickDay(b: AccountsBooks, d: Day, from: 'book' | 'page'): void {
   const today = dayOf(now.value), go = from === 'book' ? nav.push : nav.replace;
-  if (isClosed(b, d)) go('cash/closed', { day: d, again: true });
-  else if (d !== today) go('cash/close', { day: d });
+  if (isClosed(b, d)) go('cash/closed', { day: d });
+  else if (d !== today && notClosed(b, today).includes(d)) go('cash/close', { day: d });
   else if (from === 'book') nav.replace('cash', { day: d });
   else { nav.tab('cash'); nav.replace('cash', { day: d }); }
+}
+
+/** The days, and the way to earlier ones. It opens on the page its day is on. */
+export function Strip(p: { b: AccountsBooks; day: Day; onPick: (d: Day) => void }): JSX.Element {
+  const today = dayOf(now.value), [page, setPage] = useState(() => pageOf(p.b, today, p.day)), v = dayPage(p.b, today, page);
+  useEffect(() => { setPage(pageOf(p.b, today, p.day)); }, [p.day]);
+  return <Days days={v.days} on={p.day} onPick={p.onPick} onEarlier={v.earlier ? () => setPage(page + 1) : undefined} onLater={page > 0 ? () => setPage(page - 1) : undefined} />;
 }
 
 /** The hero of one day (Cash p4): back, the day, its state, the week, what came in and went out. */
@@ -49,7 +58,7 @@ export function DayHero(p: { b: AccountsBooks; day: Day; chip: ComponentChildren
         <button type="button" class="ow-a-cash-round" aria-label="Back" onClick={nav.back}><Icon name="back" size={20} stroke={2} /></button>
         <h1>{dayLabel(p.day)}</h1>{p.chip}
       </div>
-      <Days days={week(p.b, p.day, dayOf(now.value))} on={p.day} onPick={(d) => { if (d !== p.day) pickDay(p.b, d, 'page'); }} />
+      <Strip b={p.b} day={p.day} onPick={(d) => { if (d !== p.day) pickDay(p.b, d, 'page'); }} />
       <div class="ow-a-cash-inout">
         <span>In <b class="mono mint">{fig(sumOf(m.in), false, true)}</b></span><span>Out <b class="mono">{fig(0 - sumOf(m.out))}</b></span>
       </div>

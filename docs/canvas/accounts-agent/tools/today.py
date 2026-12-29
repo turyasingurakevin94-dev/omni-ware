@@ -85,11 +85,11 @@ pays = [x for x in day.LINES if x[0] == "10:20"]
 amt = lambda t, who: line_at(t, who)[2]
 DONE = [("16:40", "Bank the cash", amt("16:40", "Bank the cash"), "move"), ("16:20", "Paid · #0560", amt("16:20", "Peter"), ("Peter",)), ("15:40", "Kyaligonza paid", amt("15:40", "Kyaligonza"), ("Grace",)),
         ("15:10", "Mukono paid", amt("15:10", "Mukono"), ("Grace",)), ("15:05", "Refund given", -REFUND, ("Grace, Ruth",)), ("14:46", "Counted · agrees", -PAID, ("Denis",)),
-        ("12:10", "Bill recorded", None, ("Denis",)), ("11:45", "Gave", None, ("Denis",)), ("10:20", f"Paid {len(pays)}", sum(x[2] for x in pays), ("Peter",)), ("10:10", "Fuel", amt("10:10", "Fuel"), None),
+        ("12:10", "Bill recorded", None, ("Denis",)), ("11:45", "Gave", GAVE, ("Denis",)), ("10:20", f"Paid {len(pays)}", sum(x[2] for x in pays), ("Peter",)), ("10:10", "Fuel", amt("10:10", "Fuel"), None),
         ("09:52", "Corrected", None, ("Brian",)), ("09:50", "Corrected", None, ("Faith",)), *[("09:45", f"{s[0]} sent", None, None) for s in SENDS]]
 assert [d[0] for d in DONE] == sorted((d[0] for d in DONE), reverse=True)
 # every shilling Esther or Denis moved by 16:45 is in the list, once
-assert sum(d[2] for d in DONE if d[2] and d[1] != "Bank the cash") == sum(x[2] for x in day.LINES if x[0] <= T4 and x[5] in ("EA", "DO") and x[4] != "move")
+assert sum(d[2] for d in DONE if d[2] and d[1] not in ("Bank the cash", "Gave")) == sum(x[2] for x in day.LINES if x[0] <= T4 and x[5] in ("EA", "DO") and x[4] != "move")
 DONE_BY = lambda at: sum(d[0] <= at for d in DONE)
 
 
@@ -182,6 +182,7 @@ def done_row(d):
     t, w, v, p = d
     mv = p == "move"
     who = "" if not p else "" if mv else f'<span style="display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 12px; font-weight: 600; color: {SOFT}">{ic("bell", 13)}{p[0]}</span>'
+    mv = mv or w == "Gave"  # still ours: a move, not money out (ACC-014)
     fig = row(ic("swap", 14, 2, "#3A3F9B"), mono(n(abs(v)), 14, 600, "#3A3F9B"), gap=5) if mv else mono(n(v, True), 14, 600, GOOD if v > 0 else INK)
     return row(mono(t, 12, 500, FAINT, "width: 35px; flex: none"), txt(w, 14, 700, INK, "white-space: nowrap; width: 102px; flex: none"), f'<span style="flex: 1; min-width: 0; display: flex">{who}</span>', fig, gap=6, extra="min-height: 30px")
 

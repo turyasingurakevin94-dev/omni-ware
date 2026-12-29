@@ -219,7 +219,7 @@ p4 = k.phone(
     navytop(who_head(GS, day.OLDEST[GS], "Ask Ruth", k.round_btn("x", "dark")),
             col(k.over("Would owe"), k.big(n(WOULD), 34), gap=2), columns(), gap=12).replace("padding: 10px 20px 16px", "padding: 10px 20px 0"),
     k.body(*[col(txt(t, 13, 700, SOFT, "padding: 0 4px"), k.seg([(i, "") for i in items], on), gap=5) for t, items, on in (
-        ("Limit", ["2,500,000", n(ASKED), "4,000,000"], n(ASKED)), ("Days to pay", ["7 days", TERMS, "30 days"], TERMS), ("Why", ["Pays every 2 weeks", "Big order"], "Pays every 2 weeks"))], gap=9),
+        ("Limit", ["2,500,000", n(ASKED), "4,000,000"], n(ASKED)), ("Days to pay", ["7 days", TERMS, "30 days"], TERMS), ("Why", ["Pays every 2 weeks", "Big order"], "Pays every 2 weeks"))], gap=9),  # late (past the hold): no reason picked, the button says "Pick why" (ACC-015)
     k.dock(k.told("Ruth", "Credit asked", True), k.white_btn(ASKBTN)))
 
 # ---- states ---------------------------------------------------------------------------

@@ -7,7 +7,7 @@ import { firstWord, orderNo } from '../../../core/names.ts';
 import { dayOf, whenShort } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { MethodPicker } from '../../../ui/PayMethod.tsx';
-import { Slide } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { Tile, Told } from '../parts/glyph.tsx';
 import { ThenNow } from '../parts/hand.tsx';
 import type { Params } from '../shell/nav.ts';
@@ -57,7 +57,7 @@ function Give(p: { b: AccountsBooks; r: Refund }): JSX.Element {
         <div class="ow-a-today-over"><span><small>Refund</small><b>{`${firstWord(name)}${no ? ` · ${no}` : ''}`}</b></span><strong class="mono white">{fig(r.amount)}</strong></div>
         <MethodPicker navy value={(acc || '') as Account} onChange={setAcc} />
         {!stop && !err && <Told who={told} words="Refund given" navy />}
-        {stop ? <Slide key="stop" label={stop} state="blocked" onCommit={() => undefined} /> : <Slide key="go" label={err ? 'Try again' : 'Give refund'} sendWord="Sending" onCommit={commit} />}
+        {stop ? <MoneySlide key="stop" label={stop} state="blocked" onCommit={() => undefined} /> : <MoneySlide key="go" label={err ? 'Try again' : 'Give refund'} sendWord="Sending" onCommit={commit} />}
       </>
     )}>
       {acc && !low && <div class="ow-a-today-pair"><ThenNow account={acc} was={h.split[acc]} now={h.split[acc] - r.amount} /></div>}

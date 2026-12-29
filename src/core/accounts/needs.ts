@@ -118,7 +118,7 @@ export function doneToday(b: AccountsBooks, now: Ms): Done[] {
   b.sent.filter((s) => on(s.at) && s.by === me).forEach((s) => put(s.at, s.kind === 'bill' ? 'Bill sent' : 'Statement sent'));
   b.paymentAsks.filter((a) => on(a.decidedAt) && a.decidedBy === me).forEach((a) => put(a.decidedAt as number, a.status === 'done' ? 'Corrected' : 'Kept as it was', null, first(a.by)));
   b.trips.forEach((t) => {
-    if (on(t.givenAt)) put(t.givenAt as number, 'Gave', null, first(t.who));
+    if (on(t.givenAt)) put(t.givenAt as number, 'Gave', t.given, first(t.who), true);
     if (on(t.countedAt)) { const x = tripBack(t); put(t.countedAt as number, `Counted · ${gapWord((t.counted || 0) - x.back).replace('Agrees', 'agrees')}`, -x.paid, first(t.who)); }
   });
   b.bills.filter((x) => on(x.recordedAt) && x.recordedBy === me).forEach((x) => put(x.recordedAt as number, 'Bill recorded', null, first((b.members.find((m) => m.role === 'buyer') || { id: null }).id)));

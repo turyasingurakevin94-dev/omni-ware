@@ -1,6 +1,6 @@
 /*
- * The + as it opens (Plus p1): every kind at the top, the last cost already picked with its note and account, the
- * keypad and the slide under the thumb. More turns the page into every Out kind; the dock does not move.
+ * The + as it opens (Plus p1): every kind at the top, the last cost's kind and account already picked, its
+ * note offered beside the pen (a tap takes it; it is never filled in by itself, ACC-008), the keypad and the slide under the thumb. More turns the page into every Out kind; the dock does not move.
  * Customer, Loan, Asset sold, Asset and the moves go to their own face (the other files here).
  */
 import type { JSX } from 'preact';
@@ -47,23 +47,28 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
   const [editing, setEditing] = useState(false);
 
   const k = id ? kindOf(id) as Kind : null, out = !!k && k.group === 'out', was = k ? lastOf(b, k) : null;
-  const note = k && out ? notes[k.id] ?? (was ? was.note : '') : '', account = picked || (was ? was.account : out ? 'cash' : 'bank'), amount = Number(typed) || 0;
+  const noted = !!k && (out || k.id === 'otherIn'), note = k && noted ? notes[k.id] ?? '' : '', offer = was && was.note && !note ? was.note : '', account = picked || (was ? was.account : out ? 'cash' : 'bank'), amount = Number(typed) || 0;
   const send = useSend('plus', JSON.stringify([id, amount, account, note]));
   const lock = !k ? 'Pick a kind' : !amount ? 'Type the amount' : out && amount > split[account] ? `${ACCOUNT_WORD[account]} has only ${money(split[account])}` : null;
   const pick = (x: Kind) => { setEditing(false); if (stays(x)) setId(x.id); else openKind(x); };
   const word = k ? k.word : '', seg = !!k && k.group === 'in';
   const go = () => send.go('book', [(k as Kind).book, amount, account, null, { category: (k as Kind).category, ...(note.trim() ? { note: note.trim() } : {}) }], `${word} · ${money(amount)}`);
-  /** A kind from behind More stands in More's place, ticked, once the page is folded again. */
+  /** A kind from behind More stands in the last tile's place, ticked, once the page is folded again: More always shows (ACC-009). */
   const folded = k && out && k.folded ? k : null;
 
+  const set = (v: string) => k && setNotes({ ...notes, [k.id]: v });
+  const noteLine = !noted ? undefined : editing ? <Note value={note} onChange={set} onDone={() => setEditing(false)} /> : (
+    <span class="ow-a-plus-notes">
+      <button type="button" class="ow-a-plus-note" aria-label={`Note: ${note || 'none'}, change`} onClick={() => setEditing(true)}><Mark name="pen" size={13} /><span>{note || 'Note'}</span></button>
+      {offer && <button type="button" class="ow-a-plus-note offer" aria-label={`Use the last note: ${offer}`} onClick={() => set(offer)}><span>{offer}</span></button>}
+    </span>
+  );
   return (
     <Sheet label="Money in, out or moved" failed={send.failed} zero={!amount} class="kinds" dock={(
       <>
         {k && out
-          ? <DockTotal name={editing ? undefined : word} value={amount ? -amount : 0} sub={editing
-            ? <Note value={note} onChange={(v) => setNotes({ ...notes, [k.id]: v })} onDone={() => setEditing(false)} />
-            : <button type="button" class="ow-a-plus-note" aria-label={`Note: ${note || 'none'}, change`} onClick={() => setEditing(true)}><Mark name="pen" size={13} /><span>{note || 'Note'}</span></button>} />
-          : <DockTotal name={k ? 'Other' : 'Pick a kind'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} />}
+          ? <DockTotal name={editing ? undefined : word} value={amount ? -amount : 0} sub={noteLine} />
+          : <DockTotal name={editing ? undefined : k ? 'Other' : 'Pick a kind'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} sub={noteLine} />}
         {seg && <Seg<KindId> navy label="Whose money" value={id} onChange={setId} items={[{ id: 'otherIn', word: 'Other' }, { id: 'ownerIn', word: 'Owner puts in', icon: 'person' }]} />}
         {k && <AccountPicker value={account} onChange={setPicked} was={split} after={amount ? (a) => split[a] + (out ? -amount : amount) : undefined} />}
         {k && <Keys value={typed} onChange={setTyped} />}
@@ -77,8 +82,8 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
           <>
             <section><SectionHead title="In" /><div class="ow-a-plus-4">{IN_TILES.map((x) => <KindTile key={x.id} kind={x} on={x.id === id || (x.id === 'otherIn' && id === 'ownerIn')} onTap={() => pick(x)} />)}</div></section>
             <section><SectionHead title="Out" /><div class="ow-a-plus-4">
-              {OUT_FIRST.map((x) => <KindTile key={x.id} kind={x} on={x.id === id} onTap={() => pick(x)} />)}
-              {folded ? <KindTile kind={folded} on onTap={() => setMore(true)} /> : <FoldTile word="More" onTap={() => setMore(true)} />}
+              {(folded ? [...OUT_FIRST.slice(0, -1), folded] : OUT_FIRST).map((x) => <KindTile key={x.id} kind={x} on={x.id === id} onTap={() => pick(x)} />)}
+              <FoldTile word="More" onTap={() => setMore(true)} />
             </div></section>
             <section><SectionHead title="Move" /><div class="ow-a-plus-3">{MOVES.map((x) => <KindTile key={x.id} kind={x} onTap={() => pick(x)} />)}</div></section>
           </>

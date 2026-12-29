@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WriteName } from '../../../core/accounts/source.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
-import { Slide } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, type MarkName, type TileTone } from '../parts/glyph.tsx';
@@ -81,7 +81,7 @@ export function useSend(slot: string, sig: string): Send {
 
 /** The slide at the dock's foot: grey with what is missing, its own words, or "Try again" after a failure. */
 export function Commit(p: { send: Send; lock: string | null; label: string; go: () => Promise<void> }): JSX.Element {
-  return <Slide label={p.lock || (p.send.failed ? 'Try again' : p.label)} state={p.lock ? 'blocked' : 'ready'} sendWord="Sending" onCommit={p.go} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />;
+  return <MoneySlide label={p.lock || (p.send.failed ? 'Try again' : p.label)} state={p.lock ? 'blocked' : 'ready'} sendWord="Sending" onCommit={p.go} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />;
 }
 
 /** Two or three ways, one picked. navy: inside the dock. */

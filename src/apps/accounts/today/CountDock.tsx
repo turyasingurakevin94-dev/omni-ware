@@ -5,7 +5,8 @@
 import type { JSX } from 'preact';
 import { gapWord } from '../../../core/accounts/count.ts';
 import { fig } from '../../../ui/Money.tsx';
-import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
+import { type SlideProps } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { CountField } from '../parts/count.tsx';
 import { Mark } from '../parts/glyph.tsx';
@@ -39,7 +40,7 @@ export function CountDock(p: CountDockProps): JSX.Element {
         : <CountField label={p.label} value={v} square><Pill tone="ghost" icon="pen" on={() => p.onType('')}>Differs</Pill></CountField>}
       {typing && <Keys value={p.typed || ''} onChange={p.onType} />}
       {!empty && !p.err && p.told}
-      <Slide key={slide.state || 'ready'} {...slide} />
+      <MoneySlide key={slide.state || 'ready'} {...slide} />
     </>
   );
 }

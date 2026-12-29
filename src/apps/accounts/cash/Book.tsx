@@ -5,20 +5,20 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { bookRows, rowsSum } from '../../../core/accounts/book.ts';
-import { backNow, dayMoney, handOn, heldBy, hours, isClosed, linesOn, openingOf, sumOf, week } from '../../../core/accounts/hand.ts';
+import { backNow, dayMoney, handOn, heldBy, hours, isClosed, linesOn, openingOf, notClosed, sumOf } from '../../../core/accounts/hand.ts';
 import { ACCOUNTS, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { Days, HourBars } from '../parts/book.tsx';
+import { HourBars } from '../parts/book.tsx';
 import { Mark } from '../parts/glyph.tsx';
 import { AccountTiles, WithBuyer } from '../parts/hand.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, online } from '../shell/store.ts';
 import { Line } from './Line.tsx';
-import { Pill, pickDay, SayCard } from './parts.tsx';
+import { Pill, pickDay, SayCard, Strip } from './parts.tsx';
 import { COUNT_FROM, hourOf, newShop } from './rules.ts';
 
 /** How many lines show before "Earlier" (round 4: three). */
@@ -50,10 +50,10 @@ function Day(p: { b: AccountsBooks; params: Params }): JSX.Element {
           <span><h1>Cash book</h1><small>{dayLabel(day)}<i class={cx(!online.value && 'off')}>{online.value ? 'Live' : 'No signal'}</i></small></span>
           <button type="button" class="ow-a-cash-me" aria-label={`${firstWord(b.me.name)}, your page`} onClick={() => nav.push('today/you')}><span>{b.me.initials}</span></button>
         </div>
-        <Days days={week(b, day, today)} on={day} onPick={(d) => { if (d !== day || closed) pickDay(b, d, 'book'); }} />
+        <Strip b={b} day={day} onPick={(d) => { if (d !== day || closed) pickDay(b, d, 'book'); }} />
         <div class="ow-a-cash-hand">
           <span><small>In hand</small><b class="mono"><i>UGX</i>{fig(hand.total)}</b></span>
-          {closed ? <Pill ghost icon="check" on={() => nav.push('cash/closed', { day })}>Closed</Pill> : !first && <Pill ghost icon="scale" on={() => nav.push('cash/close', { day })}>Count</Pill>}
+          {closed ? <Pill ghost icon="check" on={() => nav.push('cash/closed', { day })}>Closed</Pill> : !first && (day === today || notClosed(b, today).includes(day)) && <Pill ghost icon="scale" on={() => nav.push('cash/close', { day })}>Count</Pill>}
         </div>
         <AccountTiles v={hand.split} on={account} onPick={(a) => { setAccount(a); setOpen(null); }} />
         {heldBy(hand.trips).map((x) => <WithBuyer key={x.who} held={x} members={b.members} today={today} onTap={backNow(x.open) ? () => nav.push('today/trip', { trip: x.open.id }) : undefined} />)}

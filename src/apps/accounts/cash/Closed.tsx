@@ -1,6 +1,6 @@
 /*
- * A closed day. Right after the close (Cash p3): what was counted, the sums on a tap, and the picture of who owes for
- * Sales. From the days strip (`again`): the same day locked, with the one slide that opens it again.
+ * A closed day (Cash p3, p4's own): one page, however it is reached. Params: `just`, right after the close (the big
+ * total and the X); `again`, she came to open it, so the slide is out already.
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -10,7 +10,7 @@ import { ACCOUNTS, ACCOUNT_WORD, type AccountsBooks } from '../../../core/accoun
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
-import { FaceStack } from '../../../ui/Avatar.tsx';
+import { Avatar, FaceStack } from '../../../ui/Avatar.tsx';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -21,11 +21,11 @@ import { ACCOUNT_ICON, Mark, Tile, Told } from '../parts/glyph.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, online, retry, slideNow, waitingFor } from '../shell/store.ts';
-import { ClosedCard, DayHero, hint, ownerName, Pill, SayCard, whyNot } from './parts.tsx';
+import { ClosedCard, DayHero, hint, ownerName, whyNot } from './parts.tsx';
 import { byMoney, oweLine, owePicture, oweText } from './picture.ts';
 import { Say } from '../parts/say.tsx';
 import { pad } from '../parts/when.ts';
-import { closedDay, proof, type ClosedDay } from './rules.ts';
+import { closedDay, outAtCount, proof, type ClosedDay } from './rules.ts';
 import './closed.css';
 
 /** The days whose picture has gone, while the app is open. */
@@ -34,16 +34,14 @@ const sentOn = signal<Record<Day, boolean>>({});
 export function Closed(p: { params: Params }): JSX.Element {
   const b = books.value;
   if (!b) return <Loading />;
-  const day = p.params.day ? String(p.params.day) : dayOf(now.value), c = closedDay(b, day);
-  if (p.params.again) return <Again b={b} day={day} c={c} />;
-  if (c) return <Done b={b} c={c} />;
-  // Only a closed day has a picture.
-  return (
-    <main class="ow-a-cash">
-      <DayHero b={b} day={day} chip={<span class="ax-chip warn"><Mark name="clock" size={13} />Not closed</span>} />
-      <div class="ow-a-cash-body"><SayCard icon="camera" tone="plain" title="No picture yet" sub="Not closed" act={<Pill on={() => nav.replace('cash/close', { day })}>Count</Pill>} /></div>
-    </main>
-  );
+  const today = dayOf(now.value), day = p.params.day ? String(p.params.day) : today, c = closedDay(b, day);
+  if (!c) return <ToCount day={day} />;
+  return day === today ? <Today key={day} b={b} c={c} just={!!p.params.just} again={!!p.params.again} /> : <Shut key={day} b={b} c={c} pic={null} />;
+}
+/** Not closed (or opened again just now): its count. */
+function ToCount(p: { day: Day }): JSX.Element {
+  useEffect(() => { nav.replace('cash/close', { day: p.day }); }, []);
+  return <Loading />;
 }
 
 function Sums(p: { b: AccountsBooks; c: ClosedDay }): JSX.Element {
@@ -89,73 +87,88 @@ function usePicture(b: AccountsBooks, day: Day) {
   return { ws, line, drawing: !file && !failed, busy, failed, sent: !!sentOn.value[day], send };
 }
 
-function Done(p: { b: AccountsBooks; c: ClosedDay }): JSX.Element {
-  const { b, c } = p, pic = usePicture(b, c.day), foot = useRef<HTMLDivElement>(null);
+type Pic = ReturnType<typeof usePicture>;
+const Today = (p: { b: AccountsBooks; c: ClosedDay; just: boolean; again: boolean }): JSX.Element => <Shut {...p} pic={usePicture(p.b, p.c.day)} />;
+
+/**
+ * One closed day, however it was reached (ACC-012): what was counted, the cash that was out with the Buyer, the sums.
+ * Today's sends who owes, and "Open again" puts the slide in the button's place; an earlier day has the slide alone.
+ */
+function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boolean; again?: boolean }): JSX.Element {
+  const { b, c, pic } = p, foot = useRef<HTMLDivElement>(null), [asked, setAsked] = useState(!pic || !!p.again);
   useDockHeight(foot, true);
-  const sales = b.members.filter((m) => m.role === 'sales'), names = sales.slice(0, 3).map((m) => firstWord(m.name)).join(', '), most = Math.max(1, ...pic.ws.map((w) => w.owes)), off = !online.value;
+  const kept = waitingFor('openDay', (a) => a[0] === c.day), opening = asked || !!kept;
+  const sales = b.members.filter((m) => m.role === 'sales'), names = sales.slice(0, 3).map((m) => firstWord(m.name)).join(', ');
+  const out = outAtCount(b, c.day);
   return (
     <main class="ow-a-cash docked">
-      <header class="ow-a-cash-hero ow-a-cash-done">
-        <div class="ow-a-cash-strip">
-          <span aria-hidden="true" class="ow-a-cash-badge"><Icon name="check" size={28} stroke={2.8} /></span>
-          <span class="ow-a-cash-say"><h1>Closed</h1><small class="mono">{dayLabel(c.day)} · {pad(c.at)}</small></span>
-          <button type="button" class="ow-a-cash-round" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} stroke={2} /></button>
-        </div>
-        <span class="ow-a-cash-total"><small>Counted</small><b class="mono"><i>UGX</i>{fig(c.total)}</b></span>
-        <Told who={ownerName(b)} words="in the log" eye navy done />
-      </header>
+      {p.just ? (
+        <header class="ow-a-cash-hero ow-a-cash-done">
+          <div class="ow-a-cash-strip">
+            <span aria-hidden="true" class="ow-a-cash-badge"><Icon name="check" size={28} stroke={2.8} /></span>
+            <span class="ow-a-cash-say"><h1>Closed</h1><small class="mono">{dayLabel(c.day)} · {pad(c.at)}</small></span>
+            <button type="button" class="ow-a-cash-round" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} stroke={2} /></button>
+          </div>
+          <span class="ow-a-cash-total"><small>Counted</small><b class="mono"><i>UGX</i>{fig(c.total)}</b></span>
+          <Told who={ownerName(b)} words="in the log" eye navy done />
+        </header>
+      ) : <DayHero b={b} day={c.day} chip={<span class="ax-chip good"><Mark name="check" size={13} />Closed</span>} />}
       <div class="ow-a-cash-body">
+        {!p.just && <ClosedCard c={c} on={() => { nav.tab('cash'); nav.replace('cash', { day: c.day }); }} />}
         <section class="ow-a-cash-card ow-a-cash-accts">
           {ACCOUNTS.map((a) => <div key={a}><Tile what={ACCOUNT_ICON[a]} /><span><small>{ACCOUNT_WORD[a]}</small><b class="mono">{fig(c.counted[a])}</b></span><GapChip gap={c.gap[a]} /></div>)}
+          {out.map((x) => <div key={x.word} class="out">{x.m ? <Avatar initials={x.m.initials} tint={x.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><small>{x.word}</small><b class="mono">{fig(x.given)}</b></span><small>Not in the count</small></div>)}
         </section>
+        {pic && !kept && (
+          <button type="button" class="ow-a-cash-card ow-a-cash-reopen" aria-expanded={asked} onClick={() => setAsked(!asked)}><Tile what={asked ? 'send' : 'lock'} size={32} /><b>{asked ? 'Send who owes' : 'Open again'}</b><Mark name="chevron-right" size={16} /></button>
+        )}
         <Sums b={b} c={c} />
-        <section class="ow-a-cash-card ow-a-cash-pics">
-          {sales.length > 0 && <FaceStack faces={sales} size={32} ground="#FFFFFF" />}
-          <span class="ow-a-cash-say"><b>{names || 'Sales'}</b><small class="mono">{pic.line}</small></span>
-          {pic.sent ? <span class="ax-chip good"><Mark name="check" size={13} />Sent</span> : pic.drawing ? <span class="ow-spin" aria-label="Drawing" />
-            : <span aria-hidden="true" class="ow-a-cash-thumb"><i />{byMoney(pic.ws).slice(0, 5).map((w) => <b key={w.c.id} style={{ width: `${Math.max(3, Math.round((w.owes / most) * 38))}px` }} />)}</span>}
-        </section>
+        {pic && (
+          <section class="ow-a-cash-card ow-a-cash-pics">
+            {sales.length > 0 && <FaceStack faces={sales} size={32} ground="#FFFFFF" />}
+            <span class="ow-a-cash-say"><b>{names || 'Sales'}</b><small class="mono">{pic.line}</small></span>
+            <Thumb pic={pic} />
+          </section>
+        )}
       </div>
-      <div ref={foot} class="ow-dockwrap">
-        <div class="ow-dock tight">
-          {off && !pic.sent ? <Say title="Not sent yet" sub="Kept on this phone" /> : pic.failed && <Say bad title="Not sent" sub="WhatsApp did not open" />}
-          {pic.sent ? <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>
-            : off ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="offline" size={18} />Waiting for signal</button>
-              : pic.drawing ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="whatsapp" size={18} />Drawing the picture</button>
-                : pic.busy ? <button type="button" class="ow-a-cash-white busy" disabled><span class="ow-spin" />Sending</button>
-                  : <button type="button" class="ow-a-cash-white" onClick={() => { void pic.send(); }}><Mark name={pic.failed ? 'retry' : 'whatsapp'} size={18} />{pic.failed ? 'Try again' : 'Send who owes'}</button>}
-        </div>
-      </div>
+      <div ref={foot} class="ow-dockwrap"><div class="ow-dock tight">{opening || !pic ? <OpenAgain day={c.day} /> : <SendDock pic={pic} />}</div></div>
     </main>
   );
 }
 
-/** The day locked, and the slide that opens it again. Then it reads Not closed, on its count. */
-function Again(p: { b: AccountsBooks; day: Day; c: ClosedDay | null }): JSX.Element {
-  const { b, day, c } = p, foot = useRef<HTMLDivElement>(null), [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
-  useDockHeight(foot, true);
-  useEffect(() => { if (!c) nav.replace('cash/close', { day }); }, [!c]);
+function Thumb(p: { pic: Pic }): JSX.Element {
+  const { pic } = p, most = Math.max(1, ...pic.ws.map((w) => w.owes));
+  if (pic.sent) return <span class="ax-chip good"><Mark name="check" size={13} />Sent</span>;
+  if (pic.drawing) return <span class="ow-spin" aria-label="Drawing" />;
+  return <span aria-hidden="true" class="ow-a-cash-thumb"><i />{byMoney(pic.ws).slice(0, 5).map((w) => <b key={w.c.id} style={{ width: `${Math.max(3, Math.round((w.owes / most) * 38))}px` }} />)}</span>;
+}
+
+function SendDock(p: { pic: Pic }): JSX.Element {
+  const { pic } = p, off = !online.value;
+  return (
+    <>
+      {off && !pic.sent ? <Say title="Not sent yet" sub="Kept on this phone" /> : pic.failed && <Say bad title="Not sent" sub="WhatsApp did not open" />}
+      {pic.sent ? <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>
+        : off ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="offline" size={18} />Waiting for signal</button>
+          : pic.drawing ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="whatsapp" size={18} />Drawing the picture</button>
+            : pic.busy ? <button type="button" class="ow-a-cash-white busy" disabled><span class="ow-spin" />Sending</button>
+              : <button type="button" class="ow-a-cash-white" onClick={() => { void pic.send(); }}><Mark name={pic.failed ? 'retry' : 'whatsapp'} size={18} />{pic.failed ? 'Try again' : 'Send who owes'}</button>}
+    </>
+  );
+}
+
+/** The one slide that opens the day again. Then it reads Not closed, on its count. */
+function OpenAgain(p: { day: Day }): JSX.Element {
+  const { day } = p, [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
   const kept = waitingFor('openDay', (a) => a[0] === day), waits = !!kept && kept.state !== 'refused', failed = error || (kept && kept.state === 'refused' ? kept.reason : null);
   const open = async () => {
     setBusy(true); setError(null);
     try { if (kept) await retry(kept.id); else await slideNow('open:' + day, 'openDay', day); } catch (e) { setError(whyNot(e, 'No answer · nothing changed')); } finally { setBusy(false); }
   };
-  if (!c) return <Loading />;
   return (
-    <main class="ow-a-cash docked">
-      <DayHero b={b} day={day} chip={<span class="ax-chip good"><Mark name="check" size={13} />Closed</span>} />
-      <div class="ow-a-cash-body">
-        <ClosedCard c={c} on={() => { nav.tab('cash'); nav.replace('cash', { day }); }} />
-        <section class="ow-a-cash-card ow-a-cash-ticks">
-          {ACCOUNTS.map((a) => <div key={a}><Tile what={ACCOUNT_ICON[a]} size={32} /><b>{ACCOUNT_WORD[a]}</b><span class="mono">{fig(c.counted[a])}</span>{c.gap[a] ? <GapChip gap={c.gap[a]} /> : <Mark name="check" size={16} stroke={2.6} />}</div>)}
-        </section>
-      </div>
-      <div ref={foot} class="ow-dockwrap">
-        <div class="ow-dock tight">
-          {waits && kept ? <Say title="Not sent yet" sub="Kept on this phone" at={pad(kept.at)} /> : failed && <Say bad title="Not opened" sub={failed} />}
-          <Slide label={failed ? 'Try again' : `Open ${dayLabel(day)} again`} onCommit={open} onHint={hint} state={busy ? 'sending' : 'ready'} sendWord="Sending" lock={waits ? { icon: 'offline', label: 'Waiting for signal' } : undefined} />
-        </div>
-      </div>
-    </main>
+    <>
+      {waits && kept ? <Say title="Not sent yet" sub="Kept on this phone" at={pad(kept.at)} /> : failed && <Say bad title="Not opened" sub={failed} />}
+      <Slide label={failed ? 'Try again' : `Open ${dayLabel(day)} again`} onCommit={open} onHint={hint} state={busy ? 'sending' : 'ready'} sendWord="Sending" lock={waits ? { icon: 'offline', label: 'Waiting for signal' } : undefined} />
+    </>
   );
 }

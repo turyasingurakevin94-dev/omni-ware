@@ -50,6 +50,14 @@ def days(on, marks):
     return f'<div style="display: flex; gap: 6px">{out}</div>'
 
 
+def strip_earlier(names, on=None):
+    """Earlier days (ACC-005): five days between two arrows, ending on the last day used before the page to its right."""
+    arrow = lambda i, w: f'<button type="button" aria-label="{w} days" style="flex: 0 1 44px; height: 58px; border: 0; padding: 0; background: none; color: {ON}; display: flex; align-items: center; justify-content: center">{ic(i, 20, 2)}</button>'
+    cell = lambda w, d: (f'<button type="button" aria-label="{w} {d} Oct, Closed" style="flex: 1; min-width: 0; height: 58px; border: 0; padding: 0; border-radius: 12px; background: rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">'
+                         f'{txt(w, 12, 600, ON, "line-height: 14px")}{mono(d, 15, 600, "#fff", "line-height: 18px")}<span style="height: 12px; display: flex; align-items: center">{ic("check", 12, 3, MINT)}</span></button>')
+    return f'<div style="display: flex; gap: 6px">{arrow("back", "Earlier")}{"".join(cell(w, d) for w, d in names)}{arrow("chev", "Later")}</div>'
+
+
 def acct_tiles(vals):
     """Account tiles (hero): Cash, Mobile, Bank. A tap keeps only that account's lines."""
     out = "".join(f'<button type="button" style="flex: 1; min-width: 0; height: 62px; border: 0; border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; padding: 0 10px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px">'
@@ -227,10 +235,13 @@ def acct_row(a, count, g):
 
 
 BADGE = f'<span aria-hidden="true" style="width: 56px; height: 56px; flex: none; border-radius: 16px; background: {MINT}; color: {NAVY}; box-shadow: 0 0 0 5px rgba(111,220,176,.22); display: flex; align-items: center; justify-content: center">{ic("check", 28, 2.8)}</span>'
+def reopen(): return card(row(k.tile("lock", "plain", 32), txt("Open again", 15, 700, INK, "flex: 1"), ic("chev", 16, 2, SOFT), gap=12), pad="9px 12px")
+
+
 p3 = k.phone(
     k.hero(row(BADGE, grow(txt("Closed", 26, 700, "#fff", "letter-spacing: -.01em"), mono("Sat 17 Oct · 18:12", 13, 500, ON), gap=3), k.round_btn("x", "dark"), gap=16),
            col(k.over("Counted"), k.big(n(tot), 40), gap=2), k.sees("Joseph", LOG, True, True)),
-    k.body(k.rows_card([acct_row(a, day.COUNT[a], GAP if a == "cash" else 0) for a in A]).replace("padding: 10px 12px", "padding: 13px 12px"),
+    k.body(k.rows_card([acct_row(a, day.COUNT[a], GAP if a == "cash" else 0) for a in A]).replace("padding: 10px 12px", "padding: 13px 12px"), reopen(),
            card(row(txt("The sums", 15, 700), grow(), mono(f"{n(sum(day.OPEN.values()))} → {n(tot)}", 12, 500, SOFT), ic("chev", 16, 2, SOFT), extra="justify-content: space-between; min-height: 44px"), pad="0 14px"), pics()),
     k.dock(k.white_btn("Send who owes", "whats")))
 
@@ -328,14 +339,17 @@ r_out = piece(f"2 · Counting while Denis is out · {OUTT}", k.body(card(
 r_sums = piece("3 · The sums, opened · 18:12", k.body(card(row(txt("The sums", 15, 700), grow(), mono(f"{n(sum(day.OPEN.values()))} → {n(tot)}", 12, 500, SOFT), ic("down", 18, 2, SOFT), extra="justify-content: space-between; min-height: 32px"), TB, extra="display: flex; flex-direction: column; gap: 6px"), pad="14px"), note="one tap, only when she wants the proof")
 r_again = piece("4 · Open a closed day again", k.body(closed_day("Thu 15 Oct", sum(THU.values()), "Closed 18:09", txt("Agrees", 12, 700, GOOD)).replace(ic("chev", 16, 2, SOFT), ""), k.rows_card([row(k.tile(AI[a], "plain", 32), row(txt(day.ACC[a], 14, 600), mono(n(THU[a]), 15, 600), a="baseline", extra="flex: 1; justify-content: space-between"), ic("check", 16, 2.6, GOOD)) for a in A]),
     k.dock(k.slide("Open Thu 15 Oct again", icon="back2"), inline=True), pad="14px"), note="taps {} → {} · then it reads Not closed".format(*B("Open a closed day again")))
+r_early = piece("1 · Earlier days", f'<div style="background: {NAVY}; padding: 16px 20px">{strip_earlier([("Tue", 6), ("Wed", 7), ("Thu", 8), ("Fri", 9), ("Sat", 10)])}</div>', note="arrows only when there are more days")
+OUTC = 440_000
+r_out3 = piece("3 · Cash that was with the Buyer at the count", k.body(k.rows_card([acct_row("bank", day.COUNT["bank"], 0), row(k.av("DO", 40), grow(txt("With Denis", 13, 600, SOFT), mono(n(OUTC), 20, 600)), txt("Not in the count", 12, 600, SOFT), gap=12)]), pad="14px"), note="one Closed page, from every way in")
 r_first = piece("The first day", k.body(row(k.tile("calendar", "blue"), grow(txt("Opening balance", 16, 700), mono("Thu 1 Oct", 12, 500, FAINT)), gap=12),
     k.field("Cash", mono("1,000,000", 20, 600), "on", ic("cash", 20, 2, SOFT)), row(*[f'<div style="flex: 1; min-width: 0">{k.field(day.ACC[a], mono("0", 18, 600, FAINT), "dash", ic(AI[a], 18, 2, SOFT))}</div>' for a in ("momo", "bank")]), row(grow(), k.pill("Save", icon="check")), pad="14px"), note="taps {} → {} · once, for a new shop".format(*B("Opening balance")))
 scores = '<div style="width: 360px; min-height: 420px; box-sizing: border-box; background: #fff; border: 1px solid ' + LINE + '; border-radius: 16px; padding: 14px 16px"><!--SCORES--></div>'
 
 sect = lambda t, s: col(txt(t, 17, 700), s, gap=10)
 left = col(f'<div style="display: flex; gap: 40px">{phones}</div>', sect("The close · phones 2 and 4", S1), sect("Send who owes · phone 3", S2), sect("Correct a line · phone 1", S3), gap=26, extra="width: 1560px; flex: none")
-right = col(scores, r_denis, r_two, r_type, r_out, r_sums, r_again, r_first, gap=24, extra="width: 360px; flex: none; padding-top: 22px")
+right = col(scores, r_denis, r_two, r_type, r_out, r_sums, r_again, r_early, r_out3, r_first, gap=24, extra="width: 360px; flex: none; padding-top: 22px")
 J = ["Close the day, all agree", "Find and book a gap", "Send who owes to Sales", "Close a missed day", "Open a closed day again", "Correct a payment", "Opening balance"]
 top = k.ids("Comes in", [(1, "Paid"), (2, "Counter sale"), (18, "Cash back"), (26, "Not closed")], "in") + k.ids("Goes back", [(26, f"Closed · {gapped(GAP)}"), (27, "Corrected")], "out")
 if __name__ == "__main__":
-    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3104, top=top))
+    print(k.board("Cash", "Cash book", "accounts.html · tab 4 of 4 · Sat 17 Oct · mirrors Agent Money, Track, Receipt", f'<div style="display: flex; gap: 40px">{left}{right}</div>' + k.taps([(j, *B(j)) for j in J]), h=3560, top=top))
