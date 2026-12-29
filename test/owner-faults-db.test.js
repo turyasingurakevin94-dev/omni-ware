@@ -279,7 +279,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
   }
   same(await j(`select json_build_array((select count(*) from decision_log), (select count(*) from staff), (select count(*) from customers))`), seen, 'and nothing was written');
   const ours = [...new Set([...fs.readFileSync(mig('0203_owner_app.sql'), 'utf8').matchAll(/^create or replace function (\w+)\(/gm)].map((m) => m[1]))].filter((n) => !calls.some((c) => c.startsWith(n + '(')));
-  const fresh = ours.filter((n) => !spawnSync('grep', ['-rlE', `function (public\\.)?${n}\\(`, path.dirname(mig('x'))], { encoding: 'utf8' }).stdout.trim().split('\n').some((f) => !f.includes('0202_')));
+  const fresh = ours.filter((n) => !spawnSync('grep', ['-rlE', `function (public\\.)?${n}\\(`, path.dirname(mig('x'))], { encoding: 'utf8' }).stdout.trim().split('\n').some((f) => !f.includes('0203_owner')));
   // ow_log_is_mine: the reading policy of decision_log asks it, so a phone must be able to; it only says whether a line answers one's own.
   same(await j(`select coalesce(json_agg(p.proname), '[]') from pg_proc p where p.proname <> 'ow_log_is_mine' and p.pronamespace = 'public'::regnamespace and p.proname in (${fresh.map(lit)}) and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))`), [], `the ${fresh.length} inside ones can’t be called from a phone at all`);
 

@@ -797,6 +797,7 @@ with m(no, migration, kind, name, col) as (values
   ('0203', '0203_owner_app', 'function', 'owner_save_person', ''),
   ('0203', '0203_owner_app', 'function', 'ow_consign_owed', ''),
   ('0203', '0203_owner_app', 'function', 'ow_owner_check', ''),
+  ('0203', '0203_owner_app', 'function', 'ow_sup_open', ''),
   ('0203', '0203_owner_app', 'function', 'ow_delete_open', ''),
   ('0203', '0203_owner_app', 'function', 'ow_delete_rest', ''),
   ('0203', '0203_owner_app', 'function', 'delete_check', ''),

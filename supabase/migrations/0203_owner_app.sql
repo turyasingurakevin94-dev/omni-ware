@@ -1394,6 +1394,22 @@ language sql stable security definer set search_path = public as $$
 create or replace function ow_owner_check(p_ok boolean, p_words text, p_sub text) returns jsonb
 language sql immutable as $$ select jsonb_build_object('words', p_words, 'sub', p_sub, 'ok', p_ok) $$;
 
+-- The Supplier app's own tables come with 0199, which may go in after this one: where they are not there yet, nothing waits in them.
+create or replace function ow_sup_open(p_shop uuid, p_id text, p_what text) returns bigint
+language plpgsql stable security definer set search_path = public as $$
+declare n bigint := 0;
+begin
+  if p_what = 'supplier_questions' and to_regclass('public.supplier_questions') is not null then
+    execute $q$ select count(*) from supplier_questions a where a.shop_id = $1 and a.supplier_id = $2 and a.status = 'open' $q$ into n using p_shop, p_id;
+  elsif p_what = 'supplier_asks' and to_regclass('public.supplier_asks') is not null then
+    execute $q$ select count(*) from supplier_asks a where a.shop_id = $1 and a.supplier_id = $2 and a.off_at is null
+      and exists (select 1 from saved_quotes q where q.shop_id = $1 and q.id = a.order_id and not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled') $q$ into n using p_shop, p_id;
+  elsif p_what = 'supplier_asks_all' and to_regclass('public.supplier_asks') is not null then
+    execute $q$ select count(*) from supplier_asks a where a.shop_id = $1 and a.supplier_id = $2 $q$ into n using p_shop, p_id;
+  end if;
+  return n;
+end $$;
+
 -- Work still open on a customer, supplier or item: each stops the delete. Everything that names one by its id is in here or in ow_delete_rest.
 create or replace function ow_delete_open(p_shop uuid, p_kind text, p_id text) returns table (words text, sub text)
 language sql stable security definer set search_path = public as $$
@@ -1403,11 +1419,10 @@ language sql stable security definer set search_path = public as $$
         union all select 1 from payment_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent'
         union all select 1 from cancel_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent'
         union all select 1 from invoice_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent') x
-    union all select count(*), 'ask to them waits', 'asks to them wait', 'The Buyer asked' from supplier_asks a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.off_at is null
-        and exists (select 1 from saved_quotes q where q.shop_id = p_shop and q.id = a.order_id and not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled')
+    union all select ow_sup_open(p_shop, p_id, 'supplier_asks'), 'ask to them waits', 'asks to them wait', 'The Buyer asked' where p_kind = 'supplier'
     union all select count(*), 'word from them waits', 'words from them wait', 'In the supplier''s app' from (
         select 1 from supplier_proposals a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.status = 'pending'
-        union all select 1 from supplier_questions a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.status = 'open'
+        union all select 1 from generate_series(1, case when p_kind = 'supplier' then ow_sup_open(p_shop, p_id, 'supplier_questions') else 0 end)
         union all select 1 from supplier_answers a join saved_quotes q on q.shop_id = p_shop and q.id = a.order_id and not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled'
                    where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.folded_at is null) x
     union all select count(*), 'supplier''s price waits', 'suppliers'' prices wait', 'For Sourcing' from supplier_proposals a where p_kind = 'product' and a.shop_id = p_shop and a.product_id = p_id and a.status = 'pending'
@@ -1446,7 +1461,7 @@ language sql stable security definer set search_path = public as $$
         union all select 1 from stock_lots x where p_kind = 'product' and x.shop_id = p_shop and split_part(x.key, '::', 1) = p_id) x
     union all select count(*), 'statement sent', 'statements sent', false from statements_sent x where p_kind = 'customer' and x.shop_id = p_shop and x.customer_id = p_id
     union all select count(*), 'answered ask', 'answered asks', false from (select 1 from customer_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id
-        union all select 1 from supplier_asks a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id) x
+        union all select 1 from generate_series(1, case when p_kind = 'supplier' then ow_sup_open(p_shop, p_id, 'supplier_asks_all') else 0 end)) x
     union all select count(*), 'agent''s quote list with it', 'agents'' quote lists with it', false from solution_templates x where p_kind = 'product' and x.shop_id = p_shop
         and exists (select 1 from jsonb_array_elements(ow_owner_arr(x.line_items)) l where coalesce(l ->> 'productId', l ->> 'product_id') = p_id))
   select ow_count(o.n) || ' ' || case when o.n = 1 then o.one else o.many end, o.goes from o where o.n > 0 $$;
@@ -1643,7 +1658,7 @@ declare
   own constant text[] := array['owner_log_days', 'owner_step_in', 'owner_set_task', 'owner_set_preset', 'owner_set_goal', 'owner_save_person', 'delete_check', 'delete_for_good', 'decide_payment_ask', 'ow_log_is_mine'];
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
-             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_count', 'ow_delete_open', 'ow_delete_rest', 'ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
+             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_count', 'ow_delete_open', 'ow_sup_open', 'ow_delete_rest', 'ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
                   'ow_gap_words', 'ow_role_word', 'ow_task_word', 'ow_owner_word', 'ow_role_who', 'ow_own_log', 'ow_acts', 'ow_acts_read', 'ow_set_limit', 'ow_consign_owed', 'ow_orders_stuck', 'ow_owner_digest')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.proname = any (own) then execute format('grant execute on function %s to authenticated', f.sig); end if;
