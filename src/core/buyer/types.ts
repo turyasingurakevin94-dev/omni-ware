@@ -229,6 +229,8 @@ export interface BuyerBooks {
   trip: Trip | null;
   /** Today's round handed in, when the trip above is another (the plan of what is left): its check-in stays seen. */
   handedIn?: Trip | null;
+  /** Stops handed in since yesterday that the Store counted otherwise, the Buyer's reason not sent yet (rules.toExplain). */
+  differs?: { stop: Stop & { check: StopCheck }; backAt: Ms | null }[];
   /** What suppliers say is not right, oldest first. */
   questions?: Question[];
   /** When this copy was read. */

@@ -1,7 +1,8 @@
 /*
  * Today (board docs/canvas/buyer/Today.dc.html). One screen; the books decide what it shows:
  *
- *   said          first in Needs you: Not right, Short and New price from the suppliers' app (Said.tsx)
+ *   a count       Needs you, first: "Musa counted less" · 10 ≠ 9, Why? opens Tell Ruth why (until it is sent)
+ *   said          next: Not right, Short and New price from the suppliers' app (Said.tsx)
  *   to ask        Needs you: one row per supplier, every order together, the navy Ask pill
  *   asks out      Replies due: "Yes · same" on the row; late (30 min) → "Ask again"
  *   trip ready    every supplier asked and one said yes: Next move, the trip card (the red + starts it);
@@ -13,7 +14,7 @@
  * ("Grace sees  Found · 09:25") are on the screen.
  */
 import type { JSX } from 'preact';
-import { UNIT, answeredRows, askGroups, checking, jobs, lineRefs, replyRows } from '../../../core/buyer/rules.ts';
+import { UNIT, answeredRows, askGroups, checking, jobs, lineRefs, replyRows, toExplain } from '../../../core/buyer/rules.ts';
 import { priceJobs, shortOf } from '../../../core/buyer/said.ts';
 import { counted } from '../../../core/names.ts';
 import { whenShort } from '../../../core/time.ts';
@@ -25,7 +26,7 @@ import { nav } from '../shell/nav.ts';
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { AllClear, NextTrip, WaitingOn } from './Cards.tsx';
 import { Head } from './Head.tsx';
-import { AskRow, Chip, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees } from './Rows.tsx';
+import { AskRow, Chip, DiffersRow, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees } from './Rows.tsx';
 import { PriceRow, QuestionRow, ShortRow } from './Said.tsx';
 import { calm, sellersOf, tripReady, waitingOn } from './rules.ts';
 import { MoveTiles } from './Tiles.tsx';
@@ -101,6 +102,7 @@ export function Today(): JSX.Element {
             {nJobs > 0 ? (
               <>
                 <Sec title="Needs you" dot="on" meta={counted(nJobs, UNIT.needs)} />
+                {toExplain(b).map((x) => <DiffersRow key={`df-${x.stop.check.tripId}`} b={b} x={x} />)}
                 {(b.questions || []).map((q) => <QuestionRow key={`q-${q.id}`} b={b} q={q} />)}
                 {short.map((r) => <ShortRow key={`s-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {priceJobs(b).map((j) => <PriceRow key={j.key} b={b} j={j} />)}

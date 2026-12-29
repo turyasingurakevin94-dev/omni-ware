@@ -26,6 +26,7 @@ import { cx } from '../../../ui/util.tsx';
 import { act, now } from '../shell/store.ts';
 import { whenShort } from '../../../core/time.ts';
 import { openNotFound } from '../orders/NotFound.tsx';
+import { openYardNote } from '../trip/YardNote.tsx';
 import { askKept, askSupplier } from '../shell/ask.ts';
 import { KEPT, KEPT_TOAST, Waiting } from '../orders/parts.tsx';
 import { outBy } from '../../../core/buyer/said.ts';
@@ -179,6 +180,26 @@ export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element 
       </div>
       {seller && <div class="ow-b-today-sees"><Icon name="bell" size={14} stroke={2} />{`${firstName(seller)} sees: `}<b class="ow-b-today-nf-w">Needs a supplier</b></div>}
     </>
+  );
+}
+
+/** Needs you, first (canvas "Store count and Manager Today", BuyerNew, Kevin 29 Dec 2026): the Store counted a stop otherwise; Why? opens Tell Ruth why. */
+export function DiffersRow(p: { b: BuyerBooks; x: NonNullable<BuyerBooks['differs']>[number] }): JSX.Element {
+  const { stop, backAt } = p.x, l = stop.check.lines, one = l[0];
+  const by = p.b.team.find((m) => m.id === stop.check.by) || p.b.team.find((m) => m.role === 'store'), who = by ? firstName(by) : 'The Store';
+  const less = l.every((x) => x.yard < x.you), more = l.every((x) => x.yard > x.you);
+  const title = less ? `${who} counted less` : more ? `${who} counted more` : `${who}’s count differs`;
+  const sup = p.b.suppliers.find((s) => s.id === stop.supplierId);
+  return (
+    <div class="ow-b-today-row nf">
+      <IconTile tone="warn" icon="differs" />
+      <div class="ow-b-today-row-t">
+        <span class="ow-b-today-row-name">{title}</span>
+        <span class="mono ow-b-today-row-at" aria-label={l.length === 1 ? `${one.name}: you ${one.you}, ${who} ${one.yard}` : undefined}>
+          {l.length === 1 ? `${one.name} · ${one.you} ≠ ${one.yard}` : `${sup ? sup.name : 'The trip'} · ${l.length} items`}</span>
+      </div>
+      <button type="button" class="ow-b-today-pill" aria-label={`${title}: tell why`} onClick={() => openYardNote(p.b, stop, backAt)}>Why?</button>
+    </div>
   );
 }
 
