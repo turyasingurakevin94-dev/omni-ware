@@ -41,40 +41,42 @@ const DESK_ROLES = ["staff", "sales", "buyer", "store", "manager", "accounts", "
 // with no email address (docs/spec/04-screens-owner-data.md section 2, "Signing
 // in"; as careful as a supplier's own invite, 0199):
 //   - the owner only, not an admin: whoever holds the link is that person.
+//   - only into a login made here, for this shop: its address is one of ours,
+//     and nobody by that login is in another shop. An owner may write any
+//     user id they know beside a name of theirs (shop_members, staff), so
+//     being on this shop's team proves nothing about whose login it is.
+//   - never for an owner's or admin's login, in any shop.
 //   - one use, and it expires: both are the auth server's (Dashboard ->
 //     Authentication -> Email OTP expiry). A new link ends the one before.
-//   - never for an owner's or admin's login, nor for somebody who already
-//     signs in with their own password.
-//   - never written to the logs.
+//   - never written to the logs, here or on the way: the token is behind the
+//     # of the address, which a browser keeps to itself.
 // A person hired with no address gets a made-up one that nobody can receive
 // mail at (.invalid is reserved), so a new link is their way back in.
 // ---------------------------------------------------------------------
 const NO_MAIL = "@staff.omni-ware.invalid";
-const APP_URL: Record<string, string> = {
-  staff: WORKER_APP_URL, sales: ADMIN_APP_URL, buyer: BUYER_APP_URL, store: STORE_APP_URL,
-  manager: MANAGER_APP_URL, accounts: ACCOUNTS_APP_URL, sourcing: SOURCING_APP_URL,
-};
-// The link opens through staff-link, a function with no key of its own: a WhatsApp preview must not use it up.
+// The page that opens it (staff-link.html): one button, so a WhatsApp preview never uses the link up.
+const LINK_PAGE = Deno.env.get("STAFF_LINK_URL") || "https://omni-ware.vercel.app/staff-link.html";
 async function signInLink(admin: any, shopId: string, staffRow: any, memberRole: string): Promise<Response> {
   let address = "", kind = "invite";
   if (staffRow.user_id) {
-    const { data: member, error: memberErr } = await admin
-      .from("shop_members").select("role").eq("shop_id", shopId).eq("user_id", staffRow.user_id).maybeSingle();
-    if (memberErr) return json({ error: "It did not work. Try again", stage: "link_member" }, 500);
-    if (!member || !DESK_ROLES.includes(member.role)) return json({ error: "No link is made for this login" }, 403);
+    const no = () => json({ error: "No link is made for this login" }, 403);
+    // Every shop, not this one alone.
+    const { data: places, error: memberErr } = await admin.from("shop_members").select("shop_id, role").eq("user_id", staffRow.user_id);
+    const { data: names, error: nameErr } = await admin.from("staff").select("shop_id").eq("user_id", staffRow.user_id);
+    if (memberErr || nameErr) return json({ error: "It did not work. Try again", stage: "link_member" }, 500);
+    const here = (places || []).find((m: any) => m.shop_id === shopId);
+    if (!here || [...places, ...(names || [])].some((x: any) => x.shop_id !== shopId) || !places.every((m: any) => DESK_ROLES.includes(m.role))) return no();
     const { data: found, error: userErr } = await admin.auth.admin.getUserById(staffRow.user_id);
     if (userErr || !found?.user) return json({ error: "It did not work. Try again", stage: "link_user" }, 500);
     address = String(found.user.email || "");
-    if (!address.endsWith(NO_MAIL)) {
-      if (!address || found.user.last_sign_in_at) return json({ error: "They already sign in with their own password" }, 409);
-    } else if (found.user.last_sign_in_at || found.user.email_confirmed_at) kind = "magiclink";
-    memberRole = member.role;
+    if (!address.endsWith(NO_MAIL)) return json({ error: "They sign in with their own address and password" }, 409);
+    if (found.user.last_sign_in_at || found.user.email_confirmed_at) kind = "magiclink";
+    memberRole = here.role;
   } else {
     address = `${crypto.randomUUID().replace(/-/g, "")}${NO_MAIL}`;
   }
 
-  const app = APP_URL[memberRole] || WORKER_APP_URL;
-  const { data: made, error: linkErr } = await admin.auth.admin.generateLink({ type: kind, email: address, options: { redirectTo: app } });
+  const { data: made, error: linkErr } = await admin.auth.admin.generateLink({ type: kind, email: address });
   const token = made?.properties?.hashed_token, userId = made?.user?.id;
   if (linkErr || !token || !userId) {
     console.error("invite-worker: link not made", { stage: "generate_link", status: linkErr?.status });
@@ -97,7 +99,7 @@ async function signInLink(admin: any, shopId: string, staffRow: any, memberRole:
     }
   }
   console.log("invite-worker: link made", { shopId, staffId: staffRow.id, kind });
-  return json({ ok: true, userId, link: `${SUPABASE_URL}/functions/v1/staff-link?k=${kind}&a=${APP_URL[memberRole] ? memberRole : "staff"}&t=${encodeURIComponent(token)}` });
+  return json({ ok: true, userId, link: `${LINK_PAGE}#k=${kind}&a=${memberRole}&t=${encodeURIComponent(token)}` });
 }
 
 // The browser sends an OPTIONS preflight before the real POST (it carries

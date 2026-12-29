@@ -78,9 +78,25 @@ An act that was put back no longer stands out.
 
 `p_value` is the value as the role's own function takes it (`{wholesaleMarkupType, …}`, `{limit, terms}`, `{aim}`, `{perDay}`, `"held"` / `"planned"`) or a bare number, read as the figure on the screen: percent, limit, days, goal, prices.
 
-Refused by `delete_for_good`: a customer or supplier with money owed either way or an open order; an item on the shelf, on an open order, or on its way. Past orders keep the name they were written with.
+Refused by `delete_for_good`:
+- money: a customer or supplier who owes or is owed, or a commission in the books;
+- goods: an item on the shelf (the count or the lots, any kind of it) or on its way, a supplier's goods with us, a restock or a trip to them;
+- an open order that names it;
+- open work: an ask not answered (a customer's limit, payment, cancel or invoice; the Buyer's to a supplier; an agent's, the yard's or the website's about an item), an open follow-up, a supplier's answer or price nobody has taken, an agents' bonus that runs, an item Sourcing is finding, a shelf count or a damage report not decided.
 
-**Signing in:** `invite-worker` (edge function) answers `{link}`, a one-time link, when the owner (not an admin) asks (`link: true`); the phone opens WhatsApp with it. As careful as the supplier's invite (0199): one use, it expires, and a WhatsApp preview does not use it up. Someone hired this way has no address to sign in with, so a new link is their way back in; someone with their own password gets none. Until it is deployed, "Send link" says it needs the update.
+Each is an entry in `checks` with `ok: false`, only when there is one (`1 ask waits` / `For the Manager or Accounts`); the first gives `why`. `goes` names everything deleted with it (promises, old follow-ups, prices, agents' lists and pins, other names, prices at other shops, links to other items, ended bonuses, sign-ins). `stays` is history: past orders keep the name they were written with, so do bills, the stock book, statements and answered asks.
+
+An order can't newly name something deleted for good: `22023`, hint `OWGONE`, "Ggaba Stores 2 was deleted for good. Pick another." A delete waits under a second for an order being written, then answers `55P03`, "Someone is using it this moment. Try again."; an order never waits for another order.
+
+A step-in holds what it changes before it judges "changed since", and compares the figure that stands with the act's own: a change nobody logged reads "Somebody has changed it since".
+
+**Signing in:** `invite-worker` (edge function) answers `{link}`, a one-time link, when the owner (not an admin) asks (`link: true`); the phone opens WhatsApp with it.
+- It opens `staff-link.html` on the site: one button, `Sign in`. A preview, WhatsApp's or any other, spends nothing. The token is behind the `#`, so it is in no server's log; the tap gives it to the auth server by POST, then the page goes on to that role's app.
+- One use, and it expires. A used or old one says `This link was used, or is too old. Ask for a new one.`
+- Only for a login the shop's link made (its address is one of ours). Someone invited by email gets none, whether they came in or not: `They sign in with their own address and password` (409).
+- None for a login that is also in another shop, on its team or its staff list, nor for an owner's or admin's, in any shop: `No link is made for this login` (403).
+- Someone hired this way has no address to sign in with, so a new link is their way back in.
+- Until both are live (the page first, then the function), "Send link" says it needs the update.
 
 ## 3. The push `owner.changed` (0202)
 

@@ -26,17 +26,23 @@
 --   ow_owner_digest                                   0127   counts acts, new words, same job
 --   decide_payment_ask                                0130   writes its line (N7); nothing else changes
 -- NEW: owner_log_days, owner_set_goal, owner_save_person, delete_check, delete_for_good, ow_set_limit
---   (inside), and what they read: ow_acts, ow_act_*.
+--   (inside), and what they read: ow_acts, ow_act_*, ow_delete_*.
+-- AN ORDER that names, newly, a customer, supplier or item deleted for good is refused (22023, OWGONE), so a delete and an
+--   order written at the same moment can't miss each other. Nothing else about writing an order changes.
 -- PUSH: owner.changed, never to an owner. While the owner steps in, the role function's own
 --   push of the same change (goal.set, restock.held, restock.released, customer.changed) is not sent too.
 -- RIGHTS: none changes hands; no role_tasks row. A person may read the line that answers their own.
 --
 -- Needs 0197 and everything before it (its keys). Safe to run twice.
 --
+-- DO NOT RUN 0127 AGAIN AFTER THIS. It would put its old owner_step_in, owner_set_task and owner_set_preset back
+--   beside these, two of each, and the app's calls would fail as ambiguous; and the old evening summary with them.
+--   If it has been run, run this file once more: it drops the old three and puts its own back.
+--
 -- CHECK AFTERWARDS (read-only):
 --   select count(*) from pg_proc where proname in ('owner_step_in', 'owner_set_task', 'owner_set_preset',
 --     'ow_owner_digest', 'owner_log_days', 'owner_set_goal', 'owner_save_person', 'delete_check', 'delete_for_good');  -- 9
---   select count(*) from pg_trigger where tgname like '%\_ow\_owner\_%';                                              -- 11
+--   select count(*) from pg_trigger where tgname like '%\_ow\_owner\_%';                                              -- 12
 --   select jobname, schedule from cron.job where jobname = 'ow-owner-digest';                                         -- 0 * * * *
 --
 -- ROLLBACK: drop every trigger named like '%_ow_owner_%' and the policy "the answer to your own line"; drop
@@ -46,6 +52,12 @@
 
 alter table decision_log add column if not exists act_id uuid;
 create index if not exists decision_log_act_idx on decision_log (shop_id, act_id) where act_id is not null;
+-- What happened since to the same thing (a customer, an item, a number of the shop's).
+create index if not exists decision_log_ref_idx on decision_log (shop_id, (ref ->> 'table'), (ref ->> 'id'), at desc);
+-- What was deleted for good: a handful of rows, asked when an order names something new.
+create index if not exists decision_log_gone_idx on decision_log (shop_id, (ref ->> 'table'), (ref ->> 'id')) where task = 'delete.good';
+-- A customer's orders, newest first: whose customer they are (ow_taker, twice for every limit in the log) read every order.
+create index if not exists saved_quotes_customer_idx on saved_quotes (shop_id, (payload ->> 'customerId'), id desc);
 
 -- =====================================================================
 -- 1. WORDS: one place for each, used by the screen, the push and the summary
@@ -58,6 +70,10 @@ language sql immutable as $$ select case when jsonb_typeof(j) = 'array' then j e
 create or replace function ow_lc(p text) returns text
 language sql immutable as $$ select lower(left(p, 1)) || substr(p, 2) $$;
 
+-- A count as people read it: "1,200", "2.5".
+create or replace function ow_count(n numeric) returns text
+language sql immutable as $$ select case when n < 0 then '-' else '' end || to_char(trunc(abs(n)), 'FM999,999,999,999,990') || coalesce(substring(trim_scale(n)::text from '\.\d+$'), '') $$;
+
 create or replace function ow_mins_word(m numeric) returns text
 language sql immutable as $$
   select case when coalesce(m, 0) <= 0 then 'No limit'
@@ -67,13 +83,19 @@ language sql immutable as $$
 
 -- A markup, of a product or of the shop: "25%", "2,000", or the shop's. Of several, the one that differs from j2.
 create or replace function ow_markup_word(j jsonb, j2 jsonb default null) returns text
-language sql immutable as $$
-  select coalesce((select case when ow_num(j ->> (k || 'Value')) is null then 'Shop''s markup'
-                               when coalesce(j ->> (k || 'Type'), j2 ->> (k || 'Type'), 'percent') = 'fixed' then ow_money(ow_num(j ->> (k || 'Value')))
-                               else trim_scale(ow_num(j ->> (k || 'Value'))) || '%' end
-                     from unnest(array['wholesaleMarkup', 'retailMarkup', 'stockWholesaleMarkup', 'stockRetailMarkup', 'wholesale', 'retail']) with ordinality u(k, n)
-                    where j ? (k || 'Value') or j ? (k || 'Type')
-                    order by (j2 is not null and (j -> (k || 'Value') is distinct from j2 -> (k || 'Value') or j -> (k || 'Type') is distinct from j2 -> (k || 'Type'))) desc, n limit 1), 'Shop''s markup') $$;
+language plpgsql immutable as $$
+declare k text; pick text; v numeric;
+begin
+  foreach k in array array['wholesaleMarkup', 'retailMarkup', 'stockWholesaleMarkup', 'stockRetailMarkup', 'wholesale', 'retail'] loop
+    continue when not (j ? (k || 'Value') or j ? (k || 'Type'));
+    pick := coalesce(pick, k);
+    exit when j2 is null;
+    if j -> (k || 'Value') is distinct from j2 -> (k || 'Value') or j -> (k || 'Type') is distinct from j2 -> (k || 'Type') then pick := k; exit; end if;
+  end loop;
+  v := ow_num(j ->> (pick || 'Value'));
+  if v is null then return 'Shop''s markup'; end if;
+  return case when coalesce(j ->> (pick || 'Type'), j2 ->> (pick || 'Type'), 'percent') = 'fixed' then ow_money(v) else trim_scale(v) || '%' end;
+end $$;
 
 -- The stage whose limit changed.
 create or replace function ow_stage_changed(j jsonb, j2 jsonb) returns text
@@ -88,13 +110,15 @@ language sql immutable as $$
     when p_key = 'defaultMarkup' then ow_markup_word(j, j2)
     when p_key = 'creditHold' then case when j ->> 'on' = 'false' then 'Off' else trim_scale(ow_num(j ->> 'days')) || ' days' end
     when p_key = 'orderStageLimits' then ow_mins_word(ow_num(j ->> ow_stage_changed(j, j2)))
-    when p_key = 'priceReview' then trim_scale(ow_num(j ->> 'perDay'))::text end $$;
+    when p_key = 'priceReview' then ow_count(ow_num(j ->> 'perDay')) end $$;
 
 -- A limit: "Cash only", "3,000,000", "3,000,000 · 30 d" when the days changed too.
 create or replace function ow_limit_word(p_limit numeric, p_terms numeric, p_days boolean) returns text
-language sql immutable as $$
-  select case when p_limit is null and p_terms is null then 'Cash only' when p_limit is null then trim_scale(p_terms) || ' d'
-    else ow_money(p_limit) || case when p_days and p_terms is not null then ' · ' || trim_scale(p_terms) || ' d' else '' end end $$;
+language plpgsql immutable as $$
+begin
+  if p_limit is null then return case when p_terms is null then 'Cash only' else trim_scale(p_terms) || ' d' end; end if;
+  return ow_money(p_limit) || case when p_days and p_terms is not null then ' · ' || trim_scale(p_terms) || ' d' else '' end;
+end $$;
 
 -- A short or over, an account at a time: "5,000 short · 3,000 over".
 create or replace function ow_gap_words(p_gaps jsonb) returns text
@@ -194,6 +218,8 @@ declare
   dbefore jsonb;
   near timestamptz := now() - interval '2 minutes';
 begin
+  -- Which act a line is part of is worked out here, never taken from a phone: it could put a line behind another's.
+  new.act_id := null;
   begin
     -- Who (T9, T10): the login's own name and role, whatever the function wrote.
     if new."by" is not null then
@@ -276,9 +302,12 @@ begin
            and not exists (select 1 from decision_log y where y.shop_id = x.shop_id and y.act_id = x.act_id and y.task = 'credit.release')
          order by x.at desc limit 1;
       elsif new.task <> 'payment.edit' or tb = 'payment_asks' then
+        -- An ask said no to is a decision of its own; a second credit note is another act, whatever it put back on the shelf.
         select x.act_id, x.before into dact, dbefore from decision_log x
          where x.shop_id = new.shop_id and x.by = new."by" and x.at >= near and x.task = new.task and x.act_id is not null and x.steps_in is null
-           and (tb <> 'saved_quotes' or x.ref ->> 'table' <> 'saved_quotes')
+           and coalesce(new.after ->> 'status', '') <> 'declined' and coalesce(x.after ->> 'status', '') <> 'declined'
+           and (new.task <> 'credit_note.raise' or tb in ('invoice_asks', 'saved_quotes') and x.ref ->> 'table' in ('invoice_asks', 'saved_quotes'))
+           and not exists (select 1 from decision_log y where y.shop_id = x.shop_id and y.act_id = x.act_id and y.ref ->> 'table' = tb and tb <> 'stock_log')
            and (ow_act_order(x.shop_id, x.ref, x.what) = o or (tb = 'payment_asks' and x.ref ->> 'table' = 'cash_txns'
                 and x.ref ->> 'id' = (select a.cash_txn_id::text from payment_asks a where a.id = ow_uuid(new.ref ->> 'id'))))
          order by x.at desc limit 1;
@@ -629,7 +658,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare
   key text := l.ref ->> 'key';
   cur jsonb; want jsonb; back jsonb; word text; still boolean;
-  who text; whom uuid;
+  who text; whom uuid; aft jsonb;
   c customers%rowtype; n manager_notes%rowtype; st text;
 begin
   if k = 2 then
@@ -666,10 +695,17 @@ begin
 
   still := cur is not distinct from want;
   if not still then
-    -- Whose figure stands there now; the owner's own is no reason to stop.
-    select x.by into whom from decision_log x where x.shop_id = l.shop_id and x.id <> l.id and x.at >= l.at
-       and case when k = 19 then x.task = 'goal.set' and x.after -> 'goal' ->> 'who' = l.after -> 'goal' ->> 'who' else x.ref ->> 'table' = l.ref ->> 'table' and x.ref ->> 'id' = l.ref ->> 'id' and x.ref ->> 'key' is not distinct from key end
-     order by x.at desc, x.id desc limit 1;
+    -- Whose figure stands there now: the last line of the same decision (not of anything else about the same customer),
+    -- and only if that line's figure is the one that stands. The owner's own is no reason to stop.
+    if k = 19 then whom := ow_uuid(n.body ->> 'setBy');
+    else
+      select x.by, x.after into whom, aft from decision_log x where x.shop_id = l.shop_id and x.ref ->> 'table' = l.ref ->> 'table' and x.ref ->> 'id' = l.ref ->> 'id' and x.at >= l.at and x.id <> l.id
+         and (case when key is null then x.task = l.task else x.ref ->> 'key' = key end)
+         and (k <> 2 or exists (select 1 from jsonb_object_keys(case when jsonb_typeof(x.after) = 'object' then x.after else '{}' end) e where l.after ? e))
+       order by x.at desc, x.id desc limit 1;
+      if cur is distinct from (case k when 2 then (select jsonb_object_agg(e.key, coalesce(aft -> e.key, e.value)) from jsonb_each(l.after) e) when 3 then aft -> key when 5 then aft -> key when 32 then aft -> key -> 'perDay'
+           when 4 then jsonb_build_object('limit', aft -> 'credit_limit', 'terms', aft -> 'terms_days') else aft -> 'status' end) then whom := null; end if;
+    end if;
     if whom is null or whom is distinct from auth.uid() then
       who := coalesce(ow_who(l.shop_id, whom), 'Somebody');
       return jsonb_build_object('can', false, 'since', true, 'now', word, 'by', who, 'back', back, 'why', 'Changed since: now ' || ow_lc(word));
@@ -678,22 +714,32 @@ begin
   return jsonb_build_object('can', back is not null, 'now', word, 'back', back, 'why', case when back is null then case k when 19 then 'It is their first goal' else 'Nothing from before' end end);
 end $$;
 
--- Who hears it if the owner steps in: whoever decided it; the salesperson of a limit or a goal; the Buyer of a restock. Never an owner.
-create or replace function ow_act_heard(l decision_log, k int, p_order bigint, p_customer text) returns jsonb
+-- Everybody's name and role in this shop, read once for a whole log: {"<user id>": {"name", "role"}}, with the one Manager and the one of Sourcing.
+create or replace function ow_act_people(p_shop uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
-  select coalesce(jsonb_agg(jsonb_build_object('id', y.u, 'name', coalesce(ow_who(l.shop_id, y.u), initcap(m.role))) order by y.n), '[]'::jsonb)
-    from (select x.u, min(x.n) as n from (
-            select l."by" as u, 0 as n
-            union all select ow_taker(l.shop_id, p_order, p_customer), 1 where k in (4, 6)
-            union all select ow_uuid(l.after -> 'goal' ->> 'who'), 1 where k = 19
-            union all select b.user_id, 2 from shop_members b join role_tasks t on t.role = b.role and t.task = 'buy.restock' where k = 18 and b.shop_id = l.shop_id
-                         and not exists (select 1 from shop_task_off o where o.shop_id = b.shop_id and o.role = b.role and o.task = 'buy.restock')) x
-           where x.u is not null group by x.u) y
-    join shop_members m on m.shop_id = l.shop_id and m.user_id = y.u and m.role not in ('owner', 'admin')
-   where y.u is distinct from auth.uid() $$;
+  select jsonb_build_object('people', coalesce((select jsonb_object_agg(m.user_id, jsonb_build_object('name', ow_who(p_shop, m.user_id), 'role', m.role)) from shop_members m where m.shop_id = p_shop), '{}'::jsonb),
+    'manager', ow_role_who(p_shop, 'manager'), 'sourcing', ow_role_who(p_shop, 'sourcing'),
+    'buyers', (select coalesce(jsonb_agg(b.user_id), '[]'::jsonb) from shop_members b join role_tasks t on t.role = b.role and t.task = 'buy.restock' where b.shop_id = p_shop
+                 and not exists (select 1 from shop_task_off o where o.shop_id = b.shop_id and o.role = b.role and o.task = 'buy.restock'))) $$;
+
+-- Who hears it if the owner steps in: whoever decided it; the salesperson of a limit or a goal; the Buyer of a restock. Never an owner.
+create or replace function ow_act_heard(l decision_log, k int, p_taker uuid, p_ctx jsonb) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare ids uuid[] := array[l."by"]; u uuid; one jsonb; done jsonb := '[]'; me uuid := auth.uid();
+begin
+  if k in (4, 6) then ids := ids || p_taker;
+  elsif k = 19 then ids := ids || ow_uuid(l.after -> 'goal' ->> 'who');
+  elsif k = 18 then ids := ids || array(select ow_uuid(e) from jsonb_array_elements_text(p_ctx -> 'buyers') e); end if;
+  foreach u in array ids loop
+    one := p_ctx -> 'people' -> u::text;
+    continue when one is null or one ->> 'role' in ('owner', 'admin') or u is not distinct from me or done @> jsonb_build_array(jsonb_build_object('id', u));
+    done := done || jsonb_build_object('id', u, 'name', coalesce(one ->> 'name', initcap(one ->> 'role')));
+  end loop;
+  return done;
+end $$;
 
 -- One act, as the owner reads it. `l` leads; `ls` is every line of it, leading line first; `sz` how it compares with its kind.
-create or replace function ow_act_show(l decision_log, k int, ls jsonb, p_act uuid, sz jsonb) returns jsonb
+create or replace function ow_act_show(l decision_log, k int, ls jsonb, p_act uuid, sz jsonb, ctx jsonb) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
   tb text := l.ref ->> 'table';
@@ -703,9 +749,9 @@ declare
   word text; title text; was text; now_w text; amount numeric := abs(l.amount); note text; instead text;
   n0 numeric; n1 numeric; cost numeric; money jsonb; shut boolean := false; first_credit boolean := false; late boolean := false; gaps text;
   s decision_log%rowtype; step jsonb; ans record; answered jsonb; heard jsonb; why jsonb;
-  dec text := case when l.role = 'auto' or l."by" is null then null else coalesce(ow_who(l.shop_id, l."by"), ow_first_word(l.by_name)) end;
+  dec text := case when l.role = 'auto' or l."by" is null then null else coalesce(ctx -> 'people' -> l."by"::text ->> 'name', ow_who(l.shop_id, l."by"), ow_first_word(l.by_name)) end;
   him text;
-  mgr text := ow_role_who(l.shop_id, 'manager');
+  mgr text := ctx ->> 'manager';
   bk jsonb := coalesce(l.before, '{}'::jsonb); af jsonb := coalesce(l.after, '{}'::jsonb);
 begin
   if jsonb_typeof(bk) <> 'object' then bk := '{}'; end if;
@@ -729,7 +775,7 @@ begin
     it := ow_owner_arr(q.payload -> 'items') -> coalesce(ow_num(l.ref ->> 'line')::int, -9999);
     n0 := ow_num(bk ->> 'price'); n1 := ow_num(af ->> 'price'); cost := coalesce(ow_num(af ->> 'cost'), nullif(ow_num(it ->> 'price'), 0));
     if af ? 'givenAway' then
-      word := 'Given away'; title := coalesce(nullif(af -> 'givenAway' -> 0 ->> 'name', ''), title) || coalesce(' · ' || trim_scale(ow_num(af -> 'givenAway' -> 0 ->> 'qty')), ''); now_w := '0'; note := af -> 'givenAway' -> 0 ->> 'why';
+      word := 'Given away'; title := coalesce(nullif(af -> 'givenAway' -> 0 ->> 'name', ''), title) || coalesce(' · ' || ow_count(ow_num(af -> 'givenAway' -> 0 ->> 'qty')), ''); now_w := '0'; note := af -> 'givenAway' -> 0 ->> 'why';
       instead := case when coalesce(q.invoiced, false) then 'It is billed' else him || ' can still change it' end;
     else
       word := case when l.what like 'Approved %' then 'Price approved' else 'Price set' end;
@@ -784,24 +830,24 @@ begin
   elsif k = 14 then
     it := ow_owner_arr(af -> 'change' -> 'lines') -> 0;
     word := case when l.what like 'Closed an agent%' then 'Cancelled' when l.what ~ ': agreed$' or af -> 'change' ->> 'state' = 'agreed' or af -> 'cancel' ->> 'agreed' = 'true' then 'Agreed' else 'Not yet' end;
-    if it is not null then title := coalesce(nullif(it ->> 'name', ''), title); prod := it ->> 'productId'; was := trim_scale(ow_num(it ->> 'from'))::text; now_w := trim_scale(ow_num(it ->> 'to'))::text; end if;
+    if it is not null then title := coalesce(nullif(it ->> 'name', ''), title); prod := it ->> 'productId'; was := ow_count(ow_num(it ->> 'from')); now_w := ow_count(ow_num(it ->> 'to')); end if;
     instead := coalesce(ow_first_word(nullif(q.payload ->> 'originAgentName', '')), ow_first_word(nullif(substring(l.what from '^Answered (.*) on '), 'an agent')), 'The agent') || ' was told';
   elsif k = 15 then
     word := case when l.what like 'Dismissed%' then 'Kept on the shelf' else 'Written off' end;
-    title := coalesce(regexp_replace(substring(l.what from '× (.*)$'), '(,| · | damaged| missing| from ).*$', '') || ' · ' || trim_scale(ow_num(substring(l.what from '([\d.]+) ×'))), 'Goods');
-    if jsonb_typeof(l.before) = 'array' and jsonb_array_length(l.before) = 1 then was := trim_scale(ow_num(l.before -> 0 ->> 'qty')); now_w := trim_scale(ow_num(l.after -> 0 ->> 'qty')); prod := split_part(l.before -> 0 ->> 'key', '::', 1); end if;
+    title := coalesce(regexp_replace(substring(l.what from '× (.*)$'), '(,| · | damaged| missing| from ).*$', '') || ' · ' || ow_count(ow_num(substring(l.what from '([\d.]+) ×'))), 'Goods');
+    if jsonb_typeof(l.before) = 'array' and jsonb_array_length(l.before) = 1 then was := ow_count(ow_num(l.before -> 0 ->> 'qty')); now_w := ow_count(ow_num(l.after -> 0 ->> 'qty')); prod := split_part(l.before -> 0 ->> 'key', '::', 1); end if;
     note := nullif(substring(l.what from ' · (.*)$'), ''); instead := 'Ask for a fresh count';
   elsif k = 16 then
     word := case when l.what like 'Asked %' then 'Count it again' else 'Count taken' end;
     title := coalesce(nullif((select c.aisle from stock_counts c where c.id = ow_uuid(l.ref ->> 'id')), ''), nullif(substring(l.what from '^Count taken: (.*?)(?: · |$)'), ''), 'The shelf');
     if (select count(*) from jsonb_array_elements(ow_owner_arr(l.before)) with ordinality b(e, n) where e -> 'n' is distinct from l.after -> (n::int - 1) -> 'n') = 1 then
-      select e ->> 'name', e ->> 'n', l.after -> (n::int - 1) ->> 'n' into title, was, now_w from jsonb_array_elements(l.before) with ordinality b(e, n) where e -> 'n' is distinct from l.after -> (n::int - 1) -> 'n'; end if;
+      select e ->> 'name', ow_count(ow_num(e ->> 'n')), ow_count(ow_num(l.after -> (n::int - 1) ->> 'n')) into title, was, now_w from jsonb_array_elements(l.before) with ordinality b(e, n) where e -> 'n' is distinct from l.after -> (n::int - 1) -> 'n'; end if;
     instead := 'Ask for a fresh count';
   elsif k = 17 then
-    if tb = 'store_asks' then word := case when l.what like 'Not kept%' then 'Not kept' else 'Kept' end; title := coalesce(af ->> 'name', substring(l.what from 'ept: (?:[\d.]+ )?(.*) not on the list'), 'An extra'); now_w := af ->> 'qty';
+    if tb = 'store_asks' then word := case when l.what like 'Not kept%' then 'Not kept' else 'Kept' end; title := coalesce(af ->> 'name', substring(l.what from 'ept: (?:[\d.]+ )?(.*) not on the list'), 'An extra'); now_w := ow_count(ow_num(af ->> 'qty'));
     else
       word := 'Took the check-in'; title := coalesce(l.after -> 0 ->> 'name', (select v.name from suppliers v where v.shop_id = l.shop_id and v.id = sup), 'A trip');
-      if jsonb_array_length(ow_owner_arr(l.after)) = 1 then was := l.before -> 0 ->> 'gotQty'; now_w := l.after -> 0 ->> 'yardQty'; end if;
+      if jsonb_array_length(ow_owner_arr(l.after)) = 1 then was := ow_count(ow_num(l.before -> 0 ->> 'gotQty')); now_w := ow_count(ow_num(l.after -> 0 ->> 'yardQty')); end if;
     end if;
     instead := 'Answered once only';
   elsif k = 18 then
@@ -867,7 +913,7 @@ begin
     word := case when l.what like 'Kept the old price%' then 'Kept the price' else 'New price' end;
     title := coalesce((select p.name from products p where p.shop_id = l.shop_id and p.id = prod), (select v.payload ->> 'name' from supplier_proposals v where v.id::text = l.ref ->> 'id' and tb = 'supplier_proposals'), substring(l.what from '^(.*?) at '), 'An item');
     was := case when n0 is not null then ow_money(n0) end; now_w := case when n1 is not null then ow_money(n1) end; amount := null;
-    instead := ow_role_who(l.shop_id, 'sourcing') || ' can change it';
+    instead := (ctx ->> 'sourcing') || ' can change it';
   elsif k = 33 then
     word := case when l.what like 'Listed%' then 'Listed' when l.what like 'Dropped%' then 'Dropped' when l.what like 'Set aside%' then 'Set aside' when l.what like '% are one item' then 'Same item' else 'Edited' end;
     title := coalesce(substring(l.what from '“(.*?)”'), (select p.name from products p where p.shop_id = l.shop_id and p.id = prod), l.what); note := nullif(substring(l.what from case when word = 'Dropped' then ' — (.*)$' else '^\Zx' end), '');
@@ -883,9 +929,9 @@ begin
   if k in (22, 23) and dy ~ '^\d{4}-\d{2}-\d{2}$' then title := ow_day_word(dy::date); end if;
 
   -- The owner's answer to any line of it; else what stands there now.
-  select d.id, d.at, d.by, d.by_name, d.after, d.before, d.ref, d.task into ans from decision_log d
-   where d.shop_id = l.shop_id and d.steps_in in (select ow_uuid(e ->> 'id') from jsonb_array_elements(ls) e) order by d.at desc, d.id limit 1;
-  if found then
+  if (sz ->> 'stepped')::boolean then select d.id, d.at, d.by, d.by_name, d.after, d.before, d.ref, d.task into ans from decision_log d
+   where d.shop_id = l.shop_id and d.steps_in in (select ow_uuid(e ->> 'id') from jsonb_array_elements(ls) e) order by d.at desc, d.id limit 1; end if;
+  if (sz ->> 'stepped')::boolean and found then
     answered := jsonb_build_object('id', ans.id, 'at', ans.at, 'by', coalesce(ow_who(l.shop_id, ans."by"), ow_first_word(ans.by_name), 'The owner'), 'now', case
       when k = 2 then ow_markup_word(ans.after, ans.before) when k in (3, 5, 32) then ow_preset_word(ans.ref ->> 'key', ans.after -> (ans.ref ->> 'key'), ans.before -> (ans.ref ->> 'key'))
       when k in (4, 6) then ow_limit_word(ow_num(ans.after ->> 'credit_limit'), ow_num(ans.after ->> 'terms_days'), ans.before -> 'terms_days' is distinct from ans.after -> 'terms_days')
@@ -895,7 +941,7 @@ begin
     step := ow_act_step(s, case when k = 6 then 4 else k end);
     if not coalesce((step ->> 'can')::boolean, false) then instead := coalesce(step ->> 'why', him || ' can change it'); end if;
   end if;
-  heard := case when k in (2, 3, 4, 5, 6, 18, 19, 32) then ow_act_heard(l, k, o, cust) else '[]'::jsonb end;
+  heard := case when k in (2, 3, 4, 5, 6, 18, 19, 32) then ow_act_heard(l, k, case when k in (4, 6) then coalesce(ow_uuid(q.payload ->> 'takenBy'), ow_taker(l.shop_id, o, cust)) end, ctx) else '[]'::jsonb end;
 
   if answered is null then
     why := ow_act_why(l.shop_id, sz || jsonb_build_object('kind', k, 'word', word, 'title', title, 'nowWord', now_w, 'was', n0, 'now', n1, 'cost', cost, 'money', money, 'gaps', gaps, 'shut', shut, 'late', late, 'first', first_credit));
@@ -908,35 +954,39 @@ begin
     'before', l.before, 'after', l.after, 'was', was, 'now', now_w, 'amount', nullif(round(amount), 0), 'note', note,
     'why', why - 'score', 'score', coalesce((why ->> 'score')::int, 0),
     'step', case when instead is null then 'set' else 'call' end, 'instead', instead, 'heard', heard, 'answered', answered, 'answers', null,
-    'lines', (select coalesce(jsonb_agg(jsonb_build_object('id', e -> 'id', 'what', e -> 'what', 'amount', e -> 'amount') order by n), '[]'::jsonb) from jsonb_array_elements(ls) with ordinality z(e, n) where e ->> 'id' <> l.id::text));
+    'lines', case when jsonb_array_length(ls) < 2 then '[]'::jsonb else (select coalesce(jsonb_agg(jsonb_build_object('id', e -> 'id', 'what', e -> 'what', 'amount', e -> 'amount') order by n), '[]'::jsonb) from jsonb_array_elements(ls) with ordinality z(e, n) where e ->> 'id' <> l.id::text) end);
 end $$;
 
--- Every act of these days, newest first. Inside only: no check of who asks.
-create or replace function ow_acts(p_shop uuid, p_from date, p_to date) returns setof jsonb
+-- Every act of these days, newest first. Inside only: no check of who asks. `p_one`: each act on its own, so one that can't be
+-- read is shown as it is and hides nothing else; a third slower, so ow_acts does it only when a plain read fails.
+create or replace function ow_acts_read(p_shop uuid, p_from date, p_to date, p_one boolean) returns setof jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
   t0 timestamptz := p_from::timestamp at time zone ow_shop_tz();
   t1 timestamptz := (p_to + 1)::timestamp at time zone ow_shop_tz();
+  ctx jsonb := ow_act_people(p_shop);
+  stepped uuid[] := array(select distinct x.steps_in from decision_log x where x.shop_id = p_shop and x.steps_in is not null);
   r record; a jsonb;
 begin
   for r in
     with l as materialized (
-      select d as line, d.id, d.at, x.k, ow_act_of(d) as act, ow_act_rank(x.k, d.ref, d.what, d.task) as rk, ow_act_size(x.k, d.what, d.before, d.after, d.amount, d.task) as size,
+      select d as line, d.id, d.at, x.k, case when d.act_id is null then ow_act_of(d) else d.act_id end as act, ow_act_rank(x.k, d.ref, d.what, d.task) as rk, ow_act_size(x.k, d.what, d.before, d.after, d.amount, d.task) as size,
              case when x.k in (31, 35) then coalesce(ow_act_price(d.after) / nullif(ow_act_price(d.before), 0), 0) else coalesce(abs(d.amount), 0) end as big
-        from decision_log d cross join lateral (select ow_act_kind(d.task, d.ref, d.what, d.role, d.after) as k) x
+        from decision_log d cross join lateral (select ow_act_kind(d.task, d.ref, d.what, d.role, d.after) as k offset 0) x
        where d.shop_id = p_shop and d.at >= t0 - interval '30 days' and d.at < t1 and d.steps_in is null and x.k is not null
          -- A price confirmed the same is not a decision.
          and not (x.k in (31, 35) and d.task = 'price.confirm' and ow_act_price(d.before) is not distinct from ow_act_price(d.after))),
-    g as (select l.*, row_number() over w as n, max(size) over (partition by act) as sz from l window w as (partition by act order by rk, big desc, id)),
-    h as (select g.*, case when k in (4, 6) then 4 else k end as fam from g where n = 1)
-    select h.line, h.k, h.act, h.sz, h.at,
-           (select jsonb_agg(to_jsonb(e.line) order by e.n) from g e where e.act = h.act) as ls,
-           (select jsonb_build_object('others', count(*), 'most', coalesce(max(o.sz), 0)) from h o
-             where o.fam = h.fam and o.act <> h.act and o.sz > 0 and o.at > h.at - interval '30 days' and o.at <= h.at) as cmp
-      from h where h.at >= t0 and h.at < t1 order by h.at desc, h.id
+    -- An act: its lines, the leading one first.
+    g as materialized (select l.act, array_agg(l.line order by l.rk, l.big desc, l.id) as ls, (array_agg(l.k order by l.rk, l.big desc, l.id))[1] as k, max(l.size)::float8 as sz, bool_or(l.id = any (stepped)) as stepped from l group by l.act),
+    -- Beside the others of its kind in the 30 days before it: one pass, not a look back for each.
+    h as (select g.*, (g.ls[1]).at as at, count(*) over w as others, max(g.sz) over w as most from g
+          window w as (partition by case when g.sz > 0 then (case when g.k in (4, 6) then 4 else g.k end)::text else g.act::text end order by (g.ls[1]).at range between interval '30 days' preceding and interval '1 microsecond' preceding))
+    select h.ls[1] as line, h.k, h.act, h.sz, h.at, to_jsonb(h.ls) as ls, jsonb_build_object('others', case when h.sz > 0 then h.others else 0 end, 'most', case when h.sz > 0 then coalesce(h.most, 0) else 0 end, 'stepped', h.stepped) as cmp
+      from h where h.at >= t0 and h.at < t1 order by h.at desc, (h.ls[1]).id
   loop
+    if not p_one then return next ow_act_show(r.line, r.k, r.ls, r.act, r.cmp || jsonb_build_object('size', r.sz), ctx); continue; end if;
     begin
-      a := ow_act_show(r.line, r.k, r.ls, r.act, r.cmp || jsonb_build_object('size', r.sz));
+      a := ow_act_show(r.line, r.k, r.ls, r.act, r.cmp || jsonb_build_object('size', r.sz), ctx);
     exception when others then
       -- One line it can't read never hides the rest.
       raise notice 'act %: % (%)', r.act, sqlerrm, sqlstate;
@@ -948,18 +998,32 @@ begin
   end loop;
 end $$;
 
+create or replace function ow_acts(p_shop uuid, p_from date, p_to date) returns setof jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare every jsonb[];
+begin
+  begin
+    every := array(select ow_acts_read(p_shop, p_from, p_to, false));
+  exception when others then
+    raise notice 'the log, one at a time: % (%)', sqlerrm, sqlstate;
+    every := array(select ow_acts_read(p_shop, p_from, p_to, true));
+  end;
+  return query select e from unnest(every) with ordinality x(e, n) order by n;
+end $$;
+
 create or replace function owner_log_days(p_shop_id uuid, p_from date, p_to date) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare acts jsonb;
+declare res jsonb;
 begin
   if not is_shop_admin(p_shop_id) then raise exception 'Only the owner reads the whole log.' using errcode = '42501'; end if;
   if p_from is null or p_to is null or p_to < p_from then raise exception 'Name a first and a last day, in that order.' using errcode = '22023'; end if;
   if p_to - p_from > 30 then raise exception 'The log is read 31 days at a time.' using errcode = '22023'; end if;
-  select coalesce(jsonb_agg(a order by n), '[]'::jsonb) into acts from ow_acts(p_shop_id, p_from, p_to) with ordinality x(a, n);
-  return jsonb_build_object('acts', acts, 'days', (
-    select jsonb_agg(jsonb_build_object('day', d::date, 'decided', (select count(*) from jsonb_array_elements(acts) a where a ->> 'day' = d::date::text and (a ->> 'kind')::int not in (0, 36, 37)),
-             'standsOut', (select count(*) from jsonb_array_elements(acts) a where a ->> 'day' = d::date::text and jsonb_typeof(a -> 'why') = 'object')) order by d desc)
-      from generate_series(p_from::timestamp, p_to::timestamp, interval '1 day') d));
+  with a as materialized (select x.a, x.n, x.a ->> 'day' as day, (x.a ->> 'kind')::int not in (0, 36, 37) as counted, jsonb_typeof(x.a -> 'why') = 'object' as stands from ow_acts(p_shop_id, p_from, p_to) with ordinality x(a, n)),
+    t as (select a.day, count(*) filter (where a.counted) as decided, count(*) filter (where a.stands) as stands from a group by a.day)
+  select jsonb_build_object('acts', (select coalesce(jsonb_agg(a.a order by a.n), '[]'::jsonb) from a), 'days', (
+    select jsonb_agg(jsonb_build_object('day', d::date, 'decided', coalesce(t.decided, 0), 'standsOut', coalesce(t.stands, 0)) order by d desc)
+      from generate_series(p_from::timestamp, p_to::timestamp, interval '1 day') d left join t on t.day = d::date::text)) into res;
+  return res;
 end $$;
 
 -- =====================================================================
@@ -1016,6 +1080,12 @@ begin
   if s.id is null or k is null or k not in (2, 3, 4, 5, 18, 19, 32) then
     raise exception 'This can''t be put back from here. Call %.', coalesce(ow_who(l.shop_id, l."by"), 'the person who decided it') using errcode = '0A000';
   end if;
+  -- What it changes is held first: someone changing it this moment finishes, and is then seen.
+  if k = 2 then perform 1 from products p where p.shop_id = l.shop_id and p.id = s.ref ->> 'id' for update;
+  elsif k = 4 then perform 1 from customers c where c.shop_id = l.shop_id and c.id = s.ref ->> 'id' for update;
+  elsif k = 18 then perform 1 from restock_buys b where b.shop_id = l.shop_id and b.id = ow_uuid(s.ref ->> 'id') for update;
+  elsif k = 19 then perform 1 from manager_notes g where g.shop_id = l.shop_id and g.kind = 'target' and g.status = 'open' and g.body ->> 'metric' = 'sales' and g.body ->> 'who' = s.after -> 'goal' ->> 'who' for update;
+  else perform 1 from app_settings a where a.shop_id = l.shop_id for update; end if;
   st := ow_act_step(s, k);
   if (st ->> 'since')::boolean then raise exception '% has changed it since: now %.', st ->> 'by', ow_lc(st ->> 'now') using errcode = '22023', hint = 'OWSTALE'; end if;
   if (st ->> 'gone')::boolean then raise exception '%.', st ->> 'why' using errcode = '22023'; end if;
@@ -1061,14 +1131,14 @@ begin
     n := coalesce(n, ow_num(case when back then v #>> '{}' else v ->> 'perDay' end));
     if n is null or n <> round(n) or n not between 1 and 200 then raise exception 'Prices a day is a whole number, 1 to 200.' using errcode = '22023'; end if;
     res := set_prices_per_day(l.shop_id, n::int);
-    head := 'Prices a day'; word := n::int::text;
+    head := 'Prices a day'; word := ow_count(n);
   end if;
   perform set_config('ow.step_in', '', true);
 
   select d.id into new_id from decision_log d where d.shop_id = l.shop_id and d.steps_in = s.id order by d.at desc limit 1;
   o := ow_act_order(l.shop_id, l.ref, l.what);
   cust := coalesce(case when s.ref ->> 'table' = 'customers' then s.ref ->> 'id' end, (select q.payload ->> 'customerId' from saved_quotes q where q.shop_id = l.shop_id and q.id = o));
-  heard := ow_act_heard(s, k, o, cust);
+  heard := ow_act_heard(s, k, case when k = 4 then ow_taker(l.shop_id, o, cust) end, ow_act_people(l.shop_id));
   me := ow_owner_word(l.shop_id) || case when back then ' put it back' else ' changed it' end;
   for h in select e from jsonb_array_elements(heard) e loop
     perform ow_push(l.shop_id, 'owner.changed', me, head || ' · ' || case when back and k <> 18 then ow_lc(word) || ' again' when k = 18 then word else ow_lc(word) end,
@@ -1326,11 +1396,63 @@ language sql stable security definer set search_path = public as $$
 create or replace function ow_owner_check(p_ok boolean, p_words text, p_sub text) returns jsonb
 language sql immutable as $$ select jsonb_build_object('words', p_words, 'sub', p_sub, 'ok', p_ok) $$;
 
+-- Work still open on a customer, supplier or item: each stops the delete. Everything that names one by its id is in here or in ow_delete_rest.
+create or replace function ow_delete_open(p_shop uuid, p_kind text, p_id text) returns table (words text, sub text)
+language sql stable security definer set search_path = public as $$
+  with o(n, one, many, sub) as (
+    select count(*), 'ask waits', 'asks wait', 'For the Manager or Accounts' from (
+        select 1 from customer_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent'
+        union all select 1 from payment_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent'
+        union all select 1 from cancel_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent'
+        union all select 1 from invoice_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id and a.status = 'sent') x
+    union all select count(*), 'ask to them waits', 'asks to them wait', 'The Buyer asked' from supplier_asks a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.off_at is null
+        and exists (select 1 from saved_quotes q where q.shop_id = p_shop and q.id = a.order_id and not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled')
+    union all select count(*), 'word from them waits', 'words from them wait', 'In the supplier''s app' from (
+        select 1 from supplier_proposals a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.status = 'pending'
+        union all select 1 from supplier_questions a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.status = 'open'
+        union all select 1 from supplier_answers a join saved_quotes q on q.shop_id = p_shop and q.id = a.order_id and not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled'
+                   where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id and a.folded_at is null) x
+    union all select count(*), 'supplier''s price waits', 'suppliers'' prices wait', 'For Sourcing' from supplier_proposals a where p_kind = 'product' and a.shop_id = p_shop and a.product_id = p_id and a.status = 'pending'
+    union all select count(*), 'restock from them', 'restocks from them', 'Planned or on its way' from restock_buys b where p_kind = 'supplier' and b.shop_id = p_shop and b.supplier_id = p_id and b.status in ('planned', 'held', 'on_trip')
+    union all select count(*), 'agents'' bonus runs', 'agents'' bonuses run', 'End it first' from agent_promotions a where a.shop_id = p_shop and case p_kind when 'supplier' then a.supplier_id = p_id when 'product' then a.product_id = p_id else false end
+        and coalesce(a.active, true) and coalesce(a.ends_at, ow_today()) >= ow_today()
+    union all select count(*), 'follow-up is open', 'follow-ups are open', 'In Sales' from follow_ups f where f.shop_id = p_shop and case p_kind when 'customer' then f.customer_id = p_id when 'product' then f.product_id = p_id else false end and f.closed_at is null
+    union all select count(*), 'item Sourcing is finding', 'items Sourcing is finding', 'It names this one' from sourcing_leads d where p_kind <> 'customer' and d.shop_id = p_shop and not coalesce(d.voided, false) and d.dropped_at is null and d.graduated_at is null and coalesce(d.status, '') <> 'listed'
+        and case p_kind when 'product' then d.product_id = p_id else exists (select 1 from jsonb_array_elements(ow_owner_arr(d.candidates)) c where c ->> 'supplierId' = p_id) end
+    union all select count(*), 'handover waits', 'handovers wait', 'From the Buyer' from buyer_handoffs h where p_kind <> 'customer' and h.shop_id = p_shop and h.status = 'open' and h.payload ->> case p_kind when 'product' then 'productId' else 'supplierId' end = p_id
+    union all select count(*), 'agent asks about it', 'agents ask about it', 'Not answered' from agent_requests a where p_kind = 'product' and a.shop_id = p_shop and a.product_id = p_id and a.status = 'open'
+    union all select count(*), 'website question', 'website questions', 'Not answered' from catalogue_inquiries c where p_kind = 'product' and c.shop_id = p_shop and c.product_id = p_id and c.handled_at is null
+    union all select count(*), 'report from the yard', 'reports from the yard', 'Damaged or missing, not decided' from stock_reports t where p_kind = 'product' and t.shop_id = p_shop and coalesce(t.product_id, split_part(t.key, '::', 1)) = p_id and t.status = 'sent'
+    union all select count(*), 'shelf count waits', 'shelf counts wait', 'Not decided' from stock_counts t where p_kind = 'product' and t.shop_id = p_shop and t.status = 'sent' and exists (select 1 from jsonb_array_elements(ow_owner_arr(t.lines)) l where coalesce(l ->> 'productId', split_part(l ->> 'key', '::', 1)) = p_id)
+    union all select count(*), 'ask from the yard', 'asks from the yard', 'Not answered' from store_asks t where p_kind = 'product' and t.shop_id = p_shop and t.status = 'sent' and t.payload ->> 'productId' = p_id)
+  select ow_count(o.n) || ' ' || case when o.n = 1 then o.one else o.many end, o.sub from o where o.n > 0 $$;
+
+-- What else names it. `goes`: deleted with it, some by the database itself, so each is said. Else it stays, as history.
+create or replace function ow_delete_rest(p_shop uuid, p_kind text, p_id text) returns table (words text, goes boolean)
+language sql stable security definer set search_path = public as $$
+  with o(n, one, many, goes) as (
+    select count(*), 'promise to pay', 'promises to pay', true from payment_promises x where p_kind = 'customer' and x.shop_id = p_shop and x.customer_id = p_id
+    union all select count(*), 'old follow-up', 'old follow-ups', true from follow_ups x where x.shop_id = p_shop and case p_kind when 'customer' then x.customer_id = p_id when 'product' then x.product_id = p_id else false end
+    union all select count(*), 'customer''s tie to them', 'customers'' ties to them', true from customers x where p_kind = 'supplier' and x.shop_id = p_shop and x.linked_supplier_id = p_id
+    union all select count(*), 'empty commission line', 'empty commission lines', true from supplier_commissions x where p_kind = 'supplier' and x.shop_id = p_shop and x.supplier_id = p_id and coalesce(x.amount, 0) = 0
+    union all select count(*), 'agents'' bonus that ended', 'agents'' bonuses that ended', true from agent_promotions x where x.shop_id = p_shop and case p_kind when 'supplier' then x.supplier_id = p_id when 'product' then x.product_id = p_id else false end
+    union all select count(distinct x.agent_id), 'agent''s own list', 'agents'' own lists', true from agent_clusters x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
+    union all select count(*), 'pin at the top for agents', 'pins at the top for agents', true from agent_feed_pins x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
+    union all select count(*), 'other name for it', 'other names for it', true from item_names x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
+    union all select count(*), 'price at another shop', 'prices at other shops', true from rival_prices x where p_kind = 'product' and x.shop_id = p_shop and x.product_id = p_id
+    union all select count(*), 'link to another item', 'links to other items', true from product_links x where p_kind = 'product' and x.shop_id = p_shop and p_id in (x.from_id, x.to_id)
+    union all select count(*), 'statement sent', 'statements sent', false from statements_sent x where p_kind = 'customer' and x.shop_id = p_shop and x.customer_id = p_id
+    union all select count(*), 'answered ask', 'answered asks', false from (select 1 from customer_asks a where p_kind = 'customer' and a.shop_id = p_shop and a.customer_id = p_id
+        union all select 1 from supplier_asks a where p_kind = 'supplier' and a.shop_id = p_shop and a.supplier_id = p_id) x
+    union all select count(*), 'agent''s quote list with it', 'agents'' quote lists with it', false from solution_templates x where p_kind = 'product' and x.shop_id = p_shop
+        and exists (select 1 from jsonb_array_elements(ow_owner_arr(x.line_items)) l where coalesce(l ->> 'productId', l ->> 'product_id') = p_id))
+  select ow_count(o.n) || ' ' || case when o.n = 1 then o.one else o.many end, o.goes from o where o.n > 0 $$;
+
 create or replace function delete_check(p_shop_id uuid, p_kind text, p_id text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 declare
   nm text; why text; owes numeric := 0; theirs numeric := 0; back numeric := 0; shelf numeric := 0; coming boolean := false;
-  goes text[] := '{}'; stays text[] := '{}'; checks jsonb := '[]'::jsonb; unpaid boolean := false; n int; opened int; past int; oid bigint; nos text;
+  goes text[] := '{}'; stays text[] := '{}'; checks jsonb := '[]'::jsonb; unpaid boolean := false; n int; opened int; past int; oid bigint; nos text; rest record;
 begin
   if not is_shop_admin(p_shop_id) then raise exception 'Only the owner deletes for good.' using errcode = '42501'; end if;
   if p_kind = 'customer' then select coalesce(nullif(btrim(c.name), ''), c.id), coalesce(c.debt, 0) into nm, theirs from customers c where c.shop_id = p_shop_id and c.id = p_id;
@@ -1345,7 +1467,7 @@ begin
       select q.id, not coalesce(q.voided, false) and not coalesce(q.invoiced, false) and coalesce(q.status, 'draft') <> 'cancelled' as open from saved_quotes q
        where q.shop_id = p_shop_id and case p_kind when 'customer' then q.payload ->> 'customerId' = p_id
          else exists (select 1 from jsonb_array_elements(ow_owner_arr(q.payload -> 'items')) e where e ->> case p_kind when 'supplier' then 'supplierId' else 'productId' end = p_id) end) x) o;
-  if past > 0 then stays := stays || (past || case when past = 1 then ' past order' else ' past orders' end); end if;
+  if past > 0 then stays := stays || (ow_count(past) || case when past = 1 then ' past order' else ' past orders' end); end if;
 
   if p_kind = 'customer' then
     owes := coalesce(nullif(ow_customer_balance(p_shop_id, p_id), 0), theirs);
@@ -1358,7 +1480,7 @@ begin
     else checks := checks || ow_owner_check(true, 'Owes nothing', 'We owe them nothing'); end if;
     goes := goes || 'Name, phone and limit'::text;
     select count(*) into n from customer_debt_log d where d.shop_id = p_shop_id and d.customer_id = p_id;
-    if n > 0 then goes := goes || (n || case when n = 1 then ' line of what they owed' else ' lines of what they owed' end); end if;
+    if n > 0 then goes := goes || (ow_count(n) || case when n = 1 then ' line of what they owed' else ' lines of what they owed' end); end if;
     if exists (select 1 from client_accounts x where x.shop_id = p_shop_id and x.customer_id = p_id) then goes := goes || 'Their sign-in to the website'::text; end if;
   elsif p_kind = 'supplier' then
     select coalesce(sum(case when b.payload ->> 'owesUs' = 'true' then 0 else greatest(0, ow_bill_total(b.payload) - round(coalesce(ow_num(b.payload ->> 'amountPaid'), 0))) end), 0),
@@ -1368,31 +1490,38 @@ begin
     if owes > 0 then why := 'We owe ' || nm || ' ' || ow_money(owes); checks := checks || ow_owner_check(false, 'We still owe them', ow_money(owes));
     elsif theirs > 0 then owes := theirs; why := nm || ' owes us ' || ow_money(theirs); checks := checks || ow_owner_check(false, 'They owe us', ow_money(theirs));
     else checks := checks || ow_owner_check(true, 'We owe them nothing', 'They owe us nothing'); end if;
+    -- Commission has no "paid" of its own: a sum in the books keeps the supplier.
+    select coalesce(sum(abs(x.amount)), 0) into back from supplier_commissions x where x.shop_id = p_shop_id and x.supplier_id = p_id;
+    if back > 0 then why := coalesce(why, 'Commission of ' || ow_money(back) || ' is in the books'); checks := checks || ow_owner_check(false, 'Commission in the books', ow_money(back)); end if;
     select coalesce(sum(x.qty), 0) into shelf from stock_lots x where x.shop_id = p_shop_id and x.consign = p_id and coalesce(x.qty, 0) > 0;
     coming := exists (select 1 from collection_trips t where t.shop_id = p_shop_id and t.supplier_id = p_id and not coalesce(t.voided, false) and t.status <> 'confirmed');
     if shelf > 0 then why := coalesce(why, 'Goods they left with us are on the shelf'); elsif coming then why := coalesce(why, 'A trip to them is still open'); end if;
-    checks := checks || ow_owner_check(shelf = 0 and not coming, case when shelf > 0 then trim_scale(shelf) || ' of theirs on the shelf' else 'None of theirs on the shelf' end, case when coming then 'A trip is open' else 'No trip is open' end);
+    checks := checks || ow_owner_check(shelf = 0 and not coming, case when shelf > 0 then ow_count(shelf) || ' of theirs on the shelf' else 'None of theirs on the shelf' end, case when coming then 'A trip is open' else 'No trip is open' end);
     goes := goes || 'Name, phone and days to pay'::text;
     select count(*) into n from prices x where x.shop_id = p_shop_id and x.supplier_id = p_id;
-    if n > 0 then goes := goes || (n || ' of their prices'); end if;
+    if n > 0 then goes := goes || (ow_count(n) || ' of their prices'); end if;
     if exists (select 1 from supplier_accounts x where x.shop_id = p_shop_id and x.supplier_id = p_id) then goes := goes || 'Their sign-in to the app'::text; end if;
     select count(*) into n from purchase_invoices b where b.shop_id = p_shop_id and b.payload ->> 'supplierId' = p_id;
-    if n > 0 then stays := stays || (n || case when n = 1 then ' bill' else ' bills' end); end if;
+    if n > 0 then stays := stays || (ow_count(n) || case when n = 1 then ' bill' else ' bills' end); end if;
   else
     owes := null;
-    select coalesce(sum(greatest(x.qty, 0)), 0) into shelf from stock x where x.shop_id = p_shop_id and x.product_id = p_id;
+    select coalesce(sum(greatest(x.qty, 0)), 0) into shelf from stock x where x.shop_id = p_shop_id and (x.product_id = p_id or split_part(x.key, '::', 1) = p_id);
+    -- The lots as well: goods with a cost and no count are still goods.
+    shelf := greatest(shelf, (select coalesce(sum(x.qty) filter (where x.qty > 0), 0) from stock_lots x where x.shop_id = p_shop_id and split_part(x.key, '::', 1) = p_id));
     coming := exists (select 1 from collection_trips t, jsonb_array_elements(ow_owner_arr(t.lines)) l where t.shop_id = p_shop_id and not coalesce(t.voided, false) and t.status <> 'confirmed' and l ->> 'productId' = p_id)
       or exists (select 1 from restock_buys r where r.shop_id = p_shop_id and r.product_id = p_id and r.status in ('planned', 'held', 'on_trip'));
-    if shelf > 0 then why := trim_scale(shelf) || ' on the shelf'; elsif coming then why := 'Some is on its way'; end if;
-    checks := checks || ow_owner_check(shelf = 0 and not coming, case when shelf > 0 then trim_scale(shelf) || ' on the shelf' else 'None on the shelf' end, case when coming then 'Some on its way' else 'None on its way' end);
+    if shelf > 0 then why := ow_count(shelf) || ' on the shelf'; elsif coming then why := 'Some is on its way'; end if;
+    checks := checks || ow_owner_check(shelf = 0 and not coming, case when shelf > 0 then ow_count(shelf) || ' on the shelf' else 'None on the shelf' end, case when coming then 'Some on its way' else 'None on its way' end);
     goes := goes || 'Name, photo and markup'::text;
     select count(*) into n from prices x where x.shop_id = p_shop_id and x.product_id = p_id;
-    if n > 0 then goes := goes || (n || case when n = 1 then ' supplier''s price' else ' suppliers'' prices' end); end if;
-    select count(*) into n from stock_log x where x.shop_id = p_shop_id and x.product_id = p_id;
-    if n > 0 then stays := stays || (n || case when n = 1 then ' line of the stock book' else ' lines of the stock book' end); end if;
+    if n > 0 then goes := goes || (ow_count(n) || case when n = 1 then ' supplier''s price' else ' suppliers'' prices' end); end if;
+    select count(*) into n from stock_log x where x.shop_id = p_shop_id and (x.product_id = p_id or split_part(x.key, '::', 1) = p_id);
+    if n > 0 then stays := stays || (ow_count(n) || case when n = 1 then ' line of the stock book' else ' lines of the stock book' end); end if;
   end if;
   if opened > 0 then why := coalesce(why, ow_order_label(oid) || ' is still open'); end if;
   checks := checks || ow_owner_check(opened = 0, case opened when 0 then 'No open orders' when 1 then '1 open order' else opened || ' open orders' end, nos || case when opened > 3 then ' …' else '' end);
+  for rest in select * from ow_delete_open(p_shop_id, p_kind, p_id) loop why := coalesce(why, rest.words); checks := checks || ow_owner_check(false, rest.words, rest.sub); end loop;
+  for rest in select * from ow_delete_rest(p_shop_id, p_kind, p_id) loop if rest.goes then goes := goes || rest.words; else stays := stays || rest.words; end if; end loop;
   return jsonb_build_object('name', nm, 'ok', why is null, 'why', why, 'owes', abs(owes), 'goes', to_jsonb(goes), 'stays', to_jsonb(stays), 'checks', checks,
     -- Whose lists it is on (the canvas: an item is on Sales' and Sourcing's).
     'sees', (select coalesce(jsonb_agg(jsonb_build_object('id', m.user_id, 'name', coalesce(ow_who(p_shop_id, m.user_id), initcap(m.role))) order by array_position(w.roles, m.role), ow_who(p_shop_id, m.user_id)), '[]'::jsonb)
@@ -1402,27 +1531,82 @@ end $$;
 
 create or replace function delete_for_good(p_shop_id uuid, p_kind text, p_id text, p_name text, p_key text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare seen jsonb; c jsonb;
+declare seen jsonb; c jsonb; wait_was text;
 begin
   if not is_shop_owner(p_shop_id) then raise exception 'Only the owner deletes for good.' using errcode = '42501'; end if;
   seen := ow_key_seen(p_shop_id, 'delete_for_good', p_key);
   if seen is not null then return seen; end if;
-  -- The row is held first: nothing is sold to it, billed or paid between the check and the delete.
+  -- No order that names something new is being written now, nor will be until this is done (saved_quotes_ow_owner_gone).
+  -- It waits a moment for one that is, and gives up before it could ever cost that order anything.
+  wait_was := current_setting('lock_timeout');
+  perform set_config('lock_timeout', '800ms', true);
+  begin
+  perform pg_advisory_xact_lock(hashtext('ow:gone'), hashtext(p_shop_id::text));
+  -- The row is held: nothing is billed or paid between the check and the delete.
   if p_kind = 'customer' then perform 1 from customers where shop_id = p_shop_id and id = p_id for update;
   elsif p_kind = 'supplier' then perform 1 from suppliers where shop_id = p_shop_id and id = p_id for update;
   elsif p_kind = 'product' then perform 1 from products where shop_id = p_shop_id and id = p_id for update; end if;
+  exception when lock_not_available then raise exception 'Someone is using it this moment. Try again.' using errcode = '55P03';
+  end;
+  perform set_config('lock_timeout', wait_was, true);
   c := delete_check(p_shop_id, p_kind, p_id);
   if not (c ->> 'ok')::boolean then raise exception '%.', c ->> 'why' using errcode = '22023'; end if;
   if btrim(coalesce(p_name, '')) <> c ->> 'name' then raise exception 'Type the full name: %.', c ->> 'name' using errcode = '22023'; end if;
-  if p_kind = 'customer' then delete from customers where shop_id = p_shop_id and id = p_id;
+  -- What only names it by its id would stay behind, pointing at nothing.
+  if p_kind <> 'supplier' then delete from follow_ups x where x.shop_id = p_shop_id and case p_kind when 'customer' then x.customer_id = p_id else x.product_id = p_id end; end if;
+  if p_kind = 'customer' then
+    delete from payment_promises where shop_id = p_shop_id and customer_id = p_id;
+    delete from customers where shop_id = p_shop_id and id = p_id;
   elsif p_kind = 'supplier' then
+    -- An ended bonus with no supplier would be one for every item, if it were switched on again.
+    delete from agent_promotions where shop_id = p_shop_id and supplier_id = p_id;
     update customers set linked_supplier_id = null where shop_id = p_shop_id and linked_supplier_id = p_id;
     delete from suppliers where shop_id = p_shop_id and id = p_id;
-  else delete from products where shop_id = p_shop_id and id = p_id; end if;
+  else
+    delete from item_names where shop_id = p_shop_id and product_id = p_id;
+    delete from rival_prices where shop_id = p_shop_id and product_id = p_id;
+    delete from product_links where shop_id = p_shop_id and p_id in (from_id, to_id);
+    delete from agent_price_snapshots where shop_id = p_shop_id and product_id = p_id;
+    delete from stock where shop_id = p_shop_id and split_part(key, '::', 1) = p_id;
+    delete from stock_lots where shop_id = p_shop_id and split_part(key, '::', 1) = p_id;
+    delete from products where shop_id = p_shop_id and id = p_id;
+  end if;
   perform ow_own_log(p_shop_id, 'delete.good', 'Deleted for good: ' || (c ->> 'name') || ', ' || case p_kind when 'customer' then 'a customer' when 'supplier' then 'a supplier' else 'an item' end, null,
     jsonb_build_object('table', p_kind || 's', 'id', p_id), jsonb_build_object('name', c -> 'name'), null);
   return ow_key_keep(p_shop_id, 'delete_for_good', p_key, jsonb_build_object('ok', true, 'kind', p_kind, 'id', p_id, 'name', c -> 'name'));
 end $$;
+
+-- An order can't name a customer, supplier or item that was deleted for good, and the two never cross: there is no foreign
+-- key from an order, so an order written while the delete runs would point at nothing. Only what the order names NEW is
+-- looked at; an order that stays as it is, or a past one, is not. The lock is shared: orders never wait for each other.
+create or replace function ow_order_names(p jsonb) returns text[]
+language sql immutable as $$
+  select coalesce(array_agg(distinct x.t), '{}') from (
+    select 'customers:' || (p ->> 'customerId') as t where coalesce(p ->> 'customerId', '') <> ''
+    union all select v.t from jsonb_array_elements(case when jsonb_typeof(p -> 'items') = 'array' then p -> 'items' else '[]'::jsonb end) e
+      cross join lateral (values ('products:' || nullif(e ->> 'productId', '')), ('suppliers:' || nullif(e ->> 'supplierId', ''))) v(t) where v.t is not null) x $$;
+
+create or replace function saved_quotes_ow_owner_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare names text[]; g text;
+begin
+  if tg_op = 'UPDATE' then
+    if new.payload -> 'customerId' is not distinct from old.payload -> 'customerId' and new.payload -> 'items' is not distinct from old.payload -> 'items' then return new; end if;
+    select array(select unnest(ow_order_names(new.payload)) except select unnest(ow_order_names(old.payload))) into names;
+  -- A save over an order that is there comes round again as an update.
+  elsif exists (select 1 from saved_quotes q where q.id = new.id) then return new;
+  else names := ow_order_names(new.payload); end if;
+  if cardinality(names) = 0 then return new; end if;
+  perform pg_advisory_xact_lock_shared(hashtext('ow:gone'), hashtext(new.shop_id::text));
+  select d.before ->> 'name' into g from unnest(names) t join decision_log d on d.shop_id = new.shop_id and d.task = 'delete.good' and d.ref ->> 'table' = split_part(t, ':', 1) and d.ref ->> 'id' = substr(t, strpos(t, ':') + 1)
+   where case split_part(t, ':', 1) when 'customers' then not exists (select 1 from customers c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id')
+              when 'suppliers' then not exists (select 1 from suppliers c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id')
+              else not exists (select 1 from products c where c.shop_id = new.shop_id and c.id = d.ref ->> 'id') end limit 1;
+  if found then raise exception '% was deleted for good. Pick another.', coalesce(g, 'That one') using errcode = '22023', hint = 'OWGONE'; end if;
+  return new;
+end $$;
+drop trigger if exists saved_quotes_ow_owner_gone on saved_quotes;
+create trigger saved_quotes_ow_owner_gone before insert or update of payload on saved_quotes for each row execute function saved_quotes_ow_owner_gone();
 
 -- =====================================================================
 -- 8. THE EVENING SUMMARY (ow_owner_digest, 0127: the same hourly job)
@@ -1484,8 +1668,8 @@ declare
   own constant text[] := array['owner_log_days', 'owner_step_in', 'owner_set_task', 'owner_set_preset', 'owner_set_goal', 'owner_save_person', 'delete_check', 'delete_for_good', 'decide_payment_ask', 'ow_log_is_mine'];
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace
-             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
-                  'ow_gap_words', 'ow_role_word', 'ow_task_word', 'ow_owner_word', 'ow_role_who', 'ow_own_log', 'ow_acts', 'ow_set_limit', 'ow_consign_owed', 'ow_orders_stuck', 'ow_owner_digest')) loop
+             and (p.proname = any (own) or p.proname ~ '_ow_owner_' or p.proname ~ '^ow_act_' or p.proname in ('ow_count', 'ow_delete_open', 'ow_delete_rest', 'ow_order_names', 'ow_owner_check', 'ow_owner_arr', 'ow_lc', 'ow_mins_word', 'ow_markup_word', 'ow_stage_changed', 'ow_preset_word', 'ow_limit_word',
+                  'ow_gap_words', 'ow_role_word', 'ow_task_word', 'ow_owner_word', 'ow_role_who', 'ow_own_log', 'ow_acts', 'ow_acts_read', 'ow_set_limit', 'ow_consign_owed', 'ow_orders_stuck', 'ow_owner_digest')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
     if f.proname = any (own) then execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;

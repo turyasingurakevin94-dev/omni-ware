@@ -437,8 +437,6 @@ enabled = true
 #   client-submit-order        same page, same promise
 #   catalogue-public           the public catalogue, same
 #   supplier-portal            the supplier app, same: a PIN, then its own token
-#   staff-link                 a hire's one-time link, tapped before they have a login;
-#                              it holds no key and only passes them to our auth server
 #   agent-nudge                a Cron job posts it; closed by AGENT_NUDGE_SECRET
 #                              (its "test" action checks the agent's JWT itself)
 #
@@ -477,9 +475,6 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.notify-stock-count]
-verify_jwt = false
-
-[functions.staff-link]
 verify_jwt = false
 
 [functions.push-send]

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The hire's one-time sign-in link, made by invite-worker and opened by staff-link (`link: true`, docs/spec/04-screens-owner-data.md section 2), run with a stand-in
+ * The hire's one-time sign-in link, made by invite-worker and opened by staff-link.html (`link: true`, docs/spec/04-screens-owner-data.md section 2), run with a stand-in
  * for the database, the auth server and the network: who may ask, whose login it can be, and that a WhatsApp preview
  * does not use the link up. The email invite beside it is test/invite-functions.test.js.
  *
@@ -50,11 +50,18 @@ function serve({ role = 'owner', staff, members = [], users = {}, raced = false 
   const js = esbuild.transformSync(read('supabase/functions/invite-worker/index.ts').replace(/^import .*$/gm, ''), { loader: 'ts', format: 'cjs' }).code;
   new Function('Deno', 'createClient', 'module', 'console', js)(Deno, (_u, k) => (k === 'k' ? { from: (x) => new Q(x), auth } : caller), { exports: {} }, { log: keep, warn: keep, error: keep });
   const post = async (body, headers = { Authorization: 'Bearer x' }) => { const r = await handler(new Request('https://db.test/functions/v1/invite-worker', { method: 'POST', headers, body: JSON.stringify({ shopId: 'H', staffId: 'W1', link: true, ...body }) })); return { status: r.status, ...(await r.json()) }; };
-  let open = null;
-  const js2 = esbuild.transformSync(read('supabase/functions/staff-link/index.ts'), { loader: 'ts', format: 'cjs' }).code;
-  new Function('Deno', 'module', js2)({ ...Deno, serve: (h) => { open = h; } }, { exports: {} });
-  const get = async (url, agent = 'Mozilla/5.0 (Linux; Android 14)', method = 'GET') => { const r = await open(new Request(url, { method, headers: { 'user-agent': agent } })); return [r.status, r.headers.get('location')]; };
-  return { post, get, did, logs, asked, tables };
+  return { post, did, logs, asked, tables };
+}
+
+/** staff-link.html at this address: its own script, with a stand-in for the page and the network. */
+function page(hash, answer) {
+  const html = read('staff-link.html'), js = /<script>([\s\S]*)<\/script>/.exec(html)[1];
+  const el = () => ({ textContent: '', className: '', hidden: true, disabled: false, on: {}, addEventListener(k, f) { this.on[k] = f; } });
+  const els = { go: el(), say: el(), role: el() }, sent = [], went = [];
+  const location = { hostname: 'omni-ware.vercel.app', hash, replace: (u) => went.push(u), reload: () => {} };
+  const fetch = async (url, o) => { sent.push([url, o.method, JSON.parse(o.body)]); if (!answer) throw new Error('offline'); return { ok: answer.status === 200, status: answer.status, json: async () => answer.body }; };
+  new Function('document', 'location', 'window', 'fetch', js)({ getElementById: (id) => els[id] }, location, { addEventListener() {} }, fetch);
+  return { ...els, sent, went, tap: () => els.go.on.click && els.go.on.click() };
 }
 
 (async () => {
@@ -70,7 +77,7 @@ function serve({ role = 'owner', staff, members = [], users = {}, raced = false 
   /* ---- a new hire ---- */
   s = serve({});
   let r = await s.post({ email: 'someone@else.test' });
-  same([r.status, r.ok, r.link], [200, true, `https://db.test/functions/v1/staff-link?k=invite&a=sales&t=${TOKEN}`], 'the owner gets a link');
+  same([r.status, r.ok, r.link], [200, true, `https://omni-ware.vercel.app/staff-link.html#k=invite&a=sales&t=${TOKEN}`], 'the owner gets a link');
   t.check(/^[0-9a-f]{32}@staff\.omni-ware\.invalid$/.test(s.asked[0].email), 'for an address nobody can receive mail at, never one sent with the ask');
   same([s.tables.staff[0].user_id, s.tables.shop_members.map((m) => [m.user_id, m.role])], ['NEW', [['NEW', 'sales']]], 'the login is theirs, with their role');
   t.check(!s.did.includes('emailed') && !s.logs.join().includes(TOKEN), 'no email goes out, and the link is not in the logs');
@@ -83,19 +90,41 @@ function serve({ role = 'owner', staff, members = [], users = {}, raced = false 
   s = serve(has('sales', { email: `x@staff.omni-ware.invalid`, last_sign_in_at: '2026-10-01' }));
   r = await s.post({});
   same([r.status, s.asked[0].type, s.did], [200, 'magiclink', []], 'one hired by a link gets a new one when they are signed out');
-  s = serve(has('sales', { email: 'a@b.test', last_sign_in_at: '2026-10-01' }));
-  r = await s.post({});
-  same([r.status, r.error, s.asked.length], [409, 'They already sign in with their own password', 0], 'one with their own password gets none');
-  s = serve(has('sales', { email: 'a@b.test', last_sign_in_at: null }));
-  same([(await s.post({})).status, s.asked[0].type], [200, 'invite'], 'one invited who never came in does');
+  for (const seen of ['2026-10-01', null]) {
+    s = serve(has('sales', { email: 'a@b.test', last_sign_in_at: seen }));
+    r = await s.post({});
+    same([r.status, r.error, s.asked.length], [409, 'They sign in with their own address and password', 0], `one with an address of their own gets none${seen ? '' : ', though they never came in'}`);
+  }
   for (const role of ['owner', 'admin']) { s = serve(has(role, { email: 'x@staff.omni-ware.invalid' })); same([(await s.post({})).status, s.asked.length], [403, 0], `never a link into an ${role}’s login`); }
 
+  /* ---- a login of another shop, written beside a name of this one ---- */
+  const ours = { email: 'x@staff.omni-ware.invalid', last_sign_in_at: '2026-10-01' };
+  for (const [role, what] of [['sales', 'a login that works in another shop too'], ['owner', 'another shop’s owner']]) {
+    const x = has('sales', ours); x.members.push({ shop_id: 'B', user_id: 'U', role });
+    s = serve(x); same([(await s.post({})).status, s.asked.length], [403, 0], `${what}: no link`);
+  }
+  s = serve(has('sales', ours)); s.tables.staff.push({ shop_id: 'B', id: 'W9', user_id: 'U', role: 'sales', name: 'Someone' });
+  same([(await s.post({})).status, s.asked.length], [403, 0], 'nor one on another shop’s staff list');
+  s = serve({ ...has('sales', ours), members: [] });
+  same([(await s.post({})).status, s.asked.length], [403, 0], 'nor one not on this shop’s team');
+
   /* ---- opening it ---- */
-  s = serve({});
-  const url = (await s.post({})).link;
-  same(await s.get(url), [302, `https://db.test/auth/v1/verify?token=${TOKEN}&type=invite&redirect_to=${encodeURIComponent('https://omni-ware.vercel.app/')}`], 'a tap goes to the auth server, then to their app');
-  same([await s.get(url, 'WhatsApp/2.24.6.77 A'), await s.get(url, 'facebookexternalhit/1.1'), await s.get(url, undefined, 'HEAD')], [[200, null], [200, null], [200, null]], 'a preview does not use it up');
-  same([await s.get(url.replace('a=sales', 'a=https://evil.test')), await s.get(url.replace(TOKEN, 'x&redirect_to=y')), await s.get(url.replace('k=invite', 'k=recovery')), await s.get(url.replace('a=sales', 'a=constructor'))], [[400, null], [400, null], [400, null], [400, null]], 'it leads nowhere else');
+  const link = (await serve({}).post({})).link, hash = new URL(link).hash;
+  same([new URL(link).search, link.split('#')[0].includes(TOKEN)], ['', false], 'the token is behind the #: no server is sent it, so none logs it');
+  const inside = { status: 200, body: { access_token: 'AT', refresh_token: 'RT', expires_in: 3600 } };
+  let p = page(hash, inside);
+  same([p.sent, p.went, p.role.textContent, p.go.disabled], [[], [], 'Sales', false], 'opened, by a person or a preview: nothing is spent until the button is tapped');
+  await p.tap();
+  same(p.sent, [['https://hgywjaifdmgrcnwxstxg.supabase.co/auth/v1/verify', 'POST', { type: 'invite', token_hash: TOKEN }]], 'the tap gives it to the auth server, in the body');
+  same(p.went, ['/#access_token=AT&expires_in=3600&refresh_token=RT&token_type=bearer&type=invite'], 'then on to their app, signed in as by an invite');
+  p = page(hash, { status: 403, body: { error_code: 'otp_expired' } }); await p.tap();
+  same([p.say.textContent, p.go.disabled, p.went], ['This link was used, or is too old. Ask for a new one.', true, []], 'used or too old: said so');
+  p = page(hash, null); await p.tap();
+  same([p.say.textContent, p.go.disabled], ['No signal · try when you have signal', false], 'no signal: the button waits, the link is kept');
+  for (const bad of [hash.replace('a=sales', 'a=https://evil.test'), hash.replace('a=sales', 'a=constructor'), hash.replace('k=invite', 'k=recovery'), hash.replace(TOKEN, 'x'), '']) {
+    p = page(bad, inside); await p.tap();
+    same([p.say.textContent, p.go.disabled, p.sent, p.went], ['This link is not whole. Ask for a new one.', true, [], []], `it leads nowhere else: ${bad.slice(0, 40) || 'nothing after the #'}`);
+  }
 
   process.exit(t.done() ? 1 : 0);
 })();
