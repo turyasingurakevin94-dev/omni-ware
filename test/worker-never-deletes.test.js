@@ -27,7 +27,6 @@ const { read, extractFunction, createReporter } = require('./_extract');
 
 const t = createReporter('worker never deletes');
 const sharedJs = read('shared-worker.js');
-const workerHtml = read('worker.html');
 const indexHtml = read('index.html');
 
 /* ---------- 1. the diff, driven directly ------------------------------ */
@@ -115,8 +114,6 @@ const indexHtml = read('index.html');
 
 /* ---------- 2. the worker app asks for it, the admin does not --------- */
 {
-  t.check(/addDiffOps\(ops, 'savedQuotes', 'saved_quotes', 'id', shopId, rows\.savedQuotes, \{neverDelete:true\}\)/.test(workerHtml),
-    'the worker app passes neverDelete on its only diff');
 
   const adminCalls = (indexHtml.match(/addDiffOps\(ops,[^\n]*\)/g) || []);
   t.check(adminCalls.length >= 14, `the admin app still diffs its collections (${adminCalls.length} found)`);
@@ -129,7 +126,7 @@ const indexHtml = read('index.html');
   // The premise the flag rests on. If this stops being true, the flag is
   // wrong rather than merely unnecessary, and this should be what says so.
   const removers = [];
-  [['worker.html', workerHtml], ['shared-worker.js', sharedJs]].forEach(([name, src]) => {
+  [['shared-worker.js', sharedJs]].forEach(([name, src]) => {
     const lines = src.split(/\r?\n/);
     lines.forEach((line, i) => {
       if (/^\s*\/\//.test(line)) return;

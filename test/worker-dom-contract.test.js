@@ -26,7 +26,7 @@ const { read, createReporter } = require('./_extract');
 const t = createReporter('worker DOM contract');
 const sharedRaw = read('shared-worker.js');
 const shared = sharedRaw.split(/\r?\n/).map((l) => l.replace(/(?<!:)\/\/.*$/, '')).join('\n');
-const hosts = { 'worker.html': read('worker.html'), 'index.html': read('index.html') };
+const hosts = { 'index.html': read('index.html') }; // the one host left: the Worker page is retired
 
 // Ids the shared file writes into the DOM itself, so no host supplies them.
 const selfMade = new Set(

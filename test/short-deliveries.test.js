@@ -303,9 +303,6 @@ const arrived = (n) => ({ receivedQty: n, receivedPrice: 300000, receivedAt: '20
      the admin's light one, so the two hosts cannot share a fill. Taking
      the admin's cream panel to the phone put #D9A03A on #FBEFD9: about
      1.9:1, invisible. */
-  const wsrc = read('worker.html');
-  t.check(/\.wv-carousel-owed\{[^}]*background:rgba\(217,160,58,\.15\)/.test(wsrc),
-    'the phone washes the amber over its dark ground rather than borrowing the admin’s cream');
   t.check(/\.wv-carousel-owed\{[^}]*background:var\(--ow-amber-soft/.test(src),
     'while the admin app keeps the cream panel that suits its own ground');
 }

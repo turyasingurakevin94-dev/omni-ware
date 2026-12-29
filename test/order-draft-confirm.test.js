@@ -503,9 +503,6 @@ const draft = (items) => {
     'confirmations go up in the payload — saved_quotes already has that column, so no migration');
   t.check(/\.\.\.\(q\.payload\|\|\{\}\)/.test(code),
     'and the loader spreads the payload back whole, so they come home');
-  const workerKeys = read('worker.html');
-  t.check(!/WORKER_OWNED_KEYS[\s\S]{0,400}supplierConfirms/.test(workerKeys),
-    'admin-owned: a worker save merging onto the server row cannot revert a confirmation from its own stale snapshot');
 }
 
 /* ---------- 11. the confirm pill is not the assign button ------------- */

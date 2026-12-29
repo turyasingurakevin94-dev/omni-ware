@@ -50,7 +50,7 @@ const names = fs.readdirSync(FN_DIR)
 // 22 with push-send (0120): the same, on every push_outbox insert.
 // 24 with the supplier pair: supplier-accounts (an admin's JWT) and
 // supplier-portal (no JWT; a PIN, then its own session token).
-t.check(names.length === 24, `all ${names.length} functions found`);
+t.check(names.length === 23, `all ${names.length} functions found`);
 
 const open = [];   // no incoming Authorization — must be verify_jwt = false
 const closed = [];
@@ -103,7 +103,7 @@ t.check(declared.length > 0, `config.toml declares ${declared.length} function(s
 {
   // Named rather than derived, because these are the cases where
   // getting it wrong is silent: nobody is watching a provider callback.
-  ['notify-worker', 'notify-stock-count', 'mtn-payment-webhook', 'airtel-payment-webhook', 'wa-webhook'].forEach((n) => {
+  ['notify-stock-count', 'mtn-payment-webhook', 'airtel-payment-webhook', 'wa-webhook'].forEach((n) => {
     t.check(declared.indexOf(n) !== -1, `${n} is open — its caller is a webhook with no JWT`);
   });
   // And the two the customer portal posts to, from a page asserted to

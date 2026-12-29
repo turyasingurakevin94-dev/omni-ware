@@ -148,25 +148,12 @@ const admin = read('index.html');
  */
 {
   const sharedJs = read('shared-worker.js');
-  const workerHtml = read('worker.html');
   const sharedCode = strip(sharedJs);
 
   t.check(/ipStageThumbHTML\(product\|\|\{\}, it\.variantIdx\)/.test(sharedCode),
     'the pick card asks for the photo of the variant on the line');
   t.check(!/ipStageThumbHTML\(product\|\|\{\}\)/.test(sharedCode),
     'and no longer asks for the product photo regardless of variant');
-  t.check(/select\('id, name, image, variants, category'\)/.test(workerHtml),
-    'the standalone worker app loads the columns it needs to resolve one');
-  t.check(/variants:p\.variants\|\|\[\]/.test(workerHtml),
-    'and carries variants through into the product it builds');
-  t.check(/category:p\.category\|\|null/.test(workerHtml),
-    'and the category the shared photo hangs off');
-  t.check(/from\('app_settings'\)\.select\('presets'\)[\s\S]{0,80}maybeSingle\(\)/.test(workerHtml),
-    'and reads the presets row the category photos live in, tolerating its absence');
-  t.check(/presetCategories: \(\(settingsR\.data && settingsR\.data\.presets\) \|\| \{\}\)\.categories \|\| \[\]/.test(workerHtml),
-    'landing them where resolveProductImage looks');
-  t.check(/settingsR\]\.forEach\(r=>\{ if\(r\.error\) throw r\.error; \}\)/.test(workerHtml),
-    'and the new query is error-checked with the rest');
 
   // The resolver's whole fallback chain, on the shapes a pick card meets.
   const presetCategories = [{ name: 'Cement', image: 'cat-cement.jpg' }, { name: 'Paint' }];

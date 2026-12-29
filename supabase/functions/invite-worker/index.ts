@@ -9,13 +9,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
-// Where the invite email's link lands a worker -- the standalone worker
-// app, not the admin app, so they land straight on their orders instead of
-// having to find their way there. Override via `supabase secrets set
-// WORKER_APP_URL=...` if the production domain ever changes; this must
-// also be added to Supabase Auth's Redirect URLs allow-list (Dashboard ->
-// Authentication -> URL Configuration) or the link will be rejected.
-const WORKER_APP_URL = Deno.env.get("WORKER_APP_URL") || "https://omni-ware.vercel.app/worker.html";
+// Where the invite email's link lands a yard worker ('staff'): the Store app, the yard's one app since the
+// Worker page was retired (29 Dec 2026). WORKER_APP_URL still overrides it, if the secret is set. Like every
+// address here it must be on Supabase Auth's Redirect URLs allow-list or the link is rejected.
+const WORKER_APP_URL = Deno.env.get("WORKER_APP_URL") || "https://omni-ware.vercel.app/store.html";
 // A Sales login works in the admin app, on the Sales desk -- not in the
 // worker app -- so its invite lands there instead. Same allow-list rule.
 const ADMIN_APP_URL = Deno.env.get("ADMIN_APP_URL") || "https://omni-ware.vercel.app/";
