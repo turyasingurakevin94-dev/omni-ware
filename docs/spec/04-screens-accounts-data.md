@@ -18,6 +18,7 @@ Every function: first argument `p_shop_id uuid`; last argument `p_key text defau
 | `keepAsk` | `keep_payment_ask` | `p_ask uuid`, `p_why text default null` | nothing: the ask closed "Kept as it was" ("Still owed" for already paid) |
 | `settleOver` | `ow_settle_over` | as 0165, then `p_ask uuid default null` | change out, or a deposit; the ask closed |
 | `billSent` | `mark_sent` | `p_kind text` ('bill', 'statement'), `p_id text` (order id, or customer id) | no money: the one record that it went, seen by Sales too |
+| (Sales) `statementSent` | `mark_sent` | `p_kind` 'statement', `p_id` the customer, with a key | the same record, when Sales sends a statement on WhatsApp (review step 9: one job, one write). Recorded only once the message has gone; a record that fails says "not recorded" and does not unsend it |
 | `giveRefund` | `pay_refund` | `p_refund uuid`, `p_account text` | money out when it leaves; the due mark cleared |
 | `giveCash` | `give_trip_cash` | `p_ask uuid`, `p_amount numeric`, `p_account text default 'cash'` | drawer to With Denis. Not spent, so no money out |
 | `countTrip` | `trip_cash_count` | `p_trip_ids text[]`, `p_counted numeric`, `p_pay_back boolean default false` | what he paid per stop; the change back; any gap; with `p_pay_back`, what we owe him, paid from Cash |

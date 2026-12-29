@@ -79,6 +79,14 @@ async function rpcWithRef(sb: Sb, fn: string, args: Row, ref: string, key?: stri
   return r.data;
 }
 
+/**
+ * A statement went out: the one record of it, written by the function Accounts uses (mark_sent, 0197; the
+ * whole-project review, step 9). Sales used to send and leave no record. The key makes a re-send count once.
+ */
+export async function statementSent(sb: Sb, s: Session, customerId: string, key: string): Promise<void> {
+  await rpcWithRef(sb, 'mark_sent', { p_shop_id: s.shopId, p_kind: 'statement', p_id: customerId }, '', key);
+}
+
 /** sales.html:11023 ctSell: the whole counter sale is one write (counter_sale, 0136/0155). */
 export async function counterSale(sb: Sb, s: Session, d: OrderDraft, pay: CounterPay, now: number): Promise<{ id: number; invoice: string; paid: UGX; change: UGX; waiting: 'price' | null }> {
   const payload = orderPayload(d, 'checking', s.userId, now);

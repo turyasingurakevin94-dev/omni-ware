@@ -5,6 +5,7 @@
  * as the shop's reply template (wa-send).
  */
 import { isDataError } from '../../../core/datasource.ts';
+import { newKey } from '../../../core/key.ts';
 import { statementText } from '../../../core/statement.ts';
 import { dayOf, replyWindow } from '../../../core/time.ts';
 import type { Books, ChatBooks, Customer } from '../../../core/types.ts';
@@ -18,7 +19,10 @@ export async function sendStatement(b: Books, c: Customer, cb: ChatBooks | null)
   const text = statementText(b, c, dayOf(now.value)), open = replyWindow(chat.lastInAt, now.value).open;
   try {
     const r = await act(open ? 'send' : 'sendTemplate', chat.id, text);
-    return r.kept ? 'Not sent yet · sends with signal' : `Statement sent to ${short(c.name)}`;
+    if (r.kept) return 'Not sent yet · sends with signal';
+    // It went: leave the one record of it, as Accounts does (mark_sent). A record that fails does not unsend it.
+    try { await act('statementSent', c.id, newKey()); } catch (_e) { return `Statement sent to ${short(c.name)} · not recorded`; }
+    return `Statement sent to ${short(c.name)}`;
   } catch (e) {
     return isDataError(e) ? e.message : 'Not sent · try again';
   }

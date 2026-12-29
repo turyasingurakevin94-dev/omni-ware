@@ -172,6 +172,7 @@ export function demoSource(search: string | DemoFlags = '?demo'): DemoSource {
     pushOff: () => write(() => { s.push = false; return { on: false, why: null }; }),
 
     send: (chatId, text) => write(() => say(chatId, text, 'text')),
+    statementSent: () => write(() => undefined),
     sendTemplate: (chatId, text) => write(() => say(chatId, text, 'template')),
     // &wa=slow: the shop's WhatsApp takes 10 s to take a picture (SL35).
     sendImage: (chatId, _file, caption) => (flags.waSlow
