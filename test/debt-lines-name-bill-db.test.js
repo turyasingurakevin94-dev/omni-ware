@@ -3,15 +3,30 @@
 /*
  * 0195 on a real Postgres: old debt-log lines that name their bill only in the note get its quote_id, so
  * ow_customer_balance counts each bill once; amounts, customers.debt, other customers' and untagged lines stay;
- * running it twice changes nothing. OW_PG=<libpq url of a test shop with every migration and no seed> node …
+ * running it twice changes nothing.
+ * Run: OW_PG="host=/var/tmp/owpg port=5499 user=postgres" node test/debt-lines-name-bill-db.test.js
  */
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { ROOT, createReporter } = require('./_extract');
 const t = createReporter('debt lines name their bill (0195)');
-const PG = process.env.OW_PG;
-if (!PG) { console.log('debt lines name their bill (0195): skipped (set OW_PG)'); process.exit(0); }
+const conn = process.env.OW_PG;
+if (!conn) { console.log('skip   - OW_PG is not set, so this is not run on a database (see the header of this file)'); process.exit(0); }
+// Its own database, as every other database test makes: the Supabase stand-in, then every migration in order.
+const db = 'ow_debt_lines_name_bill_test';
+const PG = `${conn} dbname=${db}`;
+{
+  const made = spawnSync('psql', [conn, '-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`], { encoding: 'utf8' });
+  if (made.status !== 0) { console.error(made.stderr); process.exit(1); }
+  const on = (args, input) => spawnSync('psql', [PG, '-qAt', '-v', 'ON_ERROR_STOP=1', ...args], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (on([], fs.readFileSync(path.join(__dirname, 'fixtures', 'supabase-shim.sql'), 'utf8')).status !== 0) { console.error('the Supabase stand-in did not apply'); process.exit(1); }
+  const dir = path.join(ROOT, 'supabase/migrations');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
+    const r = on(['-f', path.join(dir, f)]);
+    if (r.status !== 0) { console.error(`${f}: ${r.stderr}`); process.exit(1); }
+  }
+}
 const mig = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0195_old_debt_lines_name_their_bill.sql'), 'utf8');
 const sh = '00000000-0000-4000-8000-0000000d0195';
 const bill = (id, cust, price) => `insert into saved_quotes (id, shop_id, client_name, date, status, invoiced, invoiced_at, invoiced_ts, amount_paid, payload) values (${id}, '${sh}', '${cust}', '2026-08-20', 'completed', true, '2026-08-20', '2026-08-20T09:00:00Z', 0, '{"customerId":"${cust}","items":[{"qty":1,"price":1,"sellPrice":${price},"productName":"x"}]}');`;
@@ -34,4 +49,6 @@ t.check(got.after[1] === got.before[1], 'a line naming another customer\'s bill 
 t.check(got.after[2] === got.before[2] && got.after[4] === got.before[4], 'no amount and no customers.debt changes');
 t.check(got.after[3] === '1', 'only the one line is tied to its bill');
 t.check(got.twice.join() === got.after.join(), 'twice changes nothing');
-t.done();
+const bad = t.done();
+spawnSync('psql', [conn, '-qAt', '-c', `drop database if exists ${db}`]);
+process.exit(bad ? 1 : 0);
