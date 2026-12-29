@@ -13,7 +13,7 @@
  */
 import { computed, effect, signal } from '@preact/signals';
 import { dataError, isDataError } from '../../../core/datasource.ts';
-import { Held, type HeldNow, type HeldWrite } from '../../../core/held.ts';
+import { Held, HeldLeft, type HeldNow, type HeldWrite } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { notDone as wordIt, type NotDone } from '../../../core/manager/errors.ts';
 import { queue } from '../../../core/manager/queue.ts';
@@ -46,6 +46,10 @@ export const saved = signal<ManagerBooks | null>(null);
 const holder = new Held();
 holder.onChange((h) => { held.value = h; });
 let outbox: Outbox | null = null;
+/** Answers still in their 10 s, kept on this phone until they are answered (core/held.ts). */
+let left: HeldLeft | null = null;
+/** Said or given twice if sent twice: a nudge buzzes again, an order given again starts its pick again. */
+const ONCE: WriteName[] = ['nudge', 'giveTo'];
 /** Answers being sent now (after their 10 s): All decided waits for them. */
 export const sending = signal<string[]>([]);
 /** A slide is open on a page with the bar (To bill's twin): the + rests, so the page keeps one red. */
@@ -89,6 +93,15 @@ async function openOutbox(userId: string): Promise<void> {
   outbox = new Outbox(store, send, () => src().now());
   outbox.onChange((l) => { kept.value = l; });
   kept.value = await outbox.items();
+  left = isDemo ? null : new HeldLeft('manager', userId);
+}
+
+/** Answers the last visit tapped but did not get answered (the phone closed the app): they go now. */
+async function sendLeft(): Promise<void> {
+  if (!left || !left.all().length) return;
+  await left.sendAll((kind, args) => (outbox ? outbox.run(kind, args) : Promise.resolve()), ONCE,
+    (w, e) => toast.show('Not sent', { kind: 'error', sub: [w.label, wordIt(e, w.kind).text].filter(Boolean).join('. '), ms: 20000 }));
+  await refresh(true);
 }
 
 /** Read the books: the whole snapshot first, then the live refresh. A failed read keeps the copy on screen. */
@@ -125,6 +138,7 @@ async function ready(s: ManagerSession): Promise<void> {
   now.value = src().now();
   await openOutbox(s.userId);
   await refresh(true);
+  await sendLeft();
   phase.value = books.value || online.value ? 'ready' : 'no-reach';
   if (phase.value === 'no-reach' && src().savedCopy) saved.value = await src().savedCopy!().catch(() => null);
   if (isDemo) openDemoPush();
@@ -255,12 +269,15 @@ export function answer(key: string | null, label: string, kind: WriteName, args:
   o: { quiet?: boolean; undo?: () => void; then?: (r: { kept: boolean } | null, e?: unknown) => void } = {}): void {
   if (key) answered.value = [...answered.value, key];
   if (key && failed.value && failed.value.key === key) failed.value = null;
-  const back = () => { if (key) answered.value = answered.value.filter((k) => k !== key); if (o.undo) o.undo(); };
+  const id = left ? left.add(kind, args, src().now(), label) : '';
+  const taken = () => { if (left && id) left.drop(id); };
+  const back = () => { taken(); if (key) answered.value = answered.value.filter((k) => k !== key); if (o.undo) o.undo(); };
   const w: HeldWrite = {
     label, quiet: o.quiet, undo: back,
     send: () => {
+      if (left && id) left.going(id);
       if (key) sending.value = [...sending.value, key];
-      const done = () => { if (key) sending.value = sending.value.filter((k) => k !== key); };
+      const done = () => { taken(); if (key) sending.value = sending.value.filter((k) => k !== key); };
       return send1(!!o.quiet, kind, args).then((r) => { done(); if (o.then) o.then(r); }, (e) => {
         done();
         // Refused or failed: the decision comes back with why, and Try again sends the same answer (the work is kept).

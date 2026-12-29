@@ -15,6 +15,7 @@ import { closestTo, findShelf, nearWord, PAGE } from '../../../core/store/find.t
 import { aislesOf, letterOf, noAisle } from '../../../core/store/shelf.ts';
 import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { cameraPhoto } from '../../../ui/camera.ts';
 import { AisleIcon, Icon } from '../../../ui/icons.tsx';
 import { stageOf } from '../../../core/store/yard.ts';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
@@ -135,14 +136,10 @@ function Nothing(p: { b: YardBooks; q: string; at: number; onSearch: (q: string)
   const close = word ? closestTo(b, word, (it) => (itemState(b, it, p.at).low ? 0 : it.listedAt ? 1 : itemState(b, it, p.at).orderIn.length ? 0 : 2)) : [];
   const moses = b.people.find((x) => x.role === 'sourcing');
   const tell = () => {
-    const el = document.createElement('input');
-    el.type = 'file'; el.accept = 'image/*'; el.setAttribute('capture', 'environment');
-    el.onchange = () => {
-      const photo = el.files && el.files[0] ? el.files[0] : null;
+    void cameraPhoto().then((photo) => {
       void act('notOnList', { tripId: '', supplierId: null, key: null, productId: null, variantIdx: null, name: p.q.trim(), qty: 1, unit: 'pc', why: 'In the yard, not on our list', newItem: true, photo })
         .then(() => toast.show(`Sent to ${moses ? moses.name.split(' ')[0] : 'Sourcing'}`)).catch(() => undefined);
-    };
-    el.click();
+    });
   };
   return (
     <>

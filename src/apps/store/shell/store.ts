@@ -16,7 +16,8 @@ import { computed, effect, signal } from '@preact/signals';
 import { isDataError } from '../../../core/datasource.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
 import { notDone as wordIt, type NotDone } from '../../../core/store/errors.ts';
-import { Held, type HeldNow, type HeldWrite } from '../../../core/store/held.ts';
+import { Held, HeldLeft, type HeldNow, type HeldWrite } from '../../../core/held.ts';
+import { withId } from '../../../core/store/keys.ts';
 import type { StoreSource, WriteName } from '../../../core/store/source.ts';
 import { storeSupabase } from '../../../core/store/supabase.ts';
 import { toast } from '../../../ui/toast.tsx';
@@ -62,6 +63,8 @@ export const me = computed(() => (session.value ? session.value.staffId : null))
 const holder = new Held();
 holder.onChange((h) => { held.value = h; });
 let outbox: Outbox | null = null;
+/** Writes still in their 10 s, kept on this phone until they are answered (core/held.ts). */
+let left: HeldLeft | null = null;
 
 function src(): StoreSource {
   if (!source) throw new Error('The app has not started');
@@ -93,6 +96,15 @@ async function openOutbox(userId: string): Promise<void> {
   outbox = new Outbox(store, send, () => src().now());
   outbox.onChange((l) => { kept.value = l; });
   kept.value = await outbox.items();
+  left = isDemo ? null : new HeldLeft('store', userId);
+}
+
+/** What the last visit slid or tapped but did not get answered (the phone closed the app): it goes now. */
+async function sendLeft(): Promise<void> {
+  if (!left || !left.all().length) return;
+  await left.sendAll((kind, args) => (outbox ? outbox.run(kind, args) : Promise.resolve()), [],
+    (w, e) => toast.show('Not saved', { kind: 'error', sub: [w.label, wordIt(e, w.kind).text].filter(Boolean).join('. '), ms: 20000 }));
+  await refresh(true);
 }
 
 /**
@@ -139,6 +151,7 @@ async function ready(s: StoreSession): Promise<void> {
   // A reload that reopens a screen of a lazy area (shell/areas.ts): its file with the books, so it draws at once.
   const a = areaOf(top.peek().id);
   await Promise.all([refresh(true), a ? loadArea(a).catch(() => undefined) : undefined]);
+  await sendLeft();
   if (books.value && session.value && !session.value.staffId && isDemo) session.value = { ...session.value, staffId: books.value.me.id };
   // No yard and no signal: "Could not reach the shop" (TD22). A refused read: Today says so (TD07).
   phase.value = books.value || online.value ? 'ready' : 'no-reach';
@@ -190,8 +203,9 @@ export async function signOut(): Promise<void> {
  * CI-502", "Someone else just did this · Refreshed"), Try again sends it again, and it rejects so the
  * screen keeps its work.
  */
-export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: boolean }> {
+export async function act(kind: WriteName, ...given: unknown[]): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
+  const args = withId(kind, given);
   try {
     const r = await outbox.run(kind, args);
     if (r.kept) online.value = false;
@@ -209,10 +223,15 @@ export async function act(kind: WriteName, ...args: unknown[]): Promise<{ kept: 
 }
 
 /** A write that waits 10 s with Undo (store.html:991 heldWrite): `label` is what the toast says. */
-export function hold(label: string, kind: WriteName, args: unknown[], undo?: () => void,
+export function hold(label: string, kind: WriteName, given: unknown[], undo?: () => void,
   o: { quiet?: boolean; then?: (r: { kept: boolean } | null, e?: unknown) => void } = {}): void {
   // quiet: the screen draws its own Undo (no toast); then: told how the write went once it goes (kept, or refused with the error).
-  const w: HeldWrite = { label, quiet: o.quiet, send: () => act(kind, ...args).then((r) => { if (o.then) o.then(r); }, (e) => { if (o.then) o.then(null, e); }), undo };
+  const args = withId(kind, given), id = left ? left.add(kind, args, src().now(), label) : '';
+  const answered = () => { if (left && id) left.drop(id); };
+  const w: HeldWrite = {
+    label, quiet: o.quiet, undo: () => { answered(); if (undo) undo(); },
+    send: () => { if (left && id) left.going(id); return act(kind, ...args).then((r) => { answered(); if (o.then) o.then(r); }, (e) => { answered(); if (o.then) o.then(null, e); }); },
+  };
   holder.hold(w);
   heldOn = top.peek().key;
 }

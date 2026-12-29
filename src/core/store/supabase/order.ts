@@ -106,7 +106,7 @@ export function orderWrites(sb: Sb, s: StoreSession, seen: (id: number) => Row |
     }),
     /** W3 store.html:2384 finishPack; W3' a pickup moves to Ready to collect (0183). */
     finishPack: (id: number, bay: number | null) => change(id, (q) => {
-      if (q.status !== 'preparing') return false;
+      if (q.status !== 'preparing' || q.pickingStatus === 'done') return false; // packed already (this tap, sent again)
       if (!(q.items || []).every((it: Row) => notPicked(q, it) || ANSWERED.includes(it.pickStatus))) throw dataError('refused', 'Answer every line first', 'P0001');
       const now = Date.now(), b = books(), o = b && b.orders.find((x) => x.id === id);
       q.pickingStatus = 'done'; q.pickingDoneAt = now;

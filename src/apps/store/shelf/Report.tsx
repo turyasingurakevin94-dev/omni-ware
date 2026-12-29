@@ -25,16 +25,10 @@ import { person } from './Item.tsx';
 import { ItemHead, ItemSheet, KeptCard, nameRest, NoSignal, NotSaved, SendButton, SentMoment, shortName, UndoPill } from './parts.tsx';
 import { itemState, StateChips } from './rows.tsx';
 import { useSend } from './send.ts';
+import { cameraPhoto } from '../../../ui/camera.ts';
 import './report.css';
 
 const first = (n: string) => n.split(' ')[0];
-
-function photoPick(set: (b: Blob) => void): void {
-  const el = document.createElement('input');
-  el.type = 'file'; el.accept = 'image/*'; el.setAttribute('capture', 'environment');
-  el.onchange = () => { if (el.files && el.files[0]) set(el.files[0]); };
-  el.click();
-}
 
 /** Nothing on the shelf (SH23): the form waits, count it first; what it may be instead. */
 function Empty(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
@@ -124,7 +118,7 @@ function Form(p: { b: YardBooks; it: ShelfItem; why: Why | null; found: ReturnTy
         <div class="sh-rp-photo">
           <span role="img" aria-label={photo ? 'The photo' : 'No photo yet'} class={cx('sh-rp-pic', !photo && 'none')}>{photo ? <svg viewBox="0 0 104 78" width="104" height="78" aria-hidden="true"><path d="M0 30 Q26 18 52 30 T104 30 M0 46 Q26 34 52 46 T104 46 M0 62 Q26 50 52 62 T104 62" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" /></svg> : <Icon name="camera" size={24} stroke={1.8} />}</span>
           <span><span>{photo ? 'Photo taken' : 'Take a photo'}</span><span>{photo ? <>{`${first(ruth.name)} sees it · `}<span class="mono">{clock(photoAt)}</span></> : `${first(ruth.name)} sees it`}</span></span>
-          <button type="button" disabled={off} onClick={() => photoPick(setPhoto)}><Icon name="camera" size={16} stroke={2} />{photo ? 'Retake' : 'Take'}</button>
+          <button type="button" disabled={off} onClick={() => void cameraPhoto().then(setPhoto)}><Icon name="camera" size={16} stroke={2} />{photo ? 'Retake' : 'Take'}</button>
         </div>
       </div>
       {/* The notes stay at full strength while the form waits (SH26, SH27): they say what to do now. */}

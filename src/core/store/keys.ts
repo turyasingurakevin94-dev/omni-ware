@@ -5,6 +5,7 @@
  *   countPlace    'aisle:<category>' or 'item:<key>' (store.html:1158; ow_count_place, 0161)
  *   tripRoundKey  trips with the same id stem and runner are one trip (store.html:1569; ow_trip_round, 0147)
  *   lineKey       a pick draft's key: L<lineId>, else I<index> (store.html:1535)
+ *   withId        a new row's id, named by the phone at the tap: sent twice, it is still one row
  *   msOf          a time the books keep as ISO text or ms, as ms
  */
 import { stockKey } from '../supabase/rows.ts';
@@ -41,4 +42,13 @@ export function msOf(v: unknown): Ms | null {
   if (/^\d{10,}(\.\d+)?$/.test(s)) return Number(s);
   const t = Date.parse(s);
   return Number.isNaN(t) ? null : t;
+}
+
+/** The writes that add a row, and where in their args it rides. */
+const NEW_ROW: Record<string, number> = { restock: 0, reportLoss: 0, notOnList: 0, passYard: 0, sendCount: 0 };
+/** The same args, the new row named once: a write sent again after a lost answer finds its own row, not a second. */
+export function withId(kind: string, args: unknown[]): unknown[] {
+  const i = NEW_ROW[kind], x = args[i] as { id?: string } | undefined;
+  if (i === undefined || !x || x.id || typeof crypto === 'undefined' || !crypto.randomUUID) return args;
+  return args.map((a, n) => (n === i ? { ...x, id: crypto.randomUUID() } : a));
 }
