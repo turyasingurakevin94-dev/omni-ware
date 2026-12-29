@@ -220,6 +220,24 @@ The words of the five jobs Kevin kept from the old Manager app on 24 Dec 2026 (`
 | Nobody else free to ride | Give it to off: nobody else may ride the trip now | Nobody else buys (riding is open to the Store) | Added3 empty card; review round 2 |
 | Another amount · Another day | An opening balance other than the old books' figure, or owed since another day; only before the customer trades (0148) | — | Added3 "Old books · Nansana" (D-27) |
 
+## The Owner's app (29 Dec 2026, waits for the canvas's approval)
+
+The owner's log uses the word of the app that decided (`docs/audit/owner/handover.md` §1). These are the owner's own.
+
+| Word | Means | Never |
+|---|---|---|
+| Worth a look | Decisions that stand out from the usual. They are done; nothing waits | Needs you, Waiting, To approve |
+| All as usual | Nothing stands out | All clear |
+| Put back | The owner returns a decision to what it was, with Undo for 10 seconds; the role hears "{Owner} put it back" | Revert, Override, Undo (that is the 10 seconds) |
+| Joseph changed it | What the role reads when the owner sets another value (the owner's own name) | The owner, Admin |
+| By itself | What the shop's own runs did (an order billed 24 h after delivery) | System, Auto, The 24-hour run |
+| Evening summary | The one push the owner gets each day | Digest |
+| Off for you | A job the owner switched off for a role | Permission, Access, Disabled |
+| Shop's goal | The month's goal the owner sets; a salesperson's is their Goal | Target |
+| Save a copy · Restore a copy | The shop's books saved, and brought back | Backup, Export, Import |
+| For good | What can't come back: delete, clear | Permanent, Hard delete |
+| Aisles | The list the Store and Sourcing pick from | Categories |
+
 ## Not the same across apps yet
 
 Fix these in the next round that touches each app.
