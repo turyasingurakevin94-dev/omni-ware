@@ -1,5 +1,5 @@
 /*
- * You (canvas Small 2): who is signed in, the Alerts switch, Sign out. Signing out waits while an answer is on this
+ * You (canvas Small 2, and "You, filled"): who is signed in, who is who at the shop, the Alerts switch; Sign out at the foot. Signing out waits while an answer is on this
  * phone and not with the shop yet, and says which one.
  */
 import type { JSX } from 'preact';
@@ -13,6 +13,7 @@ import { Band, NotSent, NoSignal } from '../parts/say.tsx';
 import { alerts, alertsOff } from '../shell/alerts.ts';
 import { alertsOn } from '../shell/native.ts';
 import { nav } from '../shell/nav.ts';
+import { Shop } from './Shop.tsx';
 import { day, online, phone, said, signOut } from '../shell/store.ts';
 
 function Alerts(): JSX.Element {
@@ -40,16 +41,18 @@ export function YouSheet(): JSX.Element {
   const left = said.value.filter((x) => x.state === 'kept' || (x.state === 'refused' && !x.code)), refused = left.some((x) => x.state === 'refused');
   const out = async (): Promise<void> => { setBusy(true); try { await signOut(); } finally { setBusy(false); } };
   return (
-    <main>
+    <main class="ow-u-you">
       <SheetTop>
         <div class="ow-u-you-x"><Round icon="close" label="Close" dark onClick={() => nav.back()} /></div>
         <div class="ow-u-you-who"><Me name={d ? d.me.name : ''} size={76} onNavy /><h1>{d ? d.me.name : ''}</h1>{phone.value && <span class="mono">{phone.value}</span>}</div>
       </SheetTop>
       <div class="su-body">
         {refused ? <NotSent /> : !online.value && <NoSignal sub="Shown from this phone" />}
+        {d && <Shop d={d} />}
         {left.length > 0
           ? <section class="su-card ow-u-you-row"><Tile icon="offline" tone="warn" size={44} /><span class="w"><b>{left.length} not sent yet</b><span>{left[0].words}</span></span></section>
           : <Alerts />}
+        <div class="ow-u-you-end" />
         <button type="button" class="ow-u-you-out" disabled={busy || left.length > 0} onClick={() => { void out(); }}><Mark name={busy ? 'spin' : left.length ? 'lock' : 'exit'} size={20} />Sign out</button>
       </div>
     </main>

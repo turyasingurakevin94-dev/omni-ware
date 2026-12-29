@@ -10,3 +10,9 @@
 .ow-u-you-switch[aria-checked='true'] i { background: var(--good); } .ow-u-you-switch[aria-checked='true'] i::after { transform: translateX(26px); } .ow-u-you-switch:disabled { opacity: .6; }
 .ow-u-you-out { width: 100%; height: 56px; border: 1px solid #E9C4BF; border-radius: 16px; background: #FFFFFF; color: var(--bad); font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; }
 .ow-u-you-out:active { background: var(--bad-soft); border-color: var(--bad); } .ow-u-you-out:disabled { background: var(--tile); border-color: var(--line); color: var(--ink-soft); }
+/* You, filled (you.py): the shop's card, and Sign out at the foot of the page. */
+.ow-u-you { display: flex; flex-direction: column; } .ow-u-you > .su-body { flex: 1; padding: 16px 16px 0; gap: 12px; } .ow-u-you-end { flex: 1; } .ow-u-you-out { flex: none; }
+.ow-u-you-shop { padding: 12px 12px 2px; } .ow-u-you-shop .top { min-height: 44px; display: flex; align-items: center; gap: 12px; padding-bottom: 10px; } .ow-u-you-shop .top b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.ow-u-you-shop ul { list-style: none; margin: 0; padding: 0; } .ow-u-you-shop li { min-height: 60px; box-sizing: border-box; padding: 6px 0; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.ow-u-you-shop .w { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ow-u-you-shop .w b { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ow-u-you-shop .w small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-u-you-shop .does { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 176px; } .ow-u-you-shop .su-chip { height: 30px; padding: 0 10px 0 8px; gap: 5px; font-size: 13px; }

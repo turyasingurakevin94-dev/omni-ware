@@ -19,4 +19,4 @@ def page(*body, foot=None):
 
 phones = row(k.page("now", "You", "today", S.p2, "alerts, Sign out, then nothing"), k.page("new", "You", "Sat 17 Oct 17:20", page(shop(), S.alerts()), "who asks, who prices, who pays · one tap calls the shop"),
              k.page("new", "An answer not sent", "no signal", page(k.banner("No signal", "Shown from this phone", "warn", "wifi"), shop(), S.unsent, foot=S.out("off")), "Sign out waits, as before"), k.page("new", "No number for the shop", "", page(shop(True), S.alerts(False)), "no Call button · alerts off"), gap=40, a="flex-start")
-if __name__ == "__main__": print(k.board("You", "You, filled", "for Kevin's yes · nothing new from the server", phones, h=1000))
+if __name__ == "__main__": print(k.board("You", "You, filled", "approved by Kevin, 29 Dec 2026 · nothing new from the server", phones, h=1000))

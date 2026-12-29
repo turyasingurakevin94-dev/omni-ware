@@ -178,6 +178,13 @@ const HOLD = 30;
     eq([q.money.bills[0].question.with.name, q.money.bills[0].total], ['Esther', 2660000], 'a question changes no figure');
   }
 
+  /* ---- who is who at the shop ---- */
+  {
+    const { peopleOf } = require(path.join(ROOT, 'src/apps/supplier/you/rules.ts')), team = (await of('clear')).team, see = (x) => peopleOf(x).map((p) => [p.who.name, p.jobs, p.does.map((y) => y[1]).join()]);
+    eq(see(team), [['Denis', 'Buyer', 'Asks,Collects'], ['Moses', 'Sourcing', 'Prices'], ['Esther', 'Accounts', 'Pays']], 'who asks, who prices, who pays');
+    eq(see({ ...team, Accounts: { name: 'The shop', job: 'Accounts' }, Sourcing: { name: 'The shop', job: 'Sourcing' } }), [['Denis', 'Buyer', 'Asks,Collects'], ['The shop', 'Sourcing · Accounts', 'Prices,Pays']], 'jobs nobody holds are the shop, once');
+  }
+
   /* ---- what is set and not sent, past a reload ---- */
   {
     const D = require(path.join(ROOT, 'src/apps/supplier/shell/drafts.ts')), m = new Map(), store = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) };
