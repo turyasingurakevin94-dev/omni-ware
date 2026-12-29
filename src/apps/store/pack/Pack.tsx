@@ -11,6 +11,7 @@
  * The screen keeps where it is in `mode`; the books say the rest. An order with nothing to pack
  * here opens as its own look: waiting on goods (Waits), someone else's (Look), packed (Packed).
  */
+import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { firstWord, orderNo } from '../../../core/names.ts';
@@ -126,7 +127,7 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
 
   function renderLine(): JSX.Element {
     const lineNow = cur && !keptIdx.includes(cur.idx) ? cur : cur;
-    const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · Ruth settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
+    const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · ${managerName()} settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
     const tone = mode.k === 'sent' ? 'amber' : keptIdx.length ? 'amber' : busy === 'failed' ? 'glass' : 'mint';
     const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={lineNow} marks={marks} onClose={toSheet} />;
     if (mode.k === 'short' && cur) {
@@ -159,7 +160,7 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   /** After a short on the last line: "Sent to Ruth · Grace told" with Undo (back to the count), then it finishes. */
   function shortSent(idx: number, n: number): void {
     setMode({ k: 'sent', idx, n, at: Date.now() });
-    toast.show(`Sent to Ruth · ${tName} told`, { undo: () => setMode({ k: 'short', idx, n }) });
+    toast.show(`Sent to ${managerName()} · ${tName} told`, { undo: () => setMode({ k: 'short', idx, n }) });
   }
 
   /** The order is packed onto its bay: held 10 s with Undo (W3, W3' for a pickup). */

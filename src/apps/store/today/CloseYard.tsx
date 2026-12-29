@@ -36,7 +36,7 @@ function Check(p: { c: CloseCheck; b: YardBooks; n: number; onAside: (id: string
   if (c.kind === 'half') { title = c.tone === 'ok' ? 'Nothing half done' : `Finish ${c.orders.map((o) => orderNo(o.id)).join(', ') || 'the check-in'} first`; sub = 'every pack and check-in finished'; }
   if (c.kind === 'return' && c.ret) {
     const o = c.orders[0], q = c.ret.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.condition}`).join(' · ');
-    if (c.tone === 'ok') { title = `Return ${o ? orderNo(o.id) : ''} set aside`; sub = `${q} · ${ruth ? firstWord(ruth.name) : 'Ruth'} took it back`; }
+    if (c.tone === 'ok') { title = `Return ${o ? orderNo(o.id) : ''} set aside`; sub = `${q} · ${ruth ? firstWord(ruth.name) : 'Manager'} took it back`; }
     else { title = `Set aside ${o ? orderNo(o.id) : ''}`; sub = `${q} · gate`; tail = <button type="button" class="st-aside" onClick={() => p.onAside(c.ret!.id)}>It's set aside</button>; }
   }
   if (c.kind === 'bay') {
@@ -45,8 +45,8 @@ function Check(p: { c: CloseCheck; b: YardBooks; n: number; onAside: (id: string
     tail = <FaceStack faces={[s, ruth].filter(Boolean).map((x) => personFace(x) as Face)} ground="#FFFFFF" />;
   }
   if (c.kind === 'ruth') {
-    title = `${c.what} with ${ruth ? firstWord(ruth.name) : 'Ruth'}`;
-    sub = `sent ${c.at ? clock(c.at) : ''} · ${ruth ? firstWord(ruth.name) : 'Ruth'} looks tomorrow`;
+    title = `${c.what} with ${ruth ? firstWord(ruth.name) : 'Manager'}`;
+    sub = `sent ${c.at ? clock(c.at) : ''} · ${ruth ? firstWord(ruth.name) : 'Manager'} looks tomorrow`;
     tail = ruth ? <span aria-hidden="true" class="ow-av st-ck-f" style={avatarStyle({ ...personFace(ruth), size: 28 })}>{ruth.initials}</span> : null;
   }
   return <div class="st-check">{mark}<span class="st-check-t"><span>{title}</span><span class="mono">{sub}</span></span>{tail}</div>;
@@ -57,7 +57,7 @@ export function CloseYard(): JSX.Element {
   const [aside, setAside] = useState<string[]>(() => readAside(n));
   const [done, setDone] = useState<number | null>(null);
   if (!b) return <main class="st-ph" />;
-  const ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Ruth';
+  const ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const checks = closeChecks(b, me.value, n, aside), ok = canClose(checks), k = checksDone(checks), f = closeFigures(b, me.value, n);
   const bays = baysTonight(b, me.value, n), stays = bays.find((x) => x.order && x.bay != null);
 

@@ -86,7 +86,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   const b = books.value, left = useLeft();
   if (!b) return <></>;
   const o = p.o, c = customerFace(o, b), w = whereOf(o, b), pickup = w.pickup, pr = progress(o);
-  const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Ruth';
+  const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const agent = o.originAgentId ? b.agents.find((a) => a.id === o.originAgentId) : null;
   const at = clock(o.pickingDoneAt ?? now.value), notPaid = moneyHeld(o), driver = whoIs(b, o.runDriver);
   const rows: Back[] = [];

@@ -6,6 +6,7 @@
  * waits per item: counting it again replaces the one with Ruth when it is sent (DATA-01; W20, W20a).
  * shelf/count { aisle } is the aisle count (AisleCount.tsx, SH14).
  */
+import { managerName } from '../shell/who.ts';
 import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -29,7 +30,7 @@ const ago = (at: number, n: number) => (n - at < 3600e3 ? 'just now' : clock(at)
 /** The 9:21 count with Ruth: Count it again (it replaces it) or leave it. */
 function Waiting(p: { b: YardBooks; it: ShelfItem; c: StockCount; onAgain: () => void }): JSX.Element {
   const toItem = () => nav.to('shelf/item', { key: p.it.key });
-  const b = p.b, mine = p.c.countedBy === b.me.userId, who = b.people.find((x) => x.userId === p.c.countedBy) || b.me, ruth = person(b, 'manager', 'Ruth Nakato');
+  const b = p.b, mine = p.c.countedBy === b.me.userId, who = b.people.find((x) => x.userId === p.c.countedBy) || b.me, ruth = person(b, 'manager', 'Manager');
   return (
     <Over top={300} eyebrow={p.it.name} title="A count is already waiting" onClose={toItem}
       foot={<><SendButton label="Count it again" icon="tally" onClick={p.onAgain} /><button type="button" class="sh-ghost" onClick={toItem}>{`Leave it with ${first(ruth.name)}`}</button></>}>
@@ -56,7 +57,7 @@ function Waiting(p: { b: YardBooks; it: ShelfItem; c: StockCount; onAgain: () =>
 }
 
 function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
-  const { b, it } = p, at = now.value, L = levelsOf(it), ruth = person(b, 'manager', 'Ruth Nakato'), joseph = b.people.find((x) => x.role === 'owner');
+  const { b, it } = p, at = now.value, L = levelsOf(it), ruth = person(b, 'manager', 'Manager'), joseph = b.people.find((x) => x.role === 'owner');
   const [values, setValues] = useState<(number | null)[]>(L.map(() => null)), [active, setActive] = useState(0);
   const waiting = waitingFor(b, spotPlace(it)), asked = recountOf(b, it.key);
   const [again, setAgain] = useState(false), [sentAt, setSentAt] = useState(at);
@@ -106,7 +107,7 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
         <Levels it={it} levels={L} values={values} active={busy || clash ? -1 : active} onPick={(i) => !busy && setActive(i)} caret={!busy && !clash && any} />
         {clash && other ? (
           <>
-            <div role="img" aria-label={`${first(other.name)}'s count is with Ruth. Yours would replace it.`} class="sh-vs">
+            <div role="img" aria-label={`${first(other.name)}'s count is with ${managerName()}. Yours would replace it.`} class="sh-vs">
               <span><Avatar initials={other.initials} tint={other.tint} size={26} font={11} /><span class="sh-vs-t"><span>{`${first(other.name)}'s`}</span><span>{`with ${first(ruth.name)}`}</span></span></span>
               <span aria-hidden="true"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
               <span><Avatar initials={b.me.initials} tint="t4" size={26} font={11} /><span class="sh-vs-t"><span>Yours</span><span>would replace it</span></span></span>

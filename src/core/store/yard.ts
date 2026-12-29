@@ -121,12 +121,12 @@ export function stageOf(o: YardOrder, b: Pick<YardBooks, 'customers' | 'agents'>
 export const onATruck = (o: YardOrder): boolean => !!o.carrier && !o.deliveredAt && o.status !== 'completed';
 
 /** IB02's Store column: one word per state. `driver` is the carrier's name as people.ts says it. */
-export function stageWord(o: YardOrder, stage: YardStage, me: string | null): string {
+export function stageWord(o: YardOrder, stage: YardStage, me: string | null, manager = 'Manager'): string {
   switch (stage) {
     case 'look': return o.copyOf != null ? 'Look only · a copy' : o.status === 'draft' ? 'Checking · look only' : 'Look only';
     case 'waiting': return 'Waiting on goods';
     case 'to-pack': return 'To pack';
-    case 'for-you': return 'For you · Ruth’s pick';
+    case 'for-you': return `For you · ${manager}’s pick`;
     case 'packing': return isMine(o, me) ? 'Packing now · yours' : 'Packing now';
     case 'packed': return moneyHeld(o) ? NOT_PAID : o.bay != null ? `Packed · Bay ${o.bay}` : 'Packed';
     case 'ready': return moneyHeld(o) ? `Ready to collect · ${NOT_PAID}` : 'Ready to collect · Gate';

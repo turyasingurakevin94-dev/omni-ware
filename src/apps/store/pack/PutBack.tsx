@@ -29,7 +29,7 @@ function Body(p: { b: YardBooks; o: YardOrder }): JSX.Element {
   const { b, o } = p, back = putBack(o), [ticked, setTicked] = useState<number[]>([]), [state, setState] = useState<'ready' | 'sending' | 'failed'>('ready');
   const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales';
   const by = b.people.find((x) => x.name === o.cancelledByName) || b.people.find((x) => x.role === 'manager') || null;
-  const bn = by ? firstWord(by.name) : 'Ruth', at = o.cancelledAt != null ? clock(o.cancelledAt) : '';
+  const bn = by ? firstWord(by.name) : 'Manager', at = o.cancelledAt != null ? clock(o.cancelledAt) : '';
   const bay = o.bay ?? (o.pickingStatus === 'done' ? bayFor(o, b) : null);
   const letters = [...new Set(back.map((x) => aisleOf(b, x.line)?.letter).filter((x): x is string => !!x))];
   const all = back.length > 0 && back.every((x) => ticked.includes(x.line.idx));

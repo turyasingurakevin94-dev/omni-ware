@@ -92,7 +92,7 @@ export function Return(p: { order: number }): JSX.Element {
   const [photo, setPhoto] = useState<Photo | null>(null), [phase, setPhase] = useState<Phase>('form'), [open, setOpen] = useState<number[]>([]);
   const [gateAt] = useState(() => now.value);
   if (!b || !r || !d) return <Screen head={<TripHead lead={null} name="Return" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That order is gone.</p></Screen>;
-  const o = r.order, name = o.client.name, ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Ruth');
+  const o = r.order, name = o.client.name, ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Manager');
   const asker = r.asked ? byLogin(b, r.asked.by) : null, seller = firstWord(asker ? asker.name : (byLogin(b, o.takenBy) || { name: 'Sales' }).name);
   const sellerP = asker || byLogin(b, o.takenBy), bringer = o.carrier && o.carrier.kind === 'staff' ? b.people.find((x) => x.id === o.carrier!.staffId) || null : null;
 
@@ -183,7 +183,7 @@ export function Return(p: { order: number }): JSX.Element {
 
 /** IN22: Ruth decided; the damaged ones go to the damaged place, not for sale. */
 function Decided(p: { b: YardBooks; mine: StoreReturn }): JSX.Element {
-  const { b, mine } = p, o = b.orders.find((x) => x.id === mine.orderId)!, name = o.client.name, ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Ruth');
+  const { b, mine } = p, o = b.orders.find((x) => x.id === mine.orderId)!, name = o.client.name, ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Manager');
   const took = mine.status === 'accepted', at = mine.decidedAt ? clock(mine.decidedAt) : '', gate = clock(mine.gateAt ?? mine.createdAt), seller = firstWord((byLogin(b, o.takenBy) || { name: 'Sales' }).name);
   const qty = mine.lines.reduce((s, l) => s + l.qty, 0), unit = mine.lines[0] ? mine.lines[0].unit : '', dmg = mine.lines.some((l) => l.condition === 'damaged');
   const stayed = o.lines.filter((l) => !l.dropped && !mine.lines.some((m) => m.idx === l.idx));

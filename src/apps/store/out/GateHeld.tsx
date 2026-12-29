@@ -37,7 +37,7 @@ export function Told(p: { b: YardBooks; o: YardOrder }): JSX.Element {
 export function Calls(p: { b: YardBooks; o: YardOrder }): JSX.Element {
   const { b, o } = p, g = seller(b, o), r = manager(b);
   const ask = async () => {
-    try { await act('askLetGo', o.id, null); toast.show(`Sent to ${r ? firstWord(r.name) : 'Ruth'}`, { kind: 'ok' }); } catch (_e) { /* the bar says it */ }
+    try { await act('askLetGo', o.id, null); toast.show(`Sent to ${r ? firstWord(r.name) : 'Manager'}`, { kind: 'ok' }); } catch (_e) { /* the bar says it */ }
   };
   return (
     <div class="gt-acts">

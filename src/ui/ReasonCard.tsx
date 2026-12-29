@@ -18,9 +18,9 @@ import { Tap, cx } from './util.tsx';
 import './reasoncard.css';
 
 const KIND: Record<'return' | 'void' | 'payment', { tone: TileTone; icon: IconName; title: string; sub: string }> = {
-  return: { tone: 'info', icon: 'return', title: 'Items coming back', sub: 'Ruth gives the credit note' },
-  void: { tone: 'bad', icon: 'void', title: 'Cancel the bill', sub: 'Ruth decides' },
-  payment: { tone: 'warn', icon: 'cash', title: 'Payment recorded wrong', sub: 'Esther corrects it' },
+  return: { tone: 'info', icon: 'return', title: 'Items coming back', sub: 'The Manager gives the credit note' },
+  void: { tone: 'bad', icon: 'void', title: 'Cancel the bill', sub: 'The Manager decides' },
+  payment: { tone: 'warn', icon: 'cash', title: 'Payment recorded wrong', sub: 'Accounts corrects it' },
 };
 
 export interface ReasonCardProps {

@@ -87,7 +87,7 @@ function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
 
 function BringBack(p: { b: YardBooks; o: YardOrder }): JSX.Element {
   const b = p.b, o = p.o, lines = offTheTruck(o), dr = o.carrier ? o.carrier.name : 'the driver';
-  const by = o.cancelledByName || 'Ruth', byP = b.people.find((x) => x.name === by);
+  const by = o.cancelledByName || 'Manager', byP = b.people.find((x) => x.name === by);
   return (
     <div class="rd-card bb">
       <div class="rd-bb-h">

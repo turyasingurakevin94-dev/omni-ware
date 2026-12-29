@@ -44,7 +44,7 @@ function news(b: YardBooks, it: ShelfItem, at: number) {
 /** The head's picture: the figure, Sales sees it (or Low), the blocks, the legend. */
 function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typeof news> }): JSX.Element {
   const { b, it, at, n } = p, shelf = onShelf(b, it.key), due = countDue(it, b, at) || !!recountOf(b, it.key);
-  const grace = person(b, 'sales', 'Grace Akello'), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), pk = packed.reduce((s, x) => s + x.qty, 0);
+  const grace = person(b, 'sales', 'Sales'), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), pk = packed.reduce((s, x) => s + x.qty, 0);
   const low = lookOf(b, it, at) === 'low', ask = n && n.kind === 'ask' ? Number(n.a.payload.qty) || 0 : 0;
   const old = n && n.kind === 'count' ? n.old : n && n.kind === 'off' ? shelf + n.r.qty : null;
   if (due) {
@@ -94,7 +94,7 @@ function Banner(p: { tone: 'good' | 'info'; who: YardPerson; title: string; sub:
 
 /** The item's sheet; `bare` draws only the head (the screen under We need more, SH30). */
 export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
-  const b = books.value as YardBooks, at = now.value, it = p.it, n = news(b, it, at), ruth = person(b, 'manager', 'Ruth Nakato');
+  const b = books.value as YardBooks, at = now.value, it = p.it, n = news(b, it, at), ruth = person(b, 'manager', 'Manager');
   const found = foundFor(it.key), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), shelf = onShelf(b, it.key);
   const sub = `${letterOf(b, it.category) || '?'} · ${it.category || 'No aisle yet'} · ${soldBy(it)}`;
   const close = () => nav.to('shelf'), back = () => nav.back();
@@ -103,7 +103,7 @@ export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
   const rest = aisle && aisle.due ? aisle.items.filter((x) => x.key !== it.key).length : 0;
   const head = <ItemHead it={it} sub={sub} onClose={close}><Picture b={b} it={it} at={at} n={n} /></ItemHead>;
   if (p.bare) return <ItemSheet back={back} backLabel={backTo.value} head={<ItemHead it={it} sub={sub} onClose={close} />} body="count">{null}</ItemSheet>;
-  const joseph = b.people.find((x) => x.role === 'owner'), grace = person(b, 'sales', 'Grace Akello'), denis = person(b, 'buyer', 'Denis Okello');
+  const joseph = b.people.find((x) => x.role === 'owner'), grace = person(b, 'sales', 'Sales'), denis = person(b, 'buyer', 'Buyer');
   return (
     <ItemSheet back={back} backLabel={backTo.value} head={head}>
       {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${unitsOf(n.line.counted, it.unit)}`} /></>} />}

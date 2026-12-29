@@ -6,6 +6,7 @@
  * write it off or keep it. Nothing on the shelf: no report, "Count it now" (DATA-03). Found while packing: the strip
  * goes back to that order, and so does the end ("Back to packing #0552").
  */
+import { managerName } from '../shell/who.ts';
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -48,7 +49,7 @@ function Empty(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
       {came && (
         <Tap on={() => nav.push('pack/order', { id: came.id })} class="sh-rp-alt" label={`Pack ${orderNo(came.id)} short`}>
           <Avatar {...orderFace(came, b)} size={34} font={12} />
-          <span><span>{`One of ${orderNo(came.id)}'s ${(came.lines.find((l) => l.key === it.key) || { receivedQty: 0 }).receivedQty} damaged?`}</span><span>pack it short · Ruth settles</span></span>
+          <span><span>{`One of ${orderNo(came.id)}'s ${(came.lines.find((l) => l.key === it.key) || { receivedQty: 0 }).receivedQty} damaged?`}</span><span>{`pack it short · ${managerName()} settles`}</span></span>
           <span aria-hidden="true" class="sh-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
         </Tap>
       )}
@@ -64,7 +65,7 @@ function Empty(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
 }
 
 function Form(p: { b: YardBooks; it: ShelfItem; why: Why | null; found: ReturnType<typeof foundFor> }): JSX.Element {
-  const { b, it } = p, at = now.value, shelf = onShelf(b, it.key), found = p.found, ruth = person(b, 'manager', 'Ruth Nakato'), joseph = b.people.find((x) => x.role === 'owner');
+  const { b, it } = p, at = now.value, shelf = onShelf(b, it.key), found = p.found, ruth = person(b, 'manager', 'Manager'), joseph = b.people.find((x) => x.role === 'owner');
   const per = it.packQty > 1 ? it.packQty : 1;
   const [why, setWhy] = useState<Why>(p.why || (found ? found.why : 'damaged')), [pieces, setPieces] = useState(Math.min(reportMax(shelf), found ? found.qty : 1)), [inPack, setInPack] = useState(false);
   const [photo, setPhoto] = useState<Blob | null>(isDemo && found ? new Blob(['demo'], { type: 'image/jpeg' }) : null), [photoAt] = useState(at);

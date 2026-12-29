@@ -29,7 +29,7 @@ interface Step { word: string; sub?: string; state: 'done' | 'now' | 'next'; ico
 interface Said { icon: IconName; aisle?: string | null; tone: TileTone; title: string; sub: string; steps: Step[]; act?: { word: string; on: () => void }; faces?: Face[]; on?: () => void }
 
 function say(x: RuthItem, b: YardBooks, n: number): Said {
-  const ruth = b.people.find((p) => p.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Ruth';
+  const ruth = b.people.find((p) => p.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const o = x.order, d = (ms: number | null | undefined) => (ms == null ? '' : when(ms, n).split(' ')[0] === when(ms, n) ? clock(ms) : when(ms, n).split(' ')[0]);
   switch (x.kind) {
     case 'return': {
@@ -107,7 +107,7 @@ function Card(p: { s: Said; yours?: boolean }): JSX.Element {
 export function WithRuth(): JSX.Element {
   const b = books.value, n = now.value;
   if (!b) return <main class="st-ph" />;
-  const all = withRuth(b, me.value, n), ruth = b.people.find((p) => p.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Ruth';
+  const all = withRuth(b, me.value, n), ruth = b.people.find((p) => p.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const yours = all.filter((x) => x.state === 'yours'), wr = all.filter((x) => x.state === 'with-ruth'), ans = all.filter((x) => x.state === 'answered');
   const open = yours.length + wr.length;
   const shorts = b.orders.filter((o) => o.lines.some((l) => l.pickStatus === 'short') && !o.pickShortfallAckAt).length;

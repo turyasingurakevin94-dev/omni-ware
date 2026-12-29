@@ -3,6 +3,7 @@
  * the compact head that stays when scrolled (TD09), On the move, a Needs you row, Waiting on others,
  * Done today with who sees it, and Waiting to send (TD06).
  */
+import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import type { Kept } from '../../../core/outbox.ts';
@@ -133,9 +134,9 @@ export function DoneRow(p: { d: Done; b: YardBooks }): JSX.Element {
     case 'loaded': icon = 'truck'; title = d.name ? `Loaded · ${d.name}` : 'Loaded'; sub = sellers.length > 2 ? counted(d.orders.length, 'order') : `${clock(d.at)} · ${counted(d.orders.length, 'order')}`; faces = sellers; word = 'On the road'; break;
     case 'handed-over': icon = 'gate'; title = 'Handed over'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
     case 'delivered': icon = 'truck'; title = `Delivered · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
-    case 'counted': icon = 'count'; title = `Counted · ${itemWord(d.name || '').replace(/ G\d+$/, '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? 'Ruth looks' : 'Accepted'; break;
-    case 'reported': icon = 'warning'; title = `Reported · ${itemWord(d.name || '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? 'Ruth looks' : 'Ruth decided'; break;
-    case 'returned': icon = 'return'; title = `Return · ${o ? orderNo(o.id) : ''}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? 'Ruth decides' : 'Ruth decided'; break;
+    case 'counted': icon = 'count'; title = `Counted · ${itemWord(d.name || '').replace(/ G\d+$/, '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} looks` : 'Accepted'; break;
+    case 'reported': icon = 'warning'; title = `Reported · ${itemWord(d.name || '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} looks` : `${managerName()} decided`; break;
+    case 'returned': icon = 'return'; title = `Return · ${o ? orderNo(o.id) : ''}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} decides` : `${managerName()} decided`; break;
   }
   return (
     <div class="st-done">

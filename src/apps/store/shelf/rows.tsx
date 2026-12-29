@@ -6,6 +6,7 @@
  *   ItemRow                the square, the name (the typed words marked), the chips and a line, a chevron
  *   OrderRow               a face, the customer, "#0530 · 1 ctn", where it is ("Packed · 2 days", "Buying")
  */
+import { managerName } from '../shell/who.ts';
 import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { orderNo, unitsOf } from '../../../core/names.ts';
@@ -37,7 +38,7 @@ export function Chip(p: { tone: 'ruth' | 'due' | 'in' | 'shelf' | 'low' | 'buy' 
 
 export function StateChips(p: { b: YardBooks; it: ShelfItem; s: ItemState; ruth: { initials: string; tint: string } }): JSX.Element {
   const s = p.s;
-  if (s.ruth) return <Chip tone="ruth"><span aria-hidden="true" class="sh-chip-face">{p.ruth.initials}</span>With Ruth</Chip>;
+  if (s.ruth) return <Chip tone="ruth"><span aria-hidden="true" class="sh-chip-face">{p.ruth.initials}</span>{`With ${managerName()}`}</Chip>;
   if (s.due) return <Chip tone="due"><Icon name="blind" size={13} stroke={2} />Count due</Chip>;
   if (s.orderIn.length && !s.shelf) return <Chip tone="in">Order in</Chip>;
   return <><Chip tone="shelf"><span class="mono">{s.shelf}</span> on shelf</Chip>{s.low && <Chip tone="low">Low</Chip>}</>;

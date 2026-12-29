@@ -67,7 +67,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
   const list = show === 'packed' ? packed : show === 'report' ? report : all, page = 4 + more * 30;
   const never = a.days == null, days = a.days ?? 0, left = Math.max(0, COUNT_DUE_DAYS - days);
   const last = b.counts.filter((c) => c.place === `aisle:${a.name.toLowerCase()}` && c.status === 'accepted').sort((x, y) => (y.decidedAt || 0) - (x.decidedAt || 0))[0];
-  const who = last ? b.people.find((x) => x.userId === last.countedBy) : null, ruth = person(b, 'manager', 'Ruth Nakato');
+  const who = last ? b.people.find((x) => x.userId === last.countedBy) : null, ruth = person(b, 'manager', 'Manager');
   const head = (
     <div class="sh-head">
       <span aria-hidden="true" class="sh-grab" />
@@ -113,7 +113,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
 
 /** Items with no aisle yet (DATA-05), and the last one given an aisle today (SH05). */
 function NoAisle(p: { b: YardBooks }): JSX.Element {
-  const { b } = p, at = now.value, waiting = noAisle(b), moses = person(b, 'sourcing', 'Moses Lubega');
+  const { b } = p, at = now.value, waiting = noAisle(b), moses = person(b, 'sourcing', 'Sourcing');
   const given = b.items.filter((x) => x.listedAt != null && daysSince(x.listedAt, at) === 0 && x.category).sort((x, y) => (y.listedAt || 0) - (x.listedAt || 0))[0];
   const tiles = given ? [given.category as string, ...b.aisles.filter((x) => x !== given.category)] : b.aisles;
   const near = [tiles[0], b.aisles[0], b.aisles[2]].filter((x, i, l) => x && l.indexOf(x) === i).slice(0, 3);

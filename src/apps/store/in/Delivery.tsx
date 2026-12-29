@@ -67,7 +67,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
           note={`On the shelf now · ${b.people.filter((x) => x.role === 'sales').slice(0, 2).map((x) => firstWord(x.name)).join(' and ')} can sell it`} />
         <Steps steps={[
           { lead: 'check', state: 'done', title: 'On the shelf', sub: `${clock(sentAt)} · aisle ${letter} · ${firstWord(moses ? moses.name : 'Sourcing')} told` },
-          ...(tornN ? [{ lead: ruth ? ruth.initials : 'RN', state: 'now' as const, title: `${firstWord(ruth ? ruth.name : 'Ruth')} decides the ${tornN} torn`, sub: 'set aside · never on the shelf' }] : []),
+          ...(tornN ? [{ lead: ruth ? ruth.initials : 'RN', state: 'now' as const, title: `${firstWord(ruth ? ruth.name : 'Manager')} decides the ${tornN} torn`, sub: 'set aside · never on the shelf' }] : []),
           { lead: esther ? esther.initials : 'EA', state: tornN ? 'next' : 'now', title: `${firstWord(esther ? esther.name : 'Accounts')} checks the note`, sub: `against ${short}'s bill · no money here` },
         ]} />
       </Done>
@@ -101,7 +101,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
   const locked = phase === 'sending' || phase === 'kept';
   const came = l && n != null ? `Came in · ${n} ${unitsOf(n, l.unit)}${tornN ? ` · ${tornN} torn` : ''}` : 'Came in';
   const second = phase === 'kept' ? <Updating at={clock(keptAt('checkIn', forStops(t.stops.map((s) => s.id))) ?? now.value)} />
-    : tornN ? <Sees face={personFace(ruth)} who={firstWord(ruth ? ruth.name : 'Ruth')} what={`${tornN} torn`} />
+    : tornN ? <Sees face={personFace(ruth)} who={firstWord(ruth ? ruth.name : 'Manager')} what={`${tornN} torn`} />
       : <Sees face={personFace(esther)} who={firstWord(esther ? esther.name : 'Accounts')} what="the delivery note" />;
   const due = t.stops[0].dueAt;
   const move = phase === 'sending' ? { kind: 'slide' as const, props: { label: 'Sending…', onCommit: () => undefined, state: 'sending' as const } }
@@ -130,7 +130,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
       <GroupHead icon="rack" title="The shelf" right={<span class="mono">{`${lines.length} ${lines.length === 1 ? 'line' : 'lines'} · refill`}</span>} />
       {l && !counting && <Card><LineRow l={l} count={n} sub={`${n} ${unitsOf(n, l.unit)} counted`} /></Card>}
       {l && counting && torn == null && (
-        <OpenLine l={l} nth={1} of={1} count={n} why={draft.whys[l.id]} ruth={personFace(ruth)} ruthName={firstWord(ruth ? ruth.name : 'Ruth')} denisName={short}
+        <OpenLine l={l} nth={1} of={1} count={n} why={draft.whys[l.id]} ruth={personFace(ruth)} ruthName={firstWord(ruth ? ruth.name : 'Manager')} denisName={short}
           onCount={(v) => setDraft({ counts: { [l.id]: v }, whys: {} })} onWhy={(w) => setDraft({ counts: { ...draft.counts }, whys: { [l.id]: w } })}
           aside={n != null ? <button type="button" class="in-anytorn" aria-label="Some torn? Set them apart" onClick={() => setTorn(1)}><Icon name="damaged" size={16} stroke={2} />Torn?</button> : null} />
       )}
@@ -150,7 +150,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
             <span class="in-flex in-torn-l">{`Torn ${unitsOf(2, l.unit)}`}</span>
             <Stepper value={tornN} unit="" what={`torn ${unitsOf(2, l.unit)}`} max={n} onChange={setTorn} />
           </div>
-          <span class="in-by"><Avatar {...personFace(ruth)} size={20} />{`${firstWord(ruth ? ruth.name : 'Ruth')} decides the ${tornN} torn · never on the shelf`}</span>
+          <span class="in-by"><Avatar {...personFace(ruth)} size={20} />{`${firstWord(ruth ? ruth.name : 'Manager')} decides the ${tornN} torn · never on the shelf`}</span>
         </div>
       )}
       <button type="button" class="in-note" disabled={locked} onClick={async () => setPhoto(await takePhoto(now.value))}>

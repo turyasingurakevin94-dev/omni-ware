@@ -23,7 +23,7 @@ export interface Sent { t: CheckTrip; draft: Draft; out: ReturnType<typeof outco
 /** IN06: Checked in, where it went; Undo while the check-in waits its 10 s. */
 export function CheckedIn(p: { sent: Sent; undo?: () => void }): JSX.Element {
   const b = books.value as YardBooks, { t, out } = p.sent, denis = firstWord(p.sent.denis ? p.sent.denis.name : 'The Buyer');
-  const ruthName = firstWord(p.sent.ruth ? p.sent.ruth.name : 'Ruth'), n = toCount(t).length;
+  const ruthName = firstWord(p.sent.ruth ? p.sent.ruth.name : 'Manager'), n = toCount(t).length;
   return (
     <Done title="Checked in" undo={p.undo}
       who={<DoneWho lead={<Avatar {...personFace(p.sent.denis)} size={30} />} name={`${denis}'s trip`} sub={`${n} ${n === 1 ? 'line' : 'lines'} · ${clock(p.sent.at)}`} />}
@@ -87,7 +87,7 @@ export function SomeoneDid(p: { t: CheckTrip; mine: boolean }): JSX.Element {
           <Card>
             {g.lines.map((l) => (l.notFound ? <GoneRow key={l.id} l={l} tells={tellsOf(b, l)} />
               : <LineRow key={l.id} l={l} count={d.counts[l.id]} who={personFace(who)} label={`Checked in by ${firstWord(who ? who.name : 'someone')}`}
-                sub={`${d.counts[l.id]} ${unitsOf(d.counts[l.id], l.unit)}${(l.yard ?? l.expected) !== l.expected && !t.stops.some((s) => s.differenceAcceptedAt) ? ` · with ${firstWord((byRole(b, 'manager') || { name: 'Ruth' }).name)}` : ''}`} />))}
+                sub={`${d.counts[l.id]} ${unitsOf(d.counts[l.id], l.unit)}${(l.yard ?? l.expected) !== l.expected && !t.stops.some((s) => s.differenceAcceptedAt) ? ` · with ${firstWord((byRole(b, 'manager') || { name: 'Manager' }).name)}` : ''}`} />))}
           </Card>
         </Fragment>
       ))}
@@ -106,7 +106,7 @@ export function SomeoneDid(p: { t: CheckTrip; mine: boolean }): JSX.Element {
 export function Answered(p: { t: CheckTrip; ask: StoreAsk }): JSX.Element {
   const b = books.value as YardBooks, a = p.ask, x = a.payload as Record<string, unknown>;
   const runner = b.people.find((q) => q.id === p.t.runnerId) || null, denis = firstWord(runner ? runner.name : 'The Buyer');
-  const ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Ruth'), esther = byRole(b, 'accounts');
+  const ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Manager'), esther = byRole(b, 'accounts');
   const name = String(x.name || ''), qty = Number(x.qty || 0), unit = String(x.unit || ''), keep = a.status === 'accepted';
   const it = b.items.find((i) => i.key === x.key), aisle = it && it.category ? it.category : '', letter = aisle ? String.fromCharCode(65 + Math.max(0, b.aisles.indexOf(aisle))) : '';
   const stop = p.t.stops.find((s) => s.id === a.ref) || p.t.stops[p.t.stops.length - 1], supplier = stop.supplierName.split(' ')[0];

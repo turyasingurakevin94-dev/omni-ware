@@ -42,7 +42,7 @@ function Row(p: { s: AlertSaid; b: YardBooks; isNew: boolean }): JSX.Element {
 /** With Ruth, from Alerts: one row, her face, yours first · with her, a bar per ask. */
 export function RuthRow(p: { b: YardBooks; n: number }): JSX.Element {
   const ruth = p.b.people.find((x) => x.role === 'manager'), r = withRuth(p.b, me.value, p.n);
-  const yours = r.filter((x) => x.state === 'yours').length, wr = r.filter((x) => x.state === 'with-ruth').length, rn = ruth ? firstWord(ruth.name) : 'Ruth';
+  const yours = r.filter((x) => x.state === 'yours').length, wr = r.filter((x) => x.state === 'with-ruth').length, rn = ruth ? firstWord(ruth.name) : 'Manager';
   return (
     <Tap on={() => nav.push('today/with-ruth')} class="st-ruthrow" label={`With ${rn}: ${yours} yours first, ${wr} to answer`}>
       <span class="st-al-f">{ruth && <span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 40, font: 13, style: { letterSpacing: '-.02em' } })}>{ruth.initials}</span>}<span aria-hidden="true" class="st-on" /></span>
@@ -92,7 +92,7 @@ export function Alerts(): JSX.Element {
           <div aria-hidden="true" class="st-ghostrows wide"><div><i /><b /><u /></div><div><i /><b /><u /></div></div>
           <div class="st-empty">
             <span aria-hidden="true" class="st-empty-ic"><Icon name="bell" size={30} stroke={2} /></span>
-            <b>Nothing new today</b><span>Pushes from Grace, Denis and Ruth land here</span>
+            <b>Nothing new today</b><span>Pushes from Sales, the Buyer and the Manager land here</span>
             <span class="st-empty-on"><Icon name="check" size={13} stroke={2.6} />Alerts on · this phone buzzes</span>
           </div>
           <Button kind="navy" onClick={() => nav.home()}>Back to Today</Button>

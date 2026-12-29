@@ -14,6 +14,7 @@
  *
  * Words for an item: shortName, soldBy, unitWord. No money anywhere.
  */
+import { buyerName, managerName } from '../shell/who.ts';
 import { Fragment, type ComponentChildren, type JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { firstWord, unitsOf } from '../../../core/names.ts';
@@ -111,7 +112,7 @@ function words(r: Row, now: Ms, ruth: string): [string, string] {
     case 'writeoff': return [`Written off · ${r.note} · ${ruth}`, `${ago(r.at, now)} · you reported ${r.asked != null ? clock(r.asked) : ''}`];
     case 'kept': return [`Report · kept on the shelf · ${ruth}`, `${ago(r.at, now)} · you reported ${r.asked != null ? clock(r.asked) : ''}`];
     // The answer's first part and when (SH32): "next trip" is the banner's, it already says it.
-    case 'ask': return ['Asked for more · Denis', `${r.note ? r.note.split(' · ')[0] : 'Sent'} · ${ago(r.at, now)}`];
+    case 'ask': return [`Asked for more · ${buyerName()}`, `${r.note ? r.note.split(' · ')[0] : 'Sent'} · ${ago(r.at, now)}`];
     default: return [r.note, when];
   }
 }
@@ -140,9 +141,9 @@ export function Moved(p: { rows: Row[]; now: Ms; ruth: string; max?: number }): 
 export function ShelfActs(p: { onCount: () => void; onReport: () => void; onMore: () => void }): JSX.Element {
   return (
     <ActBar acts={[
-      { tone: 'call', icon: 'tally', word: 'Count', sub: 'blind, to Ruth', on: p.onCount },
+      { tone: 'call', icon: 'tally', word: 'Count', sub: `blind, to ${managerName()}`, on: p.onCount },
       { tone: 'fix', icon: 'warning', word: 'Report', sub: 'damaged, lost', on: p.onReport },
-      { tone: 'receipt', icon: 'cart', word: 'We need more', sub: 'ask Denis', on: p.onMore },
+      { tone: 'receipt', icon: 'cart', word: 'We need more', sub: `ask ${buyerName()}`, on: p.onMore },
     ]} />
   );
 }
