@@ -208,8 +208,9 @@ export async function act(kind: WriteName, ...given: unknown[]): Promise<{ kept:
   const args = withId(kind, given);
   try {
     const r = await outbox.run(kind, args);
-    if (r.kept) online.value = false;
-    else if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
+    // Kept with no signal: the screen answers now; the read would only wait on the same dead line.
+    if (r.kept) { online.value = false; void refresh(); return { kept: true }; }
+    if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
     await refresh();
     return { kept: r.kept };
   } catch (e) {

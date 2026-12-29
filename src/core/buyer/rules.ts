@@ -113,7 +113,7 @@ export interface Tiles { toask: number; asked: number; found: number; ontrip: nu
 
 /** On the move: suppliers to ask, asked, found, on the trip; and of all suppliers in play, how many found. */
 export function tiles(b: BuyerBooks, now: Ms): Tiles {
-  const refs = lineRefs(b), sup = (st: LineState) => new Set(refs.filter((r) => r.state === st).map((r) => r.line.supplierId)).size;
+  const refs = lineRefs(b), sup = (...st: LineState[]) => new Set(refs.filter((r) => st.includes(r.state)).map((r) => r.line.supplierId)).size;
   // A supplier asked for a live order stays in play after its line moves on (Client waits, another supplier):
   // the count of suppliers never drops because one said no.
   const inPlay = new Set<string>(refs.filter((r) => r.line.supplierId && r.state !== 'removed').map((r) => r.line.supplierId as string));
@@ -122,7 +122,7 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
     // To ask counts the suppliers one Ask goes to (Kevin, 11 Nov: suppliers), the very rows Today lists (BUY-2).
     // Every tile counts suppliers (BUY-03): On the trip too, the suppliers with a line on the road.
     toask: askGroups(b, now).length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
-    suppliers: inPlay.size, foundSuppliers: sup('found'),
+    suppliers: inPlay.size, foundSuppliers: sup('found', 'ontrip', 'in', 'short'), // on the road, or back, is still found
   };
 }
 

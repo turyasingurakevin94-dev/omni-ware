@@ -244,9 +244,10 @@ async function send1(quiet: boolean, kind: WriteName, args: unknown[], now = fal
       return { kept: false };
     }
     const r = await outbox.run(kind, args);
-    if (r.kept) online.value = false;
-    else if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
-    await refresh(!r.kept && WHOLE_AFTER.has(kind));
+    // Kept with no signal: the screen answers now; the read would only wait on the same dead line.
+    if (r.kept) { online.value = false; void refresh(); return { kept: true }; }
+    if (notDone.value && notDone.value.retry !== reread) notDone.value = null;
+    await refresh(WHOLE_AFTER.has(kind));
     return { kept: r.kept };
   } catch (e) {
     // A slide with no signal says so on its lock (online is false now), not as a failure.
