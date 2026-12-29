@@ -69128,57 +69128,12 @@ function otAge(q){
    of the count that already says it. The lane is 228px and the chip
    takes 68 of them; spending that on a word the dock has already said
    left the line beside it truncating on every card on the board. */
-function otCardHTML(q, chip, now){
-  const items = (q.items || []).length;
-  const bought = (q.items || []).filter(orderLineIsBoughtIn).length;
-  const place = orderCustomerLocation(q);
-  const lines = `${items} line${items === 1 ? '' : 's'}${bought ? `, ${bought} to buy` : ''}`;
-  const mid = [place, lines].filter(Boolean).join(' · ');
-  /* The FACT, not the fact and its basis. orderWhoText joins both with a
-     middle dot, which is right in a table row 500px wide and is two
-     ellipses in a lane 228px wide. The basis is on the row and in the
-     record; the card carries the reading. */
-  const w = orderWho(q);
-  /* When the chip has already said the fact, the line under it carries
-     what that fact RESTS ON — the supplier who has not answered, the
-     picker who is holding it — rather than the same words again. With no
-     chip there is nothing said yet, so the fact itself goes there. */
-  const said = w.html ? w.html.replace(/<[^>]*>/g, ' ') : (chip ? (w.sub || w.main) : w.main) || '';
-  const who = said.replace(/\s+/g, ' ').trim();
-  return `<button type="button" class="ow-ot-card${now ? ' ow-now' : ''}" data-act="preview" data-id="${q.id}"
-      title="${esc(quoteClientName(q))} — open the order">
-    <span class="ow-ot-card-h">
-      <span class="ow-ot-card-c">${esc(quoteClientName(q))}</span>
-    </span>
-    <span class="ow-ot-card-g">
-      <span class="ow-ot-card-v">${esc(otFig(savedQuoteTotal(q)))}</span>
-      <span class="ow-ot-card-a ${otAgeTone(q)}" title="In ${esc(otStageShort(q.status))} for ${esc(otStageSince(q))}">${esc(otAge(q))}</span>
-    </span>
-    <span class="ow-ot-card-m">
-      <span class="ow-ot-card-o">#${q.id}</span>
-      <span class="ow-ot-card-p" title="${esc(mid)}">${esc(mid)}</span>
-    </span>
-    ${chip || who ? `<span class="ow-ot-card-f">
-      ${chip ? `<span class="ow-ot-card-t" title="One of the queue above">${esc(chip)}</span>` : ''}
-      ${who ? `<span class="ow-ot-card-w" title="${esc(who)}">${esc(who)}</span>` : ''}
-    </span>` : ''}
-  </button>`;
-}
 
 
 /* THE DECISION ON THE CARD. What the queue says needs doing becomes one
    oxide primary whose label IS the decision, and one ghost beside it.
    Both are acts the app can really carry out: the ghost is never a
    button that does nothing. */
-function otDecisionActs(q, need){
-  const primary = (need.acts && need.acts[0]) || orderActSpec(q) || { act:'preview', label:'Open the order' };
-  let secondary;
-  if(q.status === 'draft' && orderSupplierGroups(q).length) secondary = { act:'preview', label:'Suppliers' };
-  else if(q.status !== 'draft' && q.status !== 'completed' && !q.announcedAt && primary.act !== 'announce') secondary = { act:'announce', label:'Announce' };
-  else secondary = { act:'preview', label:'Open the order' };
-  if(secondary.act === primary.act || secondary.label === primary.label) secondary = { act:'preview', label:'Open the order' };
-  return { primary, secondary };
-}
 
 
 let sqActiveMobileStep = 'draft'; // which .sq-col the phone step-switcher currently shows
@@ -95857,10 +95812,6 @@ function briefRoundRect(x, y, w, h, r){
    than none, and the frame simply gives the words the room. */
 /* The stamp, drawn from one place so the poster frame and the price
    frame can never disagree about what it looks like. */
-function briefStampWidth(ctx, text){
-  ctx.font = `22px ${BRIEF_DISPLAY}`;
-  return ctx.measureText(text).width + 74;
-}
 function briefMark(ctx, dark){
   ctx.save();
   ctx.fillStyle = dark ? BRIEF_INK.paper : BRIEF_INK.oxide;
@@ -114767,31 +114718,6 @@ function packBridgeFor(row, wantUnit){
    what the row says, what it is being held against, and where that came
    from — so this is the same sentences the cards carry, in an order and
    a shape that survives being pasted into a message. */
-function priceOddityReport(){
-  const odd = priceOddities();
-  const rows = (data.prices || []).filter(r=> odd.has(r.id))
-    .map(r=> ({ r, o: odd.get(r.id) }))
-    .sort((a, b)=> (a.o.pct == null ? -1 : a.o.pct) - (b.o.pct == null ? -1 : b.o.pct));
-  if(!rows.length) return `Prices to check — ${todayISO()}\nNothing. Every quote in stock sits within ${PRICE_ODD_SHARE_PCT}% of the other quotes on its line and of what your purchase invoices show you paid, and none is priced in a stray unit.`;
-  const by = {};
-  rows.forEach(x=> { (by[x.o.why] = by[x.o.why] || []).push(x); });
-  const out = [`Prices to check — ${todayISO()}`,
-    'Quotes marked out of stock are left out, the same as they are left out of the ranking.',
-    `${rows.length} quote${rows.length === 1 ? '' : 's'} on ${new Set(rows.map(x=> priceLineKey(x.r.productId, x.r.variantIdx))).size} line${
-      new Set(rows.map(x=> priceLineKey(x.r.productId, x.r.variantIdx))).size === 1 ? '' : 's'}, out of ${(data.prices || []).length} on file.`];
-  Object.entries(by).forEach(([why, list])=>{
-    out.push('', `${(PRICE_ODD_HEADS[why] || why).toUpperCase()} — ${list.length}`);
-    list.forEach(({ r, o })=>{
-      const p = data.products.find(x=> x.id === r.productId) || { name: productName(r.productId) };
-      const bridge = o.wantUnit ? packBridgeFor(r, o.wantUnit) : null;
-      out.push(`- ${productVariantLabel(p, r.variantIdx)} · ${supplierName(r.supplierId)}`
-        + `\n  ${o.note}`
-        + (bridge && bridge.packQty ? `\n  Your books say ${bridge.packQty} ${r.unit || 'units'} in a ${bridge.packUnit} (${bridge.where}) — one tap on its card.` : '')
-        + (bridge && bridge.disagree ? `\n  Your books say ${bridge.disagree.join(' and ')} — they disagree, so nothing is proposed.` : ''));
-    });
-  });
-  return out.join('\n');
-}
 /* Every row on file, checked once. Built here rather than per card so
    the purchase invoices are walked once a render instead of once a row. */
 function priceOddities(){
@@ -166585,41 +166511,6 @@ function renderFollowUpScore(){
    uses: the odds on a row ARE the bar here, the promise dots on a row
    ARE the rate here. Where the books cannot answer, the panel says so
    in place of the figure. */
-function msgFindings(nowMs, rows, score){
-  const out = [];
-  /* 1. Which reasons earn, of those told often enough to say. */
-  const rated = Object.entries(score.byReason || {}).filter(([, v])=> v.told >= MSG_ODDS_MIN)
-    .map(([k, v])=> ({k, pct: Math.round(v.worked / v.told * 100), n: v.told})).sort((a,b)=> b.pct - a.pct);
-  if(rated.length >= 2){
-    const hi = rated[0], lo = rated[rated.length - 1];
-    if(hi.pct > lo.pct) out.push({cat: 'goods', tag: 'What works', title: `${HUB_SCORE_LABELS[hi.k] || hi.k} is followed by a sale ${hi.pct}% of the time; ${(HUB_SCORE_LABELS[lo.k] || lo.k).toLowerCase()}, ${lo.pct}%`,
-      bars: [[HUB_SCORE_LABELS[hi.k] || hi.k, hi.pct], [HUB_SCORE_LABELS[lo.k] || lo.k, lo.pct]], note: `${hi.n} and ${lo.n} tellings · not proof`});
-  }
-  /* 2. Whose word does not hold, among people who owe today. */
-  const liars = (data.customers || []).filter(c=> (Number(c.debt) || 0) > 0.5)
-    .map(c=> ({c, rec: msgPromiseRecord(c.id, nowMs)})).filter(x=> x.rec.filter(r=> r === 'broken').length >= 2);
-  if(liars.length) out.push({cat: 'money', tag: 'Money', title: `${liars.length} ${liars.length === 1 ? 'customer who owes has' : 'customers who owe have'} broken two promises or more`,
-    names: liars.slice(0, 3).map(x=> x.c.name), note: 'a call reaches further than another message', door: ['promised', 'See the promise calendar']});
-  /* 3. Reach: who on today's list can be written to for nothing. */
-  if(msgInboxLoaded() && rows.length){
-    const w = rows.map(r=> msgWindowFor(r.phone, nowMs));
-    const open = w.filter(x=> x && x.open).length;
-    out.push({cat: 'reach', tag: 'Reach', title: `${open} of today&rsquo;s ${rows.length} can be messaged free right now`,
-      bars: [['Window open', Math.round(open / rows.length * 100)]], note: 'the rest need a call, or wait for them to write', door: ['all', 'Open today&rsquo;s list']});
-  }
-  /* 4. When they write. */
-  const heat = msgReplyHeat(msgInboxSource().msgs);
-  if(heat.best && heat.n >= 20){
-    const dn = ['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'][heat.best.d];
-    out.push({cat: 'insight', tag: 'Timing', title: `Customers write most on ${dn} around ${String(heat.best.h).padStart(2,'0')}:00`,
-      note: `${heat.n} messages read · have the morning\u2019s messages sent before then`});
-  }
-  /* 5. Holds only a person can lift. */
-  const held = msgHeldSplit(nowMs, rows).waits.map(x=> x.h);
-  if(held.length) out.push({cat: 'setup', tag: 'Held back', title: `${held.length} ${held.length === 1 ? 'person is' : 'people are'} held back until you act`,
-    names: held.slice(0, 3).map(h=> h.name), note: held.some(h=> h.kind === 'nophone') ? 'most often a missing phone number' : 'a balance to check', door: ['held', 'See who, and why']});
-  return out.slice(0, 3);
-}
 
 /* ================= INTELLIGENCE, AS THE CANVAS DRAWS IT ==============
 
@@ -169008,13 +168899,6 @@ function renderSourcingBadge(){
    nobody has quoted, or the cheapest supplier's lowest rung is above the
    quantity being asked for -- a minimum order bigger than the demand is
    a real reason not to stock a thing, not a zero. */
-function sourcingBringInCost(l){
-  const qty = leadDemandQty(l);
-  if(!(qty > 0)) return null;
-  const best = sourcingBestAt(l, qty);
-  if(!best) return null;
-  return { qty, total: best.total, candidate: best.candidate };
-}
 
 /* ---------------- What the owner has to do about it ----------------
 
@@ -169155,72 +169039,6 @@ function sourcingGaugeHTML(l, nowMs){
    type size rather than the desk's scaled down to unreadable. The rows
    below carry the same items in words, so the picture is hidden from
    screen readers rather than read out twice. */
-function sourcingMapSVG(live, nowMs, phone){
-  const W = phone ? 358 : 720, H = phone ? 210 : 250;
-  const L = phone ? 26 : 38, R = phone ? 10 : 18, T = 14, B = phone ? 30 : 34;
-  const pts = live.map(l=> ({ l, d: sourcingWaitDays(l, nowMs), p: leadDistinctAskers(l),
-    q: leadDemandQty(l), s: sourcingState(l, nowMs) }));
-  const xMax = Math.max(40, Math.ceil(Math.max(0, ...pts.map(x=> x.d)) / 10) * 10);
-  const yMax = Math.max(4, Math.max(0, ...pts.map(x=> x.p)) + 1);
-  const X = (d)=> L + d / xMax * (W - L - R);
-  const Y = (p)=> H - B - p / yMax * (H - B - T);
-  const rMax = phone ? 22 : 30, rMin = phone ? 6 : 8;
-  const qMax = Math.max(1, ...pts.map(x=> x.q));
-  const rad = (q)=> rMin + Math.sqrt(q / qMax) * (rMax - rMin);
-  const fs = phone ? 11 : 12;
-  const zx = X(14), zy = Y(2);
-  const ticks = [0, xMax / 4, xMax / 2, xMax * 3 / 4, xMax];
-  const yt = [1, Math.round(yMax / 2), yMax - 1].filter((v, i, a)=> v > 0 && a.indexOf(v) === i);
-  /* LABELS, placed one at a time, most-worth first: right of the
-     bubble, else left, else above, else below -- whichever clears every
-     bubble and every label already placed. One that fits nowhere is left
-     off rather than printed over another; the list under the map names
-     every item, and the bubble's own title names it on a pointer. */
-  const boxes = [];
-  const circ = pts.map(o=> ({ x: X(o.d), y: Y(o.p), r: rad(o.q) }));
-  const clash = (bx)=> bx.x0 < L || bx.x1 > W - R || bx.y0 < T - 2 || bx.y1 > H - B
-    || boxes.some(o=> bx.x0 < o.x1 && bx.x1 > o.x0 && bx.y0 < o.y1 && bx.y1 > o.y0)
-    || circ.some(c=> c !== bx.own && c.x + c.r > bx.x0 && c.x - c.r < bx.x1 && c.y + c.r > bx.y0 && c.y - c.r < bx.y1);
-  const labelOf = new Map();
-  pts.slice().sort((a, b)=> (b.p * Math.max(1, b.d)) - (a.p * Math.max(1, a.d))).forEach(x=>{
-    const i = pts.indexOf(x), c = circ[i];
-    const name = String(x.l.name || '');
-    const max = phone ? 14 : 22;
-    const short = name.length > max ? name.slice(0, max - 1).trim() + '…' : name;
-    const lw = short.length * fs * 0.56, lh = fs + 2;
-    const tries = [
-      { x: c.x + c.r + 4, y: c.y + fs * 0.35, a: 'start', bx: { x0: c.x + c.r + 4, x1: c.x + c.r + 4 + lw, y0: c.y - lh / 2, y1: c.y + lh / 2 } },
-      { x: c.x - c.r - 4, y: c.y + fs * 0.35, a: 'end', bx: { x0: c.x - c.r - 4 - lw, x1: c.x - c.r - 4, y0: c.y - lh / 2, y1: c.y + lh / 2 } },
-      { x: c.x, y: c.y - c.r - 5, a: 'middle', bx: { x0: c.x - lw / 2, x1: c.x + lw / 2, y0: c.y - c.r - 5 - lh, y1: c.y - c.r - 3 } },
-      { x: c.x, y: c.y + c.r + fs + 2, a: 'middle', bx: { x0: c.x - lw / 2, x1: c.x + lw / 2, y0: c.y + c.r + 2, y1: c.y + c.r + 4 + lh } },
-    ];
-    const hit = tries.find(t=>{ t.bx.own = c; return !clash(t.bx); });
-    if(hit){ boxes.push(hit.bx); labelOf.set(x, { x: hit.x, y: hit.y, a: hit.a, t: short }); }
-  });
-  const bubbles = pts.slice().sort((a, b)=> rad(b.q) - rad(a.q)).map(x=>{
-    const r = rad(x.q), cx = X(x.d), cy = Y(x.p);
-    const dim = !sourcingFilterMatch(x.l, nowMs, sourcingFilter);
-    const on = x.l.id === sourcingOpenId;
-    const name = String(x.l.name || '');
-    const lab = labelOf.get(x);
-    return `<g class="ow-sf-bub ow-sf-b-${x.s}${dim ? ' ow-sf-dim' : ''}${on ? ' ow-on' : ''}" data-sf-open="${esc(x.l.id)}" data-sf-map="1">
-      <title>${esc(name)} — ${x.p} ${x.p===1?'person':'people'}, first asked ${x.d} ${x.d===1?'day':'days'} ago</title>
-      <circle class="ow-sf-bc" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}"></circle>
-      ${lab ? `<text class="ow-sf-bt" x="${lab.x.toFixed(1)}" y="${lab.y.toFixed(1)}" text-anchor="${lab.a}" font-size="${fs}">${esc(lab.t)}</text>` : ''}
-    </g>`;
-  }).join('');
-  return `<svg class="ow-sf-map ${phone ? 'ow-sf-map-p' : 'ow-sf-map-d'}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Demand map: ${live.length} items by how long people have waited and how many asked">
-    <rect class="ow-sf-zone" x="${zx.toFixed(1)}" y="${T}" width="${(W - R - zx).toFixed(1)}" height="${(zy - T).toFixed(1)}" rx="8"></rect>
-    <text class="ow-sf-zone-t" x="${(W - R - 8).toFixed(1)}" y="${T + 14}" text-anchor="end" font-size="${phone ? 10 : 11}">ACT FIRST</text>
-    <line class="ow-sf-ax" x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}"></line>
-    <line class="ow-sf-ax" x1="${L}" y1="${T}" x2="${L}" y2="${H - B}"></line>
-    ${ticks.map(d=> `<text class="ow-sf-tk" x="${X(d).toFixed(1)}" y="${H - B + 14}" text-anchor="middle" font-size="${fs - 1}">${Math.round(d)}</text>`).join('')}
-    ${yt.map(p=> `<text class="ow-sf-tk" x="${L - 6}" y="${(Y(p) + 4).toFixed(1)}" text-anchor="end" font-size="${fs - 1}">${p}</text>`).join('')}
-    <text class="ow-sf-tk" x="${((L + W - R) / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="${fs - 1}">days the first person has waited</text>
-    <text class="ow-sf-tk" x="2" y="${T - 2}" font-size="${fs - 1}">people</text>
-    ${bubbles}
-  </svg>`;
-}
 
 /* The spread, drawn: one dot per shop at what the asked-for quantity
    would cost from them, the cheapest in green and the gap to the next
