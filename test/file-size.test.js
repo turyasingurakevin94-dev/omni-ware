@@ -33,7 +33,6 @@ const CEILINGS = {
   'agent.html': 17891,
   'client.html': 2551,
   'shared-worker.js': 2947,
-  'sourcing-console.js': 2755,
 };
 
 const SOURCE = /\.(html|js|css|ts|tsx)$/;
