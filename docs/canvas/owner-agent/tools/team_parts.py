@@ -32,9 +32,14 @@ assert {t for t, *_ in JOBS} <= RUTHS and all(USED.values()) and sum(USED.values
 assert _held["invoice.void"] == {"Manager"}       # nobody else can
 
 
-def switch(on=True, state="", label=""):
+def switch(on=True, state="", label="", calm=False):
     """The Agent's Alerts switch: 44 x 26 inside a 44px tap. state: '' | pressed | off (can't) | busy."""
     bg = {"off": LINE}.get(state, GOOD if on else DASH)
+    if calm:                                       # a page of jobs: pale track, the knob says it
+        ring = "box-shadow: 0 0 0 4px rgba(22,32,60,.16);" if state == "pressed" else ""
+        dot = "transparent" if state == "busy" else GOOD if on else DASH
+        return (f'<button type="button" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{label}"{" disabled" if state == "busy" else ""} style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center">'
+                f'<span style="width: 38px; height: 22px; box-sizing: border-box; border: 1px solid {"#BFE0CC" if on else DASH}; border-radius: 999px; background: {GOODBG if on else TILE}; {ring} display: flex; align-items: center; justify-content: {"flex-end" if on else "flex-start"}; padding: 2px"><span style="width: 16px; height: 16px; border-radius: 999px; background: {dot}; display: flex; align-items: center; justify-content: center">{ic("spin", 15, 2.6, SOFT) if state == "busy" else ""}</span></span></button>')
     ring = "box-shadow: 0 0 0 4px rgba(22,32,60,.16);" if state == "pressed" else ""
     knob = ic("spin", 14, 2.6, SOFT) if state == "busy" else ""
     return (f'<button type="button" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{label}"{" disabled" if state in ("off", "busy") else ""} style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center">'
@@ -73,7 +78,7 @@ def team(role, who, n_):
 
 def number(icon, name, who, value, sub="", last=False):
     """A policy number: its name, who set it last (face and name), its value."""
-    return (f'<button type="button" style="width: 100%; border: 0; border-top: {"0" if last == "first" else "1px solid " + LINE}; background: none; padding: 0 12px; height: 46px; display: flex; align-items: center; gap: 10px; text-align: left; color: {INK}">{tile(icon, "plain", 34)}'
+    return (f'<button type="button" style="width: 100%; border: 0; border-top: {"0" if last == "first" else "1px solid " + LINE}; background: none; padding: 0 12px; height: 45px; display: flex; align-items: center; gap: 10px; text-align: left; color: {INK}">{tile(icon, "plain", 34)}'
             f'<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 700; white-space: nowrap">{name}</span>{mono(value, 15)}<span role="img" aria-label="set last by {k.PEOPLE[who][2]}" style="display: flex">{av(who, 24)}</span>{ic("chev", 15, 2, SOFT)}</button>')
 
 
@@ -81,19 +86,9 @@ def plate(*rows_):
     return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden">{"".join(rows_)}</div>'
 
 
-def small(icon, name, sub=""):
-    """A folded page as a tile: three to a row."""
-    return f'<button type="button" style="flex: 1; min-width: 0; height: 62px; border: 1px solid {LINE}; border-radius: 16px; background: #fff; color: {INK}; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px">{ic(icon, 18)}{txt(name, 13, 700, INK, "white-space: nowrap")}</button>'
-
-
-def onetap(icon, name, sub):
-    """A card that is itself the button: Save a copy, one tap from the tab."""
-    return f'<button type="button" style="flex: 0 0 168px; height: 62px; border: 1px solid {LINE}; border-radius: 16px; background: #fff; color: {INK}; padding: 0 10px; display: flex; align-items: center; gap: 10px; text-align: left">{tile(icon, "good", 38)}{grow(txt(name, 14, 700, INK, "white-space: nowrap"), sub)}</button>'
-
-
 def fig(label, value, under, c="#fff", first=False, edit=False):
     e = ic("edit", 13, 2, ON) if edit else ""
-    return (f'<div style="flex: 1 1 auto; min-width: 0; padding: 10px 12px; {"" if first else "border-left: 1px solid rgba(255,255,255,.12);"} display: flex; flex-direction: column; gap: 3px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 5px">{txt(label, 12, 600, ON)}{e}</span>{mono(value, 17, 600, c)}{txt(under, 12, 600, ON, "white-space: nowrap")}</div>')
+    return (f'<div style="flex: 1 1 auto; min-width: 0; padding: 8px 12px; {"" if first else "border-left: 1px solid rgba(255,255,255,.12);"} display: flex; flex-direction: column; gap: 3px"><span style="display: flex; align-items: center; justify-content: space-between; gap: 5px">{txt(label, 12, 600, ON)}{e}</span>{mono(value, 17, 600, c)}{txt(under, 12, 600, ON, "white-space: nowrap")}</div>')
 
 
 def person(i, chip_, *figs):
@@ -103,26 +98,46 @@ def person(i, chip_, *figs):
             + (f'<div style="background: rgba(255,255,255,.07); border-radius: 16px; display: flex">{"".join(figs)}</div>' if figs else ""))
 
 
-def job(name, on=True, state="", count=True):
-    """One job: its word, how often it was used today, its switch."""
-    c = mono(USED[name], 12, 600, FAINT) if count and name in USED else ""
-    return f'<div style="height: 50px; padding: 0 7px 0 10px; display: flex; align-items: center; gap: 4px; min-width: 0">{txt(name, 14, 700, INK if on else SOFT, "white-space: nowrap")}{c}<span style="margin-left: auto; display: flex">{switch(on, state, name)}</span></div>'
+GROUPS = [("Prices", "tag", ("Prices", "Markups")), ("Credit", "wallet", ("On credit", "Limits")), ("Orders", "bill", ("Void", "Cancel", "Credit notes", "Agents’ asks")), ("Stock", "box", ("Packed short", "Write-offs", "Check-ins", "Restock"))]
+assert sorted(w for *_, ws in GROUPS for w in ws) == sorted(w for _, w, _ in JOBS)
 
 
-def jobs(names):
-    """Two to a row, hairlines between."""
+def soon(who): return quiet(f"{who} hears in 10 s", "clock")
+
+
+def job(name, on=True, state=""):
+    """One job: its word, how often it was used today under it, its switch."""
+    under = mono(f"{USED[name]} today", 12, 500, FAINT) if on else txt("Off", 12, 700, WARNINK)
+    return f'<div style="height: 45px; padding: 0 6px 0 12px; display: flex; align-items: center; min-width: 0">{grow(txt(name, 14, 700, INK, "white-space: nowrap"), under, gap=0)}{switch(on, state, name, calm=True)}</div>'
+
+
+def only_you():
+    """The note under a job nobody else on the team holds: who asks for it, that it is the owner's now, Undo."""
+    ring_ = lambda i, j: f'<span style="margin-left: {0 if not j else -3}px; border-radius: 999px; box-shadow: 0 0 0 2px {WARNBG}">{av(i, 28)}</span>'
+    asks = f'<span role="img" aria-label="Grace, Brian, Faith and Esther ask" style="display: flex">{"".join(ring_(i, j) for j, i in enumerate(["GA", "BO", "FN", "EA"]))}</span>'
+    return (f'<div style="grid-column: 1 / -1; background: {WARNBG}; padding: 7px 10px 8px 12px; display: flex; flex-direction: column; gap: 3px">{row(asks, ic("arrow", 16, 2.4, WARN), av("JM", 28), f"<span style=&#39;flex: 1&#39;></span>".replace("&#39;", chr(39)), pill("Undo", "line", "undo"), gap=8)}'
+            f'{row(txt("Only you can now", 14, 700, WARNINK), soon("Ruth"), extra="justify-content: space-between")}</div>')
+
+
+def group(name, icon, jobs_, off="", note=""):
+    """A kind of work: its head, its jobs two to a row; a note opens under the row it belongs to, so no job moves sideways."""
     o = ""
-    for i, w in enumerate(names):
-        o += f'<div style="min-width: 0; {"border-top: 1px solid " + LINE + ";" if i > 1 else ""} {"border-left: 1px solid " + LINE + ";" if i % 2 else ""}">{job(w)}</div>'
-    return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr">{o}</div>'
+    for i in range(0, len(jobs_), 2):
+        o += "".join(f'<div style="min-width: 0; border-top: 1px solid {LINE}; {"border-left: 1px solid " + LINE + ";" if j else ""}">{job(w, w != off)}</div>' for j, w in enumerate(jobs_[i:i + 2])) + (note if off in jobs_[i:i + 2] else "")
+    return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden"><div style="height: 26px; padding: 0 12px; display: flex; align-items: center; gap: 7px; color: {SOFT}">{ic(icon, 15)}{txt(name, 13, 700, SOFT)}</div><div style="display: grid; grid-template-columns: 1fr 1fr">{o}</div></div>'
 
 
-def nobody():
-    """Who asks for this job, and that nobody is left to answer."""
-    asks = f'<span style="display: flex">{"".join(f"<span style=&#39;margin-left: {0 if j == 0 else -2}px; border-radius: 999px; box-shadow: 0 0 0 2px #fff&#39;>".replace("&#39;", chr(39)) + av(i, 32) + "</span>" for j, i in enumerate(["GA", "BO", "FN", "EA"]))}</span>'
-    line_ = f'<span style="flex: 1; min-width: 12px; border-top: 2px dashed {DASH}"></span>'
-    gone = f'<span aria-hidden="true" style="width: 40px; height: 40px; flex: none; box-sizing: border-box; border-radius: 999px; border: 2px dashed {WARN}; color: {WARN}; display: flex; align-items: center; justify-content: center">{ic("user", 19)}</span>'
-    return row(col(asks, txt("Ask for it", 12, 600, SOFT), gap=5), line_, ic("x", 18, 2.6, WARN), line_, col(gone, txt("Nobody", 12, 700, WARNINK), gap=5, extra="align-items: center"), gap=8)
+def day_seg(on="At work", state="", dark=True):
+    """At work or off, both words always there: never a switch that is off."""
+    if state == "busy": return k.seg([("At work", ""), ("Sending", "spin")], "Sending", dark)
+    h = k.seg([("At work", "check" if on == "At work" else ""), ("Off today", "moon" if on != "At work" else "")], on, dark)
+    if state == "off": h = h.replace('<button type="button"', '<button type="button" disabled').replace(f"color: {NAVY};", f"color: {FAINT};")
+    if state == "pressed": h = h.replace('aria-pressed="true" style="', 'aria-pressed="true" style="box-shadow: 0 0 0 4px rgba(22,32,60,.16); ').replace("0 1px 4px rgba(27,36,56,.14)", "0 0 0 4px rgba(22,32,60,.16)")
+    return h
+
+
+def half(icon, name):
+    return f'<button type="button" style="flex: 1 1 auto; height: 50px; border: 1px solid {LINE}; border-radius: 16px; background: #fff; color: {INK}; padding: 0 12px; display: flex; align-items: center; justify-content: center; gap: 8px">{ic(icon, 18)}{txt(name, 14, 700, INK, "white-space: nowrap")}</button>'
 
 
 def role(name, icon, on=False):
@@ -147,27 +162,29 @@ def short(v): return f"{v / 1e6:.0f}M"
 
 
 def dial(goal, now, last, top_=150_000_000, s=252):
-    """Agent Goal's dial: white = this month so far, mint = up to the goal being set, a dot outside the ring at this month's goal."""
+    """Agent Goal's dial: the white arc is the goal being set; what October did stands outside the ring, as Agent Goal's Sep and Best."""
     w, r, c = 18, s / 2 - 24, s / 2
     A0, SP = 150, 240
     pt = lambda v, q: (c + q * math.cos(math.radians(A0 + SP * v / top_)), c + q * math.sin(math.radians(A0 + SP * v / top_)))
-    def arc(a, b, col_, wd=w):
+    def arc(a, b, col_):
         (x1, y1), (x2, y2) = pt(a, r), pt(b, r)
-        return f'<path d="M{x1:.1f} {y1:.1f}A{r} {r} 0 {1 if (b - a) / top_ * SP > 180 else 0} 1 {x2:.1f} {y2:.1f}" stroke="{col_}" stroke-width="{wd}" stroke-linecap="round"/>'
-    hx, hy = pt(goal, r); lx, ly = pt(last, r + 21)
-    h = round(c + r * .5 + 24)
-    return (f'<div style="position: relative; width: {s}px; height: {h}px; align-self: center"><svg width="{s}" height="{h}" viewBox="0 0 {s} {h}" fill="none" aria-hidden="true">{arc(0, top_, "rgba(255,255,255,.1)")}{arc(now, goal, "rgba(111,220,176,.45)")}{arc(0, now, "#fff")}'
-            f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" fill="{AMBER}"/><circle cx="{hx:.1f}" cy="{hy:.1f}" r="12" fill="#fff" stroke="{MINT}" stroke-width="3"/><path d="M{hx - 2:.1f} {hy - 4:.1f}l-3 4 3 4M{hx + 2:.1f} {hy - 4:.1f}l3 4-3 4" stroke="{NAVY}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="position: absolute; left: {lx + 11:.0f}px; top: {ly - 9:.0f}px; white-space: nowrap; line-height: 18px">{txt("Oct", 12, 700, AMBER)} {mono(short(last), 13, 600, AMBER)}</span>'
-            f'<div style="position: absolute; left: 0; right: 0; top: {round(c - 28)}px; display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="border-bottom: 2px dashed rgba(111,220,176,.6); padding-bottom: 3px">{mono(n(goal), 27, 600, "#fff")}</span>{txt("November", 13, 600, ON)}</div></div>')
+        return f'<path d="M{x1:.1f} {y1:.1f}A{r} {r} 0 {1 if (b - a) / top_ * SP > 180 else 0} 1 {x2:.1f} {y2:.1f}" stroke="{col_}" stroke-width="{w}" stroke-linecap="round"/>'
+    (hx, hy), (lx, ly), (nx, ny) = pt(goal, r), pt(last, r + 21), pt(now, r + 21)
+    h = round(c + r * .5 + 14)
+    return (f'<div style="position: relative; width: {s}px; height: {h}px; align-self: center"><svg width="{s}" height="{h}" viewBox="0 0 {s} {h}" fill="none" aria-hidden="true">{arc(0, top_, "rgba(255,255,255,.1)")}{arc(0, goal, "#fff")}'
+            f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" fill="{AMBER}"/><circle cx="{nx:.1f}" cy="{ny:.1f}" r="4.5" fill="{MINT}"/><circle cx="{hx:.1f}" cy="{hy:.1f}" r="13" fill="{NAVY}" stroke="#fff" stroke-width="3"/><path d="M{hx - 2:.1f} {hy - 4:.1f}l-3 4 3 4M{hx + 2:.1f} {hy - 4:.1f}l3 4-3 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            f'<span style="position: absolute; left: {lx + 11:.0f}px; top: {ly - 18:.0f}px; line-height: 18px; white-space: nowrap">{txt("Oct goal", 12, 600, ON)}<br>{mono(short(last), 13, 600, AMBER)}</span>'
+            f'<span style="position: absolute; right: {s - nx + 11:.0f}px; top: {ny - 18:.0f}px; line-height: 18px; text-align: right; white-space: nowrap">{txt("Oct so far", 12, 600, ON)}<br>{mono(f"{now / 1e6:.1f}M", 13, 600, MINT)}</span>'
+            f'<div style="position: absolute; left: 0; right: 0; top: {round(c - 24)}px; display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="border-bottom: 2px dashed rgba(255,255,255,.4); padding-bottom: 3px">{mono(n(goal), 24, 600, "#fff")}</span>{txt("November", 13, 600, ON)}</div></div>')
 
 
 def bar_row(name, v, top_, c, w=104):
     return row(txt(name, 13, 600, SOFT, f"width: {w}px; white-space: nowrap"), f'<span style="flex: 1; height: 9px; border-radius: 999px; background: {TILE}; overflow: hidden"><span style="display: block; height: 100%; width: {v / top_ * 100:.1f}%; border-radius: 999px; background: {c}"></span></span>', mono(n(v), 13), gap=10)
 
 
-def goes(what, safe):
+def goes(what, safe, size=13):
     """What goes and what stays, side by side: the same two halves on every permanent thing."""
-    h = lambda t, w, i, bg, c: f'<div style="flex: 1; min-width: 0; border-radius: 12px; background: {bg}; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px"><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: {c}">{ic(i, 13, 2.8)}{t}</span>{txt(w, 13, 700, INK)}</div>'
+    h = lambda t, w, i, bg, c: f'<div style="flex: 1; min-width: 0; border-radius: 12px; background: {bg}; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px"><span style="display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: {c}">{ic(i, 13, 2.8)}{t}</span>{txt(w, size, 700, INK)}</div>'
     return row(h("Goes", what, "minus", TILE, SOFT), h("Stays", safe, "check", GOODBG, GOOD), gap=8, a="stretch")
 
 
@@ -176,10 +193,10 @@ def receipt(foot, tone="line"):
     e = next(x for x in day.LOG if x["ref"] == "Counter" and x["word"] == "Price approved"); price = int(e["now"].replace(",", "")); q = e["amount"] // price
     sold = next(x for x in day.A.LINES if x[4] == "sale" and x[2] == e["amount"] and x[5] == e["asked"])   # the counter sale itself
     assert q * price == sold[2]
-    pen = lambda inner: f'<button type="button" style="width: 100%; min-height: 44px; border: 0; background: none; padding: 0; color: {SOFT}; display: flex; align-items: center; justify-content: center; gap: 6px">{inner}{ic("edit", 14)}</button>'
+    pen = lambda inner: f'<button type="button" style="width: 100%; min-height: 46px; border: 0; border-radius: 12px; background: {BG}; padding: 0 12px 0 34px; color: {SOFT}; display: flex; align-items: center; gap: 6px"><span style="flex: 1; text-align: center">{inner}</span>{ic("edit", 16)}</button>'
     dash = f'<div style="border-top: 1.5px dashed {DASH}"></div>'
-    return card(pen(txt("Mukasa Hardware", 22, 800, INK, "letter-spacing: -.01em")), pen(mono("Kampala · 07•• ••• •10", 13, 500, SOFT)), dash,
-                f'<div style="padding: 14px 0; display: flex; flex-direction: column; gap: 10px">{row(mono(f"Sat 17 Oct {sold[0]}", 12, 500, FAINT, "flex: 1"), txt(k.PEOPLE[e["asked"]][2], 12, 600, SOFT))}{row(txt(e["what"], 15, 600, INK, "flex: 1"), mono(f"{q} × {n(price)}", 13, 500, SOFT))}{row(txt("Total", 15, 700, INK, "flex: 1"), mono(n(e["amount"]), 22))}</div>', dash, f'<div style="padding-top: 14px">{foot}</div>', pad="10px 16px 14px")
+    return card(pen(txt("Mukasa Hardware", 22, 800, INK, "letter-spacing: -.01em")), '<div style="height: 6px"></div>', pen(mono("Kampala · 07•• ••• •10", 13, 500, SOFT)), '<div style="height: 10px"></div>', dash,
+                f'<div style="padding: 14px 0; display: flex; flex-direction: column; gap: 10px">{row(mono(f"Sat 17 Oct {sold[0]}", 12, 500, FAINT, "flex: 1"), txt(k.PEOPLE[e["asked"]][2], 12, 600, SOFT))}{row(txt(e["what"], 15, 600, INK, "flex: 1"), mono(f"{q} × {n(price)}", 13, 500, SOFT))}{row(txt("Total", 15, 700, INK, "flex: 1"), mono(n(e["amount"]), 22))}</div>', dash, f'<div style="padding-top: 14px">{foot}</div>', pad="14px 16px 14px")
 
 
 def foot_edit(text, state="ready"):

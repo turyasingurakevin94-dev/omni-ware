@@ -38,7 +38,7 @@ _L = [
  (25, "14:20", "RN", "Voided", "Kato Construction", "#0545", "", "", 320_000, "EA", "call", "200,000 refunded", 90, "#0544 still stands"),
  (26, "14:46", "EA", "Counted", "Denis’s trip", "Cash", "", "Agrees", 182_000, "", "call", "", 0, "The day is counted on it"),
  (27, "15:05", "EA", "Refund given", "Kato Construction", "#0545", "", "", 200_000, "RN", "call", "", 0, "The money is gone"),
- (28, "15:20", "RN", "Markup", "Cement 50 kg", "", "25%", "20%", 0, "", "set", "Every order from now", 100, ""),
+ (28, "15:20", "RN", "Markup", "Cement 50 kg", "", "25%", "20%", 0, "", "set", "New orders use 20%", 100, ""),
  (29, "16:10", "RN", "Given away", "Wall plugs · 2 packs", "#0563", "", "0", 6_000, "BO", "call", "Under cost", 45, "Ruth can still change it"),
  (30, "16:40", "EA", "Moved", "Cash to Bank", "", "", "", 800_000, "", "call", "", 0, "Esther can move it back"),
  (31, "17:00", "24", "Billed", "Kato Construction", "#0548", "", "", 430_000, "", "call", "", 0, "Ruth can void it"),
@@ -54,7 +54,8 @@ GOAL, PACE, DAYS_LEFT, SOLD_0940 = 105_000_000, 59_500_000, 14, 61_110_000
 SELLERS = [("GA", "Grace", 23_400_000, 35_000_000), ("BO", "Brian", 16_170_000, 30_000_000), ("FN", "Faith", 14_910_000, 30_000_000)]   # at 09:40
 COUNTER = 6_630_000
 SALES = [("09:43", -56_250), ("11:25", 400_000), ("14:20", -320_000), ("17:00", 430_000)]   # what moved "sold" after 09:40
-STAGES = {"09:40": [("Checking", 3), ("Buying", 2), ("Packing", 2), ("On the road", 1)], "19:05": [("Checking", 1), ("Buying", 1), ("Packing", 3), ("On the road", 1)]}
+STAGES = {"08:02": [("Checking", 2), ("Buying", 2), ("Packing", 2), ("On the road", 2)], "09:40": [("Checking", 3), ("Buying", 2), ("Packing", 2), ("On the road", 1)], "19:05": [("Checking", 1), ("Buying", 1), ("Packing", 3), ("On the road", 1)]}
+# 08:02: as 09:40, without #0555 (asked 08:35) and with #0557 still on the road (delivered 08:50)
 ORDERS_1905 = {"Checking": ["#0562"], "Buying": ["#0554"], "Packing": ["#0552", "#0553", "#0560"], "On the road": ["#0555"], "Delivered today": ["#0549", "#0550", "#0551", "#0557"]}
 STUCK = dict(order="#0554", customer="Lubowa Builders", who="DO", stage="Checking", been="2 h 40", limit="2 h", over="40 min")   # 09:40 only
 FRIDAY = dict(day="Fri 16 Oct", book=2_147_000, count=2_150_000)     # 08:02: not closed; closed by 09:40, 3,000 over

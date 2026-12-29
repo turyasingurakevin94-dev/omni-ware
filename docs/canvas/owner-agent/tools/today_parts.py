@@ -11,7 +11,7 @@ short = lambda name: name.split(" ")[0]
 
 
 # ── the hero ─────────────────────────────────────────────────────────────────
-def goal(t, s=104):
+def goal(t, s=100):
     """Agent Today's ring: how much of the month is sold, the amber tick is today's even pace."""
     v = day.sold(t); p = v / day.GOAL
     inner = txt(f"{p * 100:.0f}%", 24, 700, "#fff", "line-height: 26px") + txt("of goal", 12, 600, ON)
@@ -22,28 +22,52 @@ def goal(t, s=104):
 
 
 def hero(greet, t, tiles, badge="Live"):
-    return k.hero(k.hello(greet, "Sat 17 Oct", badge), goal(t), k.verdicts(*tiles), extra="padding: 16px 20px 16px; gap: 12px")
+    return k.hero(k.hello(greet, "Sat 17 Oct", badge), goal(t), k.verdicts(*tiles), extra="padding: 16px 20px 15px; gap: 10px")
 
 
 # ── worth a look ─────────────────────────────────────────────────────────────
 def lrow(who, title, mid, tag, right):
     """One row that stands out: who did it, the agreed word and the thing, what moved, why; the step-in at the right."""
-    return (f'<div style="display: flex; align-items: center; gap: 8px; min-height: 60px">{k.av(who, 32) if who in k.PEOPLE else who}'
-            f'<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px">{txt(title, 14, 700, INK, "white-space: nowrap; line-height: 18px")}<span style="height: 17px; display: flex; align-items: center">{mid}</span>{tag}</div>{right}</div>')
+    return (f'<div style="display: flex; align-items: center; gap: 7px; min-height: 60px">{k.av(who, 32) if who in k.PEOPLE else who}'
+            f'<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px">{txt(title, 14, 700, INK, "white-space: nowrap; line-height: 18px")}<span style="height: 17px; display: flex; align-items: center">{mid}</span>{tag}</div>{right}</div>')
+
+
+def moved(a, b):
+    """was -> now on a row. A word is set in the text face, so an exact figure keeps 12 px clear of the button."""
+    if a[0].isdigit(): return k.was_now(a, b, 13)
+    return row(txt(a, 12, 600, FAINT, "text-decoration: line-through; white-space: nowrap"), ic("arrow", 13, 2.4, SOFT), mono(b, 13), gap=5)
+
+
+def undoing(e, again, who="Ruth"):
+    """Just put back: the bar stands where the row stood, so it covers nothing. Nobody has heard yet."""
+    ring = f'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke-width="3" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.18)"/><path d="M12 3a9 9 0 1 1-8.500 6" stroke="{MINT}" stroke-linecap="round"/></svg>'
+    return (f'<div style="background: {NAVY}; border-radius: 16px; min-height: 66px; box-sizing: border-box; padding: 4px 10px 4px 14px; display: flex; align-items: center; gap: 10px">'
+            f'{grow(txt(e["word"] + " · " + e["what"], 14, 700, "#fff", "white-space: nowrap; line-height: 18px"), row(ic("check", 14, 2.8, MINT), txt(again, 14, 700, MINT, "line-height: 18px"), gap=5), row(ic("clock", 13, 2, ON), txt(who + " hears in 10 s", 12, 600, ON, "white-space: nowrap"), gap=5))}{ring}{k.pill("Undo", "ghost", "undo", extra=TIGHT)}</div>')
+
+
+def heard(e, what, again, who, words):
+    """The 10 seconds are over: the green new value, who heard, and the words they got."""
+    return (f'<div style="display: flex; align-items: center; gap: 7px; min-height: 60px">{k.av(e["who"], 32)}{grow(row(txt(e["word"] + " · " + what, 14, 700, INK, "flex: 1; white-space: nowrap"), k.chip(again, "good", "check")), row(ic("bell", 13, 2, SOFT), txt(who, 12, 600, SOFT), gap=4), txt(words, 12, 700, GOOD, "white-space: nowrap"), gap=1)}</div>')
+
+
+def sec(title, right):
+    """A section head whose count opens the Log: a 44px target that takes no more room."""
+    b = f'<button type="button" aria-label="{right}, open the Log" style="height: 44px; min-width: 44px; margin: -10px -8px -10px 0; padding: 0 8px; border: 0; background: none; color: {SOFT}; display: flex; align-items: center; justify-content: flex-end; gap: 4px">{mono(right, 14, 600, SOFT)}{ic("chev", 16, 2.2, SOFT)}</button>'
+    return f'<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px; height: 24px">{txt(title, 17, 700)}{b}</div>'
 
 
 def entry(e, right=None, mid=None, tag=None):
     """A log entry as a row that stands out, with the step day.py allows."""
     if mid is None:
         now = e["now"].split(" · ")[0]
-        mid = k.was_now(e["was"], now, 13) if e["was"] else mono(f'{e["ref"]} · {n(e["amount"])}', 12, 500, SOFT)
+        mid = moved(e["was"], now) if e["was"] else mono(f'{e["ref"]} · {n(e["amount"])}', 12, 500, SOFT)
     if right is None:
         right = putback() if e["step"] == "set" else callpill(day.NAMES[e["who"]])
     what = e["what"] if e["word"] == "Markup" else short(e["what"])
-    return lrow(e["who"], f'{e["word"]} · {what}', mid, k.why(e["why"].replace("Largest limit", "Largest")) if tag is None else tag, right)
+    return lrow(e["who"], f'{e["word"]} · {what}', mid, k.why(e["why"]) if tag is None else tag, right)
 
 
-def putback(tone="navy", t="Put back", icon="undo"): return k.pill(t, tone, icon, extra=TIGHT)
+def putback(tone="line", t="Put back", icon="undo"): return k.pill(t, tone, icon, extra="padding: 0 10px")
 
 
 def callpill(who, tone="line", t=None, icon="call"):
@@ -52,7 +76,7 @@ def callpill(who, tone="line", t=None, icon="call"):
 
 
 def rows(*r):
-    return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden">' + "".join(f'<div style="padding: 7px 10px; {"border-top: 1px solid " + LINE if i else ""}">{x}</div>' for i, x in enumerate(r)) + '</div>'
+    return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden">' + "".join(f'<div style="padding: 5px 10px; {"border-top: 1px solid " + LINE if i else ""}">{x}</div>' for i, x in enumerate(r)) + '</div>'
 
 
 # ── on the move, and who decided ─────────────────────────────────────────────
@@ -110,16 +134,13 @@ def flowbars(t):
     assert o + i - out == now and gap == day.BY[32]["amount"]
     top = o + i
     def r(name, a, w, v, c, vc=INK):
-        return row(txt(name, 13, 600, SOFT, "width: 52px; flex: none"), f'<span style="position: relative; flex: 1; height: 10px; border-radius: 999px; background: {TILE}"><span style="position: absolute; left: {min(a / top * 100, 97):.1f}%; width: {max(w / top * 100, 3):.1f}%; height: 10px; border-radius: 999px; background: {c}"></span></span>', mono(v, 14, 600, vc, "width: 88px; text-align: right; flex: none"), gap=10, extra="min-height: 26px")
-    return card(r("Opened", 0, o, n(o), DASH), r("In", o, i, n(i, True), GOOD, GOOD), r("Out", now + gap, out - gap, n(-(out - gap)), NAVY), r("Short", now, gap, n(-gap), AMBER, WARN), pad="8px 12px")
+        return row(txt(name, 13, 600, SOFT, "width: 80px; flex: none"), f'<span style="position: relative; flex: 1; height: 10px; border-radius: 999px; background: {TILE}"><span style="position: absolute; left: {min(a / top * 100, 97):.1f}%; width: {max(w / top * 100, 3):.1f}%; height: 10px; border-radius: 999px; background: {c}"></span></span>', mono(v, 14, 600, vc, "width: 88px; text-align: right; flex: none"), gap=10, extra="min-height: 30px")
+    return card(r("Started with", 0, o, n(o), DASH), r("In", o, i, n(i, True), GOOD, GOOD), r("Out", now + gap, out - gap, n(-(out - gap)), NAVY), r("Short", now, gap, n(-gap), AMBER, WARN), pad="8px 12px")
 
 
-def halves(*c): return row(*[f'<div style="flex: 1; min-width: 0">{x}</div>' for x in c], gap=8, a="stretch")
-
-
-def share(label, icon, v, parts, foot):
-    """Half a card: one figure, its split as a bar, the part to know in words."""
-    return card(row(ic(icon, 15, 2, SOFT), txt(label, 12, 600, SOFT), gap=5), mono(n(v), 18), k.bar(parts, 8), foot, extra="display: flex; flex-direction: column; gap: 7px; height: 100%; box-sizing: border-box")
+def share(label, icon, v, parts, foot, right=""):
+    """One figure, its split as a bar, the part to know in words."""
+    return card(row(ic(icon, 16, 2, SOFT), txt(label, 14, 700, INK, "flex: 1"), mono(n(v), 16), gap=7), k.bar(parts, 8), row(foot, right, extra="justify-content: space-between"), pad="11px 12px", extra="display: flex; flex-direction: column; gap: 8px")
 
 
 def columns(t, delivered):
@@ -128,15 +149,15 @@ def columns(t, delivered):
     top = max(c for _, c in st)
     def one(name, c):
         d = name == "Delivered"
-        return (f'<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px"><div style="width: 100%; height: {34 + 54 * c / top:.0f}px; border-radius: 12px; background: {MINT if d else "rgba(255,255,255,.12)"}; color: {NAVY if d else "#fff"}; display: flex; align-items: center; justify-content: center; gap: 5px">'
+        return (f'<div style="flex: {1.45 if name == "On the road" else 1.15 if d else 1}; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px"><div style="width: 100%; height: {34 + 54 * c / top:.0f}px; border-radius: 12px; background: {MINT if d else "rgba(255,255,255,.12)"}; color: {NAVY if d else "#fff"}; display: flex; align-items: center; justify-content: center; gap: 5px">'
                 f'{ic(SICON.get(name, "check"), 15, 2.2)}{mono(c, 18, 600, NAVY if d else "#fff")}</div>{txt(name, 12, 600, MINT if d else ON, "white-space: nowrap; letter-spacing: -.02em")}</div>')
     return f'<div style="display: flex; gap: 6px; align-items: flex-end">{"".join(one(*s) for s in st)}</div>'
 
 
 def stage_row(name, ids):
     """A stage: its oldest order named in full, the others by number, and the face that has it."""
-    more = mono("+ " + " ".join(ids[1:]), 12, 500, FAINT) if ids[1:] else ""
-    return row(k.tile(SICON[name], "plain", 40), grow(row(txt(name, 12, 600, SOFT), more, gap=6), row(mono(ids[0], 14), txt(CUST[ids[0]], 14, 700, INK, "white-space: nowrap"), gap=7), gap=3), k.av(HOLDS[name], 32), gap=11, extra="min-height: 46px")
+    more = txt(f"{len(ids) - 1} more", 12, 600, SOFT) if ids[1:] else ""
+    return row(k.tile(SICON[name], "plain", 40), grow(row(txt(name, 12, 600, SOFT, "flex: 1"), more, gap=6), row(mono(ids[0], 14), txt(CUST[ids[0]], 14, 700, INK, "white-space: nowrap"), gap=7), gap=3), k.av(HOLDS[name], 32), gap=11, extra="min-height: 46px")
 
 
 def delivered(ids):
@@ -156,7 +177,7 @@ def notice(title, words="", when="now"):
     """A real push (Manager Today's): the app, a title, one line. The phone draws it, so there is nothing else to draw."""
     app = f'<span style="width: 20px; height: 20px; flex: none; border-radius: 6px; background: {NAVY}; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); color: #fff; display: flex; align-items: center; justify-content: center">{ic("shop", 12, 2.4)}</span>'
     return (f'<div style="background: rgba(255,255,255,.11); border-radius: 20px; padding: 13px 14px 14px; display: flex; flex-direction: column; gap: 5px">{row(app, txt("Mukasa Hardware", 12, 600, ON, "flex: 1"), txt(when, 12, 600, ON), gap=7, extra="margin-bottom: 2px")}'
-            f'{txt(title, 16, 700, "#fff", "white-space: nowrap; letter-spacing: -.01em; line-height: 21px")}{txt(words, 14, 500, "#D5DBEA", "white-space: nowrap; line-height: 19px") if words else ""}</div>')
+            f'{txt(title, 16, 700, "#fff", "white-space: nowrap; letter-spacing: -.01em; line-height: 21px")}{txt(words, 13, 500, "#D5DBEA", "white-space: nowrap; line-height: 19px") if words else ""}</div>')
 
 
 def otherday(label, clock, date, push_):
