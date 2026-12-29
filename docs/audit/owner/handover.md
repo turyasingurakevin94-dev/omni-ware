@@ -12,7 +12,7 @@ The rule for words: the app that decides owns the word; the log says the same on
 | 3 | Manager | `markup.set` | **Shop’s markup** | “Shop’s default markup changed” | always, a policy number | **Put back** · owner_step_in → set_shop_preset | Ruth: Shop’s markup · 25% again | Works today, tells nobody |
 | 4 | Manager | `credit.set` | **Limit** | “limit …, terms …” | first credit, a late customer, or the largest in 30 days | **Put back** · owner_step_in, new branch · logs, then tell_customer_change | Ruth, the salesperson: Limit · Ggaba Stores · 2,000,000 again | No step-in; an owner’s own change isn’t logged (N1) |
 | 5 | Manager | `credit.set · team.limits` | **Hold after N days · Stage limits** | “Credit hold line”, “Time limits … changed” | always, a policy number | **Put back** · owner_step_in → set_shop_preset | Ruth: Hold after 21 days again | Works today, tells nobody |
-| 6 | Manager | `credit.release` | **On credit · Cash first** | “Release a credit hold” | a cash customer’s first credit | **Call** · the limit can be put back (4) | nobody: nothing changed | One act, two lines; before is missing (T3) |
+| 6 | Manager | `credit.release` | **On credit · Cash first** | “Release a credit hold” | a cash customer’s first credit | **Put back** · the limit, as 4 · this order stays on credit | Ruth, the salesperson: Limit · Nansana Hardware · cash only again | One act, two lines; before is missing (T3) |
 | 7 | Manager | `debt.open` | **Opening balance** | raw code debt.open | over the customer’s limit | **Call** · Ruth sets it again before they trade | nobody: nothing changed | No name for the task (D8) |
 | 8 | Manager | `customer.edit · customer.merge` | **Edited · Merged** | raw code customer.merge | a merge that moves money | **Call** · a merge can’t be split | nobody: nothing changed | No name for the task (D8) |
 | 9 | Manager | `invoice.void` | **Voided** | “Void an invoice”, up to 5 lines | money goes back, or the largest in 30 days | **Call** · a new order | nobody: nothing changed | No amount, no why (T1); not logged when the owner does it (N2) |
@@ -97,9 +97,11 @@ D1–D21, with file and line, are in `evidence/apps.md` §6. The ones that matte
 - Words: "Billed" for "Invoiced", "Took the check-in" for "Accepted the yard's count", "Bonus paid" for "commission paid".
 - `stands_out` is worked out when the log is read (`owner_log_day`), not stored, so a rule can change without touching the books.
 
-**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Closed · 5,000 short · 6 stand out` / `Markup · Cement 50 kg · 25% → 20% · Ruth`. On a plain day: `All as usual · 24 decided`.
+**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Closed · 5,000 short · 7 stand out` / `Markup · Cement 50 kg · 25% → 20% · Ruth`. On a plain day: `All as usual · 24 decided`.
 
 **Hiring**: `invite-worker` also makes a sign-in link the owner sends on WhatsApp (as a supplier's invite does, 0199); today it can only email one.
+
+`delete_for_good` refuses what is still in use: a customer or supplier with money owed either way or an open order, an item on the shelf, on an open order or on its way. Past orders keep the name.
 
 **For good** (three functions, owner only, each takes the full name and a key): `delete_for_good`, `restore_copy`, `clear_shop`. The last two save a copy first.
 

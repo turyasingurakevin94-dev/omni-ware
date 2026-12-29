@@ -1,0 +1,203 @@
+"""Parts only the Log board draws, in the kit's style. Every figure comes from day.py; the kit is never changed here."""
+import kit as k, day
+from kit import *
+f, BY = day.f, day.BY
+T = "19:05"
+C = day.CEMENT
+OUT = {e["id"]: e for e in day.look(T)}
+SHORT = {"Nansana Hardware": "Nansana", "Mukono Roofing": "Mukono", "Kato Construction": "Kato", "Wall plugs · 2 packs": "Wall plugs"}
+# The week behind Sat 17 Oct. day.py holds one day only, so the others are bars with no figure: share of the tallest day, did some stand out.
+WEEK = [("Mon", 12, .70, False), ("Tue", 13, .55, True), ("Wed", 14, .62, False), ("Thu", 15, .48, False), ("Fri", 16, .80, True)]
+
+
+def price(p): return C["cost"] * (100 + p) // 100
+
+
+# ── the hero ─────────────────────────────────────────────────────────────────
+def day_strip(total, look, h=40):
+    """Week strip (Agent Clients, "the week ahead"): a bar a day, amber on top where some stood out. Only the open day has its figure."""
+    def one(name, d, share, amber, on=False):
+        b = round(h * share)
+        cap = f'<span style="height: {round(b * look / total) if on else 6}px; background: {AMBER}"></span>' if amber else ""
+        fig = f'<span style="position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; {MF}; font-size: 15px; font-weight: 600; color: {NAVY}">{total}</span>' if on else ""
+        col_ = f'<span style="position: absolute; left: 0; right: 0; bottom: 0; height: {b}px; border-radius: 9px; overflow: hidden; display: flex; flex-direction: column; gap: 2px">{cap}<span style="flex: 1; background: {"#fff" if on else "#4A5678"}"></span></span>{fig}'
+        return (f'<button type="button" aria-label="{name} {d} Oct" style="flex: 1; min-width: 0; border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 5px; align-items: stretch">'
+                f'<span style="position: relative; height: {h}px; border-radius: 9px; background: rgba(255,255,255,.07); display: block">{col_}</span>'
+                f'<span style="font-size: 12px; font-weight: {700 if on else 600}; color: {"#fff" if on else ON}; text-align: center; white-space: nowrap">{name} {d}</span></button>')
+    return f'<div style="display: flex; gap: 6px">{"".join(one(*w) for w in WEEK)}{one("Sat", 17, 1, True, True)}</div>'
+
+
+def log_hero(decided, look):
+    return k.hero(row(grow(row(txt("Log", 26, 700, "#fff", "letter-spacing: -.01em"), mono(decided, 20, 600, MINT), gap=10, a="baseline")),
+                      k.round_btn("search", "dark", 44, "Search"), k.round_btn("calendar", "dark", 44, "Another day"), gap=8),
+                  day_strip(decided, look), extra="padding: 14px 16px 14px; gap: 10px")
+
+
+def who_chips(items, on, counts=True):
+    """Filter chips narrow enough for four people at 360 (k.chips runs off the edge)."""
+    return '<div style="display: flex; gap: 6px">' + "".join(
+        f'<button type="button" aria-pressed="{"true" if w == on else "false"}" style="flex: 1 0 auto; height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid {NAVY if w == on else LINE}; background: {NAVY if w == on else "#fff"}; color: {"#fff" if w == on else INK}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap">{w}{mono(c, 13, 600, ON if w == on else SOFT)}</button>' for w, c in items) + "</div>"
+
+
+# ── a decision in a list ─────────────────────────────────────────────────────
+def back_pill(tone="navy"):
+    return {"busy": pill("", "busy", "spin", label="Sending", extra="width: 100px"), "off": pill("Put back", "off", "undo", extra="padding: 0 10px")}.get(tone) or pill("Put back", tone, "undo", extra="padding: 0 10px")
+
+
+def call_pill(tone="navy"): return pill("Call", tone, "call", extra="padding: 0 12px")
+
+
+def before(e):
+    """Was -> now, short enough for a row. A void has no earlier figure: what was billed is struck."""
+    if e["was"]: return k.was_now(e["was"], e["now"].split(" · ")[0], 13)
+    return ""
+
+
+def look_row(e, act=None, last="", sub=None):
+    """One that stands out: the face and the time, what it was -> is, the one amber reason, the step-in on the row."""
+    act = act if act is not None else (back_pill() if e["step"] in ("set", "back") else call_pill())
+    b = before(e) if sub is None else sub
+    w = SHORT.get(e["what"], e["what"])
+    chip_ = last or k.why(e["why"])
+    who = f'<span style="width: 36px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px">{av(e["who"], 28)}{mono(e["t"], 12, 500, FAINT)}</span>'
+    head = txt(f'{e["word"]} · {w}', 14, 700, INK, "white-space: nowrap; line-height: 18px")
+    if not b: return row(who, col(head, row(chip_), gap=2, extra="flex: 1; min-width: 0"), act, gap=8, extra="min-height: 44px")
+    return f'<div style="position: relative; min-height: 65px">{row(who, col(head, b, gap=2, extra="flex: 1; min-width: 0"), act, gap=8, extra="height: 44px")}<div style="position: absolute; left: 44px; top: 41px; display: flex">{chip_}</div></div>'
+
+
+def more_line(c): return f'<button type="button" style="width: 100%; height: 44px; padding: 0; border: 0; border-top: 1px solid {LINE}; background: none; display: flex; align-items: center; justify-content: center; gap: 6px; color: {INK}; font-size: 14px; font-weight: 700">{c} more{ic("down", 16, 2.2)}</button>' if c else ""
+
+
+def look_card(rows, pad=7, more=0):
+    return f'<div style="background: #fff; border: 1px solid {LINE}; border-radius: 16px; overflow: hidden">' + "".join(f'<div style="padding: {pad}px 10px; {"border-top: 1px solid " + LINE if i else ""}">{r}</div>' for i, r in enumerate(rows)) + more_line(more) + "</div>"
+
+
+def hears(who, words):
+    """k.told on two lines, for a push too long for one at 360."""
+    return row(ic("bell", 13, 2, ON), col(txt(who, 12, 600, ON), txt(words, 12, 700, "#fff", "white-space: nowrap"), gap=1), gap=6, a="flex-start")
+
+
+def usual(title, items):
+    """What was routine, folded: one face and one count a person."""
+    fs = "".join(f'<button type="button" aria-label="{k.PEOPLE[w][2]}, {c}" style="border: 0; background: none; padding: 0; min-width: 48px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 4px">{av(w, 26)}{mono(c, 14)}</button>' for w, c in items)
+    return card(row(txt(title, 15, 700, INK, "flex: 1; white-space: nowrap"), fs, ic("chev", 16, 2.2, FAINT), gap=6), pad="0 8px 0 12px")
+
+
+KIND = {"Prices": ("tag", {"Price approved", "Price set", "Markup", "Given away"}), "Credit": ("coins", {"On credit", "Limit"}),
+        "Orders": ("bill", {"Credit note", "Cancelled", "Packed short", "Agreed", "Voided"}), "Stock": ("box", {"Written off", "Go ahead", "Took the check-in"})}
+
+
+def kind_tiles(es):
+    """What the person decided about, as four counts (On the move tiles)."""
+    c = {n_: sum(e["word"] in ws for e in es) for n_, (_, ws) in KIND.items()}
+    assert sum(c.values()) == len(es)
+    return '<div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 6px">' + "".join(
+        f'<button type="button" style="height: 58px; border: 1px solid {LINE}; border-radius: 12px; background: #fff; padding: 0; color: {INK}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><span style="display: flex; align-items: center; gap: 6px">{ic(KIND[n_][0], 15, 2, SOFT)}{mono(v, 18)}</span>{txt(n_, 12, 600, SOFT)}</button>' for n_, v in c.items()) + "</div>"
+
+
+def tidy(s): return s.replace(" · 14 d", "").replace(" · 30 d", "")
+
+
+def figures(e):
+    """The right of a line: the old figure struck over the new one, or the amount."""
+    if e["was"] and e["now"]: return col(mono(e["was"], 12, 500, FAINT, "text-decoration: line-through; line-height: 14px"), mono(tidy(e["now"]), 14, 600, INK, "line-height: 17px"), gap=0, extra="align-items: flex-end")
+    if e["word"] == "Given away": return col(mono(f(e["amount"]), 12, 500, FAINT, "text-decoration: line-through; line-height: 14px"), mono(e["now"], 14, 600, INK, "line-height: 17px"), gap=0, extra="align-items: flex-end")
+    if e["word"] in ("Voided", "Cancelled"): return mono(f(e["amount"]), 14, 600, INK, "text-decoration: line-through")
+    return mono(e["now"] or f(e["amount"]), 14)
+
+
+def thin(e, face=False, same=False):
+    """One decision, one line: the time, what, the word, was over now. Amber flag when it stands out."""
+    lead = av(e["who"], 28) if face else ""
+    flag = f'<span style="color: {WARN}; display: flex">{ic("flag", 14, 2.4)}</span>' if e["why"] else ""
+    ref = f' · <span style="{MF}">{e["ref"]}</span>' if e["ref"].startswith("#") else ""
+    title, under = e["what"], e["word"] + ref
+    if same:                                            # every line is about the same thing: the word leads, the rest is under it
+        title, under = e["word"], " · ".join(x for x in (k.PEOPLE[e["who"]][2], e["what"].partition(" · ")[2], f'<span style="{MF}">{e["ref"]}</span>' if e["ref"].startswith("#") else e["ref"]) if x)
+    return row(mono(e["t"], 12, 500, FAINT, "width: 37px; flex: none"), lead, col(row(txt(title, 14, 700, INK, "white-space: nowrap; line-height: 17px"), flag, gap=5), txt(under, 12, 600, SOFT, "white-space: nowrap; line-height: 14px"), gap=1, extra="flex: 1; min-width: 0"), figures(e), gap=8, extra="height: 44px")
+
+
+def thin_card(es, more=0, face=False, same=False):
+    m = more_line(more)
+    return card(*(f'<div style="{"border-top: 1px solid " + LINE if i else ""}">{thin(e, face, same)}</div>' for i, e in enumerate(es)), m, pad="0 12px")
+
+
+# ── one decision, opened ─────────────────────────────────────────────────────
+def top(e, title, sub="", right=""):
+    return k.strip(title, f'{k.PEOPLE[e["who"]][2]} · {e["word"]} · {e["t"]}' + sub, av(e["who"], 44), right)
+
+
+def side(label, v, sub, tone="now"):
+    """Half of a was -> now card."""
+    c = {"was": FAINT, "now": INK, "back": GOOD}[tone]
+    return grow(txt(label, 12, 600, SOFT), mono(v, 26 if len(v) < 7 else 20, 600, c, ("text-decoration: line-through; text-decoration-thickness: 2px; " if tone == "was" else "") + "line-height: 32px"), mono(sub, 13, 600 if tone != "was" else 500, SOFT) if sub else "", gap=1)
+
+
+def sides(a, b, *under):
+    arrow = f'<span style="width: 32px; height: 32px; flex: none; border-radius: 999px; background: {TILE}; display: flex; align-items: center; justify-content: center">{ic("arrow", 17, 2.4, SOFT)}</span>'
+    return card(row(a, arrow, b, gap=14), *under, pad="12px 14px")
+
+
+def track(now, was, pick=None, back=False, w=300):
+    """Price scale: what it costs, then what a bag earns, to scale. The part Ruth took off is hatched; a new pick is ringed."""
+    lo, hi = C["cost"] - 4_000, C["cost"] + 11_000
+    x = lambda v: round((v - lo) * w / (hi - lo))
+    cur = pick if pick is not None else now
+    c = GOOD if back else NAVY
+    a, b, o = x(C["cost"]), x(price(cur)), x(price(was))
+    lost = f'<span style="position: absolute; left: {b}px; width: {o - b}px; top: 24px; height: 14px; background: repeating-linear-gradient(135deg, {AMBER} 0 3px, {WARNBG} 3px 7px)"></span>' if o > b else ""
+    def mark(px, c_): return f'<span style="position: absolute; left: {px - 1}px; top: 19px; width: 3px; height: 24px; border-radius: 3px; background: {c_}"></span>'
+    def lab(px, y, t, c_, wt=600): return f'<span style="position: absolute; left: {min(max(px, 24), w - 24)}px; top: {y}px; transform: translateX(-50%); font-size: 12px; font-weight: {wt}; color: {c_}; white-space: nowrap; line-height: 15px">{t}</span>'
+    m = lambda v: f'<span style="{MF}">{f(v)}</span>'
+    return (f'<div style="position: relative; height: 62px; width: {w}px"><span style="position: absolute; left: 0; width: {a}px; top: 24px; height: 14px; border-radius: 7px 0 0 7px; background: {DASH}"></span><span style="position: absolute; left: {a}px; right: 0; top: 24px; height: 14px; border-radius: 0 7px 7px 0; background: {TILE}"></span>'
+            f'<span style="position: absolute; left: {a}px; width: {b - a}px; top: 24px; height: 14px; background: {c}"></span>{lost}{mark(a, INK)}{mark(b, c)}{mark(o, WARN) if o != b else ""}'
+            f'{lab(a, 46, "Cost " + m(C["cost"]), SOFT)}{lab(b, 46, ("" if back else "Now " if pick is None else "New ") + m(price(cur)), c, 700)}{lab(o, 0, "Was " + m(price(was)), WARNINK) if o != b else ""}</div>')
+
+
+def earns(a, b, tone=INK):
+    """What one bag earns, before and after."""
+    return row(txt("A bag earns", 13, 600, SOFT, "flex: 1"), k.was_now(f(price(a) - C["cost"]), f'<span style="color: {tone}">{f(price(b) - C["cost"])}</span>', 15), extra=f"border-top: 1px solid {LINE}; margin-top: 10px; padding-top: 10px")
+
+
+def thread(steps):
+    """What happened, in order: face, word, figure, and a line that joins them. steps: (who, time, word, sub, right, tone)."""
+    o = ""
+    for i, (w, t, word, sub, right, tone) in enumerate(steps):
+        ln = f'<span style="position: absolute; left: 17px; top: 40px; bottom: -8px; width: 2px; background: {LINE}"></span>' if i < len(steps) - 1 else ""
+        o += (f'<div style="position: relative; display: flex; gap: 12px; align-items: flex-start; {"" if i == len(steps) - 1 else "padding-bottom: 14px"}">{ln}{av(w, 36)}'
+              f'{grow(row(txt(word, 15, 700, GOOD if tone == "good" else INK, "white-space: nowrap"), mono(t, 12, 500, FAINT), gap=8), sub, gap=3)}<span style="flex: none; padding-top: 1px">{right}</span></div>')
+    return card(o, pad="12px 14px")
+
+
+def ghost(t, icon="edit", tone="ghost"): return pill(t, tone, icon, extra="padding: 0 14px")
+
+
+def pick_tiles(items, on):
+    """Values as tiles, each with the price it makes: a tap picks, nothing to type. items: (value, big, small, tag)."""
+    def one(v, big_, small, tag_):
+        a = v == on
+        return (f'<button type="button" aria-pressed="{"true" if a else "false"}" style="height: 72px; border-radius: 14px; border: {"2px solid " + NAVY if a else "1px solid " + LINE}; background: {NAVY if a else "#fff"}; padding: 0; color: {INK}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">'
+                f'{mono(big_, 18, 600, "#fff" if a else INK)}{mono(small, 12, 500, ON if a else SOFT)}{txt(tag_, 12, 700, AMBER if a else WARNINK) if tag_ else ""}</button>')
+    return f'<div style="display: grid; grid-template-columns: repeat(4,1fr); gap: 8px">{"".join(one(*i) for i in items)}</div>'
+
+
+def day_cells(n_, a, b):
+    """The days to pay, one cell a day (Agent Client's rhythm cells)."""
+    cs = "".join(f'<span style="flex: 1; height: 18px; border-radius: 5px; background: {NAVY if i == 0 else AMBER if i == n_ else TILE}"></span>' for i in range(n_ + 1))
+    return col(f'<div style="display: flex; gap: 3px">{cs}</div>', row(txt(a, 12, 600, SOFT, "flex: 1"), txt(b, 12, 700, WARNINK)), gap=6)
+
+
+def search(q="", on=False, x=True):
+    """The search field with what was typed (k.searchbar only draws its hint)."""
+    caret = f'<span style="width: 2px; height: 20px; background: {NAVY}; border-radius: 2px"></span>' if on else ""
+    t = txt(q, 16, 700) if q else txt("Name, item or #0545", 15, 500, FAINT)
+    r = f'<button type="button" aria-label="Clear" style="width: 44px; height: 44px; flex: none; border: 0; background: none; color: {SOFT}; display: flex; align-items: center; justify-content: center">{ic("x", 20)}</button>' if q and x else ""
+    return f'<div style="flex: 1; min-width: 0; box-sizing: border-box; height: 48px; border-radius: 14px; background: #fff; border: {"2px solid " + NAVY if on else "1px solid " + LINE}; display: flex; align-items: center; gap: 8px; padding: 0 1px 0 13px">{ic("search", 20, 2, SOFT)}<span style="flex: 1; display: flex; align-items: center; gap: 2px">{t}{caret}</span>{r}</div>'
+
+
+def day_line(es, a=9, b=18, w=304):
+    """When in the day each one happened: a face on an 08 to 19 line."""
+    x = lambda t: (int(t[:2]) + int(t[3:]) / 60 - a) / (b - a) * (w - 24)
+    dots = "".join(f'<span style="position: absolute; left: {x(e["t"]):.0f}px; top: 0">{av(e["who"], 24, AMBER if e["why"] else "#fff")}</span>' for e in es)
+    ends = f'<span style="position: absolute; left: 0; top: 32px">{mono(f"{a:02}:00", 12, 500, FAINT)}</span><span style="position: absolute; right: 0; top: 32px">{mono(f"{b}:00", 12, 500, FAINT)}</span>'
+    return f'<div style="position: relative; height: 48px; width: {w}px"><span style="position: absolute; left: 0; right: 0; top: 11px; height: 3px; border-radius: 3px; background: {TILE}"></span>{dots}{ends}</div>'

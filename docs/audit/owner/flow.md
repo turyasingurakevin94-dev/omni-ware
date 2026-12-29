@@ -45,7 +45,7 @@ A tap into a field counts one; typing does not. Counted from the code (today) an
 | Put a markup back | 4 | **1** | Put back on the row, Undo 10 s |
 | Put a limit back | can’t | **1** | Put back on the row, Undo 10 s |
 | Set another value | 5 | **3** | Row, the value, Set |
-| Call who decided | 3 | **2** | Row, Call |
+| Call who decided | 3 | **1** | Call on the row |
 | See yesterday’s log | 2 | **2** | Log, the day |
 | Switch a job off | 4 | **3** | Team, the person, the switch |
 | Change someone’s pay | 6 | **4** | Team, the person, Pay, Save |

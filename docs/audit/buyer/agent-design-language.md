@@ -254,3 +254,30 @@ Same language, for someone outside the shop who mostly answers. Drawn on the "Su
 **Coming in**
 - **Invite**: what will happen, as three joined rows (asks, coming, paid), and one red Open · Sign in.
 - **PIN pad**: the same pad as a price, dots that say how many are left to type · Number pad.
+
+## 12. Parts added by the Owner redesign (29 Dec 2026)
+
+Same language, for someone who looks and rarely acts. Drawn on the "Owner — Agent language" canvas; every part is a function in `docs/canvas/owner-agent/tools/` (`kit.py`, `today_parts.py`, `log_parts.py`, `team_parts.py`). After the dash: the Agent part it grows from.
+
+**Health at a glance**
+- **Three verdicts**: Money, Orders, Decided as three glass tiles in the hero. Each is a mark, one word and one figure; green is a tick, amber is an eye, never red · Today's figure tiles.
+- **Pace tick**: today's even pace as one amber tick on the goal ring or bar; ahead and behind need no words · Goal ring.
+- **No +, no badge, ever**: nothing waits for the owner, so nothing counts at them · Tab bar.
+
+**The log**
+- **One act, one row**: the face of who decided, the agreed word, was → now with the old figure struck, and one button · Clients row.
+- **Reason chip**: why a row stands out, two to four words, amber with a flag. A row with none is routine · Status chip.
+- **As usual**: everything routine folded into one line, a face and a count per person · Folded section.
+- **Day strip**: a bar a day, with an amber cap where something stood out · Week columns.
+- **Was, now, on one track**: cost, the old price and the new one to scale, the difference hatched · Money bar.
+- **Thread**: who asked, who decided, who stepped in, joined top to bottom, each with who heard · Track.
+
+**Stepping in**
+- **Put back**: a navy pill on the row, or a white one in the navy dock that says what it goes back to and who hears. A tap with Undo for 10 seconds; never a slide, never red, because it can be undone · Basket dock.
+- **Call**: takes the same place when a decision can't be put back, with the honest other way · Call pill.
+
+**Rules**
+- **Set by**: a number, its value and the face of who set it last · Profile rows.
+- **Empty chair**: switching off a job nobody else holds shows who asks for it and nobody answering · Needs-you card.
+- **Goes / Stays**: what a permanent act removes and what it keeps, side by side, before any slide · Change sheet.
+- **Named in full**: the thing's whole name stands over the slide and in it; the red knob appears nowhere else in the app · Slide.
