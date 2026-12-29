@@ -9,6 +9,7 @@
  *
  * No signal: the head says "saved 7:52", the bars dim, and a strip says what waits to send (Try again).
  */
+import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { counted, plural, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
@@ -40,7 +41,7 @@ export function needsLook(b: YardBooks, at: number): Look[] {
     const first = asked[0];
     out.push({
       kind: 'due', title: 'Count due', n: asked.length + dueAisles.length, act: 'Count',
-      sub: first ? `${shortName(first.name)} · Ruth asked` : `aisle ${dueAisles[0].letter} · ${dueAisles[0].days == null ? 'never counted' : counted(dueAisles[0].days, 'day')}`,
+      sub: first ? `${shortName(first.name)} · ${managerName()} asked` : `aisle ${dueAisles[0].letter} · ${dueAisles[0].days == null ? 'never counted' : counted(dueAisles[0].days, 'day')}`,
       go: () => (first ? nav.push('shelf/count', { key: first.key }) : nav.push('shelf/count', { aisle: dueAisles[0].name })),
     });
   }
@@ -52,7 +53,7 @@ export function needsLook(b: YardBooks, at: number): Look[] {
   const ruth = [...b.counts.filter((c) => c.status === 'sent'), ...b.reports.filter((r) => r.status === 'sent')];
   if (ruth.length) {
     const c = ruth[0], name = 'lines' in c ? (c.lines[0] ? c.lines[0].name : c.aisle) : c.name;
-    out.push({ kind: 'ruth', title: 'With Ruth', sub: `${shortName(name)} · ${clock(c.createdAt)}`, n: ruth.length, act: 'Open', go: () => nav.push('today/with-ruth') });
+    out.push({ kind: 'ruth', title: `With ${managerName()}`, sub: `${shortName(name)} · ${clock(c.createdAt)}`, n: ruth.length, act: 'Open', go: () => nav.push('today/with-ruth') });
   }
   return out;
 }
@@ -137,7 +138,7 @@ export function Shelf(): JSX.Element {
           );
         }) : (
           <div class="sh-calm">
-            <div class="sh-calm-r"><span aria-hidden="true" class="sh-calm-ok"><Icon name="check" size={20} stroke={2.4} /></span><span class="sh-calm-t"><span>The shelf is in order</span><span>nothing low · nothing with Ruth</span></span></div>
+            <div class="sh-calm-r"><span aria-hidden="true" class="sh-calm-ok"><Icon name="check" size={20} stroke={2.4} /></span><span class="sh-calm-t"><span>The shelf is in order</span><span>{`nothing low · nothing with ${managerName()}`}</span></span></div>
             {next && (
               <Tap on={() => nav.push('shelf/aisle', { aisle: next.name })} class="sh-calm-r">
                 <span aria-hidden="true" class="sh-calm-g"><Icon name="tally" size={18} stroke={2} /></span>

@@ -88,7 +88,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
   }
 
   const runner = b.people.find((x) => x.id === t.runnerId) || null, denis = firstWord(runner ? runner.name : 'The Buyer');
-  const ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Ruth');
+  const ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Manager');
   const groups = groupsOf(t, b.orders), lines = toCount(t), pr = progress(t, draft), out = outcome(t, draft, b.orders);
   const setCount = (l: CheckLine, n: number, close: boolean) => {
     const d: Draft = { counts: { ...draft.counts, [l.id]: n }, whys: { ...draft.whys } };

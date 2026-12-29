@@ -133,7 +133,7 @@ export function Hero(p: HeroProps): JSX.Element {
         </Tap>
       ) : g === null ? (
         <Tap on={p.onGoal} class="ow-hero-goal">
-          <span class="ow-hero-goal-l"><span class="ow-hero-days"><Icon name="flag" size={14} stroke={2.4} />{`${p.manager || 'Ruth'} sets your goal`}</span></span>
+          <span class="ow-hero-goal-l"><span class="ow-hero-days"><Icon name="flag" size={14} stroke={2.4} />{`${p.manager || 'The Manager'} sets your goal`}</span></span>
         </Tap>
       ) : null}
       {p.doors && p.doors.length > 0 && (

@@ -5,6 +5,7 @@
  * when the count is unlike the Buyer's, the two bars and why. Blind: the Buyer's figure shows only
  * once a line is counted and differs. Rules: core/store/checkin.ts.
  */
+import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { counted, unitsOf } from '../../../core/names.ts';
@@ -33,7 +34,7 @@ export function LineRow(p: { l: CheckLine; count?: number; sub?: string; who?: F
     ? <Mark kind="todo" label="Not counted yet" />
     : p.who
       ? <span class="in-line-r f"><Avatar {...p.who} size={24} /><Mark kind="ok" label={p.label || 'Checked in'} /></span>
-      : <span class="in-line-r"><span class="in-qty">{c}<span>{p.l.unit}</span></span><Mark kind={d ? 'diff' : 'ok'} label={d ? 'Differs, Ruth decides' : 'Counted'} /></span>;
+      : <span class="in-line-r"><span class="in-qty">{c}<span>{p.l.unit}</span></span><Mark kind={d ? 'diff' : 'ok'} label={d ? `Differs, ${managerName()} decides` : 'Counted'} /></span>;
   return (
     <button type="button" class="in-line" aria-label={c == null ? `${p.l.name.split(' · ')[0]}, not counted yet` : undefined} onClick={p.on}>
       <ItemArt name={p.l.name} size={40} />
@@ -63,7 +64,7 @@ export function GroupRow(p: { title: string; lines: CheckLine[]; words: string; 
         ? <span aria-hidden="true" class="in-stack"><span><ItemArt name={ls[0].name} size={36} radius={11} /></span><span><ItemArt name={ls[1].name} size={36} radius={11} /></span></span>
         : <ItemArt name={ls[0] ? ls[0].name : ''} size={40} />}
       <span class="in-line-t"><span>{p.title}</span><span class="mono">{p.words}</span></span>
-      <span class="in-line-r f"><Avatar {...p.face} size={24} /><Mark kind={p.kind} label={p.kind === 'ok' ? (ls.length > 1 ? 'Both counted' : 'Counted') : 'Differs, Ruth decides'} /></span>
+      <span class="in-line-r f"><Avatar {...p.face} size={24} /><Mark kind={p.kind} label={p.kind === 'ok' ? (ls.length > 1 ? 'Both counted' : 'Counted') : `Differs, ${managerName()} decides`} /></span>
     </button>
   );
 }

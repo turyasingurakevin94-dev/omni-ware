@@ -3,6 +3,7 @@
  * the bell's count (WORD-10: only today's for-you alerts, and only those since Alerts was last opened,
  * kept on this phone as ow-store-seen:<uid>:<shop>, data §0).
  */
+import { managerName } from '../shell/who.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { whoIs } from '../../../core/store/faces.ts';
 import { aisleLetter } from '../../../core/store/counts.ts';
@@ -58,8 +59,8 @@ export function sayAlert(a: YardAlert, b: YardBooks, now: number): AlertSaid {
     case 'order.copy':
       return { a, title: 'A copy · don’t pack it', sub: `${oid != null ? orderNo(oid) : ''} · ${who} · ${at}`, now: { word: 'Look only', tone: 'neutral', icon: 'eye' }, route: { id: 'pack/look', params: oid != null ? { id: oid } : {} } };
     case 'stock.count.sent': case 'stock.count.decided':
-      return { a, title: a.kind === 'stock.count.sent' ? 'Count · Ruth is looking' : 'Count · Ruth decided', sub: `${it ? nameOf(it.name) : ''} · ${at}`,
-        now: { word: a.kind === 'stock.count.sent' ? 'With Ruth' : 'Decided', tone: 'info' }, route: { id: key && a.kind === 'stock.count.sent' ? 'shelf/count' : 'shelf/item', params: key ? { key } : {} } };
+      return { a, title: a.kind === 'stock.count.sent' ? `Count · ${managerName()} is looking` : `Count · ${managerName()} decided`, sub: `${it ? nameOf(it.name) : ''} · ${at}`,
+        now: { word: a.kind === 'stock.count.sent' ? `With ${managerName()}` : 'Decided', tone: 'info' }, route: { id: key && a.kind === 'stock.count.sent' ? 'shelf/count' : 'shelf/item', params: key ? { key } : {} } };
     case 'product.new': {
       const letter = it ? aisleLetter(b, it.category) : '';
       return { a, title: `New item · ${it ? nameOf(it.name) : ''}`, sub: `${letter ? `aisle ${letter} · ` : ''}${who} · ${at}`,

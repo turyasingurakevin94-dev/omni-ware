@@ -48,7 +48,7 @@ const shown = (L: Level[], v: (number | null)[], unit: string) => (L.length > 1 
 export function AisleCount(p: { aisle: string }): JSX.Element {
   const b = books.value as YardBooks, at = now.value, a = aislesOf(b, at).find((x) => x.name === p.aisle);
   const [got, setGot] = useState<Record<string, Got>>(() => load(p.aisle)), [cur, setCur] = useState<string | null>(null), [page, setPage] = useState(1);
-  const s = useSend(), ruth = person(b, 'manager', 'Ruth Nakato');
+  const s = useSend(), ruth = person(b, 'manager', 'Manager');
   useEffect(() => { if (!isDemo) try { localStorage.setItem(KEEP(p.aisle), JSON.stringify(got)); } catch (_e) { /* kept for this visit */ } }, [got]);
   if (!a) return <main class="sh-wait"><p class="sh-gone">No such aisle.</p></main>;
   const items = a.items, done = items.filter((it) => Array.isArray(got[it.key])), missing = items.filter((it) => got[it.key] === 'missing');

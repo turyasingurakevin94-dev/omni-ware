@@ -110,7 +110,7 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
       from: ruthP ? { face: personFace(ruthP), text: `${firstWord(ruthP.name)} gets the log` } : undefined,
       ring: { tone: canClose(ck) ? 'done' : 'mint', fill: ck.length ? checksDone(ck) / ck.length : 0, face: personFace(b.me) },
       name: 'Close the yard', big: `${checksDone(ck)} of ${ck.length}`, bigTone: 'mint', bigSub: 'checked',
-      legend: <>{stays.length > 0 && <Dot color="#F5B26B">{`${stays.length} stays · ${stays.map((o) => orderNo(o.id)).join(' ')}`}</Dot>}{withR && <Dot color="#9DB7E0">{`${withR.n || 1} with ${ruthP ? firstWord(ruthP.name) : 'Ruth'}`}</Dot>}</>,
+      legend: <>{stays.length > 0 && <Dot color="#F5B26B">{`${stays.length} stays · ${stays.map((o) => orderNo(o.id)).join(' ')}`}</Dot>}{withR && <Dot color="#9DB7E0">{`${withR.n || 1} with ${ruthP ? firstWord(ruthP.name) : 'Manager'}`}</Dot>}</>,
       tiles: [{ icon: 'truck', text: `${f.out} out` }, { icon: 'tray-in', text: `${f.in} in` }, { icon: 'return', text: `${f.back} return` }],
       foot: { label: 'Tomorrow starts with', value: first ? <><span class="mono">{orderNo(first.id)}</span>{first.bay != null ? ` · bay ${first.bay}` : ''}</> : 'a clear yard' },
       act: { label: 'Close the yard', on: go },

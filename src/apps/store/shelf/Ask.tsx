@@ -27,7 +27,7 @@ import './ask.css';
 function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
   const { b, it, at } = p, shelf = onShelf(b, it.key), short = shortFor(b, it.key, shelf), unit = restockUnit(it);
   const [when, setWhen] = useState<'out' | 'low'>(restockWhen(short, shelf)), [qty, setQty] = useState(restockGuess(weekOut(b, it.key, at), shelf));
-  const s = useSend(), denis = person(b, 'buyer', 'Denis Okello'), ruth = person(b, 'manager', 'Ruth Nakato'), sentAt = useState(at)[0];
+  const s = useSend(), denis = person(b, 'buyer', 'Buyer'), ruth = person(b, 'manager', 'Manager'), sentAt = useState(at)[0];
   if (s.phase === 'sent') {
     return (
       <SentMoment title={`Sent to ${denis.name.split(' ')[0]}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unitsOf(Number(qty), unit)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}

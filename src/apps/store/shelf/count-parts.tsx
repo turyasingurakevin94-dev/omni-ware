@@ -7,6 +7,7 @@
  *   <Seen levels={L} values={v} unit="ctn" />            "You see 17 ctn + 0 kg › Ruth gets 17 ctn"
  *   <Pad onKey={k} off={sending} />                       1–9, +1, 0, delete; a key pressed shows its ring a moment (SH19)
  */
+import { managerName } from '../shell/who.ts';
 import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -64,7 +65,7 @@ export function Seen(p: { levels: Level[]; values: (number | null)[]; unit: stri
   return (
     <div class="sh-seen">
       <span>You see</span><b class="mono">{you}</b><span aria-hidden="true" class="sh-seen-a"><Icon name="chevron-right" size={14} stroke={2.2} /></span>
-      <span>Ruth gets</span><b class="mono">{`${inLineUnit(p.levels, p.values)} ${unitsOf(inLineUnit(p.levels, p.values), p.unit)}`}</b>
+      <span>{`${managerName()} gets`}</span><b class="mono">{`${inLineUnit(p.levels, p.values)} ${unitsOf(inLineUnit(p.levels, p.values), p.unit)}`}</b>
     </div>
   );
 }
