@@ -2,12 +2,12 @@
  * The owner's words on a step-in, a switch and a number, and who hears (handover.md §1 and §2; spec §3). The database
  * writes the push; these are the same words, so the bell line on screen says what the other phone will.
  */
-import { firstWord } from '../names.ts';
+import { firstWord, phoneText } from '../names.ts';
 import { money } from '../money.ts';
 import { monthName } from '../time.ts';
 import type { UGX } from '../types.ts';
 import { loginRole, taskOf } from './tasks.ts';
-import type { Act, Json, Markup, OwnerBooks, Person, Say } from './types.ts';
+import type { Act, Json, Markup, OwnerBooks, PayPer, Person, Say } from './types.ts';
 
 const num = (v: unknown): number => Number(v) || 0;
 export const pct = (n: number): string => `${Math.round(n * 100) / 100}%`;
@@ -53,6 +53,9 @@ export const holdersOf = (b: Pick<OwnerBooks, 'people' | 'tasks' | 'off'>, task:
 const byRole = (b: Pick<OwnerBooks, 'people'>, role: string): Person[] => b.people.filter((p) => loginRole(p.role) === role);
 const firsts = (ps: Pick<Person, 'first'>[]): string[] => [...new Set(ps.map((p) => p.first))];
 
+/** "650,000 a month": what pay is by. */
+export const perWord = (per: PayPer): string => (per === 'weekly' ? 'a week' : per === 'daily' ? 'a day' : 'a month');
+
 export function tells(b: OwnerBooks, s: Say): Tells {
   const bell = (who: string[], words: string): Tells => ({ who, words, how: who.length ? 'bell' : 'none' });
   switch (s.do) {
@@ -74,7 +77,8 @@ export function tells(b: OwnerBooks, s: Say): Tells {
     case 'savePerson': {
       const p = s.person, old = p.id ? b.people.find((x) => x.id === p.id) : null, managers = byRole(b, 'manager');
       if (!old) return { who: firsts([...byRole(b, 'accounts'), ...managers]), words: `Hired · ${firstWord(p.name || '')}`, how: 'eye' };
-      if (p.pay !== undefined) return bell(firsts(holdersOf(b, 'payroll.run')), `Pay · ${old.first} · ${p.pay == null ? 'none' : `${money(p.pay as UGX)} a month`}`);
+      if (p.pay !== undefined) return bell(firsts(holdersOf(b, 'payroll.run')), `Pay · ${old.first} · ${p.pay == null ? 'none' : `${money(p.pay as UGX)} ${perWord(old.per)}`}`);
+      if (p.phone !== undefined) return { who: [], words: `Phone · ${old.first} · ${phoneText(p.phone)}`, how: 'none' };
       if (p.off !== undefined) return bell(firsts([old, ...managers]), `${p.off ? 'Off today' : 'At work'} · ${old.first}`);
       if (p.role) return bell(firsts([old, ...managers]), `Role · ${old.first}`);
       return { who: [], words: `${old.first} · saved`, how: 'none' };

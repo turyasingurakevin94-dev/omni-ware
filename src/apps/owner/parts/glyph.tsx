@@ -38,6 +38,8 @@ const G = {
   wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h16V9H5a2 2 0 0 1-2-2z"/><path d="M17 14h.01"/>',
   aisle: '<path d="M4 3v18M20 3v18M4 9h16M4 17h16"/><path d="M8 9V5h4v4M13 17v-4h4v4"/>',
   edit: '<path d="M4 20l4-1L20 7l-3-3L5 16z"/>',
+  coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3"/><path d="M9 15v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 0 2 0h14"/><path d="M9 8h7"/>',
   shop: '<path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M9 20v-6h6v6"/>',
   spin: '<path d="M21 12a9 9 0 1 1-6.2-8.6"/>',
 } as const;

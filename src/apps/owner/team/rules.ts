@@ -62,9 +62,15 @@ export function dialTop(...l: (UGX | null)[]): UGX {
 
 /* ---- hiring ---- */
 /** Those in the role now and their pay, the lowest first: what a newcomer starts at. */
-export const sameAs = (b: OwnerBooks, role: HireRole): Person[] => staffOf(b).filter((p) => p.pay && (p.role === role || (role === 'store' && p.role === 'worker'))).sort((x, y) => (x.pay as number) - (y.pay as number)).slice(0, 2);
+export const sameAs = (b: OwnerBooks, role: HireRole): Person[] => staffOf(b).filter((p) => p.pay && p.per === 'monthly' && (p.role === role || (role === 'store' && p.role === 'worker'))).sort((x, y) => (x.pay as number) - (y.pay as number)).slice(0, 2);
 export interface HireForm { name: string; phone: string; role: HireRole | null; pay: UGX }
-export const inTeam = (b: OwnerBooks, phone: string): Person | null => { const n = phone9(phone); return (n && b.people.find((p) => phone9(p.phone) === n)) || null; };
+export const inTeam = (b: OwnerBooks, phone: string, but?: string): Person | null => { const n = phone9(phone); return (n && b.people.find((p) => p.id !== but && phone9(p.phone) === n)) || null; };
+/** Why a phone can't be theirs; null: it can. */
+export function phoneBad(b: OwnerBooks, phone: string, id: string): string | null {
+  if (!phone9(phone)) return 'That phone number does not look right';
+  const p = inTeam(b, phone, id);
+  return p && `${p.first} has that phone`;
+}
 /** What the button says is missing; null: it can go. */
 export function missing(b: OwnerBooks, f: HireForm): string | null {
   if (!f.name.trim()) return 'Add a name';
@@ -88,6 +94,8 @@ export function sampleSale(b: OwnerBooks): Sample | null {
   const l = o && o.lines.find((x) => x.price);
   return o && l && l.price ? { at: o.invoicedAt || o.placedAt, by: who(o.placedBy), what: l.name, qty: l.qty, price: l.price, total: l.qty * l.price } : null;
 }
+/** The items filed under an aisle, by its name as they carry it. */
+export const inAisle = (b: OwnerBooks, name: string): number => b.items.filter((i) => i.aisle.trim().toLowerCase() === name.trim().toLowerCase()).length;
 /** An aisle's new name, or why not. */
 export function aisleBad(b: OwnerBooks, name: string, was: string | null): string | null {
   const n = name.trim().toLowerCase();

@@ -3,7 +3,7 @@
  * line goes at once and says so in its place.
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { phoneText } from '../../../core/names.ts';
 import { hm } from '../../../core/owner/rules.ts';
@@ -16,14 +16,8 @@ import { Switch } from '../parts/rule.tsx';
 import { Band, ShopBands, Tell } from '../parts/say.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { again, books, drop, saidOn, say, undo, useClaim, wentOn } from '../shell/store.ts';
-import { Answer, EditLine, Ok } from './bits.tsx';
-import { aisleBad, sampleSale } from './rules.ts';
-
-/** Closes the line once it has gone, or is kept on this phone. */
-function useClose(scope: string, open: boolean, close: () => void): void {
-  const x = saidOn(scope), gone = !!wentOn(scope) || (!!x && x.state === 'kept'), was = useRef(gone);
-  useEffect(() => { if (open && gone && !was.current) close(); was.current = gone; }, [gone, open]);
-}
+import { Answer, EditLine, Ok, useClose } from './bits.tsx';
+import { aisleBad, inAisle, sampleSale } from './rules.ts';
 
 type Line = Extract<PresetKey, 'shopLegalName' | 'shopAddress' | 'shopPhone' | 'receiptFooter'>;
 const LINES: Line[] = ['shopLegalName', 'shopAddress', 'shopPhone', 'receiptFooter'];
@@ -59,13 +53,13 @@ function Receipt(p: { b: OwnerBooks }): JSX.Element {
 }
 
 function Payments(p: { b: OwnerBooks }): JSX.Element {
-  const { b } = p, on = b.setup.mobile, scope = 'set:payments', x = saidOn(scope), went = wentOn(scope), s: Say = { do: 'setPayments', on: !!on };
+  const { b } = p, on = b.setup.mobile, scope = 'set:payments', x = saidOn(scope), went = wentOn(scope), s: Say = { do: 'setPayments', on: on === true };
   useClaim(scope);
-  if (x && x.state === 'refused') return <Band tone="bad" title={`Not saved · still ${on ? 'on' : 'off'}`} sub={x.why}><Pill onClick={() => { void again(x.key); }}>Try again</Pill><button type="button" class="own-x" aria-label="Close" onClick={() => { void drop(x.key); }}><Mark name="close" size={18} /></button></Band>;
-  const line = on == null ? <small>Add the keys on the desk</small> : x && x.state === 'sending' ? <small>Sending</small> : x ? <small class="late">Not sent yet</small> : <Tell tells={tells(b, s)} done={!!went} />;
+  if (x && x.state === 'refused') return <Band tone="bad" title={`Not saved · still ${on === true ? 'on' : 'off'}`} sub={x.why}><Pill onClick={() => { void again(x.key); }}>Try again</Pill><button type="button" class="own-x" aria-label="Close" onClick={() => { void drop(x.key); }}><Mark name="close" size={18} /></button></Band>;
+  const none = on == null || on === 'test', line = none ? <small>{on ? 'Test keys only' : 'Add the keys on the desk'}</small> : x && x.state === 'sending' ? <small>Sending</small> : x ? <small class="late">Not sent yet</small> : <Tell tells={tells(b, s)} done={!!went} />;
   return (
-    <Card class="payments"><Tile icon="mobile" tone={on == null ? 'plain' : 'good'} size={38} /><span><b>Mobile payments</b>{line}</span>
-      <Switch label="Mobile payments" on={!!on} off={on == null} busy={!!x && x.state === 'sending'} onChange={(v) => { if (x && x.state === 'kept') undo(x.key); else say({ do: 'setPayments', on: v }, v ? 'On' : 'Off'); }} />
+    <Card class="payments"><Tile icon="mobile" tone={none ? 'plain' : 'good'} size={38} /><span><b>Mobile payments</b>{line}</span>
+      <Switch label="Mobile payments" on={on === true} off={none} busy={!!x && x.state === 'sending'} onChange={(v) => { if (x && x.state === 'kept') undo(x.key); else say({ do: 'setPayments', on: v }, v ? 'On' : 'Off'); }} />
     </Card>
   );
 }
@@ -74,6 +68,8 @@ const AISLES = 'set:categories';
 function Aisles(p: { b: OwnerBooks }): JSX.Element {
   const { b } = p, l = b.setup.categories, [open, setOpen] = useState<string | null>(null), [done, setDone] = useState(''), say_ = (value: Aisle[]): Say => ({ do: 'setNumber', set: 'categories', value }), went = wentOn(AISLES);
   useClaim(AISLES);
+  // An item keeps the name of its aisle, here and on the desk: a new name would leave them behind.
+  const full = open ? inAisle(b, open) : 0;
   useClose(AISLES, open != null, () => setOpen(null));
   const save = (name: string) => {
     const words = open ? `${open} is now ${name}` : `${name} added`;
@@ -85,7 +81,8 @@ function Aisles(p: { b: OwnerBooks }): JSX.Element {
     <>
       <Card class="aisles">
         <div><b>{l.length ? 'Aisles' : 'No aisles yet'}</b><Tell tells={tells(b, say_(l))} /></div>
-        {open != null && <EditLine key={open} label="Aisle name" value={open} scope={AISLES} bad={(v) => aisleBad(b, v, open || null) || null} onSave={save} />}
+        {full > 0 && <p class="full"><Mark name="box" size={16} /><b>{open}</b>{`${full === 1 ? '1 item is' : `${full} items are`} in it, so its name stays`}</p>}
+        {open != null && !full && <EditLine key={open} label="Aisle name" value={open} scope={AISLES} bad={(v) => aisleBad(b, v, open || null) || null} onSave={save} />}
         <div class="chips">{l.map((c) => <button type="button" key={c.name} aria-pressed={c.name === open} onClick={() => setOpen(c.name === open ? null : c.name)}>{c.name}</button>)}<Pill tone="navy" icon="plus" label="Add an aisle" onClick={() => setOpen(open === '' ? null : '')}>Aisle</Pill></div>
       </Card>
       <Answer scope={AISLES} title={done || 'Aisles'} editing={open != null} />

@@ -10,9 +10,11 @@
  *   switch   Void off: the askers now come to the owner; Undo puts it back and nothing is sent; left alone, it goes once
  *   number   Prices a day 6 to 8 in its row: Undo, then set, only Moses hears; the hold off; Close
  *   goal     November's goal: a tile, then typed; the button says the figure; the server gets that month
- *   person   Joy: pay typed and saved, off today and back, made Buyer; a new sign-in link
+ *   this-month  the ring on Today opens October's goal, and changes it
+ *   weekly   someone paid by the week stays so, and is said so
+ *   person   Joy: pay typed and saved, a wrong phone put right, off today and back, made Buyer; a new sign-in link
  *   hire     what is missing on the button; then hired, the link in WhatsApp's own window; the same phone twice is refused
- *   setup    the words at the foot, mobile payments, an aisle renamed and one added; one already there is refused
+ *   setup    the words at the foot, mobile payments, an aisle added and renamed; one with items in it keeps its name
  *   copy     Save a copy: a file, and "Copy saved"
  *   delete   an item: found, looked at, the slide naming it, gone; a tap on the slide deletes nothing
  *   cannot   a customer who owes, an item on its way: said before the slide, no slide to drag
@@ -95,6 +97,27 @@ async function goal(open) {
   k.check(!(await k.p.locator('.ow-u-team-goal').count()), 'and the page closes');
 }
 
+async function thisMonth(open) {
+  const k = await open('&state=1905');
+  await press(k, 'button', /^October’s goal/, 600);
+  await says(k, /Goal for October/, 'the ring on Today opens this month’s goal');
+  await press(k, 'radio', /\+5M/);
+  await press(k, 'button', 'Set 110,000,000 for October', 1500);
+  k.check((await shop(k, (b) => b.numbers.goals['2026-10'])) === 110000000, 'October has it');
+  await says(k, /of 110,000,000/, 'and Today says so');
+}
+
+async function weekly(open) {
+  const k = await team(open, '', { init: [keepDemo, "Object.assign(b.people.find((p) => p.id === 'JN'), { pay: 140000, per: 'weekly' });"] });
+  await says(k, /9,100,000/, 'a week’s pay counts as a month of it');
+  await press(k, 'button', 'Joy Namata');
+  await press(k, 'button', /^Pay a week/);
+  await k.type('150000', { sel: '.pay input' });
+  await says(k, /Pay · Joy · 150,000 a week/, 'Esther reads a week');
+  await press(k, 'button', 'Save', 1200);
+  k.check(await shop(k, (b) => { const p = b.people.find((x) => x.id === 'JN'); return p.pay === 150000 && p.per === 'weekly'; }), 'and it stays by the week');
+}
+
 /** WhatsApp's page, answered here. */
 const whatsapp = (k) => k.ctx.route(/wa\.me/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>WhatsApp</title>' }));
 
@@ -113,6 +136,14 @@ async function person(open) {
   await k.p.waitForTimeout(HOLD);
   k.check(await shop(k, (b) => b.people.some((p) => /Joy/.test(p.name) && p.off && p.pay === 650000)), 'paid 650,000 and off today', JSON.stringify([await got(k), await shop(k, (b) => b.people.find((p) => /Joy/.test(p.name)))]));
   await press(k, 'radio', 'At work', 1200);
+  await press(k, 'button', /^Phone/);
+  await k.type('0772 000 111', 'Joy’s phone');
+  await says(k, /Musa has that phone/, 'a phone in the team already is refused');
+  await k.type('0772', 'Joy’s phone');
+  await says(k, /That phone number does not look right/, 'and one that is not a number');
+  await k.type('0700000043', 'Joy’s phone');
+  await press(k, 'button', 'Save', 1300);
+  k.check(await shop(k, (b) => b.people.some((p) => /Joy/.test(p.name) && p.phone === '0700000043')), 'the phone is put right');
   await press(k, 'button', /^Role/);
   await press(k, 'radio', 'Buyer');
   await press(k, 'button', 'Make Joy Buyer', 1200);
@@ -162,16 +193,19 @@ async function setup(open) {
   k.check((await shop(k, (b) => b.setup.mobile)) === false, 'mobile payments off');
   await says(k, /Agents\s+Mobile payments · off/, 'and who sees it');
   await press(k, 'button', 'Roofing');
+  await says(k, /Roofing\s*\d+ items are in it, so its name stays/, 'an aisle with items keeps its name, and says why');
+  k.check(!(await k.p.getByLabel('Aisle name').count()), 'nothing to type');
+  await press(k, 'button', 'Add an aisle');
   await k.type('Steel', 'Aisle name');
   k.check(await k.p.locator('.aisles .own-pill').first().isDisabled(), 'a name already there can’t be saved');
-  await k.type('Sheets', 'Aisle name');
+  await k.type('Tools', 'Aisle name');
   await press(k, 'button', 'Save', 1300);
-  await says(k, /Roofing is now Sheets/, 'renamed');
-  await press(k, 'button', 'Add an aisle');
+  await press(k, 'button', 'Tools');
   await k.type('Paint', 'Aisle name');
   await press(k, 'button', 'Save', 1300);
+  await says(k, /Tools is now Paint/, 'an empty one is renamed');
   const l = await shop(k, (b) => b.setup.categories.map((c) => c.name));
-  k.check(l.includes('Sheets') && !l.includes('Roofing') && l.includes('Paint'), 'the aisles are right', l);
+  k.check(l.includes('Roofing') && !l.includes('Tools') && l.includes('Paint'), 'the aisles are right', l);
   k.check((await shop(k, (b) => b.setup.receiptFooter)) === 'Thank you', 'and the receipt’s words');
 }
 
@@ -275,4 +309,4 @@ async function empty(open) {
   await says(k, /No aisles yet/, 'no aisles yet');
 }
 
-R.main({ app: 'owner', flows: { switch: switchOff, number, goal, person, hire, setup, copy, delete: del, cannot, offline, refused, empty }, phone: PHONE });
+R.main({ app: 'owner', flows: { switch: switchOff, number, goal, 'this-month': thisMonth, person, weekly, hire, setup, copy, delete: del, cannot, offline, refused, empty }, phone: PHONE });

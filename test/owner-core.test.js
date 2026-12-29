@@ -91,7 +91,7 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     eq([n.numbers.goals['2026-11'], R.goalOf(n), R.takesADay(n, '2026-11-01', 110000000, d.now()).need], [110000000, 105000000, 3666667], 'November’s goal');
     n = await say({ do: 'savePerson', person: { name: 'Allan Mugisha', phone: '0772 000 113', role: 'store', pay: 600000 } });
     eq([R.staffOf(n).length, R.wages(n)], [12, 9700000], 'hired');
-    t.check(await refused(say({ do: 'savePerson', person: { name: 'Other', phone: '+256772000113', role: 'store' } }), 'That phone is in the team already'), 'one phone, one person');
+    t.check(await refused(say({ do: 'savePerson', person: { name: 'Other', phone: '+256772000113', role: 'store' } }), 'Allan has that phone'), 'one phone, one person');
     n = await say({ do: 'savePerson', person: { id: 'RN', pay: 1500000 } });
     eq([R.wages(n), R.personOf(n, 'RN').first], [9800000, 'Ruth'], 'pay');
     n = await say({ do: 'setNumber', set: 'priceReview', value: { perDay: 8 } }); eq([n.numbers.prices, n.numbers.setBy.prices], [8, 'JM'], 'prices a day');
@@ -129,13 +129,18 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
       return { asked, logged, rows, sb: { from } };
     };
     const { say } = C('owner/supabase/write.ts'), s = { shopId: 3, userId: 'u', name: 'Joseph', role: 'owner' }, row = (provider, environment, enabled) => ({ provider, environment, enabled });
-    const m = bank([row('mtn', 'production', false), row('airtel', 'sandbox', false)]);
+    const m = bank([row('mtn', 'production', false), row('airtel', 'sandbox', false)]), test_ = bank([row('mtn', 'sandbox', false)]);
     await say({ sb: m.sb, s }, { do: 'setPayments', on: true, key: 'k' });
     eq([m.rows.map((r) => r.enabled), m.logged.map((l) => [l.task, l.ref.id, l.before, l.after])], [[true, false], [['setup.set', 'mtn', { enabled: false }, { enabled: true }]]], 'on: the live keys, never test ones beside them; one line in the log');
     await say({ sb: m.sb, s }, { do: 'setPayments', on: true, key: 'k' });
     eq(m.logged.length, 1, 'sent twice, logged once');
     t.check(!m.asked.some((x) => /credentials|\*/.test(x)), 'the keys are never read');
-    t.check(await refused(say({ sb: bank([]).sb, s }, { do: 'setPayments', on: true, key: 'k' })), 'no keys: refused');
+    t.check(await refused(say({ sb: bank([]).sb, s }, { do: 'setPayments', on: true, key: 'k' }), 'Add the keys on the desk') && await refused(say({ sb: test_.sb, s }, { do: 'setPayments', on: true, key: 'k' }), 'Test keys only') && !test_.rows[0].enabled, 'no keys, or test keys only: refused, and off');
+    // Pay by the week or day keeps its basis, and the month's total is Accounts' own sum.
+    const paid = { ...b, people: b.people.map((p) => (p.id === 'JN' ? { ...p, pay: 140000, per: 'weekly' } : p.id === 'MK' ? { ...p, pay: 20000, per: 'daily' } : p)) }, pay = { do: 'savePerson', person: { id: 'JN', pay: 150000 } };
+    eq([R.wages(paid) - R.wages(b), W.tells(paid, pay).words, ahead(paid, pay, now).people.find((p) => p.id === 'JN').per], [600000 + 600000 - 1400000, 'Pay · Joy · 150,000 a week', 'weekly'], 'a week, a day, and what they come to in a month');
+    const w2 = demo();
+    t.check(await refused(w2.say({ do: 'savePerson', person: { id: 'JN', phone: '0772 000 111' }, key: 'p1' }), 'Musa has that phone') && await refused(w2.say({ do: 'savePerson', person: { id: 'JN', phone: '07' }, key: 'p2' }), 'That phone number does not look right'), 'a phone in the team already, or not a number: refused in a sentence');
   }
 
   /* ---- Undo, sending, offline ---- */
@@ -182,7 +187,7 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
   /* ---- the push, the routes, sizes ---- */
   {
     const list = ROUTES.map((x) => x.id);
-    t.check(new Set(list).size === list.length && list.length === 19, 'every route once');
+    t.check(new Set(list).size === list.length && list.length === 18, 'every route once');
     eq([P.pushRoute({ kind: 'owner.digest' }).id, P.pushRoute({ kind: 'anything' }).id, P.readPush('#push=owner.digest').kind], ['today', 'today', 'owner.digest'], 'the evening summary opens Today');
     t.check(!!route('log/act'), 'a decision has a page');
     const files = [], walk = (p) => fs.readdirSync(p, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(p, e.name)) : files.push(path.join(p, e.name))));

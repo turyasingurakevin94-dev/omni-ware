@@ -47,14 +47,15 @@ export async function say(c: Ctx, s: Said): Promise<void> {
 
 /**
  * Mobile payments on or off, for a shop whose keys are there (owner and admin write the table by policy, 0022). On: the
- * live keys, and test keys only when there are no others, so nobody pays into a test. One already so is left, and not
- * logged again.
+ * live keys only, so nobody pays into a test. One already so is left, and not logged again.
  */
 async function payments(c: Ctx, on: boolean): Promise<void> {
   const table = () => c.sb.from('shop_payment_providers');
   const all = (await ok<Row[]>(table().select('provider, environment, enabled').eq('shop_id', c.s.shopId).neq('credentials', '{}'))) || [];
   if (!all.length) throw dataError('refused', 'Add the keys on the desk');
-  const live = all.filter((x) => x.environment === 'production'), turn = (on && live.length ? live : all).filter((x) => !!x.enabled !== on);
+  const live = all.filter((x) => x.environment === 'production');
+  if (on && !live.length) throw dataError('refused', 'Test keys only');
+  const turn = (on ? live : all).filter((x) => !!x.enabled !== on);
   for (const x of turn) {
     const done = (await ok<Row[]>(table().update({ enabled: on, updated_at: new Date().toISOString() }).eq('shop_id', c.s.shopId).eq('provider', x.provider).select('provider'))) || [];
     if (!done.length) throw dataError('refused', 'Only the owner switches mobile payments');

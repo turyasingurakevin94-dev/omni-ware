@@ -80,7 +80,7 @@ function GoalPage(p: { b: OwnerBooks; params: Params }): JSX.Element {
   const { b } = p, today = monthOf(dayOf(now.value));
   // The month stays the one the page opened on: setting it must not turn the page to the next.
   const [month] = useState(() => (p.params.month ? `${String(p.params.month).slice(0, 7)}-01` : goalMonth(b, now.value)));
-  const next = monthOf(month) !== today, last = next ? goalOf(b) : null, [had] = useState(() => goalOf(b, monthOf(month))), picks = goalPicks(last || had);
+  const next = monthOf(month) !== today, last = next ? goalOf(b) : null, [had] = useState(() => goalOf(b, monthOf(month))), [own] = useState(() => b.numbers.goals[monthOf(month)] || null), picks = goalPicks(last || had);
   const [v, setV] = useState<UGX>(had || (last ? picks[1].value : 0)), [typing, setTyping] = useState(!had && !last), [top, setTop] = useState(() => dialTop(last, picks[2].value, had, b.sales.sold));
   const [tapped, setTapped] = useState(false), name = monthName(month), old = monthName(today + '-01'), s: Say = { do: 'setGoal', month, amount: v }, scope = scopeOf(s), x = saidOn(scope), went = wentOn(scope);
   useClaim(x && x.state === 'refused' ? scope : null);
@@ -103,7 +103,7 @@ function GoalPage(p: { b: OwnerBooks; params: Params }): JSX.Element {
       <footer>
         {x && x.state === 'refused' && <SaidBar said={x} />}
         <Tell tells={tells(b, s)} />
-        <Wide off={!v || v === had} busy={busy} onClick={() => { setTapped(true); say(s, 'Set'); }}>{busy ? 'Setting' : !v ? 'Type a goal' : v === had ? 'Set already' : `Set ${money(v)} for ${name}`}</Wide>
+        <Wide off={!v || v === own} busy={busy} onClick={() => { setTapped(true); say(s, 'Set'); }}>{busy ? 'Setting' : !v ? 'Type a goal' : v === own ? 'Set already' : `Set ${money(v)} for ${name}`}</Wide>
       </footer>
     </main>
   );

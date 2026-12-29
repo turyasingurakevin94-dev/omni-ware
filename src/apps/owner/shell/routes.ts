@@ -15,7 +15,6 @@ const r = (id: string, area: Area, kind: RouteKind, params: string, boards: stri
 
 export const ROUTES: Route[] = [
   r('shell/sign-in', 'shell', 'full', '', 'the shared gate'),
-  r('shell/you', 'shell', 'sheet', '', 'the face in the hero: alerts, sign out'),
 
   r('today', 'today', 'tab', '', 'Today 1, 2 (19:05) · 3 (09:40) · 4 (08:02) · No signal'),
   r('today/money', 'today', 'sheet', '', 'Today 5 (19:05)'),

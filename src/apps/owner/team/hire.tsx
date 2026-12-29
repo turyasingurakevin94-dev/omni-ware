@@ -12,13 +12,13 @@ import { personOf, staffOf, wages } from '../../../core/owner/rules.ts';
 import type { HireRole, OwnerBooks, Person, Say } from '../../../core/owner/types.ts';
 import { tells } from '../../../core/owner/words.ts';
 import { Card, WasNow, Wide } from '../parts/bits.tsx';
-import { Face } from '../parts/glyph.tsx';
+import { Face, Mark } from '../parts/glyph.tsx';
 import { Strip } from '../parts/hero.tsx';
 import { Field } from '../parts/rule.tsx';
 import { Band, Tell } from '../parts/say.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { again, books, drop, online, saidOn, say, useClaim } from '../shell/store.ts';
-import { Ok, Own, RoleTiles } from './bits.tsx';
+import { Ok, RoleTiles } from './bits.tsx';
 import { appWord, holdWindow, message, OpenAgain, useLink, type Held } from './link.tsx';
 import { FigureInput } from './pay.tsx';
 import { inTeam, mil, missing, sameAs, type HireForm } from './rules.ts';
@@ -55,7 +55,7 @@ export function Hire(_p: { params: Params }): JSX.Element | null {
       <RoleTiles on={f.role} onPick={role} />
       {f.role && <>
         <Card class="payhire">
-          <label><span class="own-tile"><Own icon="coins" size={17} /></span><span><small>Pay a month</small><FigureInput label="Pay a month" value={f.pay ? String(f.pay) : ''} onInput={(v) => { setLike(''); set({ pay: Number(v) }); }} /></span></label>
+          <label><span class="own-tile"><Mark name="coins" size={17} /></span><span><small>Pay a month</small><FigureInput label="Pay a month" value={f.pay ? String(f.pay) : ''} onInput={(v) => { setLike(''); set({ pay: Number(v) }); }} /></span></label>
           {peers.length > 0 && <div><small>Same as</small>{peers.map((p) => <button type="button" key={p.id} aria-pressed={p.id === like} onClick={() => { setLike(p.id); set({ pay: p.pay as number }); }}><Face who={p} size={24} /><b>{p.first}</b><span class="mono">{mil(p.pay as number)}</span></button>)}</div>}
         </Card>
         <div class="gets"><h2>{`${first} gets`}</h2><Tell tells={{ who: [first], words: `${app} link`, how: 'bell' }} /></div>

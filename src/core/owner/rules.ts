@@ -5,6 +5,7 @@
 import { gapWord } from '../accounts/count.ts';
 import { bookOf, handOn, notClosed } from '../accounts/hand.ts';
 import { lastClosed } from '../accounts/needs.ts';
+import { monthOfPay } from '../accounts/wages.ts';
 import { ACCOUNTS, type AccountsBooks } from '../accounts/types.ts';
 import { money } from '../money.ts';
 import { firstWord, orderNo, STAGE_WORD } from '../names.ts';
@@ -164,7 +165,7 @@ export function takesADay(b: Pick<OwnerBooks, 'sales'>, month: Day, amount: UGX,
 
 export const teamCards = (b: Pick<OwnerBooks, 'people'>): { word: string; people: Person[] }[] => TEAM_ORDER.map((t) => ({ word: t.word, people: b.people.filter((p) => t.roles.includes(p.role)) })).filter((t) => t.people.length);
 export const staffOf = (b: Pick<OwnerBooks, 'people'>): Person[] => b.people.filter((p) => p.role !== 'owner' && p.role !== 'admin');
-export const wages = (b: Pick<OwnerBooks, 'people'>): UGX => staffOf(b).reduce((s, p) => s + (p.pay || 0), 0);
+export const wages = (b: Pick<OwnerBooks, 'people'>): UGX => staffOf(b).reduce((s, p) => s + monthOfPay(p.pay || 0, p.per), 0);
 
 export interface Job { task: string; word: string; on: boolean; /** Decided under it today. */ n: number }
 /** A person's jobs: those used today (or switched off) by group, then the rest under "Not used today". */

@@ -1,7 +1,6 @@
 /*
  * Parts only Team & rules draws (team_parts.py foot_edit, inp, role, switch's note; team.py ok, saverow, ever).
  *
- *   <Own icon="coins" />                       the canvas's icons no shared set has; <OwnTile icon="coins" />
  *   <Ok icon="cloud" title="Copy saved">…</Ok>  done, in green, in the place it was done
  *   <EditLine label="Words at the foot" value={…} scope="set:receiptFooter" onSave={…} />   typed where it stands, its Save beside it
  *   <Answer scope="set:categories" />          kept or refused, while the line that said it is closed
@@ -19,16 +18,11 @@ import { cx } from '../../../ui/util.tsx';
 import { Card, Pill } from '../parts/bits.tsx';
 import { Mark, Tile, type MarkName } from '../parts/glyph.tsx';
 import { Band, SaidBar } from '../parts/say.tsx';
-import { again, lastCopy, now, online, saidOn, saveCopy } from '../shell/store.ts';
+import { again, lastCopy, now, online, saidOn, saveCopy, wentOn } from '../shell/store.ts';
 import { copyWord } from './rules.ts';
 import './team.css';
 import './team2.css';
 
-const G = {
-  coins: '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M15 11c3.3 0 6 1.3 6 3s-2.7 3-6 3-6-1.3-6-3"/><path d="M9 15v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-4"/>',
-  book: '<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 0 2 0h14"/><path d="M9 8h7"/>',
-} as const;
-export const Own = (p: { icon: keyof typeof G; size?: number }): JSX.Element => <svg width={p.size || 20} height={p.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="own-ic" dangerouslySetInnerHTML={{ __html: G[p.icon] }} />;
 export const why = (e: unknown): string => (isDataError(e) ? e.message : String((e as Error)?.message || e));
 
 export const Ok = (p: { icon: MarkName; title: string; children?: ComponentChildren }): JSX.Element => <Card class="ow-u-team-ok"><div role="status"><Tile icon={p.icon} tone="good" size={38} /><span><b>{p.title}</b>{p.children}</span></div></Card>;
@@ -50,15 +44,20 @@ export function EditLine(p: { label: string; value: string; scope: string; mode?
     </div>
   );
 }
+/** Closes the line once it has gone, or is kept on this phone. */
+export function useClose(scope: string, open: boolean, close: () => void): void {
+  const x = saidOn(scope), gone = !!wentOn(scope) || (!!x && x.state === 'kept'), was = useRef(gone);
+  useEffect(() => { if (open && gone && !was.current) close(); was.current = gone; }, [gone, open]);
+}
 /** Kept on this phone, or refused with nobody typing: with its Undo, or Try again. */
 export function Answer(p: { scope: string; title: string; editing?: boolean }): JSX.Element | null {
   const x = saidOn(p.scope);
   return x && (x.state === 'kept' || (x.state === 'refused' && !p.editing)) ? <SaidBar said={x} title={p.title} /> : null;
 }
 
-const ROLE_ICON: Record<HireRole, MarkName | 'book'> = { sales: 'message', store: 'box', worker: 'box', buyer: 'wallet', delivery: 'truck', manager: 'check', accounts: 'book', sourcing: 'search' };
+const ROLE_ICON: Record<HireRole, MarkName> = { sales: 'message', store: 'box', worker: 'box', buyer: 'wallet', delivery: 'truck', manager: 'check', accounts: 'book', sourcing: 'search' };
 export function RoleTiles(p: { on: HireRole | null; onPick: (r: HireRole) => void }): JSX.Element {
-  const tile = (r: HireRole) => { const i = ROLE_ICON[r]; return <button type="button" key={r} role="radio" aria-checked={r === p.on} onClick={() => p.onPick(r)}>{i === 'book' ? <Own icon="book" /> : <Mark name={i} size={20} />}{ROLE_WORD[r]}</button>; };
+  const tile = (r: HireRole) => <button type="button" key={r} role="radio" aria-checked={r === p.on} onClick={() => p.onPick(r)}><Mark name={ROLE_ICON[r]} size={20} />{ROLE_WORD[r]}</button>;
   return <div class="ow-u-team-roles" role="radiogroup" aria-label="Role"><div>{HIRE_ROLES.slice(0, 4).map(tile)}</div><div>{HIRE_ROLES.slice(4).map(tile)}</div></div>;
 }
 

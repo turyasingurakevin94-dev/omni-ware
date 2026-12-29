@@ -18,7 +18,7 @@ const TEAM: P[] = [
   ['DO', 'Denis Okello', 'buyer', 't4', '0772 000 107', 850000], ['GA', 'Grace Akello', 'sales', 't0', '0772 000 108', 900000], ['BO', 'Brian Ouma', 'sales', 't2', '0772 000 109', 800000],
   ['FN', 'Faith Nambi', 'sales', 't1', '0772 000 110', 800000], ['MK', 'Musa Kiggundu', 'store', 't6', '0772 000 111', 800000], ['JN', 'Joy Namata', 'store', 't5', '0772 000 112', 600000],
 ];
-const people = (): Person[] => TEAM.map(([id, name, role, tint, phone, pay, ini]) => ({ id, userId: id, name, first: firstWord(name), initials: ini || (id === 'SS' ? 'SS' : id), tint, role, phone, pay, off: false }));
+const people = (): Person[] => TEAM.map(([id, name, role, tint, phone, pay, ini]) => ({ id, userId: id, name, first: firstWord(name), initials: ini || (id === 'SS' ? 'SS' : id), tint, role, phone, pay, per: 'monthly', off: false }));
 
 /** role_tasks as the migrations leave it (docs/decision-rights.md). */
 const GRANTS: Record<string, string> = {

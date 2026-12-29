@@ -4,7 +4,7 @@
  */
 import { booksOf as moneyOf, num, str } from '../../accounts/supabase/rows.ts';
 import { moveWord } from '../../accounts/ops/bills.ts';
-import type { AccountsBooks, AccountsOrder } from '../../accounts/types.ts';
+import type { AccountsOrder } from '../../accounts/types.ts';
 import { quoteOf } from '../../manager/supabase/lines.ts';
 import { orderTotal } from '../../money.ts';
 import { firstWord, initials, looksHandle, personName, stageOf, tintFor } from '../../names.ts';
@@ -15,9 +15,10 @@ import { goalRow, soldSince } from '../../supabase/sold.ts';
 import { dayOf, monthOf } from '../../time.ts';
 import type { Stage, UGX } from '../../types.ts';
 import { loginRole } from '../tasks.ts';
-import type { Aisle, Markup, NumberKey, Numbers, OwnerBooks, OwnerOrder, Person, PersonRole, Sales, Setup } from '../types.ts';
+import type { Aisle, Markup, NumberKey, Numbers, OwnerBooks, OwnerOrder, PayPer, Person, PersonRole, Sales, Setup } from '../types.ts';
 import type { OwnerRaw } from './read.ts';
 
+const PER: PayPer[] = ['monthly', 'weekly', 'daily'];
 const STAFF: PersonRole[] = ['sales', 'store', 'buyer', 'delivery', 'manager', 'accounts', 'sourcing', 'worker', 'owner', 'admin'];
 /** The membership's role, but for the yard's shared login the staff record says which: a driver or a packer. */
 const roleOf = (member: unknown, staff: unknown): PersonRole => {
@@ -26,12 +27,11 @@ const roleOf = (member: unknown, staff: unknown): PersonRole => {
   return STAFF.includes(s) ? s : m === 'staff' ? 'worker' : 'delivery';
 };
 
-export function peopleOf(raw: OwnerRaw, money: AccountsBooks): Person[] {
-  const b = raw.base, members = new Map(b.members.map((m) => [str(m.user_id), m])), month = monthOf(dayOf(b.now));
+export function peopleOf(raw: OwnerRaw): Person[] {
+  const b = raw.base, members = new Map(b.members.map((m) => [str(m.user_id), m]));
   const real = (n: unknown): string | null => (n && !looksHandle(str(n)) ? str(n) : null);
   const person = (id: string, userId: string | null, name: string, role: PersonRole, st: Row): Person => {
-    const w = money.wages.find((x) => x.personId === id && x.month === month);
-    return { id, userId, name, first: firstWord(name), initials: initials(name), tint: userId === b.session.userId ? 'me' : tintFor(name), role, phone: str(st.phone), pay: w ? w.base : null, off: !!st.unavailable };
+    return { id, userId, name, first: firstWord(name), initials: initials(name), tint: userId === b.session.userId ? 'me' : tintFor(name), role, phone: str(st.phone), pay: num(st.pay_rate) || null, per: PER.includes(st.pay_basis as PayPer) ? (st.pay_basis as PayPer) : 'monthly', off: !!st.unavailable };
   };
   const out = b.staff.map((s) => {
     const uid = s.user_id ? str(s.user_id) : null, m = uid ? members.get(uid) : null, role = roleOf(m && m.role, s.role);
@@ -71,10 +71,10 @@ export function numbersOf(raw: OwnerRaw, people: Person[]): Numbers {
 }
 
 function setupOf(raw: OwnerRaw): Setup {
-  const p: Row = raw.base.presets, on = raw.mobile.some((m) => m.enabled);
+  const p: Row = raw.base.presets, live = raw.mobile.filter((m) => m.environment === 'production');
   return {
     shopLegalName: str(p.shopLegalName), shopAddress: str(p.shopAddress), shopPhone: str(p.shopPhone), shopTin: str(p.shopTin), receiptFooter: str(p.receiptFooter), autoPrintReceipt: !!p.autoPrintReceipt,
-    categories: (Array.isArray(p.categories) ? p.categories : []).map((c: unknown): Aisle => (typeof c === 'string' ? { name: c } : (c as Aisle))).filter((c: Aisle) => c && c.name), mobile: raw.mobile.length ? on : null,
+    categories: (Array.isArray(p.categories) ? p.categories : []).map((c: unknown): Aisle => (typeof c === 'string' ? { name: c } : (c as Aisle))).filter((c: Aisle) => c && c.name), mobile: live.length ? live.some((m) => m.enabled) : raw.mobile.length ? 'test' : null,
   };
 }
 
@@ -90,7 +90,7 @@ function salesOf(raw: OwnerRaw, people: Person[], orders: Map<number, AccountsOr
 }
 
 export function booksOf(raw: OwnerRaw): OwnerBooks {
-  const b = raw.base, money = moneyOf(b, moveWord), people = peopleOf(raw, money), byId = new Map(money.orders.map((o) => [o.id, o]));
+  const b = raw.base, money = moneyOf(b, moveWord), people = peopleOf(raw), byId = new Map(money.orders.map((o) => [o.id, o]));
   const orders = b.quotes.map(quoteOf).filter((q) => !q.qa && !q.voided && !q.cancelledAt && q.status !== 'cancelled' && !(q.counter || q.counterSale)).map((q): OwnerOrder => {
     const o = byId.get(Number(q.id)) as AccountsOrder, stage = o.stage, named = stage === 'packing' ? q.assignedWorkerId : stage === 'road' ? q.assignedDeliveryId : null;
     return { id: o.id, customerId: o.customerId, customer: o.client.name, stage, stageAt: o.stageAt, holder: holderOf(stage, named ? str(named) : null, people), deliveredAt: o.deliveredAt };

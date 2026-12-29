@@ -3,7 +3,7 @@
  * thing said before the server has it (the Undo, "Not sent yet"). The real books do their own (§2).
  */
 import { dataError } from '../datasource.ts';
-import { firstWord, initials, tintFor } from '../names.ts';
+import { firstWord, initials, phone9, tintFor } from '../names.ts';
 import { dayOf, monthOf } from '../time.ts';
 import type { Ms } from '../types.ts';
 import type { Act, Json, Markup, NumberKey, OwnerBooks, PresetKey, Say } from './types.ts';
@@ -68,11 +68,15 @@ export function apply(b: OwnerBooks, s: Say, at: Ms, answer = true): void {
       return;
     case 'setPayments':
       if (b.setup.mobile == null) return no('Add the keys on the desk');
+      if (b.setup.mobile === 'test') return no('Test keys only');
       b.setup.mobile = s.on;
       return;
     case 'savePerson': {
       const { id, ...p } = s.person;
       if (p.pay != null && !(p.pay >= 0)) return no('Pay is a figure, zero or more');
+      const taken = p.phone && b.people.find((x) => x.id !== id && phone9(x.phone) === phone9(p.phone as string));
+      if (p.phone !== undefined && !phone9(p.phone)) return no('That phone number does not look right');
+      if (taken) return no(`${taken.first} has that phone`);
       if (id) {
         const old = b.people.find((x) => x.id === id);
         if (!old) return no('They are not in the team any more');
@@ -82,8 +86,7 @@ export function apply(b: OwnerBooks, s: Say, at: Ms, answer = true): void {
       }
       if (!p.name || !p.name.trim()) return no('Add a name');
       if (!p.role) return no('Pick a role');
-      if (b.people.some((x) => p.phone && x.phone.replace(/\D/g, '').slice(-9) === p.phone.replace(/\D/g, '').slice(-9))) return no('That phone is in the team already');
-      b.people.push({ id: 'new:' + (p.phone || p.name), userId: null, name: p.name.trim(), first: firstWord(p.name), initials: initials(p.name), tint: tintFor(p.name), role: p.role, phone: p.phone || '', pay: p.pay ?? null, off: false });
+      b.people.push({ id: 'new:' + (p.phone || p.name), userId: null, name: p.name.trim(), first: firstWord(p.name), initials: initials(p.name), tint: tintFor(p.name), role: p.role, phone: p.phone || '', pay: p.pay ?? null, per: 'monthly', off: false });
     }
   }
 }

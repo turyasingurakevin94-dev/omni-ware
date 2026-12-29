@@ -11,7 +11,7 @@ import { money } from '../../../core/money.ts';
 import { meOf, ring, type Tone } from '../../../core/owner/rules.ts';
 import { ROLE_WORD } from '../../../core/owner/tasks.ts';
 import type { Person } from '../../../core/owner/types.ts';
-import { dayLabel, dayOf, monthName } from '../../../core/time.ts';
+import { dayLabel, dayOf, monthName, monthOf } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now, online, reading } from '../shell/store.ts';
@@ -51,14 +51,14 @@ export function Ring(p: { pct: number; pace?: number | null; size?: number; stro
     </span>
   );
 }
-/** The month against its goal. No goal yet: the ring is empty and the line opens it. */
+/** The month against its goal. The ring opens this month's goal; with none yet it is empty, and the line says so. */
 export function Goal(): JSX.Element | null {
   const b = books.value;
   if (!b) return null;
   const g = ring(b, now.value), behind = g.ahead < 0;
   return (
     <div class="own-goal">
-      <Ring pct={g.pct} pace={g.goal ? g.pace : null}><b>{g.goal ? `${Math.round(g.pct * 100)}%` : '–'}</b><small>of goal</small></Ring>
+      <button type="button" aria-label={g.goal ? `${monthName(dayOf(now.value))}’s goal, ${money(g.goal)}. Change it` : 'Set a goal'} onClick={() => nav.push('team/goal', { month: monthOf(dayOf(now.value)) })}><Ring pct={g.pct} pace={g.goal ? g.pace : null}><b>{g.goal ? `${Math.round(g.pct * 100)}%` : '–'}</b><small>of goal</small></Ring></button>
       <div>
         <span class="own-eyebrow">{`Shop · ${monthName(dayOf(now.value))}`}</span>
         <Big n={g.sold} size={28} />

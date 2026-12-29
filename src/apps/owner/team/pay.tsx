@@ -1,12 +1,13 @@
 /*
- * A month's pay, typed: the figure with its commas as it grows (team_parts.py inp).
- *   <PayInput was={600000} value={digits} onInput={setDigits}><Pill …>Save</Pill></PayInput>   600,000 struck, then what is typed
+ * Their pay, typed: the figure with its commas as it grows (team_parts.py inp).
+ *   <PayInput per="monthly" was={600000} value={digits} onInput={setDigits}><Pill …>Save</Pill></PayInput>   600,000 struck, then what is typed
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
+import type { PayPer } from '../../../core/owner/types.ts';
+import { perWord } from '../../../core/owner/words.ts';
 import { Mark } from '../parts/glyph.tsx';
-import { Own } from './bits.tsx';
 
 /** 999,999,999 at most: the server refuses more. */
 const MOST = 9;
@@ -27,6 +28,6 @@ export function FigureInput(p: { label: string; value: string; focus?: boolean; 
       }} />
   );
 }
-export const PayInput = (p: { was: number | null; value: string; focus?: boolean; onInput: (digits: string) => void; children?: ComponentChildren }): JSX.Element => (
-  <label class="own-field"><Own icon="coins" /><span><small>Pay a month</small><span class="ow-u-team-typed">{!!p.was && <><s class="mono">{money(p.was)}</s><Mark name="arrow" size={13} stroke={2.4} /></>}<FigureInput label="Pay a month" value={p.value} focus={p.focus} onInput={p.onInput} /></span></span>{p.children}</label>
+export const PayInput = (p: { per: PayPer; was: number | null; value: string; focus?: boolean; onInput: (digits: string) => void; children?: ComponentChildren }): JSX.Element => (
+  <label class="own-field"><Mark name="coins" size={20} /><span><small>Pay {perWord(p.per)}</small><span class="ow-u-team-typed">{!!p.was && <><s class="mono">{money(p.was)}</s><Mark name="arrow" size={13} stroke={2.4} /></>}<FigureInput label={`Pay ${perWord(p.per)}`} value={p.value} focus={p.focus} onInput={p.onInput} /></span></span>{p.children}</label>
 );

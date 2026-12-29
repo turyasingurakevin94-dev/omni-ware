@@ -63,11 +63,13 @@ export interface Person {
   tint: Tint;
   role: PersonRole;
   phone: string;
-  /** A month's pay; null: not set, or paid by the day or week. */
+  /** Their pay, by the month, week or day (`per`); null: not set. */
   pay: UGX | null;
+  per: PayPer;
   /** Off today. */
   off: boolean;
 }
+export type PayPer = 'monthly' | 'weekly' | 'daily';
 /** A task as role_tasks grants it: `role` is the login role. */
 export interface RoleTask { role: string; task: string }
 
@@ -91,8 +93,8 @@ export interface Setup {
   shopLegalName: string; shopAddress: string; shopPhone: string; shopTin: string; receiptFooter: string;
   autoPrintReceipt: boolean;
   categories: Aisle[];
-  /** Mobile payments (shop_payment_providers): on, off, or null with no keys yet (they are typed on the desk). */
-  mobile: boolean | null;
+  /** Mobile payments (shop_payment_providers): the live keys on or off, 'test' with test keys only, null with none yet (they are typed on the desk). */
+  mobile: boolean | 'test' | null;
 }
 
 /* ---- the orders and the sales ---- */
