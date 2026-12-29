@@ -747,7 +747,10 @@ with m(no, migration, kind, name, col) as (values
   ('0199', '0199_supplier_app', 'column', 'supplier_accounts', 'open_used_at'),
   ('0199', '0199_supplier_app', 'column', 'supplier_accounts', 'invited_by'),
   ('0199', '0199_supplier_app', 'column', 'supplier_accounts', 'joined_at'),
-  ('0200', '0200_told_when_there_is_a_price_to_decide', 'none', '', '')
+  ('0200', '0200_told_when_there_is_a_price_to_decide', 'none', '', ''),
+  ('0201', '0201_put_right_what_a_supplier_says', 'function', 'ow_open_question', ''),
+  ('0201', '0201_put_right_what_a_supplier_says', 'function', 'correct_bill', ''),
+  ('0201', '0201_put_right_what_a_supplier_says', 'function', 'correct_pickup', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
