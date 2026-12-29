@@ -154,6 +154,23 @@ export async function assignOrder(sb: Sb, s: Session, orderId: number, c: { id: 
 
 /** sales.html:6283: an ask to the Manager about a bill (invoice_asks, 0123). */
 export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[] }): Promise<BillAsk> {
+  /*
+   * A return with its lines goes through the Store's function (store_return_ask, 0164; the whole-project review,
+   * step 9, Kevin 29 Dec 2026: one database job). The database prices each line from the order itself and refuses
+   * more than a line has left to come back; the app's own figure is only what the screen shows until the next read.
+   * A database without the function, a void, and a credit with no lines keep the row as before.
+   */
+  if (a.kind === 'credit' && a.lines && a.lines.length) {
+    const args = { p_shop: s.shopId, p_order: o.id, p_lines: a.lines.map((l) => ({ idx: l.idx, qty: l.qty })), p_reason: a.reason || null, p_note: a.note.trim() || null };
+    const r = await sb.rpc('store_return_ask', args).then((x: Row) => x, (e: unknown) => ({ data: null, error: e }));
+    const gone = r.error && /PGRST202|Could not find the function|function .* does not exist/i.test(String(r.error.message || '') + ' ' + String(r.error.code || ''));
+    if (r.error && !gone) fail(r.error);
+    if (!r.error) {
+      const d: Row = r.data || {};
+      return billAskOf({ id: d.id || 'local-' + Date.now(), shop_id: s.shopId, quote_id: o.id, customer_id: o.customerId, kind: 'credit', lines: askLines(o, a.lines), amount: Math.round(a.amount),
+        reason: a.reason || null, note: a.note.trim() || null, asked_by: s.userId, asked_by_name: d.asked_by_name || s.name, asked_role: s.role, status: 'sent', created_at: d.created_at || new Date().toISOString() });
+    }
+  }
   const row = {
     shop_id: s.shopId, quote_id: o.id, customer_id: o.customerId, kind: a.kind, lines: a.kind === 'void' ? [] : askLines(o, a.lines), amount: Math.round(a.amount),
     reason: a.kind === 'void' && !a.reason ? 'Raised twice' : a.reason || null, note: a.note.trim() || null,
