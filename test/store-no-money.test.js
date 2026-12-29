@@ -63,7 +63,8 @@ t.check(!failed.length, `every migration applied, in order (${failed.join(', ')}
 const r = onDb(['-At', '-F', '|'], read('test/fixtures/store-no-money-scenario.sql'));
 const out = r.stdout || '';
 ['quotes', 'prices', 'customers', 'staff', 'trips', 'stock_log'].forEach(x => t.check(new RegExp(`^store reads ${x}\\|0$`, 'm').test(out), `a Store login reads no ${x}`));
-t.check(/^money keys in snapshot\|0$/m.test(out) && /^snapshot keeps\|true\|2$/m.test(out), 'the snapshot holds no money key, an agent\'s order says only whether it is settled (0164), and both orders');
+t.check(/^money keys in snapshot\|0$/m.test(out), 'the snapshot holds no money key');
+t.check(/^snapshot keeps\|true\|2$/m.test(out), 'an agent\'s order says only whether it is settled (0164), and the snapshot has both orders, the delivered one too');
 t.check(/^prices kept after patch\|32000\|done\|in_progress\|t\|10000$/m.test(out), 'the yard\'s patch set the pick fields and left the price, the payments and the money paid alone');
 t.check(/^trip row\|collected\|5\|29000\|150000$/m.test(out), 'handing a round in kept what the Buyer paid and the cash');
 t.check(/^return row\|64000\|32000\|Damaged after delivery\|burst$/m.test(out), 'the return was priced from the order, with its reason and note');
