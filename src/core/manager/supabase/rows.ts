@@ -7,7 +7,7 @@
  *
  * Where the books do not say what a screen needs, the default is named beside it.
  */
-import { money, orderTotal, promiseState, whole } from '../../money.ts';
+import { billedTotal, money, orderTotal, promiseState, whole } from '../../money.ts';
 import { initials, invoiceNo, orderNo, personName, phone9, tintFor } from '../../names.ts';
 import { owingOf, type Owing } from '../../owing.ts';
 import type { Row } from '../../supabase/client.ts';
@@ -186,7 +186,7 @@ const teamRole = (r: unknown): TeamRole => (r === 'admin' ? 'owner' : r === 'sta
 const goalOf = (x: Ctx, who: string): Row | null => goalRow(x.raw.targets, who, x.today);
 
 /** What an order adds to this month's Sales invoiced (src/core/supabase/sold.ts, the Owner's ring reads the same). */
-const soldThisMonth = (x: Ctx, q: Q): number => soldSince(q, () => orderTotal(x.o.get(Number(q.id)) as Order), x.month);
+const soldThisMonth = (x: Ctx, q: Q): number => soldSince(q, () => billedTotal(x.o.get(Number(q.id)) as Order), x.month);
 
 export function teamOf(x: Ctx): Person[] {
   const members = new Map(x.raw.members.map((m) => [String(m.user_id), m]));

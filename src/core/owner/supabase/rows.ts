@@ -6,7 +6,7 @@ import { booksOf as moneyOf, num, str } from '../../accounts/supabase/rows.ts';
 import { moveWord } from '../../accounts/ops/bills.ts';
 import type { AccountsOrder } from '../../accounts/types.ts';
 import { quoteOf } from '../../manager/supabase/lines.ts';
-import { orderTotal } from '../../money.ts';
+import { billedTotal } from '../../money.ts';
 import { firstWord, initials, looksHandle, personName, stageOf, tintFor } from '../../names.ts';
 import { SUGGESTED_LIMITS, limitsOf } from '../../stuck.ts';
 import type { Row } from '../../supabase/client.ts';
@@ -80,7 +80,7 @@ function setupOf(raw: OwnerRaw): Setup {
 
 function salesOf(raw: OwnerRaw, people: Person[], orders: Map<number, AccountsOrder>): Sales {
   const today = dayOf(raw.base.now), month = today.slice(0, 8) + '01';
-  const each = raw.base.quotes.map(quoteOf).map((q) => ({ q, sold: soldSince(q, () => { const o = orders.get(Number(q.id)); return o ? orderTotal(o) : 0; }, month) })), sum = (l: typeof each) => l.reduce((s, x) => s + x.sold, 0);
+  const each = raw.base.quotes.map(quoteOf).map((q) => ({ q, sold: soldSince(q, () => { const o = orders.get(Number(q.id)); return o ? billedTotal(o) : 0; }, month) })), sum = (l: typeof each) => l.reduce((s, x) => s + x.sold, 0);
   const counter = each.filter((x) => x.q.counter || x.q.counterSale), rest = each.filter((x) => !(x.q.counter || x.q.counterSale));
   const sellers = people.filter((p) => p.role === 'sales').map((p) => {
     const g = p.userId ? goalRow(raw.targets, p.userId, today) : null;
