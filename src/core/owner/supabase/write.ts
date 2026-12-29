@@ -40,14 +40,37 @@ export async function say(c: Ctx, s: Said): Promise<void> {
     case 'setMarkup': await rpc(c, 'set_shop_preset', { ...shop, p_key: 'defaultMarkup', p_value: s.value }); return;
     case 'setHold': await rpc(c, 'set_shop_preset', { ...shop, p_key: 'creditHold', p_value: s.value }); return;
     case 'setGoal': await call(c, 'owner_set_goal', { ...shop, p_month: s.month, p_amount: s.amount, p_key: s.key }, null); return;
+    case 'setPayments': await payments(c, s.on); return;
     case 'savePerson': await call(c, 'owner_save_person', { ...shop, p_person: s.person, p_key: s.key }, null); return;
   }
 }
 
+/**
+ * Mobile payments on or off, for a shop whose keys are there (owner and admin write the table by policy, 0022). On: the
+ * live keys, and test keys only when there are no others, so nobody pays into a test. One already so is left, and not
+ * logged again.
+ */
+async function payments(c: Ctx, on: boolean): Promise<void> {
+  const table = () => c.sb.from('shop_payment_providers');
+  const all = (await ok<Row[]>(table().select('provider, environment, enabled').eq('shop_id', c.s.shopId).neq('credentials', '{}'))) || [];
+  if (!all.length) throw dataError('refused', 'Add the keys on the desk');
+  const live = all.filter((x) => x.environment === 'production'), turn = (on && live.length ? live : all).filter((x) => !!x.enabled !== on);
+  for (const x of turn) {
+    const done = (await ok<Row[]>(table().update({ enabled: on, updated_at: new Date().toISOString() }).eq('shop_id', c.s.shopId).eq('provider', x.provider).select('provider'))) || [];
+    if (!done.length) throw dataError('refused', 'Only the owner switches mobile payments');
+    // As owner.html logs its set-up. The switch has moved: a line that fails does not undo it.
+    try {
+      await c.sb.from('decision_log').insert({ shop_id: c.s.shopId, by: c.s.userId, by_name: c.s.name, role: c.s.role, task: 'setup.set', what: `${x.provider === 'mtn' ? 'MTN MoMo' : 'Airtel Money'}: ${on ? 'on' : 'off'}`, amount: null, ref: { table: 'shop_payment_providers', id: x.provider }, before: { enabled: !on }, after: { enabled: on } });
+    } catch (_e) { /* the log's line only */ }
+  }
+}
+
 const lines = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : []);
+const list = (v: unknown): Row[] => (Array.isArray(v) ? v : []);
 export async function deleteCheck(c: Ctx, kind: DeleteKind, id: string): Promise<DeleteCheck> {
   const r = await call(c, 'delete_check', { p_shop_id: c.s.shopId, p_kind: kind, p_id: id }, null);
-  return { name: String(r.name || ''), ok: !!r.ok, why: r.why ? String(r.why) : null, owes: r.owes == null ? null : Number(r.owes), goes: lines(r.goes), stays: lines(r.stays) };
+  return { name: String(r.name || ''), ok: !!r.ok, why: r.why ? String(r.why) : null, owes: r.owes == null ? null : Number(r.owes), goes: lines(r.goes), stays: lines(r.stays),
+    checks: list(r.checks).map((x) => ({ words: String(x.words || ''), sub: x.sub ? String(x.sub) : null, ok: x.ok !== false })), sees: list(r.sees).map((x) => ({ id: x.id == null ? null : String(x.id), name: String(x.name || '') })) };
 }
 export async function deleteForGood(c: Ctx, kind: DeleteKind, id: string, name: string, key: string): Promise<void> {
   await call(c, 'delete_for_good', { p_shop_id: c.s.shopId, p_kind: kind, p_id: id, p_name: name, p_key: key }, null);

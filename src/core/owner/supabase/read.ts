@@ -61,7 +61,8 @@ export async function readOwner(sb: Sb, s: Session, now: Ms): Promise<OwnerRaw> 
     rows(sb.from('role_tasks').select('role, task')),
     rows(sb.from('shop_task_off').select('role, task').eq('shop_id', id)),
     rows(sb.from('manager_notes').select('*').eq('shop_id', id).eq('kind', 'target').eq('status', 'open').limit(200)),
-    rows(sb.from('shop_payment_providers').select('provider, enabled').eq('shop_id', id)),
+    // Only those with keys; the keys themselves are never read.
+    rows(sb.from('shop_payment_providers').select('provider, enabled').eq('shop_id', id).neq('credentials', '{}')),
     // Who set each number last.
     rows(sb.from('decision_log').select('by, at, task, ref').eq('shop_id', id).in('task', ['markup.set', 'credit.set', 'price.confirm', 'policy.set', 'goal.set']).order('at', { ascending: false }).limit(300)),
   ]);

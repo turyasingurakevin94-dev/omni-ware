@@ -65,10 +65,12 @@ export function tells(b: OwnerBooks, s: Say): Tells {
     case 'setHold': return bell(firsts(holdersOf(b, 'credit.set')), `Hold credit after · ${s.value.on ? days(s.value.days) : 'off'}`);
     case 'setGoal': return bell(firsts(holdersOf(b, 'goal.set')), `Shop’s goal · ${monthName(s.month)} · ${money(s.amount)}`);
     case 'setNumber':
-      if (s.set === 'priceReview') return bell(firsts(holdersOf(b, 'price.confirm')), `Prices a day · ${num((s.value as Json).perDay)}`);
+      // The Buyer holds the job too, but the prices a day are Sourcing's.
+      if (s.set === 'priceReview') return bell(firsts(holdersOf(b, 'price.confirm').filter((p) => loginRole(p.role) === 'sourcing')), `Prices a day · ${num((s.value as Json).perDay)}`);
       if (s.set === 'categories') return { who: firsts([...byRole(b, 'store'), ...byRole(b, 'sourcing')]), words: 'Aisles', how: 'eye' };
       if (s.set === 'digestHour') return { who: [], words: `Evening summary · ${hour(num(s.value))}`, how: 'none' };
       return { who: [], words: 'The desk prints it', how: 'none' };
+    case 'setPayments': return { who: ['Agents'], words: `Mobile payments · ${s.on ? 'on' : 'off'}`, how: 'eye' };
     case 'savePerson': {
       const p = s.person, old = p.id ? b.people.find((x) => x.id === p.id) : null, managers = byRole(b, 'manager');
       if (!old) return { who: firsts([...byRole(b, 'accounts'), ...managers]), words: `Hired · ${firstWord(p.name || '')}`, how: 'eye' };

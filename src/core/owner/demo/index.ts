@@ -11,6 +11,8 @@
 import { readTime } from '../../accounts/demo/day.ts';
 import { billLeft } from '../../accounts/pay.ts';
 import { dataError } from '../../datasource.ts';
+import { money } from '../../money.ts';
+import { orderNo } from '../../names.ts';
 import { owingOf } from '../../owing.ts';
 import { at, dayOf } from '../../time.ts';
 import type { Ms, Session } from '../../types.ts';
@@ -36,20 +38,24 @@ export function readState(search: string): DemoState {
 
 /** As delete_check answers (§2): money owed either way, an open order, or goods here or coming, and it stays. */
 function check(b: OwnerBooks, kind: DeleteKind, id: string): DeleteCheck {
-  const no = (name: string, why: string, owes: number | null = null): DeleteCheck => ({ name, ok: false, why, owes, goes: [], stays: [] });
+  const lists = { customer: ['sales', 'accounts', 'manager'], supplier: ['buyer', 'sourcing', 'accounts'], product: ['sales', 'sourcing'] }[kind];
+  const sees = lists.flatMap((r) => b.people.filter((p) => p.role === r).map((p) => ({ id: p.userId, name: p.name })));
+  const no = (name: string, why: string, owes: number | null = null, sub: string | null = null): DeleteCheck => ({ name, ok: false, why, owes, goes: [], stays: [], checks: [{ words: why, sub: owes ? money(owes) : sub, ok: false }], sees });
   if (kind === 'product') {
     const p = b.items.find((x) => x.id === id);
     if (!p) throw dataError('refused', 'It is not in the shop any more', 'P0002');
     if (p.id === 'p-plugs') return no(p.name, '200 packs bought');
     if (p.id !== 'p-flashing') return no(p.name, 'On the shelf');
-    return { name: p.name, ok: true, why: null, owes: null, goes: ['Its price, markup and suppliers’ prices'], stays: ['Past orders keep its name'] };
+    return { name: p.name, ok: true, why: null, owes: null, goes: ['Its price, markup and suppliers’ prices'], stays: ['Past orders keep its name'], checks: [{ words: 'None on the shelf', sub: 'None on its way', ok: true }, { words: 'No open orders', sub: null, ok: true }], sees };
   }
   const list = kind === 'customer' ? b.money.customers : b.money.suppliers, x = list.find((y) => y.id === id);
   if (!x) throw dataError('refused', 'It is not in the shop any more', 'P0002');
   const owes = kind === 'customer' ? owingOf(b.money, b.money.customers.find((c) => c.id === id) as OwnerBooks['money']['customers'][0], dayOf(b.at)).owes : b.money.bills.filter((y) => y.supplierId === id && !y.owesUs).reduce((s, y) => s + billLeft(y), 0);
   if (owes > 0) return no(x.name, kind === 'customer' ? 'Still owes' : 'We still owe them', owes);
-  if (kind === 'customer' && openOrders(b).some((o) => o.customerId === id)) return no(x.name, 'An order is open');
-  return { name: x.name, ok: true, why: null, owes: null, goes: [kind === 'customer' ? 'Their number, place and limit' : 'Their number and prices'], stays: ['Past orders keep the name'] };
+  const open = kind === 'customer' ? openOrders(b).filter((o) => o.customerId === id) : [];
+  if (open.length) return no(x.name, `${open.length} open order${open.length === 1 ? '' : 's'}`, null, open.map((o) => orderNo(o.id)).join(', '));
+  return { name: x.name, ok: true, why: null, owes: null, goes: [kind === 'customer' ? 'Their number, place and limit' : 'Their number and prices'], stays: ['Past orders keep the name'],
+    checks: [kind === 'customer' ? { words: 'Owes nothing', sub: 'We owe them nothing', ok: true } : { words: 'We owe them nothing', sub: 'They owe us nothing', ok: true }, { words: 'No open orders', sub: null, ok: true }], sees };
 }
 
 export function ownerDemo(search: string = '?demo', opts: { instant?: boolean } = {}): OwnerDemo {

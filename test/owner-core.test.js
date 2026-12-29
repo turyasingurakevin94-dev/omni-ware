@@ -110,6 +110,34 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     eq(await off.deleteForGood('product', 'p-flashing', 'Flashing 2.4 m', 'd').catch((e) => e.kind), 'offline', 'no signal: nothing is deleted');
   }
 
+  /* ---- mobile payments; what a delete looked at (Team & rules) ---- */
+  {
+    const d = demo(), c = await d.deleteCheck('product', 'p-flashing'), w = await d.deleteCheck('product', 'p-plugs');
+    eq([c.checks.map((x) => x.words), c.checks.every((x) => x.ok), c.sees.map((x) => x.name.split(' ')[0]), w.checks], [['None on the shelf', 'No open orders'], true, ['Grace', 'Brian', 'Faith', 'Moses'], [{ words: '200 packs bought', sub: null, ok: false }]], 'what was looked at, and who sees it');
+    eq(W.tells(b, { do: 'setNumber', set: 'priceReview', value: { perDay: 8 } }).who, ['Moses'], 'prices a day: only Sourcing hears');
+    const none = { ...b, setup: { ...b.setup, mobile: null } };
+    t.check(ahead(b, { do: 'setPayments', on: false }, now).setup.mobile === false, 'mobile payments off');
+    eq(ahead(none, { do: 'setPayments', on: true }, now).setup.mobile, null, 'no keys: it cannot be switched');
+    // The table, in memory: what is asked of it, and what it is told.
+    const bank = (rows) => {
+      const asked = [], logged = [], from = (table) => {
+        const q = { set: null, f: [] }, hit = () => rows.filter((r) => q.f.every(([k, v]) => k === 'shop_id' || r[k] === v));
+        const o = { select: (x) => { asked.push(x); return o; }, update: (v) => { q.set = v; return o; }, insert: async (v) => { logged.push(v); return { data: null, error: null }; }, eq: (k, v) => { q.f.push([k, v]); return o; }, neq: () => o,
+          then: (yes) => { const l = hit(); if (q.set) l.forEach((r) => { r.enabled = q.set.enabled; }); yes({ data: l.map((r) => ({ ...r })), error: null }); } };
+        return table === 'decision_log' ? { insert: o.insert } : o;
+      };
+      return { asked, logged, rows, sb: { from } };
+    };
+    const { say } = C('owner/supabase/write.ts'), s = { shopId: 3, userId: 'u', name: 'Joseph', role: 'owner' }, row = (provider, environment, enabled) => ({ provider, environment, enabled });
+    const m = bank([row('mtn', 'production', false), row('airtel', 'sandbox', false)]);
+    await say({ sb: m.sb, s }, { do: 'setPayments', on: true, key: 'k' });
+    eq([m.rows.map((r) => r.enabled), m.logged.map((l) => [l.task, l.ref.id, l.before, l.after])], [[true, false], [['setup.set', 'mtn', { enabled: false }, { enabled: true }]]], 'on: the live keys, never test ones beside them; one line in the log');
+    await say({ sb: m.sb, s }, { do: 'setPayments', on: true, key: 'k' });
+    eq(m.logged.length, 1, 'sent twice, logged once');
+    t.check(!m.asked.some((x) => /credentials|\*/.test(x)), 'the keys are never read');
+    t.check(await refused(say({ sb: bank([]).sb, s }, { do: 'setPayments', on: true, key: 'k' })), 'no keys: refused');
+  }
+
   /* ---- Undo, sending, offline ---- */
   const MARK = { do: 'stepIn', actId: '28', value: null };
   const rig = (more, o = {}) => { const src = o.src || demo(more); return { src, a: new Says({ send: o.send || (async (s) => { await src.say(s); return src.books(); }), store: o.store || memoryStore(), left: null, now: src.now, held: new Held(HOLD) }) }; };
@@ -154,7 +182,7 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
   /* ---- the push, the routes, sizes ---- */
   {
     const list = ROUTES.map((x) => x.id);
-    t.check(new Set(list).size === list.length && list.length === 18, 'every route once');
+    t.check(new Set(list).size === list.length && list.length === 19, 'every route once');
     eq([P.pushRoute({ kind: 'owner.digest' }).id, P.pushRoute({ kind: 'anything' }).id, P.readPush('#push=owner.digest').kind], ['today', 'today', 'owner.digest'], 'the evening summary opens Today');
     t.check(!!route('log/act'), 'a decision has a page');
     const files = [], walk = (p) => fs.readdirSync(p, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(p, e.name)) : files.push(path.join(p, e.name))));

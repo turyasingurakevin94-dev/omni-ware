@@ -24,7 +24,7 @@ import { Says, waits, type SaidNow } from '../../../core/owner/hold.ts';
 import { ahead, scopeOf } from '../../../core/owner/ops.ts';
 import type { OwnerSource } from '../../../core/owner/source.ts';
 import type { Act, DeleteCheck, DeleteKind, LogDay, OwnerBooks, Say } from '../../../core/owner/types.ts';
-import { tells } from '../../../core/owner/words.ts';
+import { tells, willBe } from '../../../core/owner/words.ts';
 import { keepShopName } from '../../../core/shop-name.ts';
 import { addDays, dayOf } from '../../../core/time.ts';
 import type { Day, Ms, Session } from '../../../core/types.ts';
@@ -48,10 +48,16 @@ export const said = signal<SaidNow[]>([]);
 export const went = signal<SaidNow | null>(null);
 export const pushes = signal(false);
 const read = signal<OwnerBooks | null>(null);
+/** Days before the last seven, read when they are opened ("Another day"). */
+const older = signal<Record<Day, { day: LogDay; acts: Act[] }>>({});
 /** Refused things are not in it: the old value is back on the screen. */
 export const books = computed<OwnerBooks | null>(() => {
-  const b = read.value;
-  return b && said.value.filter((s) => s.state !== 'refused').reduce((x, s) => ahead(x, s.say, s.at), b);
+  const r = read.value;
+  if (!r) return null;
+  // The older days read here are the log too: an act of theirs opens, is found and is stepped in on like any other.
+  const from = addDays(dayOf(r.at), -7), past = Object.keys(older.value).filter((d) => d <= from).sort().reverse().flatMap((d) => older.value[d].acts);
+  const b = past.length ? { ...r, log: { days: r.log.days, acts: [...r.log.acts.filter((a) => a.day > from), ...past] } } : r;
+  return said.value.filter((s) => s.state !== 'refused').reduce((x, s) => ahead(x, s.say, s.at), b);
 });
 export const asOf: ReadonlySignal<Ms | null> = computed(() => read.value && read.value.at);
 
@@ -98,14 +104,10 @@ export async function refresh(): Promise<void> {
 }
 function toLogin(): void { read.value = null; session.value = null; older.value = {}; phase.value = 'login'; }
 
-/** Days before the last seven, read when they are opened ("Another day"). */
-const older = signal<Record<Day, { day: LogDay; acts: Act[] }>>({});
 /** A day's decisions, or null while they are not on this phone yet (ask with loadDays). */
 export function dayActs(day: Day): Act[] | null {
   const b = books.value;
-  if (!b) return null;
-  if (day > addDays(dayOf(b.at), -7)) return b.log.acts.filter((a) => a.day === day);
-  return older.value[day] ? older.value[day].acts : null;
+  return b && (day > addDays(dayOf(b.at), -7) || older.value[day]) ? b.log.acts.filter((a) => a.day === day) : null;
 }
 export const dayCount = (day: Day): LogDay | null => older.value[day]?.day || books.value?.log.days.find((d) => d.day === day) || null;
 /** 31 days at most. Rejects with the reason; the page says it with Try again. */
@@ -113,6 +115,14 @@ export async function loadDays(from: Day, to: Day): Promise<void> {
   const l = await src().log(from, to), next = { ...older.peek() };
   for (let d = from; d <= to; d = addDays(d, 1)) next[d] = { day: l.days.find((x) => x.day === d) || { day: d, decided: 0, standsOut: 0 }, acts: l.acts.filter((a) => a.day === d) };
   older.value = next;
+}
+
+/** The server has a step-in on one of those days, which its next read does not bring: the act is marked answered here. */
+function answerOlder(s: Say): void {
+  const l = older.peek(), b = read.peek(), day = s.do === 'stepIn' && Object.keys(l).find((d) => l[d].acts.some((a) => a.id === s.actId));
+  if (!day || !b || s.do !== 'stepIn') return;
+  const me = b.people.find((p) => p.id === b.me), acts = l[day].acts.map((a): Act => (a.id === s.actId ? { ...a, answered: { id: `${a.id}:answer`, at: src().now(), by: me ? me.first : 'Owner', now: willBe(a, s.value) } } : a));
+  older.value = { ...l, [day]: { ...l[day], acts } };
 }
 
 /* ---- saying ---- */
@@ -194,6 +204,7 @@ async function ready(s: Session): Promise<void> {
   });
   says.onChange((l) => { said.value = l; tick(); if (l.some((x) => x.state === 'kept')) online.value = false; });
   says.onSent((b, x) => {
+    answerOlder(x.say);
     turn += 1; // a read that began before this write holds the old figures
     if (b) took(b); else void refresh();
     went.value = x;

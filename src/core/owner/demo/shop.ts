@@ -54,12 +54,14 @@ function sales(now: Ms): OwnerBooks['sales'] {
 }
 
 const limits = (): OwnerBooks['limits'] => ({ checking: SUGGESTED_LIMITS.draft, buying: SUGGESTED_LIMITS.awaiting_goods, packing: SUGGESTED_LIMITS.preparing, road: SUGGESTED_LIMITS.pending_delivery });
-const item = (id: string, name: string, aisle: string, cost: UGX | null = null) => ({ id, name, aisle, cost });
-const ITEMS = [item(CEMENT.id, CEMENT.name, 'Cement', CEMENT.cost), item('p-g28', 'Iron sheet G28', 'Roofing'), item('p-ridge', 'Ridge cap 3 m', 'Roofing'), item('p-flashing', 'Flashing 2.4 m', 'Roofing'), item('p-y12', 'Y12 rebar 12 m', 'Steel', 43500), item('p-pvc', 'PVC pipe 4 in', 'Pipes'), item('p-plugs', 'Wall plugs', 'Fixings')];
+const item = (id: string, name: string, aisle: string, cost: UGX | null = null, unit = '') => ({ id, name, aisle, cost, unit });
+const ITEMS = [item(CEMENT.id, CEMENT.name, 'Cement', CEMENT.cost, 'bag'), item('p-g28', 'Iron sheet G28', 'Roofing'), item('p-ridge', 'Ridge cap 3 m', 'Roofing'), item('p-flashing', 'Flashing 2.4 m', 'Roofing'), item('p-y12', 'Y12 rebar 12 m', 'Steel', 43500), item('p-pvc', 'PVC pipe 4 in', 'Pipes'), item('p-plugs', 'Wall plugs', 'Fixings')];
 const AISLES = ['Cement', 'Roofing', 'Steel', 'Pipes', 'Fixings'];
 
 export function shopAt(hm: string): { books: OwnerBooks; now: Ms } {
   const { books: money, now } = dayUpTo(hm), acts = ACTS.filter((a) => a.at <= now).sort((x, y) => y.at - x.at || Number(y.id) - Number(x.id)), past = pastDays(addDays(TODAY, -6), TODAY);
+  // Musa asked for Nansana's credit from the gate; Ruth gave it at 9:41.
+  if (now >= at(TODAY, '9:15')) money.limitAsks.push({ id: 'limit-551', customerId: 'c-nansana', amount: 1500000, days: 14, why: '#0551 · truck at the gate', status: now >= at(TODAY, '9:41') ? 'accepted' : 'sent', at: at(TODAY, '9:15'), by: 'MK', decidedAt: now >= at(TODAY, '9:41') ? at(TODAY, '9:41') : null });
   return {
     now,
     books: structuredClone({

@@ -21,6 +21,7 @@ export function scopeOf(s: Say): string {
     case 'setMarkup': return 'set:markup';
     case 'setHold': return 'set:hold';
     case 'setGoal': return 'goal:' + monthOf(s.month);
+    case 'setPayments': return 'set:payments';
     case 'savePerson': return s.person.id ? `person:${s.person.id}:${Object.keys(s.person).filter((k) => k !== 'id').sort().join()}` : 'hire:' + (s.person.phone || s.person.name || '');
   }
 }
@@ -64,6 +65,10 @@ export function apply(b: OwnerBooks, s: Say, at: Ms, answer = true): void {
       if (!(s.amount > 0)) return no('A goal is above 0');
       b.numbers.goals = { ...b.numbers.goals, [monthOf(s.month)]: Math.round(s.amount) };
       if (monthOf(s.month) === monthOf(dayOf(at))) set('goal');
+      return;
+    case 'setPayments':
+      if (b.setup.mobile == null) return no('Add the keys on the desk');
+      b.setup.mobile = s.on;
       return;
     case 'savePerson': {
       const { id, ...p } = s.person;

@@ -211,11 +211,11 @@ export const priceAt = (cost: UGX, percent: number): UGX => Math.round(cost * (1
 export const shortTitle = (a: Act): string => (a.ref.customer && !a.ref.product ? firstWord(a.title) : a.title);
 /** 1500000 → "1.5M", only inside a row (ROUND2.md 6): never where the exact figure is acted on. */
 export const inRow = (v: string): string => { const n = Number(v.replace(/,/g, '')); return n >= 1e6 && n % 1e5 === 0 ? `${n / 1e6}M` : v; };
-/** The right of a line: the old value over the new one, or the amount; struck when it was taken away. */
+/** The right of a line: the old value over the new one, or the amount; struck when it was taken away (not when the Manager kept it). */
 export function figuresOf(a: Act): { was: string | null; now: string; struck: boolean } {
   const n = a.amount == null ? '' : money(a.amount);
   if (a.was && a.now) return { was: a.was, now: a.now, struck: false };
-  if (a.kind === 9 || a.kind === 10) return { was: null, now: n, struck: true };
+  if ((a.kind === 9 || a.kind === 10) && !a.word.startsWith('Kept')) return { was: null, now: n, struck: true };
   if (a.kind === 25 && a.word === 'Refund given') return { was: null, now: `−${n}`, struck: false };
   return { was: null, now: a.now || n, struck: false };
 }
@@ -225,12 +225,12 @@ export const looksWith = (acts: Act[], justNow: string | null): Act[] => acts.fi
 export const sameThing = (b: Pick<OwnerBooks, 'log'>, a: Act): Act[] => b.log.acts.filter((x) => x.id !== a.id && x.day === a.day && x.answers !== a.id && ((a.ref.product && x.ref.product === a.ref.product) || (a.ref.customer && x.ref.customer === a.ref.customer)));
 
 /** Who asked for it, when and in what words ("Asked 14:05 · Same as #0544"): Accounts' books hold the asks. */
-export function askBehind(b: Pick<OwnerBooks, 'money' | 'people'>, a: Act): { at: Ms; by: Person | null; words: string } | null {
+export function askBehind(b: Pick<OwnerBooks, 'money' | 'people'>, a: Act): { at: Ms; by: Person | null; words: string; note: string } | null {
   const last = <T extends { at: Ms }>(l: T[]): T | undefined => l.filter((x) => x.at <= a.at).sort((x, y) => y.at - x.at)[0];
   const bill = [9, 10, 11].includes(a.kind) && a.ref.order != null ? last(b.money.billAsks.filter((x) => x.orderId === a.ref.order)) : undefined;
-  if (bill) return { at: bill.at, by: personOf(b, bill.by), words: bill.reason || bill.note || '' };
+  if (bill) return { at: bill.at, by: personOf(b, bill.by), words: bill.reason || bill.note || '', note: (bill.reason && bill.note) || '' };
   const limit = isLimit(a.kind) && a.ref.customer ? last(b.money.limitAsks.filter((x) => x.customerId === a.ref.customer && dayOf(x.at) === a.day)) : undefined;
-  return limit ? { at: limit.at, by: personOf(b, limit.by), words: limit.why } : null;
+  return limit ? { at: limit.at, by: personOf(b, limit.by), words: limit.why, note: '' } : null;
 }
 
 /** One letter finds too much. */

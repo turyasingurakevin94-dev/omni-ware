@@ -91,7 +91,7 @@ export interface Setup {
   shopLegalName: string; shopAddress: string; shopPhone: string; shopTin: string; receiptFooter: string;
   autoPrintReceipt: boolean;
   categories: Aisle[];
-  /** Mobile payments (shop_payment_providers): on, off, or null for not set up. Read only: §2 has no write for it. */
+  /** Mobile payments (shop_payment_providers): on, off, or null with no keys yet (they are typed on the desk). */
   mobile: boolean | null;
 }
 
@@ -108,8 +108,8 @@ export interface OwnerOrder {
 }
 export interface Seller { id: string; sold: UGX; goal: UGX | null }
 export interface Sales { sold: UGX; sellers: Seller[]; counter: UGX }
-/** An item the log or the shop's list names: its cost, for the price track and Delete for good. */
-export interface OwnerItem { id: string; name: string; aisle: string; cost: UGX | null }
+/** An item the log or the shop's list names: its cost, for the price track and Delete for good; its unit ('' when not known), for "A bag earns". */
+export interface OwnerItem { id: string; name: string; aisle: string; cost: UGX | null; unit: string }
 
 export interface OwnerBooks {
   at: Ms;
@@ -146,9 +146,17 @@ export type Say =
   | { do: 'setHold'; value: { days: number; on: boolean } }
   /** month: its first day. */
   | { do: 'setGoal'; month: Day; amount: UGX }
+  /** Only for a shop that has its keys already. */
+  | { do: 'setPayments'; on: boolean }
   | { do: 'savePerson'; person: PersonIn };
 export type Said = Say & { key: string };
 
 /** delete_check's answer. */
 export type DeleteKind = 'customer' | 'supplier' | 'product';
-export interface DeleteCheck { name: string; ok: boolean; why: string | null; owes: UGX | null; goes: string[]; stays: string[] }
+export interface DeleteCheck {
+  name: string; ok: boolean; why: string | null; owes: UGX | null; goes: string[]; stays: string[];
+  /** Each thing looked at: "None on the shelf" / "None on its way". */
+  checks: { words: string; sub: string | null; ok: boolean }[];
+  /** Who will not find it on their list any more. */
+  sees: Name[];
+}

@@ -101,6 +101,6 @@ export function booksOf(raw: OwnerRaw): OwnerBooks {
   return {
     at: b.now, shop: { id: b.session.shopId, name: b.session.shopName }, me: me ? me.id : 'user:' + b.session.userId, money, orders, limits, sales: salesOf(raw, people, byId), log: raw.log, people,
     tasks: raw.tasks.map((t) => ({ role: str(t.role), task: str(t.task) })), off: raw.off.map((t) => ({ role: str(t.role), task: str(t.task) })), numbers: numbersOf(raw, people), setup: setupOf(raw),
-    items: itemsOf(priceBookOf(b.products, b.prices, [], [], b.presets.defaultMarkup || {}), new Map()).filter((i) => !seen.has(i.id) && !!seen.add(i.id)).map((i) => ({ id: i.id, name: i.name, aisle: i.aisle, cost: i.cost })), ready: raw.ready,
+    items: itemsOf(priceBookOf(b.products, b.prices, [], [], b.presets.defaultMarkup || {}), new Map()).filter((i) => !seen.has(i.id) && !!seen.add(i.id)).map((i) => ({ id: i.id, name: i.name, aisle: i.aisle, cost: i.cost, unit: i.unit })), ready: raw.ready,
   };
 }

@@ -20,6 +20,7 @@ export const ROUTES: Route[] = [
   r('today', 'today', 'tab', '', 'Today 1, 2 (19:05) · 3 (09:40) · 4 (08:02) · No signal'),
   r('today/money', 'today', 'sheet', '', 'Today 5 (19:05)'),
   r('today/orders', 'today', 'sheet', '', 'Today 6 (19:05)'),
+  r('today/you', 'today', 'sheet', '', 'Today 8 · the face in the hero: alerts, sign out'),
 
   r('log', 'log', 'tab', '{ day? }', 'Log 1 (19:05)'),
   r('log/person', 'log', 'pushed', '{ who, day?, kind? }', 'Log 2 · Ruth’s 17'),
