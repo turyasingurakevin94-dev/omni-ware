@@ -46736,6 +46736,20 @@ const REPORT_TABS = { 'quote-saved':'Sales, Store or Manager', invoices:'Manager
 const BOOKS_KEYS = ['savedQuotes', 'customers', 'debtLog', 'cashTxns', 'cashDays', 'stock', 'stockLots', 'stockLog', 'purchaseInvoices',
   'paymentPromises', 'statementsSent', 'collectionTrips', 'supplierCommissions', 'prices', 'suppliers'];
 function reportOnlyTab(tab){ return Object.prototype.hasOwnProperty.call(REPORT_TABS, tab); }
+/* The report screens' own doors into a save that is now refused: taken off
+   the screen rather than left to refuse. Listed by the id or class each is
+   drawn with; a door not listed here still refuses at the save. */
+const REPORT_ACTIONS = ['#c_add_btn', '#inv_count_btn', '#inv_receive_btn',
+  // Debtors: the whole "Take a payment" part (its label, the quick amounts, the field, Receive, the bar and the hint). "Draft the chase" stays.
+  '#tab-analytics-debtors .deb-receive', '#tab-analytics-debtors .ow-dx-act > .ow-mt-l', '#tab-analytics-debtors .ow-dx-qk',
+  '#tab-analytics-debtors .ow-dx-pay', '#tab-analytics-debtors .ow-dx-out', '#tab-analytics-debtors .ow-dx-hint'];
+function hideReportActions(){
+  if(document.getElementById('owReportActions')) return;
+  const st = document.createElement('style');
+  st.id = 'owReportActions';
+  st.textContent = REPORT_ACTIONS.join(',') + '{display:none !important;}';
+  document.head.appendChild(st);
+}
 /* True when this save was refused: every op is dropped, said once, and the
    books are read back. Called with the ops built and none yet run. */
 let reportHoldReading = false;
@@ -176612,6 +176626,7 @@ async function boot(){
   }
   if(typeof salesDesk !== 'undefined' && salesDesk && !forcedWorkerMode) applySalesDesk();
   applyRetiredTabs();
+  hideReportActions();
   if(forcedWorkerMode){
     document.body.classList.add('worker-only-mode');
     document.getElementById('wv_signout_btn').style.display = '';
