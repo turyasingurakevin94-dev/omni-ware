@@ -18,7 +18,7 @@
  *   node tools/build-app.js accounts         accounts.html, accounts-demo.js
  *                                            at the root: Accounts is switched (docs/rebuild.md)
  *   node tools/build-app.js supplier         next/supplier.html, supplier-demo.js, supplier-sw.js: tried in next/ until it switches
- *   node tools/build-app.js owner            next/owner.html, owner-demo.js: tried in next/ until it switches
+ *   node tools/build-app.js owner            owner.html, owner-demo.js
  *   node tools/build-app.js sales --check    builds in memory; fails if any file differs or is over its budget
  *
  * The page is one self-contained file, like the old apps: the script and the
@@ -98,10 +98,11 @@ const ROLES = {
     lazy: [], sw: 'src/apps/supplier/sw.ts', client: false, // it talks only to supplier-portal: no database client to load
   },
   // The new Owner app (docs/canvas/owner-agent/BUILD.md, docs/spec/04-screens-owner-data.md): one page, no lazy tabs; the
-  // demo on ?demo. Not switched: next/owner.html. The root's owner.html is the old app.
+  // demo on ?demo.
+  // Switched (docs/rebuild.md, 2026-12-29): built to the root, owner.html and owner-demo.js; the old page is old/owner.html.
   owner: {
     title: 'Owner', theme: '#16203C', manifest: '/manifest-owner.json', demo: 'src/core/owner/demo/entry.ts', parts: null,
-    lazy: [], sw: null,
+    lazy: [], sw: null, dir: '',
   },
   // The new Store app (docs/spec/04-screens-store.md): the shell and Today in the page; Pack, Goods in,
   // Shelf and Out each a lazy file (src/apps/store/shell/areas.ts); the demo on ?demo.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The new Owner app's Log end to end, on next/owner.html?demo, by real taps at 360 × 800, with zero console errors.
+ * The new Owner app's Log end to end, on owner.html?demo, by real taps at 360 × 800, with zero console errors.
  * The runner and the guards are Sales' (runner.cjs, lib.cjs).
  *
  *   node tools/build-app.js owner && node test/e2e/owner-log.cjs [flow …]

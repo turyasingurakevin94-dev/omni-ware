@@ -1,14 +1,18 @@
 name: Build owner app (Android)
 
-# The owner app is owner.html inside a native shell (apps/owner). Every
-# change to either is built, and Android hands back an installable debug
-# APK under the run's Artifacts.
+# The owner app is the new Owner app (owner.html at the root, built from
+# src/apps/owner; switched 2026-12-29, docs/rebuild.md) inside a native shell
+# (apps/owner). Every change to either is built, and Android hands back an
+# installable debug APK under the run's Artifacts. Installed phones then keep
+# current by the page's own live update (src/native/update.ts).
 
 on:
   push:
     branches: [main]
     paths:
       - 'owner.html'
+      - 'owner-demo.js'
+      - 'src/**'
       - 'apps/owner/**'
       - '.github/workflows/build-owner-app.yml'
   workflow_dispatch: {}
@@ -29,7 +33,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - name: Build www from owner.html
+      - name: Build www from the built owner.html
         run: npm run build
       - run: npx cap sync android
       - name: Build debug APK

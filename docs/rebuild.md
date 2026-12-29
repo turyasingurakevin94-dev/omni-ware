@@ -155,6 +155,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Manager | `manager.html` | 2026-12-28 | 2027-01-27 |
 | Accounts | `accounts.html` | 2026-12-28 | 2027-01-27 |
 | Sourcing | `sourcing.html` | 2026-12-28 | 2027-01-27 |
+| Owner | `owner.html` | 2026-12-29 | 2027-01-28 |
 
 Goes with the old Sales page: **the old page's native layer** (`sales.html` lines 9–213: Back,
 the strip behind the clock, the bars' size, the live update). The phone app now ships the new
@@ -207,6 +208,10 @@ layer (it had no service worker), and the old app's tests, which now read `old/s
 audit-0140, audit-fail-with-a-reason, audit-live-refresh, audit-manager-slides, checking-gate-db, manager-app, phone-push, sales-app).
 They go with it, or their database half moves to a test of `src/core/`. The `next/sales*` line in `vercel.json` goes once no
 phone asks for it.
+
+Goes with the old Owner page (`old/owner.html`, switched 2026-12-29, gone by 2027-01-28): the page with its own native
+layer, and the old app's tests, which now read `old/owner.html` (owner-app, audit-0143, audit-fail-with-a-reason,
+audit-live-refresh). They go with it.
 
 ## Baseline (2026-10-28)
 

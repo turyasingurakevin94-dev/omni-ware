@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Owner app's Team & rules end to end, on next/owner.html?demo, by real taps (a slide is a real drag), at 360 × 800,
+ * The Owner app's Team & rules end to end, on owner.html?demo, by real taps (a slide is a real drag), at 360 × 800,
  * with zero console errors. The runner and the guards are Sales' (runner.cjs, lib.cjs).
  *
  *   npm run build:owner && node test/e2e/owner-team.cjs [flow …]

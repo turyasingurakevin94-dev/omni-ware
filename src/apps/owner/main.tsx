@@ -1,6 +1,6 @@
 /*
  * The Owner app (docs/spec/04-screens-owner-data.md; the canvas docs/canvas/owner-agent/, BUILD.md there). Built by
- * tools/build-app.js into next/owner.html until it takes the old owner.html's place. ?demo opens the sample day
+ * tools/build-app.js into owner.html at the root (switched 2026-12-29; the old page is old/owner.html). ?demo opens the sample day
  * (src/core/owner/demo, &state=0802|0940|1905|empty, &offline=1, &refuse=1); &push=owner.digest taps the summary.
  */
 import { render } from 'preact';

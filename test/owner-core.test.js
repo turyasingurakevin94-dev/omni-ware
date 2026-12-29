@@ -194,7 +194,8 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     walk(path.join(ROOT, 'src/core/owner')); walk(path.join(ROOT, 'src/apps/owner'));
     eq(files.filter((f) => fs.readFileSync(f, 'utf8').split('\n').length > 500).map((f) => path.basename(f)), [], 'no Owner file is over 500 lines');
     eq(files.filter((f) => f.endsWith('.css') && /font-size:\s*(?:[0-9]|1[01])px/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.basename(f)), [], 'no text under 12 px');
-    const page = read('next/owner.html');
+    // reads the built owner.html
+    const page = read('owner.html');
     t.check(!page.includes('Kyaligonza') && !page.includes('Mukasa Hardware'), 'the built page has no sample shop');
   }
   process.exit(t.done() ? 1 : 0);

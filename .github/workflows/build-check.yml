@@ -33,6 +33,8 @@ jobs:
         run: node tools/build-app.js manager --check
       - name: The Sourcing page and its demo (at the root, switched) are what src/ builds, within budget
         run: node tools/build-app.js sourcing --check
+      - name: The Owner page (switched, at the root) and its demo are what src/ builds, within budget
+        run: node tools/build-app.js owner --check
       - name: The Supplier page (in next/, not switched), its demo and its service worker are what src/ builds, within budget
         run: node tools/build-app.js supplier --check
       - name: The core's tests, with the build present

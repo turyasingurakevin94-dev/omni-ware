@@ -45,7 +45,7 @@ t.check(/function mergeRequests\(server, local\)\{/.test(sourcing) && /const cur
 }
 // The Buyer: the new app's push map (src/apps/buyer/shell/pushes.ts), since old/buyer.html went on 2026-12-24; it opens Replies, where the answer is.
 t.check(/if \(k === 'supplier\.answered'\) return \{ id: 'replies' \};/.test(read('src/apps/buyer/shell/pushes.ts')), "buyer: a supplier's answer opens Replies");
-t.check(/sales:\s*\{ label: 'Sales',[^\n]*app: 'sales\.html' \}/.test(read('owner.html')), 'owner: the Sales app is sales.html');
+t.check(/sales:\s*\{ label: 'Sales',[^\n]*app: 'sales\.html' \}/.test(read('old/owner.html')), 'owner: the Sales app is sales.html');
 t.check(/\| 0143 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0143 for it');
 
 process.exit(t.done() ? 1 : 0);

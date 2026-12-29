@@ -31,7 +31,6 @@ const LIMIT = 1000;
 const CEILINGS = {
   'index.html': 181549,
   'agent.html': 17891,
-  'owner.html': 4833,
   'client.html': 2551,
   'supplier.html': 2163,
   'worker.html': 1696,
