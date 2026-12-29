@@ -6,7 +6,7 @@ restock, trip cash, sourcing intake, supplier confirmations, delivery
 directions, push, and where the owner works). This file is the authority on who may decide what in every
 Omni-Ware app and in every migration that writes `role_tasks`. The apps are
 index.html, sales.html, buyer.html, store.html, manager.html, accounts.html,
-and the Sourcing app.
+sourcing.html, owner.html and supplier.html.
 
 If code, a comment, a migration header or a line of UI text says "the owner"
 for a decision this file gives to a role, **this file wins**. Correct the
@@ -664,8 +664,6 @@ adds it to this table in the same commit.
 
 These are fixed when the matching row is built:
 
-- **buyer.html**: "Owner checks it in", "the owner pays", "The owner keeps the
-  price list."
 - **The headers of migrations 0113, 0116 and 0117**, where they say these stay
   the owner's. Leave applied migrations as they are. The migration that builds
   each row records the change.
