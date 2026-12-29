@@ -77,10 +77,16 @@ export function supplierTerms(q: Q, sid: string): string {
   return (g ? g.lines : []).map((it) => termOf(it, it.price)).join('|');
 }
 
+/** They said a new price in their app and the Buyer has not taken it: rec.said, on the terms in rec.terms. */
+export const hasSaid = (rec: Row | undefined): boolean => !!rec && rec.state === 'pending' && Array.isArray(rec.said) && rec.said.length > 0;
+
+/** The newest answer from their app this order has taken in: that one, and any older, is never folded again. */
+export const heardAt = (rec: Row | undefined): number => Math.max(Number(rec && rec.at) || 0, Number(rec && rec.heard) || 0);
+
 export type ConfirmWord = 'pending' | 'confirmed' | 'problem' | 'stale';
 export function confirmState(q: Q, sid: string): { state: ConfirmWord; at: number | null; askedAt: number | null; askedHow: string | null } {
   const rec: Row = ((q && q.supplierConfirms) || {})[String(sid)] || {};
-  const state: ConfirmWord = rec.state === 'confirmed' && rec.terms !== supplierTerms(q, sid) ? 'stale' : (rec.state || 'pending');
+  const state: ConfirmWord = (rec.state === 'confirmed' || hasSaid(rec)) && rec.terms !== supplierTerms(q, sid) ? 'stale' : (rec.state || 'pending');
   return { state, at: rec.at || null, askedAt: rec.askedAt || null, askedHow: rec.askedHow || null };
 }
 const draftReady = (q: Q): boolean => supplierGroups(q).every((g) => confirmState(q, g.supplierId).state === 'confirmed');
@@ -159,7 +165,8 @@ export function setConfirm(q: Q, sid: string, state: 'pending' | 'confirmed' | '
   if (!q.supplierConfirms) q.supplierConfirms = {};
   const key = String(sid), prev: Row = q.supplierConfirms[key] || {};
   if (state === 'pending') {
-    if (prev.askedAt) q.supplierConfirms[key] = { state: 'pending', at: null, askedAt: prev.askedAt, terms: null, note: '' };
+    const heard = prev.by === 'supplier' ? heardAt(prev) : Number(prev.heard) || 0;
+    if (prev.askedAt || heard) q.supplierConfirms[key] = { state: 'pending', at: null, askedAt: prev.askedAt || null, terms: null, note: '', ...(heard ? { heard } : {}) };
     else delete q.supplierConfirms[key];
   } else {
     q.supplierConfirms[key] = { state, at: c.now, askedAt: prev.askedAt || null, terms: state === 'confirmed' ? supplierTerms(q, sid) : null, note: note || '', by: c.uid, ...extra };
@@ -177,6 +184,8 @@ export function markAsked(q: Q, sid: string, how: string, now: number): void {
   if (!q.supplierConfirms) q.supplierConfirms = {};
   const key = String(sid), rec: Row = q.supplierConfirms[key] || { state: 'pending', at: null, terms: null, note: '' };
   rec.askedAt = now;
+  // Asked again: what they said before is not their answer to this.
+  if (rec.said) { rec.heard = heardAt(rec); delete rec.said; delete rec.by; rec.at = null; rec.terms = null; rec.note = ''; }
   if (how) rec.askedHow = how;
   q.supplierConfirms[key] = rec;
 }

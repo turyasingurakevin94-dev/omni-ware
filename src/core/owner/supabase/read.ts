@@ -36,7 +36,7 @@ export function namesOf(r: Raw): NameBook {
   };
 }
 
-/** The log of some days: 0202's own, else the lines grouped here (§8). */
+/** The log of some days: 0203's own, else the lines grouped here (§8). */
 export async function readLog(sb: Sb, shopId: string, from: Day, to: Day, names: () => Promise<NameBook>): Promise<{ log: Log; ready: boolean }> {
   let r: Row;
   try { r = await sb.rpc('owner_log_days', { p_shop_id: shopId, p_from: from, p_to: to }); } catch (e) { r = { error: e }; }

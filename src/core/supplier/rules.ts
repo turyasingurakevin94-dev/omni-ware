@@ -6,7 +6,7 @@
 import { money } from '../money.ts';
 import { clock, daysApart } from '../time.ts';
 import type {
-  About, Ask, AskLine, Bill, ItemAsk, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Who, Why,
+  About, Ask, AskLine, Bill, ItemAsk, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why,
 } from './types.ts';
 
 /* ---- time ---- */
@@ -53,16 +53,16 @@ export function askDrafts(ask: Ask): Drafts {
     return [l.item.id, a ? { have: a.have || l.qty, price: a.price, out: a.have === 0 } : { have: l.qty, price: l.price, out: false }];
   }));
 }
-/** The word a line stands at. Nothing left of it is Out; a new price is said before Short. */
+/** The word a line stands at. Nothing left of it is Out; fewer is Short, at a new price too: the slide says both. */
 export function wordOf(l: { qty: number; price: number }, d: Draft, still: 'Yes' | 'Same' = 'Yes'): Word {
   if (d.out || d.have === 0) return 'Out';
-  if (d.price !== l.price) return 'New price';
-  return d.have < l.qty ? 'Short' : still;
+  if (d.have < l.qty) return 'Short';
+  return d.price !== l.price ? 'New price' : still;
 }
 
 /** The slide's words, counted by answer: "Yes · all 2", "1 Yes · 1 New price", "All same · 3". */
-export function says(words: Word[]): string {
-  const n = new Map<Word, number>();
+export function says(words: string[]): string {
+  const n = new Map<string, number>();
   words.forEach((w) => n.set(w, (n.get(w) || 0) + 1));
   const ps = [...n];
   if (ps.length !== 1) return ps.map(([w, c]) => `${c} ${w}`).join(' · ');
@@ -77,12 +77,25 @@ const go = (words: string): Go => ({ words, ok: true }), wait = (words: string):
 /* ---- an ask ---- */
 const draftOf = (l: AskLine, d: Drafts): Draft => d[l.item.id] || { have: l.qty, price: l.price, out: false };
 export const askWords = (ask: Ask, d: Drafts): Word[] => ask.lines.map((l) => wordOf(l, draftOf(l, d)));
+/** Answered, and set to the same again: sending it would only tell the Buyer twice. */
+function saidAlready(ask: Ask, d: Drafts): boolean {
+  const said = new Map((ask.answered ? ask.answered.lines : []).map((l) => [l.itemId, l]));
+  return !!ask.answered && ask.lines.every((l) => {
+    const x = draftOf(l, d), was = said.get(l.item.id), have = x.out ? 0 : x.have;
+    return !!was && was.have === have && (have === 0 || was.price === x.price);
+  });
+}
 export function askGo(ask: Ask, d: Drafts): Go {
   if (ask.lines.some((l) => { const x = draftOf(l, d); return !x.out && x.have > 0 && !x.price; })) return wait('Type the price');
+  if (saidAlready(ask, d)) return wait('Nothing changed');
   const ws = askWords(ask, d);
-  if (ask.lines.length !== 1) return go(says(ws));
+  if (ask.lines.length !== 1) {
+    // Past 34 letters the slide would cut it: then Short alone, and the lines above say the price.
+    const both = says(ws.map((w, i) => (w === 'Short' && draftOf(ask.lines[i], d).price !== ask.lines[i].price ? 'Short + new price' : w)));
+    return go(both.length > 34 ? says(ws) : both);
+  }
   const l = ask.lines[0], x = draftOf(l, d);
-  return go(ws[0] === 'Yes' ? `Yes · ${l.qty}` : ws[0] === 'Short' ? `Short · ${x.have} of ${l.qty}` : ws[0] === 'New price' ? `New price · ${money(x.price)}` : 'Out');
+  return go(ws[0] === 'Yes' ? `Yes · ${l.qty}` : ws[0] === 'Short' ? `Short · ${x.have} of ${l.qty}${x.price === l.price ? '' : ` · ${money(x.price)}`}` : ws[0] === 'New price' ? `New price · ${money(x.price)}` : 'Out');
 }
 export const askTotal = (ask: Ask): number => ask.lines.reduce((t, l) => t + l.qty * l.price, 0);
 /** What the answer comes to: Out counts nothing, a new price counts at the new one. */
@@ -110,11 +123,15 @@ export function itemGo(d: { price: number | null; out: boolean }): Go {
   return d.out ? go('Out') : d.price ? go(`New price · ${money(d.price)}`) : wait('Price or Out?');
 }
 export const itemSay = (a: ItemAsk, d: { price: number | null; out: boolean }): Say => (d.out ? { kind: 'item', ref: a.ref, out: true } : { kind: 'item', ref: a.ref, price: d.price || 0 });
-/** A price they change themselves; `from` when it is cheaper for many. */
-export function priceGo(p: Price, price: number | null, from: number | null = null): Go {
+/** Their new price on this item that Sourcing has not answered yet: the sheet opens at it, and it is not sent twice. */
+export const waitingPrice = (d: SupplierDay, p: Price): Waiting | null => d.waiting.find((w) => w.kind === 'price' && w.with.job === 'Sourcing' && !!w.item && w.item.id === p.item.id) || null;
+/** A price they change themselves; `from` when it is cheaper for many, so from two up. `sent`: what waits with Sourcing. */
+export function priceGo(p: Price, price: number | null, from: number | null = null, sent: Waiting | null = null): Go {
+  if (from != null && from < 2) return wait('Type how many');
   if (!price) return wait('Type the price');
+  if (sent && sent.price === price && (sent.from ?? null) === from) return wait('Nothing changed');
   if (from == null) return price === p.price ? wait('Nothing changed') : go(`New price · ${money(price)}`);
-  return from > 0 && price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
+  return price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
 }
 export function offerGo(name: string, price: number | null): Go {
   return !name.trim() ? wait('Item and price') : price ? go(`Offer · ${money(price)}`) : wait('Type the price');
@@ -157,6 +174,8 @@ export function readyTotal(p: Pickup, d: ReadyDraft): { total: number; was: numb
   return { total, was: total === all ? null : all };
 }
 export const readySay = (p: Pickup, d: ReadyDraft): Say => ({ kind: 'ready', pickupId: p.id, lines: p.lines.map((l) => ({ itemId: l.item.id, qty: d[l.item.id] ?? l.asked })) });
+/** They said none of it is ready, and it was not collected all the same: nothing is coming, whatever was said before. */
+export const noneReady = (p: Pickup): boolean => !!p.steps.ready && !p.steps.collected && !p.steps.checkedIn && p.lines.length > 0 && p.lines.every((l) => l.ready === 0);
 /** On the way and not told yet what is ready. */
 export const needsReady = (p: Pickup | null): p is Pickup => !!p && !!p.steps.coming && !p.steps.ready && !p.steps.collected;
 

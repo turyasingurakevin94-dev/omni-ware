@@ -1,6 +1,6 @@
 /*
  * A role's jobs in the owner's words: every task docs/decision-rights.md grants, its word and the group it is listed
- * under on a person's page. The words are 0202's
+ * under on a person's page. The words are 0203's
  * own (ow_task_word), so the switch says what the other phone will. `asks`: the roles whose asks it answers (the table's "Proposes"), for "Only you can now".
  */
 import type { HireRole, PersonRole } from './types.ts';

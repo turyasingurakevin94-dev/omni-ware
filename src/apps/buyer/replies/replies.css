@@ -129,16 +129,10 @@
 .ow-b-replies-anshead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; }
 .ow-b-replies-anshead b { font-size: 17px; font-weight: 700; }
 .ow-b-replies-anshead button { min-height: 44px; border: none; padding: 0; background: transparent; font-size: 13px; color: var(--ink-soft); }
-.ow-b-replies-anslist { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 4px 12px; display: flex; flex-direction: column; }
-.ow-b-replies-ansrow { min-height: 60px; border: none; padding: 0; background: transparent; font: inherit; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 10px; }
-.ow-b-replies-ansrow + .ow-b-replies-ansrow { border-top: 1px solid var(--line); }
-.ow-b-replies-ansrow .ow-b-replies-who b { font-size: 14px; }
-.ow-b-replies-anstile { width: 38px; height: 38px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
 .ow-b-replies-anschip { height: 30px; flex: none; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: flex; align-items: center; }
-.ow-b-replies-anstile.t-good, .ow-b-replies-anschip.t-good { background: var(--good-soft); color: var(--good); }
-.ow-b-replies-anstile.t-bad, .ow-b-replies-anschip.t-bad { background: var(--bad-soft); color: var(--bad); }
-.ow-b-replies-anstile.t-warn, .ow-b-replies-anschip.t-warn { background: var(--warn-soft); color: var(--warn-ink); }
-.ow-b-replies-anshint { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-b-replies-anschip.t-good { background: var(--good-soft); color: var(--good); }
+.ow-b-replies-anschip.t-bad { background: var(--bad-soft); color: var(--bad); }
+.ow-b-replies-anschip.t-warn { background: var(--warn-soft); color: var(--warn-ink); }
 .ow-b-replies-undo .ow-spin { display: inline-block; vertical-align: middle; }
 
 /* No price yet (R3NoPrice.dc.html), value for value. */
@@ -165,3 +159,11 @@
 .ow-b-replies-new > span { height: 58px; border-radius: 12px; background: var(--tile); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .ow-b-replies-new b { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -.02em; }
 .ow-b-replies-onlist { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--good); }
+.ow-b-replies-said { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 9px; font: inherit; color: var(--ink); text-align: left; }
+.ow-b-replies-said:active { background: var(--tile); }
+.ow-b-replies-said .r { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ow-b-replies-said .r > b { font-size: 15px; font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ow-b-replies-said .n { font-size: 14px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.ow-b-replies-said .w { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ow-b-replies-said .at { font-size: 12px; color: var(--ink-soft); }
+.ow-b-replies-said .ow-b-replies-anschip { height: 26px; font-size: 13px; white-space: nowrap; }

@@ -12,10 +12,9 @@ export { inPhoneApp };
 
 export const SALES_APP: NativeApp = {
   role: 'sales',
-  // The new app's own page, not the root sales.html: the root is the old app until Sales is switched, and the
-  // safety rule refuses it, so an installed APK never took a fix and every change needed a new APK (Kevin, 10 Nov
-  // 2026: "dont always build the new apk"). next/ is built from src/ on every change.
-  source: 'https://omni-ware.vercel.app/next/sales.html',
+  // The live page, at the root since the switch (2026-12-29). A phone installed before it asks next/sales.html,
+  // which vercel.json answers with this same page, and moves here with that update.
+  source: 'https://omni-ware.vercel.app/sales.html',
   key: 'ow-sales-bundle',
   build: 'owSalesBuild',
 };

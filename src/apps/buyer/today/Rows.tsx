@@ -12,6 +12,7 @@
  * the offline band says it waits to send.
  */
 import type { ComponentChildren, JSX } from 'preact';
+import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { LineRef, SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
@@ -25,8 +26,11 @@ import { cx } from '../../../ui/util.tsx';
 import { act, now } from '../shell/store.ts';
 import { whenShort } from '../../../core/time.ts';
 import { openNotFound } from '../orders/NotFound.tsx';
+import { openYardNote } from '../trip/YardNote.tsx';
 import { askKept, askSupplier } from '../shell/ask.ts';
 import { KEPT, KEPT_TOAST, Waiting } from '../orders/parts.tsx';
+import { outBy } from '../../../core/buyer/said.ts';
+import { TheirApp } from './SaidParts.tsx';
 import { firstName, sellersOf, seeWord } from './rules.ts';
 
 /** The board's eye ("… sees"): not in src/ui/icons.tsx yet. */
@@ -66,14 +70,19 @@ export function Sees(p: { who: Member[]; children: ComponentChildren; class?: st
 
 type RowState = 'idle' | 'sending' | 'error';
 
+/** The row whose write is on its way: every other row's pill waits for it. */
+export const rowSending = signal<object | null>(null);
+
 /** One write from a row: sending, then a toast, or the refused reason on the row. */
-function useWrite(): [RowState, string, (run: () => Promise<{ kept: boolean } | null>, ok: string, sub?: string) => void] {
+export function useWrite(): [RowState, string, (run: () => Promise<{ kept: boolean } | null>, ok: string, sub?: string) => void] {
   const [st, setSt] = useState<RowState>('idle');
   const [why, setWhy] = useState('');
   // null: nothing was written here (the Ask sheet opened instead), so nothing to say.
   const go = (run: () => Promise<{ kept: boolean } | null>, ok: string, sub?: string) => {
+    const me = {};
+    rowSending.value = me;
     setSt('sending');
-    run().then((r) => {
+    run().finally(() => { if (rowSending.value === me) rowSending.value = null; }).then((r) => {
       setSt('idle');
       if (!r) return;
       toast.show(r.kept ? KEPT : ok, r.kept ? KEPT_TOAST : { sub });
@@ -84,11 +93,11 @@ function useWrite(): [RowState, string, (run: () => Promise<{ kept: boolean } | 
 
 const Spin = () => <span aria-hidden="true" class="ow-spin ow-b-today-spin" />;
 
-/** The navy pill on the row. */
-function Pill(p: { st: RowState; word: ComponentChildren; sending?: string; label: string; on: () => void; icon?: IconName }): JSX.Element {
+/** The navy pill on the row (`quiet`: the grey one under it). */
+export function Pill(p: { quiet?: boolean; st: RowState; word: ComponentChildren; sending?: string; label: string; on: () => void; icon?: IconName }): JSX.Element {
   const busy = p.st === 'sending';
   return (
-    <button type="button" class={cx('ow-b-today-pill', busy && 'busy')} aria-label={p.st === 'error' ? `Try again: ${p.label}` : p.label}
+    <button type="button" class={cx('ow-b-today-pill', p.quiet && 'quiet', busy && 'busy')} disabled={!busy && !!rowSending.value} aria-label={p.st === 'error' ? `Try again: ${p.label}` : p.label}
       aria-busy={busy || undefined} onClick={busy ? undefined : p.on}>
       {busy ? <><Spin />{p.sending || 'Sending…'}</> : p.st === 'error' ? <><Icon name="undo" size={14} stroke={2.4} />Try again</>
         : <>{p.icon && <Icon name={p.icon} size={14} stroke={2.4} />}{p.word}</>}
@@ -119,11 +128,12 @@ export function AskRow(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
             <span class="mono">{linesWord(g)}</span>
           </span>
         )}
+        {st !== 'error' && s.inApp && <TheirApp word="In the app" />}
       </div>
       {/* An ask kept on this phone (no signal): it sends when back; the row waits (board offline: "the mark waits"). */}
       {waiting ? <Waiting /> : (
-        <Pill st={st} word="Ask" sending={s.whatsapp ? 'WhatsApp' : undefined} on={ask}
-          label={`Ask ${s.name}${s.whatsapp ? ' on WhatsApp' : ''}, ${g.lines.length} line${g.lines.length === 1 ? '' : 's'}`} />
+        <Pill st={st} word="Ask" sending={s.whatsapp && !s.inApp ? 'WhatsApp' : undefined} on={ask}
+          label={`Ask ${s.name}${s.inApp ? ' in their app' : s.whatsapp ? ' on WhatsApp' : ''}, ${g.lines.length} line${g.lines.length === 1 ? '' : 's'}`} />
       )}
     </div>
   );
@@ -173,8 +183,28 @@ export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element 
   );
 }
 
+/** Needs you, first (canvas "Store count and Manager Today", BuyerNew, Kevin 29 Dec 2026): the Store counted a stop otherwise; Why? opens Tell Ruth why. */
+export function DiffersRow(p: { b: BuyerBooks; x: NonNullable<BuyerBooks['differs']>[number] }): JSX.Element {
+  const { stop, backAt } = p.x, l = stop.check.lines, one = l[0];
+  const by = p.b.team.find((m) => m.id === stop.check.by) || p.b.team.find((m) => m.role === 'store'), who = by ? firstName(by) : 'The Store';
+  const less = l.every((x) => x.yard < x.you), more = l.every((x) => x.yard > x.you);
+  const title = less ? `${who} counted less` : more ? `${who} counted more` : `${who}’s count differs`;
+  const sup = p.b.suppliers.find((s) => s.id === stop.supplierId);
+  return (
+    <div class="ow-b-today-row nf">
+      <IconTile tone="warn" icon="differs" />
+      <div class="ow-b-today-row-t">
+        <span class="ow-b-today-row-name">{title}</span>
+        <span class="mono ow-b-today-row-at" aria-label={l.length === 1 ? `${one.name}: you ${one.you}, ${who} ${one.yard}` : undefined}>
+          {l.length === 1 ? `${one.name} · ${one.you} ≠ ${one.yard}` : `${sup ? sup.name : 'The trip'} · ${l.length} items`}</span>
+      </div>
+      <button type="button" class="ow-b-today-pill" aria-label={`${title}: tell why`} onClick={() => openYardNote(p.b, stop, backAt)}>Why?</button>
+    </div>
+  );
+}
+
 export function NotFoundRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element {
-  const { order, line } = p.r, sup = p.b.suppliers.find((s) => s.id === line.supplierId);
+  const { order, line } = p.r, sup = p.b.suppliers.find((s) => s.id === (line.supplierId || outBy(line)));
   const seller = p.b.team.find((m) => m.id === order.sellerId), who = sup ? sup.name.split(' ')[0] : 'They';
   return (
     <>

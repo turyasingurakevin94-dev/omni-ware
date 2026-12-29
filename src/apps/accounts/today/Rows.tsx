@@ -6,11 +6,13 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { handOn } from '../../../core/accounts/hand.ts';
 import { agentCash, toSend, tripBack, type Need } from '../../../core/accounts/needs.ts';
+import { billFrom } from '../../../core/accounts/pay.ts';
 import { billName } from '../../../core/accounts/owed.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import type { Kept } from '../../../core/outbox.ts';
-import { dayLabel, dayOf } from '../../../core/time.ts';
+import { askedAmount, billAsked, fixKind, openQuestion, whyWord } from '../../../core/accounts/question.ts';
+import { dayLabel, dayOf, whenShort } from '../../../core/time.ts';
 import type { Tint } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -19,7 +21,7 @@ import { nav } from '../shell/nav.ts';
 import { discard, retry, tap } from '../shell/store.ts';
 import { go, keptFor, sendNow } from './actions.ts';
 import { NotSent } from '../parts/say.tsx';
-import { Pill } from './parts.tsx';
+import { CallPill, Pill } from './parts.tsx';
 import { byRole, customerOf, firstOf, jobOf, memberOf, refundTold, sellerOf } from './rules.ts';
 
 export interface RowProps { b: AccountsBooks; n: Need; now: number }
@@ -112,11 +114,27 @@ function AskRow(p: AskProps): JSX.Element {
 
 const Split2 = (p: { a: number; b: number }): JSX.Element => <span aria-hidden="true" class="ow-a-today-bar">{p.a > 0 && <i style={{ flexGrow: p.a }} />}{p.b > 0 && <i class="on" style={{ flexGrow: p.b }} />}</span>;
 
+/** A supplier's "Not right" (docs/canvas/supplier-shop-side): Correct opens the bill; what can't be put right here is left, or they are called. */
+function SupplierRow(p: RowProps): JSX.Element | null {
+  const { b, n, now } = p, q = openQuestion(b, n.id), s = q && b.suppliers.find((x) => x.id === q.supplierId);
+  if (!q) return null;
+  const x = billAsked(b, q), name = s ? firstWord(s.name) : 'A supplier', can = fixKind(b, q) != null, order = x && x.orderId;
+  return (
+    <JobRow lead={<Avatar initials={s ? s.initials : '?'} tint="n" size={40} font={14} />} title={name} amount={askedAmount(b, q)} kept={keptFor(b, n)} change={<>{`${q.label} · `}<b>{whyWord(q)}</b></>}
+      told={<>{order != null && <span class="c">Follows order <b class="mono">{orderNo(order)}</b></span>}<span class="ax-told"><Mark name="mobile" size={13} />{'Their app · '}<span class="mono">{whenShort(q.at, now)}</span></span></>}
+      acts={<>
+        {can ? <Pill tight label={`Correct ${name}, ${q.label}`} on={() => nav.push('bills/supplier', { id: q.supplierId, question: q.id })}>Correct</Pill> : <CallPill name={s ? s.name : name} phone={s ? s.phone : ''} />}
+        <Pill tone="soft" tight label={`Leave it, ${name}, ${q.label}`} on={() => tap('Kept as it was', 'keepQuestion', [q.id])}>Leave it</Pill>
+      </>} />
+  );
+}
+
 /** Everything that opens its own page, or a sheet to count or give. */
 export function NeedRow(p: RowProps): JSX.Element | null {
   const { b, n, now } = p, kept = keptFor(b, n), who = memberOf(b, n.by), name = firstOf(who, 'The Buyer');
   switch (n.kind) {
     case 'match': case 'ask': return <CheckRow {...p} />;
+    case 'supplier': return <SupplierRow {...p} />;
     case 'day':
       return <JobRow lead={<Tile what="book" tone="warn" />} title={dayLabel(n.id)} change={<b class="warn">Not closed</b>} kept={null} acts={<Pill on={() => nav.push('cash/close', { day: n.id })}>Count</Pill>} />;
     case 'cashAsk': {
@@ -157,10 +175,10 @@ export function NeedRow(p: RowProps): JSX.Element | null {
     case 'record': {
       const d = b.deliveries.find((x) => x.id === n.id), s = d && b.suppliers.find((x) => x.id === d.supplierId), l = d && d.lines[0];
       if (!d || !s) return null;
-      const buyer = firstOf(byRole(b, 'buyer'));
+      const buyer = firstOf(byRole(b, 'buyer')), total = billFrom(b, d.id, dayOf(now))?.total, paper = d.lines.length === 1 && !d.lines[0].productId && !l?.unit;
       return (
-        <JobRow lead={<Face who={who} or={s.initials} />} title={d.owesUs ? `${firstWord(s.name)} owes us` : `${firstWord(s.name)} · bill`} kept={null}
-          change={<b>{l ? `${l.name} · ${l.qty} ${l.unit}${l.unit && l.qty !== 1 ? 's' : ''}${d.lines.length > 1 ? ` + ${d.lines.length - 1}` : ''}` : ''}</b>}
+        <JobRow lead={<Face who={who} or={s.initials} />} title={d.owesUs ? `${firstWord(s.name)} owes us` : `${firstWord(s.name)} · bill`} amount={total || undefined} kept={null}
+          change={<><b>{!l ? '' : paper ? l.name : `${l.name} · ${l.qty} ${l.unit}${l.unit && l.qty !== 1 ? 's' : ''}${d.lines.length > 1 ? ` + ${d.lines.length - 1}` : ''}`}</b>{` · ${dayLabel(dayOf(d.at))}`}</>}
           told={buyer ? <Told who={buyer} words="Bill recorded" /> : null}
           acts={<Pill on={() => nav.push('bills/supplier', { id: s.id, delivery: d.id })}>{d.owesUs ? 'Take it off' : 'Record'}</Pill>} />
       );

@@ -37,7 +37,7 @@ export const KINDS: Kind[] = [
   { id: 'power', group: 'out', word: 'Power, water', book: 'cost', category: 'Utilities', folded: true },
   { id: 'asset', group: 'out', word: 'Asset', book: 'asset_bought', category: 'Equipment purchase', folded: true },
   { id: 'ownerOut', group: 'out', word: 'Owner', book: 'owner_out', category: 'Capital Withdrawal', folded: true },
-  { id: 'otherOut', group: 'out', word: 'Other', book: 'cost', category: 'Other Expense', folded: true },
+  { id: 'otherOut', group: 'out', word: 'Other cost', book: 'cost', category: 'Other Expense', folded: true },
   { id: 'bankCash', group: 'move', word: 'Bank the cash', book: 'move', category: 'Account Transfer', from: 'cash', to: 'bank' },
   { id: 'mobileToBank', group: 'move', word: 'Mobile to Bank', book: 'move', category: 'Account Transfer', from: 'momo', to: 'bank' },
   { id: 'bankToCash', group: 'move', word: 'Bank to Cash', book: 'move', category: 'Account Transfer', from: 'bank', to: 'cash' },

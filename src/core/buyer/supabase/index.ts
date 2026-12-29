@@ -89,10 +89,12 @@ export function buyerSupabase(): BuyerSource {
     ask: (sid, way) => write((c, s, r, now) => W.ask(c, s, r, sid, way, now)),
     answerYes: (sid) => write((c, s, r, now) => W.answer(c, s, r, sid, 'confirmed', now)),
     answerPrice: (sid, prices) => write((c, s, r, now) => W.answerPrice(c, s, r, sid, prices, now)),
+    takePrice: (sid, prices) => write((c, s, r, now) => W.takePrice(c, s, r, sid, prices, now)),
     answerNo: (sid) => write((c, s, r, now) => W.answer(c, s, r, sid, 'problem', now)),
     undoAnswer: (sid) => write((c, s, r, now) => W.undoAnswer(c, s, r, sid, now)),
 
     otherSupplier: (id, key, sid, cost) => write((c, s, r, now) => W.otherSupplier(c, s, r, id, key, sid, cost, now)),
+    putBack: (id, key) => write((c, s, r, now) => W.putBack(c, s, r, id, key, now)),
     clientWaits: (id, key) => write((c, s, r, now) => W.clientWaits(c, s, r, id, key, now)),
     removeLine: (id, key, reason) => write((c, s, r, now) => W.removeLine(c, s, r, id, key, reason, now)),
     switchItem: (id, key, to) => write((c, s, r, now) => W.switchItem(c, s, r, id, key, to, now)),
@@ -100,11 +102,15 @@ export function buyerSupabase(): BuyerSource {
     setStopOff: (sid, off) => write((c, s, r) => T.setStopOff(c, s, r, sid, off)),
     askCash: () => write((c, s, r) => T.askCash(c, s, r)),
     takeBackCash: () => write((c, s, r) => T.takeBackCash(c, s, r)),
+    setOff: () => write((c, s, r, now) => T.setOffNow(c, s, r, now)),
     stopDone: (sid, counts, paid) => write((c, s, r, now) => T.stopDone(c, s, r, sid, counts, paid, now)),
     undoStop: (sid) => write((c, s, r) => T.undoStop(c, s, r, sid)),
     handIn: () => write((c, s, r, now) => T.handIn(c, s, r, now)),
     askCarton: (id, key) => write((c, s, r) => T.askCarton(c, s, r, id, key)),
     yardNote: (tripId, why) => write((c, s, r) => W.yardNote(c, s, r, tripId, why)),
+
+    leaveQuestion: (id) => write((c) => W.leaveQuestion(c, id)),
+    correctPickup: (id, tripId, lines, once) => write((c, s) => W.correctPickup(c, s, id, tripId, lines, once)),
 
     confirmPrice: (sid, productId, item, price) => write((c, s, r) => W.confirmPrice(c, s, r, sid, productId, item, price)),
     suggestPhone: (sid, phone) => write((c, s, r) => W.suggestPhone(c, s, r, sid, phone)),

@@ -56,6 +56,7 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or Sales chan
 | 6. Scores | done · independent review, 5 rounds (rounds 4–5 from rendered screens, overlap sweep clean): 8.39 → 8.68; 0 of 28 pages below the Agent app (Scores board) |
 | 9. Ruth's answers (the Manager handover B-1 … B-5) | done 2026-12-24 · board `R2Answers`, `MANAGER-HANDOVER.md` Build result: pushes open what Ruth answered, the check-in and Tell Ruth why on the handed-in trip, the carton ask on the plan, Cancelled / Kept · Ruth; two questions for Kevin there |
 | 10. No price yet (28 Dec) | built (Kevin: "yes", 28 Dec), `test/buyer-no-price.test.js` · board `R3NoPrice`: a size not on the price list never shows another size's price; the Buyer asks, then types the price and the carton size |
+| 11. What suppliers say in their app (28 Dec) | built, not live · board `docs/canvas/supplier-shop-side` (Buyer), spec 04 §6b: Ask in the app, Short · Find 20, New price · Take it, Replies line by line, Ready at the stops, Not right · Correct; demo `&state=answers`, `trip`, `notright`, or `&app=1`; `test/buyer-said-*.test.js`. Needs 0199 and 0202 on the database; without them the app is as before |
 
 ## Waiting on Kevin
 
@@ -76,7 +77,7 @@ Each the smallest safe choice; change any by saying so.
 | 4 | Switch item's aisles button | Left off: it was drawn but has nothing to open. |
 | 5 | Katwe 43,500 (board) vs 41,000 (the list) | The books win: the app shows the list price and its age. |
 | 6 | Plan with nothing found: dock or not | Additions E (no dock), the later board. |
-| 7 | Correct a stop after the 5 s Undo | No correction in the Buyer app: what came is counted in by Musa at hand-in. |
+| 7 | Correct a stop after the 5 s Undo | No correction in the Buyer app: what came is counted in by Musa at hand-in. Since step 11 the one exception: a supplier says the count is not right, before Musa has counted. |
 | 8 | Take off a stop while the cash ask waits to send | Locked once the cash ask is sent or kept, as after it is sent: the amount asked never changes under Esther. |
 | 9 | 09:50 or 9:50 | 9:50: the shared clock, the same in every new app. |
 | 10 | Disabled button colour | The shared Button's, the same in every new app. |

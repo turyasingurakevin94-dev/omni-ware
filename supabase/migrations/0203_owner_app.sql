@@ -1,4 +1,4 @@
--- 0202 · The Owner redesign: the log as acts, stepping in on more kinds, one
+-- 0203 · The Owner redesign: the log as acts, stepping in on more kinds, one
 -- push to whoever made the decision the owner changed, the evening summary's
 -- words, hiring, the shop's goal, and deleting for good
 -- (docs/spec/04-screens-owner-data.md §1-§4, the names and shapes;
@@ -182,7 +182,7 @@ begin
   return (p_ref ->> 'table') || ':' || coalesce(p_ref ->> 'id', p_ref ->> 'ids', '') || ':' || coalesce(p_ref ->> 'key', '') || case when p_ref ->> 'table' = 'customers' then '' else ':' || p_task end;
 end $$;
 
--- A line from before 0202: the same shop, person, moment and thing.
+-- A line from before 0203: the same shop, person, moment and thing.
 create or replace function ow_act_of(l decision_log) returns uuid
 language sql stable security definer set search_path = public as $$
   select coalesce(l.act_id, md5(l.shop_id || '|' || coalesce(l."by"::text, l.role, '') || '|' || l.at || '|' || coalesce(ow_act_key(l.shop_id, l.task, l.ref, l.what), l.id::text))::uuid) $$;

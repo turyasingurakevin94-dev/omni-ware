@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Owner app's own real-books source (src/core/owner/supabase) on a database holding every migration (0202 last), as
- * test/accounts-day-db.test.js does it for Accounts. The app had met only its demo, and 0202 only its own test: here
+ * The Owner app's own real-books source (src/core/owner/supabase) on a database holding every migration (0203 last), as
+ * test/accounts-day-db.test.js does it for Accounts. The app had met only its demo, and 0203 only its own test: here
  * the app reads, says each thing it can say, and reads again. After every write four things are held together: the
  * figure on the screen, the row, the log's line, and the push with its words, against what `tells()` promised on the
- * phone (src/core/owner/words.ts). Then an admin, a manager at the door, and the same app on a database without 0202
+ * phone (src/core/owner/words.ts). Then an admin, a manager at the door, and the same app on a database without 0203
  * (docs/spec/04-screens-owner-data.md §8).
  *
  * The logins are held to their rights: test/_accounts-day-db.js says how. The shop is test/fixtures/owner-day-shop.sql.
@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, createReporter } = require('./_extract');
 
-const t = createReporter('The Owner app on a real database (0202)');
+const t = createReporter('The Owner app on a real database (0203)');
 const conn = process.env.OW_PG;
 if (!conn) {
   console.log('skip   - OW_PG is not set, so the app is not run on a database (see the header of this file)');
@@ -99,9 +99,9 @@ async function theDay({ db, j, log }) {
 }
 
 (async () => {
-  same(D.build(conn, OLD, '0202'), [], 'every migration before 0202 is in');
+  same(D.build(conn, OLD, '0203'), [], 'every migration before 0203 is in');
   const psql = (...a) => { const r = spawnSync('psql', [...a, '-qAt', '-v', 'ON_ERROR_STOP=1'], { encoding: 'utf8' }); return r.status === 0 ? '' : r.stderr; };
-  same([psql(conn, '-c', `create database ${NEW} template ${OLD}`), psql(`${conn} dbname=${NEW}`, '-f', here('..', 'supabase', 'migrations', '0202_owner_app.sql'))], ['', ''], 'and 0202, on a copy of it');
+  same([psql(conn, '-c', `create database ${NEW} template ${OLD}`), psql(`${conn} dbname=${NEW}`, '-f', here('..', 'supabase', 'migrations', '0203_owner_app.sql'))], ['', ''], 'and 0203, on a copy of it');
   const kit = { t, same, S, WHO, uid, C, at, lit, theDay, open, ownerSupabase, later: (min = 1) => { clock += min * 60e3; }, now: () => clock };
   await require('./_owner-app-says')({ ...kit, NEW });
   await require('./_owner-app-old')({ ...kit, OLD });

@@ -2,21 +2,23 @@
  * One supplier (Suppliers.dc.html phone 2): the navy hero with Back, their mark and name, Call and WhatsApp,
  * and three figures (Prices · Due today · Asks); then Their asks (the one supplier-asks row), Confirm today's
  * prices, and Supplier prices by aisle (a tile opens its prices). The navy dock: "1 new ask · 2 prices" and
- * the white Ask on WhatsApp, which opens WhatsApp with their one message (2 taps: the button, then send).
+ * the white Ask on WhatsApp (Ask with a bell, for one in their own app: AppCard.tsx says who is), which opens WhatsApp with their one message (2 taps: the button, then send).
  * Once asked, the dock says "Asked · 09:12" and Ask again opens 30 minutes after.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { intlPhone, waLink } from '../../../core/buyer/rules.ts';
 import { ageDays, dueFor } from '../../../core/sourcing/prices.ts';
-import { waitingOn } from '../../../core/sourcing/rules.ts';
+import { takesAsks } from '../../../core/sourcing/said.ts';
+import { waitingOn, WORD } from '../../../core/sourcing/rules.ts';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
-import { askOnWhatsApp, askState, clearAsk } from './ask.ts';
+import { askThem, askState, clearAsk } from './ask.ts';
+import { AppCard } from './AppCard.tsx';
 import { SupTile, TheirAskRow } from './parts.tsx';
 import { AGAIN_MS, aisleTiles, aisleWord, hm, inMessage, messageWords, theirAsks } from './rules.ts';
 import './one.css';
@@ -57,6 +59,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
       </header>
 
       <div class="ow-s-one-body">
+        <AppCard key={s.id} b={b} s={s} now={t} />
         {asks.length > 0 && (
           <>
             <SectionHead title="Their asks" meta={String(asks.length)} />
@@ -125,7 +128,8 @@ function AskDock(p: { sid: string }): JSX.Element | null {
   const fresh = m.asks.length + m.prices.length > 0;
   if (!fresh && !w && !st) return null;
   const again = !fresh && w ? w.asks.map((a) => a.id) : [];
-  const go = () => { clearAsk(p.sid); askOnWhatsApp(b, t, p.sid, { again }); };
+  const go = () => { clearAsk(p.sid); askThem(b, t, p.sid, { again }); };
+  const inApp = takesAsks(b, p.sid), way = <Icon name={inApp ? 'bell' : 'whatsapp'} size={20} stroke={2} />;
   const opens = w ? w.askedAt + AGAIN_MS : 0;
 
   let words: JSX.Element | string = fresh ? messageWords(m) : w ? `Asked · ${hm(w.askedAt)}` : '';
@@ -141,13 +145,13 @@ function AskDock(p: { sid: string }): JSX.Element | null {
     btn = <button type="button" class="ow-s-one-ask" disabled aria-disabled="true"><Icon name="offline" size={20} stroke={2} />Goes when back online</button>;
   } else if (st && st.state === 'error') {
     words = <span class="amber">{st.why}</span>;
-    btn = <button type="button" class="ow-s-one-ask" aria-label="Try again: open WhatsApp" onClick={go}><Icon name="retry" size={20} stroke={2} />Try again</button>;
+    btn = <button type="button" class="ow-s-one-ask"  aria-label={inApp ? 'Try again: ask in their app' : 'Try again: open WhatsApp'} onClick={go}><Icon name="retry" size={20} stroke={2} />Try again</button>;
   } else if (fresh) {
-    btn = <button type="button" class="ow-s-one-ask" onClick={go}><Icon name="whatsapp" size={20} stroke={2} />Ask on WhatsApp</button>;
+    btn = <button type="button" class="ow-s-one-ask" onClick={go}>{way}{inApp ? WORD.ask : WORD.askOnWhatsApp}</button>;
   } else {
     const ready = t >= opens;
     btn = ready
-      ? <button type="button" class="ow-s-one-ask" onClick={go}><Icon name="whatsapp" size={20} stroke={2} />Ask again</button>
+      ? <button type="button" class="ow-s-one-ask" onClick={go}>{way}Ask again</button>
       : <button type="button" class="ow-s-one-ask off" disabled aria-disabled="true">{`Ask again · ${hm(opens)}`}</button>;
   }
   return (

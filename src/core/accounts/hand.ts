@@ -135,23 +135,32 @@ export function hours(b: Pick<AccountsBooks, 'lines'>, day: Day): HourBar[] {
 
 export type DayMark = 'closed' | 'open' | 'now' | 'none';
 
-/** The days strip: the week's Mon to Sat (Sunday too when it has lines), each closed, not closed, or today. */
-export function week(b: Lines, day: Day, today: Day): { day: Day; mark: DayMark }[] {
-  const dow = (new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7, mon = addDays(day, -dow);
-  return [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(mon, i))
-    .filter((d, i) => i < 6 || d === day || b.lines.some((l) => l.day === d))
-    .map((d) => ({ day: d, mark: markOf(b, d, today) }));
-}
 const markOf = (b: Lines, d: Day, today: Day): DayMark => (isClosed(b, d) ? 'closed' : d === today ? 'now' : d > today ? 'none' : dayRow(b, d) || b.lines.some((l) => l.day === d) ? 'open' : 'none');
 
-/** The last working days, today last (You): Sundays only when they have lines, so a Monday still shows the week before. */
-export function lastDays(b: Lines, today: Day, n = 6): { day: Day; mark: DayMark }[] {
+/** The last working days up to one, that one last: Sundays only when they have lines, so a Monday still shows the week before. */
+export function lastDays(b: Lines, end: Day, n = 6, today: Day = end): { day: Day; mark: DayMark }[] {
   const out: { day: Day; mark: DayMark }[] = [];
-  for (let d = today; out.length < n; d = addDays(d, -1)) {
+  for (let d = end; out.length < n; d = addDays(d, -1)) {
     const sunday = new Date(d + 'T00:00:00Z').getUTCDay() === 0, mark = markOf(b, d, today);
     if (d === today || !sunday || mark !== 'none') out.unshift({ day: d, mark });
   }
   return out;
+}
+
+export interface DayPage { days: { day: Day; mark: DayMark }[]; /** The book has days before these. */ earlier: boolean }
+/** The Cash book's strip, a page at a time (ACC-005): page 0 is the six days up to today, each one before it five days
+ * ending on the last day used before that (two arrows take the sixth's room), so no page is empty. */
+export function dayPage(b: Lines, today: Day, page: number): DayPage {
+  const used = [...new Set([...b.lines.map((l) => l.day), ...b.days.map((d) => d.day)])].sort(), before = (d: Day) => used.filter((x) => x < d).pop();
+  let days = lastDays(b, today), last = before(days[0].day);
+  for (let i = 0; i < page && last; i += 1) { days = lastDays(b, last, 5, today); last = before(days[0].day); }
+  return { days, earlier: !!last };
+}
+/** The page a day is on. */
+export function pageOf(b: Lines, today: Day, day: Day): number {
+  let i = 0;
+  for (let p = dayPage(b, today, 0); day < p.days[0].day && p.earlier; p = dayPage(b, today, i)) i += 1;
+  return i;
 }
 
 /** Earlier days left open, oldest first: those after the last close, and any day opened again

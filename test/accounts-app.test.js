@@ -33,7 +33,7 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('accounts app');
 const html = read('old/accounts.html');
-const salesSrc = read('sales.html');
+const salesSrc = read('old/sales.html');
 const adminSrc = read('index.html');
 const mig = read('supabase/migrations/0117_accounts_role.sql') + '\n' + read('supabase/migrations/0123_accounts_treasurer.sql');
 const mig123 = read('supabase/migrations/0123_accounts_treasurer.sql');

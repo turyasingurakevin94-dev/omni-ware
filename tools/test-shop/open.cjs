@@ -17,8 +17,8 @@
  * and every page error. `context.setOffline(true)` cuts the routed requests too
  * (test-shop-1 F12): while it holds, every staging request is aborted as
  * internetdisconnected, so a write made "offline" never reaches the shop.
- * o.browser reuses a browser (a second phone); o.app 'store', 'buyer', 'manager' and 'sourcing'
- * open the switched pages at the root (store.html, buyer.html, manager.html, sourcing.html), the rest next/<app>.html.
+ * o.browser reuses a browser (a second phone); o.app 'store', 'buyer', 'manager', 'sourcing', 'accounts' and 'sales'
+ * open the switched pages at the root (store.html, buyer.html, manager.html, sourcing.html, accounts.html, sales.html), the rest next/<app>.html.
  */
 const fs = require('fs');
 const http = require('http');
@@ -91,7 +91,7 @@ async function open(o = {}) {
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push({ page: String(e && e.message || e) }));
   page.on('console', (m) => { if (m.type() === 'error') errors.push({ console: m.text().slice(0, 300) }); });
-  const at = ['store', 'buyer', 'manager', 'sourcing'].includes(app) ? `${app}.html` : `next/${app}.html`;
+  const at = ['store', 'buyer', 'manager', 'sourcing', 'accounts', 'sales'].includes(app) ? `${app}.html` : `next/${app}.html`;
   await page.goto(`http://127.0.0.1:${srv.address().port}/${at}`, { waitUntil: 'domcontentloaded' });
 
   // Sign in through the app's own screen.

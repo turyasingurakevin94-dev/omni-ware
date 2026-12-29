@@ -5,8 +5,8 @@
  *   stageOf(a)                Asked · Looking · Found · Priced · Listed · Not found · handed (client waits)
  *   bookStatus(stage)         what sourcing_leads.status holds for it ('sourced' for Found)
  *   onTheMove(b) · tiles(b)   the four tiles: count, faces, the red need badge
- *   needsYou(b, now)          Client waits → asks to send → searches that found nothing → decisions
- *   cleanUp(b)                merge · same item · the Buyer's fix · aisle
+ *   needsYou(b, now)          Client waits → prices suppliers sent → asks to send → searches that found nothing → decisions
+ *   cleanUp(b)                items suppliers offer · merge · same item · the Buyer's fix · aisle
  *   waitingOn(b, now)         suppliers asked who owe an answer, with the pills to enter it
  *   listedThisWeek(b, now)    the hero's one figure · doneToday(b, now) the evening list
  *   fromWord(x) · seesWord(x, stage)   "From Grace · #0550" · "Grace's app · Looking"
@@ -16,7 +16,7 @@ import { firstWord, orderNo } from '../names.ts';
 import { dayOf } from '../time.ts';
 import { closestItem, itemPairs, missGroups, missShown, sameWords, supplierPairs, wrongAisle, type ItemPair, type MissGroup, type SupplierPair } from './match.ts';
 import { dueFor, share } from './prices.ts';
-import type { Ask, Asker, BookStatus, Fix, Item, MoveStage, PriceRow, Quote, SourcingBooks, Stage } from './types.ts';
+import type { Ask, Asker, BookStatus, Fix, Item, MoveStage, PriceRow, Quote, Said, SourcingBooks, Stage } from './types.ts';
 
 /** One word per concept, the same in every app and push. */
 export const WORD = {
@@ -29,6 +29,7 @@ export const WORD = {
   list: 'List it', drop: 'Drop', price: 'Price', needsYou: 'Needs you', cleanUp: 'Clean-up', waiting: 'Waiting on others',
   noReply: 'No reply', newAsk: 'new ask', onMove: 'On the move', listedWeek: 'listed this week', doneToday: 'Done for today',
   back: 'Back to Today', sending: 'Sending…', kept: 'Not sent yet · Kept on this phone', retry: 'Try again', supplierPrices: 'Supplier prices',
+  save: 'Save', saving: 'Saving', keepOld: 'Keep old', listOne: 'List', no: 'No', waitingToSend: 'Waiting to send', inTheirApp: 'Their app',
   askOnWhatsApp: 'Ask on WhatsApp', nothingWaits: 'Nothing waits on you', startAsk: 'Start the ask',
 } as const;
 
@@ -84,6 +85,10 @@ export function onTheMove(b: SourcingBooks): { ask: Ask; stage: MoveStage }[] {
 export type NeedRow =
   /** A client-waits ask nobody has asked about: its Ask pill asks `supplierId` (one message). */
   | { kind: 'waits'; key: string; ask: Ask; supplierId: string | null }
+  /** A supplier's new price: Save (it goes on the list) or Keep old. */
+  | { kind: 'said'; key: string; said: Said }
+  /** The old supplier page's "no change", all of one supplier's together: one tap takes them. */
+  | { kind: 'still'; key: string; supplierId: string; said: Said[] }
   /** A supplier to ask: the new asks for them and their prices due today, one message. */
   | { kind: 'ask'; key: string; supplierId: string; asks: Ask[]; prices: PriceRow[] }
   /** An ask nobody sells or sells like, or that everyone asked said no to: Ask opens the sheet to pick a supplier (or Drop). */
@@ -127,12 +132,18 @@ export function needsYou(b: SourcingBooks, now: number): NeedRow[] {
   const asking = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const misses: NeedRow[] = missGroups(b, now).filter((g) => missShown(g) && !asking.some((a) => sameWords(a.name, g.key)))
     .map((g) => ({ kind: 'miss', key: 'miss:' + g.key, group: g, closest: closestItem(b, g.key) }));
-  return [...waits, ...asks, ...nobody, ...misses, ...decide];
+  const said: NeedRow[] = b.said.filter((x) => x.kind === 'price' || x.kind === 'add').map((x) => ({ kind: 'said', key: 'said:' + x.id, said: x }));
+  const still = new Map<string, Said[]>();
+  b.said.filter((x) => x.kind === 'still').forEach((x) => still.set(x.supplierId, [...(still.get(x.supplierId) || []), x]));
+  still.forEach((list, sid) => said.push({ kind: 'still', key: 'still:' + sid, supplierId: sid, said: list }));
+  return [...waits, ...said, ...asks, ...nobody, ...misses, ...decide];
 }
 
 /* ---------- Clean-up ---------- */
 
 export type CleanRow =
+  /** An item a supplier offers that we do not list: List (the List sheet, filled in) or No. */
+  | { kind: 'offer'; key: string; said: Said }
   | { kind: 'merge'; key: string; pair: SupplierPair }
   | { kind: 'same'; key: string; pair: ItemPair }
   | { kind: 'fix'; key: string; fix: Fix }
@@ -140,7 +151,7 @@ export type CleanRow =
 
 /** BRIEF round 7: merge, same item, the Buyer's fix, aisle; each one tap with a 10 s Undo (Merge keeps a slide). */
 export function cleanUp(b: SourcingBooks): CleanRow[] {
-  const out: CleanRow[] = [];
+  const out: CleanRow[] = b.said.filter((x) => x.kind === 'new').map((x) => ({ kind: 'offer', key: 'offer:' + x.id, said: x }));
   supplierPairs(b).forEach((pair) => out.push({ kind: 'merge', key: `merge:${pair.keep.id}:${pair.fold.id}`, pair }));
   itemPairs(b).filter((p) => p.fixId).forEach((pair) => out.push({ kind: 'same', key: `same:${pair.a.id}:${pair.b.id}`, pair }));
   b.fixes.filter((f) => f.fixes.some((x) => x.field !== 'same')).forEach((fix) => out.push({ kind: 'fix', key: 'fix:' + fix.id, fix }));

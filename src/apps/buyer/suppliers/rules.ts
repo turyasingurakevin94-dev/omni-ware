@@ -20,7 +20,7 @@ const DAY_MS = 86400000;
 export const FRESH_DAYS = 7;
 
 /** What a supplier's chip shows, strongest first: a price for Ruth, a no, an ask with no answer, one to ask, a yes. */
-const CHIP_ORDER: LineState[] = ['priceup', 'notfound', 'asked', 'toask', 'found'];
+const CHIP_ORDER: LineState[] = ['priceup', 'newprice', 'notfound', 'asked', 'toask', 'found'];
 
 export interface SupRow {
   s: Supplier;

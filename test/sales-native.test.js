@@ -25,7 +25,7 @@ const { ROOT, createReporter } = require('./_extract');
 const t = createReporter('sales native layer');
 const B = require(path.join(ROOT, 'src/native/back.ts'));
 // The shared update on Sales' own page, key and build id (src/apps/sales/shell/native.ts SALES_APP).
-const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sales', source: 'https://omni-ware.vercel.app/next/sales.html', key: 'ow-sales-bundle', build: 'owSalesBuild' });
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sales', source: 'https://omni-ware.vercel.app/sales.html', key: 'ow-sales-bundle', build: 'owSalesBuild' });
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 /* ---------- 1. Back: sheet → screen → Today → background ---------- */
@@ -98,7 +98,7 @@ function phone(o = {}) {
 (async () => {
   /* ---------- 2. the safety rule ---------- */
   {
-    t.check(U.SOURCE === 'https://omni-ware.vercel.app/next/sales.html', 'it asks the new app\'s own page, next/sales.html, so a fix reaches an installed APK without a new one');
+    t.check(U.SOURCE === 'https://omni-ware.vercel.app/sales.html', 'it asks the new app\'s own page, sales.html, so a fix reaches an installed APK without a new one');
     t.check(U.builtPage(OLD_PAGE) === null, 'the old sales.html (no build id, no ow-files) is not a build of this app');
     t.check(U.builtPage(pageOf(BUILD, null)) === null, 'nor is a page with the build id but no ow-files');
     t.check(U.builtPage(pageOf(null, TABS)) === null, 'nor one with ow-files but no build id');
@@ -106,13 +106,14 @@ function phone(o = {}) {
     t.check(U.builtPage(pageOf(BUILD, ['../evil.js'])) === null, 'nor a page naming a file outside its folder');
     const ok = U.builtPage(pageOf(BUILD, TABS));
     t.check(!!ok && ok.build === BUILD && ok.files.join(' ') === TABS.join(' '), 'a build of this app gives its build id and files');
-    const real = read('next/sales.html');
+    const real = read('sales.html');
     const mine = U.builtPage(real);
-    t.check(!!mine && mine.files.length === 5 && real.includes(`window.owSalesBuild="${mine.build}"`), `the committed next/sales.html passes it (build ${mine && mine.build}, ${mine && mine.files.length} files)`);
-    // The live page: the old app until Sales is switched, then this test reads the built sales.html.
-    const live = read('sales.html');
-    if (live.slice(0, 300).includes('GENERATED from src/')) t.check(!!U.builtPage(live), 'the root sales.html is the built page: the phones take it');
-    else t.check(U.builtPage(live) === null, 'and the old root sales.html does not: were it ever asked, it is refused');
+    t.check(!!mine && mine.files.length === 5 && real.includes(`window.owSalesBuild="${mine.build}"`), `the committed sales.html passes it (build ${mine && mine.build}, ${mine && mine.files.length} files)`);
+    // Switched 2026-12-29 (this test reads the built sales.html). Phones installed before it still ask next/sales*:
+    // vercel.json answers them with the same files, or they would never update again.
+    t.check(U.builtPage(read('old/sales.html')) === null, 'the old page, old/sales.html, is refused');
+    const rw = (JSON.parse(read('vercel.json')).rewrites || []).find((x) => x.source === '/next/:file(sales.*)');
+    t.check(!!rw && rw.destination === '/:file', 'next/sales.html and its files still answer, with the root ones');
 
     const ph = phone({ server: { [U.SOURCE]: OLD_PAGE } });
     const r = await U.check(ph.io);
@@ -126,7 +127,7 @@ function phone(o = {}) {
     const r = await U.check(ph.io);
     const dir = Object.keys(ph.disk)[0].split('/').slice(0, 2).join('/');
     t.check(r === 'staged' && /^live\/[0-9a-f]{16}$/.test(dir), `a new build is staged in its own folder (${dir})`);
-    t.check(ph.asked.some(([u]) => u === 'https://omni-ware.vercel.app/next/sales-chats.js') && ph.asked.some(([u]) => u === 'https://omni-ware.vercel.app/next/sales-sell.js'),
+    t.check(ph.asked.some(([u]) => u === 'https://omni-ware.vercel.app/sales-chats.js') && ph.asked.some(([u]) => u === 'https://omni-ware.vercel.app/sales-sell.js'),
       'every file the page names is fetched from the server, beside the page');
     t.check(ph.disk[dir + '/sales-chats.js'].data === tab('chats', BUILD) && ph.disk[dir + '/sales-sell.js'].utf8, 'and written as the server sent it');
     t.check(ph.disk[dir + '/index.html'].data.includes('<script src="transform.js"></script>'), 'the page goes through the phone\'s swaps');
@@ -203,10 +204,10 @@ function phone(o = {}) {
     t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n) && /C\.isNativePlatform\(\)/.test(n) && /isDemo,/.test(w), 'the layer does nothing in a browser or in the demo');
     t.check(/addListener\('pause'/.test(n) && /setServerBasePath/.test(n), 'a staged copy is switched to only when the app goes to the background');
     t.check(/addListener\('backButton'/.test(n) && /sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the app\'s own sheet and stack');
-    t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/next\/sales\.html'/.test(w) && /key: 'ow-sales-bundle'/.test(w) && /build: 'owSalesBuild'/.test(w), 'Sales wires the shared layer to its own page, key and build id (as this test does)');
+    t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/sales\.html'/.test(w) && /key: 'ow-sales-bundle'/.test(w) && /build: 'owSalesBuild'/.test(w), 'Sales wires the shared layer to its own page, key and build id (as this test does)');
     const m = read('src/apps/sales/main.tsx');
     t.check(/startNative\(\)/.test(m) && /!inPhoneApp\(\)/.test(m), 'main.tsx starts it, and the phone app keeps itself current without the service worker');
-    t.check(read('next/sales.html').includes('data-ow-native'), 'the built page carries it (apps/sales/scripts/build-www.js checks the same marker)');
+    t.check(read('sales.html').includes('data-ow-native'), 'the built page carries it (apps/sales/scripts/build-www.js checks the same marker)');
     t.check(/the old page's native layer/.test(read('docs/rebuild.md')), 'the old page\'s own copy of the layer is on the retire list (docs/rebuild.md)');
   }
 

@@ -18,7 +18,7 @@ export const markupWord = (m: Markup | null): string => (!m || !(m.wholesaleValu
 /** Kinds a limit is written by: Limit, and On credit (which gives one). */
 export const isLimit = (kind: number): boolean => kind === 4 || kind === 6;
 
-/** Which markup a decision was about ('wholesaleMarkup', 'retail' …): of those written, the one that changed (0202 ow_markup_word). */
+/** Which markup a decision was about ('wholesaleMarkup', 'retail' …): of those written, the one that changed (0203 ow_markup_word). */
 export function markupSide(v: Json, other: Json | null): string {
   const all = ['wholesaleMarkup', 'retailMarkup', 'stockWholesaleMarkup', 'stockRetailMarkup', 'wholesale', 'retail'].filter((k) => k + 'Value' in v || k + 'Type' in v);
   return (other && all.find((k) => v[k + 'Value'] !== other[k + 'Value'] || v[k + 'Type'] !== other[k + 'Type'])) || all[0] || 'wholesaleMarkup';
@@ -67,7 +67,7 @@ const firsts = (ps: Pick<Person, 'first'>[]): string[] => [...new Set(ps.map((p)
 export const perWord = (per: PayPer): string => (per === 'weekly' ? 'a week' : per === 'daily' ? 'a day' : 'a month');
 
 export function tells(b: OwnerBooks, s: Say): Tells {
-  // Before 0202 nobody is told. After it, only who has a login: a push reaches nobody else, nor the one who did it.
+  // Before 0203 nobody is told. After it, only who has a login: a push reaches nobody else, nor the one who did it.
   const bell = (who: string[], words: string): Tells => (who.length && b.ready !== false ? { who, words, how: 'bell' } : { who: [], words, how: 'none' });
   const reach = (ps: Person[]): string[] => firsts(ps.filter((p) => p.userId && p.id !== b.me));
   switch (s.do) {

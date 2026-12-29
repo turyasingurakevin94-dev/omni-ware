@@ -41,6 +41,8 @@ export interface BuyerSource {
   answerYes(supplierId: string): Promise<void>;
   /** They have it at new prices: the lines' costs change; over the selling price, the Manager decides. */
   answerPrice(supplierId: string, prices: PriceAnswer[]): Promise<void>;
+  /** Take the new prices they said in their app, on these lines; over the selling price, the Manager decides. Refused when they changed it. */
+  takePrice(supplierId: string, prices: PriceAnswer[]): Promise<void>;
   /** They do not have it: every asked line of theirs is Not found (Sales is pushed). */
   answerNo(supplierId: string): Promise<void>;
   /** Undo an answer just recorded (the 5-second Undo): their lines go back to Asked, prices as they were. */
@@ -49,6 +51,8 @@ export interface BuyerSource {
   /* a line not found */
   /** Buy it from another supplier: the line goes back to To ask with them. */
   otherSupplier(orderId: number, key: string, supplierId: string, cost: UGX): Promise<void>;
+  /** Undo "Buy 20" from another supplier: the line is back to what its first supplier did not have. */
+  putBack(orderId: number, key: string): Promise<void>;
   /** The client waits while Sourcing finds it (a request to Sourcing). */
   clientWaits(orderId: number, key: string): Promise<void>;
   /** Off the bill, with the reason Sales is told. */
@@ -73,6 +77,8 @@ export interface BuyerSource {
    * on the phone: with no signal Esther could give the cash meanwhile.
    */
   takeBackCash(): Promise<void>;
+  /** Off on the trip, the cash in hand: its stops are written, so each supplier sees "coming" and can say Ready. Twice is harmless. */
+  setOff(): Promise<void>;
   /** At a stop: what came (each line) and what was paid. */
   stopDone(supplierId: string, counts: StopCount[], paid: UGX): Promise<void>;
   /** Undo a stop just done (TripOn.dc.html, Success: "Undo 5"): open again, what came kept as a draft. Refused once handed in. */
@@ -83,6 +89,12 @@ export interface BuyerSource {
   askCarton(orderId: number, lineId: string): Promise<void>;
   /** The Store's check-in of a stop differs: tell Ruth why (buyer_handoffs yard_note, B-4). Once per stop. */
   yardNote(tripId: string, why: YardWhy): Promise<void>;
+
+  /* a supplier says "Not right" */
+  /** It stays as it was; the supplier is told. */
+  leaveQuestion(questionId: number): Promise<void>;
+  /** The count typed at the stop, put right (0202 correct_pickup), with the answer. `once` is the tap's own key: a retry books once. */
+  correctPickup(questionId: number, tripId: string, lines: StopCount[], once: string): Promise<void>;
 
   /* suppliers */
   /** A price the supplier told us by phone goes straight on the list (price.confirm). */

@@ -32,6 +32,7 @@ export function keptFor(b: AccountsBooks, n: Need): Kept | null {
     case 'cashBack': return waitingFor('countTrip', is(n.id));
     case 'refund': return waitingFor('giveRefund', is(n.id));
     case 'agentCash': return waitingFor('settleAgent', is(n.id));
+    case 'supplier': return waitingFor('correctBill', (a) => String(x0(a).questionId) === n.id) || waitingFor('keepQuestion', (a) => String(a[0]) === n.id);
     case 'send': return waitingFor('billSent', (a) => `${a[0]}:${a[1]}` === n.id);
     default: return null;
   }

@@ -79,7 +79,7 @@ D1–D21, with file and line, are in `evidence/apps.md` §6. The ones that matte
 - **D8** Six tasks show as raw code words.
 - **D18** Pay or role changes tell nobody.
 
-## 4. Migration 0202 (reserved; canvas approved 29 Dec 2026)
+## 4. Migration 0203 (reserved; canvas approved 29 Dec 2026)
 **One push kind, `owner.changed`**, never to the owner, quiet at night like the others:
 1. from `owner_step_in`, to the person who made the decision (and the salesperson for a limit or a goal, the Buyer for a restock): `Joseph put it back` / `Markup · Cement 50 kg · 25% again`; with another value, `Joseph changed it` / `Markup · Cement 50 kg · 22%`. Undo within 10 seconds sends nothing: the phone waits before it sends.
 2. from `owner_set_task`, to everyone in the role: `Joseph changed your jobs` / `Void · off for you`.

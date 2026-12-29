@@ -5,6 +5,7 @@
  * A push whose thing is still there opens it; one whose thing is done, or not read yet, opens the page it was on.
  */
 import { notClosed } from '../../../core/accounts/hand.ts';
+import { fixKind, openQuestion } from '../../../core/accounts/question.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { dayOf } from '../../../core/time.ts';
 import type { Params } from './nav.ts';
@@ -35,6 +36,8 @@ export function pushRoute(d: PushData, b: AccountsBooks | null): Opens {
       const x = b && b.deliveries.find((y) => y.id === id || y.differenceId === id || y.id === 'paper:' + id), sid = (x && x.supplierId) || d.supplierId;
       return b && sid && b.suppliers.some((s) => s.id === sid) ? { id: 'bills/supplier', params: x ? { id: sid, delivery: x.id } : { id: sid } } : BILLS;
     }
+    // The bill it is about, open to be put right; what can't be, or is answered: Needs you.
+    case 'supplier.question': { const q = b && openQuestion(b, id); return b && q && fixKind(b, q) ? { id: 'bills/supplier', params: { id: q.supplierId, question: q.id } } : TODAY; }
     case 'bill.paper': return { id: 'bills/new', params: d.supplierId ? { supplier: d.supplierId } : {} };
     case 'agent.bonus.asked': case 'pay.due': case 'bill.due': return BILLS;
     case 'day.open': {

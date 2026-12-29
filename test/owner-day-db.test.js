@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The owner's day on a database holding every migration (0202 last): the log of the approved canvas
+ * The owner's day on a database holding every migration (0203 last): the log of the approved canvas
  * (docs/canvas/owner-agent/tools/day.py) made by the shop's own functions and the lines its apps write, then read back
  * by owner_log_days; then stepping in, the team, the rules, deleting for good, and the evening summary
  * (docs/spec/04-screens-owner-data.md). Pushes are read as people get them: the words, and who.
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { createReporter } = require('./_extract');
 
-const t = createReporter('The owner’s day on a real database (0202)');
+const t = createReporter('The owner’s day on a real database (0203)');
 const conn = process.env.OW_PG;
 if (!conn) {
   console.log('skip   - OW_PG is not set, so the day is not run on a database (see the header of this file)');
@@ -43,8 +43,8 @@ Date.now = () => clock;
     }
   };
   await root(fs.readFileSync(path.join(__dirname, 'fixtures', 'owner-day-shop.sql'), 'utf8'));
-  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0202_owner_app.sql'), 'utf8'));
-  t.check(true, '0202 runs a second time, on a shop with books');
+  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0203_owner_app.sql'), 'utf8'));
+  t.check(true, '0203 runs a second time, on a shop with books');
 
   const js = (x) => (x == null ? 'null' : `${lit(JSON.stringify(x))}::jsonb`);
   /** A line a phone writes itself, as the Manager's app does (src/core/manager/supabase/write.ts). */
@@ -461,7 +461,7 @@ Date.now = () => clock;
   await j(gone('product', 'P9', 'Door hinge').replace('select ', ''), JOSEPH);
   same([await j(`select count(*) from suppliers where id = 'S5'`), await j(`select count(*) from products where id = 'P9'`)], [0, 0], 'a supplier and an item too');
 
-  /* ==== 7. Lines from before 0202, and a log that fails ==== */
+  /* ==== 7. Lines from before 0203, and a log that fails ==== */
   await root(`set local session_replication_role = replica; insert into decision_log (shop_id, by, by_name, role, task, what, amount, ref, before, after, at) values
     ('${S}', '${RUTH}', 'Ruth Nakato', 'manager', 'invoice.void', 'Voided order #0520 for Kato Construction', null, '{"table": "saved_quotes", "id": 520}', '{"voided": false}', '{"voided": true}', '2026-10-10T08:00:00Z'),
     ('${S}', '${RUTH}', 'Ruth Nakato', 'manager', 'invoice.void', 'Voided #0520 for Kato Construction with 50000 paid: to refund', 50000, '{"table": "saved_quotes", "id": 520}', '{"voided": false}', '{"voided": true, "voidMoney": {"amount": 50000, "choice": "refund"}}', '2026-10-10T08:00:00Z'),

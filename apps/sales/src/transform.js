@@ -1,4 +1,4 @@
-/* The Sales page as the app ships it (next/sales.html, built by tools/build-app.js).
+/* The Sales page as the app ships it (sales.html, built by tools/build-app.js).
 
    The web page loads its database client and its fonts from CDNs. The app
    carries both inside itself instead, so it opens on one bar of signal (or

@@ -19,7 +19,7 @@
  *
  *   npm run e2e:sales:room                  all three
  *   npm run e2e:sales:room -- z130 CU       one condition, boards matching CU
- * Needs next/sales.html (npm run build:sales) and Playwright.
+ * Needs sales.html (npm run build:sales) and Playwright.
  */
 const fs = require('fs');
 const path = require('path');
@@ -138,7 +138,7 @@ async function runOne(browser, spec, cond) {
   const p = await ctx.newPage();
   const res = { board: spec.board, problems: [], reached: true };
   try {
-    await p.goto(`${ORIGIN}/next/sales.html?demo${spec.demo || ''}${cond.extra}`, { waitUntil: 'load' });
+    await p.goto(`${ORIGIN}/sales.html?demo${spec.demo || ''}${cond.extra}`, { waitUntil: 'load' });
     await p.locator('#app > *').first().waitFor({ timeout: 8000 });
     await p.waitForFunction(() => document.documentElement.dataset.tabs, null, { timeout: 8000 }).catch(() => {});
     await p.waitForTimeout(400);

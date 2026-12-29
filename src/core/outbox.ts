@@ -61,6 +61,9 @@ export function isOffline(e: unknown): boolean {
   return /fetch|network|Failed to fetch|NetworkError|Load failed/i.test(String((e as Error)?.message || e));
 }
 
+/** The phone itself says it has no signal: a write is kept at once, not tried first (a try can take 7 s to give up). */
+const noSignal = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
 export class Outbox {
   private list: Kept[] = [];
   private loaded = false;
@@ -133,7 +136,7 @@ export class Outbox {
       if (same) return { kept: true, id: same.id };
     }
     // Sent in order on the same thing: nothing jumps a write on it that is still waiting.
-    if (this.waits(scope)) return { kept: true, id: await this.keep(kind, args, scope) };
+    if (this.waits(scope) || noSignal()) return { kept: true, id: await this.keep(kind, args, scope) };
     try {
       const value = (await this.sender(kind, args)) as T;
       return { kept: false, value };

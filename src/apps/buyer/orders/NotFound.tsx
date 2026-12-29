@@ -27,7 +27,9 @@ import { sizesOf } from '../../../core/buyer/noprice.ts';
 import { askMessage } from '../../../core/buyer/rules.ts';
 import { oneOf } from '../../../core/units.ts';
 import { askSupplier, openWhatsApp, shopName } from '../shell/ask.ts';
-import { barW } from '../../../ui/util.tsx';
+import { barW, cx } from '../../../ui/util.tsx';
+import { shortOf } from '../../../core/buyer/said.ts';
+import { OfBar, TheirApp } from '../today/SaidParts.tsx';
 import { unitWord } from '../today/rules.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books, now } from '../shell/store.ts';
@@ -60,11 +62,13 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
   const l = x.line, seller = v.seller ? firstWord(v.seller.name) : 'Sales';
   // X-2: a line nobody sells yet is picked here (the same sheet): the cheapest on the list is asked, or Sourcing looks.
   const pick = x.state === 'nosupplier';
+  // Short in their app: this line is the part they do not have (core/buyer/said.ts).
+  const of = shortOf(b, l), short = !!of && of.have > 0, n = short ? ` ${l.qty}` : '';
   const alt = nextSupplier(b, l, now.value), size = sizesOf(b, l);
   const moses = byRole(b, 'sourcing');
   const finder = moses ? firstWord(moses.name) : 'Sourcing';
   const only = v.live.length <= 1;
-  const coming = priceComing(l);
+  const coming = priceComing(l), dearer = x.state === 'newprice';
   // The word Sales gets, once a choice is picked (BUY-13).
   const chosen = busy === 'other' ? (pick ? 'Asked' : 'Switched') : busy === 'wait' ? 'Client waits' : busy === 'remove' ? 'Removed' : null;
 
@@ -74,16 +78,16 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
   };
   const other = async () => {
     if (!alt) return;
-    const was = { sid: l.supplierId, cost: l.cost }, to = alt.supplier, price = alt.price ? alt.price.price : 0;
+    const was = { sid: l.supplierId, cost: l.cost, out: !!l.outOf }, to = alt.supplier, price = alt.price ? alt.price.price : 0;
     // The one Ask's rule (shell/ask.ts): WhatsApp opens inside the tap, before the writes; no WhatsApp: the call sheet after.
-    if (to.whatsapp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price, unit: size.unit }], shopName()));
+    if (to.whatsapp && !to.inApp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price, unit: size.unit }], shopName()));
     setBusy('other');
     try {
       const r1 = await act('otherSupplier', o.id, l.key, to.id, price);
-      if (!to.whatsapp && !r1.kept) { sheet.close(); await askSupplier(books.value || b, to.id); return; }
-      const r = r1.kept ? r1 : await act('ask', to.id, 'whatsapp');
+      if (!to.whatsapp && !to.inApp && !r1.kept) { sheet.close(); await askSupplier(books.value || b, to.id); return; }
+      const r = r1.kept ? r1 : await act('ask', to.id, to.inApp ? 'app' : 'whatsapp');
       sheet.close();
-      told(r, `Asked ${alt.supplier.name}`, was.sid ? () => { void act('otherSupplier', o.id, l.key, was.sid, was.cost); } : undefined);
+      told(r, short ? `${l.qty} from ${firstWord(to.name)}` : `Asked ${to.name}`, was.sid ? () => { void act('otherSupplier', o.id, l.key, was.sid, was.cost); } : was.out ? () => { void act('putBack', o.id, l.key); } : undefined);
     } catch (e) { fail(`Switch to ${firstWord(alt.supplier.name)}${alt.price ? ` · ${fig(alt.price.price)}` : ''}`, () => { void other(); })(e); } finally { setBusy(null); }
   };
   const wait = async () => {
@@ -109,14 +113,20 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
       <span class="ow-grab" aria-hidden="true" />
       <div class="b">
         <div class="h">
-          <span aria-hidden="true" class="x"><Icon name="close" size={22} stroke={2.2} /></span>
+          <span aria-hidden="true" class={cx('x', (short || dearer) && 'warn')}><Icon name={short ? 'scales' : dearer ? 'tag' : 'close'} size={22} stroke={2.2} /></span>
           <span class="t">
             <span class="n">{l.name}</span>
-            <span class="mono q">{`${l.qty} ${unitWord(l.qty, size.unit)}${l.cost > 0 ? ` × ${fig(l.cost)}` : ' · no cost yet'}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
+            <span class="mono q">{short ? `${l.qty} more of ${of.asked}` : `${l.qty} ${unitWord(l.qty, size.unit)}${l.cost > 0 ? ` × ${fig(l.cost)}` : ' · no cost yet'}${x.supplier ? ` · ${x.supplier.name}` : ''}`}</span>
           </span>
-          <StateWord state={x.state} at={x.at} h={30} />
+          {short ? <StateWord state="newprice" word="Short" at={x.at} h={30} /> : <StateWord state={x.state} at={x.at} h={30} />}
         </div>
         <div><FromChip who={v.seller} no={o.id} /></div>
+        {short && x.supplier && (
+          <div class="ow-b-orders-has">
+            <span><b>{`${firstWord(x.supplier.name)} has`}</b><TheirApp word="Their app" at={l.outOf ? l.outOf.at : null} /></span>
+            <OfBar have={of.have} asked={of.asked} tone="good" />
+          </div>
+        )}
 
         {alt ? (
           <div class="ow-b-orders-way best">
@@ -128,7 +138,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
                   ? <span class="p"><span class="mono">{fig(alt.price.price)}</span><span class="age">{alt.days === 0 ? "on the list · today" : `on the list · ${alt.days} ${alt.days === 1 ? "day" : "days"}`}</span></span>
                   : <span class="ow-b-noprice">No price yet</span>}
               </span>
-              <RowAct icon={pick ? 'send' : 'swap'} word={pick ? 'Ask' : 'Switch'} busyWord={pick ? 'Asking' : 'Switching'} busy={busy === 'other'} label={`${pick ? 'Ask' : 'Switch to'} ${alt.supplier.name}${alt.price ? ` at ${fig(alt.price.price)}` : ', no price yet'}`} on={() => { void other(); }} />
+              <RowAct icon={pick ? 'send' : 'swap'} word={pick ? 'Ask' : short ? `Buy${n}` : 'Switch'} busyWord={pick ? 'Asking' : short ? 'Saving' : 'Switching'} busy={busy === 'other'} label={`${pick ? 'Ask' : short ? `Buy${n} from` : 'Switch to'} ${alt.supplier.name}${alt.price ? ` at ${fig(alt.price.price)}` : ', no price yet'}`} on={() => { void other(); }} />
             </div>
             {alt.price ? (
               <div class="pic" role="img" aria-label={coming ? `Cost ${fig(alt.price.price)}, price coming` : `Cost ${fig(alt.price.price)}, the client pays ${fig(l.sell)}`}>
@@ -175,7 +185,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
             <span class="s"><span aria-hidden="true" class="ow-b-orders-spin" />Sending</span>
           </div>
         )}
-        <Slide label="Slide to remove" onCommit={remove} state={busy === 'remove' ? 'sending' : undefined}
+        <Slide label={`Slide to remove${n}`} onCommit={remove} state={busy === 'remove' ? 'sending' : undefined}
           onHint={() => toast.show('Slide the red button across', { kind: 'warn' })}
           lock={only ? { icon: 'lock', label: 'Only line · use Client waits' } : undefined} />
       </div>

@@ -14,13 +14,15 @@ import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, Told } from '../parts/glyph.tsx';
 import { PhotoPick } from '../parts/photo.tsx';
+import { openQuestion, fixKind } from '../../../core/accounts/question.ts';
 import { Keys } from '../parts/plus.tsx';
 import { Loading } from '../shell/Gate.tsx';
-import { backTo, nav } from '../shell/nav.ts';
+import { nav } from '../shell/nav.ts';
 import { books, discard, held, now, tap, waitingFor } from '../shell/store.ts';
 import { Say, useHere } from '../parts/say.tsx';
 import { pad } from '../parts/when.ts';
-import { Amount, Clear, Foot, Line, Rows } from './parts.tsx';
+import { NotRight } from './NotRight.tsx';
+import { Amount, Clear, Foot, Line, Rows, SupplierHead } from './parts.tsx';
 import { countOf, dueWord, goodsLine, goodsWord, numberIn, paidWord, recordedToday, shortDay } from './rules.ts';
 
 const buyerOf = (b: AccountsBooks): string => { const m = b.members.find((x) => x.role === 'buyer'); return m ? firstWord(m.name) : 'The Buyer'; };
@@ -83,11 +85,7 @@ function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Elemen
       <button type="button" class="ow-a-bills-strip" tabIndex={-1} aria-hidden="true" onClick={() => nav.back()} />
       <div class="ow-a-bills-paperpage">
         <span class="grab" aria-hidden="true" />
-        <header class="ow-a-bills-sup">
-          <button type="button" class="ow-a-bills-round" aria-label={backTo.value} onClick={() => nav.back()}><Mark name="back" size={20} /></button>
-          <Tile letters={s ? s.initials : '?'} size={44} />
-          <span class="ow-a-bills-lt"><h1>{s ? s.name : 'Supplier'}</h1><small class="mono">{s ? [s.sells, s.termsDays != null ? `${s.termsDays} days to pay` : ''].filter(Boolean).join(' · ') : ''}</small></span>
-        </header>
+        <SupplierHead s={s} />
         {d && <div class="ow-a-bills-h2"><i /><h2>{owes ? 'They owe us' : 'Bill to record'}</h2><span class="mono">{v.toRecord.length}</span></div>}
         {d && made && !wait && (
           <>
@@ -138,6 +136,7 @@ function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Elemen
 }
 
 export function Supplier(p: { params: Record<string, unknown> }): JSX.Element {
-  const b = books.value;
+  const b = books.value, q = b && p.params.question != null ? openQuestion(b, p.params.question) : null;
+  if (b && q && fixKind(b, q)) return <NotRight b={b} q={q} />;
   return b ? <Page b={b} id={String(p.params.id || '')} delivery={String(p.params.delivery || '')} /> : <Loading />;
 }

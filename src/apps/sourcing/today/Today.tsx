@@ -51,13 +51,16 @@ function Folds(p: { list: { s: Section; n: number }[]; go: (s: Section) => void 
 
 export function Today(p: { params: Params }): JSX.Element {
   const b = books.value, n = now.value;
-  const [more, setMore] = useState(false);
+  const [more, setMore] = useState(typeof p.params.row === 'string');
   const top = useRef<HTMLHeadingElement>(null);
   const asked = isSection(p.params.section) ? p.params.section : null;
   useEffect(() => {
     // Clean-up opened from elsewhere: Today scrolled so On the move sits at the top (board Clean).
     if (asked === 'clean' && top.current) top.current.scrollIntoView({ block: 'start' });
-  }, [asked, !!b]);
+    // A push names its row (shell/pushes.ts): it is brought into view.
+    const row = typeof p.params.row === 'string' ? [...document.querySelectorAll<HTMLElement>('[data-row]')].find((x) => x.dataset.row === p.params.row) : null;
+    if (row) row.scrollIntoView({ block: 'center' });
+  }, [asked, p.params.row, !!b]);
   if (!b) return <main class="ow-s-today-main" aria-busy="true" />;
 
   const L = lists(b, n);

@@ -103,7 +103,7 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
       <div class={cx('ow-b-replies-pills', none && !p.error && 'two')}>
         {lead}
         {(!none || p.error) && pill('price', none ? 'Type price' : 'New price', 'soft')}
-        {pill('no', 'Not found', 'soft')}
+        {pill('no', 'Out', 'soft')}
       </div>
     </div>
   );

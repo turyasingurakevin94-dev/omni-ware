@@ -3,11 +3,11 @@
 /*
  * Builds one role's app from src/ (docs/spec/07-stack.md §3, §4, §6).
  *
- *   node tools/build-app.js sales            next/sales.html            the page: the shell, src/ui, src/core, Today
- *                                            next/sales-<tab>.js        Chats, Sell, Counter, Orders, Customers, one file each
- *                                            next/sales-sw.js           the service worker that keeps them all on the phone
- *                                            next/sales-demo.js         the demo (src/core/demo), loaded only on ?demo
- *                                            next/sales-parts.js        the parts gallery, only on ?demo&parts=…
+ *   node tools/build-app.js sales            sales.html            the page, at the root (switched, docs/rebuild.md): the shell, src/ui, src/core, Today
+ *                                            sales-<tab>.js        Chats, Sell, Counter, Orders, Customers, one file each
+ *                                            sales-sw.js           the service worker that keeps them all on the phone
+ *                                            sales-demo.js         the demo (src/core/demo), loaded only on ?demo
+ *                                            sales-parts.js        the parts gallery, only on ?demo&parts=…
  *   node tools/build-app.js buyer            buyer.html, buyer-demo.js  at the root: the Buyer is switched (docs/rebuild.md)
  *   node tools/build-app.js store            store.html, store-<area>.js (pack, in, shelf, out), store-demo.js
  *                                            at the root: the Store is switched (docs/rebuild.md)
@@ -55,9 +55,11 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600
 const BUILD_MARK = '__OW_BUILD_ID__';
 
 const ROLES = {
+  // Switched (docs/rebuild.md, 2026-12-29): built to the root; the old page is old/sales.html. vercel.json still answers
+  // next/sales* with these files: phones installed before the switch update from there.
   sales: {
     title: 'Sales', theme: '#16203C', manifest: '/manifest-sales.json', demo: 'src/core/demo/entry.ts', parts: 'src/ui/gallery/entry.tsx',
-    lazy: ['chats', 'sell', 'counter', 'orders', 'customers'], sw: 'src/apps/sales/sw.ts',
+    lazy: ['chats', 'sell', 'counter', 'orders', 'customers'], sw: 'src/apps/sales/sw.ts', dir: '',
   },
   // The Buyer app (docs/spec/04-screens-buyer.md): one page, no lazy tabs; the demo on ?demo.
   // Switched (docs/rebuild.md, 2026-11-11): built to the root, buyer.html and buyer-demo.js; the old page, old/buyer.html, was retired on 2026-12-24.

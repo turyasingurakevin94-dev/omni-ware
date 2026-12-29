@@ -33,18 +33,23 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     await ok(sb.storage.from('delivery-photos').upload(path, blob, { contentType: 'image/jpeg' }));
     return path;
   };
-  const ask = (kind: string, ref: string, payload: Row) => ok(sb.from('store_asks').insert({ shop_id: s.shopId, kind, ref, asked_by: s.userId, asked_by_name: s.name, payload }));
+  /** A row the phone named itself (core/store/keys.ts withId): sent again after a lost answer, it is already there, and that is a yes. */
+  const addOnce = async (table: string, id: string | undefined, row: Row): Promise<void> => {
+    try { await ok(sb.from(table).insert(id ? { id, ...row } : row)); } catch (e) { if (!(id && isDataError(e) && e.code === '23505')) throw e; }
+  };
+  const ask = (kind: string, ref: string, payload: Row, id?: string) => addOnce('store_asks', id, { shop_id: s.shopId, kind, ref, asked_by: s.userId, asked_by_name: s.name, payload });
   const trip = (id: string): Row => {
     const t = ((snap() || {}).trips || []).find((x: Row) => String(x.id) === String(id));
     if (!t) throw dataError('refused', 'That trip is gone', 'P0002');
     return t;
   };
   const count = async (c: CountSend): Promise<void> => {
-    const row: Row = { shop_id: s.shopId, aisle: c.aisle, counted_by: s.userId, counted_by_name: s.name, lines: c.lines, ...(c.missing.length ? { missing: c.missing } : {}) };
+    const row: Row = { shop_id: s.shopId, aisle: c.aisle, counted_by: s.userId, counted_by_name: s.name, lines: c.lines, ...(c.id ? { id: c.id } : {}), ...(c.missing.length ? { missing: c.missing } : {}) };
     try { await ok(sb.from('stock_counts').insert(row)); } catch (e) {
       // 0161: one waiting count per place; this one replaces it (store.html:2585).
       if (!(isDataError(e) && e.code === '23505')) throw e;
       const place = countPlace(c.aisle, c.lines.map((l) => l.key)), open = place ? await readWaitingCount(sb, s, place) : null;
+      if (c.id && (!open || open.id === c.id)) return; // this very count, sent already
       if (!open) throw e;
       await replace(open.id, c);
     }
@@ -85,15 +90,15 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     notOnList: async (x: Extra) => {
       const photo = x.newItem && x.photo ? await upload(x.photo, 'extras') : null;
       await ask('extra', x.tripId, { tripId: x.tripId, supplierId: x.supplierId, key: x.key, productId: x.productId, variantIdx: x.variantIdx, name: x.name, qty: x.qty, unit: x.unit, why: x.why,
-        ...(x.newItem ? { newItem: true, photo } : {}) });
+        ...(x.newItem ? { newItem: true, photo } : {}) }, x.id);
     },
     /** W16 store.html:2496 sendRestock. */
-    restock: (r: Restock) => ask('restock', r.key, { key: r.key, productId: r.productId, variantIdx: r.variantIdx, name: r.name, qty: r.qty, unit: r.unit, when: r.when, shortFor: r.shortFor }).then(() => undefined),
+    restock: (r: Restock) => ask('restock', r.key, { key: r.key, productId: r.productId, variantIdx: r.variantIdx, name: r.name, qty: r.qty, unit: r.unit, when: r.when, shortFor: r.shortFor }, r.id).then(() => undefined),
     /** W17 store.html:2509 sendReport. */
     reportLoss: async (r: Loss) => {
       const photo = r.photo ? await upload(r.photo, 'reports') : null;
-      await ok(sb.from('stock_reports').insert({ shop_id: s.shopId, key: r.key, product_id: r.productId, variant_idx: r.variantIdx == null ? null : String(r.variantIdx),
-        name: r.name, qty: r.qty, why: r.why, photo_path: photo, note: r.note || null, reported_by: s.userId, reported_by_name: s.name }));
+      await addOnce('stock_reports', r.id, { shop_id: s.shopId, key: r.key, product_id: r.productId, variant_idx: r.variantIdx == null ? null : String(r.variantIdx),
+        name: r.name, qty: r.qty, why: r.why, photo_path: photo, note: r.note || null, reported_by: s.userId, reported_by_name: s.name });
     },
     /**
      * W18 store.html:2528 sendReturn: the database prices it; the photo path rides in the note (data D11).
@@ -121,7 +126,7 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     replaceCount: (oldId: string, c: CountSend) => replace(oldId, c).then(() => undefined),
     /** W22 store.html:6223: the ask, then each half-packed order to the colleague. */
     passYard: async (p: PassYard) => {
-      await ask('handover', p.toUserId || p.toStaffId, { toStaffId: p.toStaffId, toUserId: p.toUserId, toName: p.toName, orders: p.orders, waiting: p.waiting, bays: p.bays });
+      await ask('handover', p.toUserId || p.toStaffId, { toStaffId: p.toStaffId, toUserId: p.toUserId, toName: p.toName, orders: p.orders, waiting: p.waiting, bays: p.bays }, p.id);
       for (const id of p.orders) await changeOrder(sb, s, id, null, (q) => { if (q.status !== 'preparing' || q.pickingStatus === 'done') return false; q.assignedWorkerId = p.toStaffId; return true; });
     },
     /** W22a store.html:6245. */

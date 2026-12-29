@@ -9,11 +9,11 @@
  *   sellersOf(b, os)    the salespeople behind some orders, by display name, once each
  *   waitingOn(b, now)   who Denis waits on when nothing waits on him: Ruth (a price), the suppliers asked
  *   tripReady(b, now)   the trip is Denis's next move: something found, nothing left to ask, no trip running
- *   calm(b, now)        nothing waits on Denis (nothing to ask, no Not found line, no late reply, no trip to start or running)
+ *   calm(b, now)        nothing waits on Denis (nothing to ask, no Not found line, no new price, nothing Not right, no late reply, no trip to start or running)
  */
 import { clock } from '../../../core/time.ts';
 import type { Member, Ms } from '../../../core/types.ts';
-import { askGroups, lineRefs, replyRows, tiles } from '../../../core/buyer/rules.ts';
+import { askGroups, lineRefs, replyRows, tiles, toExplain } from '../../../core/buyer/rules.ts';
 import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
 
 export function hm(ms: Ms): string {
@@ -82,5 +82,5 @@ export function tripReady(b: BuyerBooks, now: Ms): boolean {
 
 /** Nothing waits on Denis: nothing to ask, no late reply, nothing found to buy, no trip running. */
 export function calm(b: BuyerBooks, now: Ms): boolean {
-  return askGroups(b, now).length === 0 && !lineRefs(b).some((r) => r.state === 'notfound' || r.state === 'nosupplier') && !replyRows(b, now).some((g) => g.late) && tiles(b, now).found === 0 && !tripRunning(b);
+  return toExplain(b).length === 0 && askGroups(b, now).length === 0 && !lineRefs(b).some((r) => r.state === 'notfound' || r.state === 'nosupplier' || r.state === 'newprice') && !(b.questions || []).length && !replyRows(b, now).some((g) => g.late) && tiles(b, now).found === 0 && !tripRunning(b);
 }

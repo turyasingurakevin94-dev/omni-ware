@@ -14,6 +14,7 @@
  */
 import { otherSize, sameItem } from '../../../core/buyer/noprice.ts';
 import { LATE_MS, lineState, readyForBuying, WORD } from '../../../core/buyer/rules.ts';
+import { outBy } from '../../../core/buyer/said.ts';
 import type { BLine, BOrder, BuyerBooks, LineState, ListPrice, Supplier } from '../../../core/buyer/types.ts';
 import { clock } from '../../../core/time.ts';
 import type { Member, Ms, UGX } from '../../../core/types.ts';
@@ -23,27 +24,27 @@ export const hm = (ms: Ms): string => clock(ms).padStart(5, '0');
 
 /** A line's colour in a strip, on light and on navy. */
 export const STRIP: Record<LineState, string> = {
-  toask: '#C9C4BA', asked: '#95530C', found: '#0F6B43', notfound: '#8E2A22', priceup: '#3A3F9B', nosupplier: '#F5B26B',
+  toask: '#C9C4BA', asked: '#95530C', newprice: '#95530C', found: '#0F6B43', notfound: '#8E2A22', priceup: '#3A3F9B', nosupplier: '#F5B26B',
   clientwaits: '#7A4A02', removed: '#E6E3DD', ontrip: '#16203C', short: '#95530C', in: '#0F6B43',
 };
 export const STRIP_NAVY: Record<LineState, string> = {
-  toask: 'rgba(255,255,255,.22)', asked: '#F5B26B', found: '#6FDCB0', notfound: '#F7A196', priceup: '#E4E6FA', nosupplier: '#F5B26B',
+  toask: 'rgba(255,255,255,.22)', asked: '#F5B26B', newprice: '#F5B26B', found: '#6FDCB0', notfound: '#F7A196', priceup: '#E4E6FA', nosupplier: '#F5B26B',
   clientwaits: '#F5B26B', removed: 'rgba(255,255,255,.12)', ontrip: '#B3BCD2', short: '#F5B26B', in: '#6FDCB0',
 };
 /** A state word's soft pill: background, ink. */
 export const PILL: Record<LineState, [string, string]> = {
-  toask: ['#F1EEE8', '#5F6980'], asked: ['#FDEEE1', '#7A4A02'], found: ['#E4F4EA', '#0F6B43'], notfound: ['#FBE5E2', '#8E2A22'],
+  toask: ['#F1EEE8', '#5F6980'], asked: ['#FDEEE1', '#7A4A02'], newprice: ['#FDEEE1', '#7A4A02'], found: ['#E4F4EA', '#0F6B43'], notfound: ['#FBE5E2', '#8E2A22'],
   priceup: ['#FDEEE1', '#7A4A02'], nosupplier: ['#FDEEE1', '#7A4A02'], clientwaits: ['#FDEEE1', '#7A4A02'], removed: ['#F1EEE8', '#5F6980'],
   ontrip: ['#E8EBF0', '#16203C'], short: ['#FDEEE1', '#7A4A02'], in: ['#E4F4EA', '#0F6B43'],
 };
 /** The ink a state word is written in on white (the list row's word, "Grace sees"). */
 export const INK: Record<LineState, string> = {
-  toask: '#7A4A02', asked: '#95530C', found: '#0F6B43', notfound: '#8E2A22', priceup: '#7A4A02', nosupplier: '#7A4A02',
+  toask: '#7A4A02', asked: '#95530C', newprice: '#7A4A02', found: '#0F6B43', notfound: '#8E2A22', priceup: '#7A4A02', nosupplier: '#7A4A02',
   clientwaits: '#7A4A02', removed: '#5F6980', ontrip: '#16203C', short: '#95530C', in: '#0F6B43',
 };
 
 /** Which word an order's row shows: the one that needs someone most. */
-const RANK: LineState[] = ['notfound', 'nosupplier', 'priceup', 'toask', 'asked', 'clientwaits', 'short', 'ontrip', 'found', 'in', 'removed'];
+const RANK: LineState[] = ['notfound', 'nosupplier', 'newprice', 'priceup', 'toask', 'asked', 'clientwaits', 'short', 'ontrip', 'found', 'in', 'removed'];
 
 export type Filter = 'all' | 'toask' | 'asked' | 'notfound' | 'needs' | 'ruth' | 'hold';
 export const FILTERS: { id: Filter; word: string; state: LineState | null; dot: string | null }[] = [
@@ -116,6 +117,7 @@ export interface OrderView {
 function lineAt(o: BOrder, l: BLine, st: LineState): string | null {
   if (st === 'priceup' && l.repricedAt) return hm(l.repricedAt);
   const c = l.supplierId ? o.confirms[l.supplierId] : null;
+  if (!l.supplierId && l.outOf && st === 'notfound') return hm(l.outOf.at);
   if (!c) return null;
   if (st === 'asked') return c.askedAt ? hm(c.askedAt) : null;
   if (c.answeredAt) return hm(c.answeredAt);
@@ -125,7 +127,7 @@ function lineAt(o: BOrder, l: BLine, st: LineState): string | null {
 export function orderView(o: BOrder, b: BuyerBooks, now: Ms): OrderView {
   const lines = o.lines.map((line): LineView => {
     const state = lineState(o, line, b.trip);
-    return { line, state, at: lineAt(o, line, state), supplier: b.suppliers.find((s) => s.id === line.supplierId) || null, total: line.cost * line.qty };
+    return { line, state, at: lineAt(o, line, state), supplier: b.suppliers.find((s) => s.id === (line.supplierId || outBy(line))) || null, total: line.cost * line.qty };
   });
   const live = lines.filter((x) => x.state !== 'removed');
   const top = [...live].sort((x, y) => RANK.indexOf(x.state) - RANK.indexOf(y.state))[0] || null;
@@ -154,7 +156,7 @@ export function byNeed(vs: OrderView[]): OrderView[] {
 }
 
 /** Every line, grouped by state so the strip reads as a count: Asked, Found, Not found, Ruth decides, the rest. */
-const STRIP_ORDER: LineState[] = ['toask', 'nosupplier', 'asked', 'found', 'notfound', 'priceup', 'clientwaits', 'ontrip', 'short', 'in', 'removed'];
+const STRIP_ORDER: LineState[] = ['toask', 'nosupplier', 'asked', 'newprice', 'found', 'notfound', 'priceup', 'clientwaits', 'ontrip', 'short', 'in', 'removed'];
 export function byState(states: LineState[]): LineState[] {
   return [...states].sort((x, y) => STRIP_ORDER.indexOf(x) - STRIP_ORDER.indexOf(y));
 }
@@ -174,10 +176,13 @@ export function matches(v: OrderView, f: Filter): boolean {
 export function lineSees(o: BOrder, state: LineState): string {
   if (o.cancelled) return 'Cancelled';
   const h = holdOf(o);
-  return h ? h.word : WORD[state];
+  // A new price the Buyer has not taken is his to settle: Sales sees Asked, as its own order page does.
+  return h ? h.word : WORD[state === 'newprice' ? 'asked' : state];
 }
 
 const same = sameItem;
+/** Whose line it is, or whose it was until they said they are out of it: never offered it again. */
+const whose = (l: BLine): string | null => l.supplierId || outBy(l);
 
 /** The list price a line's own supplier has for it (the "list 41,000 · 34 days" under a price). */
 export function listPrice(b: BuyerBooks, l: BLine, supplierId: string): ListPrice | null {
@@ -195,12 +200,12 @@ export interface Alt { price: ListPrice | null; supplier: Supplier; days: number
  * with no price (R3NoPrice: another size's price is never shown as this one's). null when nobody sells the item.
  */
 export function nextSupplier(b: BuyerBooks, l: BLine, now: Ms): Alt | null {
-  const rows = b.prices.filter((p) => same(p, l) && p.supplierId !== l.supplierId)
+  const rows = b.prices.filter((p) => same(p, l) && p.supplierId !== whose(l))
     .map((price) => ({ price, supplier: b.suppliers.find((s) => s.id === price.supplierId) as Supplier, days: Math.max(0, Math.floor((now - price.at) / 86400000)) }))
     .filter((x) => !!x.supplier)
     .sort((x, y) => x.price.price - y.price.price || often(y.supplier) - often(x.supplier));
   if (rows.length) return rows[0];
-  const kin = b.prices.filter((p) => otherSize(p, l) && p.supplierId !== l.supplierId).map((p) => b.suppliers.find((s) => s.id === p.supplierId)).filter((s): s is Supplier => !!s)
+  const kin = b.prices.filter((p) => otherSize(p, l) && p.supplierId !== whose(l)).map((p) => b.suppliers.find((s) => s.id === p.supplierId)).filter((s): s is Supplier => !!s)
     .sort((x, y) => often(y) - often(x));
   return kin.length ? { price: null, supplier: kin[0], days: 0 } : null;
 }
@@ -211,7 +216,7 @@ export interface SwitchRow { price: ListPrice; supplier: Supplier; same: boolean
 export function switchOptions(b: BuyerBooks, l: BLine, q: string): SwitchRow[] {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   return b.prices
-    .filter((p) => !(same(p, l) && p.supplierId === l.supplierId))
+    .filter((p) => !(same(p, l) && p.supplierId === whose(l)))
     .filter((p) => words.every((w) => p.item.toLowerCase().includes(w)))
     .map((price) => ({ price, supplier: b.suppliers.find((s) => s.id === price.supplierId) as Supplier }))
     .filter((x) => !!x.supplier)

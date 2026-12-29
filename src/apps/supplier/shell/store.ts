@@ -8,7 +8,8 @@
  *
  *   phase    starting → open (an invite link) | pin → ready
  *   day      the day as the server last sent it, with what was just said already in it (ahead.ts). null: loading
- *   drafts   what they have set on an ask but not sent: the Today card and the opened ask show the same figures
+ *   drafts   what they have set on an ask but not sent: the Today card and the opened ask show the same figures,
+ *            and a reload brings them back (drafts.ts)
  */
 import { computed, signal } from '@preact/signals';
 import { HeldLeft } from '../../../core/held.ts';
@@ -17,10 +18,11 @@ import { keepShopName } from '../../../core/shop-name.ts';
 import { ahead } from '../../../core/supplier/ahead.ts';
 import { Answers, scopeOf, type SaidNow } from '../../../core/supplier/hold.ts';
 import type { SupplierDemo } from '../../../core/supplier/demo/index.ts';
-import { askDrafts, hears, names, priceDrafts, type Drafts } from '../../../core/supplier/rules.ts';
+import { askDrafts, hears, names, needsReady, priceDrafts, type Drafts, type ReadyDraft } from '../../../core/supplier/rules.ts';
 import type { SupplierSource } from '../../../core/supplier/source.ts';
 import type { Ask, Invite, Known, PriceAsk, Say, SupplierDay, SupplierSession } from '../../../core/supplier/types.ts';
 import { dataError, isDataError } from '../../../core/datasource.ts';
+import { onlyAsked, readDrafts, writeDrafts, type Kept } from './drafts.ts';
 
 declare global {
   interface Window { owSupplierDemo?: { supplierDemo: (search: string) => SupplierDemo } }
@@ -68,6 +70,7 @@ function loadDemo(): Promise<SupplierSource> {
 /* ---- the day ---- */
 function took(d: SupplierDay): void {
   read.value = d;
+  keepSet(onlyAsked(set.peek(), [...[d.ask, d.priceAsk].flatMap((a) => (a ? [a.ref] : [])), ...(needsReady(d.pickup) ? [readyRef(d.pickup.id)] : [])]));
   readError.value = null; online.value = true; readOkAt = src().now(); now.value = src().now();
   keepShopName(d.shop.name);
 }
@@ -91,6 +94,7 @@ export const outboxFor = (s: SupplierSession): OutboxStore => (isDemo || typeof 
 let timers = false;
 async function ready(s: SupplierSession): Promise<void> {
   session.value = s;
+  set.value = readDrafts(draftStore(), boxName(s));
   read.value = src().kept();
   if (read.value) phase.value = 'ready'; // the kept day at once, the new one behind it (§6)
   answers = new Answers({ send: (x) => src().say(x), store: outboxFor(s), left: isDemo ? null : new HeldLeft('supplier', boxName(s)), now: () => src().now(), readsOk: () => src().now() - readOkAt < 120000 });
@@ -101,7 +105,12 @@ async function ready(s: SupplierSession): Promise<void> {
     // Not asked any more, or changed (S10): show the day as it is now, once for each.
     l.filter((x) => x.state === 'refused' && x.code && !told.has(x.key)).forEach((x) => { told.add(x.key); void refresh(); });
   });
-  answers.onSent((d, x) => { took(d); wentNow.value = x; });
+  answers.onSent((d, x) => {
+    // Sent: the ask says it now, and asked again starts at Yes.
+    const ref = x.say.kind === 'answer' || x.say.kind === 'prices' ? x.say.ref : '';
+    keepSet(onlyAsked(set.peek(), Object.keys(set.peek()).filter((k) => k !== ref)));
+    took(d); wentNow.value = x;
+  });
   await refresh();
   if (!session.value) return;
   phase.value = 'ready';
@@ -140,10 +149,20 @@ export async function drop(key: string): Promise<void> { if (answers) await answ
 export const saidOn = (scope: string): SaidNow | null => [...said.value].reverse().find((x) => scopeOf(x.say) === scope) || null;
 
 /* ---- drafts ---- */
-const set = signal<Record<string, Drafts>>({});
+const set = signal<Kept>({});
+const draftStore = (): Storage | null => { try { return isDemo ? null : localStorage; } catch (_e) { return null; } };
+function keepSet(v: Kept): void {
+  if (v === set.peek()) return;
+  set.value = v;
+  if (session.peek()) writeDrafts(draftStore(), boxName(session.peek() as SupplierSession), v);
+}
 /** What they have set on this ask so far; every line starts at Yes, or Same. */
 export const draftsOf = (a: Ask | PriceAsk): Drafts => set.value[a.ref] || ('overDays' in a ? priceDrafts(a) : askDrafts(a));
-export function setDraft(a: Ask | PriceAsk, line: string, d: Drafts[string]): void { set.value = { ...set.peek(), [a.ref]: { ...draftsOf(a), [line]: d } }; }
+export function setDraft(a: Ask | PriceAsk, line: string, d: Drafts[string]): void { keepSet({ ...set.peek(), [a.ref]: { ...draftsOf(a), [line]: d } }); }
+/** How many are ready, set and not sent: kept the same way, by pickup. */
+const readyRef = (id: string): string => `pickup:${id}`;
+export const readySet = (id: string): ReadyDraft | null => { const x = set.value[readyRef(id)]; return x ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, v.have])) : null; };
+export function setReady(id: string, r: ReadyDraft): void { keepSet({ ...set.peek(), [readyRef(id)]: Object.fromEntries(Object.entries(r).map(([k, have]) => [k, { have, price: null, out: !have }])) }); }
 
 /* ---- signing in ---- */
 export const invite = signal<Invite | null>(null);
@@ -178,7 +197,7 @@ export async function signOut(): Promise<boolean> {
   if (answers) { await answers.leave(); await answers.flush(); if (answers.unsent) return false; }
   await src().signOut();
   phone.value = src().phone();
-  set.value = {};
+  keepSet({});
   signedOutHere();
   return true;
 }

@@ -10,7 +10,7 @@ import type { PayLine } from '../../../core/accounts/source.ts';
 import { ACCOUNT_WORD, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
-import { Slide } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { AccountLine, AccountTiles } from '../parts/hand.tsx';
 import { BillRow } from '../parts/owe.tsx';
@@ -88,7 +88,7 @@ export function PayDock(p: { b: AccountsBooks; items: PayItem[]; inSheet?: boole
           <AccountTiles v={have} on={accountOf(pick)} onPick={(a) => { if (a) accounts.value = { ...accounts.value, [pick.key]: a }; picking.value = null; }} />
         </div>
       ) : <div class="ow-a-bills-accts">{used.map((a) => <AccountLine key={a} account={a} was={have[a]} now={have[a] - plan.out[a]} />)}</div>}
-      <Slide sendWord="Sending" label={failed.value ? 'Try again' : `Pay ${fig(plan.total)}`} state={sending.value.length ? 'sending' : 'ready'} onCommit={pay}
+      <MoneySlide sendWord="Sending" label={failed.value ? 'Try again' : `Pay ${fig(plan.total)}`} state={sending.value.length ? 'sending' : 'ready'} onCommit={pay}
         lock={!on.length ? { icon: 'lock', label: 'Tick a bill' } : low ? { icon: 'lock', label: `${ACCOUNT_WORD[low]} short · ${fig(plan.out[low] - have[low])}`, amber: true } : undefined}
         onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
     </Foot>

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * What a review of 0202 found (29 Dec 2026), each with its own check, on a database holding every migration: two people
+ * What a review of 0203 found (29 Dec 2026), each with its own check, on a database holding every migration: two people
  * at one moment, a line in the way, a year's log, what a delete takes with it, and who may ask. The day itself is
  * owner-day-db.test.js; the sign-in link is owner-link.test.js.
  *
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const { createReporter } = require('./_extract');
 
-const t = createReporter('The owner’s faults on a real database (0202)');
+const t = createReporter('The owner’s faults on a real database (0203)');
 const conn = process.env.OW_PG;
 if (!conn) {
   console.log('skip   - OW_PG is not set, so the faults are not tried on a database (see the header of this file)');
@@ -263,7 +263,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const ms = Number(process.hrtime.bigint() - from) / 1e6;
     t.check(ms < 700, `two orders at once never wait for each other (${Math.round(ms)} ms)`);
     await held;
-    same(await j(`select json_build_array((select count(*) from pg_trigger where tgname = 'saved_quotes_ow_owner_gone'), (select count(*) from pg_proc where proname in ('saved_quotes_ow_owner_gone', 'ow_order_names')))`), [0, 0], 'nothing of 0202 stands in front of an order');
+    same(await j(`select json_build_array((select count(*) from pg_trigger where tgname = 'saved_quotes_ow_owner_gone'), (select count(*) from pg_proc where proname in ('saved_quotes_ow_owner_gone', 'ow_order_names')))`), [0, 0], 'nothing of 0203 stands in front of an order');
   });
 
   /* ==== Another shop's owner, and a yard worker, at every new function ==== */
@@ -278,7 +278,7 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
     same(got, calls.map(() => '42501'), `${name} is refused by all ${calls.length}`);
   }
   same(await j(`select json_build_array((select count(*) from decision_log), (select count(*) from staff), (select count(*) from customers))`), seen, 'and nothing was written');
-  const ours = [...new Set([...fs.readFileSync(mig('0202_owner_app.sql'), 'utf8').matchAll(/^create or replace function (\w+)\(/gm)].map((m) => m[1]))].filter((n) => !calls.some((c) => c.startsWith(n + '(')));
+  const ours = [...new Set([...fs.readFileSync(mig('0203_owner_app.sql'), 'utf8').matchAll(/^create or replace function (\w+)\(/gm)].map((m) => m[1]))].filter((n) => !calls.some((c) => c.startsWith(n + '(')));
   const fresh = ours.filter((n) => !spawnSync('grep', ['-rlE', `function (public\\.)?${n}\\(`, path.dirname(mig('x'))], { encoding: 'utf8' }).stdout.trim().split('\n').some((f) => !f.includes('0202_')));
   // ow_log_is_mine: the reading policy of decision_log asks it, so a phone must be able to; it only says whether a line answers one's own.
   same(await j(`select coalesce(json_agg(p.proname), '[]') from pg_proc p where p.proname <> 'ow_log_is_mine' and p.pronamespace = 'public'::regnamespace and p.proname in (${fresh.map(lit)}) and (has_function_privilege('authenticated', p.oid, 'execute') or has_function_privilege('anon', p.oid, 'execute'))`), [], `the ${fresh.length} inside ones can’t be called from a phone at all`);
@@ -307,9 +307,9 @@ const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
     const run = (f) => spawnSync('psql', [`${conn} dbname=${DB}`, '-qAt', '-v', 'ON_ERROR_STOP=1', '-f', mig(f)], { encoding: 'utf8' }).status;
     const two127 = fs.readdirSync(path.dirname(mig('x'))).find((f) => f.startsWith('0127_'));
     const count = () => j(`select json_agg(n order by proname) from (select proname, count(*) as n from pg_proc where proname in ('owner_step_in', 'owner_set_task', 'owner_set_preset') group by proname) x`);
-    const head = fs.readFileSync(mig('0202_owner_app.sql'), 'utf8').split('\nbegin;')[0].slice(0, 9000);
+    const head = fs.readFileSync(mig('0203_owner_app.sql'), 'utf8').split('\nbegin;')[0].slice(0, 9000);
     t.check(/DO NOT RUN 0127 AGAIN/.test(head), 'the header warns against running 0127 after this');
-    same([run(two127), await count(), run('0202_owner_app.sql'), await count()], [0, [2, 2, 2], 0, [1, 1, 1]], 'and what it says is so: 0127 brings the old three back, this file takes them away again');
+    same([run(two127), await count(), run('0203_owner_app.sql'), await count()], [0, [2, 2, 2], 0, [1, 1, 1]], 'and what it says is so: 0127 brings the old three back, this file takes them away again');
   });
 
   one.end(); two.end();

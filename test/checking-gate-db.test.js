@@ -38,7 +38,7 @@ const sql = raw.replace(/--[^\n]*/g, '');
   t.check(/when coalesce\(ow_num\(p_presets -> 'creditHold' ->> 'days'\), 0\) > 0/.test(sql) && /else 21 end/.test(sql), 'hold days: presets.creditHold.days, 21 when unset');
   // The Buyer app's rules it copies, as they stand.
   // The Buyer app's: the new app's (src/core/buyer/supabase/order.ts), since old/buyer.html went on 2026-12-24.
-  const buyer = read('src/core/buyer/supabase/order.ts'), sales = read('sales.html');
+  const buyer = read('src/core/buyer/supabase/order.ts'), sales = read('old/sales.html');
   t.check(/const termOf = \(it: Row, price: unknown\): string => \[it\.productId, it\.variantIdx == null \? '' : it\.variantIdx, Number\(it\.qty\) \|\| 0, Math\.round\(Number\(price\) \|\| 0\)\]\.join\(':'\);/.test(buyer)
     && /\.map\(\(it\) => termOf\(it, it\.price\)\)\.join\('\|'\)/.test(buyer), 'the Buyer app\'s supplier terms are the shape ow_supplier_terms writes');
   t.check(/const noneOpen = \(q: Q\): Row\[\] => \(q\.items \|\| \[\]\)\.filter\(\(it: Row\) => it && !it\.supplierId && !it\.clientWaits\);/.test(buyer), 'the Buyer app\'s noneOpen is the unsourced rule');

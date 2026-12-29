@@ -1,6 +1,6 @@
 # Omni-Ware Sales — the phone app
 
-The sales desk for Android. It is the new Sales app — `next/sales.html` and its
+The sales desk for Android. It is the new Sales app — `sales.html` and its
 tab files, built from `src/apps/sales` by `npm run build:sales`
 (`docs/spec/07-stack.md` §4) — inside a native shell built with Capacitor 8,
 the same shell the agent app uses (`apps/agent`), with its own app id:
@@ -9,10 +9,10 @@ the same shell the agent app uses (`apps/agent`), with its own app id:
 ## Build
 
 ```sh
-npm run build:sales    # at the repo root: next/ from src/ (committed)
+npm run build:sales    # at the repo root: the root's sales files from src/ (committed)
 cd apps/sales
 npm ci
-npm run build          # www/ from ../../next/ (never edit www/ by hand)
+npm run build          # www/ from ../../ (never edit www/ by hand)
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
@@ -24,7 +24,7 @@ without a login), and `bundle.json`. The build fails if a swap misses, a CDN
 link is left, a named file is missing or of another build, or the page has no
 native layer.
 
-Every push to `main` that touches `next/`, `src/` or `apps/sales/` is built by
+Every push to `main` that touches `sales*` at the root, `src/` or `apps/sales/` is built by
 `.github/workflows/build-sales-app.yml`, which hands back an installable debug
 APK under the run's **Artifacts**. To try a branch first, run that workflow by
 hand on it (**Run workflow**).

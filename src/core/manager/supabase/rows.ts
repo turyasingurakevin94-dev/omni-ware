@@ -91,7 +91,7 @@ function lineOfQ(x: Ctx, q: Q, o: Order, it: Row, idx: number): MLine {
     // A line typed at 0 is 0 (a given-away line, or one waiting for its why), never the shop's price.
     price: atZero(it) ? 0 : l.price, shopPrice: l.shopPrice, markup: it.productId ? markupOf(x.pb, String(it.productId), vi) : null,
     supplierId: sid, supplierName: x.supplier(sid),
-    buying: up ? 'up' : conf.state === 'confirmed' ? 'found' : conf.state === 'problem' ? 'notfound' : null,
+    buying: up ? 'up' : conf.state === 'confirmed' ? 'found' : conf.state === 'problem' || (!sid && it.outOf && !it.clientWaits) ? 'notfound' : null,
     packed: it.pickStatus === 'short' ? Math.max(0, num(it.pickedQty)) : null,
     givenAway: it.givenAway && it.givenAway.why ? String(it.givenAway.why) : null,
     productId: it.productId ? String(it.productId) : null,

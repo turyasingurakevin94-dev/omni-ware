@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Sales app end to end: every main flow on next/sales.html?demo, from Today, by real taps
+ * The Sales app end to end: every main flow on sales.html?demo, from Today, by real taps
  * (a slide is a real drag), at 360 × 800, with zero console errors.
  *
  *   npm run e2e:sales                      (after npm run build:sales)

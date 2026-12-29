@@ -66,6 +66,7 @@ i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { backgro
 .ax-day i.open::after, .ax-day i.now::after { content: ''; width: 8px; height: 8px; box-sizing: border-box; border-radius: 9px; } .ax-day i.open::after { background: var(--amber-on-navy); } .ax-day i.now::after { border: 2px solid var(--on-navy); }
 .ax-day.on { background: #FFFFFF; color: var(--navy); } .ax-day.on span { color: var(--ink-soft); } .ax-day.on i { color: var(--good); } .ax-day.on i.open::after { background: var(--warn); } .ax-day.on i.now::after { border-color: var(--ink-soft); }
 .ax-day:disabled { opacity: .5; }
+.ax-day.step { flex: 0 1 44px; background: none; color: var(--on-navy); } .ax-day.step:active { background: rgba(255,255,255,.14); }
 .ax-hours { display: flex; } .ax-hours > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; } .ax-hours i { width: 100%; height: 38px; box-sizing: border-box; display: flex; justify-content: center; }
 .ax-hours .in { align-items: flex-end; padding-bottom: 2px; border-bottom: 1px solid var(--dash); } .ax-hours .out { padding-top: 2px; } .ax-hours b { width: 72%; }
 .ax-hours .in b { border-radius: 4px 4px 0 0; background: var(--good); } .ax-hours .out b { border-radius: 0 0 4px 4px; background: var(--navy); } .ax-hours small { height: 14px; font-size: 12px; line-height: 14px; font-weight: 500; color: var(--ink-faint); }
@@ -85,7 +86,7 @@ i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { backgro
 .ax-tick { flex: none; width: 44px; height: 44px; margin: 0 -4px 0 -10px !important; padding: 0; background: none; display: flex; align-items: center; justify-content: center; }
 .ax-tick span { width: 26px; height: 26px; border-radius: 8px; box-shadow: inset 0 0 0 2px var(--dash); color: transparent; display: flex; align-items: center; justify-content: center; } .ax-tick.on span { background: var(--navy); box-shadow: none; color: #FFFFFF; }
 .ax-bill-t, .ax-bill-v { min-height: 48px; padding: 0; background: none; color: var(--ink); display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-.ax-bill-t { flex: 1; min-width: 0; } .ax-bill-t b, .ax-bill-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; } .ax-bill-t b { font-size: 15px; font-weight: 700; } .ax-bill-t small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ax-bill-t em { font-style: normal; font-weight: 700; color: var(--warn); }
+.ax-bill-t { flex: 1; min-width: 0; } .ax-bill-t { padding: 6px 0 !important; text-align: left; } .ax-bill-t b, .ax-bill-t small { overflow-wrap: anywhere; max-width: 100%; } .ax-bill-t b { font-size: 15px; font-weight: 700; } .ax-bill-t small { font-size: 12px; font-weight: 500; color: var(--ink-faint); } .ax-bill-t em { font-style: normal; font-weight: 700; color: var(--warn); }
 .ax-bill-v { flex: none; min-width: 44px; align-items: flex-end; } .ax-bill-v b { font-size: 16px; font-weight: 600; } .ax-bill-v small { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 
 /* The + */
@@ -115,3 +116,7 @@ button.ax-kind.on { background: var(--navy); border-color: var(--navy); color: #
 .ow-dock > .ax-say { order: -1; }
 .ax-say > svg { flex: none; } .ax-say > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; } .ax-say b { font-size: 14px; font-weight: 700; } .ax-say small { font-size: 12px; font-weight: 600; } .ax-say em { flex: none; font-size: 13px; font-style: normal; font-weight: 600; }
 .ax-say button { flex: none; height: 44px; padding: 0 16px; border: 1.5px solid var(--navy); border-radius: 999px; background: #FFFFFF; color: var(--ink); font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* A slide that books money, on a day already closed */
+.ax-shut { display: flex; align-items: center; gap: 8px; } .ax-shut > :first-child { flex: 1; min-width: 0; }
+.ax-shut > button:last-child { flex: none; height: 56px; padding: 0 18px; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--navy); font-family: inherit; font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; } .ax-shut > button:last-child:active { background: #DDE2EE; }

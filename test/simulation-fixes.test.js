@@ -63,7 +63,7 @@ async function main() {
   const sw = read('src/apps/sales/sw.ts');
   t.check(/addAll\([\s\S]{0,200}\.then\(\(\) => sw\.skipWaiting\(\)\)/.test(sw), 'the worker takes over only after all its files are on the phone');
   const store = {}; let reloads = 0;
-  global.window = { owSalesBuild: 'aaa' }; global.location = { pathname: '/next/sales.html', reload() { reloads += 1; } };
+  global.window = { owSalesBuild: 'aaa' }; global.location = { pathname: '/sales.html', reload() { reloads += 1; } };
   global.sessionStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const C = load("export { reloadOnce } from './src/core/chunks.ts';");
   const other = new Error('The orders file is from another build');

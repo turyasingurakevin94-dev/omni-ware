@@ -1,7 +1,7 @@
 /*
- * The log off the books: 0202's acts as they come (owner_log_days, §1), and before it the lines of decision_log, grouped
+ * The log off the books: 0203's acts as they come (owner_log_days, §1), and before it the lines of decision_log, grouped
  * into acts as §4 says. The words of an older line are the agreed ones (handover.md §1); what stands out is the
- * database's to say, so before 0202 only what is always a policy change does.
+ * database's to say, so before 0203 only what is always a policy change does.
  */
 import { orderNo } from '../../names.ts';
 import { whole } from '../../money.ts';
@@ -49,7 +49,7 @@ const refOf = (ref: Row): ActRef => {
 };
 export const logOf = (r: Row): Log => ({ days: (r.days || []).map((d: Row) => ({ day: str(d.day).slice(0, 10), decided: Number(d.decided) || 0, standsOut: Number(d.standsOut) || 0 })), acts: (r.acts || []).map(actOf) });
 
-/* ---- before 0202 ---- */
+/* ---- before 0203 ---- */
 
 /** task → kind and word. Where one task has several words, the line's own sentence says which. */
 function kindOf(l: Row): [number, string] {
@@ -86,7 +86,7 @@ export interface NameBook { customers: Map<string, string>; products: Map<string
 /** What the old owner_step_in can do: a product's markup, and the shop's settings (0127). */
 const oldStep = (l: Row): boolean => (l.task === 'markup.set' && l.ref?.table === 'products' && !!obj(l.before) && Object.keys(l.before).length > 0)
   || (l.ref?.table === 'app_settings' && ['defaultMarkup', 'creditHold', 'orderStageLimits'].includes(l.ref.key) && !!obj(l.before && l.before[l.ref.key]));
-export const NEXT = 'This comes with the next update (0202)';
+export const NEXT = 'This comes with the next update (0203)';
 /** Leads first: the money or the thing itself, not what followed from it. */
 const LEAD = ['invoice.void', 'order.cancel', 'credit.release', 'day.close', 'markup.set', 'price.approve'];
 
@@ -108,7 +108,7 @@ export function groupLines(rows: Row[], names: NameBook): Act[] {
       id: str(l.id), at, day: dayOf(at), who: { id: auto ? null : str(l.by), name: auto ? 'By itself' : str(l.by_name) || 'A colleague', role: auto ? 'auto' : str(l.role) }, task: str(l.task), kind, word, title,
       ref: { ...ref, customer: ref.customer || (order ? order.customer : null) }, before, after, was: shows && before ? valueWord(kind, before, after) : null, now, amount: l.amount == null ? null : Math.abs(whole(l.amount)), note: null,
       why: policy ? { code: 'policy', words: kind === 2 ? `New orders use ${now}` : kind === 3 ? 'Every price moves' : kind === 32 ? `${now} prices a day` : now === 'Stage limits' ? 'Stage limits' : `Hold after ${now}` } : null, score: policy ? 50 : 0,
-      step: step ? 'set' : 'call', instead: step ? null : isLimit(kind) ? NEXT : 'Call who decided', heard: [], // before 0202 a step-in tells nobody
+      step: step ? 'set' : 'call', instead: step ? null : isLimit(kind) ? NEXT : 'Call who decided', heard: [], // before 0203 a step-in tells nobody
       answered: back ? { id: str(back.id), at: ms(back.at) || 0, by: str(back.by_name).split(' ')[0] || 'Owner', now: shapeOf(kind, back.after) ? valueWord(kind, shapeOf(kind, back.after) as Json, shapeOf(kind, back.before)) : 'Put back' } : null,
       answers: null, lines: ls.filter((x) => x !== l).map((x) => ({ id: str(x.id), what: str(x.what), amount: x.amount == null ? null : whole(x.amount) })),
     };

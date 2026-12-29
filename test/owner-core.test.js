@@ -181,7 +181,7 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     eq([shapeOf(3, { defaultMarkup: { wholesaleValue: 25 } }), shapeOf(4, { credit_limit: 1500000, terms_days: 14 }), shapeOf(2, null), shapeOf(19, { goal: { who: 'u', aim: 9 } }), shapeOf(19, { goals: [{ aim: 5 }, { aim: 7 }] }), shapeOf(6, { how: 'credit' })], [{ wholesaleValue: 25 }, { limit: 1500000, terms: 14 }, null, { who: 'u', aim: 9 }, { aim: 7 }, { how: 'credit' }], 'before and after, unwrapped');
     const a = actOf({ id: 9, at: '2026-10-17T08:41:00Z', day: '2026-10-17', who: { id: 'u1', name: 'Ruth Nakato', role: 'manager' }, task: 'markup.set', kind: 2, word: 'Markup', title: 'Cement 50 kg' });
     t.check(a.id === '9' && a.step === 'call' && a.lines.length === 0 && a.answered === null && a.ref.order === null, 'an act with fields missing is whole, and never offers a step it was not given');
-    t.check(typeof groupLines === 'function', 'the log before 0202');
+    t.check(typeof groupLines === 'function', 'the log before 0203');
   }
 
   /* ---- the push, the routes, sizes ---- */

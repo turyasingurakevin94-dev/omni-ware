@@ -1,7 +1,10 @@
 /*
- * The List sheet (route `decide/list`, { ask, hold }; boards Decide p2 = Pipeline p3): the name, aisle and photo
+ * The List sheet (route `decide/list`, { ask, hold } or { offer }; boards Decide p2 = Pipeline p3): the name, aisle and photo
  * already filled in, the cost from each supplier against a rival shop's price, a markup idea for Ruth, and the
  * dock: Per client · Stock it, the cost, and the one slide "List it · Ruth sets the markup".
+ *
+ * An item a supplier offers in their app ({ offer }, board supplier-shop-side Sourcing p2) opens the same sheet, filled in
+ * with its name and their price; listed, their offer is answered yes.
  *
  * Moses never sets a selling price (docs/decision-rights.md: the Manager prices it). The slide is sent now
  * and never kept on the phone; it opens Listed (decide/end kind listed).
@@ -13,6 +16,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { orderNo, unitA } from '../../../core/names.ts';
 import { closestItem } from '../../../core/sourcing/match.ts';
+import { offerAsk } from '../../../core/sourcing/said.ts';
 import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
 import type { Ask } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
@@ -31,7 +35,8 @@ type Hold = 'client' | 'stock';
 
 export function ListSheet(p: { params: Params }): JSX.Element | null {
   const b = books.value;
-  const a = b ? b.asks.find((x) => x.id === p.params.ask) : null;
+  const offer = b && p.params.offer ? b.said.find((x) => x.id === p.params.offer && x.kind === 'new') || null : null;
+  const a = b ? (p.params.offer ? offer && offerAsk(b, offer) : b.asks.find((x) => x.id === p.params.ask)) : null;
   const [name, setName] = useState<string | null>(null);
   const [aisle, setAisle] = useState<string | null>(null);
   const [field, setField] = useState<'name' | 'aisle' | 'idea' | null>(null);
@@ -39,7 +44,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const [idea, setIdea] = useState<number | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<number | null>(null);
-  if (!b || !a || a.status === 'listed' || a.dropped) return <Missing what="That ask" />;
+  if (!b || !a || a.status === 'listed' || a.dropped) return <Missing what={p.params.offer ? 'That offer' : 'That ask'} />;
   const t = now.value;
   const nm = name ?? a.name;
   const ai = aisle ?? (a.aisle || closestItem(b, a.name)?.aisle || '');
@@ -49,13 +54,15 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const ruth = managerName(b);
   const one = unitOne(best ? (best.unit !== 'pc' ? best.unit : a.unit) : a.unit);
   const sales = a.askers.find((x) => x.orderId != null);
-  const sub = [a.name, sales && sales.orderId != null ? orderNo(sales.orderId) : qtyWord(a)].filter(Boolean).join(' · ');
+  const from = offer && b.suppliers.find((s) => s.id === offer.supplierId);
+  const sub = from ? `${from.name} offers` : [a.name, sales && sales.orderId != null ? orderNo(sales.orderId) : qtyWord(a)].filter(Boolean).join(' · ');
   const aisles = [...new Set(b.items.map((x) => x.aisle).filter(Boolean))].sort();
 
   const list = async () => {
     setBusy(true); setErr(null);
     try {
-      await slideNow('list', a.id, { name: nm.trim(), aisle: ai, hold: h, idea: id ?? null });
+      const form = { name: nm.trim(), aisle: ai, hold: h, idea: id ?? null };
+      if (offer) await slideNow('listOffer', offer.id, form); else await slideNow('list', a.id, form);
       nav.replace('decide/end', { kind: 'listed', id: a.id });
     } catch (e) {
       setBusy(false);

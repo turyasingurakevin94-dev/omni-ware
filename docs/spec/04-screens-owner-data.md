@@ -2,13 +2,13 @@
 
 What this covers: every read, write and rule the new Owner app (`src/apps/owner`, `src/core/owner`, built to `next/owner.html`) uses, on the same database as the old `owner.html`.
 Date: 2026-12-29
-Status: §1 and §2 are fixed: migration 0202 and the app are both built to them. Change a name here first, then in both.
+Status: §1 and §2 are fixed: migration 0203 and the app are both built to them. Change a name here first, then in both.
 
-Read with: [`02-money.md`](02-money.md), [`04-screens-accounts-data.md`](04-screens-accounts-data.md), [`06-offline-sync-push.md`](06-offline-sync-push.md), `docs/decision-rights.md` (sections 1, 2 and 4), `docs/audit/owner/flow.md` (why), `handover.md` (the words, who hears, §4 the list for 0202, §6 Kevin's answers), `evidence/log.md` (every log line written today, with file and line), `docs/canvas/owner-agent/` (the design).
+Read with: [`02-money.md`](02-money.md), [`04-screens-accounts-data.md`](04-screens-accounts-data.md), [`06-offline-sync-push.md`](06-offline-sync-push.md), `docs/decision-rights.md` (sections 1, 2 and 4), `docs/audit/owner/flow.md` (why), `handover.md` (the words, who hears, §4 the list for 0203, §6 Kevin's answers), `evidence/log.md` (every log line written today, with file and line), `docs/canvas/owner-agent/` (the design).
 
 The owner watches. **No screen, push or count in this app is something the shop waits for.**
 
-## 1. The log, as the owner reads it (0202)
+## 1. The log, as the owner reads it (0203)
 
 `owner_log_days(p_shop_id uuid, p_from date, p_to date) returns jsonb`: owner and admin only; at most 31 days a call; days are the shop's (`ow_shop_tz()`). Returns `{"days": [Day], "acts": [Act]}`, newest act first.
 
@@ -59,7 +59,7 @@ Lines the owner or an admin wrote as governance (hiring, tasks, settings) are no
 
 An act that was put back no longer stands out.
 
-## 2. The writes (0202)
+## 2. The writes (0203)
 
 `security definer`; owner and admin only (`is_shop_admin`), except `delete_for_good`, which is the owner alone (`is_shop_owner`). Last argument `p_key text default null`: the same key again returns the first answer with `"again": true` and does nothing. Returns `jsonb`. A refusal is a plain English sentence.
 
@@ -98,7 +98,7 @@ A step-in holds what it changes before it judges "changed since", and compares t
 - Someone hired this way has no address to sign in with, so a new link is their way back in.
 - Until both are live (the page first, then the function), "Send link" says it needs the update.
 
-## 3. The push `owner.changed` (0202)
+## 3. The push `owner.changed` (0203)
 
 One kind, never to an owner. Title `{Owner} put it back` · `{Owner} changed it` · `{Owner} changed your jobs`; body in the words of `handover.md` §1 and §2: `Markup · Cement 50 kg · 25% again`, `Limit · Nansana Hardware · cash only again`, `Void · off for you`, `Pay · Joy · 650,000 a month`. The phone holds a step-in for 10 seconds (Undo) and only then sends it, so an undone one tells nobody.
 
@@ -108,10 +108,10 @@ A person may read a log line that answers one of their own (`steps_in`), so thei
 
 **The evening summary** (`ow_owner_digest`, `owner.digest`): one push a day, at the owner's hour. Title `Closed · 5,000 short · Orders moving` (or `Not closed`, `1 order stuck`); body `7 stand out` then the first of them, `Markup · Cement 50 kg · 25% → 20%`. Nothing stands out and all is well: `All as usual` / `24 decided`. Nothing decided and nothing sold: no push. It counts acts.
 
-## 4. The log, complete (0202)
+## 4. The log, complete (0203)
 
 - `decision_log.act_id uuid`: every line one act writes carries the same one. Older lines group by same shop, person, moment and order.
-- Logged from 0202 on: N1 to N7, N10 and N11 of `evidence/log.md` §2.
+- Logged from 0203 on: N1 to N7, N10 and N11 of `evidence/log.md` §2.
 - Filled in: T1, T2, T3, T4, T6, T8, T9, T10, T13, T14, T15. Where the phone writes the line (T3, T4, T6, T8 by Sourcing), the role's app changes in its own session; the database accepts both.
 - Nothing already in the log is rewritten.
 
@@ -151,9 +151,9 @@ New, in `src/core/owner/`:
 
 A step-in, a switch and a number: one tap, Undo for 10 seconds, then sent; with no signal kept on this phone ("Not sent yet") and sent once with its key. Hiring, the goal and set-up: kept the same way. **Delete for good is never kept**: with no signal the slide says "Needs signal". A refusal puts the old value back on the screen and shows the sentence with Try again.
 
-## 8. Before 0202 is live
+## 8. Before 0203 is live
 
-The old functions do what they can (`owner_step_in` for a markup, the shop's markup, hold and stage limits; `owner_set_task`; `owner_set_preset`), and the log is read straight from `decision_log` and grouped as in §4. What needs 0202 is refused with "This comes with the next update (0202)". The old functions push nothing, so the app says nobody is told. Nothing in the app writes a money row.
+The old functions do what they can (`owner_step_in` for a markup, the shop's markup, hold and stage limits; `owner_set_task`; `owner_set_preset`), and the log is read straight from `decision_log` and grouped as in §4. What needs 0203 is refused with "This comes with the next update (0203)". The old functions push nothing, so the app says nobody is told. Nothing in the app writes a money row.
 
 ## 9. Not in this app
 

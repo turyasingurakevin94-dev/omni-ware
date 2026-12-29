@@ -38,7 +38,7 @@ function phonesOf(shopId: string): Record<string, string> {
 export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
   const id = s.shopId;
   try {
-    const [suppliers, products, prices, quotes, trips, staff, agents, handoffs, restock, membersR, cancelR] = await Promise.all([
+    const [suppliers, products, prices, quotes, trips, staff, agents, handoffs, restock, membersR, cancelR, inApp, questions] = await Promise.all([
       selectAll(sb, id, 'suppliers'), selectAll(sb, id, 'products'), selectAll(sb, id, 'prices'), selectAll(sb, id, 'saved_quotes'),
       // buyer.html reads these as empty when the table is missing (.catch(() => [])).
       quiet(selectAll(sb, id, 'collection_trips')), quiet(selectAll(sb, id, 'staff')), quiet(selectAll(sb, id, 'agents')),
@@ -48,9 +48,12 @@ export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
       // X-1: orders Sales asked the Manager to cancel, still waiting (0181; none before it).
       // B-5: and those Ruth answered (accepted: cancelled · declined: kept).
       sb.from('cancel_asks').select('quote_id, status, decided_at, decided_by').eq('shop_id', id).in('status', ['sent', 'accepted', 'declined']).then((r: Row) => (r && !r.error && r.data) || [], () => []),
+      // The supplier app (0199): who takes our asks there, and what they say is not right. None before it.
+      Promise.resolve().then(() => sb.rpc('suppliers_in_app', { p_shop_id: id })).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data : []), () => []),
+      Promise.resolve().then(() => sb.from('supplier_questions').select('id, supplier_id, about, ref, why, at').eq('shop_id', id).eq('task', 'supplier.confirm').eq('status', 'open').order('id')).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data : []), () => []),
     ]);
     const asks = cancelR as Row[];
-    return { session: s, cancelAsked: asks.filter((x) => x.status === 'sent').map((x) => Number(x.quote_id)), cancelAnswers: asks.filter((x) => x.status !== 'sent'), members: membersR, staff, agents, suppliers, products, prices, quotes, trips, handoffs, restock, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
+    return { session: s, cancelAsked: asks.filter((x) => x.status === 'sent').map((x) => Number(x.quote_id)), cancelAnswers: asks.filter((x) => x.status !== 'sent'), members: membersR, staff, agents, suppliers, products, prices, quotes, trips, handoffs, restock, inApp, questions, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
   } catch (e) { return readFail(e); }
 }
 

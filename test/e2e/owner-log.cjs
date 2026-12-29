@@ -19,7 +19,7 @@
  *   days      another day: the month before, an older day, its strip; a day ahead can't be tapped
  *   older     an older day's decision is put back too, and says so after
  *   kinds     each of the 37 kinds, with and without its parts, opens to a page with no hole, raw code or cut text
- *   words     each word the server writes (0202, ow_act_show) opens the same way
+ *   words     each word the server writes (0203, ow_act_show) opens the same way
  */
 const R = require('./runner.cjs');
 const DAY = '2026-10-17';

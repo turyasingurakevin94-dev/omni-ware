@@ -1,7 +1,7 @@
 /*
  * The Cash book's own parts (Cash p1, p4). Rows from core/accounts/book.ts bookRows, the week and the bars from hand.ts.
  *
- *   <Days days={week(b, day, today)} on={day} onPick={…} />
+ *   <Days days={dayPage(b, today, 0).days} on={day} onPick={…} onEarlier={…} />      cash/parts.tsx Strip turns its pages
  *   <HourBars hours={hours(b, day)} />             short enough that three lines show under it (round 4)
  *   <BookRow row={r} members={b.members} customers={b.customers} me={b.me.id} open={…} onTap={…} />
  */
@@ -22,15 +22,18 @@ import { pad } from './when.ts';
 const MARK_WORD: Record<DayMark, string> = { closed: 'Closed', open: 'Not closed', now: 'today', none: 'nothing' };
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export function Days(p: { days: { day: Day; mark: DayMark }[]; on: Day; onPick: (d: Day) => void }): JSX.Element {
+export function Days(p: { days: { day: Day; mark: DayMark }[]; on: Day; onPick: (d: Day) => void; onEarlier?: () => void; onLater?: () => void }): JSX.Element {
+  const step = (word: string, icon: 'back' | 'chevron-right', on?: () => void) => on && <button type="button" class="ax-day step" aria-label={word} onClick={on}><Mark name={icon} size={20} /></button>;
   return (
     <div class="ax-days">
+      {step('Earlier days', 'back', p.onEarlier)}
       {p.days.map(({ day, mark }) => (
         <button key={day} type="button" class={cx('ax-day', day === p.on && 'on')} aria-pressed={day === p.on} disabled={mark === 'none'} aria-label={`${dayLabel(day)}, ${MARK_WORD[mark]}`} onClick={() => p.onPick(day)}>
           <span>{DOW[new Date(day + 'T00:00:00Z').getUTCDay()]}</span><b class="mono">{Number(day.slice(8))}</b>
           <i class={mark}>{mark === 'closed' && <Mark name="check" size={12} stroke={3} />}</i>
         </button>
       ))}
+      {step('Later days', 'chevron-right', p.onLater)}
     </div>
   );
 }

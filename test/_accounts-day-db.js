@@ -28,7 +28,7 @@ create function pg_catalog.now() returns timestamptz language sql stable paralle
   $$ select coalesce(nullif(pg_catalog.current_setting('ow.now', true), '')::timestamptz, pg_catalog.now_real()) $$;
 `;
 
-/** A fresh database holding every migration, or those `before` one ('0202'). Returns what went wrong, file by file. */
+/** A fresh database holding every migration, or those `before` one ('0203'). Returns what went wrong, file by file. */
 function build(conn, db, before = null) {
   const psql = (to, args, input) => spawnSync('psql', [to, '-qAt', '-v', 'ON_ERROR_STOP=1', ...args], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
   const bad = [], on = `${conn} dbname=${db}`;

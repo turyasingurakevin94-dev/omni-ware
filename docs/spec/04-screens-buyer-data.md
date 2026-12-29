@@ -111,6 +111,7 @@ Items 9–12 and 14–15 read as empty when the table is missing (`.catch(() => 
 | `switchedFrom` | W `{name, price, at, why, by}` | another item in its place | 5405 |
 | `pickKept` | W `String(sid)` | the Buyer picked this supplier by hand: the recommendation leaves it alone | 2681, 5030, 5047 |
 | `shelfAuto` | deleted | on "use our shelf" and when a supplier is found | 2678, 5174 |
+| `outOf` | W `{supplierId, at, have, asked}` | that supplier said in their app they do not have this line (§6b); read only while the line has no supplier | new |
 | `receivedAt`, `receivedQty` | R | the yard counted it in (`receive_trip`) | 1035 |
 
 ### 2c. `supplierConfirms[sid]`
@@ -120,12 +121,14 @@ Items 9–12 and 14–15 read as empty when the table is missing (`.catch(() => 
 | `state` | `pending` · `confirmed` · `problem` (read as `stale` when `terms` no longer match) | `setOrderSupplierConfirm` | 1110–1128 |
 | `at` | ms of the answer | | 1119 |
 | `askedAt` | ms of the ask (kept through a reset to pending) | `markOrderSupplierAsked` | 1130–1137 |
-| `askedHow` | `wa` (default when missing) · `call` · `person` · `phone2` | | 1135, 6052 |
+| `askedHow` | `wa` (default when missing) · `call` · `person` · `phone2` · `app` (the server sends the push, 0199) | | 1135, 6052 |
 | `terms` | `productId:variantIdx:qty:round(price)` per line of this supplier, joined by `|`; set only on `confirmed` | `orderSupplierTerms` | 1046–1049 |
 | `note` | `''`, `'said it on the phone'`, `'Said have all'`, `'Said some short: “…”'`, `'Said none'` | | 2491 |
 | `by` | the user id, or `'supplier'` (supplier app) | | 1120, 2496 |
 | `via` | `'phone'` (a new price given on the phone) | | 2915 |
 | `short` | the supplier app's `changes` when it said short | | 2496 |
+| `said` | `[{lineId, price}]`, on a `pending` answer from their app: new prices waiting for "Take it" (§6b); `terms` is set too, so a changed order reads `stale` | new | |
+| `heard` | ms: the newest app answer already taken in, kept through a reset to pending | new | |
 | `readyOn` | `YYYY-MM-DD`, the day they said it is ready (toggle) | `ACT.ready` | 2570–2581 |
 
 ### 2d. A trip line (`collection_trips.lines[i]`, made by `tripFromRun` 1355)
@@ -251,6 +254,8 @@ Every order write goes through `changeOrder` → `rpc('ow_patch_order', {p_shop_
 
 ### 4d. Today and the shelf
 
+Needs you starts with the stops the Store counted otherwise (`toExplain`, new app, 29 Dec 2026): handed in within two days, the Buyer's reason not sent, the Manager not yet decided.
+
 | Function | Line | What it counts |
 |---|---|---|
 | `flowNow` | 5981 | `toAsk` (suppliers with an order not yet asked), `asked`, `runs` (`runsToGo`), `out` (live trips `open/assigned/collecting`), `back` (`collected`), `cash` (Σ runs). |
@@ -304,6 +309,23 @@ Every order write goes through `changeOrder` → `rpc('ow_patch_order', {p_shop_
 - **No price yet** (Kevin, 28 Dec 2026; board `R3NoPrice`; `src/core/buyer/noprice.ts`): a list price is an item's only when the product **and the size** (`variant_idx`) match; another size's price is never shown as it. With the size on nobody's list, a supplier of its other sizes is offered with "No price yet"; the line is asked at cost 0, "Yes · same" is not offered (and is refused in the write), and the answer types the cost and the carton size. Both go on the line (`price`, `unit`, `packUnit`, `packQty`) and as that size's own row in `prices` (`price.confirm`, which the Buyer holds; no migration): on the wholesale side when the order fills a carton, else retail.
 - **Old orders do not lead the day** (Kevin, 28 Dec 2026; `src/core/time.ts` `OLD_DAYS` = 7): a planned stop whose every order has waited in its stage over 7 days starts off the trip ("Off this trip · Put back"), unless every stop is old. Put back, it stays on (kept on the phone). Today's "to buy" is the planned trip's own stops, so it and the plan are one figure.
 - **To ask counts suppliers** (the rows Today lists); a supplier's record counts a yes or a no as asked, over the last 30 days on orders not voided (BUY-2).
+
+### 6b. What suppliers say in their app (board `docs/canvas/supplier-shop-side`, approved 28 Dec 2026; server 0199, 0202)
+
+Before 0199 is on the shop's database none of it is there, and the app is as it was.
+
+- **Ask is one button.** `suppliers_in_app(shop)` says who takes pushes (`pushes`): for them Ask books `askedHow: 'app'` and opens nothing; for the rest it is WhatsApp or the call sheet, as before.
+- **Have all, or none**: folded as before (confirmed · problem). **Short** is worked line by line (`supabase/short.ts`):
+  - they have it all: the line is untouched. They have part: the line keeps their part; the rest is a new line at the end (`lineId` = the next number free; everything else copied, so the client pays the same) with no supplier and `outOf`. They have none: the whole line becomes that.
+  - the rest line does not carry the Manager's answer or the shop's own price note (they were given on the first line), nor a cost over the selling price.
+  - no new price: the supplier is confirmed at once, by `'supplier'`. The same answer folded twice, or from two phones, writes the same order.
+  - **not split**: an agent's order (the shop's yes is to its exact lines, `shopConfirmedTerms`) and a line priced by its quantity (no typed price, not Price coming). There Short is Not found with their words, as before.
+- **The rest line reads Not found** (`lineword.ts`), so Checking waits and Sales is told, until another supplier is picked, the client waits, the item is switched or the line is removed. An order still waiting for its rest is not on the trip, as with any Not found line.
+- **A new price waits for "Take it"** (`takePrice`): refused with "Look again" when it is no longer what they say; else on the line as any new price (over the selling price the Manager decides) and on the list; the last one taken, or its line gone elsewhere, confirms the supplier. Sales reads Asked meanwhile.
+- **Undo of "Buy 20"** (`putBack`): the line is again what its first supplier did not have.
+- **Off on the trip** (`setOff`): the round's `collection_trips` are written, in one insert, when the Buyer opens the trip with the cash given, so each supplier sees "coming" and can say Ready. Once; if it fails, the first stop done writes it, as before.
+- **Ready** is `collection_trips.ready` `{at, lines:[{itemId, qty}]}` (`supabase/ready.ts`): one bar per item and price at the stop.
+- **Not right** is `supplier_questions` (task `supplier.confirm`, open): Leave it → `answer_supplier_question(id, false)`; Correct → `correct_pickup` with one key per count typed. Correct only for "how many" on a pickup handed in that the Store has not counted in; else why not, Call and Leave it. What was paid is not changed by a corrected count.
 
 ## 7. Open questions and places buyer.html disagrees with itself
 

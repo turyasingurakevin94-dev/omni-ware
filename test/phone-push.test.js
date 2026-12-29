@@ -25,7 +25,7 @@ const APPS = ['sales', 'manager', 'buyer', 'store', 'accounts', 'sourcing', 'own
 // old page (old/manager.html, until it goes); the new app's pushes are in test/manager-native-app.test.js. The same for
 // Sourcing (old/sourcing.html; test/sourcing-native-app.test.js).
 const NEW = ['buyer', 'store'];
-const pageOf = (a) => (['manager', 'sourcing', 'accounts'].includes(a) ? `old/${a}.html` : `${a}.html`);
+const pageOf = (a) => (['sales', 'manager', 'sourcing', 'accounts'].includes(a) ? `old/${a}.html` : `${a}.html`);
 
 for (const a of APPS) {
   const appId = JSON.parse(read(`apps/${a}/capacitor.config.json`)).appId;
@@ -135,7 +135,7 @@ for (const a of APPS.filter((x) => !NEW.includes(x))) {
     t.check(/from\('buyer_handoffs'\)\.update\(\{ status: 'done' \}\)\.eq\('shop_id', S\.shopId\)\.eq\('id', [\w.]+\)\.select\('id'\)/.test(src) && /!(r\.)?data\.length\) throw/.test(src),
       `${a}: and closes them (status done), counting it closed only when the row came back -- a switched-off task is no error, just no row`);
   }
-  const sales = read('sales.html');
+  const sales = read('old/sales.html');
   // The refresh reads the orders that can still change (liveQuoteFilter) and merges them; the switches come with it.
   t.check(/async function refreshQuotes\(\)\{\n  try \{ const \[rows, sw\] = await Promise\.all\(\[selectAll\('saved_quotes', 'id', liveQuoteFilter\), switchesQuery\(\)\]\); mergeQuotes\(rows\);/.test(sales), 'sales: a switch made while the app is open shows on the next live refresh');
   {

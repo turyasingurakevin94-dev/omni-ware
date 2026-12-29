@@ -82,7 +82,7 @@ export function AskSheet(p: { params: Params }): JSX.Element {
           );
         })}
       </div>
-      <Foot dock go={go} who={hears(d, a)} total={go.ok ? answerTotal(ask, x) : null} said={s} onSend={() => { say(a, go.words); nav.back(); }}>
+      <Foot dock go={go} who={hears(d, a)} total={go.ok || trying ? answerTotal(ask, x) : null} said={s} onSend={() => { say(a, go.words); nav.back(); }}>
         {l && at && !at.out && focus && !stuck && <Pad onKey={key} quick={quick} />}
       </Foot>
     </main>

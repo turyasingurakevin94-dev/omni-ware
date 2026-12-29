@@ -125,7 +125,7 @@ const split = (cash, momo, bank) => ({ cash, momo, bank });
     const re = at('0940').shop, days = re.days.filter((x) => x.closedAt != null).map((x) => x.day).sort(), old = days[days.length - 3];
     eq(H.notClosed({ ...re, days: re.days.map((x) => (x.day === old ? { ...x, closedAt: null, again: true } : x)) }, TODAY), [old], 'an older day opened again is listed until it is closed');
     eq(H.notClosed({ ...re, days: re.days.map((x) => (x.day === old ? { ...x, closedAt: null } : x)) }, TODAY), [], 'an old day nobody ever closed is not, though it holds a count');
-    eq(H.week(at('1645').shop, TODAY, TODAY).map((x) => x.mark), ['closed', 'closed', 'closed', 'closed', 'closed', 'now'], 'the days strip');
+    eq(H.dayPage(at('1645').shop, TODAY, 0).days.map((x) => x.mark), ['closed', 'closed', 'closed', 'closed', 'closed', 'now'], 'the days strip');
     eq([H.notClosed(at('0940').shop, TODAY), H.openingOf(at('0940').shop, TODAY)], [[], split(2150000, 1840000, 9260000)], 'once closed, today opens on its count');
   }
 
@@ -246,7 +246,7 @@ const split = (cash, momo, bank) => ({ cash, momo, bank });
     const d = at('0940'), was = JSON.stringify(d.shop), next = ahead(d.shop, d.now(), 'billSent', ['bill', '546']);
     t.check(N.needsYou(next, d.now()).length === 4 && JSON.stringify(d.shop) === was, 'a tap shows its new state and leaves the books alone');
     eq(ahead(d.shop, d.now(), 'keepAsk', ['gone', null]), null, 'a tap the books would refuse shows nothing');
-    eq([Object.keys(OPS).length, KEYED.size], [19, 16], '19 writes, 16 with a key');
+    eq([Object.keys(OPS).length, KEYED.size], [21, 17], '21 writes, 17 with a key');
     const ids = ROUTES.map((r) => r.id);
     t.check(new Set(ids).size === ids.length && ROUTES.every((r) => r.boards), 'every route has one id and its boards');
     const T = at('1445').shop, X = at('1206').shop;

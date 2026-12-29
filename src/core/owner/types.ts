@@ -131,7 +131,7 @@ export interface OwnerBooks {
   numbers: Numbers;
   setup: Setup;
   items: OwnerItem[];
-  /** 0202 is in. Without it some things "come with the next update". */
+  /** 0203 is in. Without it some things "come with the next update". */
   ready: boolean;
 }
 

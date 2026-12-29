@@ -132,6 +132,8 @@ export interface PriceRow {
   source: string;
   /** Someone buys, quotes or holds it (in an order in 90 days, or on the shelf): only these come due. */
   inDemand: boolean;
+  /** The supplier confirmed it today, in their own app: it counts by itself. */
+  bySupplier?: boolean;
   /** Who confirmed it today, from the owner's log (decision_log price.confirm), when it was today. */
   confirmedBy?: { by: string | null; name: string; phone: boolean } | null;
 }
@@ -170,6 +172,38 @@ export interface Fix {
 /** A client, the salesperson who last quoted them, and that order's number (the saved_quotes id; #0550). */
 export interface Client { id: string; name: string; sellerId: string | null; orderId: number | null }
 
+/** Where a supplier stands with their own app (suppliers_in_app, 0199). None of it is a secret: no PIN, no link. */
+export interface SupplierApp {
+  stopped: boolean;
+  /** Signed in on a phone that takes pushes: an ask goes there, not by WhatsApp. */
+  pushes: boolean;
+  joinedAt: Ms | null;
+  /** Until when the link last sent opens; null once it is used. */
+  invitedUntil: Ms | null;
+  /** They asked for a new PIN, and no link has gone since. */
+  pinAskedAt: Ms | null;
+}
+
+/** What a supplier said about the price list, not answered yet (supplier_proposals, 0132 and 0199). */
+export interface Said {
+  id: string;
+  supplierId: string;
+  /** price: a new figure · add: a price for an item of ours they had none for · still: no change (the old page) · new: an item we do not list. */
+  kind: 'price' | 'add' | 'still' | 'new';
+  priceId: string | null;
+  item: string;
+  unit: string;
+  was: UGX | null;
+  price: UGX | null;
+  /** The figure is only from this many on. */
+  from: number | null;
+  /** The other steps Yes would change. */
+  steps: { qty: number; price: UGX }[];
+  /** The item comes in sizes: the server takes no one price for it. */
+  sizes: boolean;
+  at: Ms;
+}
+
 export interface SourcingBooks {
   me: Member;
   team: Member[];
@@ -194,6 +228,10 @@ export interface SourcingBooks {
   staleDays: number;
   /** Which suppliers were asked for their prices today, and when (kept on this phone, GOAL Q8). */
   pricesAsked: Record<string, Ms>;
+  /** Who is in the supplier app, by supplier id; null while the books cannot say (before 0199): the app is then as it was. */
+  apps: Record<string, SupplierApp> | null;
+  /** What they said that waits on Moses, oldest first; empty while `apps` is null. */
+  said: Said[];
   /** When this copy was read. */
   savedAt: Ms;
 }

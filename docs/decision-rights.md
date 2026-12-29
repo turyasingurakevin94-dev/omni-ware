@@ -500,7 +500,7 @@ Built in 0127 and `owner.html`:
 - **Stepping in.** `owner_step_in` puts a logged decision back, or sets another
   value, through the role's own function (the Manager's, from 0122), so the
   role's guards and log apply, and the new log line carries `steps_in`, the
-  line it answers. 0202 adds more kinds (docs/spec/04-screens-owner-data.md
+  line it answers. 0203 adds more kinds (docs/spec/04-screens-owner-data.md
   §2 lists them), and whoever decided it is told once (`owner.changed`). Other kinds of decision are
   refused by name, and the app offers a call to the person instead.
 - **Hiring, pay and the shop's goal.** These are written by the app, logged as
@@ -511,7 +511,7 @@ Built in 0127 and `owner.html`:
   clearing all data stay on the desk console, where the whole of the books is
   loaded and checked first, and the Owner app says so.
 - **Deleting for good.** One customer, supplier or item, on the phone
-  (`delete_check`, `delete_for_good`, 0202), by the owner alone and not an
+  (`delete_check`, `delete_for_good`, 0203), by the owner alone and not an
   admin: refused while money is owed either way, an order is open, or goods are
   on the shelf or on their way. Past orders keep the name.
 
@@ -647,7 +647,8 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0199 | `0199_supplier_app.sql`: the Supplier redesign (Kevin approved the canvas 28 Dec 2026; docs/spec/04-screens-supplier-data.md, docs/audit/supplier/handover.md §4): what the new Supplier app reads and says, pushes that reach a supplier, their questions, Ready on a trip, and inviting a supplier by link (`supplier.edit`). No right changes hands |
 | 0200 | The Manager is told a price waits only when there is one to decide (Kevin, 29 Dec 2026; `0200_told_when_there_is_a_price_to_decide.sql`): `price.waits` no longer goes for a "Price coming" line with no cost yet. And no shop's price from a carton's markup in shillings with no carton size, on the server as in the apps. No rights, no `role_tasks`. |
 | 0201 | The Buyer hears it when Sales takes an order for an item with no price (Kevin, 29 Dec 2026; `0201_the_buyer_hears_a_price_is_wanted.sql`): `price.find` to `trip.plan`, once an order, and once for a line added later. Finding the cost is the Buyer's job already. No rights, no `role_tasks`. |
-| 0202 | `0202_owner_app.sql`: the Owner redesign (Kevin approved the canvas 29 Dec 2026; docs/spec/04-screens-owner-data.md §1–§4, docs/audit/owner/handover.md §4). `owner_log_days`: one act is one entry (`decision_log.act_id`), and what stands out. The owner can also put back a limit, an order on credit, a restock, a person's goal and prices a day. One push, `owner.changed`, to whoever made the decision, never to an owner. The log lines nobody wrote, by triggers; the evening summary's words. `owner_set_goal`, `owner_save_person`, `delete_check`, `delete_for_good` (the owner alone). Money functions are not changed. No right changes hands, no `role_tasks` |
+| 0202 | "Not right" put right (Kevin, 29 Dec 2026: "Approve the drawings"; `0202_put_right_what_a_supplier_says.sql`): `correct_bill` (`bill.record`, Accounts) changes a recorded bill's counts, prices or due day, and `correct_pickup` (`supplier.confirm`, the Buyer) the count taken at the stall until the Store has checked it in; each answers the supplier's question in the same write. A bill an order raised follows its order and is refused. No new right. |
+| 0203 | `0203_owner_app.sql`: the Owner redesign (Kevin approved the canvas 29 Dec 2026; docs/spec/04-screens-owner-data.md §1–§4, docs/audit/owner/handover.md §4). `owner_log_days`: one act is one entry (`decision_log.act_id`), and what stands out. The owner can also put back a limit, an order on credit, a restock, a person's goal and prices a day. One push, `owner.changed`, to whoever made the decision, never to an owner. The log lines nobody wrote, by triggers; the evening summary's words. `owner_set_goal`, `owner_save_person`, `delete_check`, `delete_for_good` (the owner alone). Money functions are not changed. No right changes hands, no `role_tasks` |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

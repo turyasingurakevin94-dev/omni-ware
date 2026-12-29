@@ -2,11 +2,10 @@
  * The pickup. Coming (phone 5): how many are ready, a cell a piece, from all of it. After it is collected (phone 6): the
  * cash, the same goods counted in every hand, and Not right with its reasons already there.
  */
-import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { CASH_WHY, hm, minsSince, needsReady, readyDraft, type ReadyDraft } from '../../../core/supplier/rules.ts';
+import { CASH_WHY, hm, minsSince, needsReady, noneReady, readyDraft } from '../../../core/supplier/rules.ts';
 import type { Pickup, PickupLine, SupplierDay } from '../../../core/supplier/types.ts';
 import type { Params } from '../../../ui/stack.ts';
 import { cx } from '../../../ui/util.tsx';
@@ -19,7 +18,7 @@ import { NotRight } from '../parts/NotRight.tsx';
 import { EmptyCard, NotSent } from '../parts/say.tsx';
 import { MoneyLine, pickupTimes, Steps } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
-import { day, drop, now, saidOn } from '../shell/store.ts';
+import { day, drop, now, readySet, saidOn, setReady } from '../shell/store.ts';
 import { useTrying } from './AskOnToday.tsx';
 import { AnswerCard } from './bits.tsx';
 import { PickupFoot } from './PickupFoot.tsx';
@@ -29,15 +28,15 @@ import './pickup.css';
 const BIG: Record<Stage, [MarkName, string]> = { coming: ['truck', 'Coming'], ready: ['box', 'Ready'], collected: ['out', 'Collected'], checkedIn: ['shop', 'Checked in'] };
 
 function Top(p: { d: SupplierDay; k: Pickup }): JSX.Element {
-  const { d, k } = p, at = stageOf(k), [icon, word] = BIG[at], times = pickupTimes(k), s = k.steps;
-  const sub = at === 'checkedIn' ? (k.checkedBy ? `${k.checkedBy.name} · ${k.checkedBy.job}` : d.shop.name) : at === 'collected' ? <>{k.by.name} · <span class="mono">{hm(s.collected as string)}</span></>
+  const { d, k } = p, at = stageOf(k), none = noneReady(k), [icon, word]: [MarkName, string] = none ? ['ban', 'Out'] : BIG[at], times = pickupTimes(k), s = k.steps;
+  const sub = none ? <span class="mono">{hm(s.ready as string)}</span> : at === 'checkedIn' ? (k.checkedBy ? `${k.checkedBy.name} · ${k.checkedBy.job}` : d.shop.name) : at === 'collected' ? <>{k.by.name} · <span class="mono">{hm(s.collected as string)}</span></>
     : s.coming ? <>Set off <span class="mono">{hm(s.coming)}</span>{` · ${minsSince(s.coming, now.value)} min ago`}</> : k.by.name;
   return (
     <SheetTop>
       <div class="ow-u-pickup-who"><Face who={k.by} size={44} /><span><b>{k.by.name}</b><small>{`${k.by.job} · ${d.shop.name}`}</small></span><Call phone={d.shop.phone} name={k.by.name} /><Round icon="close" label="Close" dark onClick={() => nav.back()} /></div>
-      <div class="ow-u-pickup-big"><i><Mark name={icon} size={28} stroke={2.2} /></i><span><b>{word}</b><small>{sub}</small></span></div>
-      <Steps dark done={times.length} now={times.length - 1} times={times} />
-      {!s.collected && k.pays === 'cash' && <MoneyLine dark words={`${k.by.name} pays cash`} when="when collected" />}
+      <div class={cx('ow-u-pickup-big', none && 'out')}><i><Mark name={icon} size={28} stroke={2.2} /></i><span><b>{word}</b><small>{sub}</small></span></div>
+      {!none && <Steps dark done={times.length} now={times.length - 1} times={times} />}
+      {!none && !s.collected && k.pays === 'cash' && <MoneyLine dark words={`${k.by.name} pays cash`} when="when collected" />}
     </SheetTop>
   );
 }
@@ -70,13 +69,11 @@ function Setter(p: { l: PickupLine; v: number; text: string | null; onSet: (n: n
   );
 }
 
-/** What they have set and not sent, by pickup: still there after Undo, or a look at another page. */
-const drafts = signal<Record<string, ReadyDraft>>({});
-
 /** Not answered yet: how many are ready of each. */
 function SayReady(p: { d: SupplierDay; k: Pickup; q: Params }): JSX.Element {
   const { d, k, q } = p, one = k.lines[0], s = saidOn(`pickup:${k.id}`), trying = useTrying(s), stuck = trying || (!!s && s.state === 'refused' && !s.code);
-  const draft = drafts.value[k.id] || { ...readyDraft(k), ...(one && q.ready != null ? { [one.item.id]: Math.max(0, Math.min(one.asked, Number(q.ready))) } : {}) };
+  // What they have set and not sent: still there after Undo, a look at another page, or a reload.
+  const draft = readySet(k.id) || { ...readyDraft(k), ...(one && q.ready != null ? { [one.item.id]: Math.max(0, Math.min(one.asked, Number(q.ready))) } : {}) };
   // The line being typed, and what is typed so far ('' rubbed out); fresh: the next digit starts it again.
   const [typing, setTyping] = useState(q.typing && one ? one.item.id : ''), [text, setText] = useState<string | null>(null), fresh = useRef(true);
   const v = shownReady(s, draft), l = k.lines.find((x) => x.item.id === typing), show = text ?? (l ? String(v[l.item.id]) : '');
@@ -84,7 +81,7 @@ function SayReady(p: { d: SupplierDay; k: Pickup; q: Params }): JSX.Element {
     const x = saidOn(`pickup:${k.id}`);
     if (x && x.state === 'sending') return;
     if (x && x.state === 'refused') void drop(x.key);
-    drafts.value = { ...drafts.peek(), [k.id]: { ...v, [id]: n } };
+    setReady(k.id, { ...v, [id]: n });
   };
   const type = (id: string) => { fresh.current = true; setText(null); setTyping(id === typing ? '' : id); };
   const key = (c: string) => {

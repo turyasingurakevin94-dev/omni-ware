@@ -3,7 +3,7 @@ import json, os, re
 from handoffs import H
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 R = [("How the shop and the supplier talk", [("Main", f"Hand-offs · {len(H)}, one flow"), ("Flow", "The supplier's day and the taps")]),
-     ("The app", [("Today", "Today and signing in"), ("Prices", "Prices"), ("Money", "Money"), ("Small", "Three small pages · approved")]), ("The scores", [("Scores", "Scores beside the Agent app")])]
+     ("The app", [("Today", "Today and signing in"), ("Prices", "Prices"), ("Money", "Money"), ("Small", "Three small pages · approved"), ("Fixes", "Three answers put right · approved"), ("You", "You, filled · approved")]), ("The scores", [("Scores", "Scores beside the Agent app")])]
 def size(f):
     m = re.search(r'"width":(\d+),"height":(\d+)', open(f"{D}/{f}.dc.html").read()); return int(m[1]), int(m[2])
 b, notes, y = {}, {}, 0

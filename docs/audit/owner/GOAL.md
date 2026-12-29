@@ -54,13 +54,13 @@ Then stop and ask Kevin to approve the canvas. No code, migrations or changes to
 | Step | State |
 | --- | --- |
 | 1. Agent app design language | done · reused `docs/audit/buyer/agent-design-language.md`; the Owner parts are its §12 (three verdicts, reason chip, day strip, put back, call, goes and stays) |
-| 2. Flow map | done · `handover.md`: 37 decision kinds in, 11 settings out, 3 permanent things, one word each; every disagreement; what migration 0202 must add; what each role app must change. Evidence in `evidence/` |
+| 2. Flow map | done · `handover.md`: 37 decision kinds in, 11 settings out, 3 permanent things, one word each; every disagreement; what migration 0203 must add; what each role app must change. Evidence in `evidence/` |
 | 3. The owner's part from first principles | done · `flow.md`: three tabs, no badge and nothing to approve; the unusual ranked above the routine; 50 → 32 taps, a markup put back 4 → 1 |
 | 4–5. Pages on the new canvas | done · "Owner — Agent language" (https://claude.ai/artifact/B3oVbHGE96u69faas1psc4): five-second check, every flow, Today, Log, Team & rules, Scores (23 phones, all 8 states). Files in `docs/canvas/owner-agent/`; one shared day that adds up, checked by `tools/day.py` |
 | 6. Scores | done · three rounds by one independent reviewer, from the rendered screens. Owner 8.99 → 9.20 → **9.25**, Agent 9.12. Every one of the 23 pages is at or above its Agent screen; the closest margins are 0.02 to 0.06, within the reviewer's judgement. Nine pages still trail on one or two of the five measures, by 0.2 at most. Small touches after round 3 (states for Mobile payments and Aisles, the Undo seconds, the old price struck) are not re-scored. Files: `docs/canvas/owner-agent/review/` |
-| 7. Build | **built, waiting to go live.** Spec `docs/spec/04-screens-owner-data.md`; `next/owner.html` (three tabs, 108.7 KB); migration 0202, attacked twice by an independent reviewer (11 faults fixed; the order check it disliked removed); the app on a real local copy of the database, 414 checks; 41 tap-through flows. Your own sheet and Another day were drawn on the canvas after approval. A sample to tap: https://claude.ai/artifact/4d4UNfcyKAL5TDX8RaVdy6 |
+| 7. Build | **built, waiting to go live.** Spec `docs/spec/04-screens-owner-data.md`; `next/owner.html` (three tabs, 108.7 KB); migration 0203, attacked twice by an independent reviewer (11 faults fixed; the order check it disliked removed); the app on a real local copy of the database, 414 checks; 41 tap-through flows. Your own sheet and Another day were drawn on the canvas after approval. A sample to tap: https://claude.ai/artifact/4d4UNfcyKAL5TDX8RaVdy6 |
 
 ## Waiting on Kevin
 
-- **Going live**: put `staff-link.html` live, apply 0202, deploy `invite-worker`, switch `owner.html`. In that order, only on his yes. Then try one real sign-in link: it has only met a stand-in for sign-in.
+- **Going live**: put `staff-link.html` live, apply 0203, deploy `invite-worker`, switch `owner.html`. In that order, only on his yes. Then try one real sign-in link: it has only met a stand-in for sign-in.
 - Not in this app: the six role apps opening the right page from the owner's push (spec 06); each belongs to its own app.

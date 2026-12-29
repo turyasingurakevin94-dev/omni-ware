@@ -1,5 +1,5 @@
 /*
- * The parts gallery: next/sales.html?demo&parts=main draws the shared parts
+ * The parts gallery: sales.html?demo&parts=main draws the shared parts
  * board (Main.dc.html, 1600 × 1600) and &parts=main2 the Sales-only one
  * (Main2.dc.html, 1600 × 1000), each from src/ui's parts, laid out as the
  * board lays them out. tools/parity/run.cjs sets the one beside the other.

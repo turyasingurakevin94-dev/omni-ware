@@ -11,13 +11,14 @@ import type { Row, Sb } from '../../supabase/client.ts';
 import { ok, patchOrder, rowId } from '../../supabase/write.ts';
 import { yardWords } from '../rules.ts';
 import type { AskWay, YardWhy } from '../types.ts';
-import type { PriceAnswer } from '../source.ts';
+import type { PriceAnswer, StopCount } from '../source.ts';
 import { dayOf } from '../../time.ts';
 import { priceRowOf } from './buy.ts';
 import { readRow } from './read.ts';
 import { checkOf, itemName, type Raw } from './rows.ts';
 import { gotOf } from './buy.ts';
-import { buyable, confirmState, costsOverSell, dropLine, leaveDraft, markAsked, patchOf, quoteOf, setConfirm, supplierGroups, supplierTerms, type Ctx, type Q } from './order.ts';
+import { canSplit, foldShort, newPriceOf, saidStanding, settleSaid } from './short.ts';
+import { buyable, confirmState, costsOverSell, dropLine, hasSaid, heardAt, leaveDraft, markAsked, patchOf, quoteOf, setConfirm, supplierGroups, supplierTerms, type Ctx, type Q } from './order.ts';
 
 export interface Changed { q: Q; moved: boolean; held: Row | null }
 
@@ -37,14 +38,15 @@ export async function changeOrder(sb: Sb, s: Session, id: number, fn: (q: Q) => 
 const ctx = (s: Session, raw: Raw, now: number): Ctx => ({ uid: s.userId, now, agents: raw.agents });
 const lineAt = (q: Q, key: string): number => (q.items || []).findIndex((x: Row) => x && String(x.lineId) === String(key));
 const supplierName = (raw: Raw, sid: string): string => String((raw.suppliers.find((x) => String(x.id) === String(sid)) || {}).name || '');
-const HOW: Record<AskWay, string> = { whatsapp: 'wa', call: 'call', visit: 'person' };
+const HOW: Record<AskWay, string> = { app: 'app', whatsapp: 'wa', call: 'call', visit: 'person' };
 
 /** Draft orders with lines of this supplier whose answer reads `k` (buyer.html:1407 answerOf; 5978 stageOf). */
 function ordersAt(raw: Raw, sid: string, k: 'toask' | 'asked' | 'notfound'): number[] {
   return raw.quotes.map(quoteOf).filter((q) => q.status === 'draft' && !q.voided && !q.cancelledAt && buyable(raw.cancelAsked)(q) && supplierGroups(q).some((g) => String(g.supplierId) === String(sid)))
     .filter((q) => {
       const c = confirmState(q, sid);
-      return k === 'asked' ? c.state === 'pending' && !!c.askedAt : k === 'notfound' ? c.state === 'problem' : c.state === 'stale' || (c.state === 'pending' && !c.askedAt);
+      // A new price they said in their app waits for "Take it", not for an answer.
+      return k === 'asked' ? c.state === 'pending' && !!c.askedAt && !hasSaid((q.supplierConfirms || {})[String(sid)]) : k === 'notfound' ? c.state === 'problem' : c.state === 'stale' || (c.state === 'pending' && !c.askedAt);
     })
     .map((q) => Number(q.id));
 }
@@ -61,7 +63,8 @@ export async function ask(sb: Sb, s: Session, raw: Raw, sid: string, way: AskWay
   for (const id of ids) {
     await changeOrder(sb, s, id, (q) => {
       if (q.status !== 'draft') return false;
-      if (confirmState(q, sid).state === 'problem') setConfirm(q, sid, 'pending', '', {}, c);
+      // A no, or a yes to other lines than these: asked anew, or the line reads To ask for good.
+      if (['problem', 'stale'].includes(confirmState(q, sid).state) && !hasSaid(q.supplierConfirms[String(sid)])) setConfirm(q, sid, 'pending', '', {}, c);
       markAsked(q, sid, HOW[way] || 'wa', now);
       return true;
     });
@@ -113,6 +116,51 @@ export async function answer(sb: Sb, s: Session, raw: Raw, sid: string, state: '
   }
 }
 
+interface Listed { pid: unknown; vi: unknown; each: number; qty: number; size?: PriceAnswer['size'] }
+
+/** Each new price on its line (priceWas once, repricedAt/By; over the selling price the Manager decides). True: a price changed. */
+function putPrices(q: Q, sid: string, prices: PriceAnswer[], uid: string, now: number, listed: Listed[]): boolean {
+  let changed = false;
+  prices.forEach((p) => {
+    const it: Row | undefined = (q.items || [])[lineAt(q, p.key)];
+    if (!it || String(it.supplierId) !== String(sid) || Math.round(Number(it.price) || 0) === Math.round(p.cost)) return;
+    if (it.priceWas == null) it.priceWas = Number(it.price) || 0;
+    it.price = p.cost; it.repricedAt = now; it.repricedBy = uid;
+    if (p.size) { if (!it.unit) it.unit = p.size.unit; it.packUnit = p.size.packUnit; it.packQty = p.size.packQty; }
+    if (costsOverSell(it)) { it.priceNote = 'nomargin'; it.priceReview = null; }
+    listed.push({ pid: it.productId, vi: it.variantIdx, each: p.cost, qty: Number(it.qty) || 0, size: p.size });
+    changed = true;
+  });
+  return changed;
+}
+
+/**
+ * "Take it" on a new price they said in their app: the price on each line as answerPrice puts it, and the supplier
+ * confirmed once none is left to take. Every order still says that price or none is written: "Look again".
+ */
+export async function takePrice(sb: Sb, s: Session, raw: Raw, sid: string, prices: PriceAnswer[], now: number): Promise<void> {
+  const c = ctx(s, raw, now), listed: Listed[] = [], who = supplierName(raw, sid).split(' ')[0] || 'They';
+  const again = () => dataError('refused', `${who} changed it. Look again`, 'changed');
+  for (const id of [...new Set(prices.map((p) => p.orderId))]) {
+    const mine = prices.filter((p) => p.orderId === id);
+    let taken = false;
+    const r = await changeOrder(sb, s, id, (q) => {
+      const standing = saidStanding(q);
+      const line = (p: PriceAnswer): Row | undefined => { const it = (q.items || [])[lineAt(q, p.key)]; return it && String(it.supplierId) === String(sid) ? it : undefined; };
+      // Taken already (a retry whose answer was lost on the way): done, never "Look again".
+      taken = mine.every((p) => { const it = line(p); return !!it && !!it.repricedAt && Math.round(Number(it.price) || 0) === Math.round(p.cost); });
+      if (taken) return false;
+      const good = mine.every((p) => { const it = line(p); return !!it && newPriceOf(q, it) === Math.round(p.cost); });
+      if (q.status !== 'draft' || !standing[String(sid)] || !good) return false;
+      putPrices(q, sid, mine, s.userId, now, listed);
+      settleSaid(q, standing, c);
+      return true;
+    });
+    if (!r && !taken) throw again();
+  }
+  await toList(sb, s, raw, sid, listed, now);
+}
+
 /**
  * W4 buyer.html:2894 pgo: each new price on its line (priceWas once, repricedAt/By; over the selling price →
  * priceNote 'nomargin', the Manager decides), then their yes "said it on the phone". Orders of theirs with no new
@@ -120,26 +168,21 @@ export async function answer(sb: Sb, s: Session, raw: Raw, sid: string, state: '
  * updated does not undo the answer (buyer.html says so in a toast).
  */
 export async function answerPrice(sb: Sb, s: Session, raw: Raw, sid: string, prices: PriceAnswer[], now: number): Promise<void> {
-  const c = ctx(s, raw, now), listed: { pid: unknown; vi: unknown; each: number; qty: number; size?: PriceAnswer['size'] }[] = [];
+  const c = ctx(s, raw, now), listed: Listed[] = [];
   for (const id of ordersAt(raw, sid, 'asked')) {
     const mine = prices.filter((p) => p.orderId === id);
     await changeOrder(sb, s, id, (q) => {
       if (q.status !== 'draft') return false;
-      let changed = false;
-      mine.forEach((p) => {
-        const it: Row | undefined = (q.items || [])[lineAt(q, p.key)];
-        if (!it || String(it.supplierId) !== String(sid) || Math.round(Number(it.price) || 0) === Math.round(p.cost)) return;
-        if (it.priceWas == null) it.priceWas = Number(it.price) || 0;
-        it.price = p.cost; it.repricedAt = now; it.repricedBy = s.userId;
-        if (p.size) { if (!it.unit) it.unit = p.size.unit; it.packUnit = p.size.packUnit; it.packQty = p.size.packQty; }
-        if (costsOverSell(it)) { it.priceNote = 'nomargin'; it.priceReview = null; }
-        listed.push({ pid: it.productId, vi: it.variantIdx, each: p.cost, qty: Number(it.qty) || 0, size: p.size });
-        changed = true;
-      });
+      const changed = putPrices(q, sid, mine, s.userId, now, listed);
       setConfirm(q, sid, 'confirmed', changed ? 'said it on the phone' : '', changed ? { via: 'phone' } : {}, c);
       return true;
     });
   }
+  await toList(sb, s, raw, sid, listed, now);
+}
+
+/** The prices they said, on their list rows. A list that cannot be updated does not undo the answer. */
+async function toList(sb: Sb, s: Session, raw: Raw, sid: string, listed: Listed[], now: number): Promise<void> {
   const rows = raw.prices.map(priceRowOf);
   let floor = Math.max(0, ...raw.prices.map((p) => Number(p.id) || 0));
   const first = new Set<string>();
@@ -168,9 +211,26 @@ export async function otherSupplier(sb: Sb, s: Session, raw: Raw, id: number, ke
   const r = await changeOrder(sb, s, id, (q) => {
     const it: Row | undefined = q.status === 'draft' ? (q.items || [])[lineAt(q, key)] : undefined;
     if (!it || String(it.supplierId) === String(sid)) return false;
+    const standing = saidStanding(q);
+    delete standing[String(sid)];   // the line is new to them: asked, never taken as said
+    // outOf stays on the line for Undo (putBack); with a supplier on it nothing reads it.
     it.supplierId = sid; it.supplierName = supplierName(raw, sid); it.price = cost; it.pickKept = String(sid);
     delete it.clientWaits; delete it.shelfAuto;
+    settleSaid(q, standing, ctx(s, raw, now));
     leaveDraft(q, raw.agents, now);
+    return true;
+  });
+  if (!r) throw dataError('refused', 'That line has already changed');
+}
+
+/** Undo "Buy 20" (the toast's): the line is again what its first supplier did not have (items[].outOf). */
+export async function putBack(sb: Sb, s: Session, raw: Raw, id: number, key: string, now: number): Promise<void> {
+  const r = await changeOrder(sb, s, id, (q) => {
+    const it: Row | undefined = q.status === 'draft' ? (q.items || [])[lineAt(q, key)] : undefined;
+    if (!it || !it.outOf || !it.supplierId) return false;
+    const standing = saidStanding(q);
+    it.supplierId = ''; delete it.supplierName; delete it.pickKept;
+    settleSaid(q, standing, ctx(s, raw, now));
     return true;
   });
   if (!r) throw dataError('refused', 'That line has already changed');
@@ -185,8 +245,11 @@ export async function clientWaits(sb: Sb, s: Session, raw: Raw, id: number, key:
   const r = await changeOrder(sb, s, id, (q) => {
     const it: Row | undefined = q.status === 'draft' ? (q.items || [])[lineAt(q, key)] : undefined;
     if (!it) return false;
+    const standing = saidStanding(q);
+    delete it.outOf;
     if (it.supplierId) { it.supplierId = ''; delete it.supplierName; delete it.pickKept; }
     it.clientWaits = { at: now, by: s.userId, via: 'sourcing' };
+    settleSaid(q, standing, ctx(s, raw, now));
     leaveDraft(q, raw.agents, now);
     return true;
   });
@@ -200,7 +263,9 @@ export async function removeLine(sb: Sb, s: Session, raw: Raw, id: number, key: 
     const idx = q.status === 'draft' ? lineAt(q, key) : -1;
     if (idx < 0) return false;
     if (q.items.length < 2) { only = true; return false; }
+    const standing = saidStanding(q);
     dropLine(q, idx, reason || 'Nobody has it', s.userId, now);
+    settleSaid(q, standing, ctx(s, raw, now));
     leaveDraft(q, raw.agents, now);
     return true;
   });
@@ -215,12 +280,15 @@ export async function switchItem(sb: Sb, s: Session, raw: Raw, id: number, key: 
   const r = await changeOrder(sb, s, id, (q) => {
     const it: Row | undefined = q.status === 'draft' ? (q.items || [])[lineAt(q, key)] : undefined;
     if (!it) return false;
+    const standing = saidStanding(q);
+    delete standing[String(to.supplierId)];
     from = { name: itemName(raw.products, it.productId, it.variantIdx, String(it.productName || 'Item')), price: Number(it.price) || 0 };
     it.productId = to.productId; it.variantIdx = row ? row.variantIdx : null; it.productName = to.name;
     if (row) { if (row.unit) it.unit = row.unit; it.packUnit = row.packUnit || ''; it.packQty = Number(row.packQty) || 0; }
     it.supplierId = to.supplierId; it.supplierName = supplierName(raw, to.supplierId); it.price = Math.round(to.cost);
-    delete it.priceReview; delete it.clientWaits;
+    delete it.priceReview; delete it.clientWaits; delete it.outOf;
     it.switchedFrom = { name: from.name, price: from.price, at: now, why, by: s.userId };
+    settleSaid(q, standing, ctx(s, raw, now));
     return true;
   });
   if (!r) throw dataError('refused', 'That line has already changed');
@@ -267,6 +335,7 @@ export async function suggestPhone(sb: Sb, s: Session, raw: Raw, sid: string, ph
 /**
  * W3 buyer.html:2473 readAppAnswers: a supplier-app answer is folded into its order when the order is still in
  * Checking, the supplier still has lines on it, nothing newer was recorded and the terms match. Twice is harmless.
+ * "Short" is worked line by line (short.ts foldShort); an order that cannot be split is a plain no with their words, as before.
  */
 export async function foldAnswers(sb: Sb, s: Session, raw: Raw, answers: Row[], now: number): Promise<number> {
   const SAID: Row = { confirmed: 'Said have all', short: 'Said some short', none: 'Said none' };
@@ -274,17 +343,33 @@ export async function foldAnswers(sb: Sb, s: Session, raw: Raw, answers: Row[], 
   for (const a of answers) {
     const sid = String(a.supplier_id), at = Date.parse(a.at);
     const fits = (q: Q | null) => !!q && !q.voided && q.status === 'draft' && supplierGroups(q).some((g) => String(g.supplierId) === sid)
-      && !((((q.supplierConfirms || {})[sid] || {}).at || 0) >= at) && a.terms === supplierTerms(q, sid);
+      && !(heardAt((q.supplierConfirms || {})[sid]) >= at) && a.terms === supplierTerms(q, sid);
     const local = raw.quotes.find((x) => String(x.id) === String(a.order_id));
     if (!fits(local ? quoteOf(local) : null)) continue;
     const note = SAID[a.state] ? SAID[a.state] + (a.note ? `: “${a.note}”` : '') : (a.note || '');
     try {
-      const r = await changeOrder(sb, s, Number(a.order_id), (q) => (!fits(q) ? false
-        : void setConfirm(q, sid, a.state === 'confirmed' ? 'confirmed' : 'problem', note, { by: 'supplier', at, short: a.state === 'short' ? a.changes : null }, ctx(s, raw, now))));
+      const r = await changeOrder(sb, s, Number(a.order_id), (q) => {
+        const c = ctx(s, raw, now);
+        if (!fits(q)) return false;
+        if (a.state === 'short' && Array.isArray(a.changes) && canSplit(q, sid) && foldShort(q, { sid, at, note, changes: a.changes }, c)) return true;
+        setConfirm(q, sid, a.state === 'confirmed' ? 'confirmed' : 'problem', note, { by: 'supplier', at, short: a.state === 'short' ? a.changes : null }, c);
+        return true;
+      });
       if (r) n++;
     } catch (_e) { /* the next read tries again */ }
   }
   return n;
+}
+
+/** "Leave it": it stays as it was, and the supplier is told (0199 answer_supplier_question; answered already is fine). */
+export async function leaveQuestion(sb: Sb, id: number): Promise<void> {
+  await ok(sb.rpc('answer_supplier_question', { p_id: id, p_corrected: false }));
+}
+
+/** "Correct to 58": the count and the answer in one write (0202). `once` keeps a retry from booking twice. */
+export async function correctPickup(sb: Sb, s: Session, id: number, tripId: string, lines: StopCount[], once: string): Promise<void> {
+  await ok(sb.rpc('correct_pickup', { p_shop_id: s.shopId, p_trip_id: tripId, p_question: id, p_key: once,
+    p_lines: lines.map((l) => ({ orderId: l.orderId, lineId: /^\d{1,15}$/.test(l.key) ? Number(l.key) : l.key, got: l.got })) }));
 }
 
 /**

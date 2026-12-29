@@ -1,5 +1,5 @@
 /*
- * The owner's writes (spec §2), each with the key of its tap. Before 0202 the old functions, which take no key, do what
+ * The owner's writes (spec §2), each with the key of its tap. Before 0203 the old functions, which take no key, do what
  * they can: every one of them sets a value, so the same one sent twice leaves the same shop. The rest says it is coming.
  */
 import { dataError, isDataError } from '../../datasource.ts';
@@ -11,7 +11,7 @@ import type { DeleteCheck, DeleteKind, Said } from '../types.ts';
 import { NEXT } from './log.ts';
 
 export interface Ctx { sb: Sb; s: Session }
-export const NEEDS = 'needs-0202';
+export const NEEDS = 'needs-0203';
 export const next = () => dataError('refused', NEXT, NEEDS);
 
 /** The new function, else `old`: the 0127 one, or null for what has to wait. */

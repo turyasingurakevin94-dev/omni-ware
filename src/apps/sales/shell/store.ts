@@ -36,7 +36,7 @@ export interface Draft extends OrderDraft {
 }
 
 const flags = readFlags(typeof location === 'undefined' ? '' : location.search);
-/** The demo when the address says ?demo (next/sales-demo.js, loaded only then); the real books otherwise. */
+/** The demo when the address says ?demo (sales-demo.js, loaded only then); the real books otherwise. */
 export const isDemo = flags.on;
 export let source: DataSource = isDemo ? (null as unknown as DataSource) : supabaseSource();
 
