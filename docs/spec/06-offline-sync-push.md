@@ -118,8 +118,8 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `price.waits` | Manager (`price.approve`) | an order's price waits (0120, 0153), once there is a cost to price it on (0200) | ✓ |
 | `credit.hold` | Manager (`credit.release`) | an order held for credit (0120, 0174 names old debt) | ✓ |
 | `credit.ask` | Manager (`credit.release`) | the yard asks to let an unpaid order go (0156) | ✓ |
-| `pick.short` | Manager (`pick.settle`) | a line packed short (0120) | ✓ |
-| `order.delivered` | Manager (`invoice.make`) | an order delivered (0120) | ✓ |
+| `pick.short` | Manager (`pick.settle`); the salesperson (0183) | a line packed short (0120) | ✓ (new Sales: `orders/order`) |
+| `order.delivered` | the salesperson (0183). The Manager's copy is retired (0184): the hourly run bills it | an order delivered or handed over | ✓ (new Sales: `orders/order`) |
 | `invoice.held` | Manager (`price.approve`, `pick.settle` or `invoice.make`, by why) | the hourly run could not invoice (0139, 0169) | ✓ |
 | `invoice.ask` | Manager (`invoice.void` / `credit_note.raise`) | a void or return asked (0131) | ✓ |
 | `order.cancel.ask` | Manager (`order.cancel`) | a salesperson asks to cancel their order (0181) | ✗ (the Manager app's page is to come) |
@@ -130,7 +130,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `store.extra` | Manager (`trip.difference`) | the yard found an item on the truck not on the list: keep it? (0157) | ✗ |
 | `store.closed` | Manager (role) | the yard closed: what is out, what carries over (0157) | ✗ |
 | `stock_count` (notify-stock-count) | owner, admin, Manager | a stock take done | ✗ in Manager; opens in Store |
-| `price.decided` | the salesperson | the Manager decided the price | ✓ (new Sales: `orders/order`) |
+| `price.decided` | the salesperson | the Manager decided the price: changed ("set a new price · Tell them."), or approved as asked (0205: "approved your price", at the counter "Sell it.") | ✓ (new Sales: `orders/order`) |
 | `credit.decided` | the salesperson | credit released or held (0131) | ✓ (new Sales: `orders/order`) |
 | `price.changed` | the salesperson | a supplier line's price changed on an open order | ✓ (new Sales: `orders/order`) |
 | `line.dropped` | the salesperson | a line dropped from an order (0136) | ✓ (new Sales: `orders/order`) |
@@ -146,6 +146,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `client.wants` | the client's own salesperson (else `quote.make`) | Sourcing found we already sell what the client asked for: Send to Sales (0194 `send_to_sales`) | ✓ (new Sales: `customers/customer`, a walk-in opens `sell`) |
 | `trip.short` | the salesperson (or `quote.make`) | a trip came back short for an order | ✓ (new Sales: `orders/order`) |
 | `price.find` | Buyer (`trip.plan`) | Sales took an order for an item with no price: find its cost (0201) | ✓ (the item's Pick sheet) |
+| `order.to_ask` | Buyer (`supplier.confirm`) | a new order entered Checking with a line to ask a supplier for, once an order (0205; review step 4). Not a counter sale, not an order all from the shelf | ✓ (the order) |
 | `order.buying` | Buyer (`trip.plan`) | an order entered Buying (0131) | ✓ |
 | `supplier.answered` | Buyer (`supplier.confirm`) | a supplier answered in its app (0133) | ✓ |
 | `restock.held`, `restock.released` | Buyer (`buy.restock`) | the Manager held or let go a restock line (0136) | ✓ |
@@ -163,6 +164,14 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `bill.due`, `bill.paper` | Accounts (`bill.pay`, `bill.record`) | a supplier bill due; a paper bill handed in | ✓ |
 | `payment.ask` | Accounts (`payment.edit`) | Sales asks to correct a payment (0130) | ✓ |
 | `prices.confirm`, `sourcing.request`, `sourcing.dropped`, `sourcing.fix`, `store.new_item` | Sourcing | the day's prices, asks, fixes | not checked (`sourcing.html` not read for this) |
+| `order.all_in`, `order.packed`, `order.ready`, `order.out`, `pick.settled` | the salesperson | the yard: the goods are all in, it is packed, ready to collect, on the road, a short pick settled (0183) | ✓ (new Sales: `orders/order`; review step 4, 29 Dec 2026) |
+| `order.unpaid_at_gate` | the salesperson | packed, and a cash customer has not paid: take the money (0183) | ✓ (new Sales: `orders/order`) |
+| `order.back` | Manager (`order.assign`); the salesperson | a delivery that could not be made is coming back (0183) | ✓ (new Sales: `orders/order`) |
+| `invoice.voided`, `credit_note.raised` | Accounts (`invoice.send`); the salesperson | the Manager voided the bill, or raised a credit note (0184, 0197) | ✓ (new Sales: `orders/order`) |
+| `bill.sent`, `refund.given` | the salesperson (`refund.given` also the Manager) | Accounts sent the bill; gave a refund (0197) | ✓ (new Sales: `orders/order`) |
+| `payment.taken` | Accounts (`payment.edit`) when Sales or mobile money took it; the salesperson when Accounts did (quiet) | a customer's payment (0197) | ✓ (new Sales: `orders/order`, else `today/day`) |
+| `request.found`, `request.dropped` | who asked | Sourcing found the item, or dropped the ask (0194) | ✓ (new Sales: `today/asks`) |
+| `credit.limit.ask.decided` | who asked (Sales or Accounts) | the Manager answered a credit limit ask (0184) | ✓ (new Sales: `customers/customer`) |
 | `owner.digest` | the owner | at the owner's hour (19:00), once a day: `Closed · 5,000 short · Orders moving` / `7 stand out` and the first of them, or `All as usual` / `24 decided` (0203). Nothing decided and nothing sold: none | ✓ |
 | `owner.changed` | never an owner. A step in: who decided it, also Sales' person whose limit ask or goal it is, or the Buyer (restock). A number: who holds its task (prices a day: Sourcing only). A job: everyone in that role. Role or day off: that person and the Manager. Pay: Accounts | the owner put a decision back, set another value, or changed a job, a number or a person: `Joseph put it back` / `Markup · Cement 50 kg · 25% again` (0203) | ✗ no app's map has it yet: the tap opens the app, not the page. To do in Sales, the Manager, the Buyer, the Store, Accounts and Sourcing |
 

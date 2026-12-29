@@ -5,7 +5,7 @@
  *   supplier.answered                               Replies
  *   supplier.ready                                  the trip, where the stop says what is ready
  *   supplier.question                               Today, where Not right waits
- *   order.buying · sourcing.found                   the order (Orders when it is gone)
+ *   order.to_ask · order.buying · sourcing.found    the order (Orders when it is gone); order.to_ask is a new order to ask for (0205)
  *   price.find                                      the order, and the item's Pick sheet while it still needs one (0201)
  *   agent.change.decided · order.cancelled          the order Ruth answered (Orders when it is gone)
  *   trip.difference.decided                         the handed-in trip, where Ruth's answer shows (the trip when none)
@@ -21,7 +21,7 @@ export type PushData = Record<string, string | undefined>;
 /** `line`: the line whose Pick sheet opens over the page. */
 export interface Opens { id: string; params?: Params; line?: string }
 
-const ORDER_KINDS = new Set(['price.find', 'order.buying', 'sourcing.found', 'agent.change.decided', 'order.cancelled']);
+const ORDER_KINDS = new Set(['price.find', 'order.to_ask', 'order.buying', 'sourcing.found', 'agent.change.decided', 'order.cancelled']);
 const PLAN_KINDS = new Set(['restock.held', 'restock.released', 'carton.refused']);
 
 export function pushRoute(d: PushData, b: BuyerBooks | null): Opens {

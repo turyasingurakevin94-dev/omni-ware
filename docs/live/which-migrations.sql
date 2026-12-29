@@ -818,7 +818,8 @@ with m(no, migration, kind, name, col) as (values
   ('0204', '0204_owner_round_one', 'function', 'ow_is_handle', ''),
   ('0204', '0204_owner_round_one', 'function', 'decision_log_ow_real_name', ''),
   ('0204', '0204_owner_round_one', 'function', 'owner_save_login', ''),
-  ('0204', '0204_owner_round_one', 'trigger', 'decision_log_ow_real_name', '')
+  ('0204', '0204_owner_round_one', 'trigger', 'decision_log_ow_real_name', ''),
+  ('0205', '0205_nobody_waits_unseen', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
