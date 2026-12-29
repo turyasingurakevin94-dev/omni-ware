@@ -67,6 +67,10 @@ const noSignal = (): boolean => typeof navigator !== 'undefined' && navigator.on
 export class Outbox {
   private list: Kept[] = [];
   private loaded = false;
+  /** The phone's kept list could not be read at open: it is read again before anything is saved over it. */
+  private unread = false;
+  /** The last save reached the phone's storage. */
+  private saved = true;
   private flushing = false;
   private store: OutboxStore;
   private sender: Sender;
@@ -216,16 +220,39 @@ export class Outbox {
 
   private async ready(): Promise<void> {
     if (this.loaded) return;
-    this.list = await this.store.load().catch(() => []);
+    try { this.list = await this.store.load(); this.unread = false; } catch (_e) { this.list = []; this.unread = true; }
     // A write left 'sending' by a closed app was not answered: it waits again.
     this.list.forEach((k) => { if (k.state === 'sending') k.state = 'kept'; });
     this.loaded = true;
   }
 
+  /**
+   * The phone's kept list could not be read when the app opened (review step 10): what is on the phone is not
+   * known, so it is read again before anything is saved, and what it holds is kept with what was added since.
+   * An empty list is never written over one that could not be read.
+   */
+  private async reread(): Promise<boolean> {
+    if (!this.unread) return true;
+    let old: Kept[];
+    try { old = await this.store.load(); } catch (_e) { return false; }
+    const here = new Set(this.list.map((k) => k.id));
+    old.forEach((k) => { if (k.state === 'sending') k.state = 'kept'; });
+    this.list = [...old.filter((k) => !here.has(k.id)), ...this.list].sort((x, y) => x.at - y.at);
+    this.unread = false;
+    return true;
+  }
+
   private async persist(): Promise<void> {
-    await this.store.save(this.list).catch(() => {});
+    // Saved only once the phone's own list has been read; `saved` says whether what is kept is on the phone.
+    if (await this.reread()) this.saved = await this.store.save(this.list).then(() => true, () => false);
+    else this.saved = false;
     const copy = this.list.slice();
     this.listeners.forEach((fn) => fn(copy));
+  }
+
+  /** Whether what is kept is safely on the phone: false after a failed save or read (it is then in memory only). */
+  storageOk(): boolean {
+    return this.saved && !this.unread;
   }
 }
 

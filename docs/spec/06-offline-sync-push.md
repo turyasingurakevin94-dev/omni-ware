@@ -210,6 +210,14 @@ Found live: one kept ask to cancel #0586 (an order not in the books) failed eigh
 | The head never says Live while anything waits: "N waiting to send" (amber). Sales' Today lists it first in Needs you; its sheet shows each write, a refused one with why, Remove (asked first) and Try again. | `src/ui/Hero.tsx`, `src/apps/sales/today/NotSent.tsx`, `src/apps/buyer/today/Head.tsx` |
 | A draft is placed once (SAL-4): the same `placeOrder` on a draft key already kept is that one; a kept place locks the draft ("Waiting to send") until it goes or is refused. The server already places a key once (0180). | `Outbox.run`, `src/apps/sales/shell/placing.ts` |
 
+### 7c. No lost taps (whole-project review, step 10, 29 Dec 2026)
+
+| Rule | Where | Test |
+|---|---|---|
+| 7a's rules hold in **Store and Manager** too: writes in order per order (a trip, a customer), sent every 30 s while something waits and when the app comes back, and a write stuck while the books read fine is marked "Not sent · tried N times". Before, one stuck pick held every later tap until the phone said "online". | `src/core/store/scope.ts`, `src/core/manager/scope.ts`, `src/apps/store/shell/store.ts`, `src/apps/manager/shell/store.ts` | `test/no-lost-taps.test.js` |
+| The outbox **never writes an empty list over a kept list it could not read**: it reads the phone's list again before any save and keeps what it holds with what was added since. `storageOk()` says whether what is kept is safely on the phone. Telling the person on screen is not built (a screen change: canvas first). | `src/core/outbox.ts` (`reread`, `persist`, `storageOk`) | `test/no-lost-taps.test.js` |
+| **Accounts: a read that failed is a failed read.** Only a table that is not there, or one the login may not read, is empty. A time-out or a server failure keeps the last books and shows the read error; bills or wages are never shown as "none" because a read went wrong. | `src/core/accounts/supabase/read.ts` (`notThere`) | `test/no-lost-taps.test.js` |
+
 ### 7b. Money sent twice is booked once (whole-project review, step 2, 29 Dec 2026; `docs/review-2026-12-29.md`)
 
 Found by the review: Sales sent a customer's payment and a counter sale with no key, so a write whose answer was lost on bad signal, or one left "sending" when the app shut, was sent again and booked again. The database has taken a key for both since 0197, and Accounts sends one.
