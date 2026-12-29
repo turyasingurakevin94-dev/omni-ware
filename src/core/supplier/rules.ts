@@ -53,16 +53,16 @@ export function askDrafts(ask: Ask): Drafts {
     return [l.item.id, a ? { have: a.have || l.qty, price: a.price, out: a.have === 0 } : { have: l.qty, price: l.price, out: false }];
   }));
 }
-/** The word a line stands at. Nothing left of it is Out; a new price is said before Short. */
+/** The word a line stands at. Nothing left of it is Out; fewer is Short, at a new price too: the slide says both. */
 export function wordOf(l: { qty: number; price: number }, d: Draft, still: 'Yes' | 'Same' = 'Yes'): Word {
   if (d.out || d.have === 0) return 'Out';
-  if (d.price !== l.price) return 'New price';
-  return d.have < l.qty ? 'Short' : still;
+  if (d.have < l.qty) return 'Short';
+  return d.price !== l.price ? 'New price' : still;
 }
 
 /** The slide's words, counted by answer: "Yes · all 2", "1 Yes · 1 New price", "All same · 3". */
-export function says(words: Word[]): string {
-  const n = new Map<Word, number>();
+export function says(words: string[]): string {
+  const n = new Map<string, number>();
   words.forEach((w) => n.set(w, (n.get(w) || 0) + 1));
   const ps = [...n];
   if (ps.length !== 1) return ps.map(([w, c]) => `${c} ${w}`).join(' · ');
@@ -89,9 +89,13 @@ export function askGo(ask: Ask, d: Drafts): Go {
   if (ask.lines.some((l) => { const x = draftOf(l, d); return !x.out && x.have > 0 && !x.price; })) return wait('Type the price');
   if (saidAlready(ask, d)) return wait('Nothing changed');
   const ws = askWords(ask, d);
-  if (ask.lines.length !== 1) return go(says(ws));
+  if (ask.lines.length !== 1) {
+    // Past 34 letters the slide would cut it: then Short alone, and the lines above say the price.
+    const both = says(ws.map((w, i) => (w === 'Short' && draftOf(ask.lines[i], d).price !== ask.lines[i].price ? 'Short + new price' : w)));
+    return go(both.length > 34 ? says(ws) : both);
+  }
   const l = ask.lines[0], x = draftOf(l, d);
-  return go(ws[0] === 'Yes' ? `Yes · ${l.qty}` : ws[0] === 'Short' ? `Short · ${x.have} of ${l.qty}` : ws[0] === 'New price' ? `New price · ${money(x.price)}` : 'Out');
+  return go(ws[0] === 'Yes' ? `Yes · ${l.qty}` : ws[0] === 'Short' ? `Short · ${x.have} of ${l.qty}${x.price === l.price ? '' : ` · ${money(x.price)}`}` : ws[0] === 'New price' ? `New price · ${money(x.price)}` : 'Out');
 }
 export const askTotal = (ask: Ask): number => ask.lines.reduce((t, l) => t + l.qty * l.price, 0);
 /** What the answer comes to: Out counts nothing, a new price counts at the new one. */
@@ -170,6 +174,8 @@ export function readyTotal(p: Pickup, d: ReadyDraft): { total: number; was: numb
   return { total, was: total === all ? null : all };
 }
 export const readySay = (p: Pickup, d: ReadyDraft): Say => ({ kind: 'ready', pickupId: p.id, lines: p.lines.map((l) => ({ itemId: l.item.id, qty: d[l.item.id] ?? l.asked })) });
+/** They said none of it is ready, and it was not collected all the same: nothing is coming, whatever was said before. */
+export const noneReady = (p: Pickup): boolean => !!p.steps.ready && !p.steps.collected && !p.steps.checkedIn && p.lines.length > 0 && p.lines.every((l) => l.ready === 0);
 /** On the way and not told yet what is ready. */
 export const needsReady = (p: Pickup | null): p is Pickup => !!p && !!p.steps.coming && !p.steps.ready && !p.steps.collected;
 

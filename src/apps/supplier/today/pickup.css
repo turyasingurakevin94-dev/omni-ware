@@ -2,6 +2,7 @@
 .ow-u-pickup-who { display: flex; align-items: center; gap: 10px; } .ow-u-pickup-who > span:not(.ow-av) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ow-u-pickup-who b { font-size: 17px; font-weight: 700; } .ow-u-pickup-who small { font-size: 13px; font-weight: 600; color: var(--on-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-u-pickup-big { display: flex; align-items: center; gap: 12px; } .ow-u-pickup-big i { width: 52px; height: 52px; flex: none; border-radius: 16px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; } .ow-u-pickup-big > span { min-width: 0; display: flex; flex-direction: column; }
 .ow-u-pickup-big b { font-size: 26px; font-weight: 700; letter-spacing: -.01em; line-height: 30px; } .ow-u-pickup-big small { font-size: 14px; font-weight: 600; color: var(--on-navy); }
+.ow-u-pickup-big.out i { background: var(--oxide-soft); color: var(--oxide-pressed); }
 .su-body.ow-u-pickup { padding: 16px 16px 0; gap: 12px; } .su-body.ow-u-pickup.coming { padding-top: 18px; } .su-body.ow-u-pickup.none { padding-top: 12px; }
 .ow-u-pickup-bones { padding: 4px 12px; }
 

@@ -27,7 +27,24 @@ Tested 28 Dec 2026, 22:50–23:08 Kampala, on the live page (`accounts.html`, bu
 | ACC-003 | `today/Give.tsx`: that person's own cash |
 | ACC-004 | `core/owing.ts undated`: "No date" in Accounts, Sales and the Manager; its own part of the age bar, no late chip, no day on the statement. Board Owed. Sales still lists it under "Under 21 days", with "no date" on the row. Test: `no-date-debt` |
 
-## To fix
+## Fixed next, on the branch `claude/accounts-round-1-rest`, live 29 Dec 2026
+
+| ID | What was built |
+|---|---|
+| ACC-005 | The strip is the last six working days, with an arrow to earlier ones, back to the first day in the books (`hand.ts dayPage`). An old day nobody closed opens its book to read, not a count |
+| ACC-006 | A bill with no number says the day it came: "Bill · Tue 6 Oct" |
+| ACC-007 | Amount and day on the row. With no price on the paper, the day alone |
+| ACC-008 | The last note is offered beside the pen; a tap takes it. Never filled in by itself |
+| ACC-009 | More always shows; a kind from behind it takes the last tile's place. Out's Other is "Other cost" |
+| ACC-010 | Other income takes a note. A line booked with no note no longer says its kind twice |
+| ACC-011 | `parts/moneySlide.tsx`: every slide that books money (the +, Pay, Take, Refund, Count) is locked, "Closed", with Open again beside it |
+| ACC-012 | One Closed page from every way in, with Open again on it |
+| ACC-013 | Names wrap on Today, Owed, the +, Bills and Wages |
+| ACC-014 | "Gave" shows the sum, as a move |
+| ACC-015 | No reason picked for a customer past the hold; the button says "Pick why" |
+| ACC-016 | "With Kevin 440,000 · Not in the count", its own row |
+
+What each was, as found:
 
 | ID | Sev | UI | What happens | Cause | Accept when |
 |---|---|---|---|---|---|

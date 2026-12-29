@@ -12,7 +12,7 @@ import { orderNo } from '../../../core/names.ts';
 import { dayLabel, dayOf, whenShort } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
-import { Slide } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { ThenNow } from '../parts/hand.tsx';
 import { Told } from '../parts/glyph.tsx';
 import type { Params } from '../shell/nav.ts';
@@ -89,7 +89,7 @@ function Count(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
     <>
       {err && <Say bad {...err} />}
       <div class="ow-a-today-over">{lead(36)}<span><small>Paid over</small><Told who={name} words={`Paid back ${fig(x.over)}`} navy /></span><strong class="mono">{fig(x.over)}</strong></div>
-      {x.over > cash ? <Slide label={`Only ${fig(cash)} in Cash`} state="blocked" onCommit={() => undefined} /> : <Slide key="pay" label={err ? 'Try again' : `Pay ${name} ${fig(x.over)}`} sendWord="Sending" onCommit={commit} />}
+      {x.over > cash ? <MoneySlide label={`Only ${fig(cash)} in Cash`} state="blocked" onCommit={() => undefined} /> : <MoneySlide key="pay" label={err ? 'Try again' : `Pay ${name} ${fig(x.over)}`} sendWord="Sending" onCommit={commit} />}
     </>
   ) : (
     <CountDock label="Cash back" expected={x.back} typed={typed} onType={setTyped} err={err} onCommit={commit}

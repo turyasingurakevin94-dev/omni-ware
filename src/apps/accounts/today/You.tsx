@@ -59,7 +59,7 @@ function Closes(p: { b: AccountsBooks; days: { day: Day; mark: DayMark }[]; left
       {miss ? (
         <div class="ow-a-you-last"><Tile what="warning" tone="warn" size={36} /><span class="t"><b>{dayLabel(miss)}</b><em>Not closed</em></span><Pill on={() => nav.push('cash/close', { day: miss })}>Count</Pill></div>
       ) : last ? (
-        <button type="button" class="ow-a-you-last" aria-label={`Open ${dayLabel(last.day)}, closed`} onClick={() => nav.push('cash/closed', { day: last.day, again: true })}>
+        <button type="button" class="ow-a-you-last" aria-label={`Open ${dayLabel(last.day)}, closed`} onClick={() => nav.push('cash/closed', { day: last.day })}>
           <Tile what="lock" tone="good" size={36} /><span class="t"><b>{dayLabel(last.day)}</b><small class="mono">Closed {pad(last.at)}</small></span>
           <span class="v"><b class="mono">{fig(last.total)}</b><em class={cx(!last.gapAll && 'good')}>{gapWord(last.gapAll)}</em></span><Mark name="chevron-right" size={16} />
         </button>

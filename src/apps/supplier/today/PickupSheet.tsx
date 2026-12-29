@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { CASH_WHY, hm, minsSince, needsReady, readyDraft } from '../../../core/supplier/rules.ts';
+import { CASH_WHY, hm, minsSince, needsReady, noneReady, readyDraft } from '../../../core/supplier/rules.ts';
 import type { Pickup, PickupLine, SupplierDay } from '../../../core/supplier/types.ts';
 import type { Params } from '../../../ui/stack.ts';
 import { cx } from '../../../ui/util.tsx';
@@ -28,15 +28,15 @@ import './pickup.css';
 const BIG: Record<Stage, [MarkName, string]> = { coming: ['truck', 'Coming'], ready: ['box', 'Ready'], collected: ['out', 'Collected'], checkedIn: ['shop', 'Checked in'] };
 
 function Top(p: { d: SupplierDay; k: Pickup }): JSX.Element {
-  const { d, k } = p, at = stageOf(k), [icon, word] = BIG[at], times = pickupTimes(k), s = k.steps;
-  const sub = at === 'checkedIn' ? (k.checkedBy ? `${k.checkedBy.name} · ${k.checkedBy.job}` : d.shop.name) : at === 'collected' ? <>{k.by.name} · <span class="mono">{hm(s.collected as string)}</span></>
+  const { d, k } = p, at = stageOf(k), none = noneReady(k), [icon, word]: [MarkName, string] = none ? ['ban', 'Out'] : BIG[at], times = pickupTimes(k), s = k.steps;
+  const sub = none ? <span class="mono">{hm(s.ready as string)}</span> : at === 'checkedIn' ? (k.checkedBy ? `${k.checkedBy.name} · ${k.checkedBy.job}` : d.shop.name) : at === 'collected' ? <>{k.by.name} · <span class="mono">{hm(s.collected as string)}</span></>
     : s.coming ? <>Set off <span class="mono">{hm(s.coming)}</span>{` · ${minsSince(s.coming, now.value)} min ago`}</> : k.by.name;
   return (
     <SheetTop>
       <div class="ow-u-pickup-who"><Face who={k.by} size={44} /><span><b>{k.by.name}</b><small>{`${k.by.job} · ${d.shop.name}`}</small></span><Call phone={d.shop.phone} name={k.by.name} /><Round icon="close" label="Close" dark onClick={() => nav.back()} /></div>
-      <div class="ow-u-pickup-big"><i><Mark name={icon} size={28} stroke={2.2} /></i><span><b>{word}</b><small>{sub}</small></span></div>
-      <Steps dark done={times.length} now={times.length - 1} times={times} />
-      {!s.collected && k.pays === 'cash' && <MoneyLine dark words={`${k.by.name} pays cash`} when="when collected" />}
+      <div class={cx('ow-u-pickup-big', none && 'out')}><i><Mark name={icon} size={28} stroke={2.2} /></i><span><b>{word}</b><small>{sub}</small></span></div>
+      {!none && <Steps dark done={times.length} now={times.length - 1} times={times} />}
+      {!none && !s.collected && k.pays === 'cash' && <MoneyLine dark words={`${k.by.name} pays cash`} when="when collected" />}
     </SheetTop>
   );
 }

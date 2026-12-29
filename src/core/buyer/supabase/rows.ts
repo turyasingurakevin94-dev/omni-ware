@@ -19,6 +19,7 @@ import type { AskWay, BLine, BOrder, BStatus, BuyerBooks, CheckLine, Confirm, Li
 import { gotOf, linePaid, locParts, offNow, priceRowOf, roundOrder, runsToGo, soldPerMonth, stem, tripPlanned, tripsCovering, type PriceRow, type Run } from './buy.ts';
 import type { Keep } from './keep.ts';
 import { agedOff, buyable, confirmState, createdMs, priceWaits, quoteOf, received, SHELF, type Q } from './order.ts';
+import { checkDiffers, checkStep } from '../rules.ts';
 
 export interface Raw {
   session: Session;
@@ -237,6 +238,14 @@ export function handedInOf(raw: Raw): Trip | null {
   return back ? roundTrip(raw, back, 'in') : null;
 }
 
+/** The counts still to explain (rules.toExplain), of the rounds handed in today or yesterday: the Store may count in the morning. */
+function differsOf(raw: Raw): NonNullable<BuyerBooks['differs']> {
+  const from = raw.now - 2 * 864e5;
+  return myRounds(raw).filter((r) => r.some((t) => !t.voided && t.status === 'confirmed' && (ms(t.collected_at) || 0) > from))
+    .map((r) => roundTrip(raw, r, 'in'))
+    .flatMap((t) => checkDiffers(t).filter((s) => checkStep(s.check) === 'differs').map((stop) => ({ stop, backAt: t.handedInAt })));
+}
+
 /** B-5 · cancelled today (0177 cancel_order: voided, cancelledAt, cancelledBy): the Buyer stops buying; it reads "Cancelled · Ruth". */
 const cancelledToday = (q: Q, now: Ms): boolean => (!!q.voided || q.status === 'cancelled') && q.cancelledAt != null && dayOf(ms(q.cancelledAt) || 0) === dayOf(now);
 /** B-5 · Ruth kept it today (cancel_asks declined, no ask open since): it is back at its stage, "Kept · Ruth". */
@@ -270,7 +279,7 @@ export function booksOf(raw: Raw): BuyerBooks {
     me, team, orders,
     suppliers: raw.suppliers.map((x) => supplierOf(x, quotes, raw.phones, raw.now)),
     prices: prices.map((r) => listPriceOf(r, raw.products)).filter((p): p is ListPrice => !!p),
-    trip, handedIn: trip && trip.state === 'in' ? null : handedInOf(raw),
+    trip, handedIn: trip && trip.state === 'in' ? null : handedInOf(raw), differs: differsOf(raw),
     savedAt: raw.now,
   };
 }

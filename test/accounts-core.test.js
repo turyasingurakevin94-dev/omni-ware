@@ -125,7 +125,7 @@ const split = (cash, momo, bank) => ({ cash, momo, bank });
     const re = at('0940').shop, days = re.days.filter((x) => x.closedAt != null).map((x) => x.day).sort(), old = days[days.length - 3];
     eq(H.notClosed({ ...re, days: re.days.map((x) => (x.day === old ? { ...x, closedAt: null, again: true } : x)) }, TODAY), [old], 'an older day opened again is listed until it is closed');
     eq(H.notClosed({ ...re, days: re.days.map((x) => (x.day === old ? { ...x, closedAt: null } : x)) }, TODAY), [], 'an old day nobody ever closed is not, though it holds a count');
-    eq(H.week(at('1645').shop, TODAY, TODAY).map((x) => x.mark), ['closed', 'closed', 'closed', 'closed', 'closed', 'now'], 'the days strip');
+    eq(H.dayPage(at('1645').shop, TODAY, 0).days.map((x) => x.mark), ['closed', 'closed', 'closed', 'closed', 'closed', 'now'], 'the days strip');
     eq([H.notClosed(at('0940').shop, TODAY), H.openingOf(at('0940').shop, TODAY)], [[], split(2150000, 1840000, 9260000)], 'once closed, today opens on its count');
   }
 

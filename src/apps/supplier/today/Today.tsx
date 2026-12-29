@@ -7,12 +7,12 @@ import { useEffect } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
 import type { SaidNow } from '../../../core/supplier/hold.ts';
-import { CASH_WHY, needsReady, shopShort } from '../../../core/supplier/rules.ts';
+import { CASH_WHY, hm, needsReady, noneReady, shopShort } from '../../../core/supplier/rules.ts';
 import type { Done, Pickup, SupplierDay, Waiting } from '../../../core/supplier/types.ts';
 import { greeting } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
 import { AskCard, LineBones } from '../parts/ask.tsx';
-import { Pill, Sec, Struck } from '../parts/bits.tsx';
+import { Call, Pill, Sec, Struck } from '../parts/bits.tsx';
 import { Foot } from '../parts/foot.tsx';
 import { Face, itemIcon, Mark, Tile } from '../parts/glyph.tsx';
 import { Hero, Owes } from '../parts/hero.tsx';
@@ -22,7 +22,7 @@ import { Chain, MoneyLine, pickupTimes, Steps, StepsDone } from '../parts/steps.
 import { isSheet, nav } from '../shell/nav.ts';
 import { day, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
 import { AskOnToday, useTrying } from './AskOnToday.tsx';
-import { Chev, GoesBackCard, GoneLine, Leaf, NotTodayCard, Ring, Rows } from './bits.tsx';
+import { Chev, Ended, GoesBackCard, GoneLine, Leaf, NoneRow, NotTodayCard, Ring, Rows } from './bits.tsx';
 import { PickupFoot } from './PickupFoot.tsx';
 import { goesBack, notNeeded, notToday, shownReady, stageOf } from './rules.ts';
 import './today.css';
@@ -56,7 +56,7 @@ function PickupOnToday(p: { d: SupplierDay; k: Pickup }): JSX.Element {
     <>
       {s && s.state === 'refused' && <NotSent said={s} />}
       {stuck ? <div class="ow-u-today-foot"><PickupFoot d={d} k={k} said={s} ready={shownReady(s, {})} /></div> : null}
-      <OnTheWay p={k} />
+      {noneReady(k) ? <Rows>{k.lines.map((l) => <NoneRow key={l.item.id} l={l} />)}<Ended at={hm(k.steps.ready as string)}><Call plain phone={d.shop.phone} name={k.by.name} /></Ended></Rows> : <OnTheWay p={k} />}
     </>
   );
 }

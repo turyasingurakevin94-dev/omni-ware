@@ -3,7 +3,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { wordOf, type Draft } from '../../../core/supplier/rules.ts';
-import type { AskLine, Notice, Who } from '../../../core/supplier/types.ts';
+import type { AskLine, Notice, PickupLine, Who } from '../../../core/supplier/types.ts';
 import { dayLabel, weekday } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
 import { Chip, WasNow } from '../parts/bits.tsx';
@@ -35,14 +35,23 @@ export const Rows = (p: { children: ComponentChildren }): JSX.Element => <sectio
 
 /** The answer line by line, when it was not Yes to all of it (states 4, success). */
 export function AnsweredRow(p: { a: Answered; by: Who }): JSX.Element {
-  const { line: l, word, have, price } = p.a;
+  const { line: l, word, have, price } = p.a, dearer = word !== 'Out' && price !== l.price;
   return (
     <div class="ow-u-today-said">
       <Tile icon={itemIcon(l.item)} tone={word === 'Out' ? 'plain' : 'blue'} size={44} />
-      <span class="w"><b>{l.item.name}</b>{word === 'New price' ? <WasNow was={l.price} now={price} /> : <small class="mono">{word === 'Short' ? `${have} of ${l.qty}` : l.qty}</small>}</span>
-      {word === 'New price' ? <WithWho who={[p.by]} /> : word === 'Out' ? <Chip tone="out" icon="ban">Out</Chip> : word === 'Short' ? <Chip tone="warn" icon="minus">Short</Chip> : <Chip tone="good" icon="check">Yes</Chip>}
+      <span class="w"><b>{l.item.name}</b>{word === 'Short' ? <small class={cx('mono', dearer && 'short')}>{`${have} of ${l.qty}`}</small> : word !== 'New price' && <small class="mono">{l.qty}</small>}{dearer && <WasNow was={l.price} now={price} />}</span>
+      {dearer ? <WithWho who={[p.by]} /> : word === 'Out' ? <Chip tone="out" icon="ban">Out</Chip> : word === 'Short' ? <Chip tone="warn" icon="minus">Short</Chip> : <Chip tone="good" icon="check">Yes</Chip>}
     </div>
   );
+}
+
+/** Out ends it: nothing is coming, so no track and no cash. When it was said, and what can still be done. */
+export function Ended(p: { at: string; children?: ComponentChildren }): JSX.Element {
+  return <div class="ow-u-today-ended"><i><Mark name="ban" size={18} stroke={2.4} /></i><span><b>Out</b><small class="mono">{p.at}</small></span>{p.children}</div>;
+}
+/** A line of a pickup with none of it ready. */
+export function NoneRow(p: { l: PickupLine }): JSX.Element {
+  return <div class="ow-u-today-said"><Tile icon={itemIcon(p.l.item)} tone="plain" size={44} /><span class="w"><b>{p.l.item.name}</b><small class="mono">{`0 of ${p.l.asked}`}</small></span><Chip tone="out" icon="ban">Out</Chip></div>;
 }
 
 /** Dropped from the ask. */

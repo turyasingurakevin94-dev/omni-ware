@@ -17,6 +17,7 @@ import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
 import { clock, weekday } from '../../../core/time.ts';
 import { orderFace, yardFace, shortName } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { smallPhoto } from '../../../ui/camera.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
@@ -107,7 +108,7 @@ export function Door(p: { id: number }): JSX.Element {
   };
   const picked = (e: Event) => {
     const f = (e.target as HTMLInputElement).files?.[0];
-    if (f) go({ to, photo: f, kind: 'door' }, null);
+    if (f) void smallPhoto(f).then((photo) => go({ to, photo, kind: 'door' }, null));
   };
 
   if (c.phase === 'done') {

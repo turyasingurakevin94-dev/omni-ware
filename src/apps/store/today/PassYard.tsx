@@ -21,7 +21,7 @@ import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, me, notDone, now, online } from '../shell/store.ts';
+import { act, books, hold as holdWrite, me, notDone, now, online, undoHeld } from '../shell/store.ts';
 import { rowOf } from './cards.tsx';
 import { AfterSlide, YardSheet } from './frame.tsx';
 
@@ -44,9 +44,10 @@ export function PassYard(p: { to: string | null }): JSX.Element {
   const [phase, setPhase] = useState<'pick' | 'held' | 'sending' | 'sent' | 'kept' | 'failed'>('pick');
   const [left, setLeft] = useState(HOLD_S);
   const [sentAt, setSentAt] = useState(n);
-  const timer = useRef<number | null>(null), go = useRef<(() => void) | null>(null);
-  // Leaving the screen while it is held sends it at once (store.html:2074 flushHeld).
-  useEffect(() => () => { if (timer.current != null) { clearInterval(timer.current); if (go.current) go.current(); } }, []);
+  // Only the seconds shown: the write waits in the shell (store.ts hold), which sends it when the screen is left or the app is put away.
+  const timer = useRef<number | null>(null);
+  const stop = () => { if (timer.current != null) clearInterval(timer.current); timer.current = null; };
+  useEffect(() => stop, []);
   if (!b) return <main class="st-ph" />;
   const list = mates(b, me.value), can = list.filter((m) => m.can), to = list.find((m) => m.p.id === (pick ?? (can[0] && can[0].p.id)) && m.can)?.p || null;
   const plan = passPlan(b, me.value, n), tn = to ? firstWord(to.name) : '', mn = firstWord(b.me.name);
@@ -54,7 +55,6 @@ export function PassYard(p: { to: string | null }): JSX.Element {
   const send = () => {
     if (!to) return;
     const payload = passPayload(plan, to);
-    go.current = null; timer.current = null;
     setPhase('sending');
     act('passYard', payload).then((r) => { setSentAt(now.value); setPhase(r.kept ? 'kept' : 'sent'); }).catch(() => setPhase('failed'));
   };
@@ -62,18 +62,15 @@ export function PassYard(p: { to: string | null }): JSX.Element {
     if (!to) return;
     notDone.value = null;
     setSentAt(n); setLeft(HOLD_S); setPhase('held');
-    go.current = send;
+    holdWrite(`The yard to ${tn}`, 'passYard', [passPayload(plan, to)], () => { stop(); setPhase('pick'); toast.show('Kept · the yard is still yours', { kind: 'ok' }); }, {
+      quiet: true,
+      then: (r) => { stop(); if (r) { setSentAt(now.value); setPhase(r.kept ? 'kept' : 'sent'); } else setPhase('failed'); },
+    });
     let s = HOLD_S;
     timer.current = window.setInterval(() => {
       s -= 1; setLeft(s);
-      if (s <= 0 && timer.current != null) { clearInterval(timer.current); timer.current = null; send(); }
+      if (s <= 0) { stop(); setPhase('sending'); }
     }, 1000);
-  };
-  const takeBack = () => {
-    if (timer.current != null) clearInterval(timer.current);
-    timer.current = null; go.current = null;
-    setPhase('pick');
-    toast.show('Kept · the yard is still yours', { kind: 'ok' });
   };
 
   if ((phase === 'held' || phase === 'sent' || phase === 'kept') && to) {
@@ -89,7 +86,7 @@ export function PassYard(p: { to: string | null }): JSX.Element {
             { icon: 'shelf', title: `${tn} has the yard`, sub: `${counted(plan.jobs, 'job')} and ${counted(plan.asks, 'ask')} move` },
           ]}
           nowAt={sent ? 1 : 0}
-          after={isHeld ? <button type="button" class="ow-end-quiet st-takeback" onClick={takeBack}><Icon name="undo" size={16} stroke={2.2} />Take it back <span class="mono">{`${left} s`}</span></button> : null}
+          after={isHeld ? <button type="button" class="ow-end-quiet st-takeback" onClick={undoHeld}><Icon name="undo" size={16} stroke={2.2} />Take it back <span class="mono">{`${left} s`}</span></button> : null}
           end={<>
             <div class="st-after dark"><span aria-hidden="true" class="ow-av" style={avatarStyle({ ...yardFace(b, b.me), size: 24 })}>{b.me.initials}</span>
               <span>After the tap · <b>you see</b>{` “${tn} has it”`}</span></div>

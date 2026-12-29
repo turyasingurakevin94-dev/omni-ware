@@ -7,7 +7,7 @@
  *   short       what in hand does not cover
  */
 import { firstWord } from '../names.ts';
-import { addDays, daysApart, daysLeftInMonth, monthName } from '../time.ts';
+import { addDays, dayLabel, daysApart, daysLeftInMonth, monthName } from '../time.ts';
 import type { Day, UGX } from '../types.ts';
 import { handOn } from './hand.ts';
 import type { PayKind, PayLine } from './source.ts';
@@ -18,7 +18,7 @@ export interface PayItem {
   key: string;
   kind: PayKind;
   name: string;
-  /** "Bill 4471", "Bonus asked", "Rent · October". */
+  /** "Bill 4471" (with no number, the day it came: "Bill · Thu 17 Dec"), "Bonus asked", "Rent · October". */
   what: string;
   amount: UGX;
   /** Null: no day on the bill and no days agreed with the supplier. Never ticked by itself. */
@@ -56,7 +56,7 @@ export function payAll(b: AccountsBooks, today: Day): PayItem[] {
     const account = payFrom(b, kind, name, supplierId);
     out.push({ key: `${kind}:${id}`, kind, name, what, amount, due, days: due ? daysApart(today, due) : null, account, supplierId, lines: lines ? lines(account) : [{ kind, id, amount, account }] });
   };
-  b.bills.filter((x) => !x.owesUs).forEach((x) => add('supplier', x.id, x.supplier, x.number ? `Bill ${x.number}` : 'Bill', billLeft(x), dueDay(b, x), x.supplierId));
+  b.bills.filter((x) => !x.owesUs).forEach((x) => add('supplier', x.id, x.supplier, x.number ? `Bill ${x.number}` : `Bill · ${dayLabel(x.day)}`, billLeft(x), dueDay(b, x), x.supplierId));
   b.consigned.forEach((c) => add('consignor', c.supplierId, c.supplier, 'Goods left with us', c.owed, c.due, c.supplierId));
   b.bonuses.filter((x) => x.paidAt == null).forEach((x) => { const a = b.agents.find((y) => y.id === x.agentId); add('bonus', x.id, a ? a.name : 'Agent', 'Bonus asked', x.amount, today); });
   b.rents.forEach((r) => add('rent', r.id, r.landlord, `Rent · ${monthName(r.month + '-01')}`, r.amount - r.paid, r.due));

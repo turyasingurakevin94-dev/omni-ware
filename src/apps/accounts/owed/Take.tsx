@@ -16,7 +16,8 @@ import { firstWord } from '../../../core/names.ts';
 import type { UGX } from '../../../core/types.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
-import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
+import { type SlideProps } from '../../../ui/Slide.tsx';
+import { MoneySlide } from '../parts/moneySlide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Told } from '../parts/glyph.tsx';
@@ -88,7 +89,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
         <>
           {failed && !busy && <Say bad title="Not saved" sub={failed === 'Not saved' ? `${fig(amount)} · ${ACCOUNT_WORD[account]} is kept here` : failed} />}
           {seller && !block && <Told who={seller} words="Paid" navy />}
-          <Slide {...slide} />
+          <MoneySlide {...slide} />
         </>
       )}>
       {typed == null ? (

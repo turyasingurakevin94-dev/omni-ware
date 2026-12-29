@@ -45,6 +45,7 @@ export interface CheckInLine { trip: string; idx: number; counted: number; why?:
 
 /** W15: an item not on the trip's list. */
 export interface Extra {
+  id?: string;
   tripId: string;
   supplierId: string | null;
   key: string | null;
@@ -60,10 +61,10 @@ export interface Extra {
 }
 
 /** W16: we need more. */
-export interface Restock { key: string; productId: string; variantIdx: number | null; name: string; qty: number; unit: string; when: 'out' | 'low'; shortFor: number[] }
+export interface Restock { id?: string; key: string; productId: string; variantIdx: number | null; name: string; qty: number; unit: string; when: 'out' | 'low'; shortFor: number[] }
 
 /** W17: a loss. */
-export interface Loss { key: string; productId: string; variantIdx: number | null; name: string; qty: number; why: 'damaged' | 'lost' | 'stolen'; photo: Blob | null; note: string }
+export interface Loss { id?: string; key: string; productId: string; variantIdx: number | null; name: string; qty: number; why: 'damaged' | 'lost' | 'stolen'; photo: Blob | null; note: string }
 
 /** W18: a return at the gate (the database prices it, caps it, keeps the line's unit). */
 export interface ReturnAsk {
@@ -80,10 +81,10 @@ export interface ReturnAsk {
 }
 
 /** W20: a count (spot or aisle). */
-export type CountSend = Pick<StockCount, 'aisle' | 'lines' | 'missing'>;
+export type CountSend = Pick<StockCount, 'aisle' | 'lines' | 'missing'> & { /** Named by the phone (keys.ts withId). */ id?: string };
 
 /** W22: pass the yard. */
-export interface PassYard { toStaffId: string; toUserId: string | null; toName: string; orders: number[]; waiting: number; bays: number[] }
+export interface PassYard { id?: string; toStaffId: string; toUserId: string | null; toName: string; orders: number[]; waiting: number; bays: number[] }
 
 /** W23: close the yard. */
 export interface CloseYard { out: number; trips: number; carries: string[]; shelved: string[] }

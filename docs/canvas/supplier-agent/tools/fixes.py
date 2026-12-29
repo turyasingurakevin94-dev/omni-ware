@@ -45,4 +45,4 @@ p5 = k.phone(hero, k.body(T.group([said_row(G, fig, pt.held("DO")), said_row(R, 
 
 phones = row(k.page("1a", "Everything is Out", "before the slide", p1, "no track, no cash: nothing will come"), k.page("1b", "Sent", SENT, p2, "was: a green Yes, and Coming still to come"),
              k.page(2, "None ready", "11:50", p3, "was: a green Ready, and Denis pays cash"), k.page("3a", "Fewer, at a new price", "before the slide", p4, "was: only New price"), k.page("3b", "Sent", SENT, p5, "was: the 40 was nowhere"), gap=40, a="flex-start")
-if __name__ == "__main__": print(k.board("Fixes", "Three answers put right", "found testing the app, 29 Dec 2026 · for Kevin's yes · no new screen", phones, h=1000))
+if __name__ == "__main__": print(k.board("Fixes", "Three answers put right", "found testing the app, 29 Dec 2026 · approved by Kevin · no new screen", phones, h=1000))
