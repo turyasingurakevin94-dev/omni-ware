@@ -109,9 +109,11 @@ async function doubleTap(open) {
   const k = await open('&push=x:short:550');
   const before = await place(k);
   const el = k.p.locator('.mg-dock .mg-ans').first();
-  await el.tap();
+  // Twice in the same place, as a thumb does: the next decision may have another button there, or a slide.
+  const at = await el.boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
+  await k.p.touchscreen.tap(x, y);
   await k.p.waitForTimeout(80);
-  await el.tap();
+  await k.p.touchscreen.tap(x, y);
   await k.p.waitForTimeout(900);
   const after = await place(k);
   k.check(before && after && after.n === before.n + 1 && after.of === before.of, 'a double tap answers one decision', after && `${after.n} of ${after.of}`);
@@ -162,6 +164,8 @@ async function failedSlide(open) {
  */
 async function taps(open) {
   const k = await open('');
+  // What can wait is folded: one tap opens it for the whole day (not counted per decision).
+  await k.tap({ sel: '.mg-today-fold' });
   const rows = k.p.locator('.mg-today-pill');
   let n = 0, slides = 0, total = 0;
   for (let guard = 0; guard < 12; guard++) {
@@ -200,7 +204,7 @@ async function messy(open) {
   const k = await open('&state=messy');
   let s = await k.all();
   k.check(/No goal set/.test(s) && !/ahead/.test(s), 'no goal: Set a goal, never "+0 ahead"');
-  k.check(/\+13[89] d over its limit/.test(s), 'the late order reads in days');
+  k.check(/13[89] d over its limit/.test(s), 'the late order reads in days');
   k.check(/Cancel order/.test(s) && /Approve 46,000/.test(s), 'the pills say what they do');
   await k.p.locator('.mg-today-rb', { hasText: 'Edging Lipping' }).first().tap();
   await k.p.waitForTimeout(600);

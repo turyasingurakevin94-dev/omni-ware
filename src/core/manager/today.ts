@@ -12,7 +12,7 @@ import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
-import type { Ask, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
+import type { Ask, AskKind, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
 import { behind, debtors, onPace, onTheMove, pace, stuck } from './watch.ts';
 import { ANSWER, askWord, doWord, inStage } from './words.ts';
 
@@ -54,15 +54,21 @@ export function shortItem(name: string): string {
 
 const orderOf = (b: Pick<ManagerBooks, 'orders'>, a: Ask): MOrder | null => (a.orderId != null ? b.orders.find((o) => o.id === a.orderId) || null : null);
 
+/** Today's row says these shorter than the sheet does, so they stay whole beside the pill at 360 px. */
+const ROW_SHORT: Partial<Record<AskKind, string>> = { counter: 'At the counter', storecredit: 'Load on credit?', given: 'A line at 0', checkin: 'Check-in differs' };
+
 /** A row's title: the ask word, with the item where the board names it ("Price up · Ridge cap", "Damaged · 3 Cement"). */
 export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<ManagerBooks, 'team'>>): string {
-  // "Peter asks: fewer", "Musa's check-in differs": these two words are said with the asker's name (handover §3).
-  if ((a.kind === 'agent' || a.kind === 'checkin') && b.team) {
+  // "Peter asks: fewer": this word is said with the asker's name (handover §3).
+  const brief = ROW_SHORT[a.kind];
+  if (brief) return brief;
+  if (a.kind === 'agent' && b.team) {
     const p = askerOf({ team: b.team, orders: b.orders }, a), n = p ? firstWord(p.name) : '';
-    if (n) return a.kind === 'agent' ? `${n} ${askWord('agent')}` : `${n}'s ${askWord('checkin')}`;
+    if (n) return `${n} ${askWord('agent')}`;
   }
   if (a.kind === 'price') {
-    const w = askWord('price', a.mode), l = a.mode !== 'under' ? (orderOf(b, a) || { lines: [] as MOrder['lines'] }).lines[a.idx] : null;
+    if (a.mode === 'under') return 'Under shop price';
+    const w = askWord('price', a.mode), l = (orderOf(b, a) || { lines: [] as MOrder['lines'] }).lines[a.idx];
     return l ? `${w} · ${shortItem(l.name)}` : w;
   }
   if (a.kind === 'loss') {
@@ -108,12 +114,15 @@ export function pillWord(a: Ask, s: SafeAnswer): string {
     return `${act} ${money(s.amount)}`;
   }
   if (a.kind === 'markup' && s.amount != null) return `Set ${money(s.amount)}`;
+  // Short on the row; read aloud whole (pillSay).
+  if (a.kind === 'carton') return 'OK';
+  if (a.kind === 'checkin') return 'Take it';
   return doWord(s.word);
 }
 
 /** The pill read aloud: the act with its figure, also where the pill has no room for it ("Allow credit · 433,500"). */
 export function pillSay(a: Ask, s: SafeAnswer): string {
-  const w = pillWord(a, s), n = s.amount == null ? '' : s.amount < 0 ? `−${money(-s.amount)}` : money(s.amount);
+  const w = a.kind === 'carton' || a.kind === 'checkin' ? doWord(s.word) : pillWord(a, s), n = s.amount == null ? '' : s.amount < 0 ? `−${money(-s.amount)}` : money(s.amount);
   return !n || w.includes(n) ? w : `${w} · ${n}`;
 }
 
@@ -178,9 +187,11 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
 
 /** The three Watch tiles: the oldest stuck order, the salesperson furthest behind, the oldest debtor. Each names who a Nudge goes to. */
 export interface WatchTile {
-  key: 'stuck' | 'behind' | 'debtor'; staff: Person; order: number | null; figure: string; head: string; label: string;
+  key: 'stuck' | 'behind' | 'debtor'; staff: Person; order: number | null; label: string;
   /** What is watched, said on the tile: "#0150 Birimuye", "Faith", "Kyaligonza". */
   what: string;
+  /** Why, in a few words: "33 days owing · Grace". */
+  sub: string;
 }
 
 export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'customers'>, now: Ms): WatchTile[] {
@@ -191,11 +202,11 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   // Someone a nudge can reach: the holder, or the salesperson when the holder has no phone in the app.
   const reach = (id: string | null | undefined) => { const p = who(id); return p && p.userId ? p : null; };
   const sp = s ? reach(s.o.holderId) || reach(s.o.sellerId) || who(s.o.holderId || s.o.sellerId) : null;
-  if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, figure: `+${inStage(s.over)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, head: `${orderNo(s.o.id)} stuck`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
+  if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, sub: `${inStage(s.over)} over its limit · ${first(sp.name)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
-  if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, figure: `−${short(Math.abs(w.ahead), 2)}`, what: `${first(w.p.name)} behind`, head: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
+  if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, sub: `${short(Math.abs(w.ahead), 2)} under the pace`, what: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
   const d = debtors(b, dayOf(now))[0];
   const dp = d ? who(d.c.sellers[0]) : null;
-  if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, figure: `${d.days} d`, what: d.c.name, head: `${first(d.c.name)} ${d.days} d`, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
+  if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, sub: `${d.days} ${plural(d.days, 'day')} owing · ${first(dp.name)}`, what: d.c.name, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
   return out;
 }
