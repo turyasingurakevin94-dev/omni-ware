@@ -115,7 +115,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 
 | Push | To | Sent by | Opens |
 |---|---|---|---|
-| `price.waits` | Manager (`price.approve`) | an order's price waits (0120, 0153) | ✓ |
+| `price.waits` | Manager (`price.approve`) | an order's price waits (0120, 0153), once there is a cost to price it on (0200) | ✓ |
 | `credit.hold` | Manager (`credit.release`) | an order held for credit (0120, 0174 names old debt) | ✓ |
 | `credit.ask` | Manager (`credit.release`) | the yard asks to let an unpaid order go (0156) | ✓ |
 | `pick.short` | Manager (`pick.settle`) | a line packed short (0120) | ✓ |
@@ -145,6 +145,7 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `customer.changed` | the salesperson who last sold to them | the Manager edited the customer (0158) | ✓ (new Sales: `customers/customer`) |
 | `client.wants` | the client's own salesperson (else `quote.make`) | Sourcing found we already sell what the client asked for: Send to Sales (0194 `send_to_sales`) | ✓ (new Sales: `customers/customer`, a walk-in opens `sell`) |
 | `trip.short` | the salesperson (or `quote.make`) | a trip came back short for an order | ✓ (new Sales: `orders/order`) |
+| `price.find` | Buyer (`trip.plan`) | Sales took an order for an item with no price: find its cost (0201) | ✓ (the item's Pick sheet) |
 | `order.buying` | Buyer (`trip.plan`) | an order entered Buying (0131) | ✓ |
 | `supplier.answered` | Buyer (`supplier.confirm`) | a supplier answered in its app (0133) | ✓ |
 | `restock.held`, `restock.released` | Buyer (`buy.restock`) | the Manager held or let go a restock line (0136) | ✓ |

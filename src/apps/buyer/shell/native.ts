@@ -9,6 +9,7 @@
 import type { NativeApp } from '../../../native/update.ts';
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
 import { sheet } from '../../../ui/sheet.tsx';
+import { openNotFound } from '../orders/NotFound.tsx';
 import { nav, stack } from './nav.ts';
 import { pushRoute, type PushData } from './pushes.ts';
 import { books, isDemo, phase, refresh, registerPush } from './store.ts';
@@ -30,7 +31,16 @@ export function openPush(d: PushData): void {
     if (sheet.isOpen) sheet.close();
     nav.home();
     if (r.id !== 'today') nav.push(r.id, r.params || {});
-    if (phase.value === 'ready') void refresh();
+    if (r.line && r.params) openNotFound(Number(r.params.id), r.line);
+    if (phase.value !== 'ready') return;
+    const read = Promise.resolve(refresh()).catch(() => undefined);
+    // An order placed since the last read is not in the books yet: Orders opens, and its own page once it is read.
+    if (r.id === 'orders') void read.then(() => {
+      const again = pushRoute(d, books.value), top = stack.value[stack.value.length - 1];
+      if (again.id !== 'orders/order' || !top || top.id !== 'orders' || sheet.isOpen) return;
+      nav.push(again.id, again.params || {});
+      if (again.line && again.params) openNotFound(Number(again.params.id), again.line);
+    });
   };
   if (books.value) { go(); return; }
   const stop = books.subscribe((b) => { if (b) { queueMicrotask(() => stop()); go(); } });
@@ -40,7 +50,7 @@ export function openPush(d: PushData): void {
 export function demoPush(): void {
   if (!isDemo || typeof location === 'undefined') return;
   const q = new URLSearchParams(location.search), kind = q.get('push');
-  if (kind) openPush({ kind, id: q.get('id') || undefined, table: q.get('table') || undefined });
+  if (kind) openPush({ kind, id: q.get('id') || undefined, table: q.get('table') || undefined, line: q.get('line') || undefined });
 }
 
 interface Tap { notification?: { data?: PushData } }
