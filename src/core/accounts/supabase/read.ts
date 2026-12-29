@@ -4,7 +4,7 @@
  * as empty; `refunds` null says migration 0197 is not in yet.
  */
 import { dataError } from '../../datasource.ts';
-import { isNetwork, type Row, type Sb } from '../../supabase/client.ts';
+import { isMissing, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
 import { readSession, selectAll } from '../../supabase/read.ts';
 import { addDays, dayOf } from '../../time.ts';
 import type { Ms, Session } from '../../types.ts';
@@ -26,8 +26,16 @@ export interface Raw {
 }
 
 const DAY_MS = 86400000;
-/** No signal is no signal (the last books stay); a table that is not there is empty. */
-const orNone = (p: Promise<Row[]>): Promise<Row[]> => p.catch((e) => { if (isNetwork(e)) throw e; return []; });
+/**
+ * A table that is not there yet, or one this login may not read, is empty: that is how the books stand. Anything
+ * else (no signal, a time-out, the server's own failure) is a read that failed: the last books stay and the
+ * screen says so. Bills or wages are never shown as "none" because a read went wrong (review step 10).
+ */
+export const notThere = (e: unknown): boolean => {
+  const x = e as { code?: string; message?: string } | null;
+  return isMissing(e) || (!!x && (x.code === '42501' || x.code === '42P01' || x.code === 'PGRST205' || /permission denied/i.test(String(x.message || ''))));
+};
+const orNone = (p: Promise<Row[]>): Promise<Row[]> => p.catch((e) => { if (!isNetwork(e) && notThere(e)) return []; throw e; });
 const rows = (q: PromiseLike<Row>): Promise<Row[]> => orNone(Promise.resolve(q).then((r: Row) => { if (r.error) throw r.error; return r.data || []; }));
 
 export async function readRaw(sb: Sb, s: Session, now: Ms): Promise<Raw> {
@@ -52,7 +60,7 @@ export async function readRaw(sb: Sb, s: Session, now: Ms): Promise<Raw> {
       rows(sb.from('buyer_handoffs').select('*').eq('shop_id', id).eq('for_role', 'accounts').or(`status.eq.open,and(kind.eq.trip_cash,status.eq.done,done_at.gte.${ago(30)})`)),
       rows(sb.from('store_asks').select('*').eq('shop_id', id).eq('kind', 'extra').eq('status', 'accepted').gte('created_at', ago(30))),
       since('customer_asks', 60),
-      all('refunds_due').catch((e): null => { if (isNetwork(e)) throw e; return null; }),
+      all('refunds_due').catch((e): null => { if (!isNetwork(e) && notThere(e)) return null; throw e; }),
       rows(sb.from('supplier_questions').select('*').eq('shop_id', id).eq('task', 'bill.record').or(`status.eq.open,answered_at.gte.${new Date(`${today}T00:00:00+03:00`).toISOString()}`)),
     ]);
     return {

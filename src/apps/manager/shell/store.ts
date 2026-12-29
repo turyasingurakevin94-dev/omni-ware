@@ -11,6 +11,7 @@
  *   notDone   the bar: amber no signal · red "Not sent · tell Kevin · code" · blue someone else
  *   held      the answer waiting its 10 s (Undo), or null
  */
+import { managerScope } from '../../../core/manager/scope.ts';
 import { computed, effect, signal } from '@preact/signals';
 import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, HeldLeft, type HeldNow, type HeldWrite } from '../../../core/held.ts';
@@ -90,7 +91,8 @@ function send(kind: string, args: unknown): Promise<unknown> {
 
 async function openOutbox(userId: string): Promise<void> {
   const store = isDemo || typeof indexedDB === 'undefined' ? memoryStore([]) : idbStore('manager', userId);
-  outbox = new Outbox(store, send, () => src().now());
+  // Sent in order per order (spec 06 §7a); a write stuck while the books read fine is marked "Not sent", never left to jam the rest.
+  outbox = new Outbox(store, send, () => src().now(), { scopeOf: managerScope, readsOk: () => src().now() - readOkAt < 120000 });
   outbox.onChange((l) => { kept.value = l; });
   kept.value = await outbox.items();
   left = isDemo ? null : new HeldLeft('manager', userId);
@@ -108,7 +110,7 @@ async function sendLeft(): Promise<void> {
 export async function refresh(whole = false): Promise<void> {
   try {
     const b = whole || !books.value ? await src().snapshot() : await src().live();
-    books.value = b;
+    books.value = b; readOkAt = src().now();
     answered.value = answered.value.filter((k) => b.asks.some((a) => a.key === k));
     online.value = src().online();
     if (notDone.value && notDone.value.retry === reread) notDone.value = null;
@@ -119,6 +121,8 @@ export async function refresh(whole = false): Promise<void> {
   now.value = src().now();
 }
 const reread = (): void => { void refresh(true); };
+/** When the books last read fine: a kept write that still will not go then is not a signal problem. */
+let readOkAt = 0;
 
 function openDemoPush(): void {
   const m = /[?&]push=([a-z_.]+)(?::([^&]+))?/.exec(location.search);
@@ -148,11 +152,17 @@ async function ready(s: ManagerSession): Promise<void> {
   // The phone knows it lost signal: every slide locks at once ("… needs signal"), not after the next failed read.
   window.addEventListener('offline', () => { online.value = false; });
   if (isDemo) return;
-  setInterval(() => { now.value = src().now(); }, 30000);
+  // What this phone kept goes every 30 s while something waits, not only when the phone says it is back online (spec 06 §7a).
+  setInterval(() => { now.value = src().now(); if (kept.value.some((k) => k.state === 'kept')) void flush(); }, 30000);
   setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 45000);
   let hidden = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { hidden = Date.now(); void holder.flush(); } else if (Date.now() - hidden > 30000) void refresh(true);
+    if (document.visibilityState === 'hidden') { hidden = Date.now(); void holder.flush(); } else {
+      // Back in the app: what waits goes first (spec 06 §7a), then the whole books after 30 s away.
+      const away = Date.now() - hidden > 30000;
+      if (kept.value.some((k) => k.state === 'kept')) void flush().then(() => { if (away) void refresh(true); });
+      else if (away) void refresh(true);
+    }
   });
   void flush();
 }
