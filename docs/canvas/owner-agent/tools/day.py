@@ -35,7 +35,7 @@ _L = [
  (22, "11:45", "EA", "Gave", "Denis, for a trip", "Cash", "", "", 3_500_000, "DO", "call", "", 0, "It is counted back"),
  (23, "12:10", "EA", "Bill recorded", "Nakawa Cement Depot", "", "", "", 680_000, "", "call", "", 0, "Esther can correct it"),
  (24, "13:10", "RN", "On credit", "Mukono Roofing", "#0552", "Cash only", "3,000,000 · 30 d", 1_287_500, "FN", "set", "Largest limit this month", 70, ""),
- (25, "14:20", "RN", "Voided", "Kato Construction", "#0545", "", "", 320_000, "EA", "call", "200,000 goes back", 90, "A new order"),
+ (25, "14:20", "RN", "Voided", "Kato Construction", "#0545", "", "", 320_000, "EA", "call", "200,000 refunded", 90, "#0544 still stands"),
  (26, "14:46", "EA", "Counted", "Denis’s trip", "Cash", "", "Agrees", 182_000, "", "call", "", 0, "The day is counted on it"),
  (27, "15:05", "EA", "Refund given", "Kato Construction", "#0545", "", "", 200_000, "RN", "call", "", 0, "The money is gone"),
  (28, "15:20", "RN", "Markup", "Cement 50 kg", "", "25%", "20%", 0, "", "set", "Every order from now", 100, ""),

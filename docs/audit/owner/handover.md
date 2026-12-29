@@ -11,7 +11,7 @@ The rule for words: the app that decides owns the word; the log says the same on
 | 2 | Manager | `markup.set` | **Markup** | “Markup changed on X”: no figures | always, a policy number | **Put back** · owner_step_in → set_product_markup | Ruth: Markup · Cement 50 kg · 25% again | Works today, tells nobody |
 | 3 | Manager | `markup.set` | **Shop’s markup** | “Shop’s default markup changed” | always, a policy number | **Put back** · owner_step_in → set_shop_preset | Ruth: Shop’s markup · 25% again | Works today, tells nobody |
 | 4 | Manager | `credit.set` | **Limit** | “limit …, terms …” | first credit, a late customer, or the largest in 30 days | **Put back** · owner_step_in, new branch · logs, then tell_customer_change | Ruth, the salesperson: Limit · Ggaba Stores · 2,000,000 again | No step-in; an owner’s own change isn’t logged (N1) |
-| 5 | Manager | `credit.set · team.limits` | **Hold after N days · Stage limits** | “Credit hold line”, “Time limits … changed” | always, a policy number | **Put back** · owner_step_in → set_shop_preset | Ruth: Hold after 21 days again | Works today, tells nobody |
+| 5 | Manager | `credit.set · team.limits` | **Hold credit after · Stage limits** | “Credit hold line”, “Time limits … changed” | always, a policy number | **Put back** · owner_step_in → set_shop_preset | Ruth: Hold credit after · 21 days again | Works today, tells nobody |
 | 6 | Manager | `credit.release` | **On credit · Cash first** | “Release a credit hold” | a cash customer’s first credit | **Put back** · the limit, as 4 · this order stays on credit | Ruth, the salesperson: Limit · Nansana Hardware · cash only again | One act, two lines; before is missing (T3) |
 | 7 | Manager | `debt.open` | **Opening balance** | raw code debt.open | over the customer’s limit | **Call** · Ruth sets it again before they trade | nobody: nothing changed | No name for the task (D8) |
 | 8 | Manager | `customer.edit · customer.merge` | **Edited · Merged** | raw code customer.merge | a merge that moves money | **Call** · a merge can’t be split | nobody: nothing changed | No name for the task (D8) |
@@ -65,8 +65,8 @@ The rule for words: the app that decides owns the word; the log says the same on
 | # | For good | Named in full | Through | Where | Note |
 |---|---|---|---|---|---|
 | P1 | Delete for good | the customer, supplier or item, by its full name | new delete_for_good · the desk’s own refusals | phone | Refused while money is owed or an order is open |
-| P2 | Restore a copy | the copy’s day and time, and what is lost since | new restore_copy · a copy is saved first | phone once built, the desk until then | A phone’s copy can’t be restored today (D5) |
-| P3 | Clear all data | the shop’s name | new clear_shop · a copy is saved first | phone once built, the desk until then | The desk asks to type ERASE |
+| P2 | Restore a copy | the copy’s day and time, and what is lost since | the desk’s own restore · a copy is saved first | the desk, same guard | A phone’s copy can’t be restored today (D5) |
+| P3 | Clear all data | the shop’s name | the desk’s own clear · a copy is saved first | the desk, same guard | The desk asks to type ERASE |
 <!-- /made:out -->
 
 ## 3. Where the apps disagree
@@ -97,13 +97,13 @@ D1–D21, with file and line, are in `evidence/apps.md` §6. The ones that matte
 - Words: "Billed" for "Invoiced", "Took the check-in" for "Accepted the yard's count", "Bonus paid" for "commission paid".
 - `stands_out` is worked out when the log is read (`owner_log_day`), not stored, so a rule can change without touching the books.
 
-**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Closed · 5,000 short · 7 stand out` / `Markup · Cement 50 kg · 25% → 20% · Ruth`. On a plain day: `All as usual · 24 decided`.
+**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Money 5,000 short · Orders moving` / `7 stand out · Markup · Cement 50 kg 25% → 20%`. On a plain day: `All as usual · 24 decided`.
 
 **Hiring**: `invite-worker` also makes a sign-in link the owner sends on WhatsApp (as a supplier's invite does, 0199); today it can only email one.
 
 `delete_for_good` refuses what is still in use: a customer or supplier with money owed either way or an open order, an item on the shelf, on an open order or on its way. Past orders keep the name.
 
-**For good** (three functions, owner only, each takes the full name and a key): `delete_for_good`, `restore_copy`, `clear_shop`. The last two save a copy first.
+**For good**: one function, `delete_for_good` (owner only, takes the full name and a key). Restore and Clear stay on the desk (question 1), where a copy is saved first.
 
 Not in the migration, on purpose: N8 (a price confirmed the same is not a decision), N9, N12 (the console is being retired as each job moves to a phone).
 

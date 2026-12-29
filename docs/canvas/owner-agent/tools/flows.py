@@ -10,7 +10,7 @@ K = [
  (2, "RN", "markup.set", "Markup", "“Markup changed on X”: no figures", "always, a policy number", ("set", "Put back", "owner_step_in → set_product_markup"), "RN", "Markup · Cement 50 kg · 25% again", "Works today, tells nobody"),
  (3, "RN", "markup.set", "Shop’s markup", "“Shop’s default markup changed”", "always, a policy number", ("set", "Put back", "owner_step_in → set_shop_preset"), "RN", "Shop’s markup · 25% again", "Works today, tells nobody"),
  (4, "RN", "credit.set", "Limit", "“limit …, terms …”", "first credit, a late customer, or the largest in 30 days", ("set", "Put back", "owner_step_in, new branch · logs, then tell_customer_change"), "RN, GA", "Limit · Ggaba Stores · 2,000,000 again", "No step-in; an owner’s own change isn’t logged (N1)"),
- (5, "RN", "credit.set · team.limits", "Hold after N days · Stage limits", "“Credit hold line”, “Time limits … changed”", "always, a policy number", ("set", "Put back", "owner_step_in → set_shop_preset"), "RN", "Hold after 21 days again", "Works today, tells nobody"),
+ (5, "RN", "credit.set · team.limits", "Hold credit after · Stage limits", "“Credit hold line”, “Time limits … changed”", "always, a policy number", ("set", "Put back", "owner_step_in → set_shop_preset"), "RN", "Hold credit after · 21 days again", "Works today, tells nobody"),
  (6, "RN", "credit.release", "On credit · Cash first", "“Release a credit hold”", "a cash customer’s first credit", ("set", "Put back", "the limit, as 4 · this order stays on credit"), "RN, GA", "Limit · Nansana Hardware · cash only again", "One act, two lines; before is missing (T3)"),
  (7, "RN", "debt.open", "Opening balance", "raw code debt.open", "over the customer’s limit", ("call", "Call", "Ruth sets it again before they trade"), "—", "", "No name for the task (D8)"),
  (8, "RN", "customer.edit · customer.merge", "Edited · Merged", "raw code customer.merge", "a merge that moves money", ("call", "Call", "a merge can’t be split"), "—", "", "No name for the task (D8)"),
@@ -66,8 +66,8 @@ DROPPED = ["Units", "Places", "Money-in words", "Money-out words"]
 # For good: id, what, what is named in full, function, where, what is safe
 P = [
  ("P1", "Delete for good", "the customer, supplier or item, by its full name", "new delete_for_good · the desk’s own refusals", "phone", "Refused while money is owed or an order is open"),
- ("P2", "Restore a copy", "the copy’s day and time, and what is lost since", "new restore_copy · a copy is saved first", "phone once built, the desk until then", "A phone’s copy can’t be restored today (D5)"),
- ("P3", "Clear all data", "the shop’s name", "new clear_shop · a copy is saved first", "phone once built, the desk until then", "The desk asks to type ERASE"),
+ ("P2", "Restore a copy", "the copy’s day and time, and what is lost since", "the desk’s own restore · a copy is saved first", "the desk, same guard", "A phone’s copy can’t be restored today (D5)"),
+ ("P3", "Clear all data", "the shop’s name", "the desk’s own clear · a copy is saved first", "the desk, same guard", "The desk asks to type ERASE"),
 ]
 
 # Taps from the app opened on Today: job, today (None = can't), new, how. A tap into a field counts, typing does not.

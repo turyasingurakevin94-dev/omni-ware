@@ -235,7 +235,9 @@ The owner's log uses the word of the app that decided (`docs/audit/owner/handove
 | Off for you | A job the owner switched off for a role | Permission, Access, Disabled |
 | Shop's goal | The month's goal the owner sets; a salesperson's is their Goal | Target |
 | Save a copy · Restore a copy | The shop's books saved, and brought back | Backup, Export, Import |
-| For good | What can't come back: delete, clear | Permanent, Hard delete |
+| Delete or restore · Delete for good | The page, and the slide that removes one thing whose past orders keep its name | Permanent, Hard delete |
+| Hold credit after | The Manager's hold: no more credit once a bill is this many days old | Credit hold line |
+| Only you can now | A job switched off that nobody on the team still holds | Nobody can |
 | Aisles | The list the Store and Sourcing pick from | Categories |
 
 ## Not the same across apps yet
