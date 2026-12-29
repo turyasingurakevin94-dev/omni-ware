@@ -129,9 +129,16 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   s = await send({ FIREBASE_SERVICE_ACCOUNT_JSON: FCM });
   same([s.web.length, s.fcm.length], [0, 2], 'and so is FCM alone');
 
+  // The live VAPID_SUBJECT is a bare email address (29 Dec 2026); web-push refuses one, and no browser was ever reached.
+  for (const [given, want] of [['shop@example.com', 'mailto:shop@example.com'], ['mailto:shop@example.com', 'mailto:shop@example.com'], ['https://shop.example.com', 'https://shop.example.com'], ['', 'mailto:owner@omni-ware.app']]) {
+    let got = '';
+    serve('supabase/functions/push-send/index.ts', { env: { ...VAPID, VAPID_SUBJECT: given }, webpush: { setVapidDetails: (x) => { got = x; } } });
+    same(got, want, `the contact address "${given}" is one web push takes`);
+  }
+
   // The web push code is agent-nudge's, copied (functions are deployed one file at a time): the copies stay one.
   const nudge = read('supabase/functions/agent-nudge/index.ts'), ps = read('supabase/functions/push-send/index.ts');
-  ['import webpush from "npm:web-push@3.6.7";', 'const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";', 'const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";', 'const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:owner@omni-ware.app";',
+  ['import webpush from "npm:web-push@3.6.7";', 'const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";', 'const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";', 'const vapidSubject = (Deno.env.get("VAPID_SUBJECT") || "owner@omni-ware.app").trim();', 'const VAPID_SUBJECT = /^(mailto|https):/i.test(vapidSubject) ? vapidSubject : `mailto:${vapidSubject}`;',
     'if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {\n  try { webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY); }', '{ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } },', '{ TTL: 6 * 3600 },'].forEach((line) => {
     t.check(nudge.includes(line) && ps.includes(line), `push-send and agent-nudge both have: ${line.split('\n')[0].slice(0, 60)}`);
   });
