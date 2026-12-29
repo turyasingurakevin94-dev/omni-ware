@@ -320,7 +320,7 @@ No push, on purpose (nobody waits): a counter sale (read live, "Counter sale · 
 
 **Not reached by 0183** (IB01 draws them; no channel yet): a push to the agent (Peter) or the customer (Kato) — `push_outbox` reaches shop members only, agents have their own phones' table. The boards' "Peter sees", "Kato sees" lines stay as drawn (what they see in their own app), not as a push the Store sends.
 
-**Turn off with the switch**: the Database Webhooks for `notify-worker` and `notify-stock-count` still send their old pushes; they go off when the new app replaces `store.html` (the owner would otherwise still get counts).
+**Turned off**: the Database Webhook for `notify-worker` sent its old pushes beside the Store's own until `0206` switched it off (the new app has replaced `store.html`); `notify-stock-count` has no hook in the live database (checked 29 Dec 2026).
 
 ### 6e. Words the Store itself changes (IB02's six cells)
 

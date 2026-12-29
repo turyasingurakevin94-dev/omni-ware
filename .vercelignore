@@ -1,3 +1,31 @@
+# What the live site serves is only what a browser loads. Everything below is
+# source, tests, tooling or papers, and none of it belongs on a site
+# (the whole-project review, step 1; .assetsignore says the same for wrangler).
+# The api/ functions and package.json stay: Vercel builds the functions from them.
+
 # The agent app's native projects (Android, iPhone) and their node_modules:
 # source for the app stores, not part of the site. agent.html stays served.
 /apps
+
+# Papers, drawings, tests, tools, the database's files, the apps' source.
+/docs
+/.design
+/test
+/tools
+/supabase
+/src
+/backups
+/.github
+/.claude
+/CLAUDE.md
+/tsconfig.json
+
+# The old role apps (Kevin, 29 Dec 2026: off the site now; the files stay in the repo until their date).
+/old
+
+# The Worker app's native project and its copy of the page. worker.html stays served.
+/android
+/worker-www
+/capacitor.config.json
+/wrangler.jsonc
+/.assetsignore
