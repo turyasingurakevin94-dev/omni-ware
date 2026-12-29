@@ -207,7 +207,7 @@ Database → Webhooks → Create a new webhook:
 
 This single webhook covers every path that can change `assignedWorkerId` — manual assignment, a worker denying (which clears it, triggering no push), and the app's automatic next-order assignment — since they all just update this one table.
 
-`invite-worker` is called directly from the app (`sb.functions.invoke('invite-worker', ...)`) and needs no webhook.
+`invite-worker` is called directly from the app (`sb.functions.invoke('invite-worker', ...)`) and needs no webhook. With `link: true` (the owner only) it answers a one-time sign-in link for WhatsApp in place of an email. The link opens the page `staff-link.html` on the site, so put the site live before this function; it lasts as long as Authentication → Email OTP expiry says. `STAFF_LINK_URL` moves the page.
 
 ## 5. MTN Mobile Money + Airtel Money (agent payments)
 

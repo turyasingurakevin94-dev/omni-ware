@@ -11,6 +11,8 @@ import type { AccountsBooks, DayOff, DayPay, Wage } from './types.ts';
 export const WAGE_DAYS = 30;
 const OFF: Record<DayPay, number> = { full: 0, half: 0.5, none: 1 };
 
+/** What pay comes to in a month, whatever it is by (0197 ow_wage_amount: a month is 30 days). */
+export const monthOfPay = (rate: UGX, basis: string): UGX => whole(basis === 'daily' ? rate * WAGE_DAYS : basis === 'weekly' ? (rate / 7) * WAGE_DAYS : rate);
 /** A month's wage with its days off. */
 export function wageWith(base: UGX, off: Pick<DayOff, 'pay'>[]): UGX {
   return Math.max(0, whole(base - (base * off.reduce((s, d) => s + OFF[d.pay], 0)) / WAGE_DAYS));

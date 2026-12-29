@@ -16,18 +16,11 @@
  */
 import { orderTotal, whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
-import { lineOf, type PriceBook } from '../../supabase/rows.ts';
+import { lineOf, ms, type PriceBook } from '../../supabase/rows.ts';
 import type { Order } from '../../types.ts';
-import type { Ms } from '../types.ts';
 import type { Ctx } from './rows.ts';
 
-export const ms = (v: unknown): Ms | null => {
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return v;
-  const n = Date.parse(String(v));
-  return Number.isNaN(n) ? Number(v) || null : n;
-};
-
+export { ms };
 
 /** The order as manager.html holds it: the payload spread over the row's columns (rowToQuote 1153). */
 export type Q = Row;

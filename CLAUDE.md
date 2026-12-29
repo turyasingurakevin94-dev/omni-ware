@@ -106,6 +106,10 @@ Before any work on the Accounts app (`accounts.html`), read **`docs/audit/accoun
 
 Before any work on the Supplier app (`supplier.html`), read **`docs/audit/supplier/GOAL.md`**: the standing goal is to redesign it in the Agent app's design language, the supplier's side rethought from first principles so an answer is quicker than a phone call, in step with the shop apps on the other side (the Buyer, Sourcing, Accounts and the Store). Update its Progress table as steps are done.
 
+## Owner app goal
+
+Before any work on the Owner app (`owner.html`), read **`docs/audit/owner/GOAL.md`**: the standing goal is to redesign it in the Agent app's design language, the owner's part rethought from first principles (watching, not working: a log, never a queue), in step with every role app whose decisions it shows and whose settings it changes (Sales, the Manager, Accounts, Sourcing, the Buyer and the Store). Update its Progress table as steps are done.
+
 ## Audit loop (Store app)
 
 The Store app (`store.html`) is improved in rounds, one aspect per round:

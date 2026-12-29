@@ -10,7 +10,7 @@ import { addDays, monthOf } from '../../time.ts';
 import type { Day, Ms, UGX } from '../../types.ts';
 import { loanNext } from '../loan.ts';
 import type { AccountsBooks, BillLine, Consigned, DayOff, LineKind, Loan, Rent, SupplierBill, Wage } from '../types.ts';
-import { WAGE_DAYS, wageWith } from '../wages.ts';
+import { monthOfPay, wageWith } from '../wages.ts';
 import type { Raw } from './read.ts';
 
 const num = (v: unknown): number => Number(v) || 0;
@@ -58,15 +58,14 @@ function wagesOf(raw: Raw, month: string): Wage[] {
   const add = (s: Row, m: string, d: Row | null) => {
     const p: Row = (d && d.payload) || {}, basis = str(p.basis || s.pay_basis || 'monthly'), rate = num(d && d.rate != null && num(d.rate) > 0 ? d.rate : s.pay_rate);
     const off = list(p.absences).map((x): DayOff => ({ day: day(x.date), pay: x.paid ? 'full' : x.half ? 'half' : 'none' }));
-    // 0197 ow_wage_amount: a month is 30 days, whatever the pay is by.
-    const base = basis === 'daily' ? rate * WAGE_DAYS : basis === 'weekly' ? (rate / 7) * WAGE_DAYS : rate;
+    const base = monthOfPay(rate, basis);
     const row = d && d.amount != null ? whole(d.amount) : null;
     const name = str(s.name) || 'Staff';
     out.push({
-      personId: str(s.id), name, initials: initials(name), tint: tintFor(name), month: m, due: d && d.due_date ? day(d.due_date) : monthEnd(m), base: whole(base), off,
+      personId: str(s.id), name, initials: initials(name), tint: tintFor(name), month: m, due: d && d.due_date ? day(d.due_date) : monthEnd(m), base, off,
       paid: whole(d && d.paid), paidAt: d && num(d.paid) > 0 ? ms(list(p.payments).slice(-1)[0]?.date) : null,
       // The books' own figure wins where it is not the 30-day sum: a wage typed by hand, or days counted.
-      fixed: row != null && row !== wageWith(whole(base), off) ? row : null,
+      fixed: row != null && row !== wageWith(base, off) ? row : null,
     });
   };
   raw.staff.filter((s) => s.pay_rate != null && ['monthly', 'weekly', 'daily'].includes(str(s.pay_basis))).forEach((s) => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * The Owner app (owner.html): what only the owner decides, and the log of
+ * The old Owner app (old/owner.html, until 2027-01-28): what only the owner decides, and the log of
  * everything decided for them (docs/decision-rights.md section 4).
  *
  * Runs the page's real script in a sandbox with a fake database: the books
@@ -14,7 +14,7 @@ const vm = require('vm');
 const { read, createReporter } = require('./_extract');
 
 const t = createReporter('owner app');
-const html = read('owner.html');
+const html = read('old/owner.html');
 const app = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')).replace(/\nboot\(\);\s*$/, '\n');
 
 const SH = 'shop-1', OWNER = 'u-owner';

@@ -23,7 +23,7 @@ export const NEEDS = 'needs-0197';
 export const needs0197 = (what: string) => dataError('refused', `${what} comes with the next update (0197). Use the old app until then`, NEEDS);
 
 /** The function, or that signature of it, is not in the books. Its own error codes only: never a word in a refusal. */
-const notThere = (e: unknown): boolean => { const x = e as { code?: string; message?: string } | null; return !!x && (x.code === 'PGRST202' || x.code === '42883' || /Could not find the function/i.test(String(x.message || ''))); };
+export const notThere = (e: unknown): boolean => { const x = e as { code?: string; message?: string } | null; return !!x && (x.code === 'PGRST202' || x.code === '42883' || /Could not find the function/i.test(String(x.message || ''))); };
 
 /** Call a 0197 function; `before` does it today's way, or is the word for what has to wait. */
 export async function call(c: Ctx, fn: string, args: Row, key: string | undefined, before: string | (() => Promise<unknown>)): Promise<void> {

@@ -36,6 +36,72 @@ const MANAGER_APP_URL = Deno.env.get("MANAGER_APP_URL") || "https://omni-ware.ve
 const SOURCING_APP_URL = Deno.env.get("SOURCING_APP_URL") || "https://omni-ware.vercel.app/sourcing.html";
 const DESK_ROLES = ["staff", "sales", "buyer", "store", "manager", "accounts", "sourcing"];
 
+// ---------------------------------------------------------------------
+// link: true -- a sign-in link the owner sends on WhatsApp, for somebody
+// with no email address (docs/spec/04-screens-owner-data.md section 2, "Signing
+// in"; as careful as a supplier's own invite, 0199):
+//   - the owner only, not an admin: whoever holds the link is that person.
+//   - only into a login made here, for this shop: its address is one of ours,
+//     and nobody by that login is in another shop. An owner may write any
+//     user id they know beside a name of theirs (shop_members, staff), so
+//     being on this shop's team proves nothing about whose login it is.
+//   - never for an owner's or admin's login, in any shop.
+//   - one use, and it expires: both are the auth server's (Dashboard ->
+//     Authentication -> Email OTP expiry). A new link ends the one before.
+//   - never written to the logs, here or on the way: the token is behind the
+//     # of the address, which a browser keeps to itself.
+// A person hired with no address gets a made-up one that nobody can receive
+// mail at (.invalid is reserved), so a new link is their way back in.
+// ---------------------------------------------------------------------
+const NO_MAIL = "@staff.omni-ware.invalid";
+// The page that opens it (staff-link.html): one button, so a WhatsApp preview never uses the link up.
+const LINK_PAGE = Deno.env.get("STAFF_LINK_URL") || "https://omni-ware.vercel.app/staff-link.html";
+async function signInLink(admin: any, shopId: string, staffRow: any, memberRole: string): Promise<Response> {
+  let address = "", kind = "invite";
+  if (staffRow.user_id) {
+    const no = () => json({ error: "No link is made for this login" }, 403);
+    // Every shop, not this one alone.
+    const { data: places, error: memberErr } = await admin.from("shop_members").select("shop_id, role").eq("user_id", staffRow.user_id);
+    const { data: names, error: nameErr } = await admin.from("staff").select("shop_id").eq("user_id", staffRow.user_id);
+    if (memberErr || nameErr) return json({ error: "It did not work. Try again", stage: "link_member" }, 500);
+    const here = (places || []).find((m: any) => m.shop_id === shopId);
+    if (!here || [...places, ...(names || [])].some((x: any) => x.shop_id !== shopId) || !places.every((m: any) => DESK_ROLES.includes(m.role))) return no();
+    const { data: found, error: userErr } = await admin.auth.admin.getUserById(staffRow.user_id);
+    if (userErr || !found?.user) return json({ error: "It did not work. Try again", stage: "link_user" }, 500);
+    address = String(found.user.email || "");
+    if (!address.endsWith(NO_MAIL)) return json({ error: "They sign in with their own address and password" }, 409);
+    if (found.user.last_sign_in_at || found.user.email_confirmed_at) kind = "magiclink";
+    memberRole = here.role;
+  } else {
+    address = `${crypto.randomUUID().replace(/-/g, "")}${NO_MAIL}`;
+  }
+
+  const { data: made, error: linkErr } = await admin.auth.admin.generateLink({ type: kind, email: address });
+  const token = made?.properties?.hashed_token, userId = made?.user?.id;
+  if (linkErr || !token || !userId) {
+    console.error("invite-worker: link not made", { stage: "generate_link", status: linkErr?.status });
+    return json({ error: "The link was not made. Try again", stage: "generate_link" }, 500);
+  }
+
+  if (!staffRow.user_id) {
+    const undo = async () => { await admin.auth.admin.deleteUser(userId); };
+    const { error: memberErr } = await admin
+      .from("shop_members")
+      .insert({ shop_id: shopId, user_id: userId, role: memberRole, display_name: String(staffRow.name || "").trim() || null });
+    if (memberErr) { await undo(); return json({ error: "The link was not made. Try again", stage: "link_member_insert" }, 500); }
+    // Only while they still have no login: two taps never make two.
+    const { data: tied, error: tieErr } = await admin
+      .from("staff").update({ user_id: userId }).eq("shop_id", shopId).eq("id", staffRow.id).is("user_id", null).select("id");
+    if (tieErr || !tied || !tied.length) {
+      await admin.from("shop_members").delete().eq("shop_id", shopId).eq("user_id", userId);
+      await undo();
+      return json({ error: "Someone made their link just now. Try again", stage: "link_staff" }, 409);
+    }
+  }
+  console.log("invite-worker: link made", { shopId, staffId: staffRow.id, kind });
+  return json({ ok: true, userId, link: `${LINK_PAGE}#k=${kind}&a=${memberRole}&t=${encodeURIComponent(token)}` });
+}
+
 // The browser sends an OPTIONS preflight before the real POST (it carries
 // custom headers like apikey/authorization). Without these on every
 // response -- including the preflight's own -- the browser refuses to ever
@@ -92,9 +158,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
   try {
-    let shopId: string, staffId: string, email: string;
+    let shopId: string, staffId: string, email: string, link: unknown;
     try {
-      ({ shopId, staffId, email } = await req.json());
+      ({ shopId, staffId, email, link } = await req.json());
     } catch {
       return json({ error: "Invalid JSON body" }, 400);
     }
@@ -122,6 +188,11 @@ Deno.serve(async (req) => {
     console.log("invite-worker: is_shop_admin result", { isAdmin, adminCheckErr });
     if (adminCheckErr) return json({ error: adminCheckErr.message, stage: "is_shop_admin" }, 500);
     if (!isAdmin) return json({ error: "Only a shop admin/owner can send login invites" }, 403);
+    if (link === true) {
+      const { data: isOwner, error: ownerCheckErr } = await callerClient.rpc("is_shop_owner", { p_shop_id: shopId });
+      if (ownerCheckErr) return json({ error: "It did not work. Try again", stage: "is_shop_owner" }, 500);
+      if (!isOwner) return json({ error: "Only the owner sends a sign-in link" }, 403);
+    }
 
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
@@ -158,6 +229,8 @@ Deno.serve(async (req) => {
     const roleUnknownSay = isSourcing
       ? "This database does not know the Sourcing role yet — paste migrations 0126_sourcing.sql and 0128_sourcing_role.sql in the SQL editor, then try again."
       : `This database does not know the ${isSales ? "Sales" : isBuyer ? "Buyer" : isStore ? "Store" : isManager ? "Manager" : "Accounts"} role yet — paste migration 0113_sales_role.sql${isBuyer ? " and 0114_buyer_role.sql" : isStore ? " and 0115_store_role.sql" : isManager ? " and 0116_manager_role.sql" : isAccounts ? " and 0117_accounts_role.sql" : ""} in the SQL editor, then try again.`;
+
+    if (link === true) return await signInLink(admin, shopId, staffRow, memberRole);
 
     if (staffRow.user_id) {
       // Already signed up. Moving somebody between the floor, the sales

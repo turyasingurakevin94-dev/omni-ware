@@ -170,7 +170,7 @@ reset role;
 set request.jwt.claim.sub = '';
 select _try('the 24-hour run', 'ok', $q$select _is($c$(select (r->>'invoiced')::int=1 and jsonb_array_length(r->'skipped')=1 and r->'skipped'->0->>'code'='OWSHP' from (select ow_invoice_due_orders() r) x)$c$)$q$);
 select _try('check: delivered 30 hours ago is invoiced, 2 hours ago is not', 'ok', $q$select _is($c$(select invoiced and payload->'invoicedBy'->>'via'='auto' from saved_quotes where id=8005) and not (select invoiced from saved_quotes where id=8006) and not (select invoiced from saved_quotes where id=8002)$c$)$q$);
-select _try('check: the run is in the owner''s log, by nobody''s login', 'ok', $q$select _is($c$exists(select 1 from decision_log where role='auto' and by is null and what like 'Invoiced INV-8005%')$c$)$q$);
+select _try('check: the run is in the owner''s log, by nobody''s login', 'ok', $q$select _is($c$exists(select 1 from decision_log where role='auto' and by is null and what like 'Billed INV-8005%')$c$)$q$);
 
 -- ================= a stale copy cannot take an invoice back =================
 set role authenticated;

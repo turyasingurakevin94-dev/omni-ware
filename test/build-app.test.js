@@ -31,8 +31,8 @@ try { esbuild = require.resolve('esbuild', { paths: [ROOT] }); } catch (_e) { es
   const first = page.split('\n')[0];
   t.check(first.includes('GENERATED from src/'), 'its first line says GENERATED from src/ (test/file-size.test.js, test/retire-list.test.js)');
   t.check(page.includes(tool.SUPABASE_TAG), 'it loads the pinned supabase-js with the tag the old apps use');
-  // reads the built buyer.html, reads the built store.html, reads the built manager.html, reads the built sourcing.html, reads the built accounts.html (retire-list)
-  for (const f of ['sales.html', 'buyer.html', 'store.html', 'manager.html', 'sourcing.html', 'accounts.html']) {
+  // reads the built buyer.html, reads the built store.html, reads the built manager.html, reads the built sourcing.html, reads the built accounts.html, reads the built owner.html (retire-list)
+  for (const f of ['sales.html', 'buyer.html', 'store.html', 'manager.html', 'sourcing.html', 'accounts.html', 'owner.html']) {
     const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
     t.check(h.indexOf(tool.SUPABASE_TAG) > h.lastIndexOf('<script>'), `${f}: the app draws first, supabase-js loads after it (a slow signal is never a blank page)`);
   }

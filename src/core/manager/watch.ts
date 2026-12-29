@@ -3,22 +3,13 @@
  * that bills itself, the team's pace, who owes by age. Nobody asks for these;
  * the app spots them. One rule each.
  */
-import { addDays, dayOf, daysApart, daysLeftInMonth } from '../time.ts';
-import type { Cust, Day, ManagerBooks, MOrder, Ms, Person, Shop, Stage, UGX } from './types.ts';
+import { onPace, pace } from '../pace.ts';
+import { limitsOf, stageMins, stuckIn, SUGGESTED_LIMITS } from '../stuck.ts';
+import type { Cust, Day, ManagerBooks, MOrder, Ms, Person, UGX } from './types.ts';
 import { noDate, oldestDays } from './credit.ts';
 
-/** The suggested stage limits in minutes (manager.html:1639), used until the shop sets its own. */
-export const SUGGESTED_LIMITS: Partial<Record<Stage, number>> = { draft: 120, awaiting_goods: 1440, preparing: 120, pending_delivery: 240 };
-
-export function limitsOf(s: Pick<Shop, 'stageLimits'>): Partial<Record<Stage, number>> {
-  const own = Object.values(s.stageLimits).some((v) => Number(v) > 0);
-  return own ? s.stageLimits : SUGGESTED_LIMITS;
-}
-
-/** Minutes in its stage now. */
-export function stageMins(o: Pick<MOrder, 'stageAt'>, now: Ms): number {
-  return Math.max(0, (now - o.stageAt) / 60000);
-}
+/** One rule with the Owner's app: src/core/stuck.ts, src/core/pace.ts. */
+export { limitsOf, onPace, pace, stageMins, SUGGESTED_LIMITS };
 
 /** Live: not delivered, not cancelled. */
 export function onTheMove(b: Pick<ManagerBooks, 'orders'>): MOrder[] {
@@ -26,14 +17,7 @@ export function onTheMove(b: Pick<ManagerBooks, 'orders'>): MOrder[] {
 }
 
 /** Stuck: longer in its stage than the stage's limit. Oldest first. */
-export function stuck(b: Pick<ManagerBooks, 'orders' | 'shop'>, now: Ms): { o: MOrder; mins: number; limit: number; over: number }[] {
-  const lim = limitsOf(b.shop);
-  return onTheMove(b)
-    .map((o) => ({ o, mins: stageMins(o, now), limit: Number(lim[o.stage]) || 0 }))
-    .filter((x) => x.limit > 0 && x.mins > x.limit)
-    .map((x) => ({ ...x, over: x.mins - x.limit }))
-    .sort((x, y) => x.o.stageAt - y.o.stageAt);
-}
+export const stuck = (b: Pick<ManagerBooks, 'orders' | 'shop'>, now: Ms): { o: MOrder; mins: number; limit: number; over: number }[] => stuckIn(onTheMove(b), limitsOf(b.shop), now);
 
 /** Taken twice? (manager.html:3580–3600): two orders of one customer within 4 h, same lines or same total. */
 export const TWIN_HOURS = 4;
@@ -81,31 +65,6 @@ export function toBillThemselves(b: Pick<ManagerBooks, 'orders'>): MOrder[] {
 export function inWords(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60000));
   return `in ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} m`;
-}
-
-/**
- * The month's pace: today counts as a day sold (day 17 of 31 on Sat 17 Oct → 0.548). The boards drew
- * "day 17.6 of 31" (0.5667, which is 17 of 30); no clock gives that, so the app uses the rule (spec §7 Q6).
- */
-export function pace(now: Ms): { day: number; of: number; frac: number; daysLeft: number } {
-  const today = dayOf(now);
-  const first = today.slice(0, 8) + '01';
-  const of = daysApart(first, addDays(first, 32).slice(0, 8) + '01');
-  const day = daysApart(first, today) + 1;
-  return { day, of, frac: day / of, daysLeft: daysLeftInMonth(today) };
-}
-
-/** Ahead (+) or behind (−) of pace on a goal; what is needed a day for the rest. */
-export function onPace(sold: UGX, goal: UGX | null, now: Ms): { ahead: UGX; perDay: UGX; pct: number; pacePct: number } {
-  const p = pace(now);
-  const g = goal || 0;
-  const days = Math.max(1, p.of - p.day);
-  return {
-    ahead: Math.round(sold - g * p.frac),
-    perDay: g ? Math.max(0, Math.round((g - sold) / days)) : 0,
-    pct: g ? sold / g : 0,
-    pacePct: p.frac,
-  };
 }
 
 /** The salespeople, furthest behind first. */

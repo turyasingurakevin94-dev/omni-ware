@@ -33,8 +33,8 @@ is clearly better.** Kevin set this goal on 2026-10-28.
    replaced its old app.
 4. **The old app is frozen while its new one is built.** Urgent fixes only, no
    new features; otherwise everything is built twice.
-5. **Leave alone what works and rarely changes**: Owner, Worker, and
-   the console for now. (Supplier left this list on 2026-12-28: Kevin approved its canvas.)
+5. **Leave alone what works and rarely changes**: Worker, and
+   the console for now. (Supplier left this list on 2026-12-28 and Owner on 2026-12-29: Kevin approved their canvases.)
 6. **Small files.** No source file over 1,000 lines (aim 200–500).
    `test/file-size.test.js` guards it.
 7. **Plan for the shop we have** (one business, two shops, a few dozen staff),
@@ -58,7 +58,7 @@ is clearly better.** Kevin set this goal on 2026-10-28.
       (Kevin, 2026-10-29: the Sales canvas in the agent app's language,
       `docs/canvas/sales-agent/`), then Store, Buyer, Manager, Accounts. Each is tried on a preview link,
       then its role switches over; the old app stays one release as fallback.
-- [ ] **5. Later, if ever:** Owner, Worker, Agent, the console.
+- [ ] **5. Later, if ever:** Worker, Agent, the console.
 
 ## Backend fixes decided (2026-10-28)
 
@@ -156,6 +156,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Accounts | `accounts.html` | 2026-12-28 | 2027-01-27 |
 | Sourcing | `sourcing.html` | 2026-12-28 | 2027-01-27 |
 | Supplier | `supplier.html` | 2026-12-29 | 2027-01-28 |
+| Owner | `owner.html` | 2026-12-29 | 2027-01-28 |
 
 Goes with the old Sales page: **the old page's native layer** (`sales.html` lines 9–213: Back,
 the strip behind the clock, the bars' size, the live update). The phone app now ships the new
@@ -212,6 +213,10 @@ phone asks for it.
 Goes with the old Supplier page (`old/supplier.html` with its worker `old/supplier-sw.js`, switched 2026-12-29, gone by
 2027-01-28): both files, and the old app's tests, which now read `old/supplier.html` (audit-fail-with-a-reason,
 environment-switch, supplier-portal). The `next/supplier*` line in `vercel.json` goes with them.
+
+Goes with the old Owner page (`old/owner.html`, switched 2026-12-29, gone by 2027-01-28): the page with its own native
+layer, and the old app's tests, which now read `old/owner.html` (owner-app, audit-0143, audit-fail-with-a-reason, phone-push, shop-picker,
+audit-live-refresh). They go with it.
 
 ## Baseline (2026-10-28)
 
@@ -367,3 +372,7 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-29** — Supplier, the shop's side drawn (Kevin: "Draw the changes"; `docs/canvas/supplier-shop-side/`): what the Buyer, Sourcing and Accounts need so suppliers can move over. No new page: rows and states on pages they have, and a correction on a supplier's page. Approved 29 Dec and built in all three apps; 0202 puts a bill or a pickup right with the answer. Everything new stays hidden until 0199 and 0202 are live. Put on the site 29 Dec (Kevin: "Put them on the site"); no migration run.
 - **2026-12-29** — Supplier, You filled (Kevin: "this page looks empty", then "yes" to the board "You, filled"; `claude/supplier-you-page`): the shop with one tap to call it, who asks, who prices and who pays (`you/rules.ts` `peopleOf`, one row a person), and Sign out at the foot. Names and number were in the day already: no migration.
 - **2026-12-29** — **Supplier switched** (Kevin). `supplier.html` at the root is now the built new app (`npm run build:supplier` writes `supplier.html`, `supplier-demo.js` and `supplier-sw.js` there); the old page is `old/supplier.html`, gone by 2027-01-28 (retire list). `next/supplier*` still answers with the same files. Needs 0199 and 0202 in the database, then `push-send` and `supplier-portal` deployed, before it: without them it cannot open.
+- **2026-12-29** — Owner, canvas approved (Kevin: "Approve the canvas"; `docs/canvas/owner-agent/`, the three answers as suggested). `0203` reserved. The old `owner.html` is frozen while the new one is built at `next/owner.html`. Spec first: `docs/spec/04-screens-owner-data.md`.
+- **2026-12-29** — Owner, the foundation built at `next/owner.html` (not published): `src/core/owner/` with its sample day, the shell, the shared parts, the brief for the three tab builders (`docs/canvas/owner-agent/BUILD.md`). Shared, not copied: stuck orders (`src/core/stuck.ts`), pace (`src/core/pace.ts`), what is sold (`src/core/supabase/sold.ts`) from the Manager, and the 10-second hold (`src/core/hold.ts`) from the Supplier. Open: the canvas's pace is 17 of 30 days; the shop's rule is 17 of October's 31, and that is what is built.
+- **2026-12-29** — Owner, the database half written, not applied: `0203_owner_app.sql` (the log by act, stepping in on more kinds, `owner.changed`, hiring, deleting for good) and the hire's one-time link (`invite-worker`, the page `staff-link.html`), both to `docs/spec/04-screens-owner-data.md`. No app opens an `owner.changed` push at its page yet.
+- **2026-12-29** — **0203 is on live, and the Owner switched** (Kevin: "Put Owner app live", then "Go live now"). The first check found 0203 leaned on 0199, which is not live; it now stands alone, in either order. The database fetched the file from its commit (`f52e1e9a`), held it to its sha256 and kept it only with 9 functions and 11 triggers in; orders, customers, payments and log lines counted the same before and after. `owner.html` at the root is the built new app; the old page is `old/owner.html`, gone by 2027-01-28 (retire list). The Owner phone app is version 2.0. Note for every session: the database tests skip without `OW_PG`, and still say passed.

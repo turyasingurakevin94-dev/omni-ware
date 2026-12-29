@@ -14,7 +14,7 @@ import type {
 } from '../types.ts';
 import type { Row } from './client.ts';
 
-const ms = (v: unknown): Ms | null => {
+export const ms = (v: unknown): Ms | null => {
   if (v == null || v === '') return null;
   if (typeof v === 'number') return v;
   const n = Date.parse(String(v));

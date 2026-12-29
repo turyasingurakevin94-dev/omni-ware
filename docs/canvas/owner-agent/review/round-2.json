@@ -1,0 +1,524 @@
+{
+ "round": 2,
+ "pages": [
+  {
+   "page": "Today-1",
+   "name": "Evening, healthy?",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.3,
+    "taps": 9.5,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.1,
+    "taps": 9.2,
+    "polish": 9.1,
+    "step": 8.8
+   },
+   "fix": [
+    "The body is full to the tab bar with 8 px gaps: let the Worth a look rows breathe before anything is added",
+    "The orange pace tick on the ring has no word here; phone 4 calls it 'even pace'"
+   ]
+  },
+  {
+   "page": "Today-2",
+   "name": "Put back, Undo",
+   "agent": "TodayBusy",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.2,
+    "taps": 9.6,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.1,
+    "taps": 9.2,
+    "polish": 9.1,
+    "step": 8.8
+   },
+   "fix": [
+    "Three lines sit tight in the navy Undo row: add 4 px above and below",
+    "'Ruth hears in 10 s' should count down with the ring"
+   ]
+  },
+  {
+   "page": "Today-3",
+   "name": "One order stuck",
+   "agent": "Today",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.2,
+    "taps": 9.4,
+    "polish": 9.2,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.6,
+    "glance": 9.0,
+    "taps": 9.0,
+    "polish": 9.3,
+    "step": 9.1
+   },
+   "fix": [
+    "'1 stands out' beside a list of 2: the stuck order is counted under Orders only, so the head could read '1 order · 1 decision'",
+    "The Closed row lost the flag its chip has on the other phones"
+   ]
+  },
+  {
+   "page": "Today-4",
+   "name": "Friday not closed",
+   "agent": "TodayEmpty",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.3,
+    "taps": 9.4,
+    "polish": 9.2,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.3,
+    "taps": 9.2,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "fix": [
+    "'Not closed' is said twice, on the tile and the chip: the chip could say what is late, 'due 08:00'"
+   ]
+  },
+  {
+   "page": "Today-5",
+   "name": "Money",
+   "agent": "Money",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.3,
+    "taps": 9.2,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.3,
+    "taps": 9.0,
+    "polish": 9.2,
+    "step": 9.0
+   },
+   "fix": [
+    "'Reports on the desk' has a chevron: on a phone it should say it opens the desk page, or lose the chevron as Restore did"
+   ]
+  },
+  {
+   "page": "Today-6",
+   "name": "Orders",
+   "agent": "Track",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.2,
+    "taps": 9.0,
+    "polish": 9.2,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "glance": 9.4,
+    "taps": 9.0,
+    "polish": 9.3,
+    "step": 9.1
+   },
+   "fix": [
+    "Round-1 fix not landed: no row shows how long the order has been in its stage; add '40 min · limit 2 h' or a short bar",
+    "'2 more' beside Packing has no way to open: make it a tap or list the numbers"
+   ]
+  },
+  {
+   "page": "Today-7",
+   "name": "Evening summary",
+   "agent": "Sent",
+   "scores": {
+    "consistency": 9.2,
+    "glance": 9.3,
+    "taps": 9.4,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "glance": 9.5,
+    "taps": 9.3,
+    "polish": 9.2,
+    "step": 9.0
+   },
+   "fix": [
+    "Lead with the word that settles the day: 'Closed · 5,000 short', so the push matches the log",
+    "'7 stand out · Markup · Cement 50 kg 25% → 20%' runs a count and one example together: put the example on its own line"
+   ]
+  },
+  {
+   "page": "Log-1",
+   "name": "The day's log",
+   "agent": "Clients",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.1,
+    "taps": 9.4,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.1,
+    "taps": 9.0,
+    "polish": 9.3,
+    "step": 9.0
+   },
+   "fix": [
+    "The five filter tiles are a new part beside the Agent's round chips: use one filter part on the Log and note it in the language",
+    "Week bars have no scale or word for their amber caps"
+   ]
+  },
+  {
+   "page": "Log-2",
+   "name": "Ruth's 17",
+   "agent": "ClientsPro",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.1,
+    "taps": 9.2,
+    "polish": 9.1,
+    "step": 8.9
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.0,
+    "taps": 9.1,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "fix": [
+    "Packed short is counted under Orders here (5 and 3) but sits under Stock on Ruth's page: put it in one group on both",
+    "About 60 px is empty at the foot while 8 lines are folded: show one more"
+   ]
+  },
+  {
+   "page": "Log-3",
+   "name": "One decision",
+   "agent": "ChangeOpen",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.3,
+    "taps": 9.4,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "glance": 9.1,
+    "taps": 8.9,
+    "polish": 9.0,
+    "step": 9.1
+   },
+   "fix": [
+    "Was and Now appear in the figures and again on the bar: the bar labels could be prices only"
+   ]
+  },
+  {
+   "page": "Log-4",
+   "name": "Another value",
+   "agent": "ChangeAsk",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.1,
+    "taps": 9.1,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "glance": 9.0,
+    "taps": 8.9,
+    "polish": 9.0,
+    "step": 9.2
+   },
+   "fix": [
+    "Give the chosen tile a 'New' tag, as Now and Was have"
+   ]
+  },
+  {
+   "page": "Log-5",
+   "name": "Put back",
+   "agent": "ChangeCancelled",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.2,
+    "taps": 9.4,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.0,
+    "glance": 9.0,
+    "taps": 8.9,
+    "polish": 8.9,
+    "step": 9.0
+   },
+   "fix": [
+    "The history card could stand under Cement today, so the page keeps one list"
+   ]
+  },
+  {
+   "page": "Log-6",
+   "name": "Can't be put back",
+   "agent": "ChangeCancel",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.3,
+    "taps": 9.1,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "glance": 9.2,
+    "taps": 8.9,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "fix": [
+    "'Not paid yet 120,000' on a voided bill reads as still owed: 'Never paid'"
+   ]
+  },
+  {
+   "page": "Log-7",
+   "name": "A limit",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.2,
+    "taps": 9.3,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "glance": 9.2,
+    "taps": 9.3,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "fix": [
+    "'14 days' sits under the limit and again as the strip: keep the strip",
+    "Amounts repeat three times (1,240,000 twice, 1,500,000 twice): drop them from the history lines"
+   ]
+  },
+  {
+   "page": "Log-8",
+   "name": "Search",
+   "agent": "Find",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.2,
+    "taps": 9.1,
+    "polish": 9.1,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.3,
+    "glance": 8.7,
+    "taps": 9.2,
+    "polish": 8.9,
+    "step": 9.0
+   },
+   "fix": [
+    "The filter tiles for 4 decisions add a row the owner does not need: hide them under 10"
+   ]
+  },
+  {
+   "page": "Team-1",
+   "name": "Team & rules",
+   "agent": "Profile",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.0,
+    "taps": 9.2,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 8.8,
+    "taps": 8.9,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "fix": [
+    "'Set by' still starts left of the faces: line it up over them",
+    "Hire and Save are both solid navy: one is enough"
+   ]
+  },
+  {
+   "page": "Team-2",
+   "name": "Ruth",
+   "agent": "Standing",
+   "scores": {
+    "consistency": 9.2,
+    "glance": 9.0,
+    "taps": 9.3,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.4,
+    "taps": 8.8,
+    "polish": 9.2,
+    "step": 8.9
+   },
+   "fix": [
+    "These switches are pale with a dark knob; Mobile payments and the Agent use a solid green one: draw one switch",
+    "Packed short is under Stock here and under Orders in the Log",
+    "A group 'Prices' holding a job 'Prices' says it twice: 'Below markup' or 'Price asks'"
+   ]
+  },
+  {
+   "page": "Team-3",
+   "name": "Void switched off",
+   "agent": "Client",
+   "scores": {
+    "consistency": 9.2,
+    "glance": 9.1,
+    "taps": 9.5,
+    "polish": 9.0,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "glance": 9.2,
+    "taps": 9.3,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "fix": [
+    "Same pale switch: on and off differ too little in daylight; use the solid green one",
+    "The last card ends 11 px from the edge and 'Not used today' falls off with no hint of more"
+   ]
+  },
+  {
+   "page": "Team-4",
+   "name": "Hire",
+   "agent": "ShopContact",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.1,
+    "taps": 9.1,
+    "polish": 9.0,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "glance": 9.2,
+    "taps": 9.1,
+    "polish": 9.0,
+    "step": 9.0
+   },
+   "fix": [
+    "The foot is tight: Wages, two eye lines and Send link in 100 px; put both names on one line"
+   ]
+  },
+  {
+   "page": "Team-5",
+   "name": "November's goal",
+   "agent": "Goal",
+   "scores": {
+    "consistency": 9.4,
+    "glance": 9.1,
+    "taps": 9.1,
+    "polish": 9.1,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.5,
+    "glance": 8.9,
+    "taps": 9.0,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "fix": [
+    "The white arc looks like progress though November has not begun: draw it in the soft green",
+    "'What it takes' lacks 'a day' on its bars"
+   ]
+  },
+  {
+   "page": "Team-6",
+   "name": "Set-up",
+   "agent": "DelSetup",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.2,
+    "taps": 9.1,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "glance": 9.2,
+    "taps": 9.1,
+    "polish": 8.7,
+    "step": 8.2
+   },
+   "fix": [
+    "The aisle pencils are still about 14 px: fine if the whole chip taps, so drop them"
+   ]
+  },
+  {
+   "page": "Team-7",
+   "name": "Delete or restore",
+   "agent": "Standing",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.2,
+    "taps": 9.1,
+    "polish": 9.2,
+    "step": 9.2
+   },
+   "agentScores": {
+    "consistency": 9.4,
+    "glance": 9.4,
+    "taps": 8.8,
+    "polish": 9.2,
+    "step": 8.9
+   },
+   "fix": [
+    "Name what the chip does: 'On the desk' rows could be a step quieter than Delete, which does open"
+   ]
+  },
+  {
+   "page": "Team-8",
+   "name": "Delete for good",
+   "agent": "ChangeCancel",
+   "scores": {
+    "consistency": 9.3,
+    "glance": 9.3,
+    "taps": 9.0,
+    "polish": 9.2,
+    "step": 9.1
+   },
+   "agentScores": {
+    "consistency": 9.2,
+    "glance": 9.2,
+    "taps": 8.9,
+    "polish": 9.1,
+    "step": 9.0
+   },
+   "fix": [
+    "The page name 'Delete for good' is grey and small above the item: make it the head"
+   ]
+  }
+ ]
+}
