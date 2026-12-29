@@ -58,7 +58,7 @@
   const PRODUCTION_HOSTS = ['omni-ware.vercel.app', 'omni-ware-preview.turyasingurakevin94.workers.dev'];
   const env = PRODUCTION_HOSTS.indexOf(location.hostname.toLowerCase()) === -1 ? STAGING : PRODUCTION;
   // Their role, and the page they sign in to. Nowhere else: an address from the link itself is never followed.
-  const APPS = { staff: ['Yard', '/store.html'], sales: ['Sales', '/'], buyer: ['Buyer', '/buyer.html'], store: ['Store', '/store.html'],
+  const APPS = { staff: ['Yard', '/store.html'], sales: ['Sales', '/sales.html'], buyer: ['Buyer', '/buyer.html'], store: ['Store', '/store.html'],
     manager: ['Manager', '/manager.html'], accounts: ['Accounts', '/accounts.html'], sourcing: ['Sourcing', '/sourcing.html'] };
 
   const $ = function (id) { return document.getElementById(id); };

@@ -134,8 +134,6 @@ const invite = read('supabase/functions/invite-worker/index.ts');
 
   t.check(/select\("id, user_id, role(, name)?"\)/.test(invite) && /const memberRole = isSales \? "sales" : isBuyer \? "buyer" : isStore \? "store" : isManager \? "manager" : isAccounts \? "accounts" : isSourcing \? "sourcing" : "staff"/.test(invite),
     'an invite gives somebody who sells a sales membership, somebody who buys a buyer one, somebody who runs the store a store one, a manager a manager one, who keeps the books an accounts one, everybody else staff as before');
-  t.check(/redirectTo: isSales \? ADMIN_APP_URL : isBuyer \? BUYER_APP_URL : isStore \? STORE_APP_URL : isManager \? MANAGER_APP_URL : isAccounts \? ACCOUNTS_APP_URL : isSourcing \? SOURCING_APP_URL : WORKER_APP_URL/.test(invite),
-    'and lands a salesperson in the admin app and a buyer in the Buyer app, not the worker app');
   t.check(/const DESK_ROLES = \["staff", "sales", "buyer", "store", "manager", "accounts", "sourcing"\]/.test(invite) && /\.in\("role", DESK_ROLES\)/.test(invite) && /DESK_ROLES\.includes\(member\.role\)/.test(invite),
     'an existing login moves between the floor and the desks only — an owner\'s or admin\'s membership is never touched');
 }
@@ -202,8 +200,6 @@ const invite = read('supabase/functions/invite-worker/index.ts');
   eq(fresh.quote.client.name, 'Kato', 'and a refresh brings back the salesperson\'s own, not the shop\'s');
 
   const boot = extractFunction(src, 'boot', 'index.html');
-  t.check(/salesDesk = currentMemberRole === 'sales';\s*data = await loadData\(currentShopId\);\s*salesDeskOwnDraft\(data\);/.test(boot),
-    'the desk is decided from the membership before the first load');
   t.check(/if\(!salesDesk\) reportDebtReconciliation/.test(boot) && /if\(!salesDesk && dedupeLoadedPrices/.test(boot)
     && /if\(!salesDesk\) await migrateBase64ProductImages/.test(boot) && /if\(!salesDesk\)\{\s*await backfillMediaLibrary/.test(boot),
     'the owner\'s repairs — debts, prices, media — do not run on the desk, where they could only be refused');

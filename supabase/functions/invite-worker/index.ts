@@ -31,6 +31,8 @@ const MANAGER_APP_URL = Deno.env.get("MANAGER_APP_URL") || "https://omni-ware.ve
 // A Sourcing login finds items and suppliers in the Sourcing app
 // (sourcing.html, 0126). Same allow-list rule.
 const SOURCING_APP_URL = Deno.env.get("SOURCING_APP_URL") || "https://omni-ware.vercel.app/sourcing.html";
+// A Sales login works in the Sales app (sales.html): the console's sales desk is retired (29 Dec 2026).
+const SALES_APP_URL = Deno.env.get("SALES_APP_URL") || "https://omni-ware.vercel.app/sales.html";
 const DESK_ROLES = ["staff", "sales", "buyer", "store", "manager", "accounts", "sourcing"];
 
 // ---------------------------------------------------------------------
@@ -258,7 +260,7 @@ Deno.serve(async (req) => {
     // looking that user up so this staff row can still be linked to it.
     let userId: string;
     const { data: invited, error: inviteErr } = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: isSales ? ADMIN_APP_URL : isBuyer ? BUYER_APP_URL : isStore ? STORE_APP_URL : isManager ? MANAGER_APP_URL : isAccounts ? ACCOUNTS_APP_URL : isSourcing ? SOURCING_APP_URL : WORKER_APP_URL,
+      redirectTo: isSales ? SALES_APP_URL : isBuyer ? BUYER_APP_URL : isStore ? STORE_APP_URL : isManager ? MANAGER_APP_URL : isAccounts ? ACCOUNTS_APP_URL : isSourcing ? SOURCING_APP_URL : WORKER_APP_URL,
     });
     console.log("invite-worker: inviteUserByEmail result", {
       invitedUserId: invited?.user?.id,

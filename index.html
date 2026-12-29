@@ -46697,6 +46697,27 @@ const SALES_WRITE_NAMES = { suppliers:'suppliers', staff:'staff', agents:'agents
   settings:'shop settings', stockLots:'stock lots',
   // Sales writes these, but deleting from them is the owner's (0058).
   savedQuotes:'quotes', customers:'customers', debtLog:'debt lines', cashTxns:'cash entries', statementsSent:'statements' };
+/* RETIRED SCREENS (the whole-project review, step 7, 29 Dec 2026). Each of
+   these jobs has one home now, a phone app, and that app writes through a
+   database function; here the same job saved whole rows from this
+   browser's copy and could put an old figure back over a phone's. The
+   screens are switched off, not yet deleted: hidden from the rail, the
+   phone's bar and the search, and refused at the one door every other
+   door leads through (goToTab). What stays here because no phone app
+   does it yet is listed in docs/spec/08-what-we-leave-behind.md. */
+const RETIRED_TABS = { quote:'Sales', sourcing:'Sourcing', suppliers:'Sourcing', products:'Sourcing', prices:'Sourcing',
+  cashbook:'Accounts', consignment:'Accounts', worker:'Store' };
+function tabRetired(tab){ return Object.prototype.hasOwnProperty.call(RETIRED_TABS, tab); }
+function applyRetiredTabs(){
+  document.querySelectorAll('#sidebar nav button[data-tab], #mobileBottomnav .mbn-btn[data-tab]').forEach(b=>{
+    if(tabRetired(b.dataset.tab)) b.style.display = 'none';
+  });
+  document.querySelectorAll('#sidebar nav .nav-group').forEach(g=>{
+    const open = [...g.querySelectorAll('button[data-tab]')].some(b=> b.style.display !== 'none');
+    if(!open) g.style.display = 'none';
+  });
+  NAV_INDEX = NAV_INDEX.filter(e=> !tabRetired(e.tab));
+}
 let salesDesk = false;
 function salesDeskAllows(tab){ return !salesDesk || SALES_TABS.includes(tab); }
 /* Said where the button is pressed, before anything changes -- never
@@ -53891,6 +53912,12 @@ function redrawCurrentTab(){
 }
 function goToTab(tab){
   tab = resolveTab(tab);
+  /* A retired screen, whichever door asked for it: say where the job
+     lives now and stay put. */
+  if(typeof tabRetired === 'function' && tabRetired(tab)){
+    toast(`That is done in the ${RETIRED_TABS[tab]} app now`, 3500);
+    tab = currentActiveTab && !tabRetired(currentActiveTab) ? currentActiveTab : 'dashboard';
+  }
   /* Every door to another screen -- a link inside a screen, a keyboard
      letter, a search result, a remembered tab -- arrives here, so this is
      where the sales desk keeps to its own screens. */
@@ -176477,7 +176504,11 @@ function renderAll(){
 async function boot(){
   try{
     await ensureAuthAndShop();
-    salesDesk = currentMemberRole === 'sales';
+    /* The sales desk is retired with the screens above: a Sales login's
+       work is the Sales app, so this page sends them there. */
+    if(currentMemberRole === 'sales'){ location.replace('/sales.html'); return; }
+    /* And a yard worker's is the Store app: the Worker view here is retired too. */
+    if(currentMemberRole === 'staff' || currentMemberRole === 'store'){ location.replace('/store.html'); return; }
     data = await loadData(currentShopId);
     if(typeof salesDeskOwnDraft === 'function') salesDeskOwnDraft(data);
     // Before initLastSynced, so repairing a name reads as the state we
@@ -176537,6 +176568,7 @@ async function boot(){
     hasPushSubscription = !!existingSub;
   }
   if(typeof salesDesk !== 'undefined' && salesDesk && !forcedWorkerMode) applySalesDesk();
+  applyRetiredTabs();
   if(forcedWorkerMode){
     document.body.classList.add('worker-only-mode');
     document.getElementById('wv_signout_btn').style.display = '';

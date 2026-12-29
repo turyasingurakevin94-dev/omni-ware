@@ -116,7 +116,7 @@ function page(hash, answer) {
   same([p.sent, p.went, p.role.textContent, p.go.disabled], [[], [], 'Sales', false], 'opened, by a person or a preview: nothing is spent until the button is tapped');
   await p.tap();
   same(p.sent, [['https://hgywjaifdmgrcnwxstxg.supabase.co/auth/v1/verify', 'POST', { type: 'invite', token_hash: TOKEN }]], 'the tap gives it to the auth server, in the body');
-  same(p.went, ['/#access_token=AT&expires_in=3600&refresh_token=RT&token_type=bearer&type=invite'], 'then on to their app, signed in as by an invite');
+  same(p.went, ['/sales.html#access_token=AT&expires_in=3600&refresh_token=RT&token_type=bearer&type=invite'], 'then on to their app (the Sales app, since the sales desk was retired), signed in as by an invite');
   p = page(hash, { status: 403, body: { error_code: 'otp_expired' } }); await p.tap();
   same([p.say.textContent, p.go.disabled, p.went], ['This link was used, or is too old. Ask for a new one.', true, []], 'used or too old: said so');
   p = page(hash, null); await p.tap();

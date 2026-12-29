@@ -121,4 +121,21 @@ Only one was found.
 |---|---|---|---|---|
 | K1 | **An asset thrown away or stolen**: off the books with no money in, the loss shown | `PAGE.assets`, `ACT.assethow` ('gone', 'stolen'), `dispose_asset` | The new "Asset sold" needs an amount above 0. A choice on that sheet ("Sold · Thrown away · Stolen"), drawn first; `book_money` takes `asset_sold` but refuses an amount of 0 (0197), so it needs a small database change too | Add it when the first asset is lost; until then the console's Assets screen can do it. That screen must stay until this is built (review step 7) |
 
+| K2 | **Set up or change a rent agreement** (who the landlord is, how much, which day) | console, Payroll & rent | No phone app writes `rent_agreements`; Accounts reads it and pays what falls due | Keep the console's Payroll & rent screen until the Owner app's set-up takes it (it would be drawn first) |
+| K3 | **See signed-in devices and sign one out** | console, Staff | Review Ask 9; no phone app has it | Keep the console's Staff screen until the Owner app takes it |
+
 Nothing else that moves money or stock was found without a home. `old/` can go.
+
+## The console (review step 7)
+
+Switched off in the console on 29 Dec 2026, because a phone app fully covers each and writes through a
+database function: New quote (Sales); Sourcing, Suppliers, Products, Price registry (Sourcing); Cash book,
+Consignment (Accounts); Worker view (Store). The sales desk mode went with them: a Sales login is sent to the
+Sales app, a yard login to the Store app. The screens are hidden and refused, not yet deleted
+(`RETIRED_TABS` in `index.html`; `test/console-retired-screens.test.js`).
+
+Still in the console, on purpose: Payroll & rent (K2), Assets & loans (K1), Staff (K3), connecting MTN MoMo,
+backup, restore and clear all data, and every report, forecast and the AI manager. The jobs the review's Asks
+1 to 9 name (un-invoice, a customer's portal account, follow-ups and broadcasts, agents' invites and terms,
+"what goes with what", the photo library, clearance prices, buy orders) also stay where they are: moving
+any of them to a phone app is a new screen there, which waits for Kevin.
