@@ -46585,6 +46585,7 @@ async function syncDataToServer(){
   addDiffOps(ops, 'briefsSent', 'briefs_sent', 'id', shopId, rows.briefsSent);
   addDiffOps(ops, 'statementsSent', 'statements_sent', 'id', shopId, rows.statementsSent);
   /* Every table's op is built and none has run: a report screen may refuse the save whole (the settings with it). */
+  if(typeof dropCashDays === 'function') dropCashDays(ops);
   if(typeof reportOnlyHolds === 'function' && reportOnlyHolds(ops)) return true;
   addSettingsDiffOp(ops, shopId, rows.settings);
   if(typeof salesDeskFilterOps === 'function') salesDeskFilterOps(ops);
@@ -46753,6 +46754,13 @@ function hideReportActions(){
 }
 /* True when this save was refused: every op is dropped, said once, and the
    books are read back. Called with the ops built and none yet run. */
+/* THE DAY'S CASH RECORD is Accounts' (set_opening_money, close_day, open_day_again). This page makes one
+   just by reading a day (getDayRecord fills in an opening it works out from its own copy), and used to save
+   it with whatever was saved next: a row nobody asked for, written by itself to a table another app owns.
+   The Cash book that needed it is retired, so the page no longer sends cash days at all. */
+function dropCashDays(ops){
+  for(let i = ops.length - 1; i >= 0; i--) if(ops[i].key === 'cashDays') ops.splice(i, 1);
+}
 let reportHoldReading = false;
 function reportOnlyHolds(ops){
   /* The read-back saves before it reads (pollForUpdatesNow), and what it
