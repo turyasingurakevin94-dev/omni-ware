@@ -22,7 +22,7 @@ const path = require('path');
 const { ROOT, read, createReporter } = require('./_extract');
 
 const t = createReporter('retire list');
-const ROLES = ['store.html', 'sales.html', 'buyer.html', 'manager.html', 'accounts.html', 'sourcing.html'];
+const ROLES = ['store.html', 'sales.html', 'buyer.html', 'manager.html', 'accounts.html', 'sourcing.html', 'supplier.html'];
 const DAY = 24 * 3600 * 1000;
 const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Kampala' }).split(',')[0]);
 

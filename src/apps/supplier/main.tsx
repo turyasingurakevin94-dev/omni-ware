@@ -1,6 +1,6 @@
 /*
  * The Supplier app (docs/spec/04-screens-supplier-data.md; the canvas docs/canvas/supplier-agent/, BUILD.md there).
- * Built by tools/build-app.js into next/supplier.html until it takes the old supplier.html's place. ?demo opens the
+ * Built by tools/build-app.js into supplier.html (switched 2026-12-29; the old page is old/supplier.html). ?demo opens the
  * sample day, nothing sent anywhere (src/core/supplier/demo, &state=ask|coming|prices|money …); &push=<kind> taps a push.
  */
 import { render } from 'preact';

@@ -1,6 +1,6 @@
 'use strict';
 /*
- * The new Supplier app and its server together: next/supplier.html in a phone-sized Chromium, the real supplier-portal
+ * The new Supplier app and its server together: supplier.html in a phone-sized Chromium, the real supplier-portal
  * function, the real 0199 on a local database (test/fixtures/supplier-day-shop.sql). Nothing leaves this machine:
  * every request but the page's own files is answered here. The shop's side is written as its apps write it.
  *
@@ -92,7 +92,7 @@ const serve = () => new Promise((ok) => { const s = http.createServer((q, r) => 
     const sent = async () => { await page.clock.fastForward(10500); await page.waitForTimeout(500); };
 
     /* the link */
-    await page.goto(`${base}/next/supplier.html?s=${S}#${code}`);
+    await page.goto(`${base}/supplier.html?s=${S}#${code}`);
     await sees('Namanve Sheets', 'the link says whose it is'); await shot('open');
     await page.getByRole('button', { name: /^Open/ }).click();
     await sees('Nothing waits', 'Open signs them in, and nothing waits'); await sees('2,660,000', 'the bill Accounts recorded is what the shop owes'); await shot('today');

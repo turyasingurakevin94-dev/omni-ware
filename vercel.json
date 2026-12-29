@@ -9,6 +9,7 @@
     }
   },
   "rewrites": [
-    { "source": "/next/:file(sales.*)", "destination": "/:file" }
+    { "source": "/next/:file(sales.*)", "destination": "/:file" },
+    { "source": "/next/:file(supplier.*)", "destination": "/:file" }
   ]
 }

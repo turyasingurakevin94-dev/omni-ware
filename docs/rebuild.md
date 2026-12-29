@@ -155,6 +155,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Manager | `manager.html` | 2026-12-28 | 2027-01-27 |
 | Accounts | `accounts.html` | 2026-12-28 | 2027-01-27 |
 | Sourcing | `sourcing.html` | 2026-12-28 | 2027-01-27 |
+| Supplier | `supplier.html` | 2026-12-29 | 2027-01-28 |
 
 Goes with the old Sales page: **the old page's native layer** (`sales.html` lines 9–213: Back,
 the strip behind the clock, the bars' size, the live update). The phone app now ships the new
@@ -207,6 +208,10 @@ layer (it had no service worker), and the old app's tests, which now read `old/s
 audit-0140, audit-fail-with-a-reason, audit-live-refresh, audit-manager-slides, checking-gate-db, manager-app, phone-push, sales-app).
 They go with it, or their database half moves to a test of `src/core/`. The `next/sales*` line in `vercel.json` goes once no
 phone asks for it.
+
+Goes with the old Supplier page (`old/supplier.html` with its worker `old/supplier-sw.js`, switched 2026-12-29, gone by
+2027-01-28): both files, and the old app's tests, which now read `old/supplier.html` (audit-fail-with-a-reason,
+environment-switch, supplier-portal). The `next/supplier*` line in `vercel.json` goes with them.
 
 ## Baseline (2026-10-28)
 
@@ -361,3 +366,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-29** — **Sales switched** (Kevin). `sales.html` at the root is now the built new app (`npm run build:sales` writes `sales.html`, its five tab files, `sales-sw.js`, `sales-demo.js` and `sales-parts.js` there); the old page is `old/sales.html`, gone by 2027-01-28 (retire list), and the old app's tests read it. `next/sales*` is gone from the repo but still answers, with the same files (`vercel.json` rewrite): phones that installed the app before today update from there, and that update moves them to `sales.html`. The service worker is held to the Sales page (scope), so it never answers for another app at the root. The next Sales APK is versionCode 3 (2.0); installed phones need none. No migration.
 - **2026-12-29** — Supplier, the shop's side drawn (Kevin: "Draw the changes"; `docs/canvas/supplier-shop-side/`): what the Buyer, Sourcing and Accounts need so suppliers can move over. No new page: rows and states on pages they have, and a correction on a supplier's page. Approved 29 Dec and built in all three apps; 0202 puts a bill or a pickup right with the answer. Everything new stays hidden until 0199 and 0202 are live. Put on the site 29 Dec (Kevin: "Put them on the site"); no migration run.
 - **2026-12-29** — Supplier, You filled (Kevin: "this page looks empty", then "yes" to the board "You, filled"; `claude/supplier-you-page`): the shop with one tap to call it, who asks, who prices and who pays (`you/rules.ts` `peopleOf`, one row a person), and Sign out at the foot. Names and number were in the day already: no migration.
+- **2026-12-29** — **Supplier switched** (Kevin). `supplier.html` at the root is now the built new app (`npm run build:supplier` writes `supplier.html`, `supplier-demo.js` and `supplier-sw.js` there); the old page is `old/supplier.html`, gone by 2027-01-28 (retire list). `next/supplier*` still answers with the same files. Needs 0199 and 0202 in the database, then `push-send` and `supplier-portal` deployed, before it: without them it cannot open.
