@@ -44139,7 +44139,6 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="shared-worker.js"></script>
-<script src="sourcing-console.js"></script>
 <script>
 // Supabase appends #...&type=invite (or type=recovery) to the redirect URL
 // when a login session was established from an invite/password-reset email
@@ -169462,9 +169461,9 @@ function renderSourcingListedBody(){
 
 /* ---------------- The screen ---------------- */
 let sourcingOpenId = null;
-/* The Sourcing page is the console in sourcing-console.js: capture, the
-   funnel, each item's verdict and plan, today's checklist and the demand
-   map, drawn from the same leads everything below reads and writes. */
+/* The Sourcing page was the console in sourcing-console.js. The screen is
+   retired (RETIRED_TABS: the Sourcing app does the job) and that file is
+   deleted; this stays as the name renderAll and the refresh still call. */
 function renderSourcing(){
   if(typeof renderSourcingConsole === 'function') renderSourcingConsole();
 }
