@@ -46742,6 +46742,19 @@ function reportOnlyTab(tab){ return Object.prototype.hasOwnProperty.call(REPORT_
 const REPORT_ACTIONS = ['#c_add_btn', '#inv_count_btn', '#inv_receive_btn',
   // Order tracking: the Autopilot switch (the board moves nothing by itself any more).
   '#tab-quote-saved .of-auto',
+  // and its doors into a save: Confirm on a card, the pickup run's who-goes buttons, the buy button, and the two
+  // head buttons that led to New quote and the till (both retired).
+  '#tab-quote-saved .of-card .of-btn', '#tab-quote-saved .of-pickup .of-btn', '#tab-quote-saved .of-cashplan .of-btn-accent', '#tab-quote-saved .of-head .of-btn-ghost',
+  // An order's own page on the board: everything but its Close (Post, Edit quote, the line marks, Move, cancel or void).
+  '#tab-quote-saved .of-drawer .of-btn:not([aria-label="Close order"])',
+  // and that page's foot, which only held what to tap next and the buttons to do it.
+  '#tab-quote-saved .of-drawer > div:nth-child(3)',
+  // Invoices, and a bill opened from anywhere: taking a payment, undoing or voiding the bill, a credit note,
+  // and saving an edit. Print, the receipt and Close stay. (The editor's fields can still be typed in; with no
+  // Save that changes nothing.)
+  '.inv-doc-receive', '.inv-doc-unbill', '.inv-doc-void',
+  '#invDocModal [data-ed-act="receive"]', '#invDocModal [data-ed-act="undo"]', '#invDocModal [data-ed-act="void"]', '#invDocModal [data-ed-act="credit"]',
+  '#invDocModal [data-ed-act="raise"]', '#invDocModal [data-ed-act="save"]', '#invDocModal [data-ed-act="saveprint"]', '#invDocModal [data-ed-rm]', '#invDocModal .inv-ed-add',
   // Debtors: the whole "Take a payment" part (its label, the quick amounts, the field, Receive, the bar and the hint). "Draft the chase" stays.
   '#tab-analytics-debtors .deb-receive', '#tab-analytics-debtors .ow-dx-act > .ow-mt-l', '#tab-analytics-debtors .ow-dx-qk',
   '#tab-analytics-debtors .ow-dx-pay', '#tab-analytics-debtors .ow-dx-out', '#tab-analytics-debtors .ow-dx-hint'];
@@ -75088,6 +75101,8 @@ function billHistory(pi){
 
 /* Open to edit: invoiced, not cancelled, and still owed on. */
 function invoiceEditable(q){
+  /* Invoices is a report now (REPORT_TABS): every bill opens as a paid one does, to read and print. */
+  if(typeof reportOnlyTab === 'function' && reportOnlyTab('invoices')) return false;
   return !!q && q.status === 'completed' && !!q.invoiced && !q.voided
     && savedQuoteTotal(q) - (Number(q.amountPaid)||0) > 0.5;
 }
@@ -75243,6 +75258,7 @@ async function raiseCreditNote(qid, spec){
 /* ---- the supplier bill ---------------------------------------------- */
 
 function billEditable(pi){
+  if(typeof reportOnlyTab === 'function' && reportOnlyTab('invoices')) return false;
   return !!pi && !pi.voided && !pi.openingBalance && !pi.consignSettlement && purchaseInvoiceBalanceDue(pi) > 0.5;
 }
 /* Whether a bill's goods are on the shelf because of it: a bill for
@@ -75510,7 +75526,7 @@ function invEdRender(){
 
   document.getElementById('invDocModalTitle').textContent = invoiceNumberLabel(q);
   document.getElementById('inv_dp_head').innerHTML = `<span class="ow-cp ${st.cls}">${esc(st.t)}</span>
-    <span class="inv-ed-cap">${credit ? 'Raising a credit note against a sales invoice' : locked ? 'A paid sales invoice' : 'Editing a sales invoice'} · raised <span class="ow-fig">${esc(fmtShortDate(q.invoicedAt || q.date) || '—')}</span></span>
+    <span class="inv-ed-cap">${credit ? 'Raising a credit note against a sales invoice' : locked ? 'A sales invoice' : 'Editing a sales invoice'} · raised <span class="ow-fig">${esc(fmtShortDate(q.invoicedAt || q.date) || '—')}</span></span>
     <span class="inv-ed-sp"></span>
     ${changes ? `<span class="ow-cp ow-warn"><span class="ow-fig">${changes}</span> unsaved change${changes===1?'':'s'}</span>` : ''}
     ${credit ? '' : `<details class="inv-ed-more"><summary class="inv-kb" aria-label="More for this invoice" title="More for this invoice"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></summary><div class="inv-ed-menu">
@@ -75525,7 +75541,7 @@ function invEdRender(){
   if(locked && !credit){
     lock = `<div class="inv-ed-lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div>${q.voided
       ? '<b>This invoice is voided, so it can’t be changed.</b><span>Unvoid it to make it a debt again, or leave it cancelled.</span>'
-      : '<b>This invoice is fully paid, so it can’t be changed.</b><span>Money has been received against it. To correct it, raise a credit note — the original stays in the books.</span>'}</div></div>`;
+      : '<b>To read and print.</b><span>A bill is changed, voided or credited in the Manager app, and paid in the Sales or Accounts app.</span>'}</div></div>`;
   }
   const dis = locked || credit ? ' disabled' : '';
   const custList = `<datalist id="inv_ed_customers">${(data.customers||[]).slice(0, 400).map(c=>`<option value="${esc(c.name||'')}"></option>`).join('')}</datalist>`;
@@ -77583,7 +77599,7 @@ function piEdRender(){
   document.getElementById('pi_dp_head').innerHTML = `${piEdStatusChip(pi)}
     ${rises && !(pi && pi.priceCheckedAt) ? '<span class="ow-cp ow-warn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>price above last cost</span>'
       : flag ? `<span class="ow-cp ow-${flag.kind}">${esc(flag.label)}</span>` : ''}
-    <span class="inv-ed-cap">${credit ? 'Recording a supplier credit' : isNew ? 'Recording a supplier bill' : locked ? 'A paid supplier bill' : 'Editing a supplier bill'} · ${esc(supName)}</span>
+    <span class="inv-ed-cap">${credit ? 'Recording a supplier credit' : isNew ? 'Recording a supplier bill' : locked ? 'A supplier bill' : 'Editing a supplier bill'} · ${esc(supName)}</span>
     <span class="inv-ed-sp"></span>
     ${changes && !isNew ? `<span class="ow-cp ow-warn"><span class="ow-fig">${changes}</span> unsaved change${changes===1?'':'s'}</span>` : ''}
     ${pi && !credit ? `<details class="inv-ed-more"><summary class="inv-kb" aria-label="More for this bill" title="More for this bill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></summary><div class="inv-ed-menu">
@@ -77599,7 +77615,7 @@ function piEdRender(){
     lock = `<div class="inv-ed-lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div>${pi.voided
       ? '<b>This bill is voided, so it can’t be changed.</b><span>Unvoid it to make it owed again, or leave it cancelled.</span>'
       : pi.openingBalance || pi.consignSettlement ? '<b>This bill is a balance brought in, not a delivery.</b><span>It has no lines to correct here.</span>'
-      : '<b>This bill is fully paid, so it can’t be changed.</b><span>To correct it, record a credit from the supplier — the original stays in the books.</span>'}</div></div>`;
+      : '<b>To read and print.</b><span>A supplier’s bill is recorded, corrected and paid in the Accounts app.</span>'}</div></div>`;
   }
   const dis = locked || credit ? ' disabled' : '';
   const supList = `<datalist id="pi_ed_suppliers">${(data.suppliers||[]).map(s=>`<option value="${esc(s.name||'')}"></option>`).join('')}</datalist>`;
