@@ -111,7 +111,8 @@ export function startNative(): void {
   });
 }
 
-/** The phone app: its token to the shop. An install before Firebase closes when asked for one (build 2, core/supabase/push.ts). */
+/** The phone app: its token to the shop. An install before Firebase closes when asked for one (build 2, core/supabase/push.ts).
+ * It says no build: push-send answers one of 3 or more with a data-only push, which only a shell that draws its button can show, and this one does not. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 let listening = false;
 async function nativePush(P: any): Promise<void> {
@@ -119,7 +120,7 @@ async function nativePush(P: any): Promise<void> {
     const A = (inPhoneApp()?.Plugins || {}).App, i = A && await A.getInfo();
     if (((i && Number(i.build)) || 0) < 2) return;
     if ((await P.checkPermissions()).receive !== 'granted' && (await P.requestPermissions()).receive !== 'granted') return;
-    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void took({ platform: 'android', pushToken: t.value, appBuild: Number(i && i.build) || 0 }).catch(() => undefined); }); }
+    if (!listening) { listening = true; P.addListener('registration', (t: { value: string }) => { void took({ platform: 'android', pushToken: t.value }).catch(() => undefined); }); }
     await P.register();
   } catch (_e) { /* none here: the shop falls back to WhatsApp */ }
 }
