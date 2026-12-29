@@ -46742,6 +46742,13 @@ function reportOnlyTab(tab){ return Object.prototype.hasOwnProperty.call(REPORT_
 const REPORT_ACTIONS = ['#c_add_btn', '#inv_count_btn', '#inv_receive_btn',
   // Order tracking: the Autopilot switch (the board moves nothing by itself any more).
   '#tab-quote-saved .of-auto',
+  // and its doors into a save: Confirm on a card, the pickup run's who-goes buttons, the buy button, and the two
+  // head buttons that led to New quote and the till (both retired).
+  '#tab-quote-saved .of-card .of-btn', '#tab-quote-saved .of-pickup .of-btn', '#tab-quote-saved .of-cashplan .of-btn-accent', '#tab-quote-saved .of-head .of-btn-ghost',
+  // An order's own page on the board: everything but its Close (Post, Edit quote, the line marks, Move, cancel or void).
+  '#tab-quote-saved .of-drawer .of-btn:not([aria-label="Close order"])',
+  // and that page's foot, which only held what to tap next and the buttons to do it.
+  '#tab-quote-saved .of-drawer > div:nth-child(3)',
   // Debtors: the whole "Take a payment" part (its label, the quick amounts, the field, Receive, the bar and the hint). "Draft the chase" stays.
   '#tab-analytics-debtors .deb-receive', '#tab-analytics-debtors .ow-dx-act > .ow-mt-l', '#tab-analytics-debtors .ow-dx-qk',
   '#tab-analytics-debtors .ow-dx-pay', '#tab-analytics-debtors .ow-dx-out', '#tab-analytics-debtors .ow-dx-hint'];

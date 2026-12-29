@@ -66,6 +66,8 @@ const ops = (...keys) => keys.map((key) => ({ key, run() {}, commit() {} }));
   const tickAt = src.indexOf("if (typeof reportOnlyTab === 'function' && reportOnlyTab('quote-saved')) return;");
   t.check(tickAt > 0 && tickAt < src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') && src.indexOf('if (!this.state.auto || !ofBoardVisible()) return;') - tickAt < 200, 'Autopilot\'s tick stops first thing while Order tracking is a report: no move every 4 seconds for the save to refuse');
   t.check(acts.includes('#tab-quote-saved .of-auto'), 'and its switch is off the screen');
+  for (const sel of ['.of-card .of-btn', '.of-pickup .of-btn', '.of-cashplan .of-btn-accent', '.of-head .of-btn-ghost', '.of-drawer .of-btn:not([aria-label="Close order"])', '.of-drawer > div:nth-child(3)']) t.check(acts.includes('#tab-quote-saved ' + sel), `the board loses ${sel}`);
+  t.check(/aria-label=\\?"Close order\\?"/.test(src) || /'aria-label': 'Close order'/.test(src) || /Close order/.test(src), 'an order\'s page keeps its Close');
 
   /* ---- the day's cash record is Accounts': this page sends none ---- */
   {
