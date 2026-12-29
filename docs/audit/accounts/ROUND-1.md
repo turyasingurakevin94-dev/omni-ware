@@ -27,7 +27,7 @@ Tested 28 Dec 2026, 22:50–23:08 Kampala, on the live page (`accounts.html`, bu
 | ACC-003 | `today/Give.tsx`: that person's own cash |
 | ACC-004 | `core/owing.ts undated`: "No date" in Accounts, Sales and the Manager; its own part of the age bar, no late chip, no day on the statement. Board Owed. Sales still lists it under "Under 21 days", with "no date" on the row. Test: `no-date-debt` |
 
-## Fixed next, on the branch `claude/accounts-round-1-rest` (not live yet)
+## Fixed next, on the branch `claude/accounts-round-1-rest`, live 29 Dec 2026
 
 | ID | What was built |
 |---|---|
