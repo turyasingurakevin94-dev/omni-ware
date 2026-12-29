@@ -24,7 +24,7 @@
  *   phone's copy, no reload); with none, the page opens at
  *   #push=<kind>&… (shell/open-push.ts).
  *
- * Built by tools/build-app.js into next/sales-sw.js, beside the page.
+ * Built by tools/build-app.js into sales-sw.js, beside the page.
  */
 import { pushQuery, type PushData } from './shell/pushes.ts';
 

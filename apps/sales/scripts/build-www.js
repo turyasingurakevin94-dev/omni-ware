@@ -2,14 +2,14 @@
 'use strict';
 /*
  * Builds www/, the web content the Android and iPhone apps ship, from the
- * new Sales app's built page, next/sales.html (made from src/apps/sales by
+ * new Sales app's built page, sales.html (made from src/apps/sales by
  * `npm run build:sales`; docs/spec/07-stack.md §4). Nothing here is edited by
  * hand: run this, then `npx cap sync`.
  *
- *   www/index.html        next/sales.html with the swaps in src/transform.js
+ *   www/index.html        sales.html with the swaps in src/transform.js
  *                         (its native layer, src/apps/sales/shell/native.ts, is inside it)
  *   www/<files>           the files the page loads beside itself, which it lists in
- *                         <meta name="ow-files"> (its tab files), from next/
+ *                         <meta name="ow-files"> (its tab files), from the root
  *   www/sales-demo.js     the sample shop, so www/index.html?demo can be checked
  *                         without a login (the installed app never opens it)
  *   www/vendor/           the Supabase client, pinned by package-lock.json
@@ -17,8 +17,7 @@
  *   www/transform.js      the swaps again, for the live updates
  *   www/bundle.json       which page this is (its hash and build id), and every file
  *
- * At the switch (spec 07 §5) the built page moves to the root with its files,
- * and PAGES becomes ROOT.
+ * Switched 2026-12-29 (spec 07 §5): the built page and its files are at the root.
  *
  * Run: node scripts/build-www.js   (or: npm run build)
  */
@@ -29,7 +28,7 @@ const transform = require('../src/transform.js');
 
 const APP = path.join(__dirname, '..');
 const ROOT = path.join(APP, '..', '..');
-const PAGES = path.join(ROOT, 'next');
+const PAGES = ROOT;
 const NM = path.join(APP, 'node_modules');
 
 // The weights the page asks Google Fonts for (tools/build-app.js FONTS). The e2e measures with these same files (test/e2e/lib.cjs).
@@ -41,9 +40,9 @@ const FACES = [
 /** Builds www/ into `out` (default apps/sales/www). Returns { out, files, source, build }. */
 function buildWww(out = path.join(APP, 'www')) {
   const src = fs.readFileSync(path.join(PAGES, 'sales.html'), 'utf8');
-  if (!src.slice(0, 300).includes('GENERATED from src/')) throw new Error('build-www: next/sales.html is not the page built from src/ (run `npm run build:sales`)');
+  if (!src.slice(0, 300).includes('GENERATED from src/')) throw new Error('build-www: sales.html is not the page built from src/ (run `npm run build:sales`)');
   const build = (src.match(/window\.owSalesBuild="(\w+)"/) || [])[1];
-  if (!build) throw new Error('build-www: next/sales.html has no build id: its live update would refuse it');
+  if (!build) throw new Error('build-www: sales.html has no build id: its live update would refuse it');
   const html = transform(src);
 
   // Every swap has to land here, where a miss is a failed build -- in the
@@ -55,7 +54,7 @@ function buildWww(out = path.join(APP, 'www')) {
     ['the native layer', 'data-ow-native'],
   ];
   for (const [what, needle] of must) {
-    if (!html.includes(needle)) throw new Error(`build-www: ${what} did not go in -- has the head of next/sales.html changed? See src/transform.js`);
+    if (!html.includes(needle)) throw new Error(`build-www: ${what} did not go in -- has the head of sales.html changed? See src/transform.js`);
   }
   if (/fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com/.test(html)) throw new Error('build-www: a CDN link is still in the page');
 
@@ -72,12 +71,12 @@ function buildWww(out = path.join(APP, 'www')) {
   // The page loads its tabs from files beside it: they ship with it, and a page that names a
   // file not there, or of another build, is a failed build, never a tab that cannot open offline.
   const named = ((html.match(/<meta name="ow-files" content="([^"]*)">/) || [])[1] || '').split(/\s+/).filter(Boolean);
-  if (!named.length) throw new Error('build-www: next/sales.html names no files (<meta name="ow-files">)');
+  if (!named.length) throw new Error('build-www: sales.html names no files (<meta name="ow-files">)');
   for (const f of named) {
     const from = path.join(PAGES, f);
-    if (!/^[\w.-]+$/.test(f) || !fs.existsSync(from)) throw new Error(`build-www: next/sales.html loads ${f}, which is not beside it`);
+    if (!/^[\w.-]+$/.test(f) || !fs.existsSync(from)) throw new Error(`build-www: sales.html loads ${f}, which is not beside it`);
     const text = fs.readFileSync(from, 'utf8');
-    if (!text.includes(`"${build}"`)) throw new Error(`build-www: next/${f} is not of the page's build ${build} (run \`npm run build:sales\`)`);
+    if (!text.includes(`"${build}"`)) throw new Error(`build-www: ${f} is not of the page's build ${build} (run \`npm run build:sales\`)`);
     put(f, text);
   }
   put('sales-demo.js', fs.readFileSync(path.join(PAGES, 'sales-demo.js')));
@@ -105,5 +104,5 @@ module.exports = { buildWww, PAGES, FACES };
 if (require.main === module) {
   const r = buildWww();
   const kb = r.files.reduce((n, f) => n + fs.statSync(path.join(r.out, f)).size, 0) / 1024;
-  console.log(`www/ built from next/sales.html ${r.source.slice(0, 12)} (build ${r.build}) -- ${r.files.length} files, ${Math.round(kb)} KB`);
+  console.log(`www/ built from sales.html ${r.source.slice(0, 12)} (build ${r.build}) -- ${r.files.length} files, ${Math.round(kb)} KB`);
 }

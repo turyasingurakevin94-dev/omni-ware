@@ -25,7 +25,7 @@ const t = createReporter('sliders with an id in the key reach their handler');
 // The Buyer and the Store old pages (old/buyer.html, old/store.html), with their sliders, went on 2026-12-24.
 for (const app of ['manager', 'sales', 'accounts']) {
   // The Manager and Accounts are switched: their old pages' sliders, in old/.
-  const src = read(app === 'sales' ? 'sales.html' : `old/${app}.html`);
+  const src = read(`old/${app}.html`);
   t.check(/const k = String\(el\.dataset\.slide \|\| ''\), f = ACT\['slide:' \+ k\] \|\| ACT\['slide:' \+ k\.split\(':'\)\[0\]\]; if \(f\) f\(el\); \};/.test(src), `${app}: the dispatcher falls back to the key's first part`);
   // every slider built as slideHTML('<name>:' + id ...) has ACT['slide:<name>']
   const built = [...src.matchAll(/slideHTML\('([a-z]+):' \+ /g)].map(m => m[1]);

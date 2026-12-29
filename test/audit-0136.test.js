@@ -31,7 +31,7 @@ const { read, createReporter } = require('./_extract');
 
 const t = createReporter('the audit fixes of 0136');
 const sql = read('supabase/migrations/0136_counter_sale_one_write.sql');
-const sales = read('sales.html');
+const sales = read('old/sales.html');
 // The Buyer app: the new one (src/core/buyer, src/apps/buyer), since old/buyer.html went on 2026-12-24.
 const buyerOrder = read('src/core/buyer/supabase/order.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerPushes = read('src/apps/buyer/shell/pushes.ts');
 const manager = read('old/manager.html'); // the Manager is switched: the old page's code

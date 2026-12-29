@@ -1,5 +1,5 @@
 /*
- * The parts gallery's own file, next/sales-parts.js (tools/build-app.js),
+ * The parts gallery's own file, sales-parts.js (tools/build-app.js),
  * loaded by the page only on ?demo&parts=main|main2, so the page never
  * carries it. It draws one board into #app (main, main2), or the parts
  * that act, live (try).

@@ -150,7 +150,7 @@ Fill in **Switched** and **Old gone by** in the commit that switches the role.
 | Role | Page | Switched | Old gone by |
 |---|---|---|---|
 | Store | `store.html` | 2026-11-12 | 2026-12-12 |
-| Sales | `sales.html` | — | — |
+| Sales | `sales.html` | 2026-12-29 | 2027-01-28 |
 | Buyer | `buyer.html` | 2026-11-11 | 2026-12-11 |
 | Manager | `manager.html` | 2026-12-28 | 2027-01-27 |
 | Accounts | `accounts.html` | 2026-12-28 | 2027-01-27 |
@@ -201,6 +201,12 @@ Goes with the old Accounts page (`old/accounts.html`, switched 2026-12-28, gone 
 layer, and the old app's tests, which now read `old/accounts.html` (accounts-app, accounts-wages-whole, audit-0138, audit-0140,
 audit-0141, audit-fail-with-a-reason, audit-live-refresh, manager-app, phone-push, sales-app, shop-picker). They go with it, or
 their database half moves to a test of `src/core/accounts/`.
+
+Goes with the old Sales page (`old/sales.html`, switched 2026-12-29, gone by 2027-01-28): the page with its own native
+layer (it had no service worker), and the old app's tests, which now read `old/sales.html` (accounts-app, audit-0136, audit-0138,
+audit-0140, audit-fail-with-a-reason, audit-live-refresh, audit-manager-slides, checking-gate-db, manager-app, phone-push, sales-app).
+They go with it, or their database half moves to a test of `src/core/`. The `next/sales*` line in `vercel.json` goes once no
+phone asks for it.
 
 ## Baseline (2026-10-28)
 
@@ -351,3 +357,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-29** — Accounts, the rest of round 1 (Kevin: "fix them"; branch `claude/accounts-round-1-rest`): ACC-005 to 016, boards Cash and Plus. One Closed page instead of two; the week strip reaches every day in the books; slides that book money are locked on a closed day. No migration. Put live 29 Dec (Kevin: "merge").
 - **2026-12-29** — The Buyer hears a price is wanted (Kevin: "yes"; `claude/buyer-price-alert`, 0201): "Daphine needs a price · #0626 · Black Screws · 20 boxes", once an order. Tapped, the Buyer app opens that item's Pick sheet. A push about an order the phone has not read yet now opens it once it is read, instead of stopping at Orders. No new screen.
 - **2026-12-29** — Buyer: "Musa counted less" (Kevin: "go ahead"; `claude/musa-counted-less`). When the Store counts a stop otherwise, Today shows it first under Needs you ("PVC pipe 4 in · 10 ≠ 9", **Why?**), whatever trip is planned next; before, Tell Ruth why could not be reached once a new trip was planned. One rule, `core/buyer/rules.ts` `toExplain`: rounds handed in within two days, until the reason is sent or the Manager takes it; counted in "N jobs". Boards `docs/canvas/buyer/CountedLess*.dc.html`. No migration.
+- **2026-12-29** — **Sales switched** (Kevin). `sales.html` at the root is now the built new app (`npm run build:sales` writes `sales.html`, its five tab files, `sales-sw.js`, `sales-demo.js` and `sales-parts.js` there); the old page is `old/sales.html`, gone by 2027-01-28 (retire list), and the old app's tests read it. `next/sales*` is gone from the repo but still answers, with the same files (`vercel.json` rewrite): phones that installed the app before today update from there, and that update moves them to `sales.html`. The service worker is held to the Sales page (scope), so it never answers for another app at the root. The next Sales APK is versionCode 3 (2.0); installed phones need none. No migration.
