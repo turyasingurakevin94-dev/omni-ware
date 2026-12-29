@@ -42,7 +42,9 @@ const FIREBASE_SERVICE_ACCOUNT_JSON = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSO
 // function only sends what is already in the outbox.
 const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
-const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:owner@omni-ware.app";
+// The live secret is a bare email address; web-push takes only a mailto: or an https: address.
+const vapidSubject = (Deno.env.get("VAPID_SUBJECT") || "owner@omni-ware.app").trim();
+const VAPID_SUBJECT = /^(mailto|https):/i.test(vapidSubject) ? vapidSubject : `mailto:${vapidSubject}`;
 const PUSH_SEND_SECRET = Deno.env.get("PUSH_SEND_SECRET");
 const BATCH = 100;
 

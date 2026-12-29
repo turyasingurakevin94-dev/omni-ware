@@ -32,8 +32,10 @@ cd android && ./gradlew assembleDebug
   as production, as in every app.
 - **Fonts on the phone.** `build-www.js` swaps Google Fonts for local copies
   and drops the web manifest and service worker.
-- **No push yet.** There is no Firebase app for `com.omniware.supplier`, so no
-  `google-services.json`. Messages reach suppliers on WhatsApp.
+- **Notifications.** Build 3 carries `google-services.json` (Firebase project
+  `telagon-b20bd`) and the push plugin. `push-send` sends the plain push; a tap
+  opens the ask. No answer button on the notification itself, as in a browser:
+  that needs native code like the Manager's `DecideBridge`.
 
 ## Updates
 

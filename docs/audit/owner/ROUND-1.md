@@ -1,6 +1,6 @@
 # Owner · Round 1: interface and core workflows, live
 
-Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`, main at `5019ebad`), as the owner on "Omni-ware (old records)", at 360 px wide in desktop Chrome. Writes were read back in the database. OWN-001 to 006, 008 and 011 are fixed on `claude/owner-round-1`, not live yet.
+Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`, main at `5019ebad`), as the owner on "Omni-ware (old records)", at 360 px wide in desktop Chrome. Writes were read back in the database. OWN-001 to 006, 008 and 011 are fixed and live since 29 Dec 2026.
 
 ## Works (do not regress)
 
@@ -17,7 +17,7 @@ Tested 29 Dec 2026, about 11:00–11:22 Kampala, on the live page (`owner.html`,
 
 Not tested: Delete for good, Hire, Save a copy, the Mobile payments switch, saving a goal, pay, phone or role, the limit sheet, a reload during Undo, 320 px, a real phone, pushes arriving.
 
-## Fixed, on the branch `claude/owner-round-1`
+## Fixed, on the branch `claude/owner-round-1`, live 29 Dec 2026
 
 | ID | What was built |
 |---|---|

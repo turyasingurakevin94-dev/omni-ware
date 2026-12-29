@@ -27,13 +27,14 @@ const WWW = path.join(APP, 'www');
 const NM = path.join(APP, 'node_modules');
 
 const src = fs.readFileSync(path.join(ROOT, 'supplier.html'), 'utf8');
+if (!src.slice(0, 300).includes('GENERATED from src/') || !/window\.owSupplierBuild="\w+"/.test(src)) throw new Error('build-www: supplier.html is not the page built from src/ (run `npm run build:supplier`)');
 
 // Each swap must land exactly once: a miss is a failed build, never an app
 // that quietly waits on Google for its type.
 const swaps = [
   ['the manifest', /<link rel="manifest" href="\/manifest-supplier\.json">\n/, ''],
-  ['the font preconnects', /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\n/, ''],
-  ['the local fonts', /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, '<link rel="stylesheet" href="fonts/fonts.css">'],
+  ['the font preconnects', /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n/, ''],
+  ['the local fonts', /<link rel="stylesheet" media="print" onload="this\.media='all'" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*">/, '<link rel="stylesheet" href="fonts/fonts.css">'],
 ];
 let html = src;
 for (const [what, re, to] of swaps) {
@@ -55,8 +56,8 @@ function put(rel, data) {
 put('index.html', html);
 
 const faces = [
-  ['Figtree', '@fontsource/figtree', 'figtree', [400, 500, 600, 700]],
-  ['IBM Plex Mono', '@fontsource/ibm-plex-mono', 'ibm-plex-mono', [300, 400, 500, 600]],
+  ['Figtree', '@fontsource/figtree', 'figtree', [400, 500, 600, 700, 800]],
+  ['IBM Plex Mono', '@fontsource/ibm-plex-mono', 'ibm-plex-mono', [400, 500, 600]],
 ];
 let css = '/* Built by scripts/build-www.js from @fontsource. Latin only: the page is English and UGX. */\n';
 for (const [family, pkg, stem, weights] of faces) {
