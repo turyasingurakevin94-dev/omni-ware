@@ -35,15 +35,22 @@
    "x": 2120,
    "y": 3770,
    "w": 2040,
-   "h": 4124,
+   "h": 4060,
    "title": "Log"
   },
   "Team.dc.html": {
    "x": 4240,
    "y": 3770,
    "w": 2040,
-   "h": 4130,
+   "h": 4994,
    "title": "Team & rules"
+  },
+  "Scores.dc.html": {
+   "x": 0,
+   "y": 9164,
+   "w": 2040,
+   "h": 1378,
+   "title": "Scores beside the Agent app"
   }
  },
  "order": [
@@ -51,7 +58,8 @@
   "Main.dc.html",
   "Today.dc.html",
   "Log.dc.html",
-  "Team.dc.html"
+  "Team.dc.html",
+  "Scores.dc.html"
  ],
  "notes": {
   "t0": {
@@ -65,6 +73,13 @@
    "x": 0,
    "y": 3530,
    "text": "The three tabs",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "t2": {
+   "x": 0,
+   "y": 8924,
+   "text": "How it scores",
    "kind": "title1",
    "maxW": 4000
   }

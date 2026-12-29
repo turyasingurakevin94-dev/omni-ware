@@ -1,4 +1,5 @@
 """Parts only the Log board draws, in the kit's style. Every figure comes from day.py; the kit is never changed here."""
+import re
 import kit as k, day
 from kit import *
 f, BY = day.f, day.BY
@@ -28,7 +29,7 @@ def day_strip(total, look, h=40):
 
 
 def log_hero(decided, look):
-    return k.hero(row(grow(row(txt("Log", 26, 700, "#fff", "letter-spacing: -.01em"), mono(decided, 20, 600, MINT), gap=10, a="baseline")),
+    return k.hero(row(grow(row(txt("Log", 26, 700, "#fff", "letter-spacing: -.01em"), mono(decided, 20, 600, MINT), f'<span style="margin-left: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {ON}; white-space: nowrap"><span style="width: 14px; height: 6px; border-radius: 3px; background: {AMBER}"></span>stands out</span>', gap=10, a="baseline")),
                       k.round_btn("search", "dark", 44, "Search"), k.round_btn("calendar", "dark", 44, "Another day"), gap=8),
                   day_strip(decided, look), extra="padding: 14px 16px 14px; gap: 10px")
 
@@ -53,7 +54,7 @@ def call_pill(tone="line", who="Ruth"): return pill("", "busy", "spin", label="C
 
 
 def short(v): return f"{int(v.replace(',', '')) / 1e6:g}M" if v.endswith("00,000") else v
-def reason(e): return {28: f"New orders use {e['now']}", 24: "Largest this month"}.get(e["id"], e["why"])     # as short as a row needs
+def reason(e): return {24: "Largest this month"}.get(e["id"], e["why"])     # as short as a row needs
 
 
 def look_row(e, act=None, last="", sub=None):
@@ -147,7 +148,7 @@ def track(now, was, pick=None, back=False, w=300):
     m = lambda v: f'<span style="{MF}">{f(v)}</span>'
     return (f'<div style="position: relative; height: 62px; width: {w}px"><span style="position: absolute; left: 0; width: {a}px; top: 24px; height: 14px; border-radius: 7px 0 0 7px; background: {DASH}"></span><span style="position: absolute; left: {a}px; right: 0; top: 24px; height: 14px; border-radius: 0 7px 7px 0; background: {TILE}"></span>'
             f'<span style="position: absolute; left: {a}px; width: {b - a}px; top: 24px; height: 14px; background: {c}"></span>{lost}{mark(a, INK)}{mark(b, c)}{mark(o, WARN) if o != b else ""}'
-            f'{lab(a, 46, "Cost " + m(C["cost"]), SOFT)}{lab(b, 46, ("" if back else "Now " if pick is None else "New ") + m(price(cur)), c, 700)}{lab(o, 0, "Was " + m(price(was)), WARNINK) if o != b else ""}</div>')
+            f'{lab(a, 46, "Cost " + m(C["cost"]), SOFT)}{lab(b, 46, m(price(cur)), c, 700)}{lab(o, 0, f'<span style="text-decoration: line-through">{m(price(was))}</span>', WARNINK) if o != b else ""}</div>')
 
 
 def earns(a, b, tone=INK):
@@ -188,7 +189,12 @@ def later(t="Ruth hears in 10 s", on=True):
     return f'<span style="font-size: 12px; font-weight: 600; color: {ON if on else SOFT}; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap">{ic("clock", 13)}{t}</span>'
 
 
-def undo_bar(t): return k.toast(f'<span style="display: flex; flex-direction: column; gap: 1px">{t}{later()}</span>')
+def undo_bar(t, left=8):
+    """k.toast with the seconds left inside its ring, as on Today."""
+    ring = f'<span style="flex: none; position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke-width="3" aria-hidden="true" style="position: absolute; inset: 0"><circle cx="14" cy="14" r="12" stroke="rgba(255,255,255,.18)"/><circle cx="14" cy="14" r="12" stroke="{MINT}" stroke-linecap="round" stroke-dasharray="{left * 7.54:.1f} 75.4" transform="rotate(-90 14 14)"/></svg>{mono(left, 12, 600, "#fff")}</span>'
+    out, hit = re.subn(r'<svg width="22" height="22".*?</svg>', ring, k.toast(f'<span style="display: flex; flex-direction: column; gap: 1px">{t}{later(f"Ruth hears in {left} s")}</span>'))
+    assert hit == 1
+    return out
 
 
 def search(q="", on=False, x=True):

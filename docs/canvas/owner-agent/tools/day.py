@@ -57,6 +57,12 @@ SALES = [("09:43", -56_250), ("11:25", 400_000), ("14:20", -320_000), ("17:00", 
 STAGES = {"08:02": [("Checking", 2), ("Buying", 2), ("Packing", 2), ("On the road", 2)], "09:40": [("Checking", 3), ("Buying", 2), ("Packing", 2), ("On the road", 1)], "19:05": [("Checking", 1), ("Buying", 1), ("Packing", 3), ("On the road", 1)]}
 # 08:02: as 09:40, without #0555 (asked 08:35) and with #0557 still on the road (delivered 08:50)
 ORDERS_1905 = {"Checking": ["#0562"], "Buying": ["#0554"], "Packing": ["#0552", "#0553", "#0560"], "On the road": ["#0555"], "Delivered today": ["#0549", "#0550", "#0551", "#0557"]}
+ORDERS_1905_OPEN = [(k_, v_) for k_, v_ in ORDERS_1905.items() if k_ != "Delivered today"]
+# time in its stage at 19:05, minutes, against the shop's stage limits (2 h, 1 day, 2 h, 4 h). Sample figures of this canvas; nothing is late
+LIMIT = {"Checking": (120, "2 h"), "Buying": (1440, "1 day"), "Packing": (120, "2 h"), "On the road": (240, "4 h")}
+BEEN = {"#0562": 40, "#0554": 520, "#0552": 95, "#0553": 70, "#0560": 45, "#0555": 150}
+def span(m): return f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
+assert all(BEEN[o] < LIMIT[st][0] for st, os_ in ORDERS_1905_OPEN for o in os_)
 STUCK = dict(order="#0554", customer="Lubowa Builders", who="DO", stage="Checking", been="2 h 40", limit="2 h", over="40 min")   # 09:40 only
 FRIDAY = dict(day="Fri 16 Oct", book=2_147_000, count=2_150_000)     # 08:02: not closed; closed by 09:40, 3,000 over
 TEAM = [(i, n, w) for i, n, w in A.WAGES]                            # initials, name, pay a month

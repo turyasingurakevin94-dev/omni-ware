@@ -19,8 +19,8 @@ saverow = lambda p, sub, t="cloud", tn="good": card(row(tile(t, tn, 38), grow(tx
 last_copy = mono(f"Last {COPY}", 12, 500, FAINT)
 p1 = phone(body(k.head("Team &amp; rules", pill("Hire", "navy", "plus")),
                 row(txt(f"{len(day.TEAM)} people", 15, 700), row(mono(n(PAYROLL), 15), txt("a month", 12, 600, SOFT), gap=5), extra="justify-content: space-between; padding: 0 4px"), people,
-                col(row(txt("Numbers", 15, 700), txt("Set by", 12, 700, SOFT, "margin-right: 27px"), extra="justify-content: space-between; padding: 0 4px"), nums, gap=6),
-                saverow(pill("Save", "navy", "in"), last_copy), row(half("sliders", "Set-up"), half("trash", "Delete or restore"), gap=8),
+                col(row(txt("Numbers", 15, 700), txt("Set by", 12, 700, SOFT, "width: 62px; margin-right: -4px"), extra="justify-content: space-between; padding: 0 4px"), nums, gap=6),
+                saverow(pill("Save", "line", "in"), last_copy), row(half("sliders", "Set-up"), half("trash", "Delete or restore"), gap=8),
                 gap=10, pad="12px 16px 0"), tabbar("Team & rules"))
 
 # ---- 2 Ruth
@@ -29,10 +29,10 @@ figs = (fig("Pay a month", n(wage["RN"]), "Esther hears", first=True, edit=True)
 more = len(RUTHS) - len(JOBS)
 groups = lambda off="", note="": "".join(group(*g, off=off, note=note) for g in GROUPS)
 rhead = person("RN", "", *figs) + day_seg()
-p2 = phone(over(rhead, body(groups(), k.fold("Not used today", str(more)), gap=7, pad="9px 16px 0"), top=26))
+p2 = phone(over(rhead, body(groups(), k.fold("Not used today", str(more)), gap=6, pad="7px 16px 0"), top=18))
 
 # ---- 3 Void, switched off: the same page, the note opened under its row
-p3 = phone(over(rhead, body(groups("Void", only_you()), gap=7, pad="9px 16px 0"), top=26))
+p3 = phone(over(rhead, body(groups("Void", only_you()), gap=6, pad="7px 16px 0"), top=18))
 
 # ---- 4 Hire
 HIRE, HPAY = "Allan Mugisha", wage["JN"]
@@ -46,7 +46,7 @@ p4 = phone(body(k.strip("Hire", "", close="x"),
                 payhire,
                 row(txt("Allan gets", 13, 700, SOFT), told("Allan", "Store app link"), extra="justify-content: space-between; padding: 4px 4px 0"),
                 bubble(f"Hi {HIRE.split()[0]}, you are in the team at Mukasa Hardware. Open your Store app:", f'<span style="color: #1A5A8A; text-decoration: underline; font-weight: 700">Your link</span>'), gap=11, pad="14px 16px 0"),
-           f'<div style="position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; flex-direction: column; gap: 10px">{row(txt("Wages", 13, 600, SOFT), k.was_now(n(PAYROLL), n(PAYROLL + HPAY), 15), extra="justify-content: space-between; padding: 0 4px")}{row(sees("Esther", f"Wages · {len(day.TEAM) + 1}"), sees("Ruth", f"Team · {len(day.TEAM) + 1}"), extra="justify-content: space-between; padding: 0 4px")}{wide("Send link", "green", "whats")}</div>')
+           f'<div style="position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; flex-direction: column; gap: 10px">{row(txt("Wages", 13, 600, SOFT), k.was_now(n(PAYROLL), n(PAYROLL + HPAY), 15), extra="justify-content: space-between; padding: 0 4px")}<span style="padding: 0 4px 4px">{sees("Esther, Ruth", f"{len(day.TEAM) + 1} people")}</span>{wide("Send link", "green", "whats")}</div>')
 
 # ---- 5 November's goal
 SOLD, G2 = day.sold("19:05"), day.NOV_GOAL
@@ -61,11 +61,11 @@ goal_btn = f"Set {n(G2)} for November"
 p5 = phone(over(row(txt("Goal for November", 19, 700, "#fff", "flex: 1"), k.round_btn("x", "dark"), gap=10)
                 + f'<div style="display: flex; flex-direction: column; margin-top: -6px">{dial(G2, SOLD, day.GOAL)}</div>'
                 + row(gt("Same", short(day.GOAL), ON), gt("+5M", short(G2), MINT, True), gt("+10M", short(day.GOAL + 10_000_000), ON), gap=8),
-                body(card(row(txt("What it takes", 14, 700, INK, "flex: 1"), mono(n(NOV_D - OCT_D), 13, 600, WARN), txt("more a day", 12, 600, WARNINK), gap=5), f'<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">{bar_row("November", NOV_D, NOV_D, NAVY, 82)}{bar_row("Oct so far", OCT_D, NOV_D, GOOD, 82)}</div>'), share, gap=10),
+                body(card(row(txt("What it takes a day", 14, 700, INK, "flex: 1"), mono(n(NOV_D - OCT_D), 13, 600, WARN), txt("more", 12, 600, WARNINK), gap=5), f'<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px">{bar_row("November", NOV_D, NOV_D, NAVY, 82)}{bar_row("Oct so far", OCT_D, NOV_D, GOOD, 82)}</div>'), share, gap=10),
                 f'<div style="margin-top: auto; padding: 0 16px 18px; display: flex; flex-direction: column; gap: 10px"><span style="padding: 0 4px">{hears("E", "Ruth")}</span>{wide(goal_btn)}</div>'))
 
 # ---- 6 Set-up
-aisle = lambda t, i: f'<button type="button" style="height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid {LINE}; background: #fff; color: {INK}; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">{t}{ic(i, 14, 2, SOFT)}</button>'
+aisle = lambda t, i: f'<button type="button" style="height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid {LINE}; background: #fff; color: {INK}; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px">{t}</button>'
 FOOT = "Thank you. Come again"
 payrow = card(row(tile("phone", "good", 38), grow(txt("Mobile payments", 15, 700), sees("Agents", "Mobile payments · on")), switch(True, label="Mobile payments"), gap=10), pad="8px 10px")
 aisles = card(row(txt("Aisles", 15, 700, INK, "flex: 1"), sees("Musa, Joy, Moses", "Aisles")), f'<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px">{"".join(aisle(t, "edit") for t in ("Cement", "Roofing", "Steel", "Pipes", "Fixings"))}{pill("Aisle", "navy", "plus")}</div>')
@@ -78,7 +78,7 @@ saves = lambda *t: f'<div style="display: grid; grid-template-columns: repeat(4,
 def ever(icon, t, a, b, desk=False):
     """One permanent thing: what goes, what stays. On the desk: said so, and nothing to tap."""
     tag, end = ("div", chip("On the desk", "plain", "desk")) if desk else ('button type="button"', ic("chev", 16, 2, SOFT))
-    return f'<{tag} style="width: 100%; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 16px; background: #fff; color: {INK}; text-align: left; padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 10px">{row(tile(icon, "plain", 38), txt(t, 16, 700, INK, "flex: 1"), end, gap=10, extra="width: 100%")}<div style="width: 100%">{goes(a, b)}</div></{tag.split()[0]}>'
+    return f'<{tag} style="width: 100%; box-sizing: border-box; border: 1px solid {LINE}; border-radius: 16px; background: {"transparent" if desk else "#fff"}; color: {SOFT if desk else INK}; text-align: left; padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 10px">{row(tile(icon, "plain", 38), txt(t, 16, 700, "inherit", "flex: 1"), end, gap=10, extra="width: 100%")}<div style="width: 100%">{goes(a, b)}</div></{tag.split()[0]}>'
 p7 = phone(body(page_head("Delete or restore"),
                 card(row(tile("cloud", "good", 44), grow(txt("Save a copy", 17, 700), last_copy), pill("Save", "navy", "in"), gap=12), saves(("Orders", "bill"), ("Money", "cash"), ("People", "people"), ("Items", "box")), pad="14px"),
                 ever("trash", "Delete for good", "One customer, supplier or item", "Its past orders"), ever("restore", "Restore a copy", f"All since {COPY}", "Today, saved first", True), ever("shop", "Clear all data", "The whole shop", "A copy, saved first", True), gap=14, pad="14px 16px 0"), tabbar("Team & rules"))
@@ -86,7 +86,7 @@ p7 = phone(body(page_head("Delete or restore"),
 # ---- 8 Delete for good
 item = "Flashing 2.4 m"                            # an item with stock on the shelf or on its way is refused; this one has none
 carton = next(e for e in day.LOG if e["word"] == "Go ahead" and e["what"].startswith("Wall plugs"))   # the refused item
-p8 = phone(k.sheet(row(grow(txt("Delete for good", 15, 700, SOFT)), k.round_btn("x")), named("box", "Item", item), goes("Its price, markup and suppliers’ prices", "Past orders keep its name", 14),
+p8 = phone(k.sheet(row(grow(txt("Delete for good", 21, 700, INK, "letter-spacing: -.01em")), k.round_btn("x")), named("box", "Item", item), goes("Its price, markup and suppliers’ prices", "Past orders keep its name", 14),
                    card(row(tile("shelf", "good", 38), grow(txt("None on the shelf", 15, 700), txt("None on its way", 12, 600, SOFT)), ic("check", 20, 2.8, GOOD), gap=12)), top=252, gap=15),
            k.dock(row(ic("lock", 16, 2.2, ON), txt("Can’t be put back", 14, 700, "#fff", "flex: 1")), sees("Grace, Brian, Faith, Moses", "Not on the list", on=True), k.slide(f"Delete {item}")))
 
@@ -151,11 +151,25 @@ C = k.states({
  "offline": k.banner("No signal", "As of 18:40") + saverow(pill("Save", "off", "in"), last_copy) + dk("off", "Needs signal", "wifi"),
  "empty": saverow(pill("Save", "navy", "in"), txt("No copy yet", 12, 700, WARNINK), tn="warn") + k.empty("search", "Pick one to delete", "item, customer or supplier")},
  {"default": "7 · 8 · the same guard on Restore and Clear", "pressed": "let go early and nothing goes", "disabled": "the slide says why not", "sending": "can’t be left half done", "success": "no Undo: the slide was the question", "error": "all or nothing", "offline": "a permanent thing is never kept to send later", "empty": "Restore shows only once a copy exists"})
+def mp(line_, on=True, st="", tn="good"): return card(row(tile("phone", tn, 38), grow(txt("Mobile payments", 15, 700), line_), switch(on, st, "Mobile payments"), gap=10), pad="8px 10px")
+seen6, look3 = sees("Agents", "Mobile payments · on"), sees("Musa, Joy, Moses", "Aisles", done=True)
+hit = f"border: 1px solid {NAVY}; background: {TILE}; box-shadow: 0 0 0 4px rgba(22,32,60,.16)"
+three = lambda first, plus: row(first, aisle("Roofing", ""), pill("Aisle", plus, "plus"), gap=8)
+D = k.states({
+ "default": col(mp(seen6), three(aisle("Cement", ""), "navy"), foot_edit("Roofing"), gap=10),
+ "pressed": col(mp(seen6, st="pressed"), three(aisle("Cement", "").replace(f"border: 1px solid {LINE}; background: #fff", hit), "pressed"), foot_edit("Sheets", "pressed"), gap=10),
+ "disabled": col(mp(txt("Add the shop’s number first", 12, 600, SOFT), False, "off", "plain"), foot_edit(f'<span style="color: {FAINT}">Aisle name</span>', "off"), gap=10),
+ "sending": col(mp(txt("Sending", 12, 600, SOFT), st="busy"), foot_edit("Sheets", "busy"), gap=10),
+ "success": col(ok("phone", "Mobile payments · on", sees("Agents", "Mobile payments · on", done=True)), ok("shelf", "Roofing is now Sheets", look3), ok("plus", "Paint added", look3), gap=10),
+ "error": col(bad("Not saved · still off"), bad("Not saved · still Roofing"), bad("Not saved · Paint"), gap=10),
+ "offline": col(late("phone", "Payments · on"), late("shelf", "Sheets"), late("plus", "Paint"), gap=10),
+ "empty": col(mp(txt("Not set up", 12, 600, SOFT), False, "", "plain"), card(row(tile("shelf", "plain", 38), grow(txt("No aisles yet", 15, 700)), pill("Aisle", "navy", "plus"), gap=10), pad="8px 10px"), gap=10)},
+ {"default": "tap an aisle and its name opens to type", "pressed": "the switch · an aisle · + Aisle · Save", "disabled": "says what is missing", "sending": "never a green tick", "success": "switched · renamed · added", "error": "what was typed is kept", "offline": "sent by itself", "empty": "a new shop"})
 def head2(b, t): return row(f'<span style="height: 30px; min-width: 30px; box-sizing: border-box; padding: 0 11px; border-radius: 999px; background: {NAVY}; color: #fff; {MFS}; font-size: 13px; font-weight: 600; display: flex; align-items: center">{b}</span>', txt(t, 17, 700), gap=10)
 IN = {q[0]: q[3] for q in flows.K}
 top = col(k.ids("Set by others", [(3, IN[3]), (5, "Hold credit after 21 days"), (32, IN[32])], "in"),
           k.ids("Goes out", [(g[0], g[2]) for g in flows.G[:7]], "out"), k.ids("Goes out", [(g[0], g[2]) for g in flows.G[7:]] + [(p[0], p[1]) for p in flows.P], "out"), gap=8, extra="align-items: flex-end")
 jobs_ = ["Switch a job off", "Change someone’s pay", "Hire someone", "Set next month’s goal", "Set prices a day", "Save a copy", "Fix the receipt"]
-left = col(grid, head2("2 · 3", "Switch a job, change pay, At work or Off today"), A, head2("1 · 4 · 5 · 6", "Set a number or the goal, send the link, save the receipt"), B, head2("7 · 8", "Save a copy, and the slide on what can’t come back"), C, gap=20)
+left = col(grid, head2("2 · 3", "Switch a job, change pay, At work or Off today"), A, head2("1 · 4 · 5 · 6", "Set a number or the goal, send the link, save the receipt"), B, head2("6", "Mobile payments, and the aisles"), D, head2("7 · 8", "Save a copy, and the slide on what can’t come back"), C, gap=20)
 if __name__ == "__main__":
-    print(k.board("Team", "Team &amp; rules", "owner.html · tab 3 of 3 · Sat 17 Oct 19:05 · mirrors Agent Clients, Profile and Goal", row(left, side, gap=40, a="flex-start") + k.taps([T[j][:3] for j in jobs_]), top=top, h=4365))
+    print(k.board("Team", "Team &amp; rules", "owner.html · tab 3 of 3 · Sat 17 Oct 19:05 · mirrors Agent Clients, Profile and Goal", row(left, side, gap=40, a="flex-start") + k.taps([T[j][:3] for j in jobs_]), top=top, h=4994))

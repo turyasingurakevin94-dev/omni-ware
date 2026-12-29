@@ -51,16 +51,16 @@ def stuck(right=None, sub=None):
 
 over_v = k.verdict("Money", f"{n(OVER)} over", n(day.in_hand(MO)), "look")
 usual = lambda t: k.verdict("Decided", "All as usual", f"{len(day.until(t))} so far")
-fri_row = card(row(k.av("EA", 40), grow(txt(f'{FRI["word"]} · {FRI["what"]}', 14, 700, INK, "white-space: nowrap"), row(mono(FRI["t"], 12, 500, SOFT), k.chip(FRI["why"], "warn"), gap=6), gap=3), p.callpill("Esther"), gap=8))
+fri_row = card(row(k.av("EA", 40), grow(txt(f'{FRI["word"]} · {FRI["what"]}', 14, 700, INK, "white-space: nowrap"), row(k.why(FRI["why"])), gap=3), p.callpill("Esther"), gap=8))
 p3 = k.phone(p.hero("Good morning, Joseph", MO, [over_v, k.verdict("Orders", "1 stuck", f"{OPEN_MO} open", "look"), k.verdict("Decided", "1 stands out", f"of {len(day.until(MO))}", "look")]),
-             k.body(k.sec("Worth a look", str(1 + len(day.look(MO)))), stuck(), fri_row, k.sec("On the move", f"{OPEN_MO} open"), p.move(MO, S["stage"]), p.deciders(MO), **TIGHT), k.tabbar("Today"))
+             k.body(k.sec("Worth a look", f"1 order · {len(day.look(MO))} decision"), stuck(), fri_row, k.sec("On the move", f"{OPEN_MO} open"), p.move(MO, S["stage"]), p.deciders(MO), **TIGHT), k.tabbar("Today"))
 
 # ── 4 · first thing, Friday not closed ───────────────────────────────────────
 
 
 def friday(right=None):
     leaf = f'<span style="width: 46px; flex: none; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; text-align: center"><span style="background: {k.WARNBG}; color: {k.WARNINK}; font-size: 12px; font-weight: 700; line-height: 20px">Fri</span>{mono("16", 18, 600, INK, "line-height: 28px")}</span>'
-    return card(row(leaf, grow(txt("Friday’s cash", 15, 700), mono(n(F["book"]), 13, 500, SOFT), f'<span style="display: flex; margin-top: 3px">{k.why("Not closed")}</span>'), p.callpill("Esther") if right is None else right, gap=10))
+    return card(row(leaf, grow(txt("Friday’s cash", 15, 700), mono(n(F["book"]), 13, 500, SOFT), f'<span style="display: flex; margin-top: 3px">{k.why("Due 08:00", "clock")}</span>'), p.callpill("Esther") if right is None else right, gap=10))
 
 
 p4 = k.phone(p.hero("Good morning, Joseph", EARLY, [k.verdict("Money", "Not closed", n(day.in_hand(EARLY)), "look"), k.verdict("Orders", "Moving", f"{sum(v for _, v in day.STAGES[EARLY])} open"), usual(EARLY)]),
@@ -71,7 +71,7 @@ owed, pay, week = day.A.owed(EV), day.A.to_pay(EV), day.A.to_pay(EV, -99, 6)
 old = sum(b[1] for b in day.A.BILLS_OF["Kyaligonza & Sons"]) - 860_000             # the bill of Mon 14 Sep is paid
 assert old == day.A.owes("Kyaligonza & Sons", EV)
 closed = card(row(k.av("EA", 40), grow(txt(f'Closed {BY[32]["t"]}', 15, 700), f'<span style="display: flex">{k.why(BY[32]["why"])}</span>', gap=3), p.callpill("Esther"), gap=10))
-desk = f'<button type="button" style="width: 100%; height: 48px; border: 1px solid {LINE}; border-radius: 14px; background: #fff; color: {INK}; padding: 0 12px; display: flex; align-items: center; gap: 10px">{ic("desk", 19, 2, SOFT)}{txt("Reports on the desk", 14, 700, INK, "flex: 1; text-align: left")}{ic("chev", 18, 2, FAINT)}</button>'
+desk = f'<button type="button" style="width: 100%; height: 48px; border: 1px solid {LINE}; border-radius: 14px; background: #fff; color: {INK}; padding: 0 12px; display: flex; align-items: center; gap: 10px">{ic("desk", 19, 2, SOFT)}{txt("Reports on the desk", 14, 700, INK, "flex: 1; text-align: left")}</button>'
 p5 = k.phone(p.opened("Money", f"Sat 17 Oct · {EV}", col(k.over("In hand"), k.big(n(HAND), 38), gap=0), p.accounts(EV)),
              k.body(closed, p.flowbars(EV),
                     p.share("Owed to us", "people", owed, [(old / owed, AMBER), (1 - old / owed, NAVY)], txt(f"Kyaligonza {n(old)}", 12, 700, k.WARNINK), txt(f'{day.A.OLDEST["Kyaligonza & Sons"]} days', 12, 700, k.WARNINK)),
@@ -81,12 +81,13 @@ p5 = k.phone(p.opened("Money", f"Sat 17 Oct · {EV}", col(k.over("In hand"), k.b
 # ── 6 · Orders opened ────────────────────────────────────────────────────────
 O = day.ORDERS_1905
 DEL = O["Delivered today"]
+assert sum(len(O[st]) for st, _ in day.STAGES[EV]) == OPEN_EV
 big = row(f'<span style="width: 52px; height: 52px; flex: none; border-radius: 16px; background: {MINT}; color: {NAVY}; display: flex; align-items: center; justify-content: center">{ic("truck", 26, 2.2)}</span>', grow(txt("Moving", 26, 700, "#fff", "line-height: 30px"), txt(f"{OPEN_EV} open · none late", 13, 600, ON), gap=0), gap=12)
 p6 = k.phone(p.opened("Orders", f"Sat 17 Oct · {EV}", big, p.columns(EV, len(DEL))),
-             k.body(k.sec("Open orders", str(OPEN_EV)), k.rows_card([p.stage_row(s, O[s]) for s, _ in day.STAGES[EV]]), k.sec("Delivered today", str(len(DEL))), p.delivered(DEL), gap=10))
+             k.body(k.sec("Open orders", str(OPEN_EV)), p.rows(*[p.order_row(st, o) for st, _ in day.STAGES[EV] for o in O[st]]), p.delivered(DEL), gap=8, pad="10px 16px 0"))
 
 # ── 7 · the evening summary: a phone's own push, so an icon, a title, one line ─
-p7 = k.phone(p.lock(SUM, "Saturday 17 October", p.notice(f"Money {n(SHORT)} short · Orders moving", f'{len(look)} stand out · {CEM["word"]} · {CEM["what"]} {CEM["was"]} → {CEM["now"]}')))
+p7 = k.phone(p.lock(SUM, "Saturday 17 October", p.notice(f"Closed · {n(SHORT)} short · Orders moving", f'{len(look)} stand out<br>{CEM["word"]} · {CEM["what"]} · {CEM["was"]} → {CEM["now"]}')))
 PLAIN = 24                                                                          # handover.md's plain day: not this sample day
 others = col(p.otherday("Another day · a plain one", SUM, "A weekday", p.notice(f"All as usual · {PLAIN} decided")), extra="margin-top: 6px")
 
@@ -111,7 +112,7 @@ s1 = k.states({
     "error": W(p.entry(CEM, p.putback(t="Try again", icon="retry"), tag=k.chip(f'Not saved · still {CEM["now"]}', "bad"))),
     "offline": W(p.entry(CEM, p.putback(t="Undo"), mid=k.was_now(CEM["now"], CEM["was"], 13), tag=later)),
     "empty": k.empty("check", "All as usual", f"{len(day.until(EARLY))} decided")},
-    {"default": taps("Put a markup back"), "pressed": "one tap, no second screen", "disabled": "for as long as Ruth is saving", "success": "it stands where the row stood", "error": "the price did not move", "offline": "kept on this phone, sent by itself", "empty": "phone 4 · first thing"})
+    {"default": taps("Put a markup back"), "pressed": "one tap, no second screen", "disabled": "for as long as Ruth is saving", "success": "ring and words count down together", "error": "the price did not move", "offline": "kept on this phone, sent by itself", "empty": "phone 4 · first thing"})
 s2 = k.states({
     "default": stuck(), "pressed": stuck(p.callpill(who, tone="pressed")),
     "disabled": stuck(p.callpill(who, tone="off", t="No number", icon="phone")), "sending": stuck(k.pill("Calling", "busy", "spin", extra=p.TIGHT)),
@@ -140,7 +141,7 @@ AS = "18:40"
 off = k.phone(p.hero("Good evening, Joseph", AS, [money_v, orders_v, decided_v(len(look))], "offline"),
               k.body(k.banner(f"As of {AS}", "", "warn", "wifi"), p.rows(p.entry(CEM, p.putback(t="Undo"), mid=k.was_now(CEM["now"], CEM["was"], 13), tag=later), p.entry(KATO), p.entry(NAN)), *moving[:2], gap=9, pad="12px 16px 0"), k.tabbar("Today"))
 scores = f'<div style="width: 360px; height: 740px; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 16px; padding: 16px; margin-top: 23px"><!--SCORES--></div>'
-first = row(k.page(1, "Evening", EV, p1, f"Shop healthy? {taps('Know if the shop is healthy')} · Put back {taps('Put a markup back')}"), k.page(2, "Put back", EV, p2, "Undo 1, for 10 s"),
+first = row(k.page(1, "Evening", EV, p1, f"Shop healthy? {taps('Know if the shop is healthy')} · Put back {taps('Put a markup back')}"), k.page(2, "Put back", EV, p2, "Undo 1, for 10 s · 8 left"),
             k.page(3, "One order stuck", MO, p3, f"Call {taps('Call who decided')}"), k.page(4, "Friday not closed", EARLY, p4, f"Call {taps('Call who decided')}"), gap=40, a="flex-start")
 second = row(k.page(5, "Money", EV, p5, "Tile 1 · look only"), k.page(6, "Orders", EV, p6, "Tile 1 · look only"), k.page(7, "Evening summary", SUM, p7, "Tap 1 → Today"), five, gap=40, a="flex-start")
 top = col(k.ids("Comes in", [(1, "Price set"), (2, "Markup"), (4, "Limit"), (6, "On credit"), (9, "Voided"), (22, "Closed")], "in"),

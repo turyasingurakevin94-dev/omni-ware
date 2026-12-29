@@ -265,19 +265,21 @@ Same language, for someone who looks and rarely acts. Drawn on the "Owner — Ag
 - **No +, no badge, ever**: nothing waits for the owner, so nothing counts at them · Tab bar.
 
 **The log**
+- **Time in the stage**: a thin bar against the shop's limit for that stage, with `1 h 35 of 2 h` · Track.
 - **One act, one row**: the face of who decided, the agreed word, was → now with the old figure struck, and one button · Clients row.
 - **Reason chip**: why a row stands out, two to four words, amber with a flag. A row with none is routine · Status chip.
 - **As usual**: everything routine folded into one line, a face and a count per person · Folded section.
+- **Count tiles**: the count over the word, one chosen in navy, where the counts must add up to the whole; not used under ten decisions · Filter chips.
 - **Day strip**: a bar a day, with an amber cap where something stood out · Week columns.
 - **Was, now, on one track**: cost, the old price and the new one to scale, the difference hatched · Money bar.
 - **Thread**: who asked, who decided, who stepped in, joined top to bottom, each with who heard · Track.
 
 **Stepping in**
-- **Put back**: a navy pill on the row, or a white one in the navy dock that says what it goes back to and who hears. A tap with Undo for 10 seconds; never a slide, never red, because it can be undone · Basket dock.
+- **Put back**: an outlined pill on the row, or a white one in the navy dock that says what it goes back to and who hears. A tap with Undo for 10 seconds; never a slide, never red, because it can be undone · Basket dock.
 - **Call**: takes the same place when a decision can't be put back, with the honest other way · Call pill.
 
 **Rules**
 - **Set by**: a number, its value and the face of who set it last · Profile rows.
-- **Empty chair**: switching off a job nobody else holds shows who asks for it and nobody answering · Needs-you card.
+- **Only you can now**: switching off a job nobody else holds opens an amber note in its place: who asks for it, an arrow to the owner, and Undo · Needs-you card.
 - **Goes / Stays**: what a permanent act removes and what it keeps, side by side, before any slide · Change sheet.
-- **Named in full**: the thing's whole name stands over the slide and in it; the red knob appears nowhere else in the app · Slide.
+- **Named in full**: the thing's whole name heads the page and is said again in the slide; the red knob appears nowhere else in the app · Slide.

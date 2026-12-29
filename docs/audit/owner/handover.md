@@ -97,7 +97,7 @@ D1–D21, with file and line, are in `evidence/apps.md` §6. The ones that matte
 - Words: "Billed" for "Invoiced", "Took the check-in" for "Accepted the yard's count", "Bonus paid" for "commission paid".
 - `stands_out` is worked out when the log is read (`owner_log_day`), not stored, so a rule can change without touching the books.
 
-**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Money 5,000 short · Orders moving` / `7 stand out · Markup · Cement 50 kg 25% → 20%`. On a plain day: `All as usual · 24 decided`.
+**The evening summary** (`ow_owner_digest`) counts acts, not lines, and leads with what matters: `Closed · 5,000 short · Orders moving` / `7 stand out` / `Markup · Cement 50 kg · 25% → 20%`. On a plain day: `All as usual · 24 decided`.
 
 **Hiring**: `invite-worker` also makes a sign-in link the owner sends on WhatsApp (as a supplier's invite does, 0199); today it can only email one.
 

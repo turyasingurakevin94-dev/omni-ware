@@ -16,9 +16,9 @@ chips_ = [("All", dec)] + [(day.NAMES[w], len(day.by(w, T))) for w in day.NAMES]
 p1 = k.phone(log_hero(dec, len(look)), k.body(tiles(chips_), k.sec("Worth a look", str(len(look))), look_card([look_row(e) for e in look[:LEAD]], more=len(look) - LEAD), usual("As usual", rout), gap=8, pad="10px 16px 0"), k.tabbar("Log"))
 
 # ── 2 · Ruth's 17 ────────────────────────────────────────────────────────────
-SHOWN = 4
+SHOWN = 5
 flagged, plain = [e for e in ruth[::-1] if e["why"]], [e for e in ruth[::-1] if not e["why"]]
-p2 = k.phone(k.body(k.strip(f"Ruth · {len(ruth)}", "Sat 17 Oct", av("RN", 44), call_pill(), close="back"), tiles(kinds(ruth)), k.sec("Worth a look", str(len(flagged))), thin_card(flagged, flag=True, h=54), k.sec("As usual", str(len(plain))), thin_card(plain[:SHOWN], len(plain) - SHOWN, h=50), gap=8, pad="14px 16px 0"))
+p2 = k.phone(k.body(k.strip(f"Ruth · {len(ruth)}", "Sat 17 Oct", av("RN", 44), call_pill(), close="back"), tiles(kinds(ruth)), k.sec("Worth a look", str(len(flagged))), thin_card(flagged, flag=True, h=54), k.sec("As usual", str(len(plain))), thin_card(plain[:SHOWN], len(plain) - SHOWN, h=48), gap=8, pad="14px 16px 0"))
 
 # ── 3 · one decision ─────────────────────────────────────────────────────────
 also = [e for e in day.until(T) if e["what"].startswith("Cement 50 kg") and e["id"] != 28][::-1]
@@ -39,7 +39,7 @@ p3 = k.phone(k.sheet(top(MK_, MK_["what"], "", callr), row(k.why(reason(MK_))), 
 # ── 4 · another value ────────────────────────────────────────────────────────
 PICK = 22
 assert price(PICK) == 41_480
-tiles_ = pick_tiles([(p, pct(p), f(price(p)), {C["now"]: "Now", C["was"]: "Was"}.get(p, "")) for p in range(20, 28)], PICK)
+tiles_ = pick_tiles([(p, pct(p), f(price(p)), {C["now"]: "Now", C["was"]: "Was", PICK: "New"}.get(p, "")) for p in range(20, 28)], PICK)
 
 
 def set_dock(p=PICK, state="ready", t="", inline=False, icon="check"):
@@ -69,7 +69,7 @@ def key(c, a, v): return row(f'<span style="width: 10px; height: 10px; border-ra
 
 
 void_bill = card(row(grow(txt("Bill #0545", 13, 600, SOFT), mono(f(bill), 26, 600, FAINT, "text-decoration: line-through; text-decoration-thickness: 2px")), k.chip("Entered twice", "plain", "swap"), a="flex-start"),
-                 f'<div style="padding: 10px 0">{k.bar([(backs / bill, AMBER), (left / bill, DASH)], 12)}</div>', row(key(AMBER, "Paid, refunded", backs), key(DASH, "Not paid yet", left)),
+                 f'<div style="padding: 10px 0">{k.bar([(backs / bill, AMBER), (left / bill, DASH)], 12)}</div>', row(key(AMBER, "Paid, refunded", backs), key(DASH, "Never paid", left)),
                  row(txt(f'Kato owed · {VOID["t"]}', 13, 600, SOFT, "flex: 1"), k.was_now(f(o0), f(o1), 15), extra=f"border-top: 1px solid {LINE}; margin-top: 12px; padding-top: 10px"), pad="12px 14px")
 trail = thread([("EA", ASKED, "Asked", txt("Same as #0544", 12, 600, SOFT), "", ""),
                 ("RN", VOID["t"], VOID["word"], k.told("Esther, Grace", "Voided", done=True), mono(f(bill), 15, 600, INK, "text-decoration: line-through"), ""),
@@ -87,8 +87,8 @@ lim, used, days_ = 1_500_000, ON_["amount"], 14
 assert ON_["now"] == f"{f(lim)} · {days_} d" and ON_["ref"] in day.ORDERS_1905["Delivered today"]
 LT = hears("Ruth, Grace", next(n_[8] for n_ in flows.K if n_[0] == 6))
 assert ON_["was"] == "Cash only"
-use_card = sides(side("Was", ON_["was"], "&nbsp;", "was"), side("Now", f(lim), f"{days_} days"), f'<div style="border-top: 1px solid {LINE}; margin: 12px 0"></div>', row(grow(txt("On credit now", 13, 600, SOFT), mono(f(used), 20)), col(txt("Left", 13, 600, SOFT), mono(f(lim - used), 15), gap=2, extra="align-items: flex-end")), f'<div style="padding: 10px 0 14px">{k.bar([(used / lim, NAVY)], 12)}</div>', day_cells(days_, "From Sun 18 Oct", f"Pay by Sat {17 + days_} Oct"))
-asked_ = thread([("MK", "09:15", "Asked", txt("#0551 · truck at the gate", 12, 600, SOFT), mono(f(used), 15), ""), ("RN", ON_["t"], ON_["word"], col(k.told("Grace", "On credit", done=True), k.sees("Musa", "On credit", done=True), gap=2), mono(f(lim), 15), "")])
+use_card = sides(side("Was", ON_["was"], "", "was"), side("Now", f(lim), ""), f'<div style="border-top: 1px solid {LINE}; margin: 12px 0"></div>', row(grow(txt("On credit now", 13, 600, SOFT), mono(f(used), 20)), col(txt("Left", 13, 600, SOFT), mono(f(lim - used), 15), gap=2, extra="align-items: flex-end")), f'<div style="padding: 10px 0 14px">{k.bar([(used / lim, NAVY)], 12)}</div>', day_cells(days_, "From Sun 18 Oct", f"{days_} days · Sat {17 + days_} Oct"))
+asked_ = thread([("MK", "09:15", "Asked", txt("#0551 · truck at the gate", 12, 600, SOFT), "", ""), ("RN", ON_["t"], ON_["word"], col(k.told("Grace", "On credit", done=True), k.sees("Musa", "On credit", done=True), gap=2), "", "")])
 p7 = k.phone(k.sheet(k.strip("Nansana Hardware", f'Ruth · On credit {ON_["t"]}', av("RN", 44), callr), row(k.why(ON_["why"]), k.chip("#0551 stays on credit", "plain", "truck")), use_card, asked_, gap=12),
              k.stepdock("Goes back to", txt(ON_["was"], 20, 700, "#fff"), LT, "Put back", extra=ghost("Another value")))
 
@@ -108,7 +108,7 @@ def order_card(ref):
 
 kc = [("All", len(hits))] + [(day.NAMES[w], sum(e["who"] == w for e in hits)) for w in ("RN", "EA", "24")]
 kato = card(row(k.tile("KC", "blue", 44), grow(txt(KATO, 16, 700), mono("Sat 17 Oct", 12, 500, FAINT)), txt(f"{len(hits)} decisions", 15, 700), gap=12), f'<div style="height: 12px"></div>', day_line(hits), pad="12px")
-p8 = k.phone(k.body(row(k.round_btn("back", "white", 48, "Back"), search("Kato", True), gap=10), kato, tiles(kc), *(order_card(o) for o in orders), gap=10, pad="14px 16px 0"))
+p8 = k.phone(k.body(row(k.round_btn("back", "white", 48, "Back"), search("Kato", True), gap=10), kato, *([tiles(kc)] if len(hits) >= 10 else []), *(order_card(o) for o in orders), gap=10, pad="14px 16px 0"))
 
 # ── states ───────────────────────────────────────────────────────────────────
 NS = lambda: k.chip("Not sent yet", "warn", "clock")
