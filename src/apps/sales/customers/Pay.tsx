@@ -13,6 +13,7 @@ import { FullSheet, SheetHead } from '../../../ui/FullSheet.tsx';
 import { MethodPicker } from '../../../ui/PayMethod.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { isDataError, type PayArgs, type PayResult } from '../../../core/datasource.ts';
+import { newKey } from '../../../core/key.ts';
 import { changeFor, likelyNotes, money, orderOwes, payPlan, settleOver, splitPayment } from '../../../core/money.ts';
 import { orderNo } from '../../../core/names.ts';
 import { dayOf } from '../../../core/time.ts';
@@ -128,7 +129,9 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
     if (words || busy) return;
     setBusy(true);
     const over = choice ? how : null;
-    const args: PayArgs = { customerId: c ? c.id : null, orderId: c ? null : o ? o.id : null, amount: over === 'deposit' ? handed : over === 'change' ? record : amount, method, ref: method === 'cash' ? '' : ref.trim(), picks: c ? picks : null, over };
+    const args: PayArgs = { customerId: c ? c.id : null, orderId: c ? null : o ? o.id : null, amount: over === 'deposit' ? handed : over === 'change' ? record : amount, method, ref: method === 'cash' ? '' : ref.trim(), picks: c ? picks : null, over,
+      // A kept write that is fixed keeps its key: if it did land, it is not booked again (0197).
+      key: (p.fix && p.fix.args.key) || newKey() };
     try {
       if (p.fix) {
         // The same kept write, fixed, goes again in its place (spec 06 Q5); its Paid screen is under this one.

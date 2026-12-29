@@ -1,0 +1,16 @@
+/*
+ * The key a money write carries (docs/spec/06-offline-sync-push.md §7b): made on the phone, the same one every
+ * time the same slide is sent, so money sent twice is booked once (ow_key_seen, 0197).
+ */
+export function newKey(): string {
+  const c = typeof crypto === 'undefined' ? null : crypto;
+  return c && c.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+
+/** A short, stable mark of what a slide says: another amount or other lines are another slide, with another key. */
+export function sigOf(v: unknown): string {
+  const s = JSON.stringify(v);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}

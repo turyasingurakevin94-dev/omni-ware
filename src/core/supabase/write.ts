@@ -64,10 +64,17 @@ export async function placeOrder(sb: Sb, s: Session, d: OrderDraft, stage: Stage
 }
 
 /** sales.html:9281 payRpc: the transaction ID rides only when typed; before 0155 the write goes again without it. */
-async function rpcWithRef(sb: Sb, fn: string, args: Row, ref: string): Promise<Row> {
-  if (!ref) return ok<Row>(sb.rpc(fn, args));
-  const r = await sb.rpc(fn, { ...args, p_ref: ref }).then((x: Row) => x, (e: unknown) => ({ data: null, error: e }));
-  if (r.error && /p_ref|PGRST202|Could not find the function|does not exist/i.test(String(r.error.message || '') + ' ' + String(r.error.code || ''))) return ok<Row>(sb.rpc(fn, args));
+/**
+ * A money write with what a newer database also takes: the transaction ID (p_ref, 0155) and this slide's key
+ * (p_key, 0197: sent again, it is booked once). A database without them takes the write as it always did.
+ */
+async function rpcWithRef(sb: Sb, fn: string, args: Row, ref: string, key?: string): Promise<Row> {
+  const more: Row = {};
+  if (ref) more.p_ref = ref;
+  if (key) more.p_key = key;
+  if (!ref && !key) return ok<Row>(sb.rpc(fn, args));
+  const r = await sb.rpc(fn, { ...args, ...more }).then((x: Row) => x, (e: unknown) => ({ data: null, error: e }));
+  if (r.error && /p_ref|p_key|PGRST202|Could not find the function|does not exist/i.test(String(r.error.message || '') + ' ' + String(r.error.code || ''))) return ok<Row>(sb.rpc(fn, args));
   if (r.error) fail(r.error);
   return r.data;
 }
@@ -77,7 +84,7 @@ export async function counterSale(sb: Sb, s: Session, d: OrderDraft, pay: Counte
   const payload = orderPayload(d, 'checking', s.userId, now);
   const row = { client_name: d.client.name || 'Walk-in', client_phone: d.client.phone || null, payload: { client: payload.client, items: payload.items, charges: payload.charges, credit: payload.credit, customerId: d.customerId } };
   const ref = pay.method === 'cash' ? '' : String(pay.ref || '').trim().slice(0, 40), quote = pay.quote != null ? Number(pay.quote) : null;
-  const r = await rpcWithRef(sb, 'counter_sale', { p_shop_id: s.shopId, p_quote_id: quote, p_row: quote != null ? null : row, p_method: pay.method, p_given: Number(pay.given) || 0 }, ref);
+  const r = await rpcWithRef(sb, 'counter_sale', { p_shop_id: s.shopId, p_quote_id: quote, p_row: quote != null ? null : row, p_method: pay.method, p_given: Number(pay.given) || 0 }, ref, pay.key);
   if (!r || !r.ok) throw dataError('refused', 'the sale did not go through');
   return { id: Number(r.id), invoice: r.invoice || invoiceNo(Number(r.id)), paid: Number(r.pay) || 0, change: Number(r.change) || 0, waiting: r.waiting === 'price' ? 'price' : null };
 }
@@ -107,7 +114,7 @@ export async function receivePayment(sb: Sb, s: Session, a: PayArgs): Promise<Pa
   const args: Row = { p_shop_id: s.shopId, p_customer_id: a.orderId != null ? null : a.customerId, p_amount: Math.round(a.amount), p_method: a.method, p_picks: a.picks, p_order_id: a.orderId };
   // 0165: p_over is sent only when there is something to say, so a database before 0165 still takes the payment (sales.html:3600).
   if (a.over) args.p_over = a.over;
-  const d = (await rpcWithRef(sb, 'receive_payment', args, ref)) || {};
+  const d = (await rpcWithRef(sb, 'receive_payment', args, ref, a.key)) || {};
   return { payments: [], amount: Number(d.amount) || 0, before: Number(d.before) || 0, after: Number(d.after) || 0, deposit: Number(d.deposit) || 0, change: 0, rows: d.cashRows || [] };
 }
 
