@@ -338,7 +338,10 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       await call(sb, 'set_opening_balance', { p_shop_id: s.shopId, p_customer_id: customerId, p_amount: amount, p_since: since });
     },
     async promise(customerId: string, on: string, amount: UGX) {
-      const x = ctx(), max = x ? x.raw.promises.reduce((m, p) => Math.max(m, num(p.id)), 0) : 0;
+      const x = ctx();
+      // Sent again after a lost answer: that promise is already on the books.
+      if (x && x.raw.promises.some((p) => String(p.customer_id) === customerId && String(p.promised_on).slice(0, 10) === on && num(p.amount) === amount && String(p.made_on).slice(0, 10) === x.today)) return;
+      const max = x ? x.raw.promises.reduce((m, p) => Math.max(m, num(p.id)), 0) : 0;
       await recordPromise(sb, s, { customerId, on, amount }, max, x ? x.today : on);
       await log('promise.record', `Promise to pay ${money(amount)} on ${on}`, { amount, ref: { table: 'customers', id: customerId } });
     },

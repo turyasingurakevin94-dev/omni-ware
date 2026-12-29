@@ -197,8 +197,8 @@ export async function signOut(): Promise<void> {
 export async function act(kind: keyof BuyerSource, ...args: unknown[]): Promise<{ kept: boolean }> {
   if (!outbox) throw new Error('Not signed in');
   const r = await outbox.run(kind, args);
-  if (r.kept) online.value = false;
-  await refresh();
+  // Kept with no signal: the screen answers now; the read would only wait on the same dead line.
+  if (r.kept) { online.value = false; void refresh(); } else await refresh();
   return { kept: r.kept };
 }
 

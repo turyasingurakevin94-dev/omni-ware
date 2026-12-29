@@ -92,11 +92,8 @@ async function openOutbox(userId: string): Promise<void> {
 
 /** A tap the last visit made but did not get answered (a reload, the app closed): it goes now, with the key it had. */
 async function sendLeft(): Promise<void> {
-  for (const w of left ? left.all() : []) {
-    const o = outbox;
-    if (o) await writes(() => o.run(w.kind, w.args)).catch(() => undefined);
-    if (left) left.drop(w.id);
-  }
+  const o = outbox;
+  if (left && o) await left.sendAll((kind, args) => writes(() => o.run(kind, args)));
 }
 
 let readOkAt = 0;
