@@ -28,6 +28,8 @@ Not tested: Delete for good, Hire, Save a copy, the Mobile payments switch, savi
 | OWN-005 | `core/owner/rules.ts freshActs`: today's, and what stood out after the last working day's summary; Decided opens that day. The two missed on 28 Dec were at 19:58 and 23:03. The next evening's summary still counts its own day only |
 | OWN-006 | Another value (prices 1 to 200, markup 1 to 200%, hold 1 to 365 days), and None for the shop's markup |
 | OWN-008 | Faces wrap six a row, "+10" past two rows; a long name is cut with dots, never printed over the next |
+| OWN-009 | From a day on, days: "140 days", with the hours only in the first two ("1 day 16 h"). A card a day or more over says the limit and what is over, not the time twice |
+| OWN-010 | Add number, on every card and on an opened decision: their page opens at the phone, and Save comes back. An owner's own login with no record still says No number |
 | OWN-011 | No name yet: "Good morning" alone |
 
 Seen at 320 px, not fixed: figures in Today's top run to the edge. The shop's phones are 360.

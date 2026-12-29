@@ -86,14 +86,14 @@ function RoleEdit(p: { b: OwnerBooks; who: Person; onDone: () => void }): JSX.El
 
 /** A wrong number, put right: whose phone it is already is said before Save. */
 function PhoneEdit(p: { b: OwnerBooks; who: Person; onDone: () => void }): JSX.Element {
-  const { b, who } = p, scope = `person:${who.id}:phone`;
+  const { b, who } = p, [id] = useState(who.id), scope = `person:${id}:phone`; // the id it opened with: a first change gives them a record, and another id
   useClaim(scope);
   useClose(scope, true, p.onDone);
-  return <EditLine label={`${who.first}’s phone`} value={who.phone} scope={scope} mode="tel" bad={(v) => phoneBad(b, v, who.id)} onSave={(phone) => say({ do: 'savePerson', person: { id: who.id, phone } }, 'Phone saved')} />;
+  return <EditLine label={`${who.first}’s phone`} value={who.phone} scope={scope} mode="tel" bad={(v) => phoneBad(b, v, who.id)} onSave={(phone) => say({ do: 'savePerson', person: { id, phone } }, 'Phone saved')} />;
 }
 
 export function PersonPage(p: { params: Params }): JSX.Element | null {
-  const b = books.value, who = b && personOf(b, String(p.params.id)), [open, setOpen] = useState(''), rest = useRef<{ role: string; tasks: Set<string>; order: string[] } | null>(null);
+  const b = books.value, who = b && personOf(b, String(p.params.id)), [open, setOpen] = useState(String(p.params.open || '')), rest = useRef<{ role: string; tasks: Set<string>; order: string[] } | null>(null);
   if (!b) return null;
   if (!who) return <Paper><header class="ow-u-team-title"><h1>Team & rules</h1><button type="button" class="own-round" aria-label="Close" onClick={() => nav.back()}><Mark name="close" size={20} /></button></header><Empty icon="people" title="Not in the team any more" /></Paper>;
   const j = jobsOf(b, who, now.value), all = [...j.groups.flatMap((g) => g.jobs), ...j.rest];
@@ -122,7 +122,7 @@ export function PersonPage(p: { params: Params }): JSX.Element | null {
         {many.length > 1 && used.length + idle.length > 0 && <p class="shared"><span class="faces">{many.slice(0, 5).map((x) => <Face key={x.id} who={x} size={24} ring="var(--ground)" />)}</span>{`One switch for all ${many.length}`}</p>}
         {grouped(used).map((g) => <Jobs key={g.word} b={b} who={who} {...g} />)}
         {idle.length > 0 && <Fold word="Not used today" right={<span class="mono">{idle.length}</span>} open={open === 'rest' || used.length === 0} onTap={() => toggle('rest')}>{grouped(idle).map((g) => <Jobs key={g.word} b={b} who={who} {...g} />)}</Fold>}
-        <Fold word="Phone" right={<span class="mono">{who.phone ? phoneText(who.phone) : 'No number'}</span>} open={open === 'phone'} onTap={() => toggle('phone')}><PhoneEdit b={b} who={who} onDone={() => setOpen('')} /></Fold>
+        <Fold word="Phone" right={<span class="mono">{who.phone ? phoneText(who.phone) : 'No number'}</span>} open={open === 'phone'} onTap={() => toggle('phone')}><PhoneEdit b={b} who={who} onDone={() => (p.params.open === 'phone' ? nav.back() : setOpen(''))} /></Fold>
         <Fold word="Role" right={ROLE_WORD[who.role]} open={open === 'role'} onTap={() => toggle('role')}><RoleEdit b={b} who={who} onDone={() => setOpen('')} /></Fold>
         <LinkRow who={who} />
       </div>

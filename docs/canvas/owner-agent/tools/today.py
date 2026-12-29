@@ -115,12 +115,12 @@ s1 = k.states({
     {"default": taps("Put a markup back"), "pressed": "one tap, no second screen", "disabled": "for as long as Ruth is saving", "success": "ring and words count down together", "error": "the price did not move", "offline": "kept on this phone, sent by itself", "empty": "phone 4 · first thing"})
 s2 = k.states({
     "default": stuck(), "pressed": stuck(p.callpill(who, tone="pressed")),
-    "disabled": stuck(p.callpill(who, tone="off", t="No number", icon="phone")), "sending": stuck(k.pill("Calling", "busy", "spin", extra=p.TIGHT)),
+    "disabled": stuck(p.callpill(who, t="Add number", icon="plus")), "sending": stuck(k.pill("Calling", "busy", "spin", extra=p.TIGHT)),
     "success": stuck(sub=txt("Called 09:41", 13, 700, GOOD)),
     "error": k.banner("Call didn’t start", "", "bad", "alert") + stuck(p.callpill(who, t="Try again", icon="retry")),
     "offline": k.banner("No signal", f"As of {MO}", "warn", "wifi") + stuck(),
     "empty": k.empty("truck", "Moving", f"{OPEN_EV} open · none late")},
-    {"default": "Call 1", "disabled": "Team & rules has no phone yet", "sending": "the phone’s own call opens", "success": "back from the call", "offline": "a call needs no internet", "empty": "phone 1"})
+    {"default": "Call 1", "disabled": "no phone yet: opens their page at it, and Save comes back", "sending": "the phone’s own call opens", "success": "back from the call", "offline": "a call needs no internet", "empty": "phone 1"})
 tl = lambda *a: f'<div style="background: {NAVY}; border-radius: 20px; padding: 6px; display: flex; flex-direction: column; gap: 8px">{"".join(a)}</div>'
 ALL = k.verdicts(money_v, orders_v, decided_v(len(look)))
 gray = lambda s: k.verdict(s, "–", "–", "none")

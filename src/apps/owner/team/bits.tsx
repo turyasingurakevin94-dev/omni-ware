@@ -31,7 +31,7 @@ export const Ok = (p: { icon: MarkName; title: string; children?: ComponentChild
 export function EditLine(p: { label: string; value: string; scope: string; mode?: 'text' | 'tel'; blank?: boolean; still?: boolean; bad?: (v: string) => string | null; onSave: (v: string) => void }): JSX.Element {
   const [v, setV] = useState(p.value), ref = useRef<HTMLInputElement>(null), x = saidOn(p.scope), busy = !!x && x.state === 'sending', no = !!x && x.state === 'refused';
   useEffect(() => { const el = ref.current; if (el && !p.still) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, []);
-  const bad = p.bad ? p.bad(v) : null, off = bad != null || v.trim() === p.value.trim() || (!p.blank && !v.trim());
+  const bad = p.bad && (p.blank || v.trim()) ? p.bad(v) : null, off = bad != null || v.trim() === p.value.trim() || (!p.blank && !v.trim());
   const save = () => { if (busy || (off && !no)) return; if (no && x && v === typed.current) void again(x.key); else { typed.current = v; p.onSave(v.trim()); } };
   const typed = useRef('');
   return (

@@ -93,6 +93,7 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     eq([R.personOf({ people: [p] }, 'user:login-9')?.id, R.personOf({ people: [p] }, 'user:other')], ['ST009', null], 'OWN-001: the page open on a login finds them once they have a record');
     eq([actOf({ id: 1, kind: 30, title: 'joseph94, for a trip', answered: { id: 2, by: 'joseph94', now: 'x' } }).title, actOf({ id: 1, answered: { id: 2, by: 'joseph94', now: 'x' } }).answered.by, actOf({ id: 1, title: 'Moses, for a trip' }).title], ['The owner, for a trip', 'The owner', 'Moses, for a trip'], 'OWN-002: a handle in an old line is never shown');
     eq(W.tells({ ...b, people: [p] }, { do: 'savePerson', person: { id: 'user:login-9', off: true } }).words, 'Off today · Ruth', 'and the note after it says what was done, not "Hired"');
+    eq([40, 160, 1440, 1620, 2879, 4320, 4500, 202871, 2880].map(R.span), ['40 min', '2 h 40', '1 day', '1 day 3 h', '1 day 23 h', '3 days', '3 days', '140 days', '2 days'], 'OWN-009: from a day on, days');
     const d = demo(); await d.say({ do: 'setMyName', name: 'Joseph Sample', key: 'n1' });
     eq([R.meOf(await d.books()).first, await refused(d.say({ do: 'setMyName', name: 'joseph94', key: 'n2' }), 'Use your name, not your login'), waits({ do: 'setMyName', name: 'x' })], ['Joseph', true, false], 'the owner’s own name');
   }

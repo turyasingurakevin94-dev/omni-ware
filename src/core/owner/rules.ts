@@ -77,11 +77,14 @@ export function ordersSay(b: Pick<OwnerBooks, 'orders' | 'limits'>, now: Ms): Ve
   return { word: stuck ? `${stuck} stuck` : 'Moving', sub: `${open} open`, tone: stuck ? 'look' : 'good', stuck, open };
 }
 
-/** "40 min", "2 h 40", "1 day": a stage's time and its limit. */
+/** "40 min", "2 h 40", "1 day 3 h", "141 days": a stage's time and its limit. The hours matter only in the first days. */
 export function span(mins: number): string {
   const m = Math.max(0, Math.round(mins));
   if (m < 60) return `${m} min`;
-  if (m >= 1440 && m % 1440 === 0) return `${m / 1440} day${m === 1440 ? '' : 's'}`;
+  if (m >= 1440) {
+    const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+    return `${d} day${d === 1 ? '' : 's'}${h && d < 3 ? ` ${h} h` : ''}`;
+  }
   return m % 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m / 60} h`;
 }
 

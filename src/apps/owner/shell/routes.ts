@@ -29,7 +29,7 @@ export const ROUTES: Route[] = [
   r('log/days', 'log', 'sheet', '', 'Log 1 · Another day (the calendar)'),
 
   r('team', 'team', 'tab', '{ open? }', 'Team 1 · a number opens in its row'),
-  r('team/person', 'team', 'sheet', '{ id }', 'Team 2 · Ruth · 3 · Void, switched off'),
+  r('team/person', 'team', 'sheet', '{ id, open? }', 'Team 2 · Ruth · 3 · Void, switched off'),
   r('team/hire', 'team', 'sheet', '', 'Team 4'),
   r('team/goal', 'team', 'sheet', '{ month? }', 'Team 5 · November’s goal'),
   r('team/setup', 'team', 'pushed', '', 'Team 6 · the receipt, the aisles'),

@@ -15,10 +15,10 @@ import type { Person } from '../../../core/owner/types.ts';
 import { addDays, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
-import { Pill } from '../parts/bits.tsx';
+import { addNumber, canAdd, Pill } from '../parts/bits.tsx';
 import { Face, Mark } from '../parts/glyph.tsx';
 import { Band } from '../parts/say.tsx';
-import { nav, type Params } from '../shell/nav.ts';
+import type { Params } from '../shell/nav.ts';
 import { asOf, books, Covered, dayActs, loadDays, now, online } from '../shell/store.ts';
 
 /* ---- kept while the page is in the stack ---- */
@@ -55,16 +55,16 @@ export const Looking = (): JSX.Element => <div class="own-card ow-u-log-looking"
 
 /* ---- call ---- */
 const tel = (p: Person): string => p.phone.replace(/[^\d+]/g, '');
-/** What it can't be, and the one way on: who decided, by the phone itself. No number: it says so, and Add opens them in Team. */
+/** What it can't be, and the one way on: who decided, by the phone itself. No number: the button adds one. */
 export function CallDock(p: { title: string; value: string; who: Person | null }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null), [state, setState] = useState<'' | 'busy' | 'called'>(''), w = p.who, has = !!w && !!tel(w);
   useDockHeight(ref, true);
   return (
     <div ref={ref} class="own-dock">
-      <div class="top"><div><span>{p.title}</span><b>{p.value}</b></div>{w && !has ? <Pill tone="ghost" icon="plus" onClick={() => nav.push('team/person', { id: w.id })}>Add</Pill> : w && <Face who={w} size={44} ring="navy" />}</div>
+      <div class="top"><div><span>{p.title}</span><b>{p.value}</b></div>{w && <Face who={w} size={44} ring="navy" />}</div>
       {w && (has
         ? <a class="own-white" href={`tel:${tel(w)}`} aria-busy={state === 'busy' || undefined} onClick={() => { setState('busy'); setTimeout(() => setState('called'), 1200); }}><Mark name={state === 'busy' ? 'spin' : 'call'} size={18} />{state === 'busy' ? `Calling ${w.first}` : state === 'called' ? 'Call again' : `Call ${w.first}`}</a>
-        : <button type="button" class="own-white" disabled><Mark name="call" size={18} />No number yet</button>)}
+        : <button type="button" class="own-white" disabled={!canAdd(w)} onClick={() => addNumber(w)}><Mark name={canAdd(w) ? 'plus' : 'call'} size={18} />{canAdd(w) ? `Add ${w.first}’s number` : 'No number yet'}</button>)}
     </div>
   );
 }

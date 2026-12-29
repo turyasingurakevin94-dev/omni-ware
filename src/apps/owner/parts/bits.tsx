@@ -3,7 +3,7 @@
  *
  *   <Pill icon="undo" onClick={…}>Put back</Pill>          outlined: a log, not a list of jobs · tones navy white ghost
  *   <Pill busy label="Sending" />                          the spinner alone
- *   <CallPill who={ruth} />                                Call Ruth · No number · Calling (never a push: the phone itself rings)
+ *   <CallPill who={ruth} />                                Call Ruth · Add number · Calling (never a push: the phone itself rings)
  *   <Why>200,000 refunded</Why>                            why it stands out: amber, with its flag
  *   <Sec title="Worth a look" right="7" on={…} />          the count opens a page: a 44 px target
  *   <Rows>…</Rows>  <Card>…</Card>  <More n={4} on={…} />   <WasNow was="25%" now="20%" />  <Bar parts={[[.6, 'navy']]} tick={.55} />
@@ -14,6 +14,7 @@ import { toChildArray } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Person } from '../../../core/owner/types.ts';
 import { cx } from '../../../ui/util.tsx';
+import { nav } from '../shell/nav.ts';
 import { Mark, type MarkName } from './glyph.tsx';
 import './parts.css';
 
@@ -27,11 +28,15 @@ export function Pill(p: { tone?: PillTone; icon?: MarkName; onClick?: () => void
 }
 
 const digits = (s: string): string => s.replace(/[^\d+]/g, '');
-/** The phone's own call. With nobody, or no number in Team & rules, it is off and says so. */
+/** Their page, open at the phone: Save comes back here. */
+export const addNumber = (who: Person): void => nav.push('team/person', { id: who.id, open: 'phone' });
+/** An owner's own login has no record to keep a number on (0204 owner_save_login). */
+export const canAdd = (who: Person): boolean => !(who.id.startsWith('user:') && (who.role === 'owner' || who.role === 'admin'));
+/** The phone's own call. With no number yet, the way to add one. */
 export function CallPill(p: { who: Person | null; tone?: 'line' | 'ghost'; onCalled?: () => void }): JSX.Element | null {
   const [busy, setBusy] = useState(false), tel = p.who ? digits(p.who.phone) : '';
   if (!p.who) return null;
-  if (!tel) return <Pill off icon="mobile">No number</Pill>;
+  if (!tel) { const who = p.who; return canAdd(who) ? <Pill tone={p.tone} icon="plus" label={`Add ${who.first}’s number`} onClick={() => addNumber(who)}>Add number</Pill> : <Pill off icon="mobile">No number</Pill>; }
   return (
     <a class={cx('own-pill', busy ? 'busy' : p.tone || 'line')} href={'tel:' + tel}
       onClick={(e) => { e.stopPropagation(); setBusy(true); setTimeout(() => { setBusy(false); if (p.onCalled) p.onCalled(); }, 1200); }}>
