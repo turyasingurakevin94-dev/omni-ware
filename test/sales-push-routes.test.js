@@ -67,6 +67,8 @@ const ELSEWHERE = [
   'prices.confirm', 'sourcing.request', 'sourcing.dropped', 'sourcing.fix', 'store.new_item',
   // Owner
   'owner.digest',
+  // 0202: whoever decided what the owner put back; the seller too on a limit or a goal, until Sales' map opens it (spec 06 §6b)
+  'owner.changed',
 ];
 
 /* ---- the migrations' pushes ---- */

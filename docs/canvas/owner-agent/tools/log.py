@@ -110,6 +110,32 @@ kc = [("All", len(hits))] + [(day.NAMES[w], sum(e["who"] == w for e in hits)) fo
 kato = card(row(k.tile("KC", "blue", 44), grow(txt(KATO, 16, 700), mono("Sat 17 Oct", 12, 500, FAINT)), txt(f"{len(hits)} decisions", 15, 700), gap=12), f'<div style="height: 12px"></div>', day_line(hits), pad="12px")
 p8 = k.phone(k.body(row(k.round_btn("back", "white", 48, "Back"), search("Kato", True), gap=10), kato, *([tiles(kc)] if len(hits) >= 10 else []), *(order_card(o) for o in orders), gap=10, pad="14px 16px 0"))
 
+# ── 9 · another day ──────────────────────────────────────────────────────────
+# October 2026 starts on a Thursday. Bars and marks as the strip has them: amber where something stood out; the shop is shut on Sundays.
+AMBER_DAYS = {d for _, d, _, a in WEEK if a} | {17}
+MARK = f'<span style="width: 14px; height: 4px; border-radius: 3px; background: {AMBER}"></span>'
+LEGEND = f'<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: {SOFT}">{MARK}stands out</span>'
+
+
+def day_cell(d, on=17, last=17, tone="", first=3):
+    """A day as a button, 44 x 48: open today is navy, ahead and shut are grey with no box."""
+    dead = d > last or (d + first - 1) % 7 == 6 or tone == "wait"
+    bg, fg = (NAVY, "#fff") if d == on and not dead else (TILE if tone == "wait" and d <= last else "transparent", FAINT) if dead else ("#fff", INK)
+    line = f"1px solid {LINE}" if not dead and d != on else "1px solid transparent"
+    return (f'<button type="button" aria-label="{d} Oct"{" disabled" if dead else ""} style="height: 48px; padding: 0; border: {line}; border-radius: 12px; background: {bg}; color: {fg}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">'
+            f'{mono(d, 15, 600, fg, "line-height: 18px")}{MARK if d in AMBER_DAYS and not dead else "<span style=\"height: 4px\"></span>"}</button>')
+
+
+def month(name="October", tone="", days=31, first=3):
+    names = "".join(f'<span style="text-align: center; font-size: 12px; font-weight: 600; color: {SOFT}">{n_}</span>' for n_ in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"))
+    grid_ = lambda x, g: f'<div style="display: grid; grid-template-columns: repeat(7,1fr); gap: {g}px 3px">{x}</div>'
+    step = lambda i, lab, off=False: f'<button type="button" aria-label="{lab}"{" disabled" if off else ""} style="width: 44px; height: 44px; border: 0; border-radius: 99px; background: {"transparent" if off else TILE}; color: {FAINT if off else INK}; display: flex; align-items: center; justify-content: center">{ic(i, 20)}</button>'
+    return col(row(step("back", "The month before"), txt(name, 17, 700, INK, "flex: 1; text-align: center"), step("chev", "The month after", not tone)), grid_(names, 0), grid_('<span></span>' * first + "".join(day_cell(d, tone=tone, first=first) for d in range(1, days + 1)), 4), gap=10)
+
+
+p9 = k.phone(k.sheet(k.strip("Another day", "Sat 17 Oct"), month(), row(LEGEND, extra="padding: 0 4px"), gap=16))
+READ_ = row(ic("spin", 18, 2.2, SOFT), txt("Looking", 14, 700, SOFT), extra="padding: 0 4px")
+
 # ── states ───────────────────────────────────────────────────────────────────
 NS = lambda: k.chip("Not sent yet", "warn", "clock")
 one = lambda *a, **kw: look_card([look_row(MK_, *a, **kw)], 9)
@@ -175,5 +201,7 @@ top_ = col(k.ids("Comes in", [(1, "Price approved"), (2, "Markup"), ("4 6", "Lim
 k.board("Log", "Log", "owner.html · tab 2 of 3 · Sat 17 Oct · mirrors Agent Clients and Client",
         grid(*row1, f'<div style="width: 360px; box-sizing: border-box; background: #fff; border: 1px solid {LINE}; border-radius: 16px; padding: 14px; min-height: 40px"><!--SCORES--></div>')
         + grid(*row2, col(piece("4 · Type it", typed(), "for a value not on a tile"), piece("7 · Another limit", limits(), "the same three taps"), gap=20))
-        + headd("1 · 3 · 4 · 5 · 7", "Put back, or set another value") + step_states + headd("1 · 2 · 6", "Call who decided") + call_states + headd("2 · 8", "Find and open") + find_states
-        + k.taps([(j, a, b) for j, a, b, _ in flows.T if j in jobs]), h=4060, top=top_)
+        + grid(col(headd("1 · 3 · 4 · 5 · 7", "Put back, or set another value"), step_states, gap=20), k.page(9, "Another day", T, p9, NT["See yesterday’s log"].replace("yesterday’s", "any day’s").replace("2 → 2", "3 taps")))
+        + grid(col(headd("1 · 2 · 6", "Call who decided"), call_states, gap=20), col(piece("9 · Reading", month("September", "wait", 13, 1) + '<div style="height: 12px"></div>' + READ_, "the month before · its days wait"), piece("9 · No signal", k.banner("No signal", "Last 7 days on this phone", "warn", "wifi"), "a day not read stays grey"), piece("9 · Error", k.banner("Log didn’t open", "", "bad", "alert", pill("Try again", "line", "retry", extra="padding: 0 12px")), "the days read stay"), gap=20))
+        + headd("2 · 8", "Find and open") + find_states
+        + k.taps([(j, a, b) for j, a, b, _ in flows.T if j in jobs]), h=4074, top=top_)

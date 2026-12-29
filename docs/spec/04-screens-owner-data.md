@@ -21,7 +21,7 @@ The owner watches. **No screen, push or count in this app is something the shop 
 | `at`, `day` | when |
 | `who` | `{id, name, role}`; `role` 'auto' for the shop's own runs (shown as "By itself") |
 | `task` | the task it was decided under |
-| `kind` | the number of the decision kind in `handover.md` §1, 1–37 (0 for one the map does not know) |
+| `kind` | the number of the decision kind in `handover.md` §1, 1–37 (0 for one the map does not know, such as a bill sent: listed, not counted) |
 | `word` | the agreed word (Markup, Voided, On credit …), worked out in the database so the push and the screen say the same |
 | `title` | the thing or person, never a code: "Cement 50 kg", "Kato Construction" |
 | `ref` | `{table, id, order, orderNo, customer, product, supplier, day}`, those that are known |
@@ -48,12 +48,12 @@ Lines the owner or an admin wrote as governance (hiring, tasks, settings) are no
 | `policy` | markup, shop's markup, hold days, stage limits, prices a day | New orders use 20% · Every price moves · Hold after 30 days · 8 prices a day |
 | `first_credit` | the first limit of a customer who paid cash | First credit |
 | `late_limit` | a limit raised while a bill is past the hold | Already late |
-| `money_back` | a void or cancel with money paid | 200,000 refunded · 200,000 to refund |
+| `money_back` | a void or cancel with money paid | 200,000 refunded · 200,000 to refund · 200,000 kept as a deposit |
 | `largest` | the largest of its kind in 30 days, and at least two others to compare with | Largest this month |
 | `half_markup` | a price approved under half the shop's markup | Under half the markup |
 | `count` | a day closed short or over, for any one account | 5,000 short · 3,000 over |
 | `reopened` | a closed day opened again | Opened again |
-| `after_close` | money corrected on a day already closed | After the close |
+| `after_close` | money corrected on a day already closed, or closed and then opened to correct it | After the close |
 | `rare` | a merge, a loan, an asset | Merged · Loan · Asset |
 | `cost_up` | a cost up by a fifth or more | Cost up 22% |
 
@@ -68,16 +68,18 @@ An act that was put back no longer stands out.
 | `stepIn` | `owner_step_in` | `p_log_id uuid`, `p_value jsonb default null`, `p_key` | puts the act's before back, or sets `p_value`, through the role's own function: `set_product_markup`, `set_shop_preset`, `set_person_goal`, `hold_restock_buy`, `set_prices_per_day`, and for a limit the new `ow_set_limit` below. Refuses if the value has been changed since by somebody else ("Ruth has changed it since: now 22%"), or the act was already answered | who decided it; also the salesperson (limit, goal) or the Buyer (restock) |
 | (inside) | `ow_set_limit` | shop, customer, `{limit, terms}` | writes the limit and terms, logs it whoever does it, calls `tell_customer_change` | |
 | `setTask` | `owner_set_task` | `p_shop_id`, `p_role`, `p_task`, `p_on`, `p_key` | as 0127 | everyone in that role |
-| `setNumber` | `owner_set_preset` | as 0127, then `p_key_once` | `priceReview`, `digestHour`, receipt lines, `categories` | prices a day: `price.confirm` holders |
-| `setMarkup`, `setHold` | `set_shop_preset` | as 0122 | when the owner calls it, pushes | `markup.set` / `credit.set` holders |
+| `setNumber` | `owner_set_preset` | as 0127, then `p_key_once` | `priceReview`, `digestHour`, receipt lines, `categories` | prices a day: Sourcing, if it holds `price.confirm` (not the Buyer) |
+| `setMarkup`, `setHold` | `set_shop_preset` | as 0122 | when the owner calls it, pushes; the same value again pushes and logs nothing | `markup.set` / `credit.set` holders |
 | `setGoal` | `owner_set_goal` | `p_shop_id`, `p_month date`, `p_amount numeric`, `p_key` | the shop's goal for that month (`manager_notes`, as the old app writes it), logged | `goal.set` holders |
 | `savePerson` | `owner_save_person` | `p_shop_id`, `p_person jsonb` {id?, name, phone, role, pay, off}, `p_key` | hires (no id) or changes one person; one log line a change | pay: `payroll.run` holders. Role or day off: that person and the Manager. Hired: Accounts and the Manager see it, no push |
-| `deleteCheck` | `delete_check` | `p_shop_id`, `p_kind` ('customer', 'supplier', 'product'), `p_id` | reads only: `{name, ok, why, owes, goes: [], stays: []}` | nobody |
-| `deleteForGood` | `delete_for_good` | `p_shop_id`, `p_kind`, `p_id`, `p_name text`, `p_key` | the same checks again, `p_name` must equal the full name, one row deleted, logged | nobody; it is not on the list any more |
+| `deleteCheck` | `delete_check` | `p_shop_id`, `p_kind` ('customer', 'supplier', 'product'), `p_id` | reads only: `{name, ok, why, owes, goes: [], stays: [], checks: [{words, sub, ok}], sees: [{id, name}]}`. `checks`: each thing looked at (`None on the shelf` / `None on its way`, `Still owes` / the sum, `2 open orders` / their numbers); `sub` may be null. `sees`: who will no longer find it on their list (customer: Sales, Accounts, the Manager; supplier: the Buyer, Sourcing, Accounts; item: Sales, Sourcing). `owes` is the sum either way, `why` says whose | nobody |
+| `deleteForGood` | `delete_for_good` | `p_shop_id`, `p_kind`, `p_id`, `p_name text`, `p_key` | the same checks again, `p_name` must equal the full name, one row deleted, logged (`delete.good`, governance) | nobody; it is not on the list any more |
+
+`p_value` is the value as the role's own function takes it (`{wholesaleMarkupType, …}`, `{limit, terms}`, `{aim}`, `{perDay}`, `"held"` / `"planned"`) or a bare number, read as the figure on the screen: percent, limit, days, goal, prices.
 
 Refused by `delete_for_good`: a customer or supplier with money owed either way or an open order; an item on the shelf, on an open order, or on its way. Past orders keep the name they were written with.
 
-**Signing in:** `invite-worker` (edge function) answers with a one-time link when asked (`link: true`); the phone opens WhatsApp with it. Built as the supplier's invite is (0199). Until it is deployed, "Send link" says it needs the update.
+**Signing in:** `invite-worker` (edge function) answers `{link}`, a one-time link, when the owner (not an admin) asks (`link: true`); the phone opens WhatsApp with it. As careful as the supplier's invite (0199): one use, it expires, and a WhatsApp preview does not use it up. Someone hired this way has no address to sign in with, so a new link is their way back in; someone with their own password gets none. Until it is deployed, "Send link" says it needs the update.
 
 ## 3. The push `owner.changed` (0202)
 

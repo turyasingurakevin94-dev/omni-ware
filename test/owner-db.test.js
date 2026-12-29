@@ -85,7 +85,7 @@ t.check(sql.includes('revoke all on function owner_log(uuid, text, text, jsonb, 
   const files = fs.readdirSync(dir).filter(f => /^\d{4}_.*\.sql$/.test(f)).sort();
   const last = re => files.filter(f => re.test(fs.readFileSync(path.join(dir, f), 'utf8'))).pop();
   t.check(last(/create or replace function ow_push_recipients\(/) === '0127_owner_app.sql', 'in number order, 0127 is the last word on ow_push_recipients, so the shop_task_off filter holds');
-  t.check(last(/create or replace function ow_owner_digest\(/) === '0127_owner_app.sql' && last(/cron\.schedule\('ow-owner-digest'/) === '0127_owner_app.sql', 'and on the digest and its hourly schedule');
+  t.check(last(/create or replace function ow_owner_digest\(/) === '0202_owner_app.sql' && last(/cron\.schedule\('ow-owner-digest'/) === '0127_owner_app.sql', '0202 has the last word on the digest, and 0127 on its hourly schedule');
   t.check(last(/create or replace function has_task\(/) === '0127_owner_app.sql', 'and on has_task');
   t.check(/RUN AFTER 0120[\s\S]*If 0120\s+-- is ever run again, run this file again after it/.test(sql), 'its header says to run it after 0120, and again after any re-run of 0120');
   const has = fn('has_task');

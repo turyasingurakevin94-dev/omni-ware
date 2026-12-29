@@ -1,4 +1,4 @@
-"""The Today board: seven phones, three blocks of states. Every figure is read from day.py, every tap count from flows.py."""
+"""The Today board: eight phones, four blocks of states. Every figure is read from day.py, every tap count from flows.py."""
 import kit as k, day, flows, today_parts as p
 from kit import row, col, grow, txt, mono, ic, card, n, NAVY, INK, SOFT, FAINT, ON, LINE, GOOD, WARN, BAD, MINT, AMBER
 from day import BY
@@ -136,6 +136,17 @@ s3 = k.states({
     "empty": tl(k.verdicts(k.verdict("Money", "No money", "0", "none"), k.verdict("Orders", "No orders", "0 open", "none"), k.verdict("Decided", "None", "0", "none")))},
     {"default": "a tile opens its page", "pressed": "Money · phone 5", "disabled": "the books are being restored", "success": "read again", "error": "the last figures stay", "offline": "reads again by itself", "empty": "a new shop"})
 
+# ── 8 · the owner's own sheet, from the face ─────────────────────────────────
+p8 = k.phone(p.you(evening(len(look)) + k.body(p.sec("Worth a look", str(len(look))), p.rows(*map(p.entry, look[:3])), **TIGHT)))
+s4 = k.states({
+    "default": p.alerts() + p.signout(), "pressed": p.alerts() + p.signout("pressed"),
+    "disabled": p.alerts() + k.banner("Not sent yet", f'{CEM["word"]} · {CEM["what"]}', "warn", "wifi", k.pill("Undo", "line", "undo", extra=p.TIGHT)) + p.signout("off", "Send 1 first"),
+    "sending": p.alerts() + p.signout("busy", "Signing out"), "success": k.empty("lock", "Signed out", "the sign-in page opens"),
+    "error": p.alerts() + k.banner("Not signed out", "You are still signed in", "bad", "alert") + p.signout(t="Try again"),
+    "offline": p.alerts() + k.banner("No signal", "Sign out still works", "warn", "wifi") + p.signout(),
+    "empty": p.alerts(False, "Off on this phone", k.pill("Turn on", "line", "", extra=p.TIGHT)) + p.alerts(False, "Only in the phone app", k.chip("Off", "warn"))},
+    {"default": "tap a face: 1 · sign out: 1 more", "pressed": "one tap, no second question", "disabled": "said with no signal, not sent yet", "error": "nothing lost", "offline": "nothing waits to be sent", "empty": "in the phone app · in a browser"})
+
 # ── the board ────────────────────────────────────────────────────────────────
 AS = "18:40"
 off = k.phone(p.hero("Good evening, Joseph", AS, [money_v, orders_v, decided_v(len(look))], "offline"),
@@ -147,6 +158,6 @@ second = row(k.page(5, "Money", EV, p5, "Tile 1 · look only"), k.page(6, "Order
 top = col(k.ids("Comes in", [(1, "Price set"), (2, "Markup"), (4, "Limit"), (6, "On credit"), (9, "Voided"), (22, "Closed")], "in"),
           k.ids("Goes back", [(2, AGAIN), (4, LIM_AGAIN)], "out"), gap=8, extra="align-items: flex-end")
 bars = k.taps([(j, *TAP[j]) for j in ("Know if the shop is healthy", "See what stands out", "Put a markup back", "Put a limit back", "Call who decided")])
-main = col(first, second, p.head("1 · 2", "Put back · Undo 10 s"), s1, p.head("1 · 3 · 4 · 5", "Call"), s2, p.head("1 · 5 · 6 · 7", "The three answers"), s3, gap=20, extra="width: 1560px; flex: none")
-side = col(scores, f'<div style="height: 44px"></div>', pieces, k.page(1, "No signal", EV, off, "sent by itself when signal is back"), gap=20)
-print(k.board("Today", "Today", "owner.html · tab 1 of 3 · Sat 17 Oct · mirrors Agent Today", row(main, side, gap=40, a="flex-start") + bars, h=3500, top=top))
+main = col(first, second, p.head("1 · 2", "Put back · Undo 10 s"), s1, p.head("1 · 3 · 4 · 5", "Call"), s2, p.head("1 · 5 · 6 · 7", "The three answers"), s3, p.head("8", "You"), s4, gap=20, extra="width: 1560px; flex: none")
+side = col(scores, f'<div style="height: 44px"></div>', pieces, k.page(1, "No signal", EV, off, "sent by itself when signal is back"), k.page(8, "You", EV, p8, "The face at top right · 1 tap"), gap=20)
+print(k.board("Today", "Today", "owner.html · tab 1 of 3 · Sat 17 Oct · mirrors Agent Today", row(main, side, gap=40, a="flex-start") + bars, h=4000, top=top))

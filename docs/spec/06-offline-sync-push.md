@@ -163,7 +163,8 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `bill.due`, `bill.paper` | Accounts (`bill.pay`, `bill.record`) | a supplier bill due; a paper bill handed in | ✓ |
 | `payment.ask` | Accounts (`payment.edit`) | Sales asks to correct a payment (0130) | ✓ |
 | `prices.confirm`, `sourcing.request`, `sourcing.dropped`, `sourcing.fix`, `store.new_item` | Sourcing | the day's prices, asks, fixes | not checked (`sourcing.html` not read for this) |
-| `owner.digest` | the owner | 19:00, the day's log | ✓ |
+| `owner.digest` | the owner | at the owner's hour (19:00), once a day: `Closed · 5,000 short · Orders moving` / `7 stand out` and the first of them, or `All as usual` / `24 decided` (0202). Nothing decided and nothing sold: none | ✓ |
+| `owner.changed` | never an owner. A step in: who decided it, also Sales' person whose limit ask or goal it is, or the Buyer (restock). A number: who holds its task (prices a day: Sourcing only). A job: everyone in that role. Role or day off: that person and the Manager. Pay: Accounts | the owner put a decision back, set another value, or changed a job, a number or a person: `Joseph put it back` / `Markup · Cement 50 kg · 25% again` (0202) | ✗ no app's map has it yet: the tap opens the app, not the page. To do in Sales, the Manager, the Buyer, the Store, Accounts and Sourcing |
 
 ---
 

@@ -192,6 +192,35 @@ def otherday(label, clock, date, push_):
                f'<div style="width: 360px; box-sizing: border-box; border-radius: 24px; background: {NAVY}; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; padding: 0 6px">{txt(date, 12, 600, ON)}{mono(clock, 12, 600, "#fff")}</div>{push_}</div>', gap=8)
 
 
+# ── the owner's own sheet ────────────────────────────────────────────────────
+EXIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>'
+
+
+def you_head():
+    """Accounts' You, without its week: the face, the name, the shop, a cross."""
+    return (f'<div style="background: {NAVY}; color: #fff; border-radius: 26px 26px 0 0; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 12px"><span style="width: 40px; height: 5px; border-radius: 999px; background: rgba(255,255,255,.25); align-self: center"></span>'
+            f'{row(k.av("JM", 56, "rgba(255,255,255,.3)"), grow(txt("Joseph Mukasa", 19, 700, "#fff"), txt("Owner · Mukasa Hardware", 13, 600, ON, "white-space: nowrap"), gap=2), k.round_btn("x", "dark"), gap=12)}</div>')
+
+
+def alerts(on=True, sub="Evening summary · 19:00", right=None):
+    """Whether this phone hears the evening summary. Its hour is a number in Team & rules, so it is not set here."""
+    return card(row(k.tile("bell", "good" if on else "warn", 40), grow(txt("Alerts", 15, 700), txt(sub, 12, 600, SOFT), gap=2), right or k.chip("On", "good", "check"), gap=12), extra="min-height: 68px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center")
+
+
+def signout(state="line", t="Sign out"):
+    """Outlined, never red: red is only for deleting for good."""
+    st = {"line": f"background: #fff; color: {INK}; border: 1.5px solid {NAVY}", "pressed": "background: #0B1224; color: #fff; border: 1.5px solid #0B1224; transform: scale(.98); box-shadow: 0 0 0 4px rgba(22,32,60,.16)",
+          "off": f"background: {TILE}; color: {FAINT}; border: 1px solid {LINE}", "busy": f"background: {k.NAVY2}; color: #fff; border: 0"}[state]
+    i = {"off": ic("lock", 18), "busy": ic("spin", 18)}.get(state, EXIT)
+    return f'<button type="button"{" disabled" if state in ("off", "busy") else ""} style="width: 100%; height: 50px; box-sizing: border-box; border-radius: 16px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 9px; {st}">{i}{t}</button>'
+
+
+def you(under):
+    """Low over the page it was opened from: three things need no more room."""
+    return (f'{under}<div style="position: absolute; inset: 0; background: rgba(12,19,38,.72)"></div><div style="position: absolute; left: 0; right: 0; bottom: 0; background: {k.BG}; border-radius: 26px 26px 0 0">{you_head()}'
+            f'<div style="padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 12px">{alerts()}{signout()}</div></div>')
+
+
 # ── board furniture ──────────────────────────────────────────────────────────
 def head(num, t): return row(f'<span style="min-width: 28px; height: 28px; padding: 0 10px; box-sizing: border-box; border-radius: 999px; background: {NAVY}; color: #fff; {MF}; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{num}</span>', txt(t, 17, 700), gap=10)
 

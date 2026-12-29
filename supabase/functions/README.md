@@ -170,6 +170,7 @@ supabase secrets set AIRTEL_CALLBACK_HMAC_KEY="<key from the portal>"
 
 ```
 supabase functions deploy invite-worker
+supabase functions deploy staff-link
 supabase functions deploy notify-worker
 supabase functions deploy agent-initiate-momo-payment
 supabase functions deploy check-momo-payment-status
@@ -207,7 +208,7 @@ Database → Webhooks → Create a new webhook:
 
 This single webhook covers every path that can change `assignedWorkerId` — manual assignment, a worker denying (which clears it, triggering no push), and the app's automatic next-order assignment — since they all just update this one table.
 
-`invite-worker` is called directly from the app (`sb.functions.invoke('invite-worker', ...)`) and needs no webhook.
+`invite-worker` is called directly from the app (`sb.functions.invoke('invite-worker', ...)`) and needs no webhook. With `link: true` (the owner only) it answers a one-time sign-in link for WhatsApp in place of an email. The link opens through `staff-link`, so deploy the two together; it lasts as long as Authentication → Email OTP expiry says.
 
 ## 5. MTN Mobile Money + Airtel Money (agent payments)
 

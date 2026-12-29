@@ -50,7 +50,8 @@ const names = fs.readdirSync(FN_DIR)
 // 22 with push-send (0120): the same, on every push_outbox insert.
 // 24 with the supplier pair: supplier-accounts (an admin's JWT) and
 // supplier-portal (no JWT; a PIN, then its own session token).
-t.check(names.length === 24, `all ${names.length} functions found`);
+// 25 with staff-link: a hire's one-time link, opened before they have a login.
+t.check(names.length === 25, `all ${names.length} functions found`);
 
 const open = [];   // no incoming Authorization — must be verify_jwt = false
 const closed = [];
