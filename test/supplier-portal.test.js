@@ -27,7 +27,7 @@ const t = createReporter('supplier portal');
 const portal = read('supabase/functions/supplier-portal/index.ts');
 const accounts = read('supabase/functions/supplier-accounts/index.ts');
 const clientPortal = read('supabase/functions/client-portal/index.ts');
-const page = read('supplier.html');
+const page = read('old/supplier.html');
 const index = read('index.html');
 // The Buyer app: the new one (src/core/buyer/supabase), since old/buyer.html went on 2026-12-24.
 const buyerRead = read('src/core/buyer/supabase/read.ts'), buyerWrite = read('src/core/buyer/supabase/write.ts'), buyerIndex = read('src/core/buyer/supabase/index.ts');

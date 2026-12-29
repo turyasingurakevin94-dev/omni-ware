@@ -60,7 +60,9 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const VAPID_PUBLIC_KEY = Deno.env.get("VAPID_PUBLIC_KEY") || "";
 const VAPID_PRIVATE_KEY = Deno.env.get("VAPID_PRIVATE_KEY") || "";
-const VAPID_SUBJECT = Deno.env.get("VAPID_SUBJECT") || "mailto:owner@omni-ware.app";
+// The live secret is a bare email address; web-push takes only a mailto: or an https: address.
+const vapidSubject = (Deno.env.get("VAPID_SUBJECT") || "owner@omni-ware.app").trim();
+const VAPID_SUBJECT = /^(mailto|https):/i.test(vapidSubject) ? vapidSubject : `mailto:${vapidSubject}`;
 const AGENT_NUDGE_SECRET = Deno.env.get("AGENT_NUDGE_SECRET") || "";
 // The same Firebase project as the worker app (notify-worker).
 const FIREBASE_SERVICE_ACCOUNT_JSON = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";

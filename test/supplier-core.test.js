@@ -1,4 +1,5 @@
 'use strict';
+// This test reads the built supplier.html (switched 2026-12-29).
 /*
  * The Supplier app's core (docs/spec/04-screens-supplier-data.md): the rules, the 10-second hold and the outbox, the
  * sample day against the canvas's own figures (docs/canvas/supplier-agent/tools/day.py), its pushes, and S2: nothing
@@ -218,7 +219,7 @@ const HOLD = 30;
     walk(path.join(ROOT, 'src/core/supplier')); walk(path.join(ROOT, 'src/apps/supplier'));
     eq(files.filter((f) => fs.readFileSync(f, 'utf8').split('\n').length > 500).map((f) => path.basename(f)), [], 'no Supplier file is over 500 lines');
     eq(files.filter((f) => f.endsWith('.css') && /font-size:\s*(?:[0-9]|1[01])px/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.basename(f)), [], 'no text under 12 px');
-    const page = read('next/supplier.html');
+    const page = read('supplier.html');
     t.check(!page.includes('Mukasa Hardware') && !page.includes('supabase-js'), 'the built page has no sample shop and loads no database client');
   }
   process.exit(t.done() ? 1 : 0);

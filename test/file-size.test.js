@@ -32,7 +32,6 @@ const CEILINGS = {
   'index.html': 181549,
   'agent.html': 17891,
   'client.html': 2551,
-  'supplier.html': 2163,
   'worker.html': 1696,
   'shared-worker.js': 2947,
   'sourcing-console.js': 2755,

@@ -17,7 +17,8 @@
  *                                            at the root: Sourcing is switched (docs/rebuild.md)
  *   node tools/build-app.js accounts         accounts.html, accounts-demo.js
  *                                            at the root: Accounts is switched (docs/rebuild.md)
- *   node tools/build-app.js supplier         next/supplier.html, supplier-demo.js, supplier-sw.js: tried in next/ until it switches
+ *   node tools/build-app.js supplier         supplier.html, supplier-demo.js, supplier-sw.js
+ *                                            at the root: the Supplier is switched (docs/rebuild.md)
  *   node tools/build-app.js owner            owner.html, owner-demo.js
  *   node tools/build-app.js sales --check    builds in memory; fails if any file differs or is over its budget
  *
@@ -92,10 +93,11 @@ const ROLES = {
   },
   // The new Supplier app (docs/canvas/supplier-agent/BUILD.md, docs/spec/04-screens-supplier-data.md): one page, no lazy
   // tabs; the demo on ?demo; its service worker shows and answers the shop's notifications, and caches nothing.
-  // Not switched: next/supplier.html. The root's supplier.html and supplier-sw.js are the old app's.
+  // Switched (docs/rebuild.md, 2026-12-29): built to the root; the old page and its worker are old/supplier.html and
+  // old/supplier-sw.js. vercel.json still answers next/supplier* with these files: the try-out page's link.
   supplier: {
     title: 'Supplier', theme: '#16203C', manifest: '/manifest-supplier.json', demo: 'src/core/supplier/demo/entry.ts', parts: null,
-    lazy: [], sw: 'src/apps/supplier/sw.ts', client: false, // it talks only to supplier-portal: no database client to load
+    lazy: [], sw: 'src/apps/supplier/sw.ts', dir: '', client: false, // it talks only to supplier-portal: no database client to load
   },
   // The new Owner app (docs/canvas/owner-agent/BUILD.md, docs/spec/04-screens-owner-data.md): one page, no lazy tabs; the
   // demo on ?demo.
