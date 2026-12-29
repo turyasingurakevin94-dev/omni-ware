@@ -10,9 +10,9 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { firstWord, orderNo, STAGE_WORD } from '../../../core/names.ts';
+import { firstWord, initials, orderNo, STAGE_WORD, tintFor } from '../../../core/names.ts';
 import { figuresOf, hm, inRow, personOf, shortTitle, span, timeOf, type Look } from '../../../core/owner/rules.ts';
-import type { Act, OwnerBooks } from '../../../core/owner/types.ts';
+import type { Act, OwnerBooks, Person } from '../../../core/owner/types.ts';
 import { doneWord, tells, willBe } from '../../../core/owner/words.ts';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
@@ -22,6 +22,8 @@ import { Face, Mark } from './glyph.tsx';
 import { Band, SaidBar, Tell } from './say.tsx';
 import './row.css';
 
+/** Somebody who has left the team keeps their letters: the clock is only for what the shop did by itself. */
+const faceOf = (a: Act, who: Person | null) => who || (a.who.role === 'auto' ? null : { initials: initials(a.who.name || '?'), tint: tintFor(a.who.name) });
 const scope = (id: string): string => 'act:' + id;
 /** The act the server has just put back, for looksWith. */
 export const justNow = (): string | null => { const w = went.value; return w && w.say.do === 'stepIn' ? w.say.actId : null; };
@@ -33,7 +35,7 @@ function LookRow(p: { a: Act; b: OwnerBooks; compact?: boolean }): JSX.Element {
   const who = a.who.role === 'auto' ? null : personOf(b, a.who.id), title = `${a.word} · ${shortTitle(a)}`, open = () => nav.push('log/act', { id: a.id });
   if (done) {
     const t = tells(b, done.say);
-    return <div class="own-look"><Face who={who} /><div class="heard"><b>{title}<Chip tone="good" icon="check">{done.words}</Chip></b><Tell tells={t} done two /></div></div>;
+    return <div class="own-look"><Face who={faceOf(a, who)} /><div class="heard"><b>{title}<Chip tone="good" icon="check">{done.words}</Chip></b><Tell tells={t} done two /></div></div>;
   }
   const value = x && x.say.do === 'stepIn' ? willBe(a, x.say.value) : '', short = (s: string) => (compact ? inRow(s) : s);
   const mid = x && x.state === 'kept' && a.now ? <WasNow was={short(a.now)} now={short(value)} size={13} /> : a.was && a.now ? <WasNow was={short(a.was)} now={short(a.now)} size={13} /> : a.ref.orderNo && !compact ? <span class="own-look-m mono">{`${a.ref.orderNo}${a.amount ? ` · ${money(a.amount)}` : ''}`}</span> : null;
@@ -42,7 +44,7 @@ function LookRow(p: { a: Act; b: OwnerBooks; compact?: boolean }): JSX.Element {
     : x && x.state === 'kept' ? <Pill icon="undo" onClick={() => undo(x.key)}>Undo</Pill>
     : x ? <Pill busy label="Sending" />
     : a.step === 'set' ? <Pill icon="undo" onClick={() => putBack(a)}>Put back</Pill> : <CallPill who={who} />;
-  return <div class={cx('own-look', compact && 'compact')}><Face who={who} /><button type="button" class="open" onClick={open}><b>{title}</b>{mid}{tag}</button>{act}</div>;
+  return <div class={cx('own-look', compact && 'compact')}><Face who={faceOf(a, who)} /><button type="button" class="open" onClick={open}><b>{title}</b>{mid}{tag}</button>{act}</div>;
 }
 /** Each act's row says what was said on it, so the frame does not. */
 function Claim(p: { id: string }): null { useClaim(scope(p.id)); return null; }
@@ -71,7 +73,7 @@ export function Thin(p: { act: Act; lead?: 'thing' | 'word' | 'why'; face?: bool
   const ref = a.ref.orderNo && <span class="mono">{a.ref.orderNo}</span>, note = a.note && !a.why ? a.note : null;
   return (
     <button type="button" class={cx('own-thin', p.lead === 'why' && 'why')} onClick={() => nav.push('log/act', { id: a.id })}>
-      <time class="mono">{timeOf(a)}</time>{p.face && <Face who={who} size={28} />}
+      <time class="mono">{timeOf(a)}</time>{p.face && <Face who={faceOf(a, who)} size={28} />}
       <span>
         <b>{p.lead === 'word' ? a.word : p.lead === 'why' ? `${a.word} · ${shortTitle(a)}` : a.title}</b>
         {p.lead === 'why' && a.why ? <Why>{a.why.words}</Why> : p.lead === 'word' ? <small>{name}{ref ? <> · {ref}</> : note ? ` · ${note}` : null}</small> : <small>{a.word}{ref ? <> · {ref}</> : null}</small>}

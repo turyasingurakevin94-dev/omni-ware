@@ -52,7 +52,8 @@ export function PickTiles(p: { label: string; items: PickItem[]; on: number | nu
   return <div class="own-picks" role="radiogroup" aria-label={p.label}>{p.items.map((x) => <button type="button" key={x.value} role="radio" aria-checked={x.value === p.on} onClick={() => p.onPick(x.value)}><b class="mono">{x.big}</b>{x.small && <small class="mono">{x.small}</small>}{x.tag && <em>{x.tag}</em>}</button>)}</div>;
 }
 
-export interface StepItem { who: Person | null; at: Ms; word: string; sub?: ComponentChildren; right?: ComponentChildren; good?: boolean }
+/** `who`: their face; null: the shop's own run. */
+export interface StepItem { who: Pick<Person, 'initials' | 'tint'> | null; at: Ms; word: string; sub?: ComponentChildren; right?: ComponentChildren; good?: boolean }
 export const Thread = (p: { steps: StepItem[] }): JSX.Element => <ol class="own-thread">{p.steps.map((s, i) => <li key={i} class={s.good ? 'good' : undefined}><Face who={s.who} size={36} /><div><b>{s.word}<time class="mono">{hm(s.at)}</time></b>{s.sub && <span>{s.sub}</span>}</div>{s.right && <em class="mono">{s.right}</em>}</li>)}</ol>;
 
 /**

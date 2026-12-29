@@ -29,7 +29,7 @@ export function Hero(p: { title: string; children?: ComponentChildren }): JSX.El
     <header class="own-hero">
       <div class="own-hello">
         <div><h1>{p.title}</h1><p>{dayLabel(now.value)}<Live /></p></div>
-        <button type="button" aria-label="You" onClick={() => nav.push('shell/you')}><Face who={me || { initials: '', tint: 'me' }} size={44} ring="navy" /></button>
+        <button type="button" aria-label="You" onClick={() => nav.push('today/you')}><Face who={me || { initials: '', tint: 'me' }} size={44} ring="navy" /></button>
       </div>
       {p.children}
     </header>
