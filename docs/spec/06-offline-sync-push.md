@@ -103,7 +103,7 @@ flowchart LR
 - **Written with the hand-off**, in the same transaction, so a push is never sent for a write that failed, nor lost for one that landed (0120).
 - **To whom**: one login (`to_user`), every login whose role holds a task (`to_task`), or a role (`to_role`); never the login that made the write; one per thing (a `dedupe` key).
 - **Sent** by `push-send`, through Firebase (FCM); each row claimed by one call (`ow_push_claim`), tried up to 5 times within a day.
-- **Other senders**, outside the outbox: `notify-worker` ("New order to prepare" to the packer, a webhook on `saved_quotes`), `notify-stock-count` (a finished stock take to every owner, admin and manager), `agent-nudge` (agents, web push and native), and the owner's digest at 19:00 (`ow_owner_digest`, pg_cron).
+- **Other senders**, outside the outbox: `notify-worker` ("New order to prepare" to the old Worker app, a webhook on `saved_quotes`; switched off by `0206`, the Store's `order.pick` is the one alert), `notify-stock-count` (a finished stock take to every owner, admin and manager), `agent-nudge` (agents, web push and native), and the owner's digest at 19:00 (`ow_owner_digest`, pg_cron).
 
 **Phones register** with Capacitor `PushNotifications` into `push_subscriptions`. Store asks only when the person turns Alerts on and has a staff row (5923, 2649); the others ask at start.
 
