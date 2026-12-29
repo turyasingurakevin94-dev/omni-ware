@@ -126,15 +126,19 @@ export interface PriceInput {
 }
 
 /**
- * The shop's price each, or null when there is none: no cost, or no rule (spec 02 Q4, "Price coming").
+ * The shop's price each, or null when there is none: no cost, or no rule (spec 02 Q4, "Price coming"),
+ * or a wholesale markup in shillings, which is a carton's, and no carton size to share it over (0198, 0200:
+ * the whole 10,000 went on one box, 21,000 for a box sold at 11,500; live, 29 Dec 2026).
  * sales.html:4367 quoteItemSellPrice + 4406 shopSellPrice + 4392 linePriceToConfirm.
  */
 export function shopPrice(i: PriceInput): number | null {
   if (!i.product || !(i.cost > 0)) return null;
   const fromStock = i.supplierId === '__stock__';
   const ruleAt = (k: Kind) => (fromStock ? stockMarkupRule(i.product as ProductRow, i.variantIdx, k, i.shopDefault) : markupRule(i.product as ProductRow, i.variantIdx, k, i.shopDefault));
-  const kind = sellSideFor(fromStock ? null : i.row, i.qty, i.packQty, ruleAt);
-  const s = applyRule(ruleAt(kind), i.cost, kind, i.packQty);
+  const row = fromStock ? null : i.row, pack = i.packQty > 0 ? i.packQty : (row && row.packQty) || 0;
+  const kind = sellSideFor(row, i.qty, pack, ruleAt), rule = ruleAt(kind);
+  if (rule && rule.type === 'fixed' && kind === 'wholesale' && !(pack > 0)) return null;
+  const s = applyRule(rule, i.cost, kind, pack);
   return s == null ? null : whole(s);
 }
 
