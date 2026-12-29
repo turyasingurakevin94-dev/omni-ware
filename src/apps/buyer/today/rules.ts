@@ -13,7 +13,7 @@
  */
 import { clock } from '../../../core/time.ts';
 import type { Member, Ms } from '../../../core/types.ts';
-import { askGroups, lineRefs, replyRows, tiles } from '../../../core/buyer/rules.ts';
+import { askGroups, lineRefs, replyRows, tiles, toExplain } from '../../../core/buyer/rules.ts';
 import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
 
 export function hm(ms: Ms): string {
@@ -82,5 +82,5 @@ export function tripReady(b: BuyerBooks, now: Ms): boolean {
 
 /** Nothing waits on Denis: nothing to ask, no late reply, nothing found to buy, no trip running. */
 export function calm(b: BuyerBooks, now: Ms): boolean {
-  return askGroups(b, now).length === 0 && !lineRefs(b).some((r) => r.state === 'notfound' || r.state === 'nosupplier') && !replyRows(b, now).some((g) => g.late) && tiles(b, now).found === 0 && !tripRunning(b);
+  return toExplain(b).length === 0 && askGroups(b, now).length === 0 && !lineRefs(b).some((r) => r.state === 'notfound' || r.state === 'nosupplier') && !replyRows(b, now).some((g) => g.late) && tiles(b, now).found === 0 && !tripRunning(b);
 }

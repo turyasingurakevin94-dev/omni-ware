@@ -41,6 +41,8 @@ const S = {
   mic: "<rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21'/>",
   grid: "<rect x='4' y='4' width='6.5' height='6.5' rx='1.5'/><rect x='13.5' y='4' width='6.5' height='6.5' rx='1.5'/><rect x='4' y='13.5' width='6.5' height='6.5' rx='1.5'/><rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.5'/>",
   close: "<path d='M6 6l12 12M18 6 6 18'/>",
+  /** ≠: two counts that differ (the Buyer's Musa counted less). */
+  differs: "<path d='M5 9h14M5 15h14M16 4 8 20'/>",
   back: "<path d='M15 6l-6 6 6 6'/>",
   'chevron-right': "<path d='m9 6 6 6-6 6'/>",
   'chevron-down': "<path d='m6 9 6 6 6-6'/>",

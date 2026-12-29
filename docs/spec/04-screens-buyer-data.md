@@ -251,6 +251,8 @@ Every order write goes through `changeOrder` → `rpc('ow_patch_order', {p_shop_
 
 ### 4d. Today and the shelf
 
+Needs you starts with the stops the Store counted otherwise (`toExplain`, new app, 29 Dec 2026): handed in within two days, the Buyer's reason not sent, the Manager not yet decided.
+
 | Function | Line | What it counts |
 |---|---|---|
 | `flowNow` | 5981 | `toAsk` (suppliers with an order not yet asked), `asked`, `runs` (`runsToGo`), `out` (live trips `open/assigned/collecting`), `back` (`collected`), `cash` (Σ runs). |

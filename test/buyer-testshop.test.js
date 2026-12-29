@@ -104,13 +104,13 @@ function seed() {
     /* the yard counts one less */
     const id = D.sql("select id from collection_trips where supplier_id = 'S04' and id like 'TRIP%'");
     D.sql(`begin; select set_config('request.jwt.claims', '{"sub":"a0000000-0000-0000-0000-000000000006","role":"authenticated"}', true); select receive_trip(shop_id, id, '[{"shop":9,"pack":1,"why":"short"}]'::jsonb) from collection_trips where id = '${id}'; commit`);
-    await home(); await tap(/^The trip/).catch(() => undefined);
-    // Known (29 Dec 2026, Kevin to choose): with a new trip planned, nothing on Today or the trip opens the handed-in one, so the sheet is out of reach.
-    if (await at(/Tell Ruth why/).count()) {
-      await tap(/Tell Ruth why/); await tap(/^Send to Ruth/, 2500);
-      const notes = D.rows("select status, payload from buyer_handoffs where kind = 'yard_note'");
-      check(notes.length === 1 && String(notes[0].payload.tripId) === id, 'yard: Ruth has why, once', notes);
-    } else console.log('  known yard: Tell Ruth why cannot be reached once a new trip is planned');
+    await home();
+    check(/Musa counted less/.test(await says()) && /10 ≠ 9/.test(await says()), 'yard: Today says Musa counted less, 10 ≠ 9, though a new trip is planned', (await says()).slice(0, 300));
+    await p.screenshot({ path: '/tmp/buyer-counted-less.png' });
+    await tap(/^Musa counted less/); await tap(/^Send to Ruth/, 3000);
+    const notes = D.rows("select status, payload from buyer_handoffs where kind = 'yard_note'").filter((x) => String(x.payload.tripId) === id);
+    check(notes.length === 1 && notes[0].status === 'open', 'yard: Ruth has why, once', notes);
+    check(!/Musa counted less/.test(await says()), 'yard: sent, the row is gone');
 
     /* suppliers */
     await home(); await tap(/^Suppliers$/);

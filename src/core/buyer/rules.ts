@@ -132,7 +132,7 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
  *
  *   To ask · Asked · Found · On the trip   suppliers (tiles)
  *   Checking                               orders still being checked (checking)
- *   Needs you                              jobs: a supplier to ask, a line with no supplier, a Not found line (jobs)
+ *   Needs you                              jobs: a count to explain, a supplier to ask, a line with no supplier, a Not found line (jobs)
  *   the red +                              stops on the plan; a held line is not a stop (planStops)
  *   a supplier's record                    asks over the last 30 days: said yes N of M; none at 0 of 0 (record)
  */
@@ -146,10 +146,20 @@ export function checking(b: BuyerBooks): BOrder[] {
   return b.orders.filter((o) => o.status === 'draft' && !readyForBuying(o) && buysFor(o)).sort((x, y) => x.placedAt - y.placedAt);
 }
 
-/** Needs you: one job per row Today draws — each supplier to ask, each line with no supplier, each Not found line. */
+/**
+ * Needs you: the stops the Store counted otherwise, waiting for the Buyer's reason (Tell Ruth why), whatever trip
+ * the trip tab shows now. Sent, or taken by the Manager: gone.
+ */
+export function toExplain(b: BuyerBooks): NonNullable<BuyerBooks['differs']> {
+  if (b.differs) return b.differs;
+  const t = handedInTrip(b);
+  return t ? checkDiffers(t).filter((s) => checkStep(s.check) === 'differs').map((stop) => ({ stop, backAt: t.handedInAt })) : [];
+}
+
+/** Needs you: one job per row Today draws — each count to explain, each supplier to ask, each line with no supplier, each Not found line. */
 export function jobs(b: BuyerBooks, now: Ms): number {
   const refs = lineRefs(b);
-  return askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
+  return toExplain(b).length + askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
 }
 
 /**
