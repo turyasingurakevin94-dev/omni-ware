@@ -18,7 +18,7 @@ function scope(tab) {
   const said = [], polls = [], timers = [];
   const s = compileScope([
     extractDeclaration(src, 'REPORT_TABS', 'index.html'), extractDeclaration(src, 'BOOKS_KEYS', 'index.html'),
-    extractFunction(src, 'reportOnlyTab', 'index.html'), extractFunction(src, 'reportOnlyHolds', 'index.html'),
+    extractFunction(src, 'reportOnlyTab', 'index.html'), extractDeclaration(src, 'reportHoldReading', 'index.html'), extractFunction(src, 'reportOnlyHolds', 'index.html'),
     `var currentActiveTab = ${JSON.stringify(tab)};`,
     'function __go(tab){ currentActiveTab = tab; } function __reading(){ return reportHoldReading; } function __tabs(){ return Object.keys(REPORT_TABS); } function __keys(){ return BOOKS_KEYS.slice(); }',
   ], { toast: (m) => said.push(m), setTimeout: (f) => { timers.push(f); return 0; }, pollForUpdatesNow: (o) => { polls.push(o); return Promise.resolve(); }, Promise },
@@ -55,6 +55,12 @@ const ops = (...keys) => keys.map((key) => ({ key, run() {}, commit() {} }));
   t.check(x.s.reportOnlyHolds(o) === false && o.length === 2, 'and a photo\'s fingerprint, hashed in the background');
   o = ops();
   t.check(x.s.reportOnlyHolds(o) === false && x.said.length === 0, 'nothing to save: nothing said');
+
+  /* ---- the doors taken off the screen ---- */
+  const acts = extractDeclaration(src, 'REPORT_ACTIONS', 'index.html');
+  for (const sel of ['#c_add_btn', '.deb-receive', '#inv_count_btn', '#inv_receive_btn']) t.check(acts.includes(sel), `${sel} is taken off its report screen`);
+  t.check(/st\.textContent = REPORT_ACTIONS\.join\(','\) \+ '\{display:none !important;\}';/.test(extractFunction(src, 'hideReportActions', 'index.html')) && /\n  hideReportActions\(\);\n/.test(src), 'by one rule, set at start, so a redraw cannot bring one back');
+  for (const id of ['c_add_btn', 'inv_count_btn', 'inv_receive_btn']) t.check(new RegExp(`id="${id}"`).test(src), `${id} is still what the screen draws`);
 
   /* ---- where it sits ---- */
   const sync = extractFunction(src, 'syncDataToServer', 'index.html');
