@@ -654,7 +654,12 @@ with m(no, migration, kind, name, col) as (values
   ('0197', '0197_accounts_money', 'column', 'cash_days', 'reopened_at'),
   ('0197', '0197_accounts_money', 'column', 'statements_sent', 'sent_by'),
   ('0197', '0197_accounts_money', 'column', 'payment_asks', 'outcome'),
-  ('0197', '0197_accounts_money', 'column', 'payment_asks', 'answer')
+  ('0197', '0197_accounts_money', 'column', 'payment_asks', 'answer'),
+  ('0198', '0198_the_markup_sets_the_price', 'function', 'ow_shop_price_known', ''),
+  ('0198', '0198_the_markup_sets_the_price', 'function', 'saved_quotes_shop_price', ''),
+  ('0198', '0198_the_markup_sets_the_price', 'function', 'saved_quotes_push_shop_price', ''),
+  ('0198', '0198_the_markup_sets_the_price', 'trigger', 'saved_quotes_ow_b_shop_price', ''),
+  ('0198', '0198_the_markup_sets_the_price', 'trigger', 'saved_quotes_ow_push_shop_price', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

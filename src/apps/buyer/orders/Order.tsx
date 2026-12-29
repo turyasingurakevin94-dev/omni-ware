@@ -87,13 +87,13 @@ function RuthFold(p: { x: LineView; who: { name: string; initials: string } }): 
   );
 }
 
-/** Price coming · Ruth prices it (BUY-08): the line has no selling price; the Manager prices it, nothing for the Buyer. */
-function ComingFold(p: { who: Member | null }): JSX.Element {
+/** Price coming (BUY-08): with no cost yet the shop's markup may price it (0198); with one, it is the Manager's to price. */
+function ComingFold(p: { who: Member | null; cost: number }): JSX.Element {
   const name = p.who ? firstWord(p.who.name) : 'The Manager';
   return (
     <div class="ow-b-orders-coming">
-      {p.who && <span aria-hidden="true" class="av">{p.who.initials}</span>}
-      <span>{`Price coming · ${name} prices it`}</span>
+      {p.who && p.cost > 0 && <span aria-hidden="true" class="av">{p.who.initials}</span>}
+      <span>{p.cost > 0 ? `Price coming · ${name} prices it` : 'Price coming'}</span>
     </div>
   );
 }
@@ -155,7 +155,7 @@ export function OrderScreen({ params }: { params: Params }): JSX.Element {
         <div key={x.line.key} class={'ow-b-orders-lwrap' + (x.state === 'removed' ? ' off' : '')}>
           <LineRow x={x} stopped={stopped && x.state !== 'removed'} onNotFound={() => openNotFound(o.id, x.line.key)} />
           {!stopped && x.state === 'priceup' && ruth && <RuthFold x={x} who={ruth} />}
-          {!stopped && x.state !== 'removed' && priceComing(x.line) && <ComingFold who={ruth} />}
+          {!stopped && x.state !== 'removed' && priceComing(x.line) && <ComingFold who={ruth} cost={x.line.cost} />}
           <div class="ow-b-orders-lfoot">
             <Sees who={seller} ink={stopped ? 'var(--bad)' : hold ? HOLD_INK : INK[x.state]}>{lineSees(o, x.state)}</Sees>
           </div>

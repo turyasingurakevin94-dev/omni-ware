@@ -1,7 +1,7 @@
 /*
  * Today (route `today`; docs/canvas/manager/Today.dc.html p1 "TODAY · 09:40"): the navy hero
  * (the month's sales invoiced against the shop's goal, ahead or behind the pace), the four
- * "On the move" tiles, Needs you (Needs.tsx) and Watch. The shell draws the bar, the red + and
+ * "On the move" tiles, what waits on the Manager (Needs.tsx) and Watch. The shell draws the bar, the red + and
  * the amber "No signal" bar.
  */
 import type { JSX } from 'preact';
@@ -86,12 +86,14 @@ function Watch(p: { b: ManagerBooks; at: number }): JSX.Element | null {
         <span class="t">Watch</span>
         <b>{tiles.length}</b>
       </div>
-      <div class={'mg-today-watch' + (tiles.length === 1 ? ' one' : '')} style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+      <div class="mg-today-needs">
         {tiles.map((t) => (
-          <div key={t.key} class="mg-today-wt">
-            <span class="h"><Avatar initials={t.staff.initials} tint={t.staff.tint === 'me' ? 'n' : t.staff.tint} size={18} /><b>{t.figure}{tiles.length === 1 && t.key === 'stuck' ? ' over its limit' : ''}</b></span>
-            <span class="x">{t.what}</span>
-            <button type="button" aria-label={t.label} onClick={() => nav.push('team/nudge', t.order != null ? { staff: t.staff.id, order: t.order } : { staff: t.staff.id })}>Nudge</button>
+          <div key={t.key} class="mg-today-wrow">
+            <div class="mg-today-row">
+              <Avatar initials={t.staff.initials} tint={t.staff.tint === 'me' ? 'n' : t.staff.tint} size={34} />
+              <span class="mg-today-rb"><span class="t">{t.what}</span><span class="s">{t.sub}</span></span>
+              <button type="button" class="mg-today-nudge" aria-label={t.label} onClick={() => nav.push('team/nudge', t.order != null ? { staff: t.staff.id, order: t.order } : { staff: t.staff.id })}><span>Nudge</span></button>
+            </div>
           </div>
         ))}
       </div>

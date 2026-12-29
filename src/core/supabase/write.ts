@@ -116,7 +116,11 @@ export async function markPriceTold(sb: Sb, s: Session, orderId: number, now: nu
   const cur = await ok<Row>(sb.from('saved_quotes').select('payload').eq('shop_id', s.shopId).eq('id', orderId).maybeSingle());
   if (!cur) throw dataError('refused', 'That order is not on the server');
   const at = new Date(now).toISOString();
-  const items = ((cur.payload || {}).items || []).map((it: Row) => (it.priceReview && it.priceReview.state === 'changed' && !(Date.parse(it.priceToldAt || '') >= Date.parse(String(it.priceReview.at)) || Number(it.priceToldAt) >= Number(it.priceReview.at)) ? { ...it, priceToldAt: at } : it));
+  const items = ((cur.payload || {}).items || []).map((it: Row) => {
+    // The Manager's new price, else the one the shop's markup set (0198).
+    const r = it.priceReview && it.priceReview.state ? it.priceReview : it.shopPriced ? { state: 'changed', at: it.shopPriced.at } : null;
+    return r && r.state === 'changed' && !(Date.parse(it.priceToldAt || '') >= Date.parse(String(r.at)) || Number(it.priceToldAt) >= Number(r.at)) ? { ...it, priceToldAt: at } : it;
+  });
   await patchOrder(sb, s, orderId, { items });
 }
 

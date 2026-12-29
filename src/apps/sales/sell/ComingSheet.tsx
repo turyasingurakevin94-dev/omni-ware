@@ -1,7 +1,7 @@
 /*
  * SL21 · an item with no selling price yet ("Price coming"): it still goes
- * on the order. Who brings the price, as faces on a path (Moses finds the
- * cost, Ruth sets the price at Checking, the customer hears it from you),
+ * on the order. Who brings the price, as faces on a path (Denis finds the
+ * cost; the shop's markup prices it then (0198), Ruth when it cannot; the customer hears it from you),
  * what is priced so far, how many. With the cost already known, the first face is not there. Spec 04 Q10: that order, the default.
  */
 import type { JSX } from 'preact';
@@ -16,7 +16,7 @@ import { Stepper } from '../../../ui/Stepper.tsx';
 import { books } from '../shell/store.ts';
 import { first, lastQty } from './insights.ts';
 import { add, cur, itemOf, query, setQty, sums } from './model.ts';
-import { manager, sourcing } from './people.ts';
+import { buyer, manager } from './people.ts';
 import './coming.css';
 
 export function ComingSheet(p: { itemId: string; variantIdx: number | null; lineId: number | null; qty?: number }): JSX.Element | null {
@@ -24,7 +24,7 @@ export function ComingSheet(p: { itemId: string; variantIdx: number | null; line
   const line = x && p.lineId != null ? x.lines.find((l) => l.lineId === p.lineId) : null;
   const [n, setN] = useState(() => (line ? line.qty : p.qty || (b && x && x.customerId ? lastQty(b, x.customerId, p.itemId) : null) || 1));
   if (!b || !x || !it) return null;
-  const c = x.customerId ? b.customers.find((y) => y.id === x.customerId) : null, s = sums.value, ml = sourcing(b), rn = manager(b);
+  const c = x.customerId ? b.customers.find((y) => y.id === x.customerId) : null, s = sums.value, ml = buyer(b), rn = manager(b);
   const short = it.name.split(' · ')[0], word = short.split(' ').slice(-1)[0].toLowerCase();
   // The cost is known and only the shop's price is missing: nobody has a cost to find, it goes straight to the Manager.
   const known = !!it.cost, so = s ? s.cash : 0;
@@ -47,7 +47,7 @@ export function ComingSheet(p: { itemId: string; variantIdx: number | null; line
         <div class="sl-path-r">
           <span aria-hidden="true" class="sl-path-line" />
           {!known && <div class="sl-path-s">{face(ml, true)}<span>{ml.first}</span><span class="now">finds the cost</span></div>}
-          <div class="sl-path-s">{face(rn, known)}<span>{rn.first}</span><span class={known ? 'now' : undefined}>sets the price at Checking</span></div>
+          <div class="sl-path-s">{face(rn, known)}<span>{rn.first}</span><span class={known ? 'now' : undefined}>{known ? 'sets the price' : 'prices it if needed'}</span></div>
           {c && <div class="sl-path-s">{face(c, false)}<span>{first(c.name)}</span><span>hears it from you</span></div>}
         </div>
       </div>

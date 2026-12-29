@@ -76,7 +76,7 @@ function NotFoundSheet(p: { orderId: number; lineKey: string }): JSX.Element {
     if (!alt) return;
     const was = { sid: l.supplierId, cost: l.cost }, to = alt.supplier, price = alt.price ? alt.price.price : 0;
     // The one Ask's rule (shell/ask.ts): WhatsApp opens inside the tap, before the writes; no WhatsApp: the call sheet after.
-    if (to.whatsapp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price }], shopName()));
+    if (to.whatsapp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price, unit: size.unit }], shopName()));
     setBusy('other');
     try {
       const r1 = await act('otherSupplier', o.id, l.key, to.id, price);

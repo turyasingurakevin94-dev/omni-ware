@@ -73,7 +73,8 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     const missing = j.trips.flatMap((t) => t.lines.filter((l) => l.notFound)).length;
     const orders = new Set(lines.map((l) => l.orderId).filter((x) => x != null));
     const since = j.at ?? now, ride = j.kind === 'ride';
-    const tiles: JobTile[] = lines.map((l) => ({ aisle: aisleOf(b, l.key) || 'other', text: `${l.qty} ${unitsOf(l.qty, l.unit)}`, sub: l.orderId != null ? orderNo(l.orderId) : 'shelf' }));
+    // The check-in is blind (spec §4.6): the card says what to count, never how many were bought.
+    const tiles: JobTile[] = lines.map((l) => ({ aisle: aisleOf(b, l.key) || 'other', text: shortItem(l.name), name: true, sub: l.orderId != null ? orderNo(l.orderId) : 'shelf' }));
     if (ride) {
       const oid = lines[0]?.orderId, ord = oid != null ? b.orders.find((x) => x.id === oid) : null;
       const l0 = lines[0];
@@ -87,7 +88,7 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
       tag: ride ? { tone: 'amber', icon: 'send', text: `${rn} sent you · ${howLong(since, now)}` }
         : j.kind === 'coming' ? { tone: 'glass', icon: 'clock', text: `About ${clock(since)}` }
           : { tone: 'amber', icon: 'clock', text: `${supplier ? 'At the gate' : 'Back at the yard'} · ${howLong(since, now)}` },
-      from: { face, text: `From ${rn} · ${clock(ride ? t0.assignedAt ?? since : since)}` },
+      from: { face, text: ride ? `From ${rn} · ${clock(t0.assignedAt ?? since)}` : `From ${rn}` },
       ring: { tone: 'amber', fill: Math.min(1, (now - since) / 9e5), face },
       name: ride ? t0.supplierName : supplier ? `${t0.supplierName} · delivery` : `${rn}'s trip`,
       big: counted(lines.length, 'line'), bigTone: 'amber',

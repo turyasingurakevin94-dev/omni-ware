@@ -18,7 +18,7 @@ Tested 28 Dec 2026, 22:50–23:08 Kampala, on the live page (`accounts.html`, bu
 | Open the day again | the gap reversed by its own line |
 | No signal: an expense kept on the phone, then signal back | sent once, by itself |
 
-## Fixed, on the branch `claude/accounts-round-1-fixes` (not live yet)
+## Fixed, on the branch `claude/accounts-round-1-fixes`, live 29 Dec 2026
 
 | ID | What was built |
 |---|---|

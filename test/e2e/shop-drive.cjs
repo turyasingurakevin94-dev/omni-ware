@@ -23,7 +23,17 @@ async function phone(o = {}) {
 
 const rowOf = (k, words) => k.p.locator('.mg-today-rowwrap', { hasText: words }).first();
 
+/** Today folds what can wait and shows five stopped orders (28 Dec 2026): both lists opened, once per open. Not counted in k.taps: one tap opens all of them. */
+async function openLists(k) {
+  for (const sel of ['.mg-today-more[aria-expanded="false"]', '.mg-today-fold[aria-expanded="false"]']) {
+    const x = k.p.locator(sel);
+    if (await x.count()) { await x.first().click(); await k.p.waitForTimeout(150); }
+  }
+}
+
 async function waitRow(k, words, ms = 8000) {
+  await k.p.locator('.mg-today-row, .mg-today-empty').first().waitFor({ state: 'visible', timeout: ms }).catch(() => {});
+  await openLists(k);
   await rowOf(k, words).waitFor({ state: 'visible', timeout: ms });
   return rowOf(k, words);
 }
@@ -100,4 +110,4 @@ async function closeSheet(k) {
 /** Every word on the page (sheets and bars too). */
 const all = (k) => k.p.evaluate(() => document.body.innerText);
 
-module.exports = { UNDO_MS, SENT_MS, phone, rowOf, waitRow, pillSays, pill, openRow, sheetName, slide, dockTap, pick, closeSheet, all };
+module.exports = { UNDO_MS, SENT_MS, phone, rowOf, openLists, waitRow, pillSays, pill, openRow, sheetName, slide, dockTap, pick, closeSheet, all };
