@@ -1,5 +1,7 @@
 # Supplier app goal — redesign in the Agent app's language, in step with the shop apps on the other side
 
+> **Goal met.** The new app replaced the old one on 29 Dec 2026 (`docs/rebuild.md`, Retire list). This file is now its history. What is still open for Kevin is in one list: `docs/review-2026-12-29.md`, Appendix H.
+
 Set by Kevin on 28 Dec 2026. Every session that works on the Supplier app (supplier.html) reads this first and works toward it.
 
 ## Goal

@@ -44,17 +44,17 @@ is clearly better.** Kevin set this goal on 2026-10-28.
 
 - [x] **0. Guardrails.** This file, CLAUDE.md pointing at it, the size guard,
       the baseline below.
-- [ ] **1. The spec** (`docs/spec/`). 01 and 02 decided 2026-10-28. From the existing system: the order's
+- [ ] **1. The spec** (`docs/spec/`). Left (checked 29 Dec 2026): chapter 08, "What we leave behind"; chapter 03 is `docs/decision-rights.md` unless Kevin wants more. 01 and 02 decided 2026-10-28. From the existing system: the order's
       journey, money, roles, screens, data, offline and pushes. Kevin reviews
       each chapter.
 - [x] **2. The stack.** One page in the spec (chapter 07); Kevin approves.
       Decided 2026-10-28 (`docs/spec/07-stack.md`): TypeScript, Preact with
       signals, esbuild (not Vite), one built page per role committed as today,
       each new app tried at `/next/<role>.html` first; Supabase and Capacitor stay.
-- [ ] **3. The shared core.** Money (one rule each, Kevin's answers below),
+- [x] **3. The shared core.** Done (checked 29 Dec 2026): `src/core`, `src/ui`, `src/native`, used by all eight apps. Money (one rule each, Kevin's answers below),
       data and offline sync, log in, the screen parts. The old money tests are
       ported as its checks.
-- [ ] **4. Role apps, one at a time**, to the approved canvases: **Sales first**
+- [x] **4. Role apps.** Done (checked 29 Dec 2026): all eight are built from `src/` and switched (the Retire list below): Sales, Store, Buyer, Manager, Accounts, Sourcing, Supplier, Owner. As planned: one at a time, to the approved canvases: **Sales first**
       (Kevin, 2026-10-29: the Sales canvas in the agent app's language,
       `docs/canvas/sales-agent/`), then Store, Buyer, Manager, Accounts. Each is tried on a preview link,
       then its role switches over; the old app stays one release as fallback.
@@ -388,3 +388,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2026-12-29** — Review step 4 merged to main (Kevin: "yes"), PR 49, and **0205 is on live** (applied through Supabase as `0205_nobody_waits_unseen`). Its own check says true, and `saved_quotes_ow_push` on live is word for word the one tested.
 - **2026-12-29** — **Review step 10: no lost taps** (Kevin: "go ahead"), on `claude/no-lost-taps`, not live. Store and Manager send kept writes as Sales does (per order, every 30 s while something waits, when the app comes back; a stuck write is marked "Not sent"): `src/core/store/scope.ts`, `src/core/manager/scope.ts`, the two shells. The outbox never writes an empty list over a kept list it could not read, and `storageOk()` says when what is kept is not safely on the phone (`src/core/outbox.ts`). Accounts shows a failed read as failed, never as "none" (`notThere`, `src/core/accounts/supabase/read.ts`). Spec 06 §7c; `test/no-lost-taps.test.js`. No database change, no screen change. Left, each needing a database change or a drawing: the Buyer's "paid at this stop" kept on the server; the owner's log line written with the decision; a message on screen when the phone cannot keep a tap.
 - **2026-12-29** — Review step 10 merged to main (Kevin: "yes"), PR 51. **Step 11: tests you can trust**, on `claude/tests-you-can-trust`. The GitHub check now starts a Postgres and names it in `OW_PG`, so the 67 test files with a database half really run there; `OW_PG_REQUIRED=1` makes a skipped one a failed run, and `OW_TEST_JOBS=4` runs files side by side (`test/run-all.js`, `.github/workflows/test.yml`). `debt-lines-name-bill-db` now makes its own database like the rest. `test/ci-database.test.js` holds it. Measured here with a database and the browser tests: 576 files in 614 s, four at a time (18 min one after another, with the database half skipped). Not done: the browser tests still skip on GitHub (no Playwright there); the old-page tests go with the old pages (step 5).
+- **2026-12-29** — Review step 11 merged to main (Kevin: "yes and continue"), PR 52. **Step 12, the documents half**, on `claude/papers-up-to-date`: the phases above ticked as they stand (3 and 4 done; 1 lacks chapter 08); `docs/spec/README.md` links the Manager's chapters and counts the open questions again (Sales 19, Accounts 7); `docs/decision-rights.md` names all nine apps and drops the buyer.html line that no longer contradicts it; each `GOAL.md` says its goal is met and when; the review itself is in the repo, `docs/review-2026-12-29.md`. Not touched: CLAUDE.md (its stale lines are put to Kevin first), the four rights Kevin removed in December (they need a migration with the rows), branches and pictures (deleting waits for his word).

@@ -1,5 +1,7 @@
 # Goal: the Store app in the agent app's language
 
+> **Goal met.** The new app replaced the old one on 12 Nov 2026 (`docs/rebuild.md`, Retire list). This file is now its history. What is still open for Kevin is in one list: `docs/review-2026-12-29.md`, Appendix H.
+
 Kevin's goal (set 11 Nov 2026): redesign the Store app (`store.html`) in the Agent app's design language (`agent.html`), rethink its workflow from first principles, and keep it in step with every app that hands work to the Store or takes work from it. **Design only: no code until Kevin approves the canvas.**
 
 **The canvas: "Store — in the agent app's language", https://claude.ai/artifact/8oCrpUTjvjLGqQT4V8rESr** (source: `docs/canvas/store-agent/`). Page "Integration & flow" opens first; then one page per area. Each board's title carries its independent score beside its Agent screen's.
