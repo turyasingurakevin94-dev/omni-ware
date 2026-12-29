@@ -14,6 +14,7 @@
     "build:sourcing": "node tools/build-app.js sourcing",
     "build:accounts": "node tools/build-app.js accounts",
     "build:supplier": "node tools/build-app.js supplier",
+    "build:owner": "node tools/build-app.js owner",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "e2e:sales": "node test/e2e/sales-flows.cjs",
     "e2e:sales:room": "node test/e2e/sales-room.cjs",

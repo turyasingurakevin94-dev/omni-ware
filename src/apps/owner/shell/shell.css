@@ -1,0 +1,26 @@
+/* The Owner's frame: the bar of three (kit.py tabbar), a sheet over the page, what was said, the first load, the placeholders. */
+.ow-frame.own { --tabbar-h: 72px; box-sizing: border-box; }
+.own button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+.own-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; max-width: var(--frame-w, 480px); margin: 0 auto; height: calc(var(--tabbar-h) + var(--app-bottom)); box-sizing: border-box; padding: 4px 8px 0; background: #FFFFFF; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; }
+.own-tabs button { height: 60px; padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: 12px; font-weight: 600; white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.own-tabs button[aria-current] { color: var(--navy); font-weight: 700; }
+.own-tabs button:active { color: var(--navy); }
+/* A sheet covers the whole screen and scrolls by itself; its dock (parts/step.tsx) is fixed over it. */
+.own-over { position: fixed; inset: var(--app-top) 0 0; z-index: 30; max-width: var(--frame-w, 480px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; background: var(--ground); }
+.own-over > * { box-sizing: border-box; min-height: 100%; padding-bottom: calc(var(--dock-h, var(--app-bottom)) + 16px); }
+.own [tabindex='-1']:focus { outline: none; }
+.own-said { position: fixed; left: 12px; right: 12px; bottom: calc(var(--dock-h, var(--app-bottom)) + 12px); z-index: 40; max-width: 456px; margin: 0 auto; }
+.own.with-bar > .own-said { bottom: calc(var(--tabbar-h) + var(--app-bottom) + 12px); z-index: 19; }
+.own:has(> .ow-toast-b, > .ow-toast-error) > .own-said { visibility: hidden; }
+.own > :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--dock-h, var(--app-bottom)) + 12px) !important; }
+.own.with-bar > :is(.ow-toast-b, .ow-toast-error) { bottom: calc(var(--tabbar-h) + var(--app-bottom) + 12px) !important; }
+.own-loading { min-height: 100dvh; }
+.own-loading header { background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 28px 20px 26px; display: flex; flex-direction: column; gap: 4px; }
+.own-loading small { font-size: 13px; font-weight: 600; color: var(--on-navy); }
+.own-loading b { font-size: 24px; font-weight: 700; }
+.own-loading span { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--on-navy); }
+.own-ph .ow-todo { min-height: calc(100dvh - var(--app-top) - var(--tabbar-h)); }
+.own-you { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.own-you-row { min-height: 44px; display: flex; align-items: center; gap: 10px; }
+.own-you-row b { flex: 1; font-size: 15px; font-weight: 700; }
+.own-you-row span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-soft); }

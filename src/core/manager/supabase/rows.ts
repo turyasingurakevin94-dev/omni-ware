@@ -12,6 +12,7 @@ import { initials, invoiceNo, orderNo, personName, phone9, tintFor } from '../..
 import { owingOf, type Owing } from '../../owing.ts';
 import type { Row } from '../../supabase/client.ts';
 import { customerOf, orderOf, paymentAskOf, priceBookOf, settingsOf, type PriceBook } from '../../supabase/rows.ts';
+import { goalRow, soldSince } from '../../supabase/sold.ts';
 import { dayOf } from '../../time.ts';
 import type { Customer, Order, ShopSettings } from '../../types.ts';
 import type { Cust, Day, Done, ManagerBooks, MLine, MOrder, Ms, Person, Shop, Stage, TeamRole, UGX } from '../types.ts';
@@ -182,21 +183,10 @@ const ROLES: TeamRole[] = ['sales', 'buyer', 'store', 'accounts', 'sourcing', 'a
 const teamRole = (r: unknown): TeamRole => (r === 'admin' ? 'owner' : r === 'staff' ? 'store' : ROLES.includes(r as TeamRole) ? (r as TeamRole) : 'store');
 
 /** The newest open sales goal naming this login and covering today (manager_notes kind 'target'). */
-function goalOf(x: Ctx, who: string): Row | null {
-  const ISO = /^\d{4}-\d{2}-\d{2}$/;
-  return x.raw.targets.filter((r) => {
-    const b: Row = r.body || {};
-    return r.status === 'open' && String(b.who || '') === who && (b.metric || 'sales') === 'sales' && num(b.aim) > 0 && ISO.test(String(b.from || '')) && ISO.test(String(b.to || '')) && b.from <= x.today && x.today <= b.to;
-  }).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))[0] || null;
-}
+const goalOf = (x: Ctx, who: string): Row | null => goalRow(x.raw.targets, who, x.today);
 
-/** Invoiced this month (not voided, not a test), as Sales totals an order. */
-/** Kevin, 24 Dec 2026: Sales invoiced is net of credit notes. This order's notes raised this month (payload.creditNotes, 0122). */
-const notedThisMonth = (x: Ctx, q: Q): number => (Array.isArray(q.creditNotes) ? q.creditNotes : [])
-  .filter((n: Row) => !q.qa && String(n.date || '').slice(0, 10) >= x.month).reduce((s: number, n: Row) => s + whole(n.amount), 0);
-/** What an order adds to this month's Sales invoiced: its bill if billed this month, less its credit notes this month. */
-const soldThisMonth = (x: Ctx, q: Q): number => (billedThisMonth(x, q) ? orderTotal(x.o.get(Number(q.id)) as Order) : 0) - (q.voided ? 0 : notedThisMonth(x, q));
-const billedThisMonth = (x: Ctx, q: Q): boolean => !!q.invoiced && !q.voided && !q.qa && dayOf(ms(q.invoicedTs) || ms(q.invoicedAt) || ms(q.date) || 0) >= x.month;
+/** What an order adds to this month's Sales invoiced (src/core/supabase/sold.ts, the Owner's ring reads the same). */
+const soldThisMonth = (x: Ctx, q: Q): number => soldSince(q, () => orderTotal(x.o.get(Number(q.id)) as Order), x.month);
 
 export function teamOf(x: Ctx): Person[] {
   const members = new Map(x.raw.members.map((m) => [String(m.user_id), m]));
