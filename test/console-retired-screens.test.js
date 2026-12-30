@@ -20,9 +20,10 @@ const s = compileScope([
   'function __tabs(){ return Object.assign({}, RETIRED_TABS); }',
 ], {}, ['tabRetired', '__tabs']);
 const tabs = s.__tabs();
-t.check(JSON.stringify(Object.keys(tabs).sort()) === JSON.stringify(['cashbook', 'consignment', 'prices', 'products', 'quote', 'sourcing', 'suppliers', 'worker']), `eight screens are retired (${Object.keys(tabs).join(', ')})`);
-t.check(tabs.quote === 'Sales' && tabs.cashbook === 'Accounts' && tabs.consignment === 'Accounts' && tabs.worker === 'Store' && ['sourcing', 'suppliers', 'products', 'prices'].every((k) => tabs[k] === 'Sourcing'), 'each names the app that does the job now');
-for (const keep of ['dashboard', 'payroll', 'assets', 'staff', 'statements', 'manager', 'forecasts', 'presets']) t.check(!s.tabRetired(keep), `${keep} stays`);
+t.check(JSON.stringify(Object.keys(tabs).sort()) === JSON.stringify(['cashbook', 'consignment', 'prices', 'quote', 'sourcing', 'suppliers', 'worker']), `seven screens are retired (${Object.keys(tabs).join(', ')})`);
+t.check(tabs.quote === 'Sales' && tabs.cashbook === 'Accounts' && tabs.consignment === 'Accounts' && tabs.worker === 'Store' && ['sourcing', 'suppliers', 'prices'].every((k) => tabs[k] === 'Sourcing'), 'each names the app that does the job now');
+// Products came back on 30 Dec 2026 (Kevin): a new shop's starting catalogue is loaded there in bulk.
+for (const keep of ['products', 'dashboard', 'payroll', 'assets', 'staff', 'statements', 'manager', 'forecasts', 'presets']) t.check(!s.tabRetired(keep), `${keep} stays`);
 t.check(!s.tabRetired('toString') && !s.tabRetired('constructor'), 'a tab is retired only by name, never by accident');
 // Every retired screen still has its section, so nothing that draws into it throws.
 for (const k of Object.keys(tabs)) t.check(new RegExp(`<section[^>]*id="tab-${k}"`).test(src), `tab-${k} is still in the page (switched off, not deleted)`);
