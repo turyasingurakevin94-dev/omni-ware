@@ -127,7 +127,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
   );
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
-    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : `${name} · ${counted(chosen.length, 'supplier')}`;
+    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : like.length ? `${name} · ${counted(chosen.length, 'supplier')}` : name;
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }
     : { label: phase.k === 'error' ? WORD.retry : kind === 'join' ? WORD.askFor : WORD.startAsk, icon: 'plus' as const, on: start };
@@ -204,14 +204,14 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
               <span class="mono">UGX</span>
             </label>
           )}
-          <Head title="Who sells like it" n={like.length} />
-          {like.length ? like.map((sid) => {
+          {like.length > 0 && <Head title="Who sells like it" n={like.length} />}
+          {like.map((sid) => {
             const s = b.suppliers.find((x) => x.id === sid);
             if (!s) return null;
             const on = chosen.includes(sid);
             return <Pick key={sid} lead={<Tile letters={letters(s.name)} />} title={s.name} sub={likeWhy(b, sid, name)} selected={on}
               on={() => setPicked({ ...picked, [sid]: !on })} label={`${s.name}${on ? ', selected' : ''}`} />;
-          }) : <Pick dashed lead={<Tile icon="search" />} title="Nobody yet" aside={<span class="ow-s-capture-aside mono">pick one on Today</span>} />}
+          })}
         </>
       )}
     </CaptureSheet>
