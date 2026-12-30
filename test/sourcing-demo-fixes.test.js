@@ -65,7 +65,12 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check(await p.evaluate(() => { const f = [...document.querySelectorAll('.ow-s-today-fold > span:first-child')]; return f.length === 2 && f.every((e) => e.scrollWidth <= e.clientWidth + 1); }), 'Waiting on others is not cut at 360 px');
     await tap('What did you hear?');
     t.check(!(await p.getByRole('button', { name: 'Add a photo' }).count()), 'no camera that takes no photo');
+    t.check(!(await p.locator('[role=dialog] input').count()), 'the + asks one thing first: a client asked, or seen at a shop');
+    await tap('A client asked');
     await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
+    t.check(!/A client asked/.test(await p.locator('[role=dialog]').innerText()), 'the answer is not repeated on the next screen');
+    await tap('Back to what happened'); await tap('A client asked');
+    t.check((await p.locator('[role=dialog] input').first().inputValue()) === 'angle grinder', 'the back arrow keeps what was typed');
     await tap('Start the ask'); await tap('Back to Today'); await tap(/^Ask for Angle grinder/);
     t.check(/Who to ask 7/.test(await text()), 'an ask nobody sells: Ask opens who to ask (it said "Nothing to do")');
     await tap('Ask Katwe Fabricators');
@@ -79,7 +84,7 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check(/Prices a day\s*7/.test(await text()), 'Prices a day changed, then Back at once: kept');
     await tap('Back'); await p.waitForTimeout(700);
     await open1();
-    await tap('What did you hear?'); await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
+    await tap('What did you hear?'); await tap('A client asked'); await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
     await tap('Start the ask'); await tap('Back to Today');
     await p.goBack().catch(() => undefined); await p.waitForTimeout(800);
     t.check(p.url() === 'about:blank', 'after Back to Today, one Back leaves the app: none does nothing', p.url());

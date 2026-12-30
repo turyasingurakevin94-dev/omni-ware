@@ -44,12 +44,7 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-sec > span { flex: 1; }
 .ow-s-capture-sec > b { font-size: 13px; font-weight: 600; color: #5F6980; }
 
-/* The how, the field, the camera, the client list, a rival's price */
-.ow-s-capture-how { height: 48px; flex: none; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E3DD; color: #1C2233;
-  display: flex; align-items: center; gap: 8px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 700; }
-.ow-s-capture-how > span { flex: 1; text-align: left; }
-.ow-s-capture-how > svg:last-child { color: #5F6980; }
-.ow-s-capture-how:active { background: #F1EEE8; }
+/* The field, the camera, the client list, a rival's price */
 .ow-s-capture-find { display: flex; gap: 8px; flex: none; }
 .ow-search.light.ow-s-capture-search { height: 52px; box-sizing: border-box; box-shadow: none; border: 1px solid #E6E3DD; padding: 0 4px 0 14px; }
 .ow-search.light.ow-s-capture-search.focus { border: 1.5px solid #16203C; box-shadow: 0 0 0 4px rgba(22,32,60,.08); }

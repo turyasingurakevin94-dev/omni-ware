@@ -37,7 +37,7 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
   const noWhatsApp = () => p.evaluate(() => { window.open = () => null; });
   const tap = async (name, wait = 700) => { await p.getByRole('button', { name }).or(p.getByRole('link', { name })).last().click({ timeout: 6000 }); await p.waitForTimeout(wait); };
   const home = async () => { await p.evaluate(() => sessionStorage.clear()); await p.goto(p.url().split('#')[0]); await p.waitForTimeout(3000); await noWhatsApp(); const more = p.getByRole('button', { name: /^Show the rest of/ }); while (await more.count()) { await more.first().click(); await p.waitForTimeout(400); } };
-  const hear = async (words) => { await tap('What did you hear?', 900); const f = p.locator('[role=dialog] input').first(); if (!(await f.count())) await tap('What they asked for'); await p.locator('[role=dialog] input').first().fill(words); await p.waitForTimeout(700); };
+  const hear = async (words) => { await tap('What did you hear?', 900); const f = p.locator('[role=dialog] input').first(); if (!(await f.count())) await tap('A client asked'); await p.locator('[role=dialog] input').first().fill(words); await p.waitForTimeout(700); };
   // Folded while something needs him; open already when nothing does.
   const waiting = async () => { if (await p.getByRole('button', { name: /^Waiting on others/ }).count()) await tap(/^Waiting on others/); };
   const row = (id) => D.rows(`select wholesale::bigint as w, retail::bigint as r, date = current_date as today from prices where id = ${id}`)[0];
