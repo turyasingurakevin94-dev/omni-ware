@@ -73,6 +73,8 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check((await p.locator('[role=dialog] input').first().inputValue()) === 'angle grinder', 'the back arrow keeps what was typed');
     await tap('Start the ask'); await tap('Back to Today'); await tap(/^Ask for Angle grinder/);
     t.check(/Who to ask 7/.test(await text()), 'an ask nobody sells: Ask opens who to ask (it said "Nothing to do")');
+    // The real sheet with a long list (the shop's 54 suppliers): the search keeps its height.
+    t.check(await p.evaluate(() => { const b = document.querySelector('.ow-s-decide-body'), h = b.querySelector('.ow-s-capture-row'); const x = document.createElement('label'); x.className = 'ow-search light ow-s-capture-search'; b.insertBefore(x, h); const ok = x.getBoundingClientRect().height === 52; x.remove(); return ok; }), 'Who to ask: the supplier search is 52 px, not squashed');
     await tap('Ask Katwe Fabricators');
     await tap('Ask Katwe Fabricators on WhatsApp');
     t.check(/Angle%20grinder/.test((await p.evaluate(() => window.opened))[0] || ''), 'the message asks for it');
