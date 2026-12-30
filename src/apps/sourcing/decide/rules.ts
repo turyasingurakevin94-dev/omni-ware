@@ -11,6 +11,7 @@
  *   owed(b, sid)                     the asks a supplier was asked about and has not answered
  *   dropReason(a)                    the reason pre-picked on Drop
  */
+import { sameUnit } from '../../../core/sourcing/packing.ts';
 import { firstWord } from '../../../core/names.ts';
 import { onTheMove, pricesIn, clients, stageOf, asksFor } from '../../../core/sourcing/rules.ts';
 import type { Ask, Member, Quote, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -68,7 +69,7 @@ export function dropReason(a: Ask): string {
   if (!clients(a).length) return DROP_REASONS[0];
   const best = pricesIn(a)[0];
   if (!best) return DROP_REASONS[1];
-  if (a.rival != null && a.rival <= (best.price as number)) return DROP_REASONS[2];
+  if (a.rival != null && sameUnit(a.rivalUnit || '', best.unit) && a.rival <= (best.price as number)) return DROP_REASONS[2];
   return DROP_REASONS[1];
 }
 
