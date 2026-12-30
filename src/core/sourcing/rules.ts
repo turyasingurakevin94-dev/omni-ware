@@ -168,7 +168,7 @@ export interface WaitRow {
   /** The new asks they owe a price for, and the asks already found elsewhere they never answered. */
   asks: Ask[];
   prices: PriceRow[];
-  /** price: enter their price (an ask with no price yet) · prices: All same / Some changed · null: "No reply". */
+  /** price: enter their price (an ask they have not answered, Looking or Found) · prices: All same / Some changed · null: "No reply". */
   pills: 'price' | 'prices' | null;
 }
 
@@ -196,7 +196,8 @@ export function waitingOn(b: SourcingBooks, now: number): WaitRow[] {
     if (due.length) row(sid, at).prices.push(...due);
   });
   return [...out.values()].map((r): WaitRow => ({
-    ...r, pills: r.asks.some((a) => stageOf(a) === 'looking') ? 'price' : r.prices.length ? 'prices' : null,
+    // Found is "one price in, another supplier still to answer": their price must be enterable too (Kevin, 30 Dec 2026).
+    ...r, pills: r.asks.some((a) => stageOf(a) === 'looking' || stageOf(a) === 'found') ? 'price' : r.prices.length ? 'prices' : null,
   })).sort((x, y) => y.askedAt - x.askedAt); // newest asked first (Today p4, Prices p1–p2; BRIEF round 5)
 }
 
