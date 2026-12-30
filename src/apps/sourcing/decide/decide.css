@@ -46,7 +46,7 @@
 .ow-s-decide-err { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; padding: 8px 14px; border-radius: 14px; background: var(--warn-soft); color: var(--warn-ink); font-size: 13px; flex: none; }
 .ow-s-decide-err > span { flex-basis: 100%; font-size: 12px; font-weight: 600; }
 
-/* An ask answered: its size rows (parts/sizes.css), no card around them. */
+/* An ask answered: its size rows (src/ui/sizerows.css), no card around them. */
 .ow-s-decide-ask { display: flex; flex-direction: column; gap: 8px; flex: none; }
 .ow-s-decide-ask > .ow-s-decide-cardt { padding: 4px 4px 0; }
 /* A card: a due price checked. */

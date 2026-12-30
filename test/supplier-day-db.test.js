@@ -74,6 +74,8 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   const no = async (sql, as, code, msg) => { try { await db.ask(sql, as); t.check(false, `${msg}: it went through`); } catch (e) { t.check(e.code === code, e.code === code ? msg : `${msg}: got ${e.code} ${e.message}, wanted ${code}`); } };
   await root(fs.readFileSync(path.join(__dirname, 'fixtures', 'supplier-day-shop.sql'), 'utf8'));
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0199_supplier_app.sql'), 'utf8'));
+  // 0199 run again puts its own three functions back: 0207 writes them again, and is run again after it (it too runs twice).
+  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0207_a_suppliers_price_says_its_size.sql'), 'utf8'));
   t.check(true, '0199 runs a second time, on a shop with books');
 
   let seen = 0, shapes = 0;
@@ -490,6 +492,31 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await sql(MOSES, 'update prices set last_asked_at = now() where id = 302');
   await pushed([], 'one who is stopped is sent nothing');
   t.check(!!(await say({ kind: 'stock', priceId: 307, out: true })).error, 'and says nothing');
+
+  /* ---- 0207: a supplier's own price says its size and what it is for (Kevin, 30 Dec 2026) ---- */
+  await root("update supplier_accounts set status = 'active' where supplier_id = 'S1'");
+  at('10-26', '09:00');
+  const asked = new Date(clock).toISOString(), lead = (id) => j(`select jsonb_build_object('status', status, 'attrs', variant_attrs, 'c', candidates) from sourcing_leads where id = '${id}'`);
+  await root(`insert into sourcing_leads (id, shop_id, name, status, created_at, stage_entered_at, requests, candidates, variant_attrs) values
+    ('SRC-7', '${S}', 'Ridge caps', 'looking', now(), 0, '[{"qty": 10, "unit": "Pcs"}]', '[{"supplierId": "S1", "askedAt": "${asked}", "tiers": []}]', '[{"name": "Colour", "values": ["Red", "Blue"]}]'),
+    ('SRC-8', '${S}', 'Gate valve', 'looking', now(), 0, '[{"qty": 2}]', '[{"supplierId": "S1", "askedAt": "${asked}", "tiers": []}]', '[]'),
+    ('SRC-9', '${S}', 'Crane filler', 'looking', now(), 0, '[{"qty": 4}]', '[{"supplierId": "S1", "askedAt": "${asked}", "tiers": []}]', '[]')`);
+  same((await day()).itemAsks.filter((x) => /^SRC-[789]$/.test(x.ref)).map((x) => [x.ref, x.sizes]), [['SRC-7', ['Red', 'Blue']], ['SRC-8', []], ['SRC-9', []]], 'an item asked for says the sizes it comes in');
+  // Blue by the bundle, and a green nobody asked for; no red.
+  r = await say({ kind: 'item', ref: 'SRC-7', price: 6000, sizeKind: 'Colour', sizes: [{ size: ' blue ', price: 9000, unit: 'Pcs', packUnit: 'Bundle', packQty: 10, forPack: true }, { size: 'Green', price: 6000, unit: 'Pcs', packUnit: '', packQty: 0 }, { size: '', price: 5 }, { size: 'Black', price: 'NaN' }] });
+  let got = await lead('SRC-7');
+  same([r.error || null, got.status, got.attrs], [null, 'priced', [{ name: 'Colour', values: ['Red', 'Blue', 'Green'] }]], 'sizes said join the ask, new ones last; the ask is priced');
+  same([got.c[0].variantOverrides, got.c[0].packOverrides.map((x) => x && [x.unit, x.packUnit, x.packQty]), got.c[0].tiers, got.c[0].unit, got.c[0].via], [[null, [{ minQty: 10, price: 9000 }], [{ minQty: 1, price: 6000 }]], [null, ['Pcs', 'Bundle', 10], ['Pcs', '', 0]], [], 'Pcs', 'supplier'], 'each size in its place with its own packing; a size they gave none for stays empty');
+  same((await day()).itemAsks.some((x) => x.ref === 'SRC-7'), false, 'a price kept size by size is an answer: it is not asked again');
+  // An ask with no sizes, answered with one: the size joins it.
+  r = await say({ kind: 'item', ref: 'SRC-8', price: 12000, sizes: [{ size: '1/2 in', price: 12000, unit: 'Pcs', packUnit: 'Box', packQty: 12, forPack: true }] });
+  got = await lead('SRC-8');
+  same([got.attrs, got.c[0].variantOverrides, got.status], [[{ name: 'Size', values: ['1/2 in'] }], [[{ minQty: 12, price: 12000 }]], 'priced'], 'a size typed by the supplier names the kind Size');
+  // One kind, by the carton: one figure with what it is for.
+  r = await say({ kind: 'item', ref: 'SRC-9', price: 45000, unit: 'Tin', packUnit: 'Ctn', packQty: 4, forPack: true });
+  got = await lead('SRC-9');
+  same([got.c[0].tiers, got.c[0].unit, got.c[0].packUnit, got.c[0].packQty, got.attrs, 'variantOverrides' in got.c[0]], [[{ minQty: 4, price: 45000 }], 'Tin', 'Ctn', 4, [], false], 'an item of one kind keeps one price and its packing');
+  same((await say({ kind: 'item', ref: 'SRC-9', sizes: [] })).error, 'Type the price', 'no price and no size is still refused');
 
   db.end(); D.drop(conn, DB);
   process.exit(t.done() ? 1 : 0);

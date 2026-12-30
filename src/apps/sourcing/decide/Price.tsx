@@ -1,7 +1,7 @@
 /*
  * The price sheet (route `decide/price`, { supplier, ask? }; boards Pipeline p2 "Price · Owino", Prices p3
  * "Kiseka's prices"): what one supplier answered on WhatsApp, typed in. Each ask they owe: their price, size by
- * size, each saying what it is for ("For 1 Ctn of 24 Pcs"), the same rows as Seen at a shop (parts/SizeRows.tsx;
+ * size, each saying what it is for ("For 1 Ctn of 24 Pcs"), the same rows as Seen at a shop (src/ui/SizeRows.tsx;
  * Kevin, 30 Dec 2026: a price is not known before its size and its packing). The sizes the ask came with are
  * listed; one left empty is a size they do not have; a size the ask did not have is typed here. Each of their
  * prices due today: Same or New price (a moved figure says Price up / down, and Price up tells Ruth). One Save.
@@ -29,7 +29,7 @@ import { Missing } from './Ask.tsx';
 import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
-import { rowsNeed, SizeRows, sizesSeen, type Seen, type SizeRow } from '../parts/SizeRows.tsx';
+import { rowsNeed, SizeRows, sizesSeen, type Seen, type SizeRow } from '../../../ui/SizeRows.tsx';
 import { Against } from './Against.tsx';
 import { AskOrHave, Foot, Head, Seg, Sheet } from './parts.tsx';
 import { takesAsks } from '../../../core/sourcing/said.ts';

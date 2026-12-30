@@ -19,7 +19,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { managerName } from '../decide/rules.ts';
 import { Sees } from '../parts/marks.tsx';
-import { PriceFor, type Packing } from '../parts/PriceFor.tsx';
+import { PriceFor, type Packing } from '../../../ui/PriceFor.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books } from '../shell/store.ts';
 import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';

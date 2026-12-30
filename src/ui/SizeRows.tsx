@@ -14,12 +14,12 @@
  */
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
-import { oneWord, perOf, unitWord, type RivalPrice } from '../../../core/sourcing/packing.ts';
-import { cleanSize, twice } from '../../../core/sourcing/sizes.ts';
-import { fig } from '../../../ui/Money.tsx';
+import { oneWord, perOf, unitWord, type RivalPrice } from '../core/sourcing/packing.ts';
+import { cleanSize, twice } from '../core/sourcing/sizes.ts';
+import { fig } from './Money.tsx';
 import { NO_PACKING, PriceFor, type Packing } from './PriceFor.tsx';
-import { Icon } from '../../../ui/icons.tsx';
-import './sizes.css';
+import { Icon } from './icons.tsx';
+import './sizerows.css';
 
 export interface SizeRow { size: string; price: string; packing: Packing; /** A size the ask came with: listed, its name not typed. */ fixed?: boolean }
 export const ONE_ROW: SizeRow[] = [{ size: '', price: '', packing: NO_PACKING }];
