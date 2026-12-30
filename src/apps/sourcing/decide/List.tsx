@@ -157,7 +157,7 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
           <span class="h"><span aria-hidden="true" class="s">{initialsOf(sup(q.supplierId))}</span><b>{sup(q.supplierId)}</b>
             {i === 0 && priced.length > 1 && <span class="best">Best</span>}
             <span class="mono d">{q.answeredAt ? dayShort(q.answeredAt, p.now) : ''}</span><span class="mono v">{fig(q.price as number)}</span></span>
-          <i style={{ width: w(q.price as number), background: i === 0 ? '#0F6B43' : '#8C8474' }} />
+          {(priced.length > 1 || rivalBar(p.a) != null) && <i style={{ width: w(q.price as number), background: i === 0 ? '#0F6B43' : '#8C8474' }} />}
         </div>
       ))}
       {waiting.map((q) => (
