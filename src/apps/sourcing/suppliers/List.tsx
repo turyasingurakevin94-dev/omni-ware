@@ -3,9 +3,11 @@
  * search (a supplier or an item they price), the chips All · To ask · Asked · Quiet, and one row per
  * supplier. A To-ask row carries the navy Ask: WhatsApp opens with that supplier's one message (2 taps).
  * A row's body opens the supplier. A search that finds nothing offers New on the row (EMPTY).
+ * Ten to a page; the foot of the card turns the page (drawn only when there is more than one).
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
+import { useRef } from 'preact/hooks';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { Search } from '../../../ui/Search.tsx';
@@ -15,25 +17,30 @@ import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { askThem, how, askState, clearAsk } from './ask.ts';
 import { AskPill, SupTile } from './parts.tsx';
-import { findRows, GROUP_WORD, hm, supplierRows, type Group, type SupRow } from './rules.ts';
+import { findRows, GROUP_WORD, hm, pageOf, supplierRows, type Group, type SupRow } from './rules.ts';
 import './list.css';
 
 /** The search outlives the list, so Back from a supplier finds it as it was. */
 const query = signal('');
+/** The page open, kept the same way; a new filter or search starts at the first. */
+const page = signal(0);
 const FILTERS: (Group | null)[] = [null, 'toask', 'asked', 'quiet'];
 
 export function Suppliers(p: { params: Record<string, unknown> }): JSX.Element {
+  const top = useRef<HTMLElement>(null);
   const b = books.value;
   if (!b) return <main class="ow-s-sups"><LoadingHead text="Getting your suppliers" /><SkeletonRows rows={5} /></main>;
   const t = now.value, q = query.value;
   const filter = (FILTERS.includes(p.params.filter as Group) ? p.params.filter : null) as Group | null;
   const all = supplierRows(b, t), found = findRows(all, b, q);
   const rows = q.trim() ? found : found.filter((r) => !filter || r.group === filter);
+  const pg = pageOf(rows, page.value);
   const none = q.trim().length > 0 && found.length === 0;
-  const setFilter = (f: Group | null) => nav.replace('suppliers', f ? { filter: f } : {});
+  const setFilter = (f: Group | null) => { page.value = 0; nav.replace('suppliers', f ? { filter: f } : {}); };
+  const turn = (n: number) => { page.value = n; top.current?.scrollIntoView({ block: 'start' }); };
 
   return (
-    <main class="ow-s-sups">
+    <main class="ow-s-sups" ref={top}>
       <header class="ow-s-sups-head">
         <span class="ow-s-sups-title">
           <span><h1>Suppliers</h1><b class="mono">{b.suppliers.length}</b></span>
@@ -43,7 +50,7 @@ export function Suppliers(p: { params: Record<string, unknown> }): JSX.Element {
       </header>
       <div class="ow-s-sups-body">
         <Search tone="light" class={cx('ow-s-sups-q', none && 'none')} placeholder="Supplier or item" label="Find a supplier or an item they sell"
-          value={q} onInput={(v) => { query.value = v; }} />
+          value={q} onInput={(v) => { query.value = v; page.value = 0; }} />
         {!q.trim() && (
           <div class="ow-s-sups-chips" role="group" aria-label="Show">
             {FILTERS.map((f) => {
@@ -65,7 +72,14 @@ export function Suppliers(p: { params: Record<string, unknown> }): JSX.Element {
           <div class="ow-s-sups-empty"><Icon name="check" size={22} stroke={2.4} />{filter === 'toask' ? 'Nobody to ask now' : filter === 'asked' ? 'Nobody waits on a reply' : 'Nobody here'}</div>
         ) : (
           <div class="ow-s-sups-card">
-            {rows.map((r) => <Row key={r.s.id} b={b} r={r} now={t} />)}
+            {pg.rows.map((r) => <Row key={r.s.id} b={b} r={r} now={t} />)}
+            {pg.pages > 1 && (
+              <nav class="ow-s-sups-pages" aria-label="Pages">
+                <button type="button" aria-label="Page before" disabled={pg.page === 0} onClick={() => turn(pg.page - 1)}><Icon name="back" size={20} stroke={2.4} /></button>
+                <span class="mono" aria-live="polite">{`${pg.from}–${pg.to} of ${rows.length}`}</span>
+                <button type="button" aria-label="Next page" disabled={pg.page === pg.pages - 1} onClick={() => turn(pg.page + 1)}><Icon name="chevron-right" size={20} stroke={2.4} /></button>
+              </nav>
+            )}
           </div>
         )}
       </div>

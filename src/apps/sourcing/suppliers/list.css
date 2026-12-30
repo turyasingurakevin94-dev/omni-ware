@@ -29,6 +29,11 @@
 .ow-s-sups-l .mono.ink { color: var(--ink); white-space: normal; line-height: 1.35; }
 .ow-s-sups-l .sending { font-size: 12px; font-weight: 700; color: var(--navy); }
 .ow-s-sups-chev { color: var(--ink-soft); display: flex; flex: none; }
+.ow-s-sups-pages { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.ow-s-sups-pages > .mono { font-size: 13px; font-weight: 600; color: var(--ink); }
+.ow-s-sups-pages button { width: 56px; height: 44px; padding: 0; border: none; border-radius: 999px; background: var(--tile); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.ow-s-sups-pages button:active { background: var(--line); transform: scale(.95); }
+.ow-s-sups-pages button:disabled { background: none; color: #C9C4BA; transform: none; }
 .ow-s-sups-none { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 8px 10px 14px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-hair); }
 .ow-s-sups-none > span { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
 .ow-s-sups-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; font-weight: 600; color: var(--ink-soft); }
