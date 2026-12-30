@@ -81,7 +81,7 @@ export function Row(p: RowProps): JSX.Element {
         {p.aside}
       </span>
       <span class="ow-s-today-row-sub">
-        {sending && !p.under ? <Mono>Sending…</Mono> : err ? <span class="ow-s-today-row-why">{st.msg || 'Not saved'}</span> : p.sub}
+        {sending && !p.under && !(pills[0] && pills[0].busy) ? <Mono>Sending…</Mono> : err ? <span class="ow-s-today-row-why">{st.msg || 'Not saved'}</span> : p.sub}
       </span>
       {!p.under && bar}
       {lines.map((l, i) => <span key={i} class="ow-s-today-row-line">{l}</span>)}

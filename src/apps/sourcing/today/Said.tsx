@@ -2,7 +2,7 @@
  * What a supplier said in their own app (board docs/canvas/supplier-shop-side/ Sourcing p1, p2), drawn with the one Row:
  *
  *   SaidRow    Needs you: a new price, was → new, "2 others same" · Save · Keep old
- *   StillRow   Needs you: "no change" from the old supplier page · All same
+ *   StillRow   Needs you: "no change" from the old supplier page · All same (one pill, so it sits beside the words, like Ask)
  *   OfferRow   Clean-up: an item they offer · List (the List sheet, filled in) · No
  *
  * Save, Keep old and No wait their 10 s with Undo on this phone (shell/store.ts tap): the server cannot take an
@@ -64,7 +64,7 @@ export function SaidRow(p: { b: SourcingBooks; x: Said; k: string }): JSX.Elemen
 export function StillRow(p: { b: SourcingBooks; sid: string; said: Said[]; k: string }): JSX.Element {
   const who = nameOf(p.b, p.sid), ids = p.said.map((x) => x.id), st = sent(ids[0]), n = ids.length;
   return (
-    <Row k={p.k} under lead={<Lead text={initials(who)} />} title={who} sending={st.going} sub={<Mono>{`${n} price${n === 1 ? '' : 's'}, no change`}</Mono>}
+    <Row k={p.k} lead={<Lead text={initials(who)} />} title={who} sending={st.going} sub={<Mono>{`${n} price${n === 1 ? '' : 's'}, no change`}</Mono>}
       lines={[<AppLine text={WORD.inTheirApp} at={whenShort(p.said[n - 1].at, now.value).padStart(5, '0')} />, ...foot(st)].filter((l): l is JSX.Element => !!l)}
       pills={st.waits ? [] : [{ word: WORD.allSame, busy: WORD.saving, off: st.other, label: `${WORD.allSame}: ${who}, ${n} prices, undo 10 seconds`, on: answer(`${WORD.allSame} · ${who}`, ids, true, st) }]} />
   );
