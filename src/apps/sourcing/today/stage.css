@@ -26,3 +26,5 @@
 .ow-s-stage-week > .row:first-child { border-top: none; }
 .ow-s-stage-week > .row > .name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-stage-week > .row > .at { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-stage-sizes { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
+.ow-s-stage-sizes > span { height: 26px; padding: 0 10px; border-radius: 999px; background: var(--tile); font-size: 12px; font-weight: 700; display: flex; align-items: center; }

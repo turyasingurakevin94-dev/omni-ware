@@ -147,7 +147,8 @@ A price is not known before its size and its packing, so no screen takes a price
 - **A client asked** (the red +) has a "Size, colour…" box with no price (`parts/SizeChips.tsx`): a comma or Enter ends one. Optional. The sizes go on the ask (`variant_attrs`), `capture` as before.
 - **The Price sheet** lists the sizes the ask came with (their names are not typed again); a size left with no price is one that supplier does not have. A size the ask did not have is typed there ("+ Another size") and joins the ask. An ask with no sizes takes one row, its size left empty when the item has one kind. Written by `pricesIn` with `PriceIn.sizes`: each size in its own place (`candidates[].variantOverrides`, `packOverrides`), as Seen at a shop writes them. No migration.
 - The packing line starts filled only from what a supplier already said for that size (`decide/rules.ts knownPacking`), theirs first; never guessed from the ask's unit. The fixed "a pc" chip and the "a tin | a carton" switch are gone.
-- Asks from Sales, the Buyer and agents still arrive without sizes: typed at the price step for now (Kevin, 30 Dec 2026).
+- **An ask from Sales says its sizes** (Kevin, 30 Dec 2026): Ask Moses, an item not found while selling, and the counter carry the same size box (`src/ui/SizeChips.tsx`); `askSourcing` puts them on the ask (`variant_attrs`, new ones after those it has; one size is also `requests[].variant`) with `requests[].sizes` and, from Ask Moses, `requests[].unit` (the word typed beside How many; no "pieces" is assumed). Looking shows the sizes under the ask's name, and the message to the supplier names them (`prices.ts message`). No migration.
+- Asks from the Buyer and agents still arrive without sizes: typed at the price step.
 
 ### 4e. Rules kept in the old app only (not ported; listed so nothing is lost)
 

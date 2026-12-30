@@ -13,6 +13,7 @@ import { dayOf, howLong, when } from '../../../core/time.ts';
 import type { Books, Customer, SourcingAsk } from '../../../core/types.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
 import { Duo, Icon, phPlane, phSearch } from '../../../ui/icons.tsx';
+import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { act, me, now } from '../shell/store.ts';
 import { first, whose } from './insights.ts';
@@ -22,14 +23,14 @@ import { manager, sourcing } from './people.ts';
 const STAGES = [['asked', 'Asked'], ['looking', 'Looking'], ['found', 'Found'], ['priced', 'Priced'], ['listed', 'Listed']] as const;
 
 /** Add this customer's ask to Sourcing (a new lead, or a request on the one there). `say`: a toast says it went (an item out, SL08's rows). */
-export async function send(name: string, qty: number, c: Customer | null, say = ''): Promise<void> {
+export async function send(name: string, qty: number, c: Customer | null, say = '', sizes: string[] = []): Promise<void> {
   const x = cur.value;
   try {
-    const r = await act('askSourcing', { name, qty, customerId: c ? c.id : null, chatId: x ? x.chatId : null });
+    const r = await act('askSourcing', { name, qty, customerId: c ? c.id : null, chatId: x ? x.chatId : null, ...(sizes.length ? { sizes } : {}) });
     if (r.kept) toast.show('Kept on this phone', { kind: 'warn', sub: 'It goes when the signal is back' });
     else if (say) toast.show(say, { kind: 'ok' });
   } catch (e) {
-    toast.show('Not sent yet', { kind: 'error', sub: (e as Error).message, retry: () => void send(name, qty, c, say) });
+    toast.show('Not sent yet', { kind: 'error', sub: (e as Error).message, retry: () => void send(name, qty, c, say, sizes) });
   }
 }
 
@@ -75,6 +76,8 @@ function OtherAsks(p: { b: Books; c: Customer; not: string }): JSX.Element | nul
 export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | null; name: string; qty: number }): JSX.Element {
   const b = p.b, c = p.c, ask = p.ask, m = sourcing(b), r = manager(b);
   const [qty, setQty] = useState(p.qty);
+  // Which size or colour they want: optional, never assumed (Kevin, 30 Dec 2026).
+  const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
   if (!ask) {
     return (
       <>
@@ -82,13 +85,14 @@ export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | nu
           <div class="sl-stock-h"><span aria-hidden="true"><Duo i={phPlane} size={22} color="#6FDCB0" /></span><span><span>{`Ask ${m.first} to stock it`}</span><span>{`${p.name}${c ? ` · for ${first(c.name)}` : ''}`}</span></span></div>
           <Steps at={-1} label={`Not asked yet: ${m.first} asks, looks, finds; ${r.first} prices; then it is listed`} />
           <div class="sl-ask-none">Nobody else has asked for it</div>
+          <SizeChips navy sizes={wants.sizes} draft={wants.draft} on={(sizes, draft) => setWants({ sizes, draft })} />
           <div class="sl-stock-r">
             <span class="sl-ask-qty">
               <button type="button" aria-label="Fewer" onClick={() => setQty(Math.max(1, qty - 1))}><Icon name="minus" size={16} stroke={2.4} /></button>
-              <span class="mono">{qty}<span class="ow-word">pc</span></span>
+              <span class="mono">{qty}</span>
               <button type="button" aria-label="More" onClick={() => setQty(qty + 1)}><Icon name="plus" size={16} stroke={2.4} /></button>
             </span>
-            <button type="button" class="sl-stock-go" onClick={() => void send(p.name, qty, c)}><Icon name="send" size={17} stroke={2.2} />{`Send to ${m.first}`}</button>
+            <button type="button" class="sl-stock-go" onClick={() => void send(p.name, qty, c, '', withDraft(wants.sizes, wants.draft))}><Icon name="send" size={17} stroke={2.2} />{`Send to ${m.first}`}</button>
           </div>
         </div>
         {c && <OtherAsks b={b} c={c} not={p.name} />}
@@ -111,7 +115,7 @@ export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | nu
       </div>
       {sent
         ? <div role="status" class="sl-ask-sent"><Icon name="check" size={16} stroke={2.8} />{`Sent to ${m.first} · ${ago === 'just now' ? ago : `${ago} ago`}`}</div>
-        : <button type="button" class="sl-stock-go" onClick={() => void send(ask.name, p.qty, c)}><Icon name="plus" size={17} stroke={2.4} />{`Add ${c ? whose(c.name) : 'this'} ask · `}<span class="mono">{p.qty}</span> pc</button>}
+        : <button type="button" class="sl-stock-go" onClick={() => void send(ask.name, p.qty, c)}><Icon name="plus" size={17} stroke={2.4} />{`Add ${c ? whose(c.name) : 'this'} ask · `}<span class="mono">{p.qty}</span></button>}
     </div>
   );
 }

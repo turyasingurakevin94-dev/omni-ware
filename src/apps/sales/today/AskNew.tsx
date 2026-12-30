@@ -14,6 +14,7 @@ import { Button } from '../../../ui/Button.tsx';
 import { Duo, Icon, phSwap } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
+import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { act, books, chats, flush } from '../shell/store.ts';
@@ -25,6 +26,9 @@ export interface AskPrefill {
   qty?: number;
   customerId?: string | null;
   chatId?: number | null;
+  /** The sizes or colours they want, and what the number counts ("Pcs", "Bundle"), when said. */
+  sizes?: string[];
+  unit?: string;
   /** What they said in their chat, and when. */
   quote?: { body: string; at: Ms } | null;
 }
@@ -66,13 +70,16 @@ function AskSheet(p: { pre: AskPrefill & { photo?: { file: File; url: string } |
   const b = books.value as Books, ml = b.members.find((m) => m.role === 'sourcing'), rn = b.members.find((m) => m.role === 'manager');
   const [name, setName] = useState(p.pre.name), [qty, setQty] = useState(p.pre.qty || 1), [state, setState] = useState<'idle' | 'sending' | 'kept'>('idle');
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(p.pre.photo || null);
+  // Which size or colour, and how many of what: never assumed (Kevin, 30 Dec 2026). Both may be left empty.
+  const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: p.pre.sizes || [], draft: '' }), [unit, setUnit] = useState(p.pre.unit || '');
+  const sizes = withDraft(wants.sizes, wants.draft);
   const c = p.pre.customerId ? b.customers.find((x) => x.id === p.pre.customerId) : null, who = c ? firstWord(c.name) : '';
   const mlName = ml ? firstWord(ml.name) : 'Sourcing';
   const send = async () => {
     if (!name.trim()) return;
     setState('sending');
     try {
-      const r = await act('askSourcing', { name: name.trim(), qty, customerId: c ? c.id : null, chatId: p.pre.chatId ?? null, photo: photo ? photo.file : null });
+      const r = await act('askSourcing', { name: name.trim(), qty, customerId: c ? c.id : null, chatId: p.pre.chatId ?? null, photo: photo ? photo.file : null, ...(sizes.length ? { sizes } : {}), ...(unit.trim() ? { unit: unit.trim() } : {}) });
       if (r.kept) { setState('kept'); return; }
       sheet.close();
       toast.show(`Asked ${mlName}`);
@@ -91,10 +98,12 @@ function AskSheet(p: { pre: AskPrefill & { photo?: { file: File; url: string } |
         )}
         <label class="td-asknew-f"><span>What they want</span>
           <span><input type="text" value={name} aria-label="What they want" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></span></label>
-        <div class="td-asknew-n"><span>How many</span><Stepper value={qty} unit="pieces" min={1} onChange={setQty} /></div>
+        <div class="td-asknew-f"><span>Which size or colour</span><SizeChips sizes={wants.sizes} draft={wants.draft} on={(s, draft) => setWants({ sizes: s, draft })} /></div>
+        <div class="td-asknew-n"><span>How many</span><Stepper value={qty} unit="" min={1} onChange={setQty} />
+          <input class="td-asknew-u" type="text" autoComplete="off" maxLength={16} placeholder="Pcs, Roll…" aria-label="How many of what, optional" value={unit} onInput={(e) => setUnit((e.target as HTMLInputElement).value)} /></div>
         {c && (
           <div class="td-asknew-who"><span>Who asked</span>
-            <button type="button" aria-label={`${c.name}. Change customer`} onClick={() => { held = { ...p.pre, name, qty, photo }; sheet.close(); go('sell', { then: 'ask' }); }}>
+            <button type="button" aria-label={`${c.name}. Change customer`} onClick={() => { held = { ...p.pre, name, qty, photo, sizes, unit }; sheet.close(); go('sell', { then: 'ask' }); }}>
               <Avatar initials={c.initials} tint={c.tint} size={38} />
               <span><span>{c.name}</span><span>{p.pre.quote ? `from their chat · ${clock(p.pre.quote.at)}` : c.place}</span></span>
               <Duo i={phSwap} size={18} color="#5F6980" />

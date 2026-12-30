@@ -10,6 +10,7 @@ import { NoneMark } from '../../../ui/Empty.tsx';
 import { useState } from 'preact/hooks';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Duo, Icon, phPlane, type IconName } from '../../../ui/icons.tsx';
+import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { fig, isPriced, PRICE_COMING } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -74,13 +75,16 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
   // Asked once per sale: what this sale sent is shown sent (KC25), never asked again.
   const sent = sale.value.asked.includes(name.toLowerCase());
   const [count, setCount] = useState(0);
+  // Which size or colour they want: optional, never assumed (Kevin, 30 Dec 2026).
+  const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
   const moses = p.b.members.find((m) => m.role === 'sourcing'), first = moses ? moses.name.split(' ')[0] : 'Sourcing';
   const ruth = p.b.members.find((m) => m.role === 'manager'), ruthFirst = ruth ? ruth.name.split(' ')[0] : 'the Manager';
   const send = async () => {
     if (busy || sent) return;
     setBusy(true);
     try {
-      const r = await act<SourcingAsk>('askSourcing', { name, qty: p.qty, customerId: p.customer, chatId: null });
+      const sizes = withDraft(wants.sizes, wants.draft);
+      const r = await act<SourcingAsk>('askSourcing', { name, qty: p.qty, customerId: p.customer, chatId: null, ...(sizes.length ? { sizes } : {}) });
       setCount(r.kept ? (ask ? ask.requests.length + 1 : 1) : r.value.requests.length);
       set({ asked: [...sale.peek().asked, name.toLowerCase()] });
     } catch (e) {
@@ -95,7 +99,7 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
     </div>
   ) : (
     <div class="kc-askm-o">
-      <span class="mono">{p.qty}<span class="ow-word">pc</span></span>
+      <span class="mono">{p.qty}</span>
       <button type="button" class="kc-askm-go" disabled={busy} onClick={() => void send()}>
         {ask ? <><Icon name="plus" size={17} stroke={2.6} />Add this walk-in</> : <><Icon name="send" size={17} stroke={2.2} />{`Send to ${first}`}</>}
       </button>
@@ -137,6 +141,7 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
             <span><b>{`Ask ${first} to stock it`}</b><span>{`${name} · for ${p.who}`}</span></span>
           </div>
         )}
+        {!sent && <SizeChips navy sizes={wants.sizes} draft={wants.draft} on={(sizes, draft) => setWants({ sizes, draft })} />}
         {foot}
       </div>
       <OpenAisle b={p.b} near={close} onAisle={p.onAisle} />

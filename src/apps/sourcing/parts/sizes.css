@@ -26,10 +26,3 @@
 .ow-s-capture-sizes .per { display: flex; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: #5F6980; }
 .ow-s-capture-sizes .per > span { flex: 1; }
 .ow-s-capture-sizes .per > .mono { color: #1C2233; }
-/* The sizes a client asked for, no price (Capture, A client asked): chips in one box. */
-.ow-s-capture-chips { flex: none; min-height: 52px; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E3DD; }
-.ow-s-capture-chips:focus-within { border: 1.5px solid #16203C; }
-.ow-s-capture-chips > button { height: 36px; padding: 0 10px; border: none; border-radius: 999px; background: #F1EEE8; color: #1C2233; font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.ow-s-capture-chips > button > svg { color: #5F6980; }
-.ow-s-capture-chips > input { flex: 1 1 96px; min-width: 96px; height: 36px; border: none; outline: none; padding: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 600; color: #1C2233; }
-.ow-s-capture-chips > input::placeholder { color: #5F6980; font-weight: 500; }
