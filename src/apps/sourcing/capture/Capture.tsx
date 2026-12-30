@@ -1,6 +1,8 @@
 /*
  * The red + (route `capture`, `words?`; Capture board p1 "What did you hear?", p2 "What did you see?" and
  * row 2's states): what Moses heard on the phone or saw at a rival shop, as one sheet over Today.
+ * It asks one thing first, "What happened?" (a client asked, or seen at a shop); the next screen never repeats
+ * the answer, its back arrow returns to the choice with everything typed kept (Kevin, 30 Dec 2026).
  *
  *   We sell it        an item we sell has every word: Send to Sales (the client's own salesperson is pushed,
  *                     "Kato wants Wall plug 6 mm"; Sourcing never sells, BRIEF round 2 §6)
@@ -45,6 +47,8 @@ const letters = (name: string): string => name.split(' ').filter(Boolean).slice(
 export function CaptureView(p: { params: Params }): JSX.Element | null {
   const b = books.value, t = now.value;
   const [how, setHow] = useState<How>(p.params.how === 'spotted' ? 'spotted' : 'client');
+  // Opened with words or the answer already known (a search that found nothing): straight to the item.
+  const [choosing, setChoosing] = useState(!p.params.how && !p.params.words);
   const [words, setWords] = useState(String(p.params.words || ''));
   const [clientId, setClientId] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -104,7 +108,24 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
 
   if (phase.k === 'done') return <Done b={b} title={title} sub={sub} lead={lead} kept={phase.kept} join={phase.joined} name={phase.name} chosen={phase.chosen} n={client ? 1 : 0} />;
 
+  if (choosing) {
+    const choose = (h: How) => () => {
+      setHow(h); setPicking(false); setChoosing(false);
+      if (!typed) setTimeout(() => { const el = field.current && field.current.querySelector('input'); if (el) el.focus(); }, 0);
+    };
+    return (
+      <CaptureSheet label="What happened" lead={lead} title="What happened?" sub={`${dayLabel(t)} · ${clock(t).padStart(5, '0')}`} onClose={close} dock={<div class="ow-s-capture-end" />}>
+        <Pick lead={<Tile icon="person" />} title="A client asked" sub="on the phone or at the shop" on={choose('client')} label="A client asked" />
+        <Pick lead={<Tile icon="eye" />} title="Seen at a shop" sub="a rival shop sells it" on={choose('spotted')} label="Seen at a shop" />
+      </CaptureSheet>
+    );
+  }
+
   const sending = phase.k === 'sending';
+  const back = (
+    <button type="button" class="ow-x-tile" aria-label="Back to what happened" disabled={sending}
+      onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
+  );
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
     : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : `${name} · ${counted(chosen.length, 'supplier')}`;
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
@@ -121,12 +142,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   );
 
   return (
-    <CaptureSheet label={title.replace('?', '')} lead={lead} title={title} sub={sub} onClose={close} dock={dock}>
-      <button type="button" class="ow-s-capture-how" aria-label={`${saw ? 'Seen at a shop' : 'A client asked'}: change what you heard`}
-        onClick={() => { setHow(saw ? 'client' : 'spotted'); setPicking(false); }}>
-        <Icon name={saw ? 'eye' : 'person'} size={18} stroke={2} /><span>{saw ? 'Seen at a shop' : 'A client asked'}</span>
-        <Icon name="updown" size={16} stroke={2} />
-      </button>
+    <CaptureSheet label={title.replace('?', '')} lead={back} title={title} sub={sub} onClose={close} dock={dock}>
       <div class="ow-s-capture-find" ref={field}>
         <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
           value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
