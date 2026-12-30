@@ -17,7 +17,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
-import { HOLDS, oneWord, perOf } from '../../../core/sourcing/packing.ts';
+import { oneWord, perOf, unitList, unitWord } from '../../../core/sourcing/packing.ts';
 import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -79,9 +79,10 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const saw = how === 'spotted';
   const close = () => nav.back();
   // A price seen is kept only once it says what it is for: a piece, a kilo, a carton of 24.
+  const units = unitList(b.units);
   const priced = saw && kind === 'new' && Number(rival) > 0;
-  const per = priced ? perOf(Number(rival), packing.what, Number(packing.count), packing.inside) : null;
-  const asksPacking = priced && !per ? (packing.what && HOLDS.includes(packing.what) ? `How many in a ${oneWord(packing.what)}?` : 'What is the price for?') : null;
+  const per = priced ? perOf(Number(rival), unitWord(packing.what, units), Number(packing.count), unitWord(packing.inside, units)) : null;
+  const asksPacking = priced && !per ? (packing.what.trim() ? `1 ${oneWord(packing.what)} of what?` : 'Price for 1 what?') : null;
 
   const edit = (v: string) => { setWords(v); setFresh(false); setItemId(null); if (phase.k === 'error') setPhase({ k: 'idle' }); };
   const listen = () => {
@@ -134,7 +135,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
   );
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
-    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : like.length ? `${name} · ${counted(chosen.length, 'supplier')}` : name;
+    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', like.length ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
     : asksPacking ? { label: asksPacking, icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }
@@ -212,7 +213,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
               <span class="mono">UGX</span>
             </label>
           )}
-          {priced && <PriceFor said={Number(rival)} value={packing} on={setPacking} />}
+          {priced && <PriceFor units={units} value={packing} on={setPacking} />}
           {like.length > 0 && <Head title="Who sells like it" n={like.length} />}
           {like.map((sid) => {
             const s = b.suppliers.find((x) => x.id === sid);
