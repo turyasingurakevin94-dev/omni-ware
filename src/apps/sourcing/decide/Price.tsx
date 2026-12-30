@@ -1,8 +1,10 @@
 /*
  * The price sheet (route `decide/price`, { supplier, ask? }; boards Pipeline p2 "Price · Owino", Prices p3
- * "Kiseka's prices"): what one supplier answered on WhatsApp, typed in. Each ask they owe: their price
- * (a tin · a carton when they sell by the pack); each of their prices due today: Same or New price (a
- * moved figure says Price up / down, and Price up tells Ruth). One Save.
+ * "Kiseka's prices"): what one supplier answered on WhatsApp, typed in. Each ask they owe: their price, size by
+ * size, each saying what it is for ("For 1 Ctn of 24 Pcs"), the same rows as Seen at a shop (parts/SizeRows.tsx;
+ * Kevin, 30 Dec 2026: a price is not known before its size and its packing). The sizes the ask came with are
+ * listed; one left empty is a size they do not have; a size the ask did not have is typed here. Each of their
+ * prices due today: Same or New price (a moved figure says Price up / down, and Price up tells Ruth). One Save.
  *
  *   Save, a price for a client-waits ask   → Found · handed to Denis (decide/end kind handed)
  *   Save that makes today's prices 6 of 6  → Done for today (decide/end kind prices)
@@ -13,6 +15,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { counted, firstWord } from '../../../core/names.ts';
 import { ageDays, dueFor, moved, share } from '../../../core/sourcing/prices.ts';
 import type { PriceCheck, PriceIn } from '../../../core/sourcing/source.ts';
+import { oneWord, unitList } from '../../../core/sourcing/packing.ts';
 import { leadAsker } from '../../../core/sourcing/rules.ts';
 import type { Ask, PriceRow } from '../../../core/sourcing/types.ts';
 import { Button } from '../../../ui/Button.tsx';
@@ -26,11 +29,12 @@ import { Missing } from './Ask.tsx';
 import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
+import { rowsNeed, SizeRows, sizesSeen, type Seen, type SizeRow } from '../parts/SizeRows.tsx';
 import { Foot, Head, Seg, Sheet } from './parts.tsx';
-import { hm, initialsOf, managerName, owed, unitOne } from './rules.ts';
+import { hm, initialsOf, knownPacking, managerName, owed } from './rules.ts';
 
 /** `no`: they do not have it. */
-interface Typed { open: boolean; text: string; pack: boolean; no: boolean }
+interface Typed { open: boolean; rows: SizeRow[]; active: number; no: boolean }
 interface Check { mode: 'same' | 'new'; text: string }
 const num = (s: string): number => Number(s.replace(/\D/g, '')) || 0;
 const digits = (s: string): string => { const n = num(s); return n ? fig(n) : ''; };
@@ -42,6 +46,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const [checks, setChecks] = useState<Record<string, Check>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // The answer starts where it is typed: the size when the ask has none, else the first size's price.
+  useEffect(() => { const el = document.querySelector<HTMLInputElement>('.ow-s-decide-ask input'); if (el) el.focus(); }, []);
   if (!b || !s) return <Missing what="That supplier" />;
   const first = p.params.ask ? b.asks.find((a) => a.id === p.params.ask) : null;
   const asks = owed(b, s.id);
@@ -49,17 +55,26 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const due = dueFor(b, t, s.id);
   if (!asks.length && !due.length) return <Missing what={`${s.name}’s answer`} />;
   // An ask's field is open when it was asked for, or when it is the only thing to enter.
-  const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), text: '', pack: false, no: false };
+  const startRows = (a: Ask): SizeRow[] => (a.sizes && a.sizes.length
+    ? a.sizes.map((size, i) => ({ size, price: '', packing: knownPacking(a, s.id, i), fixed: true }))
+    : [{ size: '', price: '', packing: knownPacking(a, s.id, null) }]);
+  const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), rows: startRows(a), active: 0, no: false };
+  const units = unitList(b.units);
+  // Only the rows with a price are their answer: a size left empty is one they do not have.
+  const seenOf = (a: Ask): Seen[] => sizesSeen(tOf(a).rows, units).filter((x) => Number(x.price) > 0);
   const cOf = (r: PriceRow): Check => checks[r.id] || { mode: 'same', text: '' };
   const setT = (a: Ask, x: Partial<Typed>) => setTyped({ ...typed, [a.id]: { ...tOf(a), ...x } });
   const setC = (r: PriceRow, x: Partial<Check>) => setChecks({ ...checks, [r.id]: { ...cOf(r), ...x } });
 
   const quoteOf = (a: Ask) => a.quotes.find((q) => q.supplierId === s.id) || null;
-  const ins: (PriceIn & { ask: Ask })[] = asks.filter((a) => !tOf(a).no && num(tOf(a).text) > 0).map((a) => {
-    const q = quoteOf(a), x = tOf(a), packed = !!(q && q.packUnit && q.packQty > 1);
-    const byPack = x.pack && packed && q;
-    // Kept for one unit, as the price list keeps it: a carton's price is shared over what is in it.
-    return { ask: a, askId: a.id, price: byPack ? Math.max(1, Math.round(num(x.text) / q.packQty)) : num(x.text), ...(byPack ? { forPack: true } : {}), unit: unitOne(q && q.unit !== 'pc' ? q.unit : a.unit), packUnit: packed && q ? q.packUnit : undefined, packQty: packed && q ? q.packQty : undefined };
+  const answered = asks.filter((a) => !tOf(a).no && seenOf(a).length > 0);
+  // A price is kept only once it says what it is for, and which size it is of when there is more than one.
+  const asksPacking = answered.map((a) => rowsNeed(seenOf(a))).find(Boolean) || null;
+  const ins: (PriceIn & { ask: Ask })[] = asksPacking ? [] : answered.map((a) => {
+    const seen = seenOf(a), sized = seen.some((x) => x.size);
+    // Kept for one unit, as the price list keeps it (packing.ts perOf): a carton's price is shared over what is in it.
+    const low = seen.map((x) => x.per as NonNullable<Seen['per']>).sort((x, y) => x.price - y.price)[0];
+    return { ask: a, askId: a.id, price: low.price, unit: low.unit, packUnit: low.packUnit || undefined, packQty: low.packQty || undefined, ...(low.forPack ? { forPack: true } : {}), ...(sized ? { sizes: seen.map((x) => ({ size: x.size, per: x.per })) } : {}) };
   });
   const cs: (PriceCheck & { row: PriceRow })[] = due.map((r) => ({ row: r, priceId: r.id, price: cOf(r).mode === 'new' ? num(cOf(r).text) || null : null }));
   const waitsFigure = due.some((r) => cOf(r).mode === 'new' && !num(cOf(r).text));
@@ -68,10 +83,10 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const ups = cs.filter((c) => c.price != null && moved(c.row.cost, c.price) === 'up');
   const ruth = managerName(b);
   const nos = asks.filter((a) => tOf(a).no);
-  const nothing = !ins.length && !cs.length && !nos.length;
+  const nothing = !answered.length && !cs.length && !nos.length;
 
   const save = async () => {
-    if (nothing || waitsFigure || busy) return;
+    if (nothing || waitsFigure || asksPacking || busy) return;
     setBusy(true); setErr(null);
     const handed = ins.find((x) => x.ask.clientWaits);
     const allDone = cs.length > 0 && after >= sh.perDay;
@@ -103,9 +118,10 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   };
 
   const told = ins.map((x) => leadAsker(x.ask)).filter((x): x is NonNullable<typeof x> => !!x && (x.kind === 'sales' || x.kind === 'buyer'));
-  const words = nothing ? 'No figure yet' : (
+  const one = ins.length === 1 && !ins[0].sizes && !cs.length && !nos.length ? ins[0] : null;
+  const words = nothing ? 'No figure yet' : asksPacking ? 'Their price · what is it for?' : (
     <>
-      {[newN ? counted(newN, 'new price') : '', nos.length ? `${nos.length} not found` : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
+      {[newN ? counted(newN, 'new price') : '', one ? `${fig(one.price)} a ${oneWord(one.unit)}` : '', ins.some((x) => x.sizes) ? counted(ins.reduce((n, x) => n + (x.sizes ? x.sizes.length : 0), 0), 'size') : '', nos.length ? `${nos.length} not found` : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
       {told.length > 0 && <>{' · '}<Sees bell who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
     </>
   );
@@ -114,32 +130,18 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const compact = asks.some((a) => tOf(a).open);
 
   const askView = (a: Ask): JSX.Element => {
-    const x = tOf(a), q = quoteOf(a), who = leadAsker(a);
-    const packed = !!(q && q.packUnit && q.packQty > 1);
-    const one = unitOne(q && q.unit !== 'pc' ? q.unit : a.unit);
+    const x = tOf(a), who = leadAsker(a);
     if (!x.open) {
       return <AskRow key={a.id} icon="message" name={a.name} right={<span class="mono nr">No reply</span>} on={() => setT(a, { open: true })} label={`${a.name}: type ${s.name}’s price`}
         marks={who && who.kind !== 'me' && <FromChip x={who} />} />;
     }
-    const n = num(x.text);
+    const priced = x.rows.some((r) => Number(r.price) > 0);
     return (
-      <div key={a.id} class="ow-s-decide-card">
-        {/* The ask it was opened on is named in the sheet's head (board Pipeline p2): no second title. */}
-        {a.id !== p.params.ask && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
-        {!x.no && <div class="ow-s-decide-figrow">
-          <label class={cx('ow-s-decide-fig', !n && 'empty')}>
-            <FigInput focus={a.id === p.params.ask || x.text === ''} label={`${s.name}’s price for ${a.name}, a ${x.pack ? q?.packUnit : one}`} value={x.text} on={(v) => setT(a, { text: v })} />
-            <span>UGX</span>
-          </label>
-          {packed && q
-            ? <Seg label="Price is for" value={x.pack ? 'pack' : 'one'} items={[{ id: 'one', word: `a ${one}` }, { id: 'pack', word: `a ${q.packUnit}` }]} on={(v) => setT(a, { pack: v === 'pack' })} />
-            : <span class="ow-s-decide-unit">{`a ${one}`}</span>}
-        </div>}
-        {!x.no && packed && q && (
-          <span class="ow-s-decide-pack"><Icon name="box" size={14} stroke={2} /><span>{`${q.packQty} ${one}s in a ${q.packUnit}`}</span>
-            <span class="mono">{n ? `${fig(x.pack ? Math.round(n / q.packQty) : n * q.packQty)} a ${x.pack ? one : q.packUnit}` : `— a ${x.pack ? one : q.packUnit}`}</span></span>
-        )}
-        {!n && (
+      <div key={a.id} class="ow-s-decide-ask">
+        {/* Alone, the ask is named in the sheet's head (board Pipeline p2): no second title. With others under it, its rows say whose they are. */}
+        {(a.id !== p.params.ask || asks.length + due.length > 1) && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
+        {!x.no && <SizeRows rows={x.rows} active={x.active} units={units} worked on={(rows, active) => setT(a, { rows, active })} />}
+        {!priced && (
           <button type="button" class={cx('ow-s-decide-no', x.no && 'on')} aria-pressed={x.no} aria-label={`${s.name} does not have ${a.name}`} onClick={() => setT(a, { no: !x.no })}>
             {x.no && <Icon name="check" size={16} stroke={2.6} />}They don’t have it
           </button>
@@ -153,8 +155,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
       foot={(
         <Foot words={words}>
           <Button kind="white" icon="check" stroke={2.4} class="ow-s-decide-pill" label={`Save ${s.name}’s ${due.length ? 'prices' : 'reply'}`}
-            state={busy ? 'sending' : nothing || waitsFigure ? 'disabled' : 'idle'} onClick={() => { void save(); }}>
-            {busy ? 'Sending…' : nothing || waitsFigure ? 'Type the price' : 'Save'}
+            state={busy ? 'sending' : nothing || waitsFigure || asksPacking ? 'disabled' : 'idle'} onClick={() => { void save(); }}>
+            {busy ? 'Sending…' : asksPacking || (nothing || waitsFigure ? 'Type the price' : 'Save')}
           </Button>
         </Foot>
       )}>

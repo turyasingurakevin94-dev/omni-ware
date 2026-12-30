@@ -150,10 +150,12 @@ function quoted(c: Row, p: PriceIn, now: number): void {
 export async function pricesIn(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, sid: string, prices: PriceIn[], now: number): Promise<void> {
   const sup = raw.suppliers.find((x) => String(x.id) === sid);
   for (const p of prices) {
-    if (!(p.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
+    const sized = (p.sizes || []).filter((x) => cleanSize(x.size) && x.per);
+    if (!sized.length && !(p.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
     await changeLead(sb, s, raw, b, p.askId, now, (l) => {
       const c = candidate(l, sid, sup, now);
-      quoted(c, p, now);
+      // Size by size: each in its own place with its own packing; a size they gave none for stays empty.
+      if (sized.length) { addSizes(l, sized); quotedSizes(l, c, sized, now); } else quoted(c, p, now);
     });
   }
 }

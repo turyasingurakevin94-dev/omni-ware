@@ -3,7 +3,7 @@
  * time in, the books changed in place). The demo source (index.ts) runs these after a short wait;
  * the sample day (seed.ts) runs the same ones at the day's times, so the day and the app agree.
  */
-import { sizeAt, sizePrice, withSizes } from '../sizes.ts';
+import { sizeAt, sizePrice, withSizes, type SizeSeen } from '../sizes.ts';
 import type { RivalPrice } from '../packing.ts';
 import { dataError } from '../../datasource.ts';
 import { initials } from '../../names.ts';
@@ -46,10 +46,20 @@ export function ask(b: B, t: number, sid: string, askIds: string[]): void {
 export function pricesIn(b: B, t: number, sid: string, prices: PriceIn[]): void {
   prices.forEach((p) => {
     if (!(p.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
-    const a = askOf(b, p.askId), q = quoteOf(a, sid);
-    Object.assign(q, { askedAt: q.askedAt ?? t, price: p.price, unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, answeredAt: t, no: false });
+    const a = askOf(b, p.askId), q = quoteOf(a, sid), sized = (p.sizes || []).filter((x) => x.size.trim() && x.per);
+    if (sized.length) { a.sizes = withSizes(a.sizes || [], sized.map((x) => x.size)); sizedQuote(a, q, sized, t); }
+    else Object.assign(q, { askedAt: q.askedAt ?? t, price: p.price, unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, answeredAt: t, no: false });
     settle(a, t);
   });
+}
+
+/** A supplier's price for each size given, in that size's place; the quote's own price is the lowest of them. */
+function sizedQuote(a: Ask, q: Quote, priced: SizeSeen[], t: number): void {
+  const had = q.sizes || [], all = a.sizes as string[];
+  q.sizes = all.map((_s, i) => had[i] || null);
+  priced.forEach((x) => { const y = x.per as RivalPrice; (q.sizes as NonNullable<Quote['sizes']>)[sizeAt(all, x.size)] = { price: y.price, unit: y.unit, packUnit: y.packUnit, packQty: y.packQty }; });
+  const low = (q.sizes.filter(Boolean) as { price: number; unit: string; packUnit: string; packQty: number }[]).sort((x, y) => x.price - y.price)[0];
+  Object.assign(q, { askedAt: q.askedAt ?? t, price: low.price, unit: low.unit, packUnit: low.packUnit, packQty: low.packQty, answeredAt: t, no: false });
 }
 
 export function notFound(b: B, t: number, sid: string, askId: string): void {
@@ -125,10 +135,7 @@ export function capture(b: B, t: number, h: Heard): string {
       const pr = seen.filter((x) => x.per).sort((x, y) => (x.per as RivalPrice).price - (y.per as RivalPrice).price), low = pr[0] && pr[0].per;
       if (!low) { if (sid) quoteOf(a, sid); return; }
       if (!sid) { a.rival = low.price; a.rivalUnit = low.unit; return; }
-      const q = quoteOf(a, sid), had = q.sizes || [];
-      q.sizes = a.sizes.map((_s, i) => had[i] || null);
-      pr.forEach((x) => { const y = x.per as RivalPrice; (q.sizes as NonNullable<Quote['sizes']>)[sizeAt(a.sizes as string[], x.size)] = { price: y.price, unit: y.unit, packUnit: y.packUnit, packQty: y.packQty }; });
-      Object.assign(q, { askedAt: q.askedAt ?? t, price: Math.min(...q.sizes.filter(Boolean).map((x) => (x as { price: number }).price)), unit: low.unit, packUnit: low.packUnit, packQty: low.packQty, answeredAt: t, no: false });
+      sizedQuote(a, quoteOf(a, sid), pr, t);
       settle(a, t);
       return;
     }

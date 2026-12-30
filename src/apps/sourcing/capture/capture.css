@@ -62,13 +62,7 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-price input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 15px; font-weight: 600; color: #1C2233; }
 .ow-s-capture-price input::placeholder { color: #5F6980; }
 .ow-s-capture-price .mono { font-size: 12px; }
-.ow-s-capture-for { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 14px; font-weight: 600; color: #5F6980; white-space: nowrap; }
-.ow-s-capture-for > input { height: 44px; min-width: 0; box-sizing: border-box; border: 1px solid #E6E3DD; border-radius: 12px; background: #FFFFFF; color: #1C2233; padding: 0 10px; font: inherit; font-size: 16px; outline: none; }
-.ow-s-capture-for > .w { flex: 1 1 0; }
-.ow-s-capture-for > .n { flex: none; width: 60px; text-align: center; }
-.ow-s-capture-for > input:focus { border: 1.5px solid #16203C; }
-.ow-s-capture-for > input::placeholder { color: #8C93A3; font-weight: 500; }
-.ow-s-capture-price input::-webkit-calendar-picker-indicator, .ow-s-capture-for > input::-webkit-calendar-picker-indicator { display: none !important; }
+.ow-s-capture-price input::-webkit-calendar-picker-indicator { display: none !important; }
 
 /* Amber: not sent, kept on the phone */
 .ow-s-capture-err { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #FDEEE1; color: #95530C; flex: none; }
@@ -118,16 +112,3 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-typed .t { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-capture-typed .w { font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
 
-/* The sizes seen, one row each: the size and its price together (SizeRows.tsx) */
-.ow-s-capture-sizes { flex: none; display: flex; flex-direction: column; gap: 8px; }
-.ow-s-capture-sizes .open { display: flex; flex-direction: column; gap: 8px; }
-.ow-s-capture-sizes .pair { height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E6E3DD; }
-.ow-s-capture-sizes .pair:focus-within { border: 1.5px solid #16203C; }
-.ow-s-capture-sizes .pair input { min-width: 0; height: 100%; border: none; outline: none; padding: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 600; color: #1C2233; }
-.ow-s-capture-sizes .pair .s { flex: 1 1 0; }
-.ow-s-capture-sizes .pair .p { flex: 0 0 104px; text-align: right; border-left: 1px solid #E6E3DD; }
-.ow-s-capture-sizes .pair input::placeholder { color: #5F6980; font-weight: 500; }
-.ow-s-capture-sizes .pair > span { font-size: 12px; }
-.ow-s-capture-sizes .fold { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: none; border-radius: 12px; background: #F1EEE8; color: #1C2233; font: inherit; font-size: 14px; cursor: pointer; }
-.ow-s-capture-sizes .fold > span { flex: 1; min-width: 0; text-align: left; font-size: 11px; color: #5F6980; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ow-s-capture-sizes .more { align-self: flex-start; height: 44px; padding: 0 4px; border: none; background: none; color: #16203C; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }

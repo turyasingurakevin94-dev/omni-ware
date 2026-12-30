@@ -80,3 +80,16 @@ export function qtyWord(a: Ask): string {
 
 /** Stage, for the sheet rows: the asks a supplier still owes, by their stage. */
 export const isOpen = (a: Ask): boolean => ['asked', 'looking', 'found', 'priced'].includes(stageOf(a));
+
+/**
+ * The packing a price line starts with (Price sheet): what a supplier already said for this size, theirs first,
+ * else for the item. Nothing known: empty, and Moses says it. Never guessed from the ask's own unit.
+ */
+export function knownPacking(a: Ask, sid: string, i: number | null): { what: string; count: string; inside: string } {
+  const qs = a.quotes.filter((q) => !q.no).sort((x, y) => Number(y.supplierId === sid) - Number(x.supplierId === sid));
+  for (const q of qs) {
+    const x = i != null && q.sizes && q.sizes[i] ? q.sizes[i] : q.price != null && !(q.sizes || []).some(Boolean) ? q : null;
+    if (x && x.unit) return x.packUnit && x.packQty > 1 ? { what: x.packUnit, count: String(x.packQty), inside: x.unit } : { what: x.unit, count: '', inside: '' };
+  }
+  return { what: '', count: '', inside: '' };
+}

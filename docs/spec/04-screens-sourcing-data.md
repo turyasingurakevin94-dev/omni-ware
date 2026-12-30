@@ -140,6 +140,14 @@ Old rule: the gates (`stageGateBlock` 1130) let a stage claim only what the data
 - **Listed this week** (Monday 00:00 Kampala) is the hero's one figure; **Done today** lists listed, Not found and handed, newest first.
 - The words are `rules.ts WORD` (handover "Proposed agreed words"; Main.dc.html).
 
+### 4d-2. A price says its size and what it is for (Kevin, 30 Dec 2026)
+A price is not known before its size and its packing, so no screen takes a price without both:
+- **One set of rows** (`src/apps/sourcing/parts/SizeRows.tsx`, `PriceFor.tsx`): the size and its price on one row, "For 1 [Ctn] of [24] [Pcs]" under it. Any word may be typed (`packing.ts unitWord`); nothing inside it leaves the last two empty. Used by **Seen at a shop** (the red +) and by the **Price sheet** (a supplier's answer, `decide/Price.tsx`). Save waits until every price says what it is for.
+- **A client asked** (the red +) has a "Size, colour…" box with no price (`parts/SizeChips.tsx`): a comma or Enter ends one. Optional. The sizes go on the ask (`variant_attrs`), `capture` as before.
+- **The Price sheet** lists the sizes the ask came with (their names are not typed again); a size left with no price is one that supplier does not have. A size the ask did not have is typed there ("+ Another size") and joins the ask. An ask with no sizes takes one row, its size left empty when the item has one kind. Written by `pricesIn` with `PriceIn.sizes`: each size in its own place (`candidates[].variantOverrides`, `packOverrides`), as Seen at a shop writes them. No migration.
+- The packing line starts filled only from what a supplier already said for that size (`decide/rules.ts knownPacking`), theirs first; never guessed from the ask's unit. The fixed "a pc" chip and the "a tin | a carton" switch are gone.
+- Asks from Sales, the Buyer and agents still arrive without sizes: typed at the price step for now (Kevin, 30 Dec 2026).
+
 ### 4e. Rules kept in the old app only (not ported; listed so nothing is lost)
 
 `leadVerdict` 1228 (go/no-go score from demand, margin, rivals, supply, cash) — the canvas decides with one tap (Per client / Stock it) and never shows a margin; stage limits and lateness (`stageLimits` 1049, `presets.sourcingStageLimits`); `leadCatalogueEvidence` 1190 and `huntsFromCatalogue` 1586; `quoteLeft` (a quote holds 7 days); the piece ladder (`candidatePieceTiers` 1113); `nextJobs` 1869 scoring.
