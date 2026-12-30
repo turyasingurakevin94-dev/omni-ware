@@ -157,6 +157,16 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await tap('Save'); await p.waitForTimeout(600);
     await tap(/^Priced:/);
     t.check(/Gate valve/.test(await text()), 'saved: Gate valve is Priced', (await text()).slice(0, 300));
+    // + Supplier on an ask not listed yet: pick who else has it, type the price in hand, see it against the others.
+    await p.evaluate(() => sessionStorage.clear()); await open1(); await tap(/^Priced:/); await tap('Add a supplier for Door closer medium');
+    const sheet2 = () => p.locator('[role=dialog]').last().innerText();
+    t.check(/Who else has it\?/.test(await sheet2()) && !/Katwe Fabricators\n|Kiseka Steel\n/.test(await sheet2()), '+ Supplier: the list leaves out who is on it already', (await sheet2()).slice(0, 160));
+    await p.locator('[role=dialog] .ow-s-capture-row').first().click(); await p.waitForTimeout(500);
+    t.check(await p.getByRole('radio', { name: 'I have their price' }).getAttribute('aria-checked') === 'true' && await p.getByRole('radio', { name: 'Ask on WhatsApp' }).count() === 1, '+ Supplier: ask them, or type the price in hand');
+    await p.getByLabel('Their price, optional').fill('80000'); await p.getByLabel('The price is for one').fill('Pcs'); await p.waitForTimeout(300);
+    t.check(/5,000 less/.test(await sheet2()) && /Katwe Fabricators\s*85,000/.test(await sheet2()), '+ Supplier: the price typed is set against the others', (await sheet2()).slice(0, 300));
+    await tap(/^Save/); await p.waitForTimeout(400);
+    t.check(/Kiseka Steels\s*Best\s*80,000/.test(await p.locator('.ow-s-today-decide').first().innerText()) && !(await p.locator('.ow-s-today-bar > i').count()), '+ Supplier: back on the card, three suppliers, the cheapest tagged Best, no bars', await p.locator('.ow-s-today-decide').first().innerText());
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

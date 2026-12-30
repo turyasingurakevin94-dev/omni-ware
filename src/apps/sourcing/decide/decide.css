@@ -187,3 +187,16 @@
 .ow-s-decide-no { align-self: flex-start; height: 44px; padding: 0 16px; border: none; border-radius: 999px; background: var(--tile); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .ow-s-decide-no.on { background: var(--navy); color: #FFFFFF; }
 .ow-s-decide-dropit { width: 100%; }
+
+/* A typed price against the others (Against.tsx): lines, the cheaper tagged, no bars */
+.ow-s-decide-vs { flex: none; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); padding: 4px 14px; }
+.ow-s-decide-vs > .r { min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.ow-s-decide-vs > .r + .r { box-shadow: inset 0 1px 0 var(--tile); }
+.ow-s-decide-vs > .r > b { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-decide-vs > .r.o > b { font-weight: 600; }
+.ow-s-decide-vs .v { font-size: 14px; font-weight: 600; }
+.ow-s-decide-vs .v.best { color: var(--good); }
+.ow-s-decide-vs .tag { height: 20px; padding: 0 7px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: 11px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; }
+.ow-s-decide-vs .tag.more { background: #FDEEE1; color: #95530C; }
+.ow-s-decide-vs > .u { align-self: flex-end; padding: 0 0 6px; font-size: 11px; color: var(--ink-soft); }
+.ow-s-decide-seg > button:disabled { color: #8C93A3; cursor: default; }

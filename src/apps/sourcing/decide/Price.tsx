@@ -30,7 +30,9 @@ import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
 import { rowsNeed, SizeRows, sizesSeen, type Seen, type SizeRow } from '../parts/SizeRows.tsx';
-import { Foot, Head, Seg, Sheet } from './parts.tsx';
+import { Against } from './Against.tsx';
+import { AskOrHave, Foot, Head, Seg, Sheet } from './parts.tsx';
+import { takesAsks } from '../../../core/sourcing/said.ts';
 import { hm, initialsOf, knownPacking, managerName, owed } from './rules.ts';
 
 /** `no`: they do not have it. */
@@ -141,6 +143,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
         {/* Alone, the ask is named in the sheet's head (board Pipeline p2): no second title. With others under it, its rows say whose they are. */}
         {(a.id !== p.params.ask || asks.length + due.length > 1) && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
         {!x.no && <SizeRows rows={x.rows} active={x.active} units={units} worked on={(rows, active) => setT(a, { rows, active })} />}
+        {one && one.ask === a && <Against a={a} sid={s.id} name={s.name} price={one.price} unit={one.unit} sup={(id) => b.suppliers.find((y) => y.id === id)?.name || 'A supplier'} />}
         {!priced && (
           <button type="button" class={cx('ow-s-decide-no', x.no && 'on')} aria-pressed={x.no} aria-label={`${s.name} does not have ${a.name}`} onClick={() => setT(a, { no: !x.no })}>
             {x.no && <Icon name="check" size={16} stroke={2.6} />}They don’t have it
@@ -161,6 +164,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
         </Foot>
       )}>
       {err && <div class="ow-s-decide-err" role="alert"><Icon name="warning" size={16} stroke={2.2} /><b>Not saved</b><span>{err}</span></div>}
+      {first && p.params.add && <AskOrHave value="have" supplier={s.id} ask={first.id} canAsk={takesAsks(b, s.id) || !!s.phone.trim()} />}
       {asks.filter((a) => tOf(a).open).map(askView)}
       {due.map((r) => {
         const c = cOf(r), n = num(c.text), m = c.mode === 'new' && n ? moved(r.cost, n) : null, age = ageDays(r, t);

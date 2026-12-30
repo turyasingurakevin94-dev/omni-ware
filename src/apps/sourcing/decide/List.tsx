@@ -149,7 +149,6 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
   const priced = pricesIn(p.a);
   const waiting = p.a.quotes.filter((q) => q.askedAt != null && q.price == null && !q.no);
   const sup = (id: string) => p.b.suppliers.find((s) => s.id === id)?.name || 'A supplier';
-  const w = (n: number) => `${Math.max(4, Math.round((n / p.max) * 100))}%`;
   return (
     <div class="ow-s-decide-cost">
       {priced.map((q, i) => (
@@ -157,7 +156,6 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
           <span class="h"><span aria-hidden="true" class="s">{initialsOf(sup(q.supplierId))}</span><b>{sup(q.supplierId)}</b>
             {i === 0 && priced.length > 1 && <span class="best">Best</span>}
             <span class="mono d">{q.answeredAt ? dayShort(q.answeredAt, p.now) : ''}</span><span class="mono v">{fig(q.price as number)}</span></span>
-          {(priced.length > 1 || rivalBar(p.a) != null) && <i style={{ width: w(q.price as number), background: i === 0 ? '#0F6B43' : '#8C8474' }} />}
         </div>
       ))}
       {waiting.map((q) => (
@@ -168,7 +166,6 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
       {p.a.rival != null && (
         <div class="r">
           <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>A rival shop sells at</b><span class="mono v">{fig(p.a.rival)}{p.a.rivalUnit ? ` a ${oneWord(p.a.rivalUnit)}` : ''}</span></span>
-          {rivalBar(p.a) != null && <i style={{ width: w(p.a.rival), background: '#95530C' }} />}
         </div>
       )}
     </div>
