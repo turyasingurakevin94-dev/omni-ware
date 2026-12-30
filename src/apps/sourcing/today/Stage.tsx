@@ -48,7 +48,8 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
       {/* The sizes or colours asked for: what to ask the supplier about. None named: no line. */}
       {a.sizes && a.sizes.length > 0 && <div class="ow-s-stage-sizes" aria-label={`Asked for: ${a.sizes.join(', ')}`}>{a.sizes.map((x) => <span key={x}>{x}</span>)}</div>}
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
-      {waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
+      {/* With the item's card on the page, each supplier's line has its pen: no second row for the same job. */}
+      {!needs.some((r) => r.kind === 'decide') && waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
       {a.quotes.some((q) => q.askedAt != null || q.price != null) && !needs.some((r) => r.kind === 'decide') && <AddSupplier a={a} />}
       {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? `Seen at ${a.seenShop || 'a rival shop'} · nobody asked yet` : 'Nothing waits on you'}</Mono></div>}
     </section>
