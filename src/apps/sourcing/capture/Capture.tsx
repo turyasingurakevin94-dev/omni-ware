@@ -147,10 +147,10 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
         <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
           value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
       </div>
-      {saw
-        ? <Pick lead={<Tile icon="person" />} title="Nobody asked yet" sub={`0 clients · seen by ${firstWord(b.me.name)}`} />
-        : <Pick lead={<Tile icon="person" />} title={client ? client.name : 'Which client?'} on={() => setPicking(!picking)}
-          sub={client ? <>{seller ? `${firstWord(seller.name)}’s client` : 'a client'}{client.orderId != null && <>{' · '}<span class="mono">{orderNo(client.orderId)}</span></>}</> : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />}
+      {!saw && (
+        <Pick lead={<Tile icon="person" />} title={client ? client.name : 'Which client?'} on={() => setPicking(!picking)}
+          sub={client ? <>{seller ? `${firstWord(seller.name)}’s client` : 'a client'}{client.orderId != null && <>{' · '}<span class="mono">{orderNo(client.orderId)}</span></>}</> : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />
+      )}
       {!saw && picking && (
         <div class="ow-s-capture-list" role="listbox" aria-label="Which client">
           {b.clients.length > SHOWN && <Search class="ow-s-capture-search" placeholder="client’s name" label="Find the client" value={who} onInput={setWho} />}
