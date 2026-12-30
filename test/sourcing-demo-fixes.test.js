@@ -102,14 +102,19 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await pack('drum', '', '');
     t.check((await dock())[0] === 'Start the ask', 'any word may be typed, with nothing inside it');
     await pack('carton', '24', '');
-    t.check(/Elephant King · 2,500 a pc/.test(await text()) && (await dock())[0] === 'Start the ask', '60,000 for 1 carton of 24 = 2,500 a pc, on the dock line');
+    t.check(/Elephant King · new · 2,500 a pc · new supplier/.test(await text()) && (await dock())[0] === 'Start the ask', '60,000 for 1 carton of 24 = 2,500 a pc, on the dock line');
     t.check(await p.evaluate(() => { const e = document.querySelector('.ow-s-capture-for'); return e.offsetHeight <= 48 && e.scrollWidth <= e.clientWidth; }), 'the packing is one line at 360 px');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     await tap('Start the ask');
     t.check(/Elephant King/.test(await text()) && (await p.getByRole('button', { name: 'Back to Today' }).count()) > 0, 'and it is saved');
     await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
     await p.locator('[role=dialog] input').first().fill('Zebra hasp'); await p.waitForTimeout(300);
-    t.check(await p.locator('#ow-s-shops option[value="Mukwano Hardware"]').count() === 1, 'a shop named once is offered the next time');
+    t.check(await p.locator('#ow-s-shops option[value="Mukwano Hardware"]').count() === 1, 'the shop is a supplier now, offered the next time');
+    t.check(!/We don.t sell it|We sell it/.test(await p.locator('[role=dialog]').innerText()), 'no card says what the box already does');
+    await p.locator('[role=dialog] input').first().fill('wall pl'); await p.waitForTimeout(300);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '2.png') });
+    await p.getByRole('option', { name: /Wall plug 6 mm/ }).click(); await p.waitForTimeout(300);
+    t.check((await p.locator('[role=dialog] input').first().inputValue()) === 'Wall plug 6 mm' && !(await p.getByRole('option', { name: /Wall plug/ }).count()), 'an item we sell fills the box');
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

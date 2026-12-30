@@ -31,6 +31,14 @@ export function soldAsYouType(b: SourcingBooks, words: string, max = 3): Item[] 
   }).sort((x, y) => y.stock - x.stock || x.name.localeCompare(y.name)).slice(0, max);
 }
 
+/** The item these words are already the name of (or a name taught to it): it needs no picking. */
+export function itemNamed(b: SourcingBooks, words: string): Item | null {
+  const w = tokens(words).join(' ');
+  if (!w) return null;
+  const taught = b.names.find((n) => tokens(n.word).join(' ') === w);
+  return b.items.find((p) => tokens(p.name).join(' ') === w || !!taught && taught.productId === p.id) || null;
+}
+
 /** The open ask (not listed, not Not found) these words join; null: a new ask. */
 export function openAskFor(b: SourcingBooks, words: string): Ask | null {
   if (tokens(words).length < 2) return null;

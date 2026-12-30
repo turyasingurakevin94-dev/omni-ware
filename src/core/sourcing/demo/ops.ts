@@ -110,9 +110,18 @@ export function capture(b: B, t: number, h: Heard): string {
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const same = h.join === undefined ? sameAsk(open, h.words) : open.find((a) => a.id === h.join) || null;
   const who = me(b, t, h.how === 'client' ? h.client : null, h.customerId, h.qty);
-  if (same) { same.askers.push(who); return same.id; }
+  const sid = (h.shop || '').trim() ? addSupplier(b, h.shop as string, '', '') : null, per = h.rivalPer;
+  const seenAt = (a: Ask): void => {
+    if (h.shop) a.seenShop = h.shop;
+    if (!sid) { if (h.rival) { a.rival = h.rival; a.rivalUnit = per ? per.unit : ''; } return; }
+    const q = quoteOf(a, sid);
+    if (per) pricesIn(b, t, sid, [{ askId: a.id, price: per.price, unit: per.unit, packUnit: per.packUnit, packQty: per.packQty, forPack: per.forPack }]);
+    else a.like = [sid, ...a.like.filter((x) => x !== sid)], q.no = false;
+  };
+  if (same) { same.askers.push(who); seenAt(same); return same.id; }
   const a = newAsk(b, t, h.words, h.qty, h.unit, [who], h.suppliers.length ? h.suppliers : sellsLike(h.words, b));
-  a.seen = h.how === 'spotted'; a.rival = h.rival; a.rivalUnit = h.rivalPer ? h.rivalPer.unit : ''; a.rivalShop = h.rival ? h.shop || '' : ''; a.seenShop = h.shop || '';
+  a.seen = h.how === 'spotted';
+  seenAt(a);
   return a.id;
 }
 

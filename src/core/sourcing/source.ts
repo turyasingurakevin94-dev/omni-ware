@@ -38,7 +38,7 @@ export interface Heard {
   rival: UGX | null;
   /** What that price is for: `rival` is for one unit (packing.ts). */
   rivalPer?: RivalPrice | null;
-  /** The rival shop's name, when he said it. */
+  /** The shop it was seen at: a supplier, added when new; the price is then theirs, not a rival's (Kevin, 30 Dec 2026). */
   shop?: string;
   /** Suppliers to put on it (who sells like it). */
   suppliers: string[];
