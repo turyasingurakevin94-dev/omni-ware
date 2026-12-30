@@ -63,8 +63,9 @@ function rowsOf(a: ItemAsk, was: SaidOf<'item'> | null, typed: number | null): S
   const pack = (x: { unit?: string; packUnit?: string; packQty?: number }) => (x.packUnit && x.packQty ? { what: x.packUnit, count: String(x.packQty), inside: x.unit || '' } : x.unit ? { what: x.unit, count: '', inside: '' } : NO_PACKING);
   // A pack's price is shown as it was typed: for the pack.
   const fig = (x: { price: number; packQty?: number; forPack?: boolean }) => String(x.forPack && x.packQty ? x.price * x.packQty : x.price);
-  const mine = said && said.sizes ? said.sizes : [], names = withSizes(a.sizes, mine.map((x) => x.size));
-  if (names.length) return names.map((size) => { const x = mine.find((y) => y.size.toLowerCase() === size.toLowerCase()); return { size, price: x ? fig(x) : '', packing: x ? pack(x) : NO_PACKING, fixed: a.sizes.some((y) => y.toLowerCase() === size.toLowerCase()) }; });
+  // `a.sizes` is not there from a server before 0207: none.
+  const own = a.sizes || [], mine = said && said.sizes ? said.sizes : [], names = withSizes(own, mine.map((x) => x.size));
+  if (names.length) return names.map((size) => { const x = mine.find((y) => y.size.toLowerCase() === size.toLowerCase()); return { size, price: x ? fig(x) : '', packing: x ? pack(x) : NO_PACKING, fixed: own.some((y) => y.toLowerCase() === size.toLowerCase()) }; });
   return [{ size: '', price: said ? fig(said) : typed ? String(typed) : '', packing: said ? pack(said) : NO_PACKING }];
 }
 
@@ -75,7 +76,7 @@ function sayOf(a: ItemAsk, seen: Seen[]): Say | null {
   const per = seen.map((x) => ({ size: x.size, ...(x.per as NonNullable<Seen['per']>) })), low = per.slice().sort((x, y) => x.price - y.price)[0];
   const base = { kind: 'item' as const, ref: a.ref, price: low.price, unit: low.unit, packUnit: low.packUnit, packQty: low.packQty, forPack: low.forPack };
   if (!per.some((x) => x.size)) return base;
-  return { ...base, sizeKind: kindOf(withSizes(a.sizes, per.map((x) => x.size))), sizes: per.map((x) => ({ size: x.size, price: x.price, unit: x.unit, packUnit: x.packUnit, packQty: x.packQty, forPack: x.forPack })) };
+  return { ...base, sizeKind: kindOf(withSizes(a.sizes || [], per.map((x) => x.size))), sizes: per.map((x) => ({ size: x.size, price: x.price, unit: x.unit, packUnit: x.packUnit, packQty: x.packQty, forPack: x.forPack })) };
 }
 
 export function ItemSheet(p: { params: Params }): JSX.Element {

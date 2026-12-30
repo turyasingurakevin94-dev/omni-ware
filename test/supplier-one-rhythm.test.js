@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
     const p = await b.newPage({ viewport: { width: 360, height: 780 } });
     p.on('pageerror', (e) => errors.push(e.message));
     await p.route(/^https?:/, (r) => r.abort());
-    await p.goto('file://' + path.join(ROOT, 'supplier.html') + '?demo&state=' + state); await p.waitForTimeout(1000);
+    await p.goto('file://' + path.join(ROOT, 'supplier.html') /* reads the built supplier.html */ + '?demo&state=' + state); await p.waitForTimeout(1000);
     return p;
   };
   const tab = async (p, i) => { await p.locator('nav button').nth(i).click(); await p.waitForTimeout(500); };

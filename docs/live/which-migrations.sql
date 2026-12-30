@@ -820,7 +820,12 @@ with m(no, migration, kind, name, col) as (values
   ('0204', '0204_owner_round_one', 'function', 'owner_save_login', ''),
   ('0204', '0204_owner_round_one', 'trigger', 'decision_log_ow_real_name', ''),
   ('0205', '0205_nobody_waits_unseen', 'none', '', ''),
-  ('0206', '0206_old_yard_hook_off', 'none', '', '')
+  ('0206', '0206_old_yard_hook_off', 'none', '', ''),
+  ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_size_low', ''),
+  ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_lead_sizes', ''),
+  ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_sizes_said', ''),
+  ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_sizes_with', ''),
+  ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_item_quote', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
