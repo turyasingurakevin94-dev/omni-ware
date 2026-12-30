@@ -46,7 +46,9 @@ export interface AnswerLine { itemId: string; have: number; price: number }
 export interface Answer { at: string; canChange: boolean; lines: AnswerLine[] }
 export interface PriceAskLine { priceId: number; item: Item; price: number; age: number }
 export interface PriceAsk { ref: string; by: Who; at: string; overDays: number; lines: PriceAskLine[] }
-export interface ItemAsk { ref: string; by: Who; at: string; item: Item; qty: number }
+export interface ItemAsk { ref: string; by: Who; at: string; item: Item; qty: number; /** The sizes or colours it comes in, when the shop named them (0207): each takes its own price. */ sizes: string[] }
+/** A supplier's price for one size: for one `unit`, and the pack it was said for (core/sourcing/packing.ts). */
+export interface SizePrice { size: string; price: number; unit: string; packUnit: string; packQty: number; forPack: boolean }
 export interface PickupLine { item: Item; asked: number; ready?: number; collected?: number; checkedIn?: number; price: number }
 export interface Pickup {
   id: string;
@@ -121,7 +123,7 @@ export type Say =
   | { kind: 'answer'; ref: string; lines: AnswerLine[] }
   | { kind: 'prices'; ref: string; lines: PriceSaid[] }
   | { kind: 'price'; priceId: number; price: number; from?: number }
-  | { kind: 'item'; ref: string; price: number }
+  | { kind: 'item'; ref: string; price: number; /** What the price is for (0207); left out by nothing: the screen always says it. */ unit?: string; packUnit?: string; packQty?: number; forPack?: boolean; /** Size by size: `price` is then the lowest. */ sizeKind?: string; sizes?: SizePrice[] }
   | { kind: 'item'; ref: string; out: true }
   | { kind: 'stock'; priceId: number; out: boolean }
   | { kind: 'offer'; name: string; price: number }

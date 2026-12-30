@@ -40,3 +40,6 @@
 .ow-u-prices-list .su-line .fig { flex-wrap: wrap; row-gap: 0; }
 .ow-search.light.ow-u-prices-find { flex: none; height: 48px; box-sizing: border-box; } .ow-u-prices-find input { height: 100%; }
 .su-line .fig small > .old { color: var(--warn-ink); font-weight: 700; }
+/* The item asked for, priced size by size (ItemSheet.tsx): the same top as a tab, the shop's own size rows under it. */
+.su-hero.ow-u-prices-top { min-height: 0; padding: 14px 16px 16px; } .ow-u-prices-top .su-hello { gap: 10px; } .ow-u-prices-top h1.small { font-size: 19px; line-height: 23px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ow-u-prices-sheet.sized { padding-bottom: calc(var(--dock-h, 0px) + 16px); } .ow-u-prices-out { align-self: flex-start; }

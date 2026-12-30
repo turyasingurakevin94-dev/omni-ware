@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, '..');
     const p = await b.newPage({ viewport: { width: 360, height: 780 } });
     p.on('pageerror', (e) => errors.push(e.message));
     await p.route(/^https?:/, (r) => r.abort());
-    await p.goto('file://' + path.join(ROOT, 'supplier.html') + '?demo&state=' + state); await p.waitForTimeout(1000);
+    await p.goto('file://' + path.join(ROOT, 'supplier.html') /* reads the built supplier.html */ + '?demo&state=' + state); await p.waitForTimeout(1000);
     return p;
   };
   const tab = async (p, i) => { await p.locator('nav button').nth(i).click(); await p.waitForTimeout(500); };
@@ -54,6 +54,20 @@ const ROOT = path.join(__dirname, '..');
   check(outs >= 1 && /On your list/i.test(await text(p)) && /\d+ out/.test(await text(p)), 'what is Out is marked, and counted in the top', `${outs} out`);
   check(await p.evaluate(() => [...document.querySelectorAll('.su-out')].every((e) => e.offsetHeight >= 44 && e.offsetWidth >= 44)), 'the Out button is 44 px');
   check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'nothing is wider than 360 px');
+  await p.close();
+
+  /* an item asked for: its price says its size and what it is for (0207) */
+  p = await open('item');
+  const top = () => p.locator('main').last().innerText().then((x) => x.replace(/\s+/g, ' '));
+  const foot = () => p.locator('.su-foot').last().innerText().then((x) => x.replace(/\s+/g, ' '));
+  check(/Price for 1 what\?/.test(await foot()) && !(await p.locator('.su-pad, .ow-u-pad').count()), 'a price alone cannot be sent, and there is no number pad', await foot());
+  await p.getByLabel('The price is for one').fill('bundle'); await p.getByLabel('How many in it, if any').fill('10'); await p.waitForTimeout(300);
+  check(/New price · 28,000 a bundle/.test(await foot()) && /1 Bundle = 10 Pcs 2,800 a pc/.test(await top()), '28,000 for 1 bundle of 10 = 2,800 a pc', `${await foot()} | ${await top()}`);
+  await p.getByLabel('Size or colour, optional').fill('Red'); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: '+ Another size' }).click(); await p.waitForTimeout(200);
+  await p.getByLabel('Size or colour, optional').fill('Blue'); await p.getByLabel('Their price, optional').fill('90000'); await p.waitForTimeout(300);
+  check(/New price · 2 colours/.test(await foot()) && (await p.getByLabel('The price is for one').inputValue()) === 'bundle', 'a second colour takes the packing above; the foot counts them', await foot());
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= 360 && [...document.querySelectorAll('.ow-s-capture-sizes .pair, .ow-s-capture-for')].every((e) => e.scrollWidth <= e.clientWidth)), 'the rows fit 360 px');
   check(!errors.length, `no page errors ${errors.join('; ')}`);
   await b.close();
   if (bad) { console.log(`\n${bad} check(s) failed in supplier one rhythm.`); process.exit(1); }
