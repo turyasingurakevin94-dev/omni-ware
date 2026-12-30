@@ -14,6 +14,8 @@ import { Icon, type IconName } from '../../../ui/icons.tsx';
 import './askrow.css';
 
 export function AskRow(p: { icon: IconName; name: string; right?: ComponentChildren; marks?: ComponentChildren; line?: string; on?: () => void; label?: string }): JSX.Element {
+  // Nothing under the name: the name sits level with the icon.
+  const solo = !p.marks && !p.line;
   const inner = (
     <>
       <span aria-hidden="true" class="ow-s-askrow-i"><Icon name={p.icon} size={20} stroke={2} /></span>
@@ -23,6 +25,6 @@ export function AskRow(p: { icon: IconName; name: string; right?: ComponentChild
     </>
   );
   return p.on
-    ? <button type="button" class="ow-s-askrow" aria-label={p.label || p.name} onClick={p.on}>{inner}</button>
-    : <div class="ow-s-askrow" aria-label={p.label || p.name}>{inner}</div>;
+    ? <button type="button" class={solo ? 'ow-s-askrow solo' : 'ow-s-askrow'} aria-label={p.label || p.name} onClick={p.on}>{inner}</button>
+    : <div class={solo ? 'ow-s-askrow solo' : 'ow-s-askrow'} aria-label={p.label || p.name}>{inner}</div>;
 }
