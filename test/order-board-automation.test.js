@@ -241,7 +241,7 @@ const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringi
      the limits themselves ship unset. */
   t.check(/presetStageAlerts: !!presets\.stageAlerts,/.test(code), 'the setting is off until it is switched on');
   t.check(/stageAlerts:!!d\.presetStageAlerts/.test(code), 'and it is saved, or it would forget every reload');
-  t.check(/if\(!data\.presetStageAlerts\) return \[\];/.test(code), 'and nothing fires while it is off');
+  t.check(/if\(!data \|\| !data\.presetStageAlerts\) return \[\];/.test(code), 'and nothing fires while it is off');
 
   /* Asked at the tick, not at boot: a permission prompt at somebody who
      never asked for notifications earns Block, which is hard to undo. */
