@@ -16,6 +16,7 @@ import { clients, leadAsker, stageOf, WORD, type CleanRow, type NeedRow, type Wa
 import type { Ask, Asker, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { weekday, whenShort } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import { nav } from '../shell/nav.ts';
 import { askSupplier, held, onRow } from './actions.ts';
 import { EyeLine, FromChip, Sees } from '../parts/marks.tsx';
@@ -92,6 +93,15 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
   return <DecideRow b={b} ask={r.ask} drop={r.drop} k={r.key} />;
 }
 
+/** + Supplier: one more supplier for an ask not listed yet, to ask or with their price in hand (board "+ Supplier"). */
+export function AddSupplier(p: { a: Ask }): JSX.Element {
+  return (
+    <button type="button" class="ow-s-today-add" aria-label={`Add a supplier for ${p.a.name}`} onClick={(e) => { e.stopPropagation(); nav.push('decide/ask', { ask: p.a.id, add: 1 }); }}>
+      <Icon name="plus" size={16} stroke={2.2} />Supplier
+    </button>
+  );
+}
+
 /** The Decide card (Today p3): bars per supplier, Per client (navy) and Stock it; with 0 clients, Drop, and List it once it has a price (first, when it was seen at a shop). */
 export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: string }): JSX.Element {
   const { b, ask: a } = p;
@@ -100,7 +110,7 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
   const listIt = { word: WORD.list, label: `List ${a.name}: opens the List sheet`, on: () => nav.push('decide/list', { ask: a.id, hold: 'stock' }) };
   const dropIt = { word: WORD.drop, label: `Drop ${a.name}: opens the slide`, on: () => nav.push('decide/drop', { ask: a.id }) };
   const best = bars[0], hasPrice = !!best && best.price != null;
-  // A bar compares prices: with one there is nothing to compare (Kevin, 30 Dec 2026).
+  // No bars (Kevin, 30 Dec 2026): each supplier a line, the cheapest of several tagged Best.
   const compare = bars.filter((q) => q.price != null).length > 1;
   if (p.drop && !hasPrice) {
     const seen = a.seen ? ` · seen at ${a.seenShop || 'a rival shop'} · ${weekday(a.createdAt)}` : '';
@@ -122,15 +132,16 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
             : <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
             {bars.map((q) => (
-              <span key={q.supplierId} class={cx('ow-s-today-bar', (q.price == null || !compare) && 'none')}>
+              <span key={q.supplierId} class="ow-s-today-bar none">
                 <span class="n">{supName(b, q.supplierId)}</span>
-                {q.price != null && compare && <i style={{ width: `${Math.max(8, q.pct)}%` }} class={q.best ? 'best' : undefined} />}
+                {q.best && compare && <b class="tag">Best</b>}
                 <span class={cx('mono v', q.best && 'best')}>{q.word}</span>
               </span>
             ))}
           </span>
         </div>
       </div>
+      <AddSupplier a={a} />
       <div class="ow-s-today-decide-pills">
         {p.drop ? (a.seen ? <><Pill {...listIt} /><Pill {...dropIt} outline /></> : <><Pill {...dropIt} /><Pill {...listIt} outline /></>) : <>
         <Pill word={WORD.client} label="Per client: open the List sheet" on={() => nav.push('decide/list', { ask: a.id, hold: 'client' })} />

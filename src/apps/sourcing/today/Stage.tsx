@@ -18,7 +18,7 @@ import { books, now } from '../shell/store.ts';
 import { MoveTiles } from './Hero.tsx';
 import { FromChip } from '../parts/marks.tsx';
 import { Mono } from './Row.tsx';
-import { NeedView, WaitView } from './Rows.tsx';
+import { AddSupplier, NeedView, WaitView } from './Rows.tsx';
 import { asksWord } from './rules.ts';
 import './stage.css';
 
@@ -47,6 +47,7 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
       </div>
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
       {waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
+      {a.quotes.some((q) => q.askedAt != null || q.price != null) && !needs.some((r) => r.kind === 'decide') && <AddSupplier a={a} />}
       {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? `Seen at ${a.seenShop || 'a rival shop'} · nobody asked yet` : 'Nothing waits on you'}</Mono></div>}
     </section>
   );

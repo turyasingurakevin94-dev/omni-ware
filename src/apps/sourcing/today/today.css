@@ -13,7 +13,9 @@
 .ow-s-today-decide-pills { display: flex; align-items: center; justify-content: flex-end; gap: 6px; position: relative; z-index: 1; }
 .ow-s-today-bars { display: flex; flex-direction: column; gap: 3px; position: relative; }
 .ow-s-today-bar { display: grid; grid-template-columns: 104px minmax(24px, 1fr) minmax(78px, max-content); align-items: center; gap: 6px; height: 14px; }
-.ow-s-today-bar.none { grid-template-columns: minmax(0, 1fr) max-content; }
+.ow-s-today-bar.none { display: flex; height: 20px; }
+.ow-s-today-bar.none > .n { flex: 1; min-width: 0; }
+.ow-s-today-bar > .tag { height: 18px; padding: 0 6px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: 10px; font-weight: 700; display: flex; align-items: center; }
 .ow-s-today-bar > .n { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-today-bar > i { display: block; height: 6px; border-radius: 9px; background: #D9D2C5; }
 .ow-s-today-bar > i.best { background: var(--good); }
@@ -42,3 +44,8 @@
 .ow-s-today-done-row > .name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ow-s-today-done-row > .at { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 .ow-s-today-done-row > .more { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; min-width: 0; }
+
+/* + Supplier (Rows.tsx AddSupplier) */
+.ow-s-today-add { height: 44px; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed #C9C4BA; border-radius: 12px; background: none; color: var(--navy); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; position: relative; z-index: 1; }
+.ow-s-today-add:active { background: var(--tile); }
+.ow-s-today-decide > .ow-s-today-add { margin: 8px 0; }

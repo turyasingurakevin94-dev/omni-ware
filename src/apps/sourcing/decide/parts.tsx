@@ -98,11 +98,11 @@ export function Head(p: { title: string; count?: number | string; right?: Compon
 }
 
 /** A two-way radio on the tile ground: the chosen one navy. `wide`: each half fills (Prices p3's Same | New price). */
-export function Seg<T extends string>(p: { label: string; value: T; items: { id: T; word: string }[]; on: (v: T) => void; wide?: boolean; small?: boolean }): JSX.Element {
+export function Seg<T extends string>(p: { label: string; value: T; items: { id: T; word: string; off?: boolean }[]; on: (v: T) => void; wide?: boolean; small?: boolean }): JSX.Element {
   return (
     <div role="radiogroup" aria-label={p.label} class={cx('ow-s-decide-seg', p.wide && 'wide', p.small && 'small')}>
       {p.items.map((x) => (
-        <button key={x.id} type="button" role="radio" aria-checked={p.value === x.id} class={cx(p.value === x.id && 'on')} onClick={() => p.on(x.id)}>{x.word}</button>
+        <button key={x.id} type="button" role="radio" aria-checked={p.value === x.id} class={cx(p.value === x.id && 'on')} disabled={x.off} onClick={() => p.on(x.id)}>{x.word}</button>
       ))}
     </div>
   );
@@ -117,6 +117,12 @@ export function PushRow(p: { initials: string; tint: Asker['tint']; who: string;
       <span role="note" aria-label={`Push to ${p.who.split(' · ')[0]}: ${p.word}`} class="w"><Icon name="bell" size={12} stroke={2} /><b>{p.word}</b></span>
     </div>
   );
+}
+
+/** One more supplier for an ask (+ Supplier): ask them, or type the price already in hand. The two sheets swap in place. */
+export function AskOrHave(p: { value: 'ask' | 'have'; supplier: string; ask: string; canAsk: boolean }): JSX.Element {
+  return <Seg label="Ask them, or type their price" wide value={p.value} items={[{ id: 'ask', word: p.canAsk ? 'Ask on WhatsApp' : 'No phone yet', off: !p.canAsk }, { id: 'have', word: 'I have their price' }]}
+    on={(v) => { if (v !== p.value) nav.replace(v === 'ask' ? 'decide/ask' : 'decide/price', { supplier: p.supplier, ask: p.ask, add: 1 }); }} />;
 }
 
 const focused = new WeakSet<HTMLElement>();

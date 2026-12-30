@@ -22,7 +22,7 @@ import { askThem, how } from '../suppliers/ask.ts';
 import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { EyeLine, FromChip } from '../parts/marks.tsx';
-import { Foot, Head, Sheet } from './parts.tsx';
+import { AskOrHave, Foot, Head, Sheet } from './parts.tsx';
 import { PickSupplier } from './PickSupplier.tsx';
 import { dayShort, hm, initialsOf, qtyWord, theirAsks } from './rules.ts';
 
@@ -31,7 +31,7 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
   const s = b ? b.suppliers.find((x) => x.id === p.params.supplier) : null;
   const [edit, setEdit] = useState<string | null>(null);
   const about = b && p.params.ask ? b.asks.find((x) => x.id === p.params.ask && !x.dropped && x.status !== 'listed') || null : null;
-  if (b && about && !p.params.supplier) return <PickSupplier b={b} a={about} />;
+  if (b && about && !p.params.supplier) return <PickSupplier b={b} a={about} add={!!p.params.add} />;
   if (!b || !s) return <Missing what="That supplier" />;
   const rows = theirAsks(b, t, s.id, about ? about.id : null);
   const fresh = rows.filter((r) => r.isNew).map((r) => r.ask);
@@ -39,6 +39,8 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
   const text = edit ?? message(s, fresh, prices, b.me.name, session.value?.shopName || '');
   const inApp = takesAsks(b, s.id);
   const nothing = !fresh.length && !prices.length;
+  // No phone and not in the app: there is nobody for WhatsApp to open on.
+  const canAsk = inApp || !!s.phone.trim();
   const words = nothing ? 'Every supplier asked' : [fresh.length ? counted(fresh.length, 'new ask') : '', prices.length ? counted(prices.length, 'price') : ''].filter(Boolean).join(' · ');
 
   // The one Ask (suppliers/ask.ts): WhatsApp inside the tap, then booked with its Undo once the sheet has gone.
@@ -49,9 +51,10 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
       extra={<a class="ow-x-tile ow-s-decide-call" href={`tel:${s.phone.replace(/\s/g, '')}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={18} stroke={2} /></a>}
       foot={(
         <Foot words={words}>
-          <Button kind="white" icon={inApp ? 'bell' : 'bubble'} class="ow-s-decide-pill" state={nothing ? 'disabled' : 'idle'} onClick={send} label={`Ask ${s.name} ${how(b, s.id)}`}>{inApp ? WORD.ask : WORD.askOnWhatsApp}</Button>
+          <Button kind="white" icon={inApp ? 'bell' : 'bubble'} class="ow-s-decide-pill" state={nothing || !canAsk ? 'disabled' : 'idle'} onClick={send} label={canAsk ? `Ask ${s.name} ${how(b, s.id)}` : `${s.name} has no phone yet`}>{!canAsk ? 'No phone yet' : inApp ? WORD.ask : WORD.askOnWhatsApp}</Button>
         </Foot>
       )}>
+      {about && p.params.add && <AskOrHave value="ask" supplier={s.id} ask={about.id} canAsk={canAsk} />}
       {rows.length > 0 && <Head title="Their asks" count={rows.length} />}
       {rows.map(({ ask, isNew, quote }) => {
         const x = leadAsker(ask), stage = stageOf(ask);
