@@ -46707,7 +46707,8 @@ const SALES_WRITE_NAMES = { suppliers:'suppliers', staff:'staff', agents:'agents
    phone's bar and the search, and refused at the one door every other
    door leads through (goToTab). What stays here because no phone app
    does it yet is listed in docs/spec/08-what-we-leave-behind.md. */
-const RETIRED_TABS = { quote:'Sales', sourcing:'Sourcing', suppliers:'Sourcing', products:'Sourcing', prices:'Sourcing',
+/* Products is back on (30 Dec 2026, Kevin): a new shop's starting catalogue is loaded here in bulk. */
+const RETIRED_TABS = { quote:'Sales', sourcing:'Sourcing', suppliers:'Sourcing', prices:'Sourcing',
   cashbook:'Accounts', consignment:'Accounts', worker:'Store' };
 function tabRetired(tab){ return Object.prototype.hasOwnProperty.call(RETIRED_TABS, tab); }
 function applyRetiredTabs(){

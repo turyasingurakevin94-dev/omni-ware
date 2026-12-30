@@ -129,10 +129,12 @@ Nothing else that moves money or stock was found without a home. `old/` can go.
 ## The console (review step 7)
 
 Switched off in the console on 29 Dec 2026, because a phone app fully covers each and writes through a
-database function: New quote (Sales); Sourcing, Suppliers, Products, Price registry (Sourcing); Cash book,
+database function: New quote (Sales); Sourcing, Suppliers, Price registry (Sourcing); Cash book,
 Consignment (Accounts); Worker view (Store). The sales desk mode went with them: a Sales login is sent to the
 Sales app, a yard login to the Store app. The screens are hidden and refused, not yet deleted
 (`RETIRED_TABS` in `index.html`; `test/console-retired-screens.test.js`).
+
+**Products is back on** (Kevin, 30 Dec 2026): it was switched off with the others, then switched back on so a new shop's starting catalogue can be loaded in bulk at a desk. One item at a time is still the Sourcing app's job.
 
 **Reports only** (review step 8; Kevin, 29 Dec 2026): Order tracking, Invoices, Customers, Debtors, Creditors
 and Inventory. A save made from one of them that would change orders, money, debts, stock or prices is refused
