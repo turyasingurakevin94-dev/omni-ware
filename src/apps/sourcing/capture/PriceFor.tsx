@@ -1,7 +1,7 @@
 /*
  * What a price seen at a rival shop is for: one line under the price, read as a sentence (Kevin, 30 Dec 2026):
  *
- *   for 1 [Ctn] of [24] [Pcs]
+ *   For 1 [Ctn] of [24] [Pcs]
  *
  * Any word can be typed; the shop's own units are offered while typing. Nothing in it: leave the last two empty.
  */
@@ -16,7 +16,7 @@ export function PriceFor(p: { units: readonly string[]; value: Packing; on: (v: 
   const v = p.value;
   return (
     <div class="ow-s-capture-for">
-      <span>for 1</span>
+      <span>For 1</span>
       <input class="w" list="ow-s-units" autoComplete="off" maxLength={16} placeholder="Ctn, Pcs…" aria-label="The price is for one" value={v.what} onInput={(e) => p.on({ ...v, what: text(e) })} />
       <span>of</span>
       <input class="n" inputMode="numeric" placeholder="24" aria-label="How many in it, if any" value={v.count} onInput={(e) => p.on({ ...v, count: text(e).replace(/\D/g, '').replace(/^0+/, '').slice(0, 5) })} />
