@@ -119,7 +119,18 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     await tap('List Zebra tape measure: opens the List sheet');
     k.check(/5M[\s\S]*16,500[\s\S]*7\.5M[\s\S]*20,000[\s\S]*10M[\s\S]*35,000/.test(await p.locator('[role=dialog]').last().innerText()), 'sizes: List it shows what each one costs', await p.locator('[role=dialog]').last().innerText());
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '2.png' });
+    k.check(/Pick an aisle/.test(await p.locator('.ow-lslide').last().innerText()) && await p.locator('.ow-knob').count() === 0, 'sizes: no aisle yet, so the slide waits', await p.locator('[role=dialog]').last().innerText());
+    const chips = p.locator('[role=radiogroup][aria-label="Aisle"]');
+    const cb = await chips.boundingBox();
+    k.check(cb && cb.height <= 64, 'sizes: the aisles are one line, not a wall', JSON.stringify(cb));
+    const all = await chips.getByRole('radio').count();
+    await p.getByLabel('Find an aisle').fill((await chips.getByRole('radio').first().innerText()).slice(0, 3));
+    k.check(await chips.getByRole('radio').count() <= all && await chips.getByRole('radio').count() >= 1, 'sizes: typing narrows the aisles');
+    const picked = await chips.getByRole('radio').first().innerText();
+    await chips.getByRole('radio').first().click(); await p.waitForTimeout(300);
+    k.check(await p.getByRole('button', { name: 'Aisle: ' + picked }).count() === 1 && await chips.count() === 0, 'sizes: picked, the line folds to the aisle', picked);
     await k.slide(); await p.waitForTimeout(3000);
+    k.check(D.sql("select category from products where name = 'Zebra tape measure'") === picked, 'sizes: listed in that aisle', picked);
     const zr = D.rows("select r.variant_idx::int as i, r.wholesale::int as w, r.unit, r.pack_unit, r.pack_qty::int as n, p.variants -> r.variant_idx::int -> 'combo' ->> 'Size' as size, p.type from prices r join products p on p.shop_id = r.shop_id and p.id = r.product_id where p.name = 'Zebra tape measure' order by 1");
     k.check(JSON.stringify(zr.map((r) => [r.size, r.w, r.unit, r.pack_unit, r.n, r.type])) === '[["5M",16500,"Dozen","Ctn",20,"variable"],["7.5M",20000,"Dozen","Ctn",20,"variable"],["10M",35000,"Dozen","Ctn",12,"variable"]]', 'sizes: listed, each size at its own cost and packing', JSON.stringify(zr));
     k.check(pushes('markup.new').some((x) => /Zebra tape measure · cost 16,500/.test(x.body)), 'sizes: the Manager is asked to price it', JSON.stringify(pushes('markup.new').slice(-1)));

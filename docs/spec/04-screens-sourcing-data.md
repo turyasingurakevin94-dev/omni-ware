@@ -233,3 +233,7 @@ Everything here is off until `suppliers_in_app` answers.
 - Pushes: `supplier.priced`, `supplier.answered`, `supplier.proposal` open the row; `supplier.joined`, `supplier.pin.asked` the supplier.
 
 **Go-live order**: 0199 → `supplier.html` switched to the new page → the Invite button then appears by itself.
+
+### The List sheet's aisle (Kevin, 30 Dec 2026)
+
+An item is never listed without an aisle when the shop has any: the slide is locked "Pick an aisle" until one is picked (it comes filled in when the ask or a like item has one). Picking is one line, never a wall of buttons: with none picked the Aisle line is open as a box ("Type the aisle") over one row of the shop's aisles that slides sideways and narrows as letters are typed; a tap picks and folds the line. The slide says "List it" only (the line "A markup idea for {Manager}" above it says who sets the markup; the long label was cut off at 360px). Source: `src/apps/sourcing/decide/List.tsx`.
