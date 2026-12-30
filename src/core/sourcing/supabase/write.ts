@@ -242,11 +242,11 @@ export async function drop(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId
 export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h: Heard, now: number): Promise<string> {
   const words = h.words.trim();
   if (!words) throw dataError('refused', 'Say what they asked for', 'nowords');
-  const req: Row = { at: iso(now), source: h.how === 'spotted' ? 'spotted' : 'sourcing', customerId: h.customerId, customerName: h.client || '', phone: '', variant: '', qty: h.qty, unit: h.unit, orderId: null, conversationId: null, note: '', by: s.userId };
+  const req: Row = { at: iso(now), source: h.how === 'spotted' ? 'spotted' : 'sourcing', customerId: h.customerId, customerName: h.client || '', phone: '', variant: '', qty: h.qty, unit: h.unit, orderId: null, conversationId: null, note: '', by: s.userId, ...(h.shop ? { shop: h.shop } : {}) };
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const same = h.join === undefined ? sameAsk(open, words) : open.find((a) => a.id === h.join) || null;
   const cands: Row[] = h.suppliers.map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
-  if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now), ...(h.rivalPer ? { unit: h.rivalPer.unit, packUnit: h.rivalPer.packUnit, packQty: h.rivalPer.packQty, forPack: h.rivalPer.forPack, said: h.rivalPer.said } : {}) });
+  if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now), ...(h.shop ? { shop: h.shop } : {}), ...(h.rivalPer ? { unit: h.rivalPer.unit, packUnit: h.rivalPer.packUnit, packQty: h.rivalPer.packQty, forPack: h.rivalPer.forPack, said: h.rivalPer.said } : {}) });
   if (same) {
     const to = await leadOf(sb, s, raw, same.id, now);
     await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; });

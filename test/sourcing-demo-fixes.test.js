@@ -93,6 +93,7 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await p.locator('[role=dialog] input').first().fill('Elephant King'); await p.waitForTimeout(300);
     const dock = () => p.locator('.ow-s-capture-btn').evaluate((e) => [e.innerText.trim(), e.disabled || e.getAttribute('aria-disabled') === 'true']);
     t.check((await dock())[0] === 'Start the ask', 'no price typed: no packing asked');
+    await p.getByLabel('Which shop, optional').fill('Mukwano Hardware');
     await p.getByLabel('Their price, optional').fill('60000'); await p.waitForTimeout(200);
     t.check(JSON.stringify(await dock()) === '["Price for 1 what?",true]', 'a price alone cannot be saved', JSON.stringify(await dock()));
     const pack = async (what, n, inside) => { await p.getByLabel('The price is for one').fill(what); await p.getByLabel('How many in it, if any').fill(n); await p.getByLabel('Counted in').fill(inside); await p.waitForTimeout(200); };
@@ -106,6 +107,9 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
     await tap('Start the ask');
     t.check(/Elephant King/.test(await text()) && (await p.getByRole('button', { name: 'Back to Today' }).count()) > 0, 'and it is saved');
+    await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Zebra hasp'); await p.waitForTimeout(300);
+    t.check(await p.locator('#ow-s-shops option[value="Mukwano Hardware"]').count() === 1, 'a shop named once is offered the next time');
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

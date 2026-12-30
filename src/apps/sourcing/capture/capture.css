@@ -67,7 +67,7 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-for > .n { flex: none; width: 60px; text-align: center; }
 .ow-s-capture-for > input:focus { border: 1.5px solid #16203C; }
 .ow-s-capture-for > input::placeholder { color: #8C93A3; font-weight: 500; }
-.ow-s-capture-for > input::-webkit-calendar-picker-indicator { display: none !important; }
+.ow-s-capture-price input::-webkit-calendar-picker-indicator, .ow-s-capture-for > input::-webkit-calendar-picker-indicator { display: none !important; }
 
 /* Amber: not sent, kept on the phone */
 .ow-s-capture-err { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #FDEEE1; color: #95530C; flex: none; }

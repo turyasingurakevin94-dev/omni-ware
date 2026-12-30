@@ -10,6 +10,14 @@
  */
 import type { UGX } from '../types.ts';
 
+/** The rival shops named so far, and a typed one as it was first written ("mukwano hardware" → "Mukwano Hardware"). */
+export const rivalShops = (asks: readonly { rivalShop?: string; seenShop?: string }[]): string[] =>
+  [...new Map(asks.flatMap((a) => [a.seenShop || '', a.rivalShop || '']).filter(Boolean).map((n) => [n.toLowerCase(), n] as const)).values()].sort((x, y) => x.localeCompare(y));
+export function shopWord(typed: string, known: readonly string[]): string {
+  const w = typed.trim().replace(/\s+/g, ' ');
+  return known.find((n) => n.toLowerCase() === w.toLowerCase()) || w;
+}
+
 /** Offered when the shop has no unit list of its own (presets.units). */
 const COMMON = ['Pcs', 'Ctn', 'Kg', 'Bag', 'Pack', 'Box', 'Roll', 'Dozen', 'Pair', 'Bundle'];
 export const unitList = (own: readonly string[] | undefined): readonly string[] => (own && own.length ? own : COMMON);
