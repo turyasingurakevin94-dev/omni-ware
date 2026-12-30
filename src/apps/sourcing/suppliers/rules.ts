@@ -146,3 +146,13 @@ export function twinFor(b: SourcingBooks, name: string, phone: string): { s: Sup
 
 /** Ask again opens this long after the ask (the DISABLED state: "Ask again opens at 09:42"). */
 export { AGAIN_MS } from '../../../core/sourcing/prices.ts';
+
+/** Rows on one page of the list. */
+export const PAGE = 10;
+
+/** One page of a list, kept inside what there is (a row can leave while its page is open). `from`–`to` as people count. */
+export function pageOf<T>(rows: T[], page: number): { rows: T[]; page: number; pages: number; from: number; to: number } {
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE)), at = Math.min(Math.max(0, page), pages - 1), start = at * PAGE;
+  const cut = rows.slice(start, start + PAGE);
+  return { rows: cut, page: at, pages, from: cut.length ? start + 1 : 0, to: start + cut.length };
+}

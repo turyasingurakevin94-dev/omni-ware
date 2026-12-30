@@ -73,6 +73,17 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
   t.check(!R.needsYou(b, now).some((r) => r.kind === 'said' || r.kind === 'still') && !R.cleanUp(b).some((r) => r.kind === 'offer'), 'Today is as it was');
 }
 
+/* ---------- the suppliers list, ten to a page ---------- */
+{
+  const { pageOf } = require(path.join(ROOT, 'src/apps/sourcing/suppliers/rules.ts')), all = Array.from({ length: 47 }, (_x, i) => i + 1);
+  const says = (p) => { const x = pageOf(all, p); return [x.from, x.to, x.page, x.pages, x.rows.length]; };
+  eq(says(0), [1, 10, 0, 5, 10], 'the first page is ten suppliers');
+  eq(says(4), [41, 47, 4, 5, 7], 'the last page holds the rest');
+  eq(says(9), [41, 47, 4, 5, 7], 'a page past the end is the last page');
+  eq(all.length, [0, 1, 2, 3, 4].flatMap((p) => pageOf(all, p).rows).length, 'every supplier is on one page');
+  eq(pageOf(all.slice(0, 10), 0).pages, 1, 'ten suppliers need no pages');
+}
+
 /* ---------- 3. the built app ---------- */
 (async () => {
   let pw = null;
