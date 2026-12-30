@@ -19,6 +19,7 @@ import { closestItem } from '../../../core/sourcing/match.ts';
 import { offerAsk } from '../../../core/sourcing/said.ts';
 import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
 import { oneWord, sameUnit } from '../../../core/sourcing/packing.ts';
+import { sizeCosts } from '../../../core/sourcing/sizes.ts';
 import type { Ask } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -78,7 +79,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   return (
     <Sheet tall label="List it" tile={{ icon: 'box' }} title="List it" sub={sub}
       foot={(
-        <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one}>
+        <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one} from={!!a.sizes && a.sizes.length > 1}>
           <Slide label={err ? 'Try again' : `List it · ${ruth} sets the markup`} onCommit={list} lock={lock}
             state={busy ? 'sending' : !online.value ? 'offline' : 'ready'} sendWord="Listing…" offlineLabel="List it needs signal"
             onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
@@ -99,8 +100,9 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
           <span class="t"><span>Photo</span><b>{a.image ? '1' : 'None yet'}</b></span>
         </div>
       </div>
-      <Head title="Cost" count={`a ${one}`} />
-      <CostCard a={a} max={max} now={t} b={b} />
+      {a.sizes && a.sizes.length
+        ? <><Head title="Cost of each size" count={a.sizes.length} /><SizeCosts a={a} b={b} /></>
+        : <><Head title="Cost" count={`a ${one}`} /><CostCard a={a} max={max} now={t} b={b} /></>}
       <div class="ow-s-decide-idea">
         <span>{`A markup idea for ${ruth}`}</span>
         {field === 'idea'
@@ -124,6 +126,23 @@ function FieldRow(p: { icon: IconName; k: string; v: string; empty?: boolean; on
 
 /** The rival's price when it is for the same unit as the costs beside it: a kilo and a piece share no scale. */
 const rivalBar = (a: Ask): number | null => { const q = pricesIn(a)[0]; return a.rival != null && (!q || sameUnit(a.rivalUnit || '', q.unit)) ? a.rival : null; };
+
+/** Each size with its lowest cost and who gives it: what each one will cost us once listed. */
+function SizeCosts(p: { a: Ask; b: NonNullable<typeof books.value> }): JSX.Element {
+  return (
+    <div class="ow-s-decide-cost">
+      {sizeCosts(p.a).map((x) => {
+        const sup = x.best && p.b.suppliers.find((s) => s.id === x.best?.supplierId);
+        return (
+          <div key={x.size} class="r">
+            <span class="h"><b>{x.size}</b><span class="mono d">{x.best ? (sup ? sup.name : 'A supplier') : ''}</span>
+              <span class="mono v">{x.best ? `${fig(x.best.price)} a ${oneWord(x.best.unit)}` : 'No price'}</span></span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 /** Each supplier's cost a unit, the best first, against a rival shop's price: bars on one scale. */
 function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof books.value> }): JSX.Element {
@@ -157,7 +176,7 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
 }
 
 /** The List sheet's dock: how we hold it, the cost a unit, the slide (P15's dock, with Per client · Stock it). */
-function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | null; unit: string; children: JSX.Element }): JSX.Element {
+function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | null; unit: string; from?: boolean; children: JSX.Element }): JSX.Element {
   const seg = (h: Hold, word: string, icon: IconName) => (
     <button type="button" role="radio" aria-checked={p.hold === h} class={cx('ow-s-decide-hold', p.hold === h && 'on')} onClick={() => p.onHold(h)}>
       <span><Icon name={icon} size={16} stroke={2} />{word}</span>
@@ -169,7 +188,7 @@ function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | nul
         <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'box')}</div>
         <span class="ow-s-decide-dsum">
           {p.cost != null ? <span class="mono">{fig(p.cost)}</span> : <span class="ow-s-decide-none" aria-label="No price yet"><i /><i /><i /><b>—</b></span>}
-          <span>{`cost a ${unitA(p.unit)}`}</span>
+          <span>{p.from ? 'lowest cost' : `cost a ${unitA(p.unit)}`}</span>
         </span>
       </div>
       {p.children}

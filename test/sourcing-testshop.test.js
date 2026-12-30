@@ -103,6 +103,26 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     await tap('Send to Sales', 1000); await p.waitForTimeout(11000);
     k.check(pushes('client.wants').some((x) => /Ggaba wants Hinges/.test(x.title)), 'sales: the client\'s salesperson hears who wants it', JSON.stringify(pushes('client.wants')));
 
+    /* sizes: seen at a new shop, three sizes, each its own price and packing, listed as one item (Kevin, 30 Dec 2026) */
+    await home();
+    await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Zebra tape measure'); await p.getByLabel('Which shop, optional').fill('Roto Industry');
+    const size = async (z, price, n) => { await p.getByLabel('Size or colour, optional').fill(z); await p.getByLabel('Their price, optional').fill(price); if (n) { await p.getByLabel('The price is for one').fill('Ctn'); await p.getByLabel('How many in it, if any').fill(n); await p.getByLabel('Counted in').fill('Dozen'); } await p.waitForTimeout(200); };
+    await size('5M', '330000', '20'); await tap('+ Another size', 300); await size('7.5M', '400000'); await tap('+ Another size', 300); await size('10M', '420000', '12');
+    k.check(!/Who sells like it/.test(await p.locator('[role=dialog]').innerText()), 'sizes: the shop named, nobody else is offered');
+    await tap('Start the ask', 3000);
+    const z = D.rows("select status, variant_attrs, candidates from sourcing_leads where name = 'Zebra tape measure'")[0];
+    k.check(z && z.status === 'priced' && JSON.stringify(z.variant_attrs) === '[{"name":"Size","values":["5M","7.5M","10M"]}]', 'sizes: kept on the ask, priced', JSON.stringify(z && z.variant_attrs));
+    k.check(D.sql("select count(*) from suppliers where name = 'Roto Industry'") === '1', 'sizes: the shop is a supplier, once');
+    await tap('Back to Today'); await tap(/^Priced:/);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '1.png' });
+    await tap('List Zebra tape measure: opens the List sheet');
+    k.check(/5M[\s\S]*16,500[\s\S]*7\.5M[\s\S]*20,000[\s\S]*10M[\s\S]*35,000/.test(await p.locator('[role=dialog]').last().innerText()), 'sizes: List it shows what each one costs', await p.locator('[role=dialog]').last().innerText());
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '2.png' });
+    await k.slide(); await p.waitForTimeout(3000);
+    const zr = D.rows("select r.variant_idx::int as i, r.wholesale::int as w, r.unit, r.pack_unit, r.pack_qty::int as n, p.variants -> r.variant_idx::int -> 'combo' ->> 'Size' as size, p.type from prices r join products p on p.shop_id = r.shop_id and p.id = r.product_id where p.name = 'Zebra tape measure' order by 1");
+    k.check(JSON.stringify(zr.map((r) => [r.size, r.w, r.unit, r.pack_unit, r.n, r.type])) === '[["5M",16500,"Dozen","Ctn",20,"variable"],["7.5M",20000,"Dozen","Ctn",20,"variable"],["10M",35000,"Dozen","Ctn",12,"variable"]]', 'sizes: listed, each size at its own cost and packing', JSON.stringify(zr));
+    k.check(pushes('markup.new').some((x) => /Zebra tape measure · cost 16,500/.test(x.body)), 'sizes: the Manager is asked to price it', JSON.stringify(pushes('markup.new').slice(-1)));
     /* no signal */
     await home(); await p.context().setOffline(true); await p.waitForTimeout(500);
     await hear('Trowel');

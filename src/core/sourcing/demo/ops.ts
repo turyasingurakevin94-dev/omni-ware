@@ -3,6 +3,8 @@
  * time in, the books changed in place). The demo source (index.ts) runs these after a short wait;
  * the sample day (seed.ts) runs the same ones at the day's times, so the day and the app agree.
  */
+import { sizeAt, sizePrice, withSizes } from '../sizes.ts';
+import type { RivalPrice } from '../packing.ts';
 import { dataError } from '../../datasource.ts';
 import { initials } from '../../names.ts';
 import { dayOf } from '../../time.ts';
@@ -83,7 +85,11 @@ export function list(b: B, t: number, id: string, f: ListForm): void {
   if (!priced.length) throw dataError('refused', 'No supplier has a price yet', 'noprice');
   let pid = a.productId;
   if (!pid) { pid = 'p-' + f.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'); b.items.push({ id: pid, name: f.name.trim(), aisle: f.aisle, stock: 0 }); }
-  priced.forEach((q, i) => b.prices.push({ id: `pr-${pid}-${i}`, productId: pid as string, item: f.name.trim(), supplierId: q.supplierId, cost: q.price as number, unit: q.unit, day: dayOf(t), source: 'manual', inDemand: false }));
+  const slots: (number | null)[] = a.sizes && a.sizes.length ? a.sizes.map((_s, i) => i) : [null];
+  priced.forEach((q, i) => slots.forEach((vi) => {
+    const x = vi == null ? { price: q.price as number, unit: q.unit } : sizePrice(q, vi);
+    if (x) b.prices.push({ id: `pr-${pid}-${i}${vi == null ? '' : '-' + vi}`, productId: pid as string, item: f.name.trim() + (vi == null ? '' : ` · ${(a.sizes as string[])[vi]}`), supplierId: q.supplierId, cost: x.price, unit: x.unit, day: dayOf(t), source: 'manual', inDemand: false });
+  }));
   Object.assign(a, { name: f.name.trim(), productId: pid, status: 'listed', listedAt: t, stageAt: t, hold: f.hold, idea: f.idea, aisle: f.aisle });
 }
 
@@ -113,6 +119,19 @@ export function capture(b: B, t: number, h: Heard): string {
   const sid = (h.shop || '').trim() ? addSupplier(b, h.shop as string, '', '') : null, per = h.rivalPer;
   const seenAt = (a: Ask): void => {
     if (h.shop) a.seenShop = h.shop;
+    const seen = h.sizes || [];
+    if (seen.length) {
+      a.sizes = withSizes(a.sizes || [], seen.map((x) => x.size));
+      const pr = seen.filter((x) => x.per).sort((x, y) => (x.per as RivalPrice).price - (y.per as RivalPrice).price), low = pr[0] && pr[0].per;
+      if (!low) { if (sid) quoteOf(a, sid); return; }
+      if (!sid) { a.rival = low.price; a.rivalUnit = low.unit; return; }
+      const q = quoteOf(a, sid), had = q.sizes || [];
+      q.sizes = a.sizes.map((_s, i) => had[i] || null);
+      pr.forEach((x) => { const y = x.per as RivalPrice; (q.sizes as NonNullable<Quote['sizes']>)[sizeAt(a.sizes as string[], x.size)] = { price: y.price, unit: y.unit, packUnit: y.packUnit, packQty: y.packQty }; });
+      Object.assign(q, { askedAt: q.askedAt ?? t, price: Math.min(...q.sizes.filter(Boolean).map((x) => (x as { price: number }).price)), unit: low.unit, packUnit: low.packUnit, packQty: low.packQty, answeredAt: t, no: false });
+      settle(a, t);
+      return;
+    }
     if (!sid) { if (h.rival) { a.rival = h.rival; a.rivalUnit = per ? per.unit : ''; } return; }
     const q = quoteOf(a, sid);
     if (per) pricesIn(b, t, sid, [{ askId: a.id, price: per.price, unit: per.unit, packUnit: per.packUnit, packQty: per.packQty, forPack: per.forPack }]);
