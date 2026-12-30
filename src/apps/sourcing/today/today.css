@@ -12,8 +12,8 @@
 .ow-s-today-decide-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; position: relative; }
 .ow-s-today-decide-pills { display: flex; align-items: center; justify-content: flex-end; gap: 6px; position: relative; z-index: 1; }
 .ow-s-today-bars { display: flex; flex-direction: column; gap: 3px; position: relative; }
-.ow-s-today-bar { display: grid; grid-template-columns: 96px minmax(24px, 1fr) minmax(78px, max-content); align-items: center; gap: 6px; height: 14px; }
-.ow-s-today-bar.none { grid-template-columns: 104px 1fr; }
+.ow-s-today-bar { display: grid; grid-template-columns: 104px minmax(24px, 1fr) minmax(78px, max-content); align-items: center; gap: 6px; height: 14px; }
+.ow-s-today-bar.none { grid-template-columns: minmax(0, 1fr) max-content; }
 .ow-s-today-bar > .n { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-today-bar > i { display: block; height: 6px; border-radius: 9px; background: #D9D2C5; }
 .ow-s-today-bar > i.best { background: var(--good); }

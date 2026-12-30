@@ -100,6 +100,8 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
   const listIt = { word: WORD.list, label: `List ${a.name}: opens the List sheet`, on: () => nav.push('decide/list', { ask: a.id, hold: 'stock' }) };
   const dropIt = { word: WORD.drop, label: `Drop ${a.name}: opens the slide`, on: () => nav.push('decide/drop', { ask: a.id }) };
   const best = bars[0], hasPrice = !!best && best.price != null;
+  // A bar compares prices: with one there is nothing to compare (Kevin, 30 Dec 2026).
+  const compare = bars.filter((q) => q.price != null).length > 1;
   if (p.drop && !hasPrice) {
     const seen = a.seen ? ` · seen at ${a.seenShop || 'a rival shop'} · ${weekday(a.createdAt)}` : '';
     return (
@@ -120,9 +122,9 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
             : <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
             {bars.map((q) => (
-              <span key={q.supplierId} class={cx('ow-s-today-bar', q.price == null && 'none')}>
+              <span key={q.supplierId} class={cx('ow-s-today-bar', (q.price == null || !compare) && 'none')}>
                 <span class="n">{supName(b, q.supplierId)}</span>
-                {q.price != null && <i style={{ width: `${Math.max(8, q.pct)}%` }} class={q.best ? 'best' : undefined} />}
+                {q.price != null && compare && <i style={{ width: `${Math.max(8, q.pct)}%` }} class={q.best ? 'best' : undefined} />}
                 <span class={cx('mono v', q.best && 'best')}>{q.word}</span>
               </span>
             ))}
