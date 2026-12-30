@@ -64,6 +64,7 @@ export function sourcingDemo(search: string = '?demo', opts: { instant?: boolean
     drop: (id, reason) => later(() => O.drop(b, clock(), id, reason)),
 
     capture: (h) => later(() => O.capture(b, clock(), h)),
+    priceFor: (x, shop) => later(() => O.priceFor(b, clock(), x, shop)),
     sendToSales: (productId) => later(() => { if (!b.items.some((p) => p.id === productId)) throw dataError('missing', 'No such item'); }),
 
     missSame: (norms, productId) => later(() => O.missSame(b, norms, productId)),

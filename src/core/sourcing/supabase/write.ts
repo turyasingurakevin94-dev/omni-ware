@@ -13,7 +13,7 @@ import type { Row, Sb } from '../../supabase/client.ts';
 import { sameAsk } from '../match.ts';
 import { dueFor } from '../prices.ts';
 import { bookStatus, stageOf } from '../rules.ts';
-import type { Heard, ListForm, PriceCheck, PriceIn } from '../source.ts';
+import type { Heard, ListForm, PriceCheck, PriceIn, SeenFor } from '../source.ts';
 import type { SourcingBooks } from '../types.ts';
 import { readFail, readLead } from './read.ts';
 import { askOf, sizesOf, tiersOf, type Raw } from './rows.ts';
@@ -243,6 +243,49 @@ export async function putOnList(sb: Sb, s: Session, raw: Raw, x: { pid: string; 
     await ok(sb.from('prices').upsert({ id, shop_id: s.shopId, product_id: pid, variant_idx: vi == null ? null : String(vi), supplier_id: c.supplierId, wholesale: d.wholesale, retail: d.retail, date: dayOf(now), unit: String(pack.unit || c.unit || 'pc'), pack_unit: String(pack.packUnit || ''), pack_qty: Number(pack.packQty) || 0, pieces_per_unit: null, price_source: 'manual', out_of_stock: false, supplier_sku: null, out_of_stock_since: null, tiers }, { onConflict: 'id' }));
   }
   return pid;
+}
+
+/**
+ * A price seen for an item on the list (Kevin, 30 Dec 2026: a listed item must be able to take another supplier).
+ * The supplier's known price for that size moves as a checked price does (a rise tells Ruth, 0194); a new one is a
+ * new row. A size the item did not have is added last, so no other size's place moves (prices and stock keep theirs).
+ */
+export async function priceFor(sb: Sb, s: Session, raw: Raw, x: SeenFor, sid: string, now: number): Promise<void> {
+  const p = raw.products.find((y) => String(y.id) === x.productId);
+  if (!p) throw dataError('missing', 'No such item');
+  if (!(x.per && x.per.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
+  const variants: Row[] = Array.isArray(p.variants) ? p.variants : [], attrs: Row[] = Array.isArray(p.variant_attributes) ? p.variant_attributes : [];
+  let vi = x.vi, n = variants.length;
+  const size = cleanSize(x.newSize || '');
+  if (size) {
+    if (!variants.length || attrs.length !== 1) throw dataError('refused', 'Add this size on the console', 'twokinds');
+    const name = String(attrs[0].name), at = variants.findIndex((v) => v && v.combo && sizeAt([String(v.combo[name] ?? '')], size) === 0);
+    if (at >= 0) vi = at;
+    else {
+      const more = { sku: size.toUpperCase().replace(/\s+/g, ''), combo: { [name]: size }, image: null, wholesaleMarkupType: 'percent', wholesaleMarkupValue: 0, retailMarkupType: 'percent', retailMarkupValue: 0 };
+      await ok(sb.from('products').update({ variant_attributes: [{ ...attrs[0], values: [...(Array.isArray(attrs[0].values) ? attrs[0].values : []), size] }], variants: [...variants, more] }).eq('shop_id', s.shopId).eq('id', p.id));
+      await logIt(sb, s, 'product.edit', `Edited “${p.name}”: size ${size} added`, { ref: { table: 'products', id: p.id }, after: { size } });
+      vi = variants.length; n += 1;
+    }
+  }
+  if (variants.length ? vi == null || vi < 0 || vi >= n : vi != null) throw dataError('refused', variants.length ? 'Which size?' : 'This item has one kind', 'nosize');
+  const per = x.per, tiers = [{ minQty: per.forPack && per.packQty ? per.packQty : 1, price: Math.round(per.price) }];
+  const pack = { unit: per.unit, pack_unit: per.packUnit || '', pack_qty: per.packQty || 0 };
+  const same = (r: Row) => String(r.product_id) === String(p.id) && String(r.supplier_id) === sid && (vi == null ? r.variant_idx == null || r.variant_idx === '' : String(r.variant_idx) === String(vi));
+  const had = raw.prices.find(same);
+  if (had) {
+    const before = tiersOf(had);
+    await ok(sb.from('prices').update({ ...figures({ ...had, ...pack }, tiers), ...pack, date: dayOf(now), price_source: 'confirmed', last_asked_at: null, out_of_stock: false, out_of_stock_since: null, confirmed_by: s.userId, confirmed_via: 'sourcing' }).eq('shop_id', s.shopId).eq('id', had.id));
+    if (before[0] && before[0].price !== tiers[0].price) {
+      const sup = raw.suppliers.find((y) => String(y.id) === sid);
+      await logIt(sb, s, 'price.confirm', `${p.name} at ${sup ? sup.name : sid}: ${before[0].price.toLocaleString('en-US')} → ${tiers[0].price.toLocaleString('en-US')}`,
+        { amount: tiers[0].price, ref: { table: 'prices', id: had.id }, before: { tiers: before, date: had.date, priceSource: had.price_source }, after: { tiers, how: 'seen' } });
+    }
+    return;
+  }
+  const id = await rowId(sb, s, 'row:price', Math.max(0, ...raw.prices.map((r) => Number(r.id) || 0)));
+  const d = derive(tiers, pack.pack_qty);
+  await ok(sb.from('prices').upsert({ id, shop_id: s.shopId, product_id: p.id, variant_idx: vi == null ? null : String(vi), supplier_id: sid, wholesale: d.wholesale, retail: d.retail, date: dayOf(now), ...pack, pieces_per_unit: null, price_source: 'manual', out_of_stock: false, supplier_sku: null, out_of_stock_since: null, tiers }, { onConflict: 'id' }));
 }
 
 /** What makes a lead Listed: its item, when, how it is held, its aisle and Moses's markup idea. */

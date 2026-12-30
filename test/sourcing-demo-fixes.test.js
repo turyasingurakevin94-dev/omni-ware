@@ -167,6 +167,21 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check(/5,000 less/.test(await sheet2()) && /Katwe Fabricators\s*85,000/.test(await sheet2()), '+ Supplier: the price typed is set against the others', (await sheet2()).slice(0, 300));
     await tap(/^Save/); await p.waitForTimeout(400);
     t.check(/Kiseka Steels\s*Best\s*80,000/.test(await p.locator('.ow-s-today-decide').first().innerText()) && !(await p.locator('.ow-s-today-bar > i').count()), '+ Supplier: back on the card, three suppliers, the cheapest tagged Best, no bars', await p.locator('.ow-s-today-decide').first().innerText());
+    // Seen at a shop, an item we already sell: that shop's price for it, against what we pay now.
+    await p.evaluate(() => sessionStorage.clear()); await open1(); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('cemen'); await p.waitForTimeout(300);
+    await p.getByRole('option').first().click(); await p.waitForTimeout(300);
+    const sold = () => p.locator('[role=dialog]').last().innerText(), btn = () => p.locator('.ow-s-capture-btn').innerText();
+    t.check(/We sell it/.test(await sold()) && (await btn()).trim() === 'Which shop?', 'sold: the item is tagged, and a price needs its shop', await btn());
+    await p.getByLabel('Which shop').fill('Katwe Fabricators'); await p.getByLabel('Their price').fill('30500'); await p.waitForTimeout(300);
+    t.check(/Katwe Fabricators\s*3,500 less\s*30,500/.test(await sold()) && /Nakawa Cement Depot · we pay now\s*34,000/.test(await sold()), 'sold: the price is set against what we pay now', await sold());
+    t.check((await p.getByLabel('The price is for one').inputValue()) === 'Pcs', 'sold: the packing the item is bought in is filled in');
+    await tap('Save the price'); await p.waitForTimeout(500);
+    t.check(/Price saved/.test(await sold()) && /Katwe Fabricators\s*Best\s*30,500\s*Nakawa Cement Depot\s*34,000/.test(await sold()), 'sold: saved, the cheapest tagged Best', await sold());
+    // The same supplier again, dearer: Price up, and the Manager hears.
+    await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Cement 50 kg'); await p.getByLabel('Which shop').fill('nakawa cement depot'); await p.getByLabel('Their price').fill('35000'); await p.waitForTimeout(300);
+    t.check(/Price up \+1,000/.test(await sold()) && /Cost up/.test(await sold()), 'sold: their own price up says so, and who hears', await sold());
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

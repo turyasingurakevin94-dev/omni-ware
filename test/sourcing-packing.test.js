@@ -4,7 +4,7 @@ const path = require('path'), os = require('os'), fs = require('fs'), assert = r
 const esbuild = require('esbuild');
 (async () => {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pack-')), 'x.cjs');
-  await esbuild.build({ stdin: { contents: "export * from './src/core/sourcing/packing.ts'; export { capture, list, pricesIn } from './src/core/sourcing/supabase/write.ts'; export { booksOf, askOf } from './src/core/sourcing/supabase/rows.ts'; export * from './src/core/sourcing/sizes.ts';", resolveDir: path.join(__dirname, '..'), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+  await esbuild.build({ stdin: { contents: "export * from './src/core/sourcing/packing.ts'; export { capture, list, pricesIn, priceFor } from './src/core/sourcing/supabase/write.ts'; export { booksOf, askOf } from './src/core/sourcing/supabase/rows.ts'; export * from './src/core/sourcing/sizes.ts';", resolveDir: path.join(__dirname, '..'), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
   const m = require(out);
   assert.deepStrictEqual(m.perOf(60000, 'Ctn', 24, 'Pcs'), { price: 2500, unit: 'Pcs', packUnit: 'Ctn', packQty: 24, forPack: true, said: 60000 });
   assert.strictEqual(m.perOf(60000, 'Pcs', 24, 'Pcs'), null);
@@ -92,5 +92,25 @@ const esbuild = require('esbuild');
   const oc = T.sourcing_leads.find((l) => l.id === one).candidates.find((c) => c.supplierId === 'S7');
   assert.deepStrictEqual([oc.tiers, oc.unit, oc.packUnit, oc.packQty, T.sourcing_leads.find((l) => l.id === one).variant_attrs || null], [[{ minQty: 4, price: 45000 }], 'Tin', 'Ctn', 4, null]);
   await assert.rejects(m.pricesIn(db, S, R, B, 'S7', [{ askId: one, price: 0, unit: 'Tin', sizes: [] }], Date.now()));
+
+  /* A price seen for an item on the list (board "Seen at a shop · an item we already sell"): the Tape measure listed above. */
+  const R2 = () => ({ ...R, products: T.products, prices: T.prices });
+  const rowOf = (sid, vi) => T.prices.find((r) => r.supplier_id === sid && r.variant_idx === vi);
+  // Their own price for a size moves on the row it is on (S7's 5M, 16,500 → 17,000), and the owner's log says so.
+  await m.priceFor(db, S, R2(), { productId: p.id, vi: 0, per: m.perOf(340000, 'Ctn', 20, 'Dozen') }, 'S7', Date.now());
+  assert.deepStrictEqual([T.prices.length, rowOf('S7', '0').wholesale, rowOf('S7', '0').price_source, rowOf('S7', '0').pack_qty], [5, 17000, 'confirmed', 20]);
+  assert(T.decision_log.some((l) => l.task === 'price.confirm' && /16,500 → 17,000/.test(l.what || l.summary || JSON.stringify(l))), JSON.stringify(T.decision_log.slice(-1)));
+  // Another supplier for a size is a new row; no other row moves.
+  await m.priceFor(db, S, R2(), { productId: p.id, vi: 2, per: m.perOf(33000, 'Dozen', 0, '') }, 'S8', Date.now());
+  assert.deepStrictEqual([T.prices.length, rowOf('S8', '2').retail, rowOf('S8', '2').unit, rowOf('S7', '2').wholesale], [6, 33000, 'Dozen', 35000]);
+  // A size the item did not have goes last: every other size keeps its place.
+  await m.priceFor(db, S, R2(), { productId: p.id, vi: null, newSize: ' 15m ', per: m.perOf(50000, 'Dozen', 0, '') }, 'S8', Date.now());
+  assert.deepStrictEqual([T.products[0].variants.map((v) => v.combo.Size), T.products[0].variant_attributes[0].values, rowOf('S8', '4').retail], [['5M', '7.5m', '10M', '3M', '15m'], ['5M', '7.5m', '10M', '3M', '15m'], 50000]);
+  // Typed again as a new size, it is the one it has.
+  await m.priceFor(db, S, R2(), { productId: p.id, vi: null, newSize: '15M', per: m.perOf(49000, 'Dozen', 0, '') }, 'S8', Date.now());
+  assert.deepStrictEqual([T.products[0].variants.length, T.prices.length, rowOf('S8', '4').retail], [5, 7, 49000]);
+  // An item with sizes needs one; an item with one kind takes none.
+  await assert.rejects(m.priceFor(db, S, R2(), { productId: p.id, vi: null, per: m.perOf(1, 'Pcs', 0, '') }, 'S8', Date.now()), /Which size/);
+  await assert.rejects(m.priceFor(db, S, R2(), { productId: p.id, vi: 9, per: m.perOf(1, 'Pcs', 0, '') }, 'S8', Date.now()), /Which size/);
   console.log('All sourcing packing checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

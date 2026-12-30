@@ -173,7 +173,11 @@ function sizeName(raw: Raw, pid: string, vi: number): string {
 export function booksOf(raw: Raw): SourcingBooks {
   const keys = demand(raw), today = dayOf(raw.now);
   const stockOf = (pid: string) => raw.stock.filter((s) => String(s.key) === pid || String(s.key).startsWith(pid + '::')).reduce((n, s) => n + (Number(s.qty) || 0), 0);
-  const items: Item[] = raw.products.map((p) => ({ id: String(p.id), name: clean(p.name), aisle: String(p.category || ''), stock: stockOf(String(p.id)) }));
+  const items: Item[] = raw.products.map((p) => {
+    const vs: Row[] = Array.isArray(p.variants) ? p.variants : [];
+    return { id: String(p.id), name: clean(p.name), aisle: String(p.category || ''), stock: stockOf(String(p.id)),
+      ...(vs.length ? { sizes: vs.map((_v, i) => sizeName(raw, String(p.id), i)), oneList: Array.isArray(p.variant_attributes) && p.variant_attributes.length === 1 } : {}) };
+  });
   const byId = new Map(items.map((p) => [p.id, p]));
   const suppliers: Supplier[] = raw.suppliers.map((s) => ({ id: String(s.id), name: clean(s.name), phone: String(s.phone || ''), place: String(s.location || ''), whatsapp: !!String(s.phone || '').trim() }));
   const confirms = raw.log.filter((x) => x.task === 'price.confirm' && x.ref && dayOf(ms(x.at)) === today);
@@ -182,7 +186,7 @@ export function booksOf(raw: Raw): SourcingBooks {
     const vi = r.variant_idx == null || r.variant_idx === '' ? null : Number(r.variant_idx);
     return {
       id: String(r.id), productId: pid, item: p ? p.name + (vi != null ? ` · ${sizeName(raw, pid, vi)}` : '') : pid, supplierId: String(r.supplier_id), cost: t.length ? t[0].price : 0,
-      unit: String(r.unit || 'pc'), day: r.date ? String(r.date).slice(0, 10) : null, source: String(r.price_source || ''), inDemand: keys.has(stockKey(pid, r.variant_idx)),
+      unit: String(r.unit || 'pc'), vi, packUnit: String(r.pack_unit || ''), packQty: Number(r.pack_qty) || 0, day: r.date ? String(r.date).slice(0, 10) : null, source: String(r.price_source || ''), inDemand: keys.has(stockKey(pid, r.variant_idx)),
       bySupplier: String(r.date || '').slice(0, 10) === today && r.confirmed_via === 'supplier' && !r.confirmed_by,
       confirmedBy: line ? { by: line.by ? String(line.by) : null, name: String(line.by_name || ''), phone: !!(line.after && line.after.how === 'phone') || line.role === 'buyer' }
         : r.confirmed_by && String(r.date || '').slice(0, 10) === today ? confirmer(raw, String(r.confirmed_by), String(r.confirmed_via || '')) : null,
