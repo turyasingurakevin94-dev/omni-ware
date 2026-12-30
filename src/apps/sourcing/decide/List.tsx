@@ -31,7 +31,8 @@ import type { Params } from '../../../ui/stack.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { books, now, online, slideNow } from '../shell/store.ts';
+import { openPhoto, Thumb } from '../parts/Photo.tsx';
+import { act, books, now, online, slideNow } from '../shell/store.ts';
 import { Missing } from './Ask.tsx';
 import { focusFirst, Head, Sheet } from './parts.tsx';
 import { dayShort, hm, initialsOf, managerName, qtyWord, unitOne } from './rules.ts';
@@ -50,6 +51,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const [idea, setIdea] = useState<number | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<number | null>(null);
+  const [shot, setShot] = useState<string | null | undefined>(undefined), [saving, setSaving] = useState(false);
   if (!b || !a || a.status === 'listed' || a.dropped) return <Missing what={p.params.offer ? 'That offer' : 'That ask'} />;
   const t = now.value;
   const nm = name ?? a.name;
@@ -63,6 +65,19 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const from = offer && b.suppliers.find((s) => s.id === offer.supplierId);
   const sub = from ? `${from.name} offers` : [a.name, sales && sales.orderId != null ? orderNo(sales.orderId) : qtyWord(a)].filter(Boolean).join(' · ');
   const aisles = [...new Set([...(b.aisles || []), ...b.items.map((x) => x.aisle)].filter(Boolean))].sort();
+
+  // The photo is kept as soon as it is chosen; what he sees is it, or the one the ask has.
+  const photo = shot === undefined ? a.image : shot;
+  const keep = async (x: Blob | null) => {
+    const was = shot;
+    setShot(x ? URL.createObjectURL(x) : null); setSaving(true);
+    try { await act('setPhoto', a.id, x); } catch (e) {
+      setShot(was);
+      // A refusal has its own toast (store.ts act).
+      if ((e as { kind?: string }).kind !== 'refused') toast.show('Photo not saved', { kind: 'error', sub: String((e as Error).message || e) });
+    }
+    setSaving(false);
+  };
 
   const list = async () => {
     setBusy(true); setErr(null);
@@ -89,7 +104,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
       foot={(
         <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one} from={!!a.sizes && a.sizes.length > 1}>
           <Slide label={err ? 'Try again' : 'List it'} onCommit={list} lock={lock}
-            state={busy ? 'sending' : !online.value ? 'offline' : 'ready'} sendWord="Listing…" offlineLabel="List it needs signal"
+            state={busy || saving ? 'sending' : !online.value ? 'offline' : 'ready'} sendWord={saving ? 'Saving the photo…' : 'Listing…'} offlineLabel="List it needs signal"
             onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
         </ListDock>
       )}>
@@ -111,10 +126,15 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
             {!shown.length && <span class="none">No aisle like that</span>}
           </div>
         )}
-        <div class="ow-s-decide-field last">
-          <span class="i"><Icon name="camera" size={18} stroke={2} /></span>
-          <span class="t"><span>Photo</span><b>{a.image ? '1' : 'None yet'}</b></span>
-        </div>
+        {/* An offer's own photo is the supplier's. */}
+        {!offer && (
+          <button type="button" class={cx('ow-s-decide-field', 'last', !photo && 'empty')} aria-label={photo ? 'Photo: added, change it' : 'Photo: take or pick one'}
+            onClick={() => openPhoto({ item: nm || a.name, now: photo, onUse: (x) => { void keep(x); } })}>
+            <span class="i"><Icon name="camera" size={18} stroke={2} /></span>
+            <span class="t"><span>Photo</span><b>{saving ? 'Saving…' : photo ? 'Added' : 'Take or pick one'}</b></span>
+            <Thumb src={photo} /><Icon name="chevron-right" size={18} stroke={2} style={{ color: '#9AA1AE' }} />
+          </button>
+        )}
       </div>
       {a.sizes && a.sizes.length
         ? <><Head title="Cost of each size" count={a.sizes.length} /><SizeCosts a={a} b={b} /></>

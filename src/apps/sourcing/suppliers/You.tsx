@@ -1,7 +1,7 @@
 /*
  * You (Suppliers.dc.html phone 4): the navy hero with Moses's name and his shop, and the one figure he sets,
  * Prices a day (− / +, one tap; sent once the figure settles: one owner's-log line, handover D6). Then
- * At a glance (Listed this week · Today's prices · Suppliers), My name in messages (the first line of
+ * At a glance (Listed this week · Today's prices · Suppliers), Clean-up (opens its page, today/clean), My name in messages (the first line of
  * every WhatsApp message), Who does what (Ruth sets the markup, Denis buys, Esther pays), Sign out.
  */
 import type { JSX } from 'preact';
@@ -12,10 +12,13 @@ import { listedThisWeek } from '../../../core/sourcing/rules.ts';
 import type { Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
+import { WORD } from '../../../core/sourcing/rules.ts';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books, now, session, signOut } from '../shell/store.ts';
+import { Fold } from '../today/Row.tsx';
+import { tidyCount } from '../today/Clean.tsx';
 import './you.css';
 
 /** How long − / + wait for the next tap before the figure is sent (one log line per change). */
@@ -90,6 +93,7 @@ export function You(): JSX.Element | null {
           <div><b class={'mono' + (done ? ' good' : '')}>{`${sh.done}/${sh.perDay}`}</b><span>Today’s prices</span></div>
           <div><b class="mono">{b.suppliers.length}</b><span>Suppliers</span></div>
         </div>
+        <Fold wide title={WORD.cleanUp} n={tidyCount(b, t)} on={() => nav.push('today/clean')} />
 
         <SectionHead title="My name in messages" />
         <div class="ow-s-you-msg">

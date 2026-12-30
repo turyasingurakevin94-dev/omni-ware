@@ -121,6 +121,15 @@ function newAsk(b: B, t: number, name: string, qty: number | null, unit: string,
   return a;
 }
 
+/** A photo as a link this page can draw. */
+const photoUrl = (p: Blob): string => (typeof URL !== 'undefined' && URL.createObjectURL ? URL.createObjectURL(p) : 'demo:photo');
+
+export function setPhoto(b: B, askId: string, photo: Blob | null): void {
+  const a = b.asks.find((x) => x.id === askId);
+  if (!a) throw dataError('missing', 'That ask has gone');
+  a.image = photo ? photoUrl(photo) : null;
+}
+
 export function capture(b: B, t: number, h: Heard): string {
   if (!h.words.trim()) throw dataError('refused', 'Say what they asked for', 'nowords');
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
@@ -128,6 +137,7 @@ export function capture(b: B, t: number, h: Heard): string {
   const who = me(b, t, h.how === 'client' ? h.client : null, h.customerId, h.qty);
   const sid = (h.shop || '').trim() ? addSupplier(b, h.shop as string, '', '') : null, per = h.rivalPer;
   const seenAt = (a: Ask): void => {
+    if (h.photo && !a.image) a.image = photoUrl(h.photo);
     if (h.shop) a.seenShop = h.shop;
     const seen = h.sizes || [];
     if (seen.length) {

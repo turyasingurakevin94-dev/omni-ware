@@ -1,6 +1,6 @@
 /*
  * Today's prices (board Prices p1 "Today’s prices · 2 of 6"): a sheet route (shell/routes.ts), so the shell draws Today under it.
- * Three parts, each the same row as on Today:
+ * Its parts fold (Done starts shut); `row` (a push) is brought into view:
  *
  *   New price          what suppliers sent, to Save or keep old (Said.tsx)
  *   To ask             suppliers with prices due today not asked yet: Ask (WhatsApp, one message with their asks)
@@ -10,6 +10,7 @@
  * Nothing left to ask or wait on: "Every price confirmed  6 of 6".
  */
 import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
 import { checkWord, lastCheck } from '../../../core/sourcing/moves.ts';
 import { share } from '../../../core/sourcing/prices.ts';
 import { whenShort } from '../../../core/time.ts';
@@ -22,7 +23,8 @@ import { books, now } from '../shell/store.ts';
 import { Head, Lead, Mono, Row } from './Row.tsx';
 import { NeedView, WaitView } from './Rows.tsx';
 import { AppLine } from './Said.tsx';
-import { doneSuppliers } from './rules.ts';
+import { Fold } from '../parts/FoldHead.tsx';
+import { doneSuppliers, showRow } from './rules.ts';
 import './prices.css';
 
 function Sheet(): JSX.Element | null {
@@ -39,15 +41,14 @@ function Sheet(): JSX.Element | null {
       lead={<span class="ow-s-prices-tile" aria-hidden="true"><Icon name="tag" size={20} stroke={2} /></span>}
       sub={<span class="mono ow-s-prices-n">{s.perDay ? `${s.done} of ${s.perDay}` : 'None due'}</span>}>
       {said.length > 0 && <><Head title={WORD.newPrice} n={said.length} />{said.map((r) => <NeedView key={r.key} b={b} r={r} />)}</>}
-      {toAsk.length > 0 && <><Head title="To ask" n={toAsk.length} />{toAsk.map((r) => <NeedView key={r.key} b={b} r={r} />)}</>}
-      {waits.length > 0 && <><Head title={WORD.waiting} n={waits.length} />{waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}</>}
+      {toAsk.length > 0 && <Fold title="To ask" n={toAsk.length}>{toAsk.map((r) => <NeedView key={r.key} b={b} r={r} />)}</Fold>}
+      {waits.length > 0 && <Fold title={WORD.waiting} n={waits.length}>{waits.map((r) => <WaitView key={r.key} b={b} r={r} />)}</Fold>}
       {!said.length && !toAsk.length && !waits.length && (
         <div class="ow-s-today-none"><span class="ok" aria-hidden="true"><Icon name="check" size={18} stroke={2.4} /></span>
           <span class="ow-s-prices-every">{s.perDay ? 'Every price confirmed' : 'No price is due today'}</span>{s.perDay > 0 && <span class="mono ow-s-prices-of">{`${s.done} of ${s.perDay}`}</span>}</div>
       )}
       {done.length > 0 && (
-        <>
-          <Head title="Done" n={done.length} />
+        <Fold title="Done" n={done.length} shut={toAsk.length + waits.length + said.length > 0}>
           {done.map((d) => {
             // This phone's check keeps its time ("All same · 09:15"); one made elsewhere names its items.
             const theirs = d.rows.every((r) => r.bySupplier), k = d.rows.length;
@@ -60,13 +61,14 @@ function Sheet(): JSX.Element | null {
                 sub={<Mono>{theirs ? `${WORD.allSame} · ${k} price${k === 1 ? '' : 's'}` : m ? `${checkWord(m)} · ${whenShort(m.at, n)}` : d.rows.map((r) => r.item).join(' · ')}</Mono>} />
             );
           })}
-        </>
+        </Fold>
       )}
     </LightSheet>
   );
 }
 
-export function TodaysPrices(_p: { params: Params }): JSX.Element {
+export function TodaysPrices(p: { params: Params }): JSX.Element {
+  useEffect(() => showRow(p.params.row), [p.params.row, !!books.value]);
   return (
     <div class="ow-sheet-layer">
       <div class="ow-scrim" onClick={() => nav.back()} />

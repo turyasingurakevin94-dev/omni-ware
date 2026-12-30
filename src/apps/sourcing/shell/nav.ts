@@ -14,7 +14,7 @@ import { route, type Tab } from './routes.ts';
 export type { Params, ScreenDef, Tab };
 
 const NAME: Record<string, (p: Params) => string> = {
-  today: () => 'Today', suppliers: () => 'Suppliers', 'today/stage': () => 'On the move', 'today/prices': () => 'Today’s prices',
+  today: () => 'Today', suppliers: () => 'Suppliers', 'today/stage': () => 'On the move', 'today/prices': () => 'Today’s prices', 'today/clean': () => 'Clean-up',
   'suppliers/one': () => 'the supplier', 'capture/miss': () => 'Found nothing',
 };
 

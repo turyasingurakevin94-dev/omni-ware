@@ -7,16 +7,15 @@
  *   priceLine(rows)         a waiting row's prices: "Y12 42,000 · Y10 31,000" (one price: its full name)
  *   doneSuppliers(b, now)   Today's prices · Done: the suppliers confirmed today, newest-asked first
  *   askWords(r)             a Needs-you ask row's second line ("1 new ask · 2 prices", "Cement 50 kg · 41 d")
- *   Section                 which part of Today is open: needs · clean · waiting · done
+ *   firstStage(tiles)       the stage Today opens on: the first that needs him, else the first with something in it
+ *   askWho(a) · askFact(a)  an ask's own words on its row ("15 pcs · Denis") and the one fact that says where it is ("best 85,000")
  */
 import { ageDays, share } from '../../../core/sourcing/prices.ts';
-import { listedThisWeek, pricesIn, weekStart, type NeedRow } from '../../../core/sourcing/rules.ts';
-import type { Ask, PriceRow, SourcingBooks, UGX } from '../../../core/sourcing/types.ts';
+import { firstWord } from '../../../core/names.ts';
+import { leadAsker, listedThisWeek, pricesIn, weekStart, type NeedRow } from '../../../core/sourcing/rules.ts';
+import { weekday } from '../../../core/time.ts';
+import type { Ask, MoveStage, PriceRow, SourcingBooks, UGX } from '../../../core/sourcing/types.ts';
 import { fig } from '../../../ui/Money.tsx';
-
-export type Section = 'needs' | 'clean' | 'waiting' | 'done';
-export const SECTIONS: Section[] = ['needs', 'clean', 'waiting', 'done'];
-export const isSection = (x: unknown): x is Section => typeof x === 'string' && (SECTIONS as string[]).includes(x);
 
 const DAY_MS = 86400000;
 const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -82,7 +81,30 @@ export function doneSuppliers(b: SourcingBooks, now: number): { supplierId: stri
 /** "1 ask", "5 asks". */
 export const asksWord = (c: number): string => `${c} ${c === 1 ? 'ask' : 'asks'}`;
 
-/** The first section with something in it, Needs you first; with nothing to do, Waiting on others. */
-export function openSection(counts: Record<Section, number>): Section {
-  return counts.needs ? 'needs' : counts.waiting ? 'waiting' : counts.clean ? 'clean' : 'needs';
+/** A stage with nothing in it. */
+export const EMPTY: Record<MoveStage, string> = { asked: 'Nothing left to ask', looking: 'No supplier is looking', found: 'Nothing found to price', priced: 'Nothing waits to be listed' };
+
+/** The stage Today opens on: the first with something that needs him, else the first with an ask in it. */
+export function firstStage(t: { stage: MoveStage; count: number; need: number }[]): MoveStage {
+  return (t.find((x) => x.need > 0) || t.find((x) => x.count > 0) || t[0]).stage;
+}
+
+/** How many, and who asked: "15 pcs · Denis"; seen at a shop with nobody asking: "Seen at Mukwano · Wed". */
+export function askWho(a: Ask): string {
+  const x = leadAsker(a), qty = a.qty != null ? `${a.qty}${a.unit ? ' ' + a.unit : ''}` : '';
+  const who = x && x.kind !== 'me' ? (x.kind === 'website' ? 'the website' : firstWord(x.name)) : x && x.client ? x.client : '';
+  return [qty, who || (a.seen ? `Seen at ${a.seenShop || 'a shop'} · ${weekday(a.createdAt)}` : '')].filter(Boolean).join(' · ');
+}
+
+/** The one fact that says where it is: "2 asked", "best 85,000", "210,000", or nothing yet. */
+export function askFact(a: Ask): string {
+  const p = pricesIn(a), out = a.quotes.filter((q) => q.askedAt != null && !q.no).length;
+  if (p.length) return `${p.length > 1 ? 'best ' : ''}${priceWord(p[0].price as number, p[0].unit)}`;
+  return out ? `${out} asked` : '';
+}
+
+/** A push names its row: it is brought into view. */
+export function showRow(row: unknown): void {
+  const el = typeof row === 'string' ? [...document.querySelectorAll<HTMLElement>('[data-row]')].find((x) => x.dataset.row === row) : null;
+  if (el) el.scrollIntoView({ block: 'center' });
 }

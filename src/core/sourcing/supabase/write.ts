@@ -86,6 +86,14 @@ function candidate(l: Row, sid: string, sup: Row | undefined, now: number): Row 
   return c;
 }
 
+/** A photo to the shop's product-images folder (0074), its public link: as a photo from Sales goes. */
+async function uploadPhoto(sb: Sb, s: Session, photo: Blob, now: number): Promise<string> {
+  const ext = /png/.test(photo.type) ? 'png' : /webp/.test(photo.type) ? 'webp' : 'jpg';
+  const name = (typeof crypto !== 'undefined' && crypto.randomUUID && crypto.randomUUID()) || String(now), path = `${s.shopId}/${name}.${ext}`;
+  await ok(sb.storage.from('product-images').upload(path, photo, { contentType: photo.type || 'image/jpeg' }));
+  return String(sb.storage.from('product-images').getPublicUrl(path).data.publicUrl);
+}
+
 const iso = (t: number) => new Date(t).toISOString();
 const newLeadId = (now: number) => 'SRC-' + now.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
 
@@ -315,6 +323,12 @@ export async function list(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId
     { amount: Number.isFinite(cost) ? cost : null, ref: { table: 'products', id: pid }, after: { leadId: askId, suppliers: cands.map((c) => c.supplierId), hold: f.hold, idea: f.idea } });
 }
 
+/** The ask's photo (sourcing_leads.image, 0074): list() gives it to the item. */
+export async function setPhoto(sb: Sb, s: Session, raw: Raw, askId: string, photo: Blob | null, now: number): Promise<void> {
+  const image = photo ? await uploadPhoto(sb, s, photo, now) : null, id = await leadOf(sb, s, raw, askId, now);
+  await ok(sb.from('sourcing_leads').update({ image }).eq('shop_id', s.shopId).eq('id', id));
+}
+
 /** Drop (sourcing.html:1624 dropLead): Not found · {reason}. A listed ask cannot be dropped. */
 export async function drop(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId: string, reason: string, now: number): Promise<void> {
   const why = reason.trim() || 'No supplier has it', id = await leadOf(sb, s, raw, askId, now);
@@ -342,14 +356,18 @@ export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h:
     else if (p) quoted(c, { askId: '', price: p.price, unit: p.unit, packUnit: p.packUnit, packQty: p.packQty, forPack: p.forPack }, now);
   };
   const cands: Row[] = h.suppliers.filter((x) => x !== sid).map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
+  // The photo first: with no signal it stops here, and the whole ask is kept and goes once.
+  const image = h.photo ? await uploadPhoto(sb, s, h.photo, now) : null;
   if (same) {
     const to = await leadOf(sb, s, raw, same.id, now);
     await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; seenAt(l); });
+    // An ask with a photo keeps its own.
+    if (image && !same.image) await ok(sb.from('sourcing_leads').update({ image }).eq('shop_id', s.shopId).eq('id', to));
     return to;
   }
   const id = newLeadId(now), fresh: Row = { candidates: cands };
   seenAt(fresh);
   // One supplier, asked and priced (stageOf): it is Priced from the start.
-  await ok(sb.from('sourcing_leads').insert({ id, shop_id: s.shopId, name: words, notes: null, status: sid && (h.rivalPer || seen.some((x) => x.per)) ? 'priced' : 'asked', created_at: iso(now), stage_entered_at: now, requests: [req], candidates: fresh.candidates, ...(fresh.variant_attrs ? { variant_attrs: fresh.variant_attrs } : {}) }));
+  await ok(sb.from('sourcing_leads').insert({ id, shop_id: s.shopId, name: words, notes: null, status: sid && (h.rivalPer || seen.some((x) => x.per)) ? 'priced' : 'asked', created_at: iso(now), stage_entered_at: now, requests: [req], candidates: fresh.candidates, ...(image ? { image } : {}), ...(fresh.variant_attrs ? { variant_attrs: fresh.variant_attrs } : {}) }));
   return id;
 }

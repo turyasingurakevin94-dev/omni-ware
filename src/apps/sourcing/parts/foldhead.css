@@ -1,0 +1,6 @@
+/* A section's head that folds (parts/FoldHead.tsx): the 17 px head, 44 px to tap. */
+.ow-s-fold { margin: -6px 0; flex: none; }
+.ow-s-fold > button { width: 100%; min-height: 44px; border: none; background: none; padding: 0 4px; color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; }
+.ow-s-fold > button > span { flex: 1; font-size: 17px; font-weight: 700; }
+.ow-s-fold > button > b { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-fold > button > svg { color: var(--ink-soft); }

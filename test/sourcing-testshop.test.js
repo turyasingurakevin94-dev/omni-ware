@@ -38,8 +38,8 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
   const tap = async (name, wait = 700) => { await p.getByRole('button', { name }).or(p.getByRole('link', { name })).last().click({ timeout: 6000 }); await p.waitForTimeout(wait); };
   const home = async () => { await p.evaluate(() => sessionStorage.clear()); await p.goto(p.url().split('#')[0]); await p.waitForTimeout(3000); await noWhatsApp(); const more = p.getByRole('button', { name: /^Show the rest of/ }); while (await more.count()) { await more.first().click(); await p.waitForTimeout(400); } };
   const hear = async (words) => { await tap('What did you hear?', 900); const f = p.locator('[role=dialog] input').first(); if (!(await f.count())) await tap('A client asked'); await p.locator('[role=dialog] input').first().fill(words); await p.waitForTimeout(700); };
-  // Folded while something needs him; open already when nothing does.
-  const waiting = async () => { if (await p.getByRole('button', { name: /^Waiting on others/ }).count()) await tap(/^Waiting on others/); };
+  // Asking for prices, and what they answer, are on Today's prices (its line on Today opens it).
+  const waiting = async () => { if (!(await p.getByRole('dialog', { name: 'Today’s prices' }).count())) await tap(/^Today’s prices/); };
   const row = (id) => D.rows(`select wholesale::bigint as w, retail::bigint as r, date = current_date as today from prices where id = ${id}`)[0];
   const pushes = (kind) => D.rows(`select title, body from push_outbox where kind = '${kind}' order by id`);
   const lead = (name) => D.rows(`select id, status, voided, product_id, jsonb_array_length(requests) as n from sourcing_leads where name = '${name}'`);
@@ -56,7 +56,7 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     k.check(lead('Glass cutter').length === 1 && Number(lead('Glass cutter')[0].n) === 2, 'agent: a client who asks for the same thing joins that ask', JSON.stringify(lead('Glass cutter')));
     k.check(D.sql("select status from agent_requests where id = 902") === 'done', 'agent: and it waits on nobody twice');
     await home();
-    await tap(/^Ask for Glass/); await tap(/^Drop Glass/);
+    await tap(/^Glass cutter/); await tap(/^Ask for Glass/); await tap(/^Drop Glass/);
     await k.slide(); await p.waitForTimeout(2000);
     k.check(/Not found/.test(await k.text()) && /Glass cutter/.test(await k.text()), 'agent: dropped, and the screen names it', await k.text());
     k.check(lead('Glass cutter')[0].voided === true, 'agent: it is dropped in the books');
@@ -64,7 +64,7 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     /* Same: a check changes no figure; it survives the app closing */
     await home();
     const was = row(1), told = pushes('price.changed').length;
-    await tap(/^Ask Nakawa Cement/); await p.waitForTimeout(11500);
+    await waiting(); await tap(/^Ask Nakawa Cement/); await p.waitForTimeout(11500);
     await waiting(); await tap(/^All same: Nakawa/, 400);
     await home(); await p.waitForTimeout(1500);
     const now = row(1);
@@ -73,7 +73,7 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     k.check(/1 of 3/.test(await k.text()), 'same: the day counts what is due, 1 of 3', await k.text());
 
     /* Undo: never sent */
-    await tap(/^Ask Owino/); await p.waitForTimeout(11500);
+    await waiting(); await tap(/^Ask Owino/); await p.waitForTimeout(11500);
     await waiting(); await tap(/^All same: Owino/, 400); await tap('Undo', 400);
     await home(); await p.waitForTimeout(1500);
     k.check(!row(4).today, 'undo: an undone check is never sent');
@@ -88,12 +88,12 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     k.check(pushes('price.changed').every((x) => !/31,000|Tell them/.test(x.title + x.body)) && pushes('price.changed').length > told, 'up: Sales hears our cost moved, never the figure', JSON.stringify(pushes('price.changed')));
 
     /* the other agent's ask: asked, priced, listed */
-    await tap(/^Ask Katwe .* for Butterfly/); await p.waitForTimeout(11500);
-    await waiting(); await tap(/^Price: type what Katwe/); await tap(/^Butterfly hinge 4 in: type/);
+    await tap(/^Butterfly hinge 4 in/); await tap(/^Ask Katwe .* for Butterfly/); await p.waitForTimeout(11500);
+    await tap(/^Looking:/); await tap(/^Price: type what Katwe/);
     await p.getByLabel('Their price, optional').fill('4200'); await p.getByLabel('The price is for one').fill('Pcs');
     await tap(/^Save/, 3000); await home(); await p.waitForTimeout(1000);
     k.check(lead('Butterfly hinge 4 in')[0].status === 'priced', 'list: the price is on the ask', JSON.stringify(lead('Butterfly hinge 4 in')));
-    await tap(/^Stock it/); await k.slide(); await p.waitForTimeout(2500);
+    await tap(/^Butterfly hinge 4 in/); await tap(/^Stock it/); await k.slide(); await p.waitForTimeout(2500);
     const l = lead('Butterfly hinge 4 in')[0];
     k.check(l.status === 'listed' && Number(D.sql(`select retail from prices where product_id = '${l.product_id}'`)) === 4200, 'list: the item is on the list at 4,200', JSON.stringify(l));
     k.check(pushes('markup.new').some((x) => /Butterfly hinge.*4,200/.test(x.body)), 'list: Ruth hears a new item to price');
@@ -109,12 +109,20 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     await p.locator('[role=dialog] input').first().fill('Zebra tape measure'); await p.getByLabel('Which shop, optional').fill('Roto Industry');
     const size = async (z, price, n) => { await p.getByLabel('Size or colour, optional').fill(z); await p.getByLabel('Their price, optional').fill(price); if (n) { await p.getByLabel('The price is for one').fill('Ctn'); await p.getByLabel('How many in it, if any').fill(n); await p.getByLabel('Counted in').fill('Dozen'); } await p.waitForTimeout(200); };
     await size('5M', '330000', '20'); await tap('+ Another size', 300); await size('7.5M', '400000'); await tap('+ Another size', 300); await size('10M', '420000', '12');
-    k.check(!/Who sells like it/.test(await p.locator('[role=dialog]').innerText()), 'sizes: the shop named, nobody else is offered');
+    /* a photo, taken there: the test shop has no storage, so the file's own request is answered here and its address checked in the books */
+    const files = [];
+    await p.route('**/storage/v1/object/product-images/**', (r) => { files.push(r.request().url()); return r.fulfill({ json: { Key: 'product-images/x' }, headers: { 'access-control-allow-origin': '*' } }); });
+    await tap('Photo of what you saw');
+    await p.locator('input[type=file]').last().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+    await p.waitForTimeout(600); await tap('Use this photo');
+    k.check(!/Who sells like it/.test(await p.locator('[role=dialog]').last().innerText()), 'sizes: the shop named, nobody else is offered');
     await tap('Start the ask', 3000);
     const z = D.rows("select status, variant_attrs, candidates from sourcing_leads where name = 'Zebra tape measure'")[0];
     k.check(z && z.status === 'priced' && JSON.stringify(z.variant_attrs) === '[{"name":"Size","values":["5M","7.5M","10M"]}]', 'sizes: kept on the ask, priced', JSON.stringify(z && z.variant_attrs));
+    const pic = D.sql("select image from sourcing_leads where name = 'Zebra tape measure'");
+    k.check(files.length === 1 && files[0].includes(`/product-images/${SHOP}/`) && pic.includes(`/object/public/product-images/${SHOP}/`), 'photo: the file goes to the shop\'s folder, its link on the ask', JSON.stringify([files, pic]));
     k.check(D.sql("select count(*) from suppliers where name = 'Roto Industry'") === '1', 'sizes: the shop is a supplier, once');
-    await tap('Back to Today'); await tap(/^Priced:/);
+    await tap('Back to Today'); await tap(/^Priced:/); await tap(/^Zebra tape measure/);
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '1.png' });
     /* the pen on a supplier's line: their price opens filled in, as it was said; saved untouched, nothing moves */
     await tap('Change Roto Industry’s price for Zebra tape measure');
@@ -129,6 +137,10 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     await tap('List Zebra tape measure: opens the List sheet');
     k.check(/5M[\s\S]*16,500[\s\S]*7\.5M[\s\S]*20,000[\s\S]*10M[\s\S]*35,000/.test(await p.locator('[role=dialog]').last().innerText()), 'sizes: List it shows what each one costs', await p.locator('[role=dialog]').last().innerText());
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '2.png' });
+    await tap(/^Photo: added/);
+    await p.locator('input[type=file]').last().setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+    await p.waitForTimeout(600); await tap('Use this photo', 2500);
+    k.check(D.sql("select image from sourcing_leads where name = 'Zebra tape measure'") !== pic && files.length === 2, 'photo: changed on the List sheet');
     k.check(/Pick an aisle/.test(await p.locator('.ow-lslide').last().innerText()) && await p.locator('.ow-knob').count() === 0, 'sizes: no aisle yet, so the slide waits', await p.locator('[role=dialog]').last().innerText());
     const chips = p.locator('[role=radiogroup][aria-label="Aisle"]');
     const cb = await chips.boundingBox();

@@ -1,17 +1,17 @@
 /*
- * The price sheet (route `decide/price`, { supplier, ask? }; boards Pipeline p2 "Price · Owino", Prices p3
+ * The price sheet (route `decide/price`, { supplier, ask?, due? }; boards Pipeline p2 "Price · Owino", Prices p3
  * "Kiseka's prices"): what one supplier answered on WhatsApp, typed in. Each ask they owe: their price, size by
  * size, each saying what it is for ("For 1 Ctn of 24 Pcs"), the same rows as Seen at a shop (src/ui/SizeRows.tsx;
  * Kevin, 30 Dec 2026: a price is not known before its size and its packing). The sizes the ask came with are
  * listed; one left empty is a size they do not have; a size the ask did not have is typed here. Each of their
- * prices due today: Same or New price (a moved figure says Price up / down, and Price up tells Ruth). One Save.
+ * prices due today (alone with `due`): Same or New price (a moved figure says Price up / down, and Price up tells Ruth). One Save.
  *
  *   Save, a price for a client-waits ask   → Found · handed to Denis (decide/end kind handed)
  *   Save that makes today's prices 6 of 6  → Done for today (decide/end kind prices)
  *   else                                    → back, "Found · 09:40" (or "Saved · 10:06") with a 10 s Undo
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { counted, firstWord } from '../../../core/names.ts';
 import { ageDays, dueFor, moved, share } from '../../../core/sourcing/prices.ts';
 import type { PriceCheck, PriceIn } from '../../../core/sourcing/source.ts';
@@ -30,6 +30,7 @@ import { AskRow } from '../parts/AskRow.tsx';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
 import { rowsNeed, SizeRows, sizesSeen, type Seen, type SizeRow } from '../../../ui/SizeRows.tsx';
+import { ConfirmLine, FigInput, Moved, num, openConfirm } from './ConfirmDue.tsx';
 import { Against } from './Against.tsx';
 import { AskOrHave, Foot, Head, Seg, Sheet } from './parts.tsx';
 import { takesAsks } from '../../../core/sourcing/said.ts';
@@ -38,8 +39,6 @@ import { hm, initialsOf, knownPacking, managerName, owed } from './rules.ts';
 /** `no`: they do not have it. */
 interface Typed { open: boolean; rows: SizeRow[]; active: number; no: boolean }
 interface Check { mode: 'same' | 'new'; text: string }
-const num = (s: string): number => Number(s.replace(/\D/g, '')) || 0;
-const digits = (s: string): string => { const n = num(s); return n ? fig(n) : ''; };
 
 export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const b = books.value, t = now.value;
@@ -48,14 +47,16 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const [checks, setChecks] = useState<Record<string, Check>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState(0);
   // The answer starts where it is typed: the size when the ask has none, else the first size's price.
   useEffect(() => { const el = document.querySelector<HTMLInputElement>('.ow-s-decide-ask input'); if (el) el.focus(); }, []);
   if (!b || !s) return <Missing what="That supplier" />;
   const first = p.params.ask ? b.asks.find((a) => a.id === p.params.ask) : null;
-  const asks = owed(b, s.id);
+  const dueOnly = !!p.params.due, asks = dueOnly ? [] : owed(b, s.id);
   if (first && !asks.includes(first) && !first.dropped && first.status !== 'listed') asks.unshift(first);
-  const due = dueFor(b, t, s.id);
-  if (!asks.length && !due.length) return <Missing what={`${s.name}’s answer`} />;
+  // Typing an ask's price, two or more old prices wait on their own popup, never confirmed unseen (ConfirmDue.tsx).
+  const allDue = dueFor(b, t, s.id), apart = confirmed > 0 || (!!p.params.ask && allDue.length > 1), due = apart ? [] : allDue;
+  if (!asks.length && !allDue.length && !confirmed) return <Missing what={`${s.name}’s answer`} />;
   // An ask's field is open when it was asked for, or when it is the only thing to enter.
   // Their own price already typed (the card's pen on a priced line): the row opens with it, as it was said (a carton's price for a carton).
   const had = (a: Ask, i: number | null): string => {
@@ -134,12 +135,12 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const one = ins.length === 1 && !ins[0].sizes && !cs.length && !nos.length ? ins[0] : null;
   const words = nothing ? 'No figure yet' : asksPacking ? 'Their price · what is it for?' : (
     <>
-      {[newN ? counted(newN, 'new price') : '', one ? `${fig(one.price)} a ${oneWord(one.unit)}` : '', ins.some((x) => x.sizes) ? counted(ins.reduce((n, x) => n + (x.sizes ? x.sizes.length : 0), 0), 'size') : '', nos.length ? `${nos.length} not found` : '', sameN ? `${sameN} same` : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
+      {[newN ? counted(newN, 'new price') : '', one ? `${fig(one.price)} a ${oneWord(one.unit)}` : '', ins.some((x) => x.sizes) ? counted(ins.reduce((n, x) => n + (x.sizes ? x.sizes.length : 0), 0), 'size') : '', nos.length ? `${nos.length} not found` : '', sameN ? `${sameN} same` : '', apart ? (confirmed ? `${confirmed} confirmed` : `${allDue.length} old to confirm`) : '', cs.length && !told.length ? `${after} of ${sh.perDay} after Save` : ''].filter(Boolean).join(' · ')}
       {told.length > 0 && <>{' · '}<Sees bell who={firstWord(told[0].name)} word="Found" tone="mint" /></>}
     </>
   );
   const askedAt = Math.min(...asks.map((a) => quoteOf(a)?.askedAt || Infinity), b.pricesAsked[s.id] || Infinity);
-  const sub = !p.params.ask && due.length && Number.isFinite(askedAt) ? `Asked · ${hm(askedAt)}${asks.length ? ` · ${counted(asks.length, 'new ask')}` : ''}` : asks.map((a) => a.name.split(' ').slice(0, 2).join(' ')).concat(due.map((r) => r.item.split(' ').slice(0, 2).join(' '))).join(' · ');
+  const sub = dueOnly ? 'Confirm today’s prices' : !p.params.ask && due.length && Number.isFinite(askedAt) ? `Asked · ${hm(askedAt)}${asks.length ? ` · ${counted(asks.length, 'new ask')}` : ''}` : asks.map((a) => a.name.split(' ').slice(0, 2).join(' ')).concat(due.map((r) => r.item.split(' ').slice(0, 2).join(' '))).join(' · ');
   const compact = asks.some((a) => tOf(a).open);
 
   const askView = (a: Ask): JSX.Element => {
@@ -152,7 +153,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
     return (
       <div key={a.id} class="ow-s-decide-ask">
         {/* Alone, the ask is named in the sheet's head (board Pipeline p2): no second title. With others under it, its rows say whose they are. */}
-        {(a.id !== p.params.ask || asks.length + due.length > 1) && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
+        {(a.id !== p.params.ask || asks.length + due.length > 1 || apart) && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
         {!x.no && <SizeRows rows={x.rows} active={x.active} units={units} worked on={(rows, active) => setT(a, { rows, active })} />}
         {one && one.ask === a && <Against a={a} sid={s.id} name={s.name} price={one.price} unit={one.unit} was={wasOf(a)} sup={(id) => b.suppliers.find((y) => y.id === id)?.name || 'A supplier'} />}
         {!priced && (
@@ -167,7 +168,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   return (
     <Sheet label={`${s.name}, ${due.length ? 'prices' : 'price'}`} tile={initialsOf(s.name)} title={s.name} sub={sub}
       foot={(
-        <Foot words={words}>
+        <Foot words={words} tight={!!asksPacking}>
           <Button kind="white" icon="check" stroke={2.4} class="ow-s-decide-pill" label={`Save ${s.name}’s ${due.length ? 'prices' : 'reply'}`}
             state={busy ? 'sending' : nothing || waitsFigure || asksPacking ? 'disabled' : 'idle'} onClick={() => { void save(); }}>
             {busy ? 'Sending…' : asksPacking || (nothing || waitsFigure ? 'Type the price' : 'Save')}
@@ -178,7 +179,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
       {first && p.params.add && <AskOrHave value="have" supplier={s.id} ask={first.id} canAsk={takesAsks(b, s.id) || !!s.phone.trim()} />}
       {asks.filter((a) => tOf(a).open).map(askView)}
       {due.map((r) => {
-        const c = cOf(r), n = num(c.text), m = c.mode === 'new' && n ? moved(r.cost, n) : null, age = ageDays(r, t);
+        const c = cOf(r), n = num(c.text), age = ageDays(r, t);
         const seg = <Seg label={r.item} value={c.mode} items={[{ id: 'same', word: 'Same' }, { id: 'new', word: 'New price' }]} on={(v) => setC(r, { mode: v })} wide={!compact} small={compact} />;
         if (compact && c.mode === 'same') {
           return (
@@ -198,10 +199,11 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
                 <span>{`UGX a ${r.unit === 'pc' ? 'piece' : r.unit}`}</span>
               </label>
             )}
-            {m && <span class={cx('ow-s-decide-move', m)}><Icon name={m === 'up' ? 'arrow-up' : 'arrow-down'} size={16} stroke={2.2} /><b>{m === 'up' ? 'Price up' : 'Price down'}</b><span class="mono">{`${m === 'up' ? '+' : '−'}${fig(Math.abs(n - r.cost))}`}</span></span>}
+            {c.mode === 'new' && <Moved was={r.cost} n={n} />}
           </div>
         );
       })}
+      {apart && <ConfirmLine rows={allDue} done={confirmed} on={() => openConfirm({ s, rows: allDue, onDone: setConfirmed })} />}
       {asks.filter((a) => !tOf(a).open).map(askView)}
       {ups.length > 0 && (
         <>
@@ -213,11 +215,4 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
       )}
     </Sheet>
   );
-}
-
-/** A figure field: digits only, written with commas, focused when it opens. */
-function FigInput(p: { focus?: boolean; label: string; value: string; on: (v: string) => void }): JSX.Element {
-  const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (p.focus && ref.current) ref.current.focus(); }, []);
-  return <input ref={ref} class="mono" inputMode="numeric" aria-label={p.label} placeholder="—" value={digits(p.value)} onInput={(e) => p.on((e.target as HTMLInputElement).value)} />;
 }

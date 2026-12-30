@@ -58,29 +58,54 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     const page = 'file://' + path.join(ROOT, 'sourcing.html') /* reads the built sourcing.html */ + '?demo&state=0930';
     // The page's fonts come from the network; without it, it opens all the same.
     await p.route(/^https?:/, (r) => r.abort());
-    const open1 = async () => { await p.goto('about:blank'); await p.goto(page, { waitUntil: 'domcontentloaded' }); await p.getByText('Needs you').first().waitFor({ timeout: 20000 }); await p.waitForTimeout(400); };
+    const open1 = async () => { await p.goto('about:blank'); await p.goto(page, { waitUntil: 'domcontentloaded' }); await p.getByText('On the move').first().waitFor({ timeout: 20000 }); await p.waitForTimeout(400); };
     const tap = async (name) => { await p.getByRole('button', { name }).or(p.getByRole('link', { name })).last().click(); await p.waitForTimeout(500); };
     const text = () => p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
     await open1();
-    t.check(await p.evaluate(() => { const f = [...document.querySelectorAll('.ow-s-today-fold > span:first-child')]; return f.length === 2 && f.every((e) => e.scrollWidth <= e.clientWidth + 1); }), 'Waiting on others is not cut at 360 px');
+// Today (Kevin, 30 Dec 2026): the tiles are the filter, one short line an ask, all the same height, nothing twice.
+    t.check(!/Needs you|Waiting on others|Clean-up/.test(await text()), 'Today has no Needs you, Waiting on others or Clean-up');
+    t.check((await p.locator('.ow-s-today-line').innerText()).startsWith('DO') && /Valley flashing/.test(await text()), 'it opens on the first stage that needs him');
+    await tap(/^Looking:/);
+    t.check(await p.evaluate(() => { const l = [...document.querySelectorAll('.ow-s-today-line')]; return l.length === 2 && l.every((e) => e.offsetHeight === 60 && e.scrollWidth <= e.clientWidth); }) && !/Valley flashing/.test(await text()), 'a tile shows its asks, each one line of the same height');
+    await tap(/^Butterfly hinge 4 in/);
+    const isOpen = () => p.locator('.ow-s-stage-ask-h').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-expanded')).join());
+    t.check(await isOpen() === 'false,true', 'a line opens its own card on the stage page, the rest folded', await isOpen());
+    await p.locator('.ow-s-stage-ask-h').first().click(); await p.locator('.ow-s-stage-ask-h').last().click(); await p.waitForTimeout(200);
+    t.check(await isOpen() === 'true,false', 'a card folds and opens at its head', await isOpen());
+    await p.locator('.ow-s-stage-ask-h').last().click();
+    // Two old prices of the same supplier: one line, their own popup, never confirmed unseen.
+    await tap(/^Price: type what Kiseka/); await tap(/^Confirm today’s prices: 2/);
+    await p.getByRole('radio', { name: 'New price' }).last().click(); await p.waitForTimeout(200);
+    t.check(await p.getByRole('button', { name: 'Type the price' }).last().isDisabled(), 'New price waits for its figure');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    t.check(await p.getByRole('button', { name: /^Confirm today’s prices: 2/ }).count() === 1, 'Escape closes the popup alone: nothing confirmed');
+    await tap(/^Confirm today’s prices: 2/); await tap('Save');
+    t.check(/Confirm today’s prices Confirmed/.test(await text()), 'saved: the line says Confirmed');
+    await tap('Close'); await tap('Back to Today');
+    // Clean-up is reached from his own page.
+    await tap(/^Moses, your page/); await tap(/^Clean-up/);
+    t.check(await p.evaluate(() => { const w = [...document.querySelectorAll('.ow-s-stage-main.tidy .ow-s-today-pill')].map((e) => e.offsetWidth); return w.length === 5 && Math.max(...w) === Math.min(...w); }), 'Clean-up: five rows, every button the same width');
+    await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_e) { /* a file page may refuse */ } });
+    await open1();
     await tap('What did you hear?');
-    t.check(!(await p.getByRole('button', { name: 'Add a photo' }).count()), 'no camera that takes no photo');
     t.check(!(await p.locator('[role=dialog] input').count()), 'the + asks one thing first: a client asked, or seen at a shop');
     await tap('A client asked');
     await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
     t.check(!/A client asked/.test(await p.locator('[role=dialog]').innerText()), 'the answer is not repeated on the next screen');
     await tap('Back to what happened'); await tap('A client asked');
     t.check((await p.locator('[role=dialog] input').first().inputValue()) === 'angle grinder', 'the back arrow keeps what was typed');
-    await tap('Start the ask'); await tap('Back to Today'); await tap(/^Ask for Angle grinder/);
+    await tap('Start the ask'); await tap('Back to Today'); await tap(/^Angle grinder/); await tap(/^Ask for Angle grinder/);
     t.check(/Who to ask 7/.test(await text()), 'an ask nobody sells: Ask opens who to ask (it said "Nothing to do")');
     // The real sheet with a long list (the shop's 54 suppliers): the search keeps its height.
     t.check(await p.evaluate(() => { const b = document.querySelector('.ow-s-decide-body'), h = b.querySelector('.ow-s-capture-row'); const x = document.createElement('label'); x.className = 'ow-search light ow-s-capture-search'; b.insertBefore(x, h); const ok = x.getBoundingClientRect().height === 52; x.remove(); return ok; }), 'Who to ask: the supplier search is 52 px, not squashed');
     await tap('Ask Katwe Fabricators');
     await tap('Ask Katwe Fabricators on WhatsApp');
     t.check(/Angle%20grinder/.test((await p.evaluate(() => window.opened))[0] || ''), 'the message asks for it');
-    await tap(/^Waiting on others/); await tap(/^Price: type what Katwe/); await tap(/^Angle grinder: type/);
+    await tap(/^Looking:/); if (await p.locator('.ow-s-stage-ask-h').last().getAttribute('aria-expanded') === 'false') await p.locator('.ow-s-stage-ask-h').last().click();
+    await p.waitForTimeout(300); await tap(/^Price: type what Katwe/);
     await tap('Katwe Fabricators does not have Angle grinder'); await tap(/^Save/);
     t.check(/Not found · Katwe/.test(await text()), 'They don’t have it: one tap, with Undo');
+    await tap('Back to Today');
     await tap(/^Moses, your page/); await tap('One more a day'); await tap('Back'); await p.waitForTimeout(700);
     await tap(/^Moses, your page/);
     t.check(/Prices a day\s*7/.test(await text()), 'Prices a day changed, then Back at once: kept');
@@ -108,6 +133,13 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check(/Elephant King · new · 2,500 a pc · new supplier/.test(await text()) && (await dock())[0] === 'Start the ask', '60,000 for 1 carton of 24 = 2,500 a pc, on the dock line');
     t.check(await p.evaluate(() => { const e = document.querySelector('.ow-s-capture-for'); return e.offsetHeight <= 48 && e.scrollWidth <= e.clientWidth; }), 'the packing is one line at 360 px');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+    // A photo, taken there (Kevin, 30 Dec 2026): chosen, seen large, kept with the ask.
+    await tap('Photo of what you saw');
+    t.check(await p.locator('input[type=file][capture=environment]').count() === 1 && await p.getByText('Choose a photo').count() === 1, 'the photo: take one, or choose one');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    await p.locator('input[type=file]').last().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png }); await p.getByAltText(/^Photo of Elephant King/).waitFor();
+    await tap('Use this photo');
+    t.check(await p.getByRole('button', { name: 'Photo added: change it' }).locator('img').count() === 1, 'and its picture is on the row');
     await tap('Start the ask');
     t.check(/Elephant King/.test(await text()) && (await p.getByRole('button', { name: 'Back to Today' }).count()) > 0, 'and it is saved');
     await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
@@ -124,14 +156,16 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await p.getByLabel('Their price, optional').fill('330000'); await p.waitForTimeout(200); await pack('ctn', '20', 'dozen');
     await tap('Start the ask');
     t.check(/List it/.test(await p.locator('[role=dialog]').innerText()), 'the end says what is next: List it');
-    await tap('Back to Today'); await tap(/^Priced:/);
+    await tap('Back to Today'); await tap(/^Priced:/); await tap(/^Elephant Jin Li/);
     const row = p.getByRole('button', { name: 'List Elephant Jin Li: opens the List sheet' });
     t.check(await row.count() === 1 && await p.getByRole('button', { name: /^Drop Elephant Jin Li/ }).count() === 1, 'a seen item with a price: List it, or Drop');
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '3.png') });
     await row.click(); await p.waitForTimeout(500);
+    await p.getByRole('radio', { name: 'Electrical' }).click(); await p.waitForTimeout(300);
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '4.png') });
     const sl = await p.locator('.ow-s-decide-navy').last().evaluate((e) => { const k = e.querySelector('[role=slider], .ow-slide button, .ow-slide'); const r = (k || e).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
     await p.mouse.move(sl[0] + 24, sl[1] + sl[3] / 2); await p.mouse.down(); for (let x = 24; x < 330; x += 15) await p.mouse.move(sl[0] + x, sl[1] + sl[3] / 2); await p.mouse.up(); await p.waitForTimeout(1000);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '6.png') });
     t.check(/Listed/.test(await text()) && !/List it ·/.test(await text()), 'and it lists', (await text()).slice(-200));
     /* Sizes and packing at every price (Kevin, 30 Dec 2026): a client's sizes go on the ask; a supplier's answer is typed size by size. */
     await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_e) { /* a file page may refuse */ } });
@@ -141,8 +175,8 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await p.getByLabel('Sizes or colours they asked for, optional').pressSequentially('1/2 in, 3/4 in,1 in'); await p.waitForTimeout(200);
     t.check(/Gate valve · new · 3 sizes/.test(await text()), 'a client asked: three sizes typed, "1/2 in" keeps its space', (await text()).slice(-160));
     await tap('Start the ask'); await tap('Back to Today');
-    await p.getByRole('button', { name: /Owino Plumbing.*Gate valve|Ask Owino/ }).last().click(); await p.waitForTimeout(500);
-    await tap(/^Looking:/); await p.getByText('Price', { exact: true }).last().click(); await p.waitForTimeout(400);
+    await tap(/^Gate valve/); await p.getByRole('button', { name: /^Ask Owino/ }).last().click(); await p.waitForTimeout(500);
+    await tap(/^Looking:/); await p.locator('.ow-s-stage-ask-h', { hasText: 'Gate valve' }).click(); await p.waitForTimeout(300); await p.getByText('Price', { exact: true }).last().click(); await p.waitForTimeout(400);
     const sheet = () => p.locator('[role=dialog]').innerText().then((x) => x.replace(/\s+/g, ' '));
     const save = () => p.locator('.ow-s-decide-pill').evaluate((e) => [e.innerText.trim(), e.disabled || e.getAttribute('aria-disabled') === 'true']);
     t.check(/Gate valve 1\/2 in .*3\/4 in Price UGX 1 in Price UGX They don.t have it/.test(await sheet()) && !/a pc/.test(await sheet()), 'the Price sheet lists the sizes the ask came with, and assumes no "a pc"', await sheet());
@@ -158,7 +192,7 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await tap(/^Priced:/);
     t.check(/Gate valve/.test(await text()), 'saved: Gate valve is Priced', (await text()).slice(0, 300));
     // + Supplier on an ask not listed yet: pick who else has it, type the price in hand, see it against the others.
-    await p.evaluate(() => sessionStorage.clear()); await open1(); await tap(/^Priced:/); await tap('Add a supplier for Door closer medium');
+    await p.evaluate(() => sessionStorage.clear()); await open1(); await tap(/^Priced:/); await tap(/^Door closer/); await tap('Add a supplier for Door closer medium');
     const sheet2 = () => p.locator('[role=dialog]').last().innerText();
     t.check(/Who else has it\?/.test(await sheet2()) && !/Katwe Fabricators\n|Kiseka Steel\n/.test(await sheet2()), '+ Supplier: the list leaves out who is on it already', (await sheet2()).slice(0, 160));
     await p.locator('[role=dialog] .ow-s-capture-row').first().click(); await p.waitForTimeout(500);

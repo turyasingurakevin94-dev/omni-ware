@@ -1,7 +1,8 @@
 /*
  * One supplier (Suppliers.dc.html phone 2): the navy hero with Back, their mark and name, Call and WhatsApp,
  * and three figures (Prices · Due today · Asks); then Their asks (the one supplier-asks row), Confirm today's
- * prices, and Supplier prices by aisle (a tile opens its prices). The navy dock: "1 new ask · 2 prices" and
+ * prices, and Supplier prices by aisle (a tile opens its prices), each folding. Due today and Asks open what they count;
+ * an ask opens at its stage, a price due opens their prices to confirm (Kevin, 30 Dec 2026). The navy dock: "1 new ask · 2 prices" and
  * the white Ask on WhatsApp (Ask with a bell, for one in their own app: AppCard.tsx says who is), which opens WhatsApp with their one message (2 taps: the button, then send).
  * Once asked, the dock says "Asked · 09:12" and Ask again opens 30 minutes after.
  */
@@ -10,11 +11,12 @@ import { useState } from 'preact/hooks';
 import { intlPhone, waLink } from '../../../core/buyer/rules.ts';
 import { ageDays, dueFor } from '../../../core/sourcing/prices.ts';
 import { takesAsks } from '../../../core/sourcing/said.ts';
-import { waitingOn, WORD } from '../../../core/sourcing/rules.ts';
-import { SectionHead } from '../../../ui/SectionHead.tsx';
+import { stageOf, waitingOn, WORD } from '../../../core/sourcing/rules.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
+import type { Ask } from '../../../core/sourcing/types.ts';
+import { Fold } from '../parts/FoldHead.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { askThem, askState, clearAsk } from './ask.ts';
@@ -37,6 +39,9 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
   const t = now.value;
   const asks = theirAsks(b, t, s.id), due = dueFor(b, t, s.id), tiles = aisleTiles(b, s.id);
   const count = b.prices.filter((r) => r.supplierId === s.id).length;
+  // An ask opens where it is on the move; a price due opens their prices to confirm.
+  const toAsk = (a: Ask) => nav.push('today/stage', { stage: stageOf(a), ask: a.id });
+  const confirm = () => nav.push('decide/price', { supplier: s.id, due: 1 });
   const shown = open ? tiles.find((x) => x.aisle === open) : null;
 
   return (
@@ -53,37 +58,36 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
         </div>
         <div class="ow-s-one-stats">
           <div><span>Prices</span><b class="mono">{count}</b></div><i />
-          <div><span>Due today</span><b class="mono">{due.length}</b></div><i />
-          <div><span>Asks</span><b class="mono">{asks.length}</b></div>
+          <Stat word="Due today" n={due.length} on={confirm} label="confirm their prices" /><i />
+          <Stat word="Asks" n={asks.length} on={() => toAsk(asks[0].ask)} label="open the first" />
         </div>
       </header>
 
       <div class="ow-s-one-body">
         <AppCard key={s.id} b={b} s={s} now={t} />
         {asks.length > 0 && (
-          <>
-            <SectionHead title="Their asks" meta={String(asks.length)} />
-            {asks.map((r) => <TheirAskRow key={r.ask.id} r={r} now={t} />)}
-          </>
+          <Fold title="Their asks" n={asks.length}>
+            {asks.map((r) => <TheirAskRow key={r.ask.id} r={r} now={t} on={() => toAsk(r.ask)} />)}
+          </Fold>
         )}
         {due.length > 0 && (
-          <>
-            <SectionHead title="Confirm today’s prices" meta={String(due.length)} />
+          <Fold title="Confirm today’s prices" n={due.length}>
             <div class="ow-s-one-due">
               {due.map((r) => {
                 const d = ageDays(r, t);
                 return (
-                  <span key={r.id} class="ow-s-one-due-r">
+                  <button key={r.id} type="button" class="ow-s-one-due-r" aria-label={`${r.item}, ${fig(r.cost)}: confirm it`} onClick={confirm}>
                     <span class="n">{r.item}</span>
                     {d != null && <span class="mono d">{`${d} d`}</span>}
                     <span class="mono c">{fig(r.cost)}</span>
-                  </span>
+                    <Icon name="chevron-right" size={16} stroke={2} />
+                  </button>
                 );
               })}
             </div>
-          </>
+          </Fold>
         )}
-        <SectionHead title="Supplier prices" meta={String(count)} />
+        <Fold title="Supplier prices" n={count}>
         {tiles.length > 0 ? (
           <div class="ow-s-one-tiles">
             {tiles.map((x) => (
@@ -108,10 +112,18 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
             })}
           </div>
         )}
+        </Fold>
       </div>
       <AskDock sid={s.id} />
     </main>
   );
+}
+
+/** A hero figure that opens what it counts; nothing to count, nothing to tap. */
+function Stat(p: { word: string; n: number; on: () => void; label: string }): JSX.Element {
+  return p.n
+    ? <button type="button" aria-label={`${p.word}: ${p.n}, ${p.label}`} onClick={p.on}><span>{p.word}</span><b class="mono">{p.n}</b></button>
+    : <div><span>{p.word}</span><b class="mono">0</b></div>;
 }
 
 function BackButton(): JSX.Element {

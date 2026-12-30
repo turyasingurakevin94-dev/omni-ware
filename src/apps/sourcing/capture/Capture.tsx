@@ -34,6 +34,7 @@ import { nav } from '../shell/nav.ts';
 import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
 import { FromChip } from '../parts/marks.tsx';
+import { openPhoto, Thumb } from '../parts/Photo.tsx';
 import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
 import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { ONE_ROW, rowsNeed, SizeRows, sizesSeen } from '../../../ui/SizeRows.tsx';
@@ -64,6 +65,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const [shop, setShop] = useState('');
   const [rows, setRows] = useState(ONE_ROW), [open, setOpen] = useState(0);
   const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
+  const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [phase, setPhase] = useState<Phase>({ k: 'idle' });
   const field = useRef<HTMLDivElement>(null);
   if (!b) return null;
@@ -106,7 +108,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const start = async (): Promise<void> => {
     const h: Heard = {
       words: join ? join.name : name, qty: null, unit: seen[0] && seen[0].per && seen[0].per.unit !== 'Pcs' ? seen[0].per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: per ? per.price : null, rivalPer: per, sizes: sized ? seen.map((x) => ({ size: x.size, per: x.per })) : wanted.length ? wanted.map((size) => ({ size, per: null })) : undefined, shop: saw ? (known ? known.name : shop.trim().replace(/\s+/g, ' ')) : '', suppliers: join || shop.trim() ? [] : chosen, join: join ? join.id : null,
+      rival: per ? per.price : null, rivalPer: per, sizes: sized ? seen.map((x) => ({ size: x.size, per: x.per })) : wanted.length ? wanted.map((size) => ({ size, per: null })) : undefined, shop: saw ? (known ? known.name : shop.trim().replace(/\s+/g, ' ')) : '', suppliers: join || shop.trim() ? [] : chosen, join: join ? join.id : null, ...(saw && photo ? { photo: photo.blob } : {}),
     };
     setPhase({ k: 'sending' });
     try {
@@ -166,6 +168,12 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
     </Dock>
   );
 
+  // Taken while he stands there: offered from the first screen, before a word is typed.
+  const photoRow = (
+    <Pick lead={<Tile icon="camera" />} title="Photo" sub={photo ? 'added' : 'while you are at the shop'} aside={photo && <Thumb src={photo.url} />} label={photo ? 'Photo added: change it' : 'Photo of what you saw'}
+      on={() => openPhoto({ item: name || 'what you saw', now: photo ? photo.url : null, onUse: (x) => setPhoto(x && { blob: x, url: URL.createObjectURL(x) }) })} />
+  );
+
   return (
     <CaptureSheet label={title.replace('?', '')} lead={back} title={title} sub={sub} onClose={close} dock={dock}>
       {find}
@@ -216,6 +224,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           <datalist id="ow-s-shops">{b.suppliers.map((x) => <option key={x.id} value={x.name} />)}</datalist>
         </label>
       )}
+      {saw && photoRow}
       {asksSizes && <SizeChips sizes={wants.sizes} draft={wants.draft} on={(sizes, draft) => setWants({ sizes, draft })} />}
       {theirs && <SizeRows rows={rows} active={open} units={units} on={(r, i) => { setRows(r); setOpen(i); }} />}
       {kind === 'new' && (

@@ -26,7 +26,7 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
 {
   const { books: b } = dayUpTo('9:40'), now = D.monday(b), [price, offer] = b.said;
   const needs = R.needsYou(b, now), tidy = R.cleanUp(b);
-  eq([needs[0].kind, needs[0].key], ['said', 'said:71'], 'a supplier’s new price comes first in Needs you');
+  eq([needs[0].kind, needs[0].key], ['said', 'said:71'], 'a supplier’s new price comes first of what needs him');
   eq([tidy[0].kind, tidy.length], ['offer', 5], 'an item they offer comes first in Clean-up');
   const sh = P.share(b, now);
   eq([sh.done, sh.perDay, S.sameToday(b, price)], [2, 6, 2], 'the prices they confirmed themselves count by themselves: 2 of 6, 2 others same');
@@ -39,7 +39,7 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
   eq(moveOf(b, now, 'decidePrice', [['71'], false]), null, 'Keep old is not');
 
   eq([pushRoute({ kind: 'supplier.priced', table: 'prices', id: 'pr-valley' }, b), pushRoute({ kind: 'supplier.priced', table: 'supplier_proposals', id: '72' }, b)],
-    [{ id: 'today', params: { section: 'needs', row: 'said:71' } }, { id: 'today', params: { section: 'clean', row: 'offer:72' } }], 'a push opens the row it is about');
+    [{ id: 'today/prices', params: { row: 'said:71' } }, { id: 'today/clean', params: { row: 'offer:72' } }], 'a push opens the row it is about');
   eq(pushRoute({ kind: 'supplier.pin.asked', table: 'suppliers', id: 's-kiseka' }, b), { id: 'suppliers/one', params: { id: 's-kiseka' } }, 'a PIN asked opens the supplier');
 
   D.decidePrice(b, now, ['71'], true);
@@ -94,7 +94,7 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
       const page = await browser.newPage({ viewport: { width: 360, height: 780 } }), errors = [], urls = [];
       page.on('pageerror', (e) => errors.push(e.message)); page.on('request', (r) => urls.push(r.url()));
       await page.addInitScript(() => { window.opened = []; window.open = (u) => { window.opened.push(String(u)); return null; }; });
-      const go = async (q) => { await page.goto('about:blank'); await page.goto(`file://${ROOT}/sourcing.html?demo${q}`, { waitUntil: 'domcontentloaded' }); await page.locator('.ow-s-one-body, .ow-s-today-row, [role=dialog]').first().waitFor(); await page.waitForTimeout(400); };
+      const go = async (q) => { await page.goto('about:blank'); await page.goto(`file://${ROOT}/sourcing.html?demo${q}`, { waitUntil: 'domcontentloaded' }); await page.locator('.ow-s-one-body, .ow-s-today-line, .ow-s-today-row, [role=dialog]').first().waitFor(); await page.waitForTimeout(400); };
       const btn = (name) => page.getByRole('button', { name }).last();
       const opened = () => page.evaluate(() => window.opened);
       const fits = async (what) => {
@@ -103,6 +103,9 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
       };
 
       await go('&state=monday');
+      const line = btn(/^Today’s prices/);
+      t.check(/new to answer/.test(await line.getAttribute('aria-label')) && await page.locator('.ow-s-today-prices .need').innerText() === '1', 'Today: the prices line carries the count of new prices to answer');
+      await line.click(); await page.locator('[data-row="said:71"]').waitFor(); await page.waitForTimeout(300);
       const row = page.locator('[data-row="said:71"]');
       t.check(/Valley gutter 2\.4 m.*41,000.*43,000.*Namanve.*09:23.*2 others same ✓.*Save.*Keep old/s.test(await row.innerText()), 'the row says was, new, who, when and the others');
       await fits('Today');
@@ -112,7 +115,7 @@ const { pushRoute } = require(path.join(ROOT, 'src/apps/sourcing/shell/pushes.ts
       await btn(/^Undo/).click(); await row.waitFor();
       t.check(true, 'Undo brings it back: nothing was sent');
 
-      await go('&state=monday&offline=1');
+      await go('&state=monday&offline=1'); if (!(await row.count())) await btn(/^Today’s prices/).click();
       await btn(/^Save Valley/).click(); await page.getByText('Waiting to send').first().waitFor({ timeout: 15000 });
       t.check(true, 'no signal: the answer is kept, Waiting to send');
       await go('&state=monday&push=supplier.priced&table=supplier_proposals&id=72');
