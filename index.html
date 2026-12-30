@@ -85803,8 +85803,12 @@ function renderStaff(filter=''){
       ? `<span class="sx-d-long">${esc(long)}</span><span class="sx-d-short">${esc(short)}</span><span class="sx-sep"></span><span><b>${all.length - absent}</b> of <b>${all.length}</b> in<span class="sx-d-long"> today</span></span><span class="sx-sep"></span><span><b>${inHand}</b> order${inHand===1?'':'s'} in hand</span>`
       : 'Who you can hand the next order to.';
   }
-  if(board) board.innerHTML = all.length ? staffBoardHTML() : '';
-  if(ptop) ptop.innerHTML = all.length ? staffPhoneTopHTML() : '';
+  /* The board and the phone's top are about who can take the next order. A shop whose people are all
+     office roles (a new shop: its owner and a manager) has a team and nobody in that line; drawing the
+     board for it read the first of an empty list and stopped the whole page at start. */
+  const anyInLine = all.length && staffInLine().length;
+  if(board) board.innerHTML = anyInLine ? staffBoardHTML() : '';
+  if(ptop) ptop.innerHTML = anyInLine ? staffPhoneTopHTML() : '';
   if(rail) rail.innerHTML = all.length ? staffRailHTML() : '';
   renderAttendance();
 
@@ -142462,7 +142466,8 @@ function stageAlertLine(q){
   return `${quoteClientName(q)} — ${label.replace(/^Step \d+\. /,'')} · ${howLong} over`;
 }
 function runStageAlerts(){
-  if(!data.presetStageAlerts) return [];
+  /* The minute timer can fire while the shop is still being chosen, before any books are read. */
+  if(!data || !data.presetStageAlerts) return [];
   const seen = stageAlertSeen();
   const due = stageAlertsDue(Date.now(), seen);
   if(!due.length) return [];
