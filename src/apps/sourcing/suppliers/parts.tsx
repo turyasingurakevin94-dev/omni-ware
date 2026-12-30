@@ -7,13 +7,12 @@
 import type { JSX } from 'preact';
 import { initials } from '../../../core/names.ts';
 import { leadAsker, STAGE_WORD } from '../../../core/sourcing/rules.ts';
-import type { Stage } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { AskRow } from '../parts/AskRow.tsx';
-import { EyeLine, FromChip } from '../parts/marks.tsx';
-import { dayOrTime, hm, type TheirAsk } from './rules.ts';
+import { FromChip } from '../parts/marks.tsx';
+import { dayOrTime, type TheirAsk } from './rules.ts';
 import './parts.css';
 
 export function SupTile(p: { name: string; size?: 36 | 38 | 40 | 44; icon?: IconName; tone?: 'plain' | 'done' | 'warn' }): JSX.Element {
@@ -26,20 +25,21 @@ export function SupTile(p: { name: string; size?: 36 | 38 | 40 | 44; icon?: Icon
 
 const unitQty = (a: TheirAsk['ask']) => (a.qty ? `${a.qty}${a.unit ? ' ' + a.unit : ''}` : '');
 
-/** The status line under an ask on a supplier's page. */
+/** The status words under an ask on a supplier's page: only what the page does not say elsewhere. */
 export function askLine(r: TheirAsk, now: number): string {
   if (r.how === 'new') return 'New ask · in this message';
   if (r.how === 'priced' && r.quote) return `${STAGE_WORD.priced} · ${fig(r.quote.price as number)} · ${dayOrTime(r.quote.answeredAt || r.ask.stageAt, now)}`;
   if (r.how === 'no') return STAGE_WORD.dropped;
-  return r.quote && r.quote.askedAt != null ? `Asked · ${hm(r.quote.askedAt)}` : 'Asked';
+  // Asked and no answer yet: nothing. The page's foot already says "Asked · 09:12" for this supplier (Kevin, 30 Dec 2026: reduce).
+  return '';
 }
 
 /** A supplier's ask, drawn as the one supplier-asks row (parts/AskRow.tsx). */
-export function TheirAskRow(p: { r: TheirAsk; now: number; shows?: Stage }): JSX.Element {
+export function TheirAskRow(p: { r: TheirAsk; now: number }): JSX.Element {
   const a = p.r.ask, x = leadAsker(a), q = unitQty(a);
   return (
     <AskRow icon={p.r.how === 'priced' ? 'tag' : 'search'} name={a.name} right={q ? <span class="mono q">{q}</span> : undefined} line={askLine(p.r, p.now)}
-      marks={x && <><FromChip x={x} /><EyeLine x={x} stage={p.shows || p.r.shows} /></>} />
+      marks={x && x.kind !== 'me' && <FromChip x={x} />} />
   );
 }
 
