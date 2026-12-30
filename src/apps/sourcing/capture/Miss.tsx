@@ -16,6 +16,7 @@ import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
+import { Fold } from '../parts/FoldHead.tsx';
 import { Face, FromChip, Sees } from '../parts/marks.tsx';
 import { CaptureSheet, Dock, Head, ItemTile, Pick, Tile } from './parts.tsx';
 import { askName, likeWhy, missAskers, missWho, weekBars, type Bar } from './rules.ts';
@@ -112,11 +113,11 @@ export function MissSheet(p: { params: Params }): JSX.Element | null {
         <Week g={g} now={t} />
         {item ? (
           <>
-            <Head title="What they typed" n={g.misses.length} />
-            <Typed b={b} g={g} />
-            <Head title="Closest we sell" n={1} />
+            <Fold title="What they typed" n={g.misses.length} shut><Typed b={b} g={g} /></Fold>
+            <Fold title="Closest we sell" n={1}>
             <Pick lead={<ItemTile item={item} />} title={`${item.name}?`}
               sub={`${item.aisle || 'No aisle'} · ${item.stock} on the shelf`} label={`Closest: ${item.name}`} />
+            </Fold>
           </>
         ) : (
           <>

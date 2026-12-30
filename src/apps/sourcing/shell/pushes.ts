@@ -5,9 +5,9 @@
  *   sourcing.request (P1, P2) · sourcing.waits · sourcing.dropped (P3)   the ask, on its On the move page
  *                                    (an agent's ask by its agent_requests id: Main "opens the ask, not the list")
  *   prices.confirm (P4)              Today's prices
- *   sourcing.fix (P5)                Today, at Clean-up
+ *   sourcing.fix (P5)                Clean-up
  *   supplier.priced · supplier.answered (0199) · supplier.proposal (0194)   the row of what they said: a new price in
- *                                    Needs you, an offer in Clean-up; a price for an ask, the ask; nothing to answer
+ *                                    Today's prices, an offer in Clean-up; a price for an ask, the ask; nothing to answer
  *                                    (every price the same, or it is answered), Today's prices
  *   supplier.joined · supplier.pin.asked (0199)   the supplier's page
  *   store.new_item (P6) · name.ask (0194) · anything else    Today
@@ -26,7 +26,7 @@ export function pushRoute(d: PushData, b: SourcingBooks | null): Opens {
   const k = String(d.kind || ''), id = String(d.id || '');
   if (SAID_KINDS.has(k) && b && b.apps && d.table !== 'sourcing_leads') {
     const x = b.said.find((y) => (d.table === 'prices' ? y.priceId === id && y.kind !== 'still' : y.id === id));
-    if (x) return x.kind === 'new' ? { id: 'today', params: { section: 'clean', row: 'offer:' + x.id } } : { id: 'today', params: { section: 'needs', row: x.kind === 'still' ? 'still:' + x.supplierId : 'said:' + x.id } };
+    if (x) return x.kind === 'new' ? { id: 'today/clean', params: { row: 'offer:' + x.id } } : { id: 'today/prices', params: { row: x.kind === 'still' ? 'still:' + x.supplierId : 'said:' + x.id } };
     return k === 'supplier.answered' && d.table === 'suppliers' && b.suppliers.some((s) => s.id === id) ? { id: 'suppliers/one', params: { id } } : { id: 'today/prices' };
   }
   if ((k === 'supplier.joined' || k === 'supplier.pin.asked') && b && b.suppliers.some((s) => s.id === id)) return { id: 'suppliers/one', params: { id } };
@@ -38,7 +38,7 @@ export function pushRoute(d: PushData, b: SourcingBooks | null): Opens {
     return stage === 'asked' || stage === 'looking' || stage === 'found' || stage === 'priced' ? { id: 'today/stage', params: { stage, ask: a.id } } : { id: 'today' };
   }
   if (k === 'prices.confirm') return { id: 'today/prices' };
-  if (k === 'sourcing.fix') return { id: 'today', params: { section: 'clean' } };
+  if (k === 'sourcing.fix') return { id: 'today/clean' };
   if (k === 'supplier.proposal' && d.supplierId && b && b.suppliers.some((s) => s.id === d.supplierId)) return { id: 'decide/price', params: { supplier: d.supplierId } };
   return { id: 'today' };
 }

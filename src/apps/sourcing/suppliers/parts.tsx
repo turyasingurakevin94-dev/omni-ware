@@ -27,7 +27,8 @@ const unitQty = (a: TheirAsk['ask']) => (a.qty ? `${a.qty}${a.unit ? ' ' + a.uni
 
 /** The status words under an ask on a supplier's page: only what the page does not say elsewhere. */
 export function askLine(r: TheirAsk, now: number): string {
-  if (r.how === 'new') return 'New ask · in this message';
+  // In this message: the green dot on its icon says so (AskRow isNew).
+  if (r.how === 'new') return '';
   if (r.how === 'priced' && r.quote) return `${STAGE_WORD.priced} · ${fig(r.quote.price as number)} · ${dayOrTime(r.quote.answeredAt || r.ask.stageAt, now)}`;
   if (r.how === 'no') return STAGE_WORD.dropped;
   // Asked and no answer yet: nothing. The page's foot already says "Asked · 09:12" for this supplier (Kevin, 30 Dec 2026: reduce).
@@ -35,10 +36,11 @@ export function askLine(r: TheirAsk, now: number): string {
 }
 
 /** A supplier's ask, drawn as the one supplier-asks row (parts/AskRow.tsx). */
-export function TheirAskRow(p: { r: TheirAsk; now: number }): JSX.Element {
+export function TheirAskRow(p: { r: TheirAsk; now: number; on?: () => void }): JSX.Element {
   const a = p.r.ask, x = leadAsker(a), q = unitQty(a);
   return (
-    <AskRow icon={p.r.how === 'priced' ? 'tag' : 'search'} name={a.name} right={q ? <span class="mono q">{q}</span> : undefined} line={askLine(p.r, p.now)}
+    <AskRow icon={p.r.how === 'priced' ? 'tag' : 'search'} name={a.name} on={p.on} label={`${a.name}, ${askLine(p.r, p.now) || 'new ask, in this message'}: open it`}
+      right={<>{q && <span class="mono q">{q}</span>}{p.on && <Icon name="chevron-right" size={16} stroke={2} />}</>} isNew={p.r.how === 'new'} line={askLine(p.r, p.now)}
       marks={x && x.kind !== 'me' && <FromChip x={x} />} />
   );
 }

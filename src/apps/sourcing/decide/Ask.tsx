@@ -58,11 +58,11 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
       {rows.length > 0 && <Head title="Their asks" count={rows.length} />}
       {rows.map(({ ask, isNew, quote }) => {
         const x = leadAsker(ask), stage = stageOf(ask);
-        const line = isNew ? 'New ask · in this message'
+        const line = isNew ? undefined
           : quote && quote.price != null ? `${STAGE_WORD[stage]} · ${fig(quote.price)} · ${dayShort(quote.answeredAt || t, t)}`
             : quote && quote.askedAt != null ? `Asked · ${hm(quote.askedAt)}` : STAGE_WORD[stage];
         return (
-          <AskRow key={ask.id} icon={isNew ? 'search' : 'tag'} name={ask.name} right={<span class="mono q">{qtyWord(ask)}</span>} line={line}
+          <AskRow key={ask.id} icon={isNew ? 'search' : 'tag'} name={ask.name} right={<span class="mono q">{qtyWord(ask)}</span>} line={line} isNew={isNew}
             marks={x && x.kind !== 'me' && <><FromChip x={x} /><EyeLine x={x} stage={isNew ? 'looking' : stage} /></>} />
         );
       })}

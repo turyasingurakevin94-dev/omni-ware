@@ -47,6 +47,8 @@ export interface Heard {
   sizes?: SizeSeen[];
   /** Suppliers to put on it (who sells like it). */
   suppliers: string[];
+  /** A photo of it, taken at the shop (JPEG, 1280 px at most): it stays with the ask and goes on the item when listed. */
+  photo?: Blob | null;
   /** The open ask Moses chose to join; null: a new ask, he said "Not this"; left out: the words decide (sameAsk). */
   join?: string | null;
 }
@@ -60,6 +62,7 @@ export type WriteName =
   | 'missSame' | 'missAskFor' | 'missNotOurs'
   | 'merge' | 'keepApart' | 'sameItem' | 'differentItems' | 'applyFix' | 'moveAisle'
   | 'decidePrice' | 'listOffer'
+  | 'setPhoto'
   | 'addSupplier' | 'editSupplier' | 'setPerDay';
 
 export interface SourcingSource {
@@ -95,6 +98,8 @@ export interface SourcingSource {
   /* ---- deciding (Decide rows, the List sheet) ---- */
   /** List it (slide): the product, its supplier prices, the ask Listed; Ruth sets the markup (0194 pushes her). */
   list(askId: string, form: ListForm): Promise<void>;
+  /** The ask's photo, put on or changed; null takes it off. List it gives it to the item. */
+  setPhoto(askId: string, photo: Blob | null): Promise<void>;
   /** Drop (slide): Not found · {reason}; every asker is told (0194). */
   drop(askId: string, reason: string): Promise<void>;
 

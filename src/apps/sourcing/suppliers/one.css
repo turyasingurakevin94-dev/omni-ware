@@ -8,7 +8,9 @@
 .ow-s-one-name h1 { margin: 0; font-size: 16px; line-height: 1.25; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ow-s-one-calls { display: flex; gap: 6px; flex: none; }
 .ow-s-one-stats { display: flex; gap: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
-.ow-s-one-stats > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.ow-s-one-stats > button { border: none; background: none; padding: 0; color: inherit; font: inherit; text-align: left; min-height: 44px; border-radius: 8px; }
+.ow-s-one-stats > button:active { background: rgba(255,255,255,.1); }
+.ow-s-one-stats > div, .ow-s-one-stats > button { flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .ow-s-one-stats span { font-size: 12px; font-weight: 600; color: var(--on-navy); }
 .ow-s-one-stats b { font-size: 22px; font-weight: 600; color: #FFFFFF; }
 .ow-s-one-stats > i { width: 1px; align-self: stretch; background: rgba(255,255,255,.14); }
@@ -18,6 +20,9 @@
 .ow-s-one-due { padding: 4px 12px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); }
 .ow-s-one-due-r { display: flex; align-items: center; gap: 8px; min-height: 30px; border-bottom: 1px solid var(--tile); }
 .ow-s-one-due-r:last-child { border-bottom: none; }
+button.ow-s-one-due-r { width: 100%; min-height: 44px; padding: 0; border: none; border-bottom: 1px solid var(--tile); background: none; color: var(--ink); font: inherit; text-align: left; }
+button.ow-s-one-due-r:active { background: var(--tile); }
+button.ow-s-one-due-r > svg { color: var(--ink-soft); flex: none; }
 .ow-s-one-due-r .n { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-one-due-r .d { font-size: 11px; color: var(--ink-soft); }
 .ow-s-one-due-r .c { font-size: 13px; font-weight: 600; }

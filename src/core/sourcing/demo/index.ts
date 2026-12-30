@@ -61,6 +61,7 @@ export function sourcingDemo(search: string = '?demo', opts: { instant?: boolean
     pricesChecked: (sid, checks) => later(() => O.pricesChecked(b, clock(), sid, checks)),
 
     list: (id, form) => later(() => O.list(b, clock(), id, form)),
+    setPhoto: (id, photo) => later(() => O.setPhoto(b, id, photo)),
     drop: (id, reason) => later(() => O.drop(b, clock(), id, reason)),
 
     capture: (h) => later(() => O.capture(b, clock(), h)),

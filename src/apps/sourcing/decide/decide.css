@@ -17,6 +17,7 @@
 .ow-s-decide-body > .ow-search.light { flex: none; }
 .ow-s-decide-foot { flex: none; }
 .ow-s-decide-navy { background: var(--navy); color: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 16px calc(18px + var(--app-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.ow-s-decide-navy.tight { margin-top: -8px; padding-top: 10px; gap: 6px; }
 .ow-s-decide-navy.dock { gap: 12px; }
 .ow-s-decide-words { color: var(--on-navy); font-size: 13px; font-weight: 600; line-height: 1.5; }
 .ow-s-decide-words.split { display: flex; justify-content: space-between; gap: 8px; }
@@ -204,3 +205,17 @@
 .ow-s-decide-vs .tag.more { background: #FDEEE1; color: #95530C; }
 .ow-s-decide-vs > .u { align-self: flex-end; padding: 0 0 6px; font-size: 11px; color: var(--ink-soft); }
 .ow-s-decide-seg > button:disabled { color: #8C93A3; cursor: default; }
+
+/* An ask's price open: the supplier's old prices as one line, and their popup (ConfirmDue.tsx). */
+.ow-s-decide-confirm { width: 100%; min-height: 48px; box-sizing: border-box; padding: 0 12px 0 14px; border: none; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; flex: none; }
+button.ow-s-decide-confirm:active { background: var(--tile); }
+.ow-s-decide-confirm > .t { flex: none; font-size: 14px; }
+.ow-s-decide-confirm > .w { flex: 1; min-width: 0; text-align: right; font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-s-decide-confirm > b.mono { font-size: 14px; }
+.ow-s-decide-confirm > .ok { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--good); }
+.ow-s-decide-popsub { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-decide-duec.tall { flex-direction: column; align-items: stretch; }
+.ow-s-decide-duec.tall > .h { display: flex; align-items: center; gap: 8px; }
+.ow-s-decide-duec.tall .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ow-s-decide-duec.tall .t > b { font-size: 13px; }
+.ow-s-decide-duec.tall .t > .mono { font-size: 11px; color: var(--ink-soft); }

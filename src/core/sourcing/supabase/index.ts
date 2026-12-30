@@ -87,6 +87,7 @@ export function sourcingSupabase(): SourcingSource {
     pricesChecked: (_sid, checks) => write((c, s, raw, _b, now) => W.pricesChecked(c, s, raw, checks, now)),
 
     list: (id, form) => write((c, s, raw, b, now) => W.list(c, s, raw, b, id, form, now)),
+    setPhoto: (id, photo) => write((c, s, raw, _b, now) => W.setPhoto(c, s, raw, id, photo, now)),
     drop: (id, reason) => write((c, s, raw, b, now) => W.drop(c, s, raw, b, id, reason, now)),
 
     capture: (h) => write(async (c, s, raw, b, now) => {

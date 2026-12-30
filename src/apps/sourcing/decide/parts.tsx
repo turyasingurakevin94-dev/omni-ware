@@ -16,7 +16,7 @@ import type { Asker } from '../../../core/sourcing/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
-import { useDragClose } from '../../../ui/sheet.tsx';
+import { sheet, useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { flush, kept, online } from '../shell/store.ts';
@@ -40,7 +40,8 @@ export function Sheet(p: SheetProps): JSX.Element {
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null);
   useDragClose(box, () => nav.back(), scrim);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') nav.back(); };
+    // A popup over this sheet closes alone.
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !sheet.isOpen) nav.back(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, []);
@@ -77,9 +78,9 @@ function Offline(): JSX.Element | null {
 }
 
 /** The navy foot: the words that say what the one move does, then the move. */
-export function Foot(p: { words?: ComponentChildren; children: ComponentChildren }): JSX.Element {
+export function Foot(p: { words?: ComponentChildren; /** Closer to what is above it, and lower (Kevin, 30 Dec 2026: "reduce this space"). */ tight?: boolean; children: ComponentChildren }): JSX.Element {
   return (
-    <div class="ow-s-decide-navy">
+    <div class={cx('ow-s-decide-navy', p.tight && 'tight')}>
       {p.words != null && <span class="ow-s-decide-words">{p.words}</span>}
       {p.children}
     </div>

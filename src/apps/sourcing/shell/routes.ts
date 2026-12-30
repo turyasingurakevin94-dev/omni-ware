@@ -18,9 +18,10 @@ const r = (id: string, area: Area, kind: RouteKind, params: string, boards: stri
 export const ROUTES: Route[] = [
   r('shell/sign-in', 'shell', 'full', '', 'Gate (the shared src/ui/Gate.tsx)'),
 
-  r('today', 'today', 'tab', '{ section?, row? }', 'Today p1 (09:30) · p3 (13:10) · p4 (17:30) · Clean p1–p4 (Today scrolled to Clean-up)'),
+  r('today', 'today', 'tab', '{ stage? }', 'canvas "Sourcing app · all pages": Today · the home page'),
   r('today/stage', 'today', 'pushed', '{ stage, ask? }', 'Pipeline p1 (On the move · Looking)'),
-  r('today/prices', 'today', 'sheet', '', 'Prices p1 (Today’s prices · 2 of 6)'),
+  r('today/clean', 'today', 'pushed', '{ row? }', 'canvas "Sourcing app · all pages": Clean-up · from your page'),
+  r('today/prices', 'today', 'sheet', '{ row? }', 'Prices p1 (Today’s prices · 2 of 6)'),
 
   r('decide/ask', 'decide', 'sheet', '{ supplier }', 'Today p2 (the ask sheet) · Suppliers p2 dock'),
   r('decide/price', 'decide', 'sheet', '{ supplier, ask? }', 'Pipeline p2 (Price · Owino) · Prices p3 (Kiseka’s prices)'),

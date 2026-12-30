@@ -1,12 +1,12 @@
 /*
  * An On the move stage (board Pipeline p1 "On the move · Looking · 2 asks"): the navy head with Back, the four
- * tiles (the open one ringed; another opens in place), then one block per ask in the stage: its name, how many,
- * who asked, and the rows that move it on (the waiting rows of the suppliers asked on it, its Needs-you row).
- * Last, "Listed this week  N ›". `stage: 'listed'` is that week's list (the hero's figure opens it).
+ * tiles (the open one ringed; another opens in place), then one card per ask in the stage: its name, how many and
+ * who asked on top, and inside it the rows that move it on. The first card is open, the rest folded.
+ * `stage: 'listed'` is the week's list (the hero's figure opens it; it is not repeated at the foot of every stage).
  * `ask` scrolls to that ask.
  */
 import { Calm } from '../../../ui/Calm.tsx';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { listedThisWeek, needsYou, onTheMove, STAGE_WORD, waitingOn, WORD } from '../../../core/sourcing/rules.ts';
 import type { Ask, MoveStage, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -18,54 +18,52 @@ import { books, now } from '../shell/store.ts';
 import { MoveTiles } from './Hero.tsx';
 import { FromChip } from '../parts/marks.tsx';
 import { Mono } from './Row.tsx';
-import { AddSupplier, NeedView, WaitView } from './Rows.tsx';
-import { asksWord } from './rules.ts';
+import { AddSupplier, CardNeed, WaitView } from './Rows.tsx';
+import { asksWord, askFact, askWho, EMPTY } from './rules.ts';
 import './stage.css';
 
 const MOVE: string[] = ['asked', 'looking', 'found', 'priced'];
 
-function Top(p: { title: string; sub: string }): JSX.Element {
+export function Top(p: { title: string; sub: string; back?: string }): JSX.Element {
   return (
     <header class="ow-s-stage-hero">
-      <button type="button" class="ow-s-stage-back" aria-label="Back to Today" onClick={() => nav.back()}><Icon name="back" size={20} stroke={2.2} /></button>
+      <button type="button" class="ow-s-stage-back" aria-label={p.back || 'Back to Today'} onClick={() => nav.back()}><Icon name="back" size={20} stroke={2.2} /></button>
       <span class="ow-s-stage-t"><span class="h">{p.title}</span><span class="mono s">{p.sub}</span></span>
     </header>
   );
 }
 
-function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): JSX.Element {
-  const { b, a, n } = p;
+/** An item's card: its name, how many and who asked on top; a tap on that folds what is under it (Kevin, 30 Dec 2026). Folded, it keeps one fact. */
+function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; open: boolean; onFold: () => void }): JSX.Element {
+  const { b, a, n, open } = p;
   const waits = waitingOn(b, n).filter((r) => r.asks.some((x) => x.id === a.id));
   const needs = needsYou(b, n).filter((r) => (r.kind === 'ask' ? r.asks.some((x) => x.id === a.id) : 'ask' in r && r.ask.id === a.id));
+  const decides = needs.some((r) => r.kind === 'decide'), from = a.askers.filter((x) => x.kind !== 'me');
+  const qty = a.qty != null ? `${a.qty}${a.unit ? ' ' + a.unit : ''}` : '', fact = askFact(a);
   return (
-    <section class="ow-s-stage-ask" id={'ask-' + a.id} data-focus={p.focus ? 'true' : undefined} aria-label={a.name}>
-      <div class="ow-s-stage-ask-h">
-        <span class="name">{a.name}</span>
-        {a.qty != null && <span class="mono qty">{`${a.qty}${a.unit ? ' ' + a.unit : ''}`}</span>}
-        <span class="sp" />
-        {a.askers.filter((x) => x.kind !== 'me').map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} x={x} />)}
-      </div>
-      {/* The sizes or colours asked for: what to ask the supplier about. None named: no line. */}
-      {a.sizes && a.sizes.length > 0 && <div class="ow-s-stage-sizes" aria-label={`Asked for: ${a.sizes.join(', ')}`}>{a.sizes.map((x) => <span key={x}>{x}</span>)}</div>}
-      {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
-      {/* With the item's card on the page, each supplier's line has its pen: no second row for the same job. */}
-      {!needs.some((r) => r.kind === 'decide') && waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
-      {a.quotes.some((q) => q.askedAt != null || q.price != null) && !needs.some((r) => r.kind === 'decide') && <AddSupplier a={a} />}
-      {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? `Seen at ${a.seenShop || 'a rival shop'} · nobody asked yet` : 'Nothing waits on you'}</Mono></div>}
+    <section class="ow-s-stage-ask" id={'ask-' + a.id} aria-label={a.name}>
+      <button type="button" class="ow-s-stage-ask-h" aria-expanded={open} onClick={p.onFold}>
+        <span class="t">
+          <span class="l"><span class="name">{a.name}</span>{qty && <span class="mono qty">{qty}</span>}</span>
+          <span class="l under">
+            {from.length ? from.map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} x={x} />) : <Mono>{askWho({ ...a, qty: null }) || 'Your own ask'}</Mono>}
+            {!open && (a.clientWaits ? <span class="ow-s-today-warnchip">{WORD.clientWaits}</span> : fact && <Mono>{fact}</Mono>)}
+          </span>
+        </span>
+        <span class="fold" aria-hidden="true"><Icon name={open ? 'chevron-up' : 'chevron-down'} size={18} stroke={2.2} /></span>
+      </button>
+      {open && (
+        <div class="in">
+          {/* The sizes or colours asked for: what to ask the supplier about. None named: no line. */}
+          {a.sizes && a.sizes.length > 0 && <div class="ow-s-stage-sizes" aria-label={`Asked for: ${a.sizes.join(', ')}`}>{a.sizes.map((x) => <span key={x}>{x}</span>)}</div>}
+          {needs.map((r) => <CardNeed key={r.key} b={b} r={r} a={a} />)}
+          {/* With the item's decisions on the card, each supplier's line has its pen: no second row for the same job. */}
+          {!decides && waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
+          {!decides && a.quotes.some((q) => q.askedAt != null || q.price != null) && <AddSupplier a={a} />}
+          {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>Nothing waits on you</Mono></div>}
+        </div>
+      )}
     </section>
-  );
-}
-
-/** "Listed this week  FN BO  2 ›": the faces of who asked for each. */
-function ListedLink(p: { list: Ask[] }): JSX.Element {
-  const faces = p.list.map((a) => a.askers.find((x) => x.kind !== 'me') || a.askers[0]).filter(Boolean).slice(0, 3);
-  return (
-    <button type="button" class="ow-s-stage-listed" aria-label={`Listed this week: ${p.list.length}, open`} onClick={() => nav.replace('today/stage', { stage: 'listed' })}>
-      <span class="t">Listed this week</span>
-      <span class="f">{faces.map((x, i) => <Avatar key={i} initials={x.initials} tint={x.tint} size={20} style={i ? { marginLeft: '2px' } : undefined} />)}</span>
-      <b class="mono">{p.list.length}</b>
-      <span class="chev" aria-hidden="true">›</span>
-    </button>
   );
 }
 
@@ -97,6 +95,7 @@ export function Stage(p: { params: Params }): JSX.Element {
   const b = books.value, n = now.value;
   const stage = String(p.params.stage || 'looking');
   const focus = p.params.ask ? String(p.params.ask) : null;
+  const [folds, setFolds] = useState<Record<string, boolean>>({});
   useEffect(() => {
     const el = focus && document.getElementById('ask-' + focus);
     if (el) el.scrollIntoView({ block: 'start' });
@@ -104,14 +103,16 @@ export function Stage(p: { params: Params }): JSX.Element {
   if (!b) return <main class="ow-s-stage-main" aria-busy="true" />;
   if (stage === 'listed' || !MOVE.includes(stage)) return <Listed b={b} n={n} />;
   const asks = onTheMove(b).filter((x) => x.stage === stage).map((x) => x.ask);
+  // The first card open, the rest folded; opened for one ask, that one.
+  const first = asks.some((a) => a.id === focus) ? focus : asks[0] && asks[0].id;
+  const isOpen = (id: string): boolean => (id in folds ? folds[id] : id === first);
   return (
     <>
       <Top title={WORD.onMove} sub={`${STAGE_WORD[stage as MoveStage]} · ${asksWord(asks.length)}`} />
       <main class="ow-s-stage-main">
         <MoveTiles b={b} now={n} on={stage} go={(s) => nav.replace('today/stage', { stage: s })} />
-        {asks.map((a) => <AskBlock key={a.id} b={b} a={a} n={n} focus={a.id === focus} />)}
-        {!asks.length && <Calm title={{ asked: 'Nothing left to ask', looking: 'No supplier is looking', found: 'Nothing found to price', priced: 'Nothing waits to be listed' }[stage as MoveStage] || 'Nothing here now'} />}
-        <ListedLink list={listedThisWeek(b, n)} />
+        {asks.map((a) => <AskBlock key={a.id} b={b} a={a} n={n} open={isOpen(a.id)} onFold={() => setFolds({ ...folds, [a.id]: !isOpen(a.id) })} />)}
+        {!asks.length && <Calm title={EMPTY[stage as MoveStage]} />}
       </main>
     </>
   );

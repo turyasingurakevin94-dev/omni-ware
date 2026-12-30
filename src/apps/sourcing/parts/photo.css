@@ -1,0 +1,19 @@
+/* The photo popup and the row's small picture (parts/Photo.tsx). */
+.ow-s-photo-of { font-size: 11px; color: var(--ink-soft); }
+.ow-s-photo-pick { position: relative; min-height: 54px; box-sizing: border-box; padding: 8px 14px 8px 10px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.ow-s-photo-pick:active { background: var(--tile); }
+.ow-s-photo-pick > .i { width: 38px; height: 38px; flex: none; border-radius: 12px; background: var(--tile); display: flex; align-items: center; justify-content: center; }
+.ow-s-photo-pick > .t { display: flex; flex-direction: column; gap: 5px; }
+.ow-s-photo-pick b { font-size: 14px; }
+.ow-s-photo-pick .mono { font-size: 11px; color: var(--ink-soft); }
+/* The phone's own picker, over the whole row. */
+.ow-s-photo-pick > input, .ow-s-photo-two input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 0; cursor: pointer; }
+.ow-s-photo-pick:focus-within, .ow-s-photo-two > label:focus-within { outline: 2px solid var(--info); outline-offset: 2px; }
+.ow-s-photo-big { display: block; width: 100%; height: 240px; object-fit: cover; border-radius: 16px; background: var(--tile); }
+.ow-s-photo-big.none { display: flex; align-items: center; justify-content: center; color: var(--ink-soft); }
+.ow-s-photo-two { display: flex; gap: 8px; }
+.ow-s-photo-two > * { position: relative; flex: 1; height: 44px; box-sizing: border-box; border: none; border-radius: 999px; background: var(--tile); color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.ow-s-photo-two > *:active { background: var(--line); }
+.ow-s-capture-row { position: relative; }
+.ow-s-capture-row .ow-s-photo-thumb { position: absolute; right: 10px; top: 50%; margin-top: -22px; }
+.ow-s-photo-thumb { width: 44px; height: 44px; flex: none; object-fit: cover; border-radius: 10px; }
