@@ -38,6 +38,8 @@ export interface Heard {
   rival: UGX | null;
   /** What that price is for: `rival` is for one unit (packing.ts). */
   rivalPer?: RivalPrice | null;
+  /** The rival shop's name, when he said it. */
+  shop?: string;
   /** Suppliers to put on it (who sells like it). */
   suppliers: string[];
   /** The open ask Moses chose to join; null: a new ask, he said "Not this"; left out: the words decide (sameAsk). */

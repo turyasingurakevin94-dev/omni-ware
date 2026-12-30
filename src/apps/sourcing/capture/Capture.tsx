@@ -17,7 +17,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
-import { oneWord, perOf, unitList, unitWord } from '../../../core/sourcing/packing.ts';
+import { oneWord, perOf, rivalShops, shopWord, unitList, unitWord } from '../../../core/sourcing/packing.ts';
 import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -59,6 +59,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const [fresh, setFresh] = useState(false);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [rival, setRival] = useState('');
+  const [shop, setShop] = useState('');
   const [packing, setPacking] = useState(NO_PACKING);
   const [phase, setPhase] = useState<Phase>({ k: 'idle' });
   const field = useRef<HTMLDivElement>(null);
@@ -79,7 +80,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const saw = how === 'spotted';
   const close = () => nav.back();
   // A price seen is kept only once it says what it is for: a piece, a kilo, a carton of 24.
-  const units = unitList(b.units);
+  const units = unitList(b.units), shops = saw ? rivalShops(b.asks) : [];
   const priced = saw && kind === 'new' && Number(rival) > 0;
   const per = priced ? perOf(Number(rival), unitWord(packing.what, units), Number(packing.count), unitWord(packing.inside, units)) : null;
   const asksPacking = priced && !per ? (packing.what.trim() ? `1 ${oneWord(packing.what)} of what?` : 'Price for 1 what?') : null;
@@ -99,7 +100,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const start = async (): Promise<void> => {
     const h: Heard = {
       words: join ? join.name : name, qty: null, unit: per && per.unit !== 'Pcs' ? per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: per ? per.price : null, rivalPer: per, suppliers: join ? [] : chosen, join: join ? join.id : null,
+      rival: per ? per.price : null, rivalPer: per, shop: saw ? shopWord(shop, shops) : '', suppliers: join ? [] : chosen, join: join ? join.id : null,
     };
     setPhase({ k: 'sending' });
     try {
@@ -205,6 +206,14 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           <Head title={allSold.length ? 'A new ask' : 'We don’t sell it'} n={1} />
           <Pick lead={<Tile icon="tag" />} title={name} sub={saw ? 'seen at a rival shop' : `New · ${allSold.length ? 'not one we sell' : 'we don’t sell it'}`}
             selected={fresh || undefined} on={fresh ? () => setFresh(false) : undefined} />
+          {saw && (
+            <label class="ow-s-capture-price">
+              <Icon name="store" size={20} stroke={2} />
+              <input list="ow-s-shops" autoComplete="off" maxLength={60} placeholder="Which shop? · optional" aria-label="Which shop, optional" value={shop}
+                onInput={(e) => setShop((e.target as HTMLInputElement).value)} />
+              <datalist id="ow-s-shops">{shops.map((n) => <option key={n} value={n} />)}</datalist>
+            </label>
+          )}
           {saw && (
             <label class="ow-s-capture-price">
               <Icon name="tag" size={20} stroke={2} />

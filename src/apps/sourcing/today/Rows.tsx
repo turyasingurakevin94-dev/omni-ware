@@ -99,7 +99,7 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
   const bars = quoteBars(a);
   if (p.drop) {
     const best = bars[0];
-    const seen = a.seen ? ` · seen at a rival shop · ${weekday(a.createdAt)}` : '';
+    const seen = a.seen ? ` · seen at ${a.seenShop || 'a rival shop'} · ${weekday(a.createdAt)}` : '';
     return (
       <Row k={p.k} lead={<Lead icon="tag" />} title={a.name} label={`${a.name}, ${stageOf(a)}, nobody asked`}
         on={() => nav.push('today/stage', { stage: stageOf(a), ask: a.id })}

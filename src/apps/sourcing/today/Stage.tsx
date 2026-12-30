@@ -47,7 +47,7 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
       </div>
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
       {waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
-      {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? 'Seen at a rival shop · nobody asked yet' : 'Nothing waits on you'}</Mono></div>}
+      {!needs.length && !waits.length && <div class="ow-s-stage-none"><Mono>{a.seen ? `Seen at ${a.seenShop || 'a rival shop'} · nobody asked yet` : 'Nothing waits on you'}</Mono></div>}
     </section>
   );
 }

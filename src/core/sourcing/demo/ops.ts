@@ -112,7 +112,7 @@ export function capture(b: B, t: number, h: Heard): string {
   const who = me(b, t, h.how === 'client' ? h.client : null, h.customerId, h.qty);
   if (same) { same.askers.push(who); return same.id; }
   const a = newAsk(b, t, h.words, h.qty, h.unit, [who], h.suppliers.length ? h.suppliers : sellsLike(h.words, b));
-  a.seen = h.how === 'spotted'; a.rival = h.rival; a.rivalUnit = h.rivalPer ? h.rivalPer.unit : '';
+  a.seen = h.how === 'spotted'; a.rival = h.rival; a.rivalUnit = h.rivalPer ? h.rivalPer.unit : ''; a.rivalShop = h.rival ? h.shop || '' : ''; a.seenShop = h.shop || '';
   return a.id;
 }
 
