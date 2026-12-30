@@ -106,6 +106,7 @@ Read with: [`05-data.md`](05-data.md), [`06-offline-sync-push.md`](06-offline-sy
 | W16 | New supplier (a name already on file is that one) | `suppliers` (S-id) | supplier.edit | 1416 | `addSupplier`, `editSupplier` |
 | W17 | Prices a day | `set_prices_per_day` (0145) | price.confirm | 7259 | `setPerDay` (on You, GOAL Q7) |
 | W18 | Tell the clients, announce to Sales and agents | `follow_ups`, WhatsApp, `agent_feed_pins` | — | 1453, 1721, 9645 | **not built** (GOAL Q1; S5, S6) |
+| W18b | A price seen for an item on the list (Seen at a shop, an item we sell): that supplier's row for the size moves as a checked price does (a rise pushes Cost up); a new supplier is a new `prices` row; a size the item did not have is appended to `products.variants` (one list only; never reordered) | `prices`, `products`, `suppliers` | price.confirm, product.edit | Kevin 30 Dec 2026 | `priceFor` |
 | W19 | Rival price, product links, samples, photos | `rival_prices`, `product_links`, storage | — | 1732, 1716 | not built (not drawn) |
 | W20 | Hunts linked to the catalogue move themselves (`huntsFromCatalogue`, after every load) | `sourcing_leads`, log | sourcing.lead | 1586 | **not built** (a background write on every load; open question §7 Q5) |
 | — | Send to Sales: we already sell it | — | — | — | `sendToSales` → **needs 0194** `send_to_sales` |

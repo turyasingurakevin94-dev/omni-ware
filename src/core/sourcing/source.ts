@@ -22,6 +22,8 @@ import type { SourcingBooks } from './types.ts';
 
 /** A supplier's answer to one ask: their price for a unit, and the packing. */
 export interface PriceIn { askId: string; price: UGX; unit: string; packUnit?: string; packQty?: number; /** The supplier's price was for a full pack; `price` is still for one unit. */ forPack?: boolean; /** Their price size by size, each with its own packing (sizes.ts): `price` and the rest are then the lowest of them. New sizes join the ask. */ sizes?: SizeSeen[] }
+/** A price seen for an item we sell (Seen at a shop, an item on the list): for one of its sizes (`vi`), or a size it did not have (`newSize`). */
+export interface SeenFor { productId: string; vi: number | null; newSize?: string; per: RivalPrice }
 /** A due price, Same (null) or New price. */
 export interface PriceCheck { priceId: string; price: UGX | null }
 /** Listing an ask (the List sheet, Decide p2). */
@@ -54,7 +56,7 @@ export interface AppLink { code: string; phone: string; name: string; shop: stri
 
 export type WriteName =
   | 'ask' | 'pricesIn' | 'notFound' | 'pricesSame' | 'pricesChecked'
-  | 'list' | 'drop' | 'capture' | 'sendToSales'
+  | 'list' | 'drop' | 'capture' | 'sendToSales' | 'priceFor'
   | 'missSame' | 'missAskFor' | 'missNotOurs'
   | 'merge' | 'keepApart' | 'sameItem' | 'differentItems' | 'applyFix' | 'moveAisle'
   | 'decidePrice' | 'listOffer'
@@ -99,6 +101,8 @@ export interface SourcingSource {
   /* ---- the red + ---- */
   /** A new ask from what Moses heard; returns the ask's id (an existing ask of the same words is joined). */
   capture(h: Heard): Promise<string>;
+  /** That shop's price for an item on the list: the shop is a supplier (added when new); their known price moves, a new one is added. */
+  priceFor(x: SeenFor, shop: string): Promise<void>;
   /** We already sell it: the client goes to their own salesperson (client.wants, 0194). */
   sendToSales(productId: string, customerId: string | null, client: string | null): Promise<void>;
 

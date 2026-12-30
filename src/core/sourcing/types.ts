@@ -134,6 +134,10 @@ export interface PriceRow {
   /** What it costs us a unit (the first tier). */
   cost: UGX;
   unit: string;
+  /** Which of the item's sizes it is for (prices.variant_idx), null: the item has one kind; and its pack. */
+  vi?: number | null;
+  packUnit?: string;
+  packQty?: number;
   /** The day it was last set or confirmed (prices.date), null when never. */
   day: Day | null;
   /** prices.price_source: 'confirmed', 'purchase', 'manual' … */
@@ -153,6 +157,10 @@ export interface Item {
   /** Its aisle (products.category), '' when none. */
   aisle: string;
   stock: number;
+  /** Its sizes, in the item's own order (products.variants): a price is of one of them. None: one kind. */
+  sizes?: string[];
+  /** False when its sizes are two lists crossed (length and colour): a new one is added on the console. */
+  oneList?: boolean;
 }
 
 /** A search that found nothing (search_misses, 0146). */

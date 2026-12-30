@@ -37,6 +37,7 @@ import { FromChip } from '../parts/marks.tsx';
 import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
 import { SizeChips, withDraft } from '../parts/SizeChips.tsx';
 import { ONE_ROW, rowsNeed, SizeRows, sizesSeen } from '../parts/SizeRows.tsx';
+import { SoldSheet } from './Sold.tsx';
 import { askName, itemNamed, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
@@ -140,6 +141,15 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
     <button type="button" class="ow-x-tile" aria-label="Back to what happened" disabled={sending}
       onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
   );
+  const find = (
+    <div class="ow-s-capture-find" ref={field}>
+      <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
+        value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
+      {saw && item && <span class="ow-s-capture-sold">We sell it</span>}
+    </div>
+  );
+  // Seen at a shop, an item on the list: that shop's price for it (Sold.tsx).
+  if (saw && kind === 'item' && item) return <SoldSheet key={item.id} b={b} item={item} title={title} sub={sub} back={back} find={find} onClose={close} />;
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? 'We sell it · Sales takes it from here'
     : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, 'new', seen.length > 1 ? counted(seen.length, 'size') : seen[0] && seen[0].size, wanted.length > 1 ? counted(wanted.length, 'size') : wanted[0], per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', shop.trim() && saw && !known ? 'new supplier' : '', like.length && !shop.trim() ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
@@ -158,10 +168,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
 
   return (
     <CaptureSheet label={title.replace('?', '')} lead={back} title={title} sub={sub} onClose={close} dock={dock}>
-      <div class="ow-s-capture-find" ref={field}>
-        <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
-          value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
-      </div>
+      {find}
       {offered.length > 0 && (
         <div class="ow-s-capture-list" role="listbox" aria-label="Items we sell">
           {offered.map((x) => (

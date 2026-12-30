@@ -90,7 +90,7 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     /* the other agent's ask: asked, priced, listed */
     await tap(/^Ask Katwe .* for Butterfly/); await p.waitForTimeout(11500);
     await waiting(); await tap(/^Price: type what Katwe/); await tap(/^Butterfly hinge 4 in: type/);
-    await p.getByLabel(/price for Butterfly/).fill('4200');
+    await p.getByLabel('Their price, optional').fill('4200'); await p.getByLabel('The price is for one').fill('Pcs');
     await tap(/^Save/, 3000); await home(); await p.waitForTimeout(1000);
     k.check(lead('Butterfly hinge 4 in')[0].status === 'priced', 'list: the price is on the ask', JSON.stringify(lead('Butterfly hinge 4 in')));
     await tap(/^Stock it/); await k.slide(); await p.waitForTimeout(2500);
@@ -123,6 +123,34 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     const zr = D.rows("select r.variant_idx::int as i, r.wholesale::int as w, r.unit, r.pack_unit, r.pack_qty::int as n, p.variants -> r.variant_idx::int -> 'combo' ->> 'Size' as size, p.type from prices r join products p on p.shop_id = r.shop_id and p.id = r.product_id where p.name = 'Zebra tape measure' order by 1");
     k.check(JSON.stringify(zr.map((r) => [r.size, r.w, r.unit, r.pack_unit, r.n, r.type])) === '[["5M",16500,"Dozen","Ctn",20,"variable"],["7.5M",20000,"Dozen","Ctn",20,"variable"],["10M",35000,"Dozen","Ctn",12,"variable"]]', 'sizes: listed, each size at its own cost and packing', JSON.stringify(zr));
     k.check(pushes('markup.new').some((x) => /Zebra tape measure · cost 16,500/.test(x.body)), 'sizes: the Manager is asked to price it', JSON.stringify(pushes('markup.new').slice(-1)));
+    /* a listed item takes another supplier, a new price and a new size (Kevin, 30 Dec 2026) */
+    await home(); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Zebra tape measure'); await p.waitForTimeout(400);
+    await p.getByLabel('Which shop').fill('Kiseka Test Hardware'); await p.getByRole('radio', { name: '7.5M' }).click();
+    await p.getByLabel('Their price').fill('380000'); await p.waitForTimeout(400);
+    const soldText = () => p.locator('[role=dialog]').last().innerText();
+    k.check((await p.getByLabel('The price is for one').inputValue()) === 'Ctn' && (await p.getByLabel('How many in it, if any').inputValue()) === '20', 'sold: the packing the size is bought in is filled in');
+    k.check(/1,000 less\s*19,000/.test(await soldText()) && /Roto Industry · we pay now\s*20,000/.test(await soldText()), 'sold: 380,000 a carton of 20 = 19,000, against what we pay now', await soldText());
+    await tap('Save the price', 3000);
+    const zp = () => D.rows("select s.name as sup, r.variant_idx::int as i, coalesce(r.wholesale, r.retail)::int as c, r.pack_qty::int as n from prices r join products p on p.shop_id = r.shop_id and p.id = r.product_id join suppliers s on s.shop_id = r.shop_id and s.id = r.supplier_id where p.name = 'Zebra tape measure' order by 2, 3");
+    k.check(JSON.stringify(zp()) === '[{"sup":"Roto Industry","i":0,"c":16500,"n":20},{"sup":"Kiseka Test Hardware","i":1,"c":19000,"n":20},{"sup":"Roto Industry","i":1,"c":20000,"n":20},{"sup":"Roto Industry","i":2,"c":35000,"n":12}]', 'sold: a new supplier for one size, the other rows untouched', JSON.stringify(zp()));
+    k.check(/Kiseka Test Hardware\s*Best\s*19,000\s*Roto Industry\s*20,000/.test(await soldText()), 'sold: the end says who is cheapest now', await soldText());
+    // Their own price for a size goes up: the row moves, Ruth hears Cost up.
+    const ups = pushes('cost.up').length;
+    await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Zebra tape measure'); await p.getByLabel('Which shop').fill('Roto Industry'); await p.getByRole('radio', { name: '5M', exact: true }).click();
+    await p.getByLabel('Their price').fill('340000'); await p.waitForTimeout(400);
+    k.check(/Price up \+500/.test(await soldText()), 'sold: their own price up says so', await soldText());
+    await tap('Save the price', 3000);
+    k.check(zp().find((r) => r.sup === 'Roto Industry' && r.i === 0).c === 17000 && zp().length === 4 && pushes('cost.up').length > ups, 'sold: the same row moved, and Ruth hears Cost up', JSON.stringify([zp(), pushes('cost.up').slice(-1)]));
+    // A size the item did not have: added last.
+    await tap('Back to Today'); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Zebra tape measure'); await p.getByLabel('Which shop').fill('Roto Industry'); await p.getByRole('radio', { name: 'Size', exact: true }).click();
+    await p.getByLabel('The new size').fill('3M'); await p.getByLabel('Their price').fill('9000'); await p.getByLabel('The price is for one').fill('Dozen'); await p.getByLabel('How many in it, if any').fill(''); await p.getByLabel('Counted in').fill(''); await p.waitForTimeout(300);
+    await tap('Save the price', 3000);
+    const zv = D.rows("select jsonb_array_length(variants) as n, variants -> 3 -> 'combo' ->> 'Size' as last, variant_attributes -> 0 -> 'values' as vals from products where name = 'Zebra tape measure'")[0];
+    k.check(Number(zv.n) === 4 && zv.last === '3M' && JSON.stringify(zv.vals) === '["5M","7.5M","10M","3M"]' && zp().some((r) => r.i === 3 && r.c === 9000 && r.sup === 'Roto Industry'), 'sold: a new size goes last, with its price', JSON.stringify([zv, zp()]));
+
     /* no signal */
     await home(); await p.context().setOffline(true); await p.waitForTimeout(500);
     await hear('Trowel');
