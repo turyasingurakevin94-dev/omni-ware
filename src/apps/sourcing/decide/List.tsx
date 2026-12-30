@@ -57,7 +57,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const sales = a.askers.find((x) => x.orderId != null);
   const from = offer && b.suppliers.find((s) => s.id === offer.supplierId);
   const sub = from ? `${from.name} offers` : [a.name, sales && sales.orderId != null ? orderNo(sales.orderId) : qtyWord(a)].filter(Boolean).join(' · ');
-  const aisles = [...new Set(b.items.map((x) => x.aisle).filter(Boolean))].sort();
+  const aisles = [...new Set([...(b.aisles || []), ...b.items.map((x) => x.aisle)].filter(Boolean))].sort();
 
   const list = async () => {
     setBusy(true); setErr(null);

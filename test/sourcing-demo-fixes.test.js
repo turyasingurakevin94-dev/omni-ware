@@ -115,6 +115,21 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '2.png') });
     await p.getByRole('option', { name: /Wall plug 6 mm/ }).click(); await p.waitForTimeout(300);
     t.check((await p.locator('[role=dialog] input').first().inputValue()) === 'Wall plug 6 mm' && !(await p.getByRole('option', { name: /Wall plug/ }).count()), 'an item we sell fills the box');
+    // Seen, priced, then listed: the whole way (it offered only Drop).
+    await tap('Close'); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Elephant Jin Li'); await p.getByLabel('Which shop, optional').fill('Kiseka Steel');
+    await p.getByLabel('Their price, optional').fill('330000'); await p.waitForTimeout(200); await pack('ctn', '20', 'dozen');
+    await tap('Start the ask');
+    t.check(/List it/.test(await p.locator('[role=dialog]').innerText()), 'the end says what is next: List it');
+    await tap('Back to Today'); await tap(/^Priced:/);
+    const row = p.getByRole('button', { name: 'List Elephant Jin Li: opens the List sheet' });
+    t.check(await row.count() === 1 && await p.getByRole('button', { name: /^Drop Elephant Jin Li/ }).count() === 1, 'a seen item with a price: List it, or Drop');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '3.png') });
+    await row.click(); await p.waitForTimeout(500);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '4.png') });
+    const sl = await p.locator('.ow-s-decide-navy').last().evaluate((e) => { const k = e.querySelector('[role=slider], .ow-slide button, .ow-slide'); const r = (k || e).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+    await p.mouse.move(sl[0] + 24, sl[1] + sl[3] / 2); await p.mouse.down(); for (let x = 24; x < 330; x += 15) await p.mouse.move(sl[0] + x, sl[1] + sl[3] / 2); await p.mouse.up(); await p.waitForTimeout(1000);
+    t.check(/Listed/.test(await text()) && !/List it ·/.test(await text()), 'and it lists', (await text()).slice(-200));
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

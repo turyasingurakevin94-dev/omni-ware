@@ -98,7 +98,7 @@ const me = (b: B, t: number, client: string | null, customerId: string | null, q
 
 function newAsk(b: B, t: number, name: string, qty: number | null, unit: string, askers: Asker[], like: string[]): Ask {
   const a: Ask = {
-    id: 'SRC-' + t.toString(36).toUpperCase(), name: name.trim(), qty, unit, status: 'asked', createdAt: t, stageAt: t, listedAt: null, dropped: null,
+    id: 'SRC-' + t.toString(36).toUpperCase() + (b.asks.length || ''), name: name.trim(), qty, unit, status: 'asked', createdAt: t, stageAt: t, listedAt: null, dropped: null,
     productId: null, image: null, askers, quotes: [], like, clientWaits: null, rival: null, seen: false, hold: null, idea: null, aisle: null, agentAsk: null,
   };
   b.asks.push(a);
