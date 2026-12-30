@@ -5,6 +5,8 @@
  * (src/core/accounts/demo, &state=0940|1442|1645|1805 …); &push=<kind>&id=… taps a push.
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { ACCOUNTS_AUTH_KEY } from '../../core/accounts/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/shell.css';
@@ -18,6 +20,10 @@ import { demoPush, startNative } from './shell/native.ts';
 import { phase, start } from './shell/store.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
+
+// An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+
+mountFirstPassword(ACCOUNTS_AUTH_KEY, 'Accounts');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();

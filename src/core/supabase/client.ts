@@ -10,6 +10,7 @@
  * are typed where they become the app's shapes (rows.ts).
  */
 import { AUTH_KEY, envFor, type Env } from '../env.ts';
+import { noteLink } from '../first-password.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Sb = any;
@@ -46,6 +47,8 @@ export function client(storageKey: string = AUTH_KEY): { sb: Sb; env: Env } | nu
   if (typeof window === 'undefined' || !window.supabase) return null;
   const env = envFor(location.hostname, !!window.Capacitor);
   carryLogin(env, storageKey);
+  // An email link's '#' is noted before supabase-js spends it (first-password.ts): a password is owed.
+  noteLink(storageKey, location.hash);
   made = { sb: window.supabase.createClient(env.url, env.anon, { auth: { storageKey } }), env };
   return made;
 }

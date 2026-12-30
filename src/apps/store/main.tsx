@@ -5,6 +5,8 @@
  * the sample day (src/core/store/demo).
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { STORE_AUTH_KEY } from '../../core/store/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/store.css';
@@ -16,6 +18,10 @@ import { startNative } from './shell/native.ts';
 import { start } from './shell/store.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
+
+// An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+
+mountFirstPassword(STORE_AUTH_KEY, 'Store');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();

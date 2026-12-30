@@ -4,6 +4,8 @@
  * (src/core/owner/demo, &state=0802|0940|1905|empty, &offline=1, &refuse=1); &push=owner.digest taps the summary.
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { OWNER_AUTH_KEY } from '../../core/owner/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/shell.css';
@@ -16,6 +18,10 @@ import './shell/screens.ts';
 import { phase, start } from './shell/store.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
+
+// An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+
+mountFirstPassword(OWNER_AUTH_KEY, 'Owner');
 // In the phone app: Back, the bars, the live update and the push (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();

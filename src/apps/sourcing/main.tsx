@@ -5,6 +5,8 @@
  * sample day (src/core/sourcing/demo, &state=0930|1310|1730 …); &push=<kind>&id=… taps a push.
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { SOURCING_AUTH_KEY } from '../../core/sourcing/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/shell.css';
@@ -17,6 +19,10 @@ import { demoPush, startNative } from './shell/native.ts';
 import { phase, start } from './shell/store.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
+
+// An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+
+mountFirstPassword(SOURCING_AUTH_KEY, 'Sourcing');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();

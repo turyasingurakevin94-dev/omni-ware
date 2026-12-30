@@ -100,6 +100,11 @@ A step-in holds what it changes before it judges "changed since", and compares t
 - Someone hired this way has no address to sign in with, so a new link is their way back in.
 - Until both are live (the page first, then the function), "Send link" says it needs the update.
 
+**Choose a password (30 Dec 2026, Kevin; canvas "Choose a password (phone apps)").** Someone invited by email signs in with their address and a password, but the email link opened the app with no password ever chosen, so signing out locked them out (found on the Telagon shop). Every phone app with an email sign-in (Sales, Buyer, Store, Manager, Accounts, Sourcing, Owner) now asks once, over the app, before anything else:
+- When: the app was opened by an email link (`type=invite` or `type=recovery` after the `#`), and again on the next open if it was closed before saving. Never for a login the shop's link made (its address is one of ours: no address to sign in with), and never for a different person on the same phone.
+- The screen is the sign-in gate's (navy head with the shop and the role, `Welcome, {name}`, one card, one button): one field shown as typed with an eye to hide it, six dots that fill, `6 or more` · `{n} more` · `Good`, `Save password` · `Saving` · `Saved`, `No signal · try when you have signal`, `Not saved · try again`, and under it `You sign in with it next time`. No skip.
+- One rule, one place: `src/core/first-password.ts` (when it is due), `src/ui/FirstPassword.tsx` (the screen), mounted by each app's `main.tsx`. `test/first-password.test.js` holds it.
+
 ## 3. The push `owner.changed` (0203)
 
 One kind, never to an owner. Title `{Owner} put it back` · `{Owner} changed it` · `{Owner} changed your jobs`; body in the words of `handover.md` §1 and §2: `Markup · Cement 50 kg · 25% again`, `Limit · Nansana Hardware · cash only again`, `Void · off for you`, `Pay · Joy · 650,000 a month`. The phone holds a step-in for 10 seconds (Undo) and only then sends it, so an undone one tells nobody.
