@@ -94,6 +94,8 @@ export interface Ask {
   clientWaits: { by: string | null; orderId: number | null; client: string | null; at: Ms } | null;
   /** A rival shop's price, seen or told (candidates[] kind 'rival'). */
   rival: UGX | null;
+  /** The unit that price is for; '' when an older one never said. */
+  rivalUnit?: string;
   /** Seen by Moses at a rival shop, nobody asked (requests[].source 'spotted'). */
   seen: boolean;
   /** How Moses holds it once decided (candidates[] meta.hold: stock · client = Per client). */

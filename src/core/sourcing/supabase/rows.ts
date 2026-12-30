@@ -110,7 +110,7 @@ export function askOf(raw: Raw, l: Row, b: SourcingBooks): Ask | null {
   const requests: Row[] = Array.isArray(l.requests) ? l.requests.filter((r: Row) => r && !r.withdrawn) : [];
   const cands: Row[] = Array.isArray(l.candidates) ? l.candidates : [];
   const meta = cands.find((c) => c && c.kind === 'meta') || {};
-  const rivals = cands.filter((c) => c && c.kind === 'rival').map((c) => Number(c.price) || 0).filter((p) => p > 0);
+  const rivals = cands.filter((c) => c && c.kind === 'rival' && Number(c.price) > 0).sort((x, y) => Number(x.price) - Number(y.price));
   const waits = requests.find((r) => String(r.source) === 'dropped' && waitsNote(r));
   const status = ['asked', 'looking', 'sourced', 'priced', 'listed'].includes(l.status) ? l.status : 'asked';
   const product = l.product_id ? raw.products.find((p) => String(p.id) === String(l.product_id)) : null;
@@ -123,7 +123,7 @@ export function askOf(raw: Raw, l: Row, b: SourcingBooks): Ask | null {
     askers: requests.map((r) => askerOf(raw, r)), quotes: cands.filter((c) => c && !c.kind).map(quoteOf).filter((q): q is Quote => !!q),
     like: sellsLike(name, b, meta.aisle ? String(meta.aisle) : null),
     clientWaits: waits ? { by: waits.droppedBy ? String(waits.droppedBy) : null, orderId: num(waits.orderId), client: waits.customerName ? String(waits.customerName) : null, at: ms(waits.at) } : null,
-    rival: rivals.length ? Math.min(...rivals) : null, seen: requests.length > 0 && requests.every((r) => String(r.source) === 'spotted'),
+    rival: rivals.length ? Number(rivals[0].price) : null, rivalUnit: rivals.length ? String(rivals[0].unit || '') : '', seen: requests.length > 0 && requests.every((r) => String(r.source) === 'spotted'),
     hold: meta.hold && meta.hold.kind === 'stock' ? 'stock' : meta.hold ? 'client' : null,
     idea: meta.markupSuggestion && Number(meta.markupSuggestion.pct) > 0 ? Number(meta.markupSuggestion.pct) : null,
     aisle: meta.aisle ? String(meta.aisle) : product && product.category ? String(product.category) : null,

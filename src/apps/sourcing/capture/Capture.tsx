@@ -17,6 +17,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
+import { HOLDS, oneWord, perOf } from '../../../core/sourcing/packing.ts';
 import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -33,6 +34,7 @@ import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
 import { FromChip, Sees } from '../parts/marks.tsx';
 import { CaptureSheet, Dock, Head, ItemTile, Pick, Tile } from './parts.tsx';
+import { NO_PACKING, PriceFor } from './PriceFor.tsx';
 import { askName, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
@@ -57,6 +59,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const [fresh, setFresh] = useState(false);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
   const [rival, setRival] = useState('');
+  const [packing, setPacking] = useState(NO_PACKING);
   const [phase, setPhase] = useState<Phase>({ k: 'idle' });
   const field = useRef<HTMLDivElement>(null);
   if (!b) return null;
@@ -75,6 +78,10 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const kind: 'none' | 'item' | 'join' | 'new' = !typed ? 'none' : item ? 'item' : join ? 'join' : typed.replace(/[^a-z0-9]/gi, '').length < 3 ? 'none' : 'new';
   const saw = how === 'spotted';
   const close = () => nav.back();
+  // A price seen is kept only once it says what it is for: a piece, a kilo, a carton of 24.
+  const priced = saw && kind === 'new' && Number(rival) > 0;
+  const per = priced ? perOf(Number(rival), packing.what, Number(packing.count), packing.inside) : null;
+  const asksPacking = priced && !per ? (packing.what && HOLDS.includes(packing.what) ? `How many in a ${oneWord(packing.what)}?` : 'What is the price for?') : null;
 
   const edit = (v: string) => { setWords(v); setFresh(false); setItemId(null); if (phase.k === 'error') setPhase({ k: 'idle' }); };
   const listen = () => {
@@ -90,8 +97,8 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   };
   const start = async (): Promise<void> => {
     const h: Heard = {
-      words: join ? join.name : name, qty: null, unit: '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: saw && Number(rival) > 0 ? Number(rival) : null, suppliers: join ? [] : chosen, join: join ? join.id : null,
+      words: join ? join.name : name, qty: null, unit: per && per.unit !== 'Pcs' ? per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
+      rival: per ? per.price : null, rivalPer: per, suppliers: join ? [] : chosen, join: join ? join.id : null,
     };
     setPhase({ k: 'sending' });
     try {
@@ -129,12 +136,13 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
     : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : like.length ? `${name} · ${counted(chosen.length, 'supplier')}` : name;
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
+    : asksPacking ? { label: asksPacking, icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }
     : { label: phase.k === 'error' ? WORD.retry : kind === 'join' ? WORD.askFor : WORD.startAsk, icon: 'plus' as const, on: start };
   const dock = (
     <Dock words={dockWords}>
       <Button kind="white" class="ow-s-capture-btn" icon={phase.k === 'error' || !move.icon ? undefined : move.icon}
-        state={kind === 'none' ? 'disabled' : sending ? 'sending' : 'idle'} onClick={move.on}
+        state={kind === 'none' || asksPacking ? 'disabled' : sending ? 'sending' : 'idle'} onClick={move.on}
         label={kind === 'item' && seller && client ? `${WORD.sendToSales}: ${firstWord(seller.name)} sells it to ${firstWord(client.name)}` : undefined}>
         {move.label}
       </Button>
@@ -204,6 +212,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
               <span class="mono">UGX</span>
             </label>
           )}
+          {priced && <PriceFor said={Number(rival)} value={packing} on={setPacking} />}
           {like.length > 0 && <Head title="Who sells like it" n={like.length} />}
           {like.map((sid) => {
             const s = b.suppliers.find((x) => x.id === sid);

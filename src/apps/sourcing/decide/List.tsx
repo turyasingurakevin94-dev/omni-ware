@@ -18,6 +18,7 @@ import { orderNo, unitA } from '../../../core/names.ts';
 import { closestItem } from '../../../core/sourcing/match.ts';
 import { offerAsk } from '../../../core/sourcing/said.ts';
 import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
+import { oneWord, sameUnit } from '../../../core/sourcing/packing.ts';
 import type { Ask } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -71,7 +72,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
     }
   };
 
-  const max = Math.max(...priced.map((q) => q.price as number), a.rival || 0, 1);
+  const max = Math.max(...priced.map((q) => q.price as number), rivalBar(a) || 0, 1);
   const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' } : undefined;
 
   return (
@@ -121,6 +122,9 @@ function FieldRow(p: { icon: IconName; k: string; v: string; empty?: boolean; on
   );
 }
 
+/** The rival's price when it is for the same unit as the costs beside it: a kilo and a piece share no scale. */
+const rivalBar = (a: Ask): number | null => { const q = pricesIn(a)[0]; return a.rival != null && (!q || sameUnit(a.rivalUnit || '', q.unit)) ? a.rival : null; };
+
 /** Each supplier's cost a unit, the best first, against a rival shop's price: bars on one scale. */
 function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof books.value> }): JSX.Element {
   const priced = pricesIn(p.a);
@@ -144,8 +148,8 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
       ))}
       {p.a.rival != null && (
         <div class="r">
-          <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>A rival shop sells at</b><span class="mono v">{fig(p.a.rival)}</span></span>
-          <i style={{ width: w(p.a.rival), background: '#95530C' }} />
+          <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>A rival shop sells at</b><span class="mono v">{fig(p.a.rival)}{p.a.rivalUnit ? ` a ${oneWord(p.a.rivalUnit)}` : ''}</span></span>
+          {rivalBar(p.a) != null && <i style={{ width: w(p.a.rival), background: '#95530C' }} />}
         </div>
       )}
     </div>

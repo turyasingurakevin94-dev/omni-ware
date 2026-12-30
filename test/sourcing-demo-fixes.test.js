@@ -88,6 +88,22 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await tap('Start the ask'); await tap('Back to Today');
     await p.goBack().catch(() => undefined); await p.waitForTimeout(800);
     t.check(p.url() === 'about:blank', 'after Back to Today, one Back leaves the app: none does nothing', p.url());
+    // A price seen says what it is for: a piece, or a carton of so many (Kevin, 30 Dec 2026).
+    await open1(); await tap('What did you hear?'); await tap('Seen at a shop');
+    await p.locator('[role=dialog] input').first().fill('Elephant King'); await p.waitForTimeout(300);
+    const dock = () => p.locator('.ow-s-capture-btn').evaluate((e) => [e.innerText.trim(), e.disabled || e.getAttribute('aria-disabled') === 'true']);
+    t.check((await dock())[0] === 'Start the ask', 'no price typed: no packing asked');
+    await p.getByLabel('Their price, optional').fill('60000'); await p.waitForTimeout(200);
+    t.check(JSON.stringify(await dock()) === '["What is the price for?",true]', 'a price alone cannot be saved', JSON.stringify(await dock()));
+    await p.getByRole('radio', { name: 'Ctn', exact: true }).click(); await p.waitForTimeout(200);
+    t.check(JSON.stringify(await dock()) === '["How many in a ctn?",true]', 'nor a carton of nobody knows how many', JSON.stringify(await dock()));
+    await p.getByLabel('How many in a ctn').fill('24'); await p.waitForTimeout(200);
+    t.check(/= 2,500 a pc/.test(await text()) && (await dock())[0] === 'Start the ask', '60,000 a carton of 24 = 2,500 a pc');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+    await p.getByRole('radio', { name: 'Kg', exact: true }).first().click(); await p.waitForTimeout(200);
+    t.check(!(await p.getByLabel(/^How many in/).count()) && (await dock())[0] === 'Start the ask', 'a kilo needs no count');
+    await tap('Start the ask');
+    t.check(/Elephant King/.test(await text()) && (await p.getByRole('button', { name: 'Back to Today' }).count()) > 0, 'and it is saved');
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

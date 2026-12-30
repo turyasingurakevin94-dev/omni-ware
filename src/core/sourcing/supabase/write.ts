@@ -246,7 +246,7 @@ export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h:
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const same = h.join === undefined ? sameAsk(open, words) : open.find((a) => a.id === h.join) || null;
   const cands: Row[] = h.suppliers.map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
-  if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now) });
+  if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now), ...(h.rivalPer ? { unit: h.rivalPer.unit, packUnit: h.rivalPer.packUnit, packQty: h.rivalPer.packQty, forPack: h.rivalPer.forPack, said: h.rivalPer.said } : {}) });
   if (same) {
     const to = await leadOf(sb, s, raw, same.id, now);
     await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; });
