@@ -124,7 +124,7 @@ export function askOf(raw: Raw, l: Row, b: SourcingBooks): Ask | null {
     like: sellsLike(name, b, meta.aisle ? String(meta.aisle) : null),
     clientWaits: waits ? { by: waits.droppedBy ? String(waits.droppedBy) : null, orderId: num(waits.orderId), client: waits.customerName ? String(waits.customerName) : null, at: ms(waits.at) } : null,
     rival: rivals.length ? Number(rivals[0].price) : null, rivalUnit: rivals.length ? String(rivals[0].unit || '') : '',
-    rivalShop: rivals.length ? String(rivals[0].shop || '') : '', seenShop: String(requests.map((r) => r.shop).filter(Boolean).pop() || ''), seen: requests.length > 0 && requests.every((r) => String(r.source) === 'spotted'),
+    seenShop: String(requests.map((r) => r.shop).filter(Boolean).pop() || ''), seen: requests.length > 0 && requests.every((r) => String(r.source) === 'spotted'),
     hold: meta.hold && meta.hold.kind === 'stock' ? 'stock' : meta.hold ? 'client' : null,
     idea: meta.markupSuggestion && Number(meta.markupSuggestion.pct) > 0 ? Number(meta.markupSuggestion.pct) : null,
     aisle: meta.aisle ? String(meta.aisle) : product && product.category ? String(product.category) : null,

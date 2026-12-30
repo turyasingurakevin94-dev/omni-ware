@@ -18,12 +18,20 @@ const esbuild = require('esbuild');
   assert(m.sameUnit('', 'pc') && m.sameUnit('Pcs', 'pc') && m.sameUnit('Kg', 'kg') && !m.sameUnit('Kg', 'pc'));
   let row = null;
   const sb = { from: () => ({ insert: (r) => { row = r; return Promise.resolve({ data: null, error: null }); } }) };
-  const per = m.perOf(60000, 'Ctn', 24, 'Pcs');
-  await m.capture(sb, { shopId: 's', userId: 'u' }, {}, { asks: [] }, { words: 'Elephant King', qty: null, unit: '', how: 'spotted', customerId: null, client: null, rival: per.price, rivalPer: per, shop: 'Mukwano Hardware', suppliers: [], join: null }, Date.now());
+  const per = m.perOf(60000, 'Ctn', 24, 'Pcs'), raw = { suppliers: [{ id: 'S7', name: 'Mukwano Hardware', phone: '', location: '' }] };
+  const heard = (x) => ({ words: 'Elephant King', qty: null, unit: '', how: 'spotted', customerId: null, client: null, rival: per.price, rivalPer: per, suppliers: ['S1'], join: null, ...x });
+  // No shop named: a price seen, nobody's.
+  await m.capture(sb, { shopId: 's', userId: 'u' }, raw, { asks: [] }, heard({}), Date.now());
   const { at, ...rival } = row.candidates.find((c) => c.kind === 'rival');
-  assert.deepStrictEqual(rival, { kind: 'rival', price: 2500, unit: 'Pcs', packUnit: 'Ctn', packQty: 24, forPack: true, said: 60000, shop: 'Mukwano Hardware' });
-  assert.strictEqual(row.requests[0].shop, 'Mukwano Hardware');
-  assert.deepStrictEqual(m.rivalShops([{ seenShop: 'Mukwano Hardware', rivalShop: 'Mukwano Hardware' }, { seenShop: '' }]), ['Mukwano Hardware']);
-  assert.strictEqual(m.shopWord(' mukwano  hardware', ['Mukwano Hardware']), 'Mukwano Hardware');
+  assert.deepStrictEqual(rival, { kind: 'rival', price: 2500, unit: 'Pcs', packUnit: 'Ctn', packQty: 24, forPack: true, said: 60000 });
+  assert.strictEqual(row.status, 'asked');
+  // The shop named: a supplier, and the price is their quote; not kept twice as a rival's.
+  await m.capture(sb, { shopId: 's', userId: 'u' }, raw, { asks: [] }, heard({ shop: 'Mukwano Hardware' }), Date.now(), 'S7');
+  const q = row.candidates.find((c) => c.supplierId === 'S7');
+  assert.deepStrictEqual([q.supplierName, q.unit, q.packUnit, q.packQty, q.tiers, !!q.quotedAt, !!q.askedAt], ['Mukwano Hardware', 'Pcs', 'Ctn', 24, [{ minQty: 24, price: 2500 }], true, true]);
+  assert(!row.candidates.some((c) => c.kind === 'rival') && row.status === 'priced' && row.requests[0].shop === 'Mukwano Hardware');
+  // The shop with no price: on the ask, still to be asked.
+  await m.capture(sb, { shopId: 's', userId: 'u' }, raw, { asks: [] }, heard({ shop: 'Mukwano Hardware', rival: null, rivalPer: null }), Date.now(), 'S7');
+  assert(row.status === 'asked' && row.candidates.some((c) => c.supplierId === 'S7' && !c.quotedAt && !c.askedAt));
   console.log('All sourcing packing checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

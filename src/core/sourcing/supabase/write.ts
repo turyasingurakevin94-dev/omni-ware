@@ -115,6 +115,11 @@ export async function ask(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, sid: s
   }
 }
 
+function quoted(c: Row, p: PriceIn, now: number): void {
+  Object.assign(c, { unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, piecesPerUnit: null, tiers: [{ minQty: p.forPack && p.packQty ? p.packQty : 1, price: Math.round(p.price) }], quotedAt: iso(now), askedAt: c.askedAt || iso(now), validDays: Number(c.validDays) || 7 });
+  delete c.noStock; delete c.cantAt;
+}
+
 /** Their price (sourcing.html:7818 Quote save): the unit, the pack, the price for one unit, quoted now, valid 7 days. */
 export async function pricesIn(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, sid: string, prices: PriceIn[], now: number): Promise<void> {
   const sup = raw.suppliers.find((x) => String(x.id) === sid);
@@ -122,8 +127,7 @@ export async function pricesIn(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, s
     if (!(p.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
     await changeLead(sb, s, raw, b, p.askId, now, (l) => {
       const c = candidate(l, sid, sup, now);
-      Object.assign(c, { unit: p.unit, packUnit: p.packUnit || '', packQty: p.packQty || 0, piecesPerUnit: null, tiers: [{ minQty: p.forPack && p.packQty ? p.packQty : 1, price: Math.round(p.price) }], quotedAt: iso(now), askedAt: c.askedAt || iso(now), validDays: Number(c.validDays) || 7 });
-      delete c.noStock; delete c.cantAt;
+      quoted(c, p, now);
     });
   }
 }
@@ -238,21 +242,27 @@ export async function drop(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, askId
   await logIt(sb, s, 'sourcing.lead', `Dropped “${(b.asks.find((a) => a.id === askId) || { name: askId }).name}” — ${why}`, { ref: { table: 'sourcing_leads', id } });
 }
 
-/** What Moses heard (sourcing.html:1536 captureAsk): joins an open ask of the same words, else a new one. */
-export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h: Heard, now: number): Promise<string> {
+/** What Moses heard (sourcing.html:1536 captureAsk): joins an open ask of the same words, else a new one. `sid`: the shop he saw it at; the price he saw is their quote. */
+export async function capture(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, h: Heard, now: number, sid: string | null = null): Promise<string> {
   const words = h.words.trim();
   if (!words) throw dataError('refused', 'Say what they asked for', 'nowords');
   const req: Row = { at: iso(now), source: h.how === 'spotted' ? 'spotted' : 'sourcing', customerId: h.customerId, customerName: h.client || '', phone: '', variant: '', qty: h.qty, unit: h.unit, orderId: null, conversationId: null, note: '', by: s.userId, ...(h.shop ? { shop: h.shop } : {}) };
   const open = b.asks.filter((a) => !a.dropped && a.status !== 'listed');
   const same = h.join === undefined ? sameAsk(open, words) : open.find((a) => a.id === h.join) || null;
-  const cands: Row[] = h.suppliers.map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
-  if (h.rival) cands.push({ kind: 'rival', price: h.rival, at: iso(now), ...(h.shop ? { shop: h.shop } : {}), ...(h.rivalPer ? { unit: h.rivalPer.unit, packUnit: h.rivalPer.packUnit, packQty: h.rivalPer.packQty, forPack: h.rivalPer.forPack, said: h.rivalPer.said } : {}) });
+  const seenAt = (l: Row): void => {
+    if (!sid) { if (h.rival) l.candidates = [...(l.candidates || []), { kind: 'rival', price: h.rival, at: iso(now), ...(h.rivalPer ? { unit: h.rivalPer.unit, packUnit: h.rivalPer.packUnit, packQty: h.rivalPer.packQty, forPack: h.rivalPer.forPack, said: h.rivalPer.said } : {}) }]; return; }
+    const c = candidate(l, sid, raw.suppliers.find((x) => String(x.id) === sid) || { name: h.shop }, now), p = h.rivalPer;
+    if (p) quoted(c, { askId: '', price: p.price, unit: p.unit, packUnit: p.packUnit, packQty: p.packQty, forPack: p.forPack }, now);
+  };
+  const cands: Row[] = h.suppliers.filter((x) => x !== sid).map((sid) => ({ id: 'C' + sid, at: iso(now), role: 'supplier', supplierId: sid, tiers: [] }));
   if (same) {
     const to = await leadOf(sb, s, raw, same.id, now);
-    await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; });
+    await changeLead(sb, s, raw, b, to, now, (l) => { l.requests = [...(l.requests || []), req]; seenAt(l); });
     return to;
   }
-  const id = newLeadId(now);
-  await ok(sb.from('sourcing_leads').insert({ id, shop_id: s.shopId, name: words, notes: null, status: 'asked', created_at: iso(now), stage_entered_at: now, requests: [req], candidates: cands }));
+  const id = newLeadId(now), fresh: Row = { candidates: cands };
+  seenAt(fresh);
+  // One supplier, asked and priced (stageOf): it is Priced from the start.
+  await ok(sb.from('sourcing_leads').insert({ id, shop_id: s.shopId, name: words, notes: null, status: sid && h.rivalPer ? 'priced' : 'asked', created_at: iso(now), stage_entered_at: now, requests: [req], candidates: fresh.candidates }));
   return id;
 }

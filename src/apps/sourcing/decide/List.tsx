@@ -148,7 +148,7 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
       ))}
       {p.a.rival != null && (
         <div class="r">
-          <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>{p.a.rivalShop ? `${p.a.rivalShop} sells at` : 'A rival shop sells at'}</b><span class="mono v">{fig(p.a.rival)}{p.a.rivalUnit ? ` a ${oneWord(p.a.rivalUnit)}` : ''}</span></span>
+          <span class="h"><span aria-hidden="true" class="s"><Icon name="store" size={14} stroke={2} /></span><b>A rival shop sells at</b><span class="mono v">{fig(p.a.rival)}{p.a.rivalUnit ? ` a ${oneWord(p.a.rivalUnit)}` : ''}</span></span>
           {rivalBar(p.a) != null && <i style={{ width: w(p.a.rival), background: '#95530C' }} />}
         </div>
       )}

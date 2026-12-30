@@ -4,10 +4,11 @@
  * It asks one thing first, "What happened?" (a client asked, or seen at a shop); the next screen never repeats
  * the answer, its back arrow returns to the choice with everything typed kept (Kevin, 30 Dec 2026).
  *
- *   We sell it        an item we sell has every word: Send to Sales (the client's own salesperson is pushed,
+ *   We sell it        an item we sell, offered under the box while typing, tapped or typed in full: Send to Sales (the client's own salesperson is pushed,
  *                     "Kato wants Wall plug 6 mm"; Sourcing never sells, BRIEF round 2 §6)
  *   On the move       an open ask of the same words: Ask for it (the client joins that ask)
- *   We don't sell it  a new ask, with who sells like it and a rival's price: Start the ask (its Ask waits on Today)
+ *   Anything else     a new ask, with who sells like it: Start the ask. Seen at a shop: the shop is a supplier
+ *                     (added when new) and the price seen is theirs (its Ask waits on Today)
  *
  * Send to Sales is one tap with a 10 s Undo (tap): the sheet closes and the toast "Sent to Grace · Kato" holds it.
  * Start the ask and Ask for it are one button (act): Sending… on it, the refusal in an amber line with Try again,
@@ -17,7 +18,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
-import { oneWord, perOf, rivalShops, shopWord, unitList, unitWord } from '../../../core/sourcing/packing.ts';
+import { oneWord, perOf, unitList, unitWord } from '../../../core/sourcing/packing.ts';
 import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -32,10 +33,10 @@ import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
-import { FromChip, Sees } from '../parts/marks.tsx';
-import { CaptureSheet, Dock, Head, ItemTile, Pick, Tile } from './parts.tsx';
+import { FromChip } from '../parts/marks.tsx';
+import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
 import { NO_PACKING, PriceFor } from './PriceFor.tsx';
-import { askName, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
+import { askName, itemNamed, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
 type How = 'client' | 'spotted';
@@ -66,9 +67,9 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   if (!b) return null;
 
   const typed = words.trim();
-  const sold = fresh ? [] : soldAsYouType(b, typed);
-  const allSold = soldAsYouType(b, typed);
-  const item: Item | null = sold.length ? sold.find((x) => x.id === itemId) || sold[0] : null;
+  // The item box fills itself: what we sell is offered while typing, a tap (or its full name) takes it; else it is new.
+  const item: Item | null = b.items.find((x) => x.id === itemId) || itemNamed(b, typed);
+  const offered = item ? [] : soldAsYouType(b, typed);
   const join: Ask | null = !fresh && !item ? openAskFor(b, typed) : null;
   const name = askName(typed);
   const like = typed && !item && !join ? sellsLike(name, b) : [];
@@ -80,8 +81,8 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const saw = how === 'spotted';
   const close = () => nav.back();
   // A price seen is kept only once it says what it is for: a piece, a kilo, a carton of 24.
-  const units = unitList(b.units), shops = saw ? rivalShops(b.asks) : [];
-  const priced = saw && kind === 'new' && Number(rival) > 0;
+  const units = unitList(b.units), known = b.suppliers.find((s) => s.name.trim().toLowerCase() === shop.trim().replace(/\s+/g, ' ').toLowerCase());
+  const priced = saw && (kind === 'new' || kind === 'join') && Number(rival) > 0;
   const per = priced ? perOf(Number(rival), unitWord(packing.what, units), Number(packing.count), unitWord(packing.inside, units)) : null;
   const asksPacking = priced && !per ? (packing.what.trim() ? `1 ${oneWord(packing.what)} of what?` : 'Price for 1 what?') : null;
 
@@ -100,7 +101,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const start = async (): Promise<void> => {
     const h: Heard = {
       words: join ? join.name : name, qty: null, unit: per && per.unit !== 'Pcs' ? per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: per ? per.price : null, rivalPer: per, shop: saw ? shopWord(shop, shops) : '', suppliers: join ? [] : chosen, join: join ? join.id : null,
+      rival: per ? per.price : null, rivalPer: per, shop: saw ? (known ? known.name : shop.trim().replace(/\s+/g, ' ')) : '', suppliers: join ? [] : chosen, join: join ? join.id : null,
     };
     setPhase({ k: 'sending' });
     try {
@@ -112,7 +113,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   };
 
   const title = saw ? 'What did you see?' : 'What did you hear?';
-  const sub = saw ? `${dayLabel(t)} · a rival shop` : `On the phone · ${clock(t).padStart(5, '0')}`;
+  const sub = saw ? `${dayLabel(t)} · at a shop` : `On the phone · ${clock(t).padStart(5, '0')}`;
   const lead = <Tile navy icon="plus" />;
 
   if (phase.k === 'done') return <Done b={b} title={title} sub={sub} lead={lead} kept={phase.kept} join={phase.joined} name={phase.name} chosen={phase.chosen} n={client ? 1 : 0} />;
@@ -125,7 +126,7 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
     return (
       <CaptureSheet label="What happened" lead={lead} title="What happened?" sub={`${dayLabel(t)} · ${clock(t).padStart(5, '0')}`} onClose={close} dock={<div class="ow-s-capture-end" />}>
         <Pick lead={<Tile icon="person" />} title="A client asked" sub="on the phone or at the shop" on={choose('client')} label="A client asked" />
-        <Pick lead={<Tile icon="eye" />} title="Seen at a shop" sub="a rival shop sells it" on={choose('spotted')} label="Seen at a shop" />
+        <Pick lead={<Tile icon="eye" />} title="Seen at a shop" sub="another shop sells it" on={choose('spotted')} label="Seen at a shop" />
       </CaptureSheet>
     );
   }
@@ -135,12 +136,13 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
     <button type="button" class="ow-x-tile" aria-label="Back to what happened" disabled={sending}
       onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
   );
-  const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? '1 item · Sales takes it from here'
-    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', like.length ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
+  const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? 'We sell it · Sales takes it from here'
+    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, 'new', per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', shop.trim() && saw && !known ? 'new supplier' : '', like.length ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
     : asksPacking ? { label: asksPacking, icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }
     : { label: phase.k === 'error' ? WORD.retry : kind === 'join' ? WORD.askFor : WORD.startAsk, icon: 'plus' as const, on: start };
+  const theirs = saw && (kind === 'new' || kind === 'join');
   const dock = (
     <Dock words={dockWords}>
       <Button kind="white" class="ow-s-capture-btn" icon={phase.k === 'error' || !move.icon ? undefined : move.icon}
@@ -157,6 +159,15 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
         <Search class="ow-s-capture-search" placeholder={saw ? 'what you saw' : 'what they asked for'} label={saw ? 'What you saw' : 'What they asked for'}
           value={words} onInput={edit} onMic={listen} micAlways autoFocus={!words} />
       </div>
+      {offered.length > 0 && (
+        <div class="ow-s-capture-list" role="listbox" aria-label="Items we sell">
+          {offered.map((x) => (
+            <button type="button" role="option" aria-selected={false} key={x.id} onClick={() => { setWords(x.name); setItemId(x.id); }}>
+              <span class="n">{x.name}</span><span class="ow-s-capture-aside mono">we sell it</span>
+            </button>
+          ))}
+        </div>
+      )}
       {!saw && (
         <Pick lead={<Tile icon="person" />} title={client ? client.name : 'Which client?'} on={() => setPicking(!picking)}
           sub={client ? <>{seller ? `${firstWord(seller.name)}’s client` : 'a client'}{client.orderId != null && <>{' · '}<span class="mono">{orderNo(client.orderId)}</span></>}</> : 'tap to pick · or nobody yet'} label={client ? `${client.name}: change the client` : 'Pick the client'} />
@@ -177,20 +188,6 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           <span><b>{kind === 'item' ? 'Not sent · nothing went to Sales' : 'Not sent · the ask is still here'}</b>{phase.why && <span>{phase.why}</span>}</span>
         </div>
       )}
-      {kind === 'item' && (
-        <>
-          <Head title="We sell it" n={sold.length} />
-          {sold.map((x) => (
-            <Pick key={x.id} lead={<ItemTile item={x} />} title={x.name} selected={x.id === (item as Item).id}
-              sub={`${x.aisle ? `${x.aisle} · ` : ''}${x.stock} on the shelf`} on={() => setItemId(x.id)} label={`${x.name}, ${x.stock} on the shelf`}
-              foot={x.id === (item as Item).id && client && seller
-                ? <Sees bell who={firstWord(seller.name)} word={`${firstWord(client.name)} wants ${x.name}`} />
-                : undefined} />
-          ))}
-          <Pick dashed lead={<Icon name="plus" size={18} stroke={2} />} title="Not this · a new ask" on={() => setFresh(true)}
-            aside={<span class="ow-s-capture-aside mono">{`“${typed}”`}</span>} />
-        </>
-      )}
       {kind === 'join' && join && (
         <>
           <Head title={WORD.onMove} n={1} />
@@ -201,28 +198,25 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
             aside={<span class="ow-s-capture-aside mono">{`“${typed}”`}</span>} />
         </>
       )}
+      {theirs && (
+        <label class="ow-s-capture-price">
+          <Icon name="store" size={20} stroke={2} />
+          <input list="ow-s-shops" autoComplete="off" maxLength={60} placeholder="Which shop? · optional" aria-label="Which shop, optional" value={shop}
+            onInput={(e) => setShop((e.target as HTMLInputElement).value)} />
+          <datalist id="ow-s-shops">{b.suppliers.map((x) => <option key={x.id} value={x.name} />)}</datalist>
+        </label>
+      )}
+      {theirs && (
+        <label class="ow-s-capture-price">
+          <Icon name="tag" size={20} stroke={2} />
+          <input inputMode="numeric" placeholder="Their price · optional" aria-label="Their price, optional" value={rival ? fig(Number(rival)) : ''}
+            onInput={(e) => setRival((e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 10))} />
+          <span class="mono">UGX</span>
+        </label>
+      )}
+      {priced && <PriceFor units={units} value={packing} on={setPacking} />}
       {kind === 'new' && (
         <>
-          <Head title={allSold.length ? 'A new ask' : 'We don’t sell it'} n={1} />
-          <Pick lead={<Tile icon="tag" />} title={name} sub={saw ? 'seen at a rival shop' : `New · ${allSold.length ? 'not one we sell' : 'we don’t sell it'}`}
-            selected={fresh || undefined} on={fresh ? () => setFresh(false) : undefined} />
-          {saw && (
-            <label class="ow-s-capture-price">
-              <Icon name="store" size={20} stroke={2} />
-              <input list="ow-s-shops" autoComplete="off" maxLength={60} placeholder="Which shop? · optional" aria-label="Which shop, optional" value={shop}
-                onInput={(e) => setShop((e.target as HTMLInputElement).value)} />
-              <datalist id="ow-s-shops">{shops.map((n) => <option key={n} value={n} />)}</datalist>
-            </label>
-          )}
-          {saw && (
-            <label class="ow-s-capture-price">
-              <Icon name="tag" size={20} stroke={2} />
-              <input inputMode="numeric" placeholder="Their price · optional" aria-label="Their price, optional" value={rival ? fig(Number(rival)) : ''}
-                onInput={(e) => setRival((e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 10))} />
-              <span class="mono">UGX</span>
-            </label>
-          )}
-          {priced && <PriceFor units={units} value={packing} on={setPacking} />}
           {like.length > 0 && <Head title="Who sells like it" n={like.length} />}
           {like.map((sid) => {
             const s = b.suppliers.find((x) => x.id === sid);
@@ -256,7 +250,7 @@ function Done(p: { b: SourcingBooks; title: string; sub: string; lead: JSX.Eleme
         <>
           <Pick lead={<Tile icon="check" tone="good" />} title={nm} label={`${nm} ${stage.toLowerCase()}`}
             sub={`${stage} · ${weekday(t)} ${clock(t).padStart(5, '0')} · ${counted(nClients, 'client')}`} />
-          <span class="ow-s-capture-next">Next on Today · <b>{p.join ? `${nm} · ${stage}` : first ? `${WORD.ask} ${first.name}` : 'pick a supplier'}</b></span>
+          <span class="ow-s-capture-next">Next on Today · <b>{ask && stageOf(ask) === 'priced' ? WORD.list : p.join ? `${nm} · ${stage}` : first ? `${WORD.ask} ${first.name}` : 'pick a supplier'}</b></span>
         </>
       )}
     </CaptureSheet>

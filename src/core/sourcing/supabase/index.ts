@@ -89,7 +89,10 @@ export function sourcingSupabase(): SourcingSource {
     list: (id, form) => write((c, s, raw, b, now) => W.list(c, s, raw, b, id, form, now)),
     drop: (id, reason) => write((c, s, raw, b, now) => W.drop(c, s, raw, b, id, reason, now)),
 
-    capture: (h) => write((c, s, raw, b, now) => W.capture(c, s, raw, b, h, now)),
+    capture: (h) => write(async (c, s, raw, b, now) => {
+      const shop = (h.shop || '').trim(), sid = shop ? await X.addSupplier(c, s, raw, shop, '', '') : null;
+      return W.capture(c, s, raw, b, h, now, sid);
+    }),
     sendToSales: (pid, customerId, client) => write((c, s) => X.sendToSales(c, s, pid, customerId, client)),
 
     missSame: (norms, pid) => write((c, s, raw) => X.missSame(c, s, raw, norms, pid)),
