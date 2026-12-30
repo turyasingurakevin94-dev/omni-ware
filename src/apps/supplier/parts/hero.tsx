@@ -3,6 +3,7 @@
  *
  *   <Hero title="Good morning, Namanve" small>…</Hero>      the greeting or the tab's name, the day, Live or No signal, their face
  *   <Owes amount={2660000} size={34} />                     MUKASA OWES YOU · UGX 2,660,000
+ *   <Figure label="On your list" v={31} />                  the same line for a count: every tab's top holds one figure
  *   <SheetTop>…</SheetTop>                                  a sheet whose top is navy: the page under it, the grabber, then this
  */
 import type { ComponentChildren, JSX } from 'preact';
@@ -31,6 +32,11 @@ export function Hero(p: { title: string; small?: boolean; class?: string; childr
 export function Owes(p: { amount: number; size?: number }): JSX.Element {
   const d = day.value, s = p.size || 42;
   return <div class="su-owes"><span>{shopShort(d ? d.shop.name : '')} owes you</span><b class="mono" style={{ fontSize: `${s}px` }}><small style={{ fontSize: `${Math.round(s * 0.42)}px` }}>UGX</small>{money(p.amount)}</b></div>;
+}
+
+/** A tab's one figure when it is a count, drawn as Owes is; `aside` sits beside it ("1 out"). */
+export function Figure(p: { label: string; v: number; aside?: ComponentChildren }): JSX.Element {
+  return <div class="su-owes"><span>{p.label}</span><b class="mono" style={{ fontSize: '34px' }}>{p.v}{p.aside}</b></div>;
 }
 
 export const SheetTop = (p: { children: ComponentChildren }): JSX.Element => <div class="su-top"><div class="in"><span aria-hidden="true" class="grab" />{p.children}</div></div>;

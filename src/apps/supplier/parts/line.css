@@ -29,3 +29,6 @@
 .su-editor .l s { font-size: 14px; font-weight: 500; letter-spacing: -.02em; } .su-editor .l svg { margin-left: auto; color: var(--ink); }
 .su-editor .v { height: 34px; display: flex; align-items: center; gap: 4px; } .su-editor .v b { font-size: 28px; font-weight: 600; letter-spacing: -.02em; } .su-editor .v small { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .su-editor .v i { width: 2px; height: 30px; border-radius: 2px; background: var(--navy); margin-right: 4px; }
+.su-switch.ask button:first-child { background: var(--navy); color: #FFFFFF; }
+.su-out { flex: none; height: 44px; min-width: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 999px; background: var(--tile); color: var(--ink-soft); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 4px; } .su-out:active { background: var(--line); }
+.su-out.on { background: var(--oxide-soft); color: var(--oxide-pressed); } .su-out.failed { box-shadow: inset 0 0 0 1.5px var(--oxide-pressed); } .su-out.busy { background: var(--navy-2); color: #FFFFFF; }

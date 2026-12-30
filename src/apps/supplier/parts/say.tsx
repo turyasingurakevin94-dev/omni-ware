@@ -6,7 +6,7 @@
  *   <WithWho who={[DENIS]} />          the one phrase for waiting: "With Denis"
  *   <NotSent said={x} />               red: "Not sent · Your answer is kept"; the slide under it says Try again
  *   <NotSentYet said={x} lead={…} sub="2,520,000" />   amber, and the answer kept on this phone with its Undo
- *   <NothingWaits />                   the calm green card
+ *   <NothingWaits />                   the one empty card, with a tick
  */
 import type { ComponentChildren, JSX } from 'preact';
 import type { SaidNow } from '../../../core/supplier/hold.ts';
@@ -47,9 +47,9 @@ export function NotSentYet(p: { said: SaidNow; lead: ComponentChildren; title?: 
 export const NoSignal = (p: { sub?: string }): JSX.Element => <Band tone="warn" icon="offline" title="No signal" sub={p.sub} />;
 
 export function NothingWaits(): JSX.Element {
-  return <div class="su-card su-clear"><span class="tick"><Mark name="check" size={24} stroke={3} /></span><b>Nothing waits</b></div>;
+  return <EmptyCard icon="check" title="Nothing waits" />;
 }
 /** An empty part of a page: its picture and its few words. */
 export function EmptyCard(p: { icon: MarkName; title: string; children?: ComponentChildren }): JSX.Element {
-  return <div class="su-card su-empty"><Tile icon={p.icon} tone="good" size={44} /><b>{p.title}</b>{p.children}</div>;
+  return <div class="su-card su-empty"><Tile icon={p.icon} tone="good" size={40} /><b>{p.title}</b>{p.children}</div>;
 }

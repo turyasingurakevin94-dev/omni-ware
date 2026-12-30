@@ -5,7 +5,8 @@
 .su-tile { flex: none; border-radius: 12px; background: var(--tile); color: var(--ink); display: flex; align-items: center; justify-content: center; }
 .su-tile.blue { background: var(--t3-bg); color: var(--t3-fg); } .su-tile.good { background: var(--good-soft); color: var(--good); } .su-tile.warn { background: var(--warn-soft); color: var(--warn); } .su-tile.bad { background: var(--bad-soft); color: var(--bad); } .su-tile.navy { background: var(--navy); color: #FFFFFF; } .su-tile.white { background: #FFFFFF; color: var(--good); }
 .su-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
-.su-body { padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px; }
+/* One rhythm on every tab (Kevin, 30 Dec 2026): 12 under the top, 12 between cards, 16 at the sides. */
+.su-body { padding: 12px 16px 0; display: flex; flex-direction: column; gap: 12px; }
 
 .su-pill { flex: none; height: 44px; min-width: 44px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
 .su-pill:active { background: #0B1224; transform: scale(.96); } .su-pill.line { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--navy); } .su-pill.soft { background: var(--tile); color: var(--ink); } .su-pill:is(.line, .soft):active { background: var(--line); } .su-pill:disabled { opacity: .7; }
@@ -22,9 +23,13 @@
 .su-band .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .su-band b { font-size: 14px; font-weight: 700; } .su-band .w span { font-size: 12px; font-weight: 600; }
 .su-kept { display: flex; align-items: center; gap: 10px; } .su-kept .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .su-kept b { font-size: 16px; font-weight: 700; } .su-kept .w span { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .su-clear { display: flex; align-items: center; gap: 12px; padding: 9px 12px; background: var(--good-soft); border-color: #BFE3CC; } .su-clear .tick { width: 38px; height: 38px; border-radius: 999px; background: var(--good); color: #FFFFFF; display: flex; align-items: center; justify-content: center; } .su-clear b { font-size: 18px; font-weight: 700; color: var(--good); }
-.su-empty { display: flex; align-items: center; gap: 12px; padding: 16px 14px; } .su-empty b { flex: 1; font-size: 15px; font-weight: 700; }
+/* One empty card, the same height wherever it is. */
+.su-empty { box-sizing: border-box; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; } .su-empty b { flex: 1; font-size: 15px; font-weight: 700; }
 
-.su-hero { background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+/* One top on every tab: the same height, the name, the day, one figure. A tab with more to say (a bill due) grows. */
+.su-hero { box-sizing: border-box; min-height: 160px; background: var(--navy); color: #FFFFFF; border-radius: 0 0 28px 28px; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.su-owes .aside { font-family: var(--font, inherit); font-size: 13px; font-weight: 700; letter-spacing: 0; }
+.su-owes button.aside { min-height: 44px; margin: -12px 0; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #F0A8A0; } .su-owes button.aside[aria-pressed='true'] { background: #FFFFFF; color: var(--oxide-pressed); }
 .su-hello { display: flex; align-items: center; gap: 8px; } .su-hello > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .su-hello h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .su-hello h1.small { font-size: 23px; }
 .su-me { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; } .su-me:active { transform: scale(.94); }

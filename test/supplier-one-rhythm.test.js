@@ -1,0 +1,61 @@
+'use strict';
+/*
+ * The Supplier app keeps one rhythm (Kevin, 30 Dec 2026: "check the proportions, spacing"): the same top on every tab,
+ * one empty card, what waits is on Today whoever asked, and a price list that marks only what is Out.
+ * Walks the built supplier.html in the demo at 360 px.
+ */
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+(async () => {
+  let pw = null;
+  try { pw = require('playwright'); } catch (_e) { console.log('skip: the walk (Playwright is not installed here)'); return; }
+  let bad = 0;
+  const check = (ok, what, more) => { console.log(`${ok ? 'ok    ' : 'not ok'} - ${what}${ok || !more ? '' : ' · ' + more}`); if (!ok) bad++; };
+  const b = await pw.chromium.launch(), errors = [];
+  const open = async (state) => {
+    const p = await b.newPage({ viewport: { width: 360, height: 780 } });
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.route(/^https?:/, (r) => r.abort());
+    await p.goto('file://' + path.join(ROOT, 'supplier.html') + '?demo&state=' + state); await p.waitForTimeout(1000);
+    return p;
+  };
+  const tab = async (p, i) => { await p.locator('nav button').nth(i).click(); await p.waitForTimeout(500); };
+  const text = (p) => p.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '));
+
+  /* nothing yet: the three tabs have the same top and the same empty card */
+  let p = await open('empty');
+  const tops = [], empties = [], gaps = [];
+  for (let i = 0; i < 3; i++) {
+    await tab(p, i);
+    tops.push(await p.evaluate(() => document.querySelector('.su-hero').offsetHeight));
+    empties.push(await p.evaluate(() => { const e = document.querySelector('.su-empty'); return e ? e.offsetHeight : 0; }));
+    gaps.push(await p.evaluate(() => { const h = document.querySelector('.su-hero').getBoundingClientRect(), c = document.querySelector('.su-body > *').getBoundingClientRect(); return Math.round(c.top - h.bottom); }));
+  }
+  check(new Set(tops).size === 1, 'the top is the same height on Today, Prices and Money', tops.join(' '));
+  check(new Set(empties).size === 1 && empties[0] >= 64, 'one empty card, the same height on each', empties.join(' '));
+  check(new Set(gaps).size === 1 && gaps[0] === 12, '12 px under the top on each', gaps.join(' '));
+  check(!/No goods left/.test(await text(p)), 'Money does not say there are no goods left when there are none');
+  await tab(p, 0);
+  check(/Nothing waits/.test(await text(p)) && /They ask.*Say Yes.*Get paid/.test(await text(p)), 'a supplier with nothing yet sees how it goes', await text(p));
+  await p.close();
+
+  /* Sourcing waits for prices: Today says so, and opens Prices */
+  p = await open('prices'); await tab(p, 0);
+  check(/Moses asks/.test(await text(p)) && !/Nothing waits/.test(await text(p)), 'what Sourcing asked is on Today', await text(p));
+  check(!/They ask/.test(await text(p)), 'the three steps are gone once they have prices');
+  await p.locator('.ow-u-today-asks').click(); await p.waitForTimeout(500);
+  check(await p.locator('nav button[aria-current=page]').innerText().then((x) => /Prices/.test(x)), 'a tap opens Prices, where it is answered');
+  await p.close();
+
+  /* their price list: only Out is marked, in one tap */
+  p = await open('list'); await tab(p, 1);
+  const rows = await p.locator('.ow-u-prices-row').count(), have = await p.getByText('Have it', { exact: true }).count(), outs = await p.locator('.su-out.on').count();
+  check(rows > 5 && have === 0, 'no row says Have it', `${rows} rows, ${have} Have it`);
+  check(outs >= 1 && /On your list/i.test(await text(p)) && /\d+ out/.test(await text(p)), 'what is Out is marked, and counted in the top', `${outs} out`);
+  check(await p.evaluate(() => [...document.querySelectorAll('.su-out')].every((e) => e.offsetHeight >= 44 && e.offsetWidth >= 44)), 'the Out button is 44 px');
+  check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'nothing is wider than 360 px');
+  check(!errors.length, `no page errors ${errors.join('; ')}`);
+  await b.close();
+  if (bad) { console.log(`\n${bad} check(s) failed in supplier one rhythm.`); process.exit(1); }
+  console.log('\nAll supplier one rhythm checks passed.');
+})().catch((e) => { console.error(e); process.exit(1); });

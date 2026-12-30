@@ -27,6 +27,8 @@ export interface SwitchProps {
   name: string;
   wide?: boolean;
   compact?: boolean;
+  /** A long list of their own prices: having it is the normal case, so only Out is drawn, as one quiet button (Kevin, 30 Dec 2026). A tap marks it Out, a tap on Out takes it back. */
+  quiet?: boolean;
   state?: 'off' | 'busy' | 'failed';
   onPick: (out: boolean) => void;
 }
@@ -36,7 +38,12 @@ export function Switch(p: SwitchProps): JSX.Element {
     const a = w === p.on, [tone, icon] = LOOK[w], busy = a && p.state === 'busy';
     return <button type="button" key={w === 'Out' ? 'out' : 'yes'} aria-pressed={a} disabled={p.state === 'off' || p.state === 'busy'} class={cx(a && tone, busy && 'busy', a && p.state === 'failed' && 'failed')} onClick={() => p.onPick(w === 'Out')}>{(!p.compact || a) && <Mark name={busy ? 'spin' : icon} size={14} stroke={2.8} />}{w}</button>;
   };
-  return <div role="group" aria-label={p.name} class={cx('su-switch', p.wide && 'wide', p.compact && 'compact')}>{half(first)}{half('Out')}</div>;
+  if (p.quiet) {
+    const out = p.on === 'Out', busy = p.state === 'busy';
+    return <button type="button" class={cx('su-out', out && 'on', busy && 'busy', p.state === 'failed' && 'failed')} aria-pressed={out} aria-label={`${p.name}: ${out ? 'Out. Tap when you have it again' : 'mark it Out'}`} disabled={p.state === 'off' || busy} onClick={() => p.onPick(!out)}><Mark name={busy ? 'spin' : 'ban'} size={out ? 14 : 18} stroke={out ? 2.8 : 2.2} />{out && 'Out'}</button>;
+  }
+  // Nothing answered yet: the answer itself is the navy one, so it does not read as switched off.
+  return <div role="group" aria-label={p.name} class={cx('su-switch', p.wide && 'wide', p.compact && 'compact', !p.on && !p.state && 'ask')}>{half(first)}{half('Out')}</div>;
 }
 
 export interface LineProps {
@@ -48,6 +55,7 @@ export interface LineProps {
   words?: [Word, 'Out'];
   state?: SwitchProps['state'];
   compact?: boolean;
+  quiet?: boolean;
   /** The least height: 68, 78 on the Today card, 50 in the price list. */
   h?: number;
   /** In place of the switch ("Not needed"). */
@@ -64,7 +72,7 @@ export function Line(p: LineProps): JSX.Element {
         <Tile icon={itemIcon(p.item)} tone={out ? 'plain' : 'blue'} />
         <span><b>{p.item.name}</b><span class="fig"><span class="mono">{p.fig}</span>{(!out || p.compact) && <Mark name="edit" size={15} stroke={2.5} />}{p.after && <small>{p.after}</small>}</span></span>
       </button>
-      {p.right || <Switch name={p.item.name} on={p.word} words={p.words || ['Yes', 'Out']} state={p.state} compact={p.compact} onPick={p.onPick} />}
+      {p.right || <Switch name={p.item.name} on={p.word} words={p.words || ['Yes', 'Out']} state={p.state} compact={p.compact} quiet={p.quiet} onPick={p.onPick} />}
     </div>
   );
 }

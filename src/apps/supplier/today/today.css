@@ -1,11 +1,11 @@
 /* Today (docs/canvas/supplier-agent/tools/today.py p3, p4, p7, s3, s4 and the faces beside the phones), value for value. */
-.su-hero.ow-u-today-hero { padding-bottom: 16px; gap: 10px; }
+
 /* "Good afternoon" is longer than the morning drawn: the name still fits. */
 .ow-u-today-hero.long h1.small { font-size: 21px; line-height: 27px; }
 .ow-u-today-owes { display: flex; align-items: flex-end; gap: 8px; } .ow-u-today-owes .su-owes { flex: 1; }
 .ow-u-today-leaf { width: 54px; box-sizing: border-box; flex: none; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #FFFFFF; display: flex; flex-direction: column; text-align: center; }
 .ow-u-today-leaf i { background: var(--mint); color: var(--navy); font-size: 12px; font-weight: 700; font-style: normal; line-height: 18px; } .ow-u-today-leaf b { padding-top: 2px; font-size: 24px; font-weight: 600; line-height: 28px; color: var(--ink); } .ow-u-today-leaf small { padding-bottom: 5px; font-size: 12px; font-weight: 700; line-height: 14px; color: var(--ink-soft); }
-.su-body.ow-u-today { padding: 16px 16px 16px; } .su-body.ow-u-today.calm { gap: 16px; }
+.su-body.ow-u-today { padding-bottom: 16px; }
 .ow-u-today-chev { color: var(--ink-soft); } .ow-u-today-qty { position: relative; } .ow-u-today-qty::after { content: ''; position: absolute; inset: -14px -8px -16px -10px; }
 .ow-u-today-foot .su-foot { border-radius: 24px; padding: 16px 16px 18px; gap: 10px; }
 
@@ -36,3 +36,7 @@
 
 .su-body.ow-u-today-ask { padding: 12px 16px 0; gap: 10px; } .ow-u-today-ask > .su-askhead { margin-bottom: 6px; } .ow-u-today-line { padding: 0 9px; }
 .ow-u-today-open { scroll-margin: 12px 0 calc(var(--dock-h, 0px) + 12px); }
+.ow-u-today-asks { width: 100%; min-height: 68px; box-sizing: border-box; color: var(--ink); text-align: left; font: inherit; display: flex; align-items: center; gap: 10px; } .ow-u-today-asks:active { background: var(--tile); }
+.ow-u-today-asks .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ow-u-today-asks .w b { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-u-today-asks .w span { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-u-today-how { box-sizing: border-box; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ow-u-today-how span { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.ow-u-today-how i { width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 1.5px dashed var(--dash); font-style: normal; font-size: 12px; display: flex; align-items: center; justify-content: center; }
