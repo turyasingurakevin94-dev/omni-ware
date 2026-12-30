@@ -116,6 +116,16 @@ const TAG = 'sourcing on the test shop', SHOP = '5a000000-0000-0000-0000-0000000
     k.check(D.sql("select count(*) from suppliers where name = 'Roto Industry'") === '1', 'sizes: the shop is a supplier, once');
     await tap('Back to Today'); await tap(/^Priced:/);
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '1.png' });
+    /* the pen on a supplier's line: their price opens filled in, as it was said; saved untouched, nothing moves */
+    await tap('Change Roto Industry’s price for Zebra tape measure');
+    const filled = await p.locator('[role=dialog] input[aria-label^="Their price for"]').evaluateAll((xs) => xs.map((x) => x.value));
+    const penText = await p.locator('[role=dialog]').last().innerText();
+    k.check(filled[0] === '330,000' && /7\.5M[\s\S]*10M/.test(penText), 'pen: the sheet opens with their price as it was said, a carton for a carton', JSON.stringify(filled) + penText);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + 'pen2.png' });
+    await tap(/^Save Roto Industry/, 2500);
+    k.check(/Saved · Roto/.test(await p.locator('body').innerText()), 'pen: a price changed says Saved, with whose', (await p.locator('body').innerText()).slice(-160));
+    await p.waitForTimeout(11000);
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + 'pen1.png' });
     await tap('List Zebra tape measure: opens the List sheet');
     k.check(/5M[\s\S]*16,500[\s\S]*7\.5M[\s\S]*20,000[\s\S]*10M[\s\S]*35,000/.test(await p.locator('[role=dialog]').last().innerText()), 'sizes: List it shows what each one costs', await p.locator('[role=dialog]').last().innerText());
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '2.png' });
