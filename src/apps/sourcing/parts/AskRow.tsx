@@ -5,7 +5,8 @@
  *   <AskRow icon="search" name="Crane filler 20 L" right={<span class="mono q">2 tins</span>}
  *           marks={<><FromChip x={x} /><EyeLine x={x} stage="asked" /></>} line="New ask · in this message" />
  *
- * The 38 px icon tile, the name and what sits right of it, the From chip and eye line, a mono line.
+ * The 38 px icon tile, the name and what sits right of it; under it, on one line, the From chip, the eye line and
+ * the mono words. An ask Moses started himself carries no From chip: the caller leaves it out (kind 'me').
  * With `on` the row is a button.
  */
 import type { ComponentChildren, JSX } from 'preact';
@@ -17,8 +18,8 @@ export function AskRow(p: { icon: IconName; name: string; right?: ComponentChild
     <>
       <span aria-hidden="true" class="ow-s-askrow-i"><Icon name={p.icon} size={20} stroke={2} /></span>
       <span class="ow-s-askrow-t"><span class="n">{p.name}</span>{p.right != null && <span class="r">{p.right}</span>}</span>
-      {p.marks && <span class="ow-s-askrow-m">{p.marks}</span>}
-      {p.line && <span class="ow-s-askrow-l mono">{p.line}</span>}
+      {/* One line under the name (Kevin, 30 Dec 2026): the chip, then the mono words; they wrap only when both do not fit. */}
+      {(p.marks || p.line) && <span class="ow-s-askrow-m">{p.marks}{p.line && <span class="ow-s-askrow-l mono">{p.line}</span>}</span>}
     </>
   );
   return p.on

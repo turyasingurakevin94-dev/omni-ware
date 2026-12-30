@@ -39,7 +39,7 @@ export function TheirAskRow(p: { r: TheirAsk; now: number; shows?: Stage }): JSX
   const a = p.r.ask, x = leadAsker(a), q = unitQty(a);
   return (
     <AskRow icon={p.r.how === 'priced' ? 'tag' : 'search'} name={a.name} right={q ? <span class="mono q">{q}</span> : undefined} line={askLine(p.r, p.now)}
-      marks={x && <><FromChip x={x} /><EyeLine x={x} stage={p.shows || p.r.shows} /></>} />
+      marks={x && x.kind !== 'me' && <><FromChip x={x} /><EyeLine x={x} stage={p.shows || p.r.shows} /></>} />
   );
 }
 
