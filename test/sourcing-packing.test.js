@@ -72,5 +72,25 @@ const esbuild = require('esbuild');
     ['S8', '1', null, 19000, 'Dozen', '', 0], ['S8', '3', null, 9000, 'Dozen', '', 0]]);
   assert.strictEqual(new Set(T.prices.map((r) => r.id)).size, 5);
   assert.deepStrictEqual([m.kindOf(['Black', 'Dark grey']), m.kindOf(['Black', '5M']), m.twice(['5M', '5m']), m.twice(['5M', '7M'])], ['Colour', 'Size', '5m', null]);
+  /* A client asked, with sizes and no price; then a supplier's answer size by size (the Price sheet, Kevin 30 Dec 2026). */
+  B.asks = [];
+  const hid = await m.capture(db, S, R, B, { words: 'Butterfly hinge', qty: null, unit: '', how: 'client', customerId: null, client: 'A builder', rival: null, sizes: [{ size: '3 in', per: null }, { size: '4 in', per: null }], suppliers: ['S7'], join: null }, Date.now());
+  const hl = () => T.sourcing_leads.find((l) => l.id === hid), hr = () => m.askOf(R, hl(), B);
+  assert.deepStrictEqual([hl().variant_attrs, hl().status, hr().sizes], [[{ name: 'Size', values: ['3 in', '4 in'] }], 'asked', ['3 in', '4 in']]);
+  B.asks = [hr()];
+  // They have the 4 in by the box, and a 5 in nobody asked for; no 3 in.
+  await m.pricesIn(db, S, R, B, 'S7', [{ askId: hid, price: 4333, unit: 'Pcs', packUnit: 'Box', packQty: 12, forPack: true, sizes: [{ size: '4 IN', per: m.perOf(52000, 'Box', 12, 'Pcs') }, { size: '5 in', per: m.perOf(6000, 'Pcs', 0, '') }] }], Date.now());
+  const hc = hl().candidates.find((c) => c.supplierId === 'S7');
+  assert.deepStrictEqual(hr().sizes, ['3 in', '4 in', '5 in']);
+  assert.deepStrictEqual([hc.variantOverrides, hc.packOverrides.map((x) => x && [x.unit, x.packUnit, x.packQty]), hc.tiers, !!hc.quotedAt],
+    [[null, [{ minQty: 12, price: 4333 }], [{ minQty: 1, price: 6000 }]], [null, ['Pcs', 'Box', 12], ['Pcs', '', 0]], [], true]);
+  assert.deepStrictEqual(m.sizeCosts(hr()).map((x) => [x.size, x.best && x.best.price]), [['3 in', null], ['4 in', 4333], ['5 in', 6000]]);
+  // An item with one kind: a price with no size is written as before, and a price with nothing is refused.
+  const one = await m.capture(db, S, R, B, { words: 'Crane filler', qty: null, unit: '', how: 'client', customerId: null, client: null, rival: null, suppliers: ['S7'], join: null }, Date.now());
+  B.asks = [hr(), m.askOf(R, T.sourcing_leads.find((l) => l.id === one), B)];
+  await m.pricesIn(db, S, R, B, 'S7', [{ askId: one, price: 45000, unit: 'Tin', packUnit: 'Ctn', packQty: 4, forPack: true }], Date.now());
+  const oc = T.sourcing_leads.find((l) => l.id === one).candidates.find((c) => c.supplierId === 'S7');
+  assert.deepStrictEqual([oc.tiers, oc.unit, oc.packUnit, oc.packQty, T.sourcing_leads.find((l) => l.id === one).variant_attrs || null], [[{ minQty: 4, price: 45000 }], 'Tin', 'Ctn', 4, null]);
+  await assert.rejects(m.pricesIn(db, S, R, B, 'S7', [{ askId: one, price: 0, unit: 'Tin', sizes: [] }], Date.now()));
   console.log('All sourcing packing checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

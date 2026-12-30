@@ -85,6 +85,7 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     await tap(/^Moses, your page/);
     t.check(/Prices a day\s*7/.test(await text()), 'Prices a day changed, then Back at once: kept');
     await tap('Back'); await p.waitForTimeout(700);
+    await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_e) { /* a file page may refuse */ } });
     await open1();
     await tap('What did you hear?'); await tap('A client asked'); await p.locator('[role=dialog] input').first().fill('angle grinder'); await p.waitForTimeout(400);
     await tap('Start the ask'); await tap('Back to Today');
@@ -132,6 +133,30 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     const sl = await p.locator('.ow-s-decide-navy').last().evaluate((e) => { const k = e.querySelector('[role=slider], .ow-slide button, .ow-slide'); const r = (k || e).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
     await p.mouse.move(sl[0] + 24, sl[1] + sl[3] / 2); await p.mouse.down(); for (let x = 24; x < 330; x += 15) await p.mouse.move(sl[0] + x, sl[1] + sl[3] / 2); await p.mouse.up(); await p.waitForTimeout(1000);
     t.check(/Listed/.test(await text()) && !/List it ·/.test(await text()), 'and it lists', (await text()).slice(-200));
+    /* Sizes and packing at every price (Kevin, 30 Dec 2026): a client's sizes go on the ask; a supplier's answer is typed size by size. */
+    await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (_e) { /* a file page may refuse */ } });
+    await open1();
+    await tap('What did you hear?'); await tap('A client asked');
+    await p.locator('[role=dialog] input').first().fill('Gate valve'); await p.waitForTimeout(300);
+    await p.getByLabel('Sizes or colours they asked for, optional').pressSequentially('1/2 in, 3/4 in,1 in'); await p.waitForTimeout(200);
+    t.check(/Gate valve · new · 3 sizes/.test(await text()), 'a client asked: three sizes typed, "1/2 in" keeps its space', (await text()).slice(-160));
+    await tap('Start the ask'); await tap('Back to Today');
+    await p.getByRole('button', { name: /Owino Plumbing.*Gate valve|Ask Owino/ }).last().click(); await p.waitForTimeout(500);
+    await tap(/^Looking:/); await p.getByText('Price', { exact: true }).last().click(); await p.waitForTimeout(400);
+    const sheet = () => p.locator('[role=dialog]').innerText().then((x) => x.replace(/\s+/g, ' '));
+    const save = () => p.locator('.ow-s-decide-pill').evaluate((e) => [e.innerText.trim(), e.disabled || e.getAttribute('aria-disabled') === 'true']);
+    t.check(/Gate valve 1\/2 in .*3\/4 in Price UGX 1 in Price UGX They don.t have it/.test(await sheet()) && !/a pc/.test(await sheet()), 'the Price sheet lists the sizes the ask came with, and assumes no "a pc"', await sheet());
+    await p.getByRole('button', { name: '3/4 in: type their price' }).click(); await p.keyboard.type('96000'); await p.waitForTimeout(200);
+    t.check(JSON.stringify(await save()) === '["Price for 1 what?",true]' && !/They don.t have it/.test(await sheet()), 'a supplier’s price alone cannot be saved', JSON.stringify(await save()));
+    await p.getByLabel('The price is for one').fill('box'); await p.getByLabel('How many in it, if any').fill('12'); await p.waitForTimeout(200);
+    t.check(/1 Box = 12 Pcs 8,000 a pc/.test(await sheet()) && (await save())[0] === 'Save', '96,000 for 1 box of 12 = 8,000 a pc', await sheet());
+    await p.getByRole('button', { name: '1 in: type their price' }).click(); await p.keyboard.type('144000'); await p.waitForTimeout(200);
+    t.check((await p.getByLabel('The price is for one').inputValue()) === 'box' && /12,000 a pc/.test(await sheet()) && /2 sizes/.test(await sheet()), 'the next size takes the packing above; a size left empty is one they do not have', await sheet());
+    t.check(await p.evaluate(() => [...document.querySelectorAll('.ow-s-capture-sizes .pair, .ow-s-capture-for')].every((e) => e.scrollWidth <= e.clientWidth && e.offsetHeight <= 52)), 'the rows fit 360 px');
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace('.png', '5.png') });
+    await tap('Save'); await p.waitForTimeout(600);
+    await tap(/^Priced:/);
+    t.check(/Gate valve/.test(await text()), 'saved: Gate valve is Priced', (await text()).slice(0, 300));
     t.check(!errors.length, `no page errors ${errors.join('; ')}`);
     await b.close();
   }

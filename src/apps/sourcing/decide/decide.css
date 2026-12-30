@@ -46,14 +46,16 @@
 .ow-s-decide-err { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; padding: 8px 14px; border-radius: 14px; background: var(--warn-soft); color: var(--warn-ink); font-size: 13px; flex: none; }
 .ow-s-decide-err > span { flex-basis: 100%; font-size: 12px; font-weight: 600; }
 
-/* A card: a price typed, a due price checked. */
+/* An ask answered: its size rows (parts/sizes.css), no card around them. */
+.ow-s-decide-ask { display: flex; flex-direction: column; gap: 8px; flex: none; }
+.ow-s-decide-ask > .ow-s-decide-cardt { padding: 4px 4px 0; }
+/* A card: a due price checked. */
 .ow-s-decide-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); flex: none; }
 .ow-s-decide-card.on { box-shadow: inset 0 0 0 1.5px var(--navy); }
 .ow-s-decide-cardt { display: flex; align-items: center; gap: 8px; }
 .ow-s-decide-cardt > b { flex: 1; min-width: 0; font-size: 14px; }
 .ow-s-decide-cardt > s { font-size: 13px; color: var(--t4-fg); }
 .ow-s-decide-cardt > .v { font-size: 14px; font-weight: 600; }
-.ow-s-decide-figrow { display: flex; align-items: center; gap: 8px; }
 .ow-s-decide-fig { flex: 1; min-width: 0; height: 56px; box-sizing: border-box; border-radius: 14px; border: 2px solid var(--navy); background: #FFFFFF; padding: 0 12px; display: flex; align-items: center; gap: 6px; }
 .ow-s-decide-fig.sm { flex: none; height: 52px; }
 .ow-s-decide-fig.empty { border: 1.5px dashed var(--dash); }
@@ -61,10 +63,6 @@
 .ow-s-decide-fig.sm input { font-size: 22px; }
 .ow-s-decide-fig > span { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 .ow-s-decide-fig.sm > span { font-size: 12px; }
-.ow-s-decide-unit { flex: none; height: 46px; padding: 0 14px; border-radius: 999px; background: var(--tile); font-size: 13px; font-weight: 700; display: flex; align-items: center; }
-.ow-s-decide-pack { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.ow-s-decide-pack > span:nth-child(2) { flex: 1; }
-.ow-s-decide-pack > .mono { color: var(--ink); }
 .ow-s-decide-move { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 12px; }
 .ow-s-decide-move.up { background: var(--warn-soft); color: var(--warn-ink); }
 .ow-s-decide-move.down { background: var(--good-soft); color: var(--good); }
