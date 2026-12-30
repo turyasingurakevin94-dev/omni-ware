@@ -57,9 +57,15 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const due = dueFor(b, t, s.id);
   if (!asks.length && !due.length) return <Missing what={`${s.name}’s answer`} />;
   // An ask's field is open when it was asked for, or when it is the only thing to enter.
+  // Their own price already typed (the card's pen on a priced line): the row opens with it, as it was said (a carton's price for a carton).
+  const had = (a: Ask, i: number | null): string => {
+    const q = a.quotes.find((y) => y.supplierId === s.id && !y.no);
+    const x = !q ? null : i != null ? (q.sizes && q.sizes[i]) || null : q.price != null && !(q.sizes || []).some(Boolean) ? { price: q.price, packUnit: q.packUnit, packQty: q.packQty } : null;
+    return x && x.price > 0 ? String(Math.round(x.price * (x.packUnit && x.packQty > 1 ? x.packQty : 1))) : '';
+  };
   const startRows = (a: Ask): SizeRow[] => (a.sizes && a.sizes.length
-    ? a.sizes.map((size, i) => ({ size, price: '', packing: knownPacking(a, s.id, i), fixed: true }))
-    : [{ size: '', price: '', packing: knownPacking(a, s.id, null) }]);
+    ? a.sizes.map((size, i) => ({ size, price: had(a, i), packing: knownPacking(a, s.id, i), fixed: true }))
+    : [{ size: '', price: had(a, null), packing: knownPacking(a, s.id, null) }]);
   const tOf = (a: Ask): Typed => typed[a.id] || { open: a.id === p.params.ask || (!due.length && asks.length === 1), rows: startRows(a), active: 0, no: false };
   const units = unitList(b.units);
   // Only the rows with a price are their answer: a size left empty is one they do not have.
@@ -69,6 +75,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
   const setC = (r: PriceRow, x: Partial<Check>) => setChecks({ ...checks, [r.id]: { ...cOf(r), ...x } });
 
   const quoteOf = (a: Ask) => a.quotes.find((q) => q.supplierId === s.id) || null;
+  /** What this supplier's one price for the ask was before this sheet (none: a first answer, or an ask with sizes). */
+  const wasOf = (a: Ask): { price: number; unit: string } | null => { const q = quoteOf(a); return q && !q.no && q.price != null && q.price > 0 && !(q.sizes || []).some(Boolean) ? { price: q.price, unit: q.unit } : null; };
   const answered = asks.filter((a) => !tOf(a).no && seenOf(a).length > 0);
   // A price is kept only once it says what it is for, and which size it is of when there is more than one.
   const asksPacking = answered.map((a) => rowsNeed(seenOf(a))).find(Boolean) || null;
@@ -110,7 +118,10 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
       // The checks go now; a price for an ask is the tap with Undo (it moves the ask and tells who asked).
       if (checkArgs.length && priceArgs.length) await act('pricesChecked', s.id, checkArgs);
       backThen(() => {
-        if (priceArgs.length) tap(`Found · ${hm(t)}`, 'pricesIn', [s.id, priceArgs]);
+        // The price moved an ask on (Found · 09:40), or changed one this supplier had given (Saved · Kiseka 43,500).
+        const gave = (a: Ask): boolean => { const q = quoteOf(a); return !!q && !q.no && q.price != null && q.price > 0; };
+        const again = ins.length === 1 && gave(ins[0].ask) ? ins[0] : null;
+        if (priceArgs.length) tap(again ? `Saved · ${firstWord(s.name)}${again.sizes ? '' : ` ${fig(again.price)}`}` : `Found · ${hm(t)}`, 'pricesIn', [s.id, priceArgs]);
         else tap(`Saved · ${hm(t)}`, 'pricesChecked', [s.id, checkArgs]);
       });
     } catch (e) {
@@ -143,7 +154,7 @@ export function PriceSheet(p: { params: Params }): JSX.Element | null {
         {/* Alone, the ask is named in the sheet's head (board Pipeline p2): no second title. With others under it, its rows say whose they are. */}
         {(a.id !== p.params.ask || asks.length + due.length > 1) && <span class="ow-s-decide-cardt"><b>{a.name}</b>{who && who.kind !== 'me' && <FromChip x={who} />}</span>}
         {!x.no && <SizeRows rows={x.rows} active={x.active} units={units} worked on={(rows, active) => setT(a, { rows, active })} />}
-        {one && one.ask === a && <Against a={a} sid={s.id} name={s.name} price={one.price} unit={one.unit} sup={(id) => b.suppliers.find((y) => y.id === id)?.name || 'A supplier'} />}
+        {one && one.ask === a && <Against a={a} sid={s.id} name={s.name} price={one.price} unit={one.unit} was={wasOf(a)} sup={(id) => b.suppliers.find((y) => y.id === id)?.name || 'A supplier'} />}
         {!priced && (
           <button type="button" class={cx('ow-s-decide-no', x.no && 'on')} aria-pressed={x.no} aria-label={`${s.name} does not have ${a.name}`} onClick={() => setT(a, { no: !x.no })}>
             {x.no && <Icon name="check" size={16} stroke={2.6} />}They don’t have it

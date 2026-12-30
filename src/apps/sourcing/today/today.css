@@ -15,6 +15,11 @@
 .ow-s-today-bar { display: grid; grid-template-columns: 104px minmax(24px, 1fr) minmax(78px, max-content); align-items: center; gap: 6px; height: 14px; }
 .ow-s-today-bar.none { display: flex; height: 20px; }
 .ow-s-today-bar.none > .n { flex: 1; min-width: 0; }
+.ow-s-today-bar.tap { position: relative; border: none; background: none; padding: 0; margin: 0; font: inherit; text-align: left; width: 100%; height: 28px; align-items: center; color: inherit; }
+.ow-s-today-bar.tap::after { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+.ow-s-today-bar.tap > .pen { width: 26px; height: 26px; flex: none; border-radius: 999px; background: var(--tile); color: var(--navy); display: flex; align-items: center; justify-content: center; }
+.ow-s-today-bar.tap.todo > .pen { background: var(--navy); color: #FFFFFF; }
+.ow-s-today-bar.tap.no > .n { opacity: .6; }
 .ow-s-today-bar > .tag { height: 18px; padding: 0 6px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: 10px; font-weight: 700; display: flex; align-items: center; }
 .ow-s-today-bar > .n { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-today-bar > i { display: block; height: 6px; border-radius: 9px; background: #D9D2C5; }

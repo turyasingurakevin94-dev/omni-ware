@@ -131,12 +131,17 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
           {p.drop ? <Mono>{`${a.seen ? `seen at ${a.seenShop || 'a shop'} · ${weekday(a.createdAt)}` : '0 clients'}${a.sizes && a.sizes.length ? ` · ${a.sizes.length > 1 ? `${a.sizes.length} sizes` : a.sizes[0]}` : ''}`}</Mono>
             : <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
+            {/* Each supplier a line that ends in a pen: a tap types or changes that supplier's price and packing for this item
+                (board "A pen on each supplier line"; Kevin, 30 Dec 2026: "just add an edit icon on the card"). */}
             {bars.map((q) => (
-              <span key={q.supplierId} class="ow-s-today-bar none">
+              <button key={q.supplierId} type="button" class={cx('ow-s-today-bar none tap', q.price == null && 'todo', q.no && 'no')}
+                aria-label={`${q.price == null ? 'Type' : 'Change'} ${supName(b, q.supplierId)}’s price for ${a.name}`}
+                onClick={() => nav.push('decide/price', { supplier: q.supplierId, ask: a.id })}>
                 <span class="n">{supName(b, q.supplierId)}</span>
                 {q.best && compare && <b class="tag">Best</b>}
                 <span class={cx('mono v', q.best && 'best')}>{q.word}</span>
-              </span>
+                <span class="pen" aria-hidden="true"><Icon name="pen" size={13} stroke={2.2} /></span>
+              </button>
             ))}
           </span>
         </div>

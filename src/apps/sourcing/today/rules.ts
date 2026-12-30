@@ -37,14 +37,16 @@ export function priceWord(price: UGX, unit: string): string {
   return !u || u === 'pc' || u === 'pcs' || u === 'piece' ? fig(price) : `${fig(price)} a ${unit.replace(/s$/, '')}`;
 }
 
-export interface QuoteBar { supplierId: string; price: UGX | null; word: string; best: boolean; pct: number }
+export interface QuoteBar { supplierId: string; price: UGX | null; word: string; best: boolean; pct: number; /** They said they do not have it. */ no?: boolean }
 
-/** Every supplier asked on the ask: the priced ones cheapest first (bar by price), then "No reply". */
+/** Every supplier asked on the ask: the priced ones cheapest first, then "No price yet", then "Does not have it". */
 export function quoteBars(a: Ask): QuoteBar[] {
   const priced = pricesIn(a);
   const top = Math.max(...priced.map((q) => q.price as number), 1);
   const out: QuoteBar[] = priced.map((q, i) => ({ supplierId: q.supplierId, price: q.price, word: priceWord(q.price as number, q.unit), best: i === 0, pct: ((q.price as number) / top) * 100 }));
-  a.quotes.filter((q) => q.askedAt != null && !q.no && !(q.price && q.price > 0)).forEach((q) => out.push({ supplierId: q.supplierId, price: null, word: 'No reply', best: false, pct: 0 }));
+  a.quotes.filter((q) => q.askedAt != null && !q.no && !(q.price && q.price > 0)).forEach((q) => out.push({ supplierId: q.supplierId, price: null, word: 'No price yet', best: false, pct: 0 }));
+  // They do not have it: the line stays, so its pen can take a price if they get it later (board "A pen on each supplier line").
+  a.quotes.filter((q) => q.askedAt != null && q.no).forEach((q) => out.push({ supplierId: q.supplierId, price: null, word: 'Does not have it', best: false, pct: 0, no: true }));
   return out;
 }
 
