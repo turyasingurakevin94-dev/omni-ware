@@ -228,6 +228,8 @@ export interface SourcingBooks {
   /** Today's share (app_settings.presets.priceReview): how many a day, and how old a price may be. */
   perDay: number;
   staleDays: number;
+  /** The shop's own unit names (app_settings.presets.units). */
+  units?: string[];
   /** Which suppliers were asked for their prices today, and when (kept on this phone, GOAL Q8). */
   pricesAsked: Record<string, Ms>;
   /** Who is in the supplier app, by supplier id; null while the books cannot say (before 0199): the app is then as it was. */

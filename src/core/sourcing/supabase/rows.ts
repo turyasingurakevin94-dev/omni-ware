@@ -196,7 +196,7 @@ export function booksOf(raw: Raw): SourcingBooks {
     names: raw.names.map((n) => ({ word: String(n.word || '').toLowerCase(), productId: String(n.product_id) })),
     twins: raw.twins.map((x) => ({ a: String(x.a), b: String(x.b), verdict: x.verdict === 'same' ? 'same' : 'different' })),
     keptApart: raw.apartLog.map((x) => (x.after && Array.isArray(x.after.keptApart) ? x.after.keptApart.map(String) : [])).filter((x: string[]) => x.length === 2) as [string, string][],
-    fixes, perDay, staleDays: Number(review.staleDays) > 0 ? Number(review.staleDays) : 30, pricesAsked: raw.pricesAsked,
+    fixes, perDay, staleDays: Number(review.staleDays) > 0 ? Number(review.staleDays) : 30, units: raw.presets && Array.isArray(raw.presets.units) ? raw.presets.units.map(String) : [], pricesAsked: raw.pricesAsked,
     apps: appsOf(raw.apps), said: raw.apps ? saidOf(raw, items) : [], savedAt: raw.now,
   };
   b.asks = [
