@@ -35,7 +35,7 @@ import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
 import { FromChip } from '../parts/marks.tsx';
 import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
-import { SizeChips, withDraft } from '../parts/SizeChips.tsx';
+import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { ONE_ROW, rowsNeed, SizeRows, sizesSeen } from '../parts/SizeRows.tsx';
 import { askName, itemNamed, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';

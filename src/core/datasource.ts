@@ -174,7 +174,8 @@ export interface DataSource {
   addCustomer(a: { name: string; phone: string; place: string; kind: CustomerKind | null }): Promise<Customer>;
 
   /* sourcing */
-  askSourcing(a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null }): Promise<SourcingAsk>;
+  /** `sizes`: the sizes or colours they want (they join the ask, sourcing/sizes.ts); `unit`: what the number counts, when said. */
+  askSourcing(a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string }): Promise<SourcingAsk>;
   /** A search that found nothing, for Sourcing (log_search_miss). Fire and forget. */
   logSearchMiss(words: string, client: string | null): void;
 

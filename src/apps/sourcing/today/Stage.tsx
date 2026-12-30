@@ -45,6 +45,8 @@ function AskBlock(p: { b: SourcingBooks; a: Ask; n: number; focus: boolean }): J
         <span class="sp" />
         {a.askers.filter((x) => x.kind !== 'me').map((x) => <FromChip key={`${x.kind}:${x.by}:${x.orderId}`} x={x} />)}
       </div>
+      {/* The sizes or colours asked for: what to ask the supplier about. None named: no line. */}
+      {a.sizes && a.sizes.length > 0 && <div class="ow-s-stage-sizes" aria-label={`Asked for: ${a.sizes.join(', ')}`}>{a.sizes.map((x) => <span key={x}>{x}</span>)}</div>}
       {needs.map((r) => <NeedView key={r.key} b={b} r={r} />)}
       {waits.map((r) => <WaitView key={r.key} b={b} r={r} ask={a.id} />)}
       {a.quotes.some((q) => q.askedAt != null || q.price != null) && !needs.some((r) => r.kind === 'decide') && <AddSupplier a={a} />}

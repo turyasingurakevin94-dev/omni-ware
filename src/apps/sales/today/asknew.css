@@ -4,11 +4,15 @@
 .td-asknew-q > div { align-self: flex-start; max-width: 90%; padding: 8px 12px; border-radius: 4px 16px 16px 16px; background: #FFFFFF; font-size: 14px; font-weight: 500; line-height: 1.4; }
 .td-asknew-f { display: flex; flex-direction: column; gap: 6px; }
 .td-asknew-f > span:first-child, .td-asknew-n > span:first-child, .td-asknew-who > span:first-child { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
-.td-asknew-f > span:last-child { display: flex; align-items: center; height: 52px; padding: 0 14px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 1.5px solid var(--navy); box-shadow: 0 0 0 4px rgba(22,32,60,.08); }
+.td-asknew-f > span:last-child:not(.ow-sizechips) { display: flex; align-items: center; height: 52px; padding: 0 14px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 1.5px solid var(--navy); box-shadow: 0 0 0 4px rgba(22,32,60,.08); }
 .td-asknew-f input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); }
-.td-asknew-n { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.td-asknew-n { display: flex; align-items: center; gap: 8px; }
+.td-asknew-n > span:first-child { flex: 1; }
+.td-asknew-u { width: 104px; height: 44px; box-sizing: border-box; border: none; border-radius: 12px; background: #FFFFFF; box-shadow: var(--sh-line); padding: 0 10px; font-family: inherit; font-size: 16px; font-weight: 600; color: var(--ink); outline: none; }
+.td-asknew-u:focus { box-shadow: inset 0 0 0 1.5px var(--navy); }
+.td-asknew-u::placeholder { color: var(--ink-soft); font-weight: 500; }
 .td-asknew-n .ow-stepper { background: #FFFFFF; box-shadow: var(--sh-line); }
-.td-asknew-n .ow-stepper .mono { min-width: 64px; }
+.td-asknew-n .ow-stepper .mono { min-width: 44px; }
 .td-asknew-who { display: flex; flex-direction: column; gap: 6px; }
 .td-asknew-who > button { height: 52px; border: none; margin: 0; font: inherit; text-align: left; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-lift); display: flex; align-items: center; gap: 10px; padding: 0 12px 0 7px; color: var(--ink); }
 .td-asknew-who > button > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

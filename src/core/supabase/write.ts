@@ -11,6 +11,7 @@ import { askLines, linePayload, orderPayload } from '../orders.ts';
 import type { BillAsk, ChatNote, Customer, CustomerKind, Day, Line, Message, Order, PayPromise, PaymentAsk, Session, SourcingAsk, Stage, UGX } from '../types.ts';
 import { isMissing, isNetwork, type Row, type Sb } from './client.ts';
 import { askOf, billAskOf, cancelAskOf, customerOf, messageOf, paymentAskOf, promiseOf } from './rows.ts';
+import { cleanSize, kindOf, withSizes } from '../sourcing/sizes.ts';
 
 /** A failed call, classified (sales.html isNetworkError, rpcMissing; the server's five-letter codes). */
 function fail(e: unknown): never {
@@ -229,18 +230,30 @@ export async function addCustomer(sb: Sb, s: Session, a: { name: string; phone: 
 }
 
 /** sales.html:10618 srcWrite: one lead per item; asked again adds a request to it, as the server has it now. */
-export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null }, existingId: string | null, now: number): Promise<SourcingAsk> {
-  const ask = { at: new Date(now).toISOString(), source: 'sourcing.ask', customerId: a.customerId, customerName: '', phone: '', variant: '', qty: a.qty || 1, orderId: null, conversationId: a.chatId, note: '', by: s.userId, salesName: s.name };
+export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string }, existingId: string | null, now: number): Promise<SourcingAsk> {
+  // The sizes they want go on the ask itself, as Sourcing's own asks keep them (variant_attrs; sourcing/sizes.ts): new ones after those it has.
+  const sizes = (a.sizes || []).map(cleanSize).filter(Boolean);
+  const attrsWith = (cur: Row | null): Row[] | null => {
+    const had: Row[] = cur && Array.isArray(cur.variant_attrs) ? cur.variant_attrs : [];
+    if (!sizes.length || had.length > 1) return null;
+    const all = withSizes(had[0] && Array.isArray(had[0].values) ? had[0].values.map(String) : [], sizes);
+    return [{ name: had[0] ? had[0].name : kindOf(all), values: all }];
+  };
+  const ask = { at: new Date(now).toISOString(), source: 'sourcing.ask', customerId: a.customerId, customerName: '', phone: '', variant: sizes.length === 1 ? sizes[0] : '', ...(sizes.length ? { sizes } : {}), ...(a.unit && a.unit.trim() ? { unit: a.unit.trim() } : {}), qty: a.qty || 1, orderId: null, conversationId: a.chatId, note: '', by: s.userId, salesName: s.name };
   const image = a.photo ? await uploadLeadPhoto(sb, s, a.photo, now) : null;
   if (existingId) {
     const cur = await ok<Row>(sb.from('sourcing_leads').select('*').eq('shop_id', s.shopId).eq('id', existingId).maybeSingle());
     const requests = ((cur && cur.requests) || []).concat([ask]), patch: Row = { requests };
     if (image && !(cur && cur.image)) patch.image = image;
+    const attrs = attrsWith(cur);
+    if (attrs) patch.variant_attrs = attrs;
     await ok(sb.from('sourcing_leads').update(patch).eq('shop_id', s.shopId).eq('id', existingId));
     return askOf({ ...(cur || {}), ...patch });
   }
   const row: Row = { id: 'SRC-' + now.toString(36).toUpperCase(), shop_id: s.shopId, name: a.name, notes: '', status: 'asked', created_at: new Date(now).toISOString(), stage_entered_at: now, requests: [ask], candidates: [] };
   if (image) row.image = image;
+  const attrs = attrsWith(null);
+  if (attrs) row.variant_attrs = attrs;
   await ok(sb.from('sourcing_leads').insert(row));
   return askOf(row);
 }

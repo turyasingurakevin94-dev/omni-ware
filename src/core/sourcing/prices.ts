@@ -76,7 +76,8 @@ export const plainShop = (shop: string): string => shop.replace(/\s*[([][^)\]]*[
 export function message(s: Supplier, asks: Ask[], prices: PriceRow[], me: string, shop: string): string {
   const shopName = plainShop(shop);
   const lines = [`Hello, this is ${me ? me.split(/\s+/)[0] + ' from ' : ''}${shopName}.`];
-  asks.forEach((a) => lines.push(`Do you have ${a.name}?${qtyWord(a)} Your price?`));
+  // The sizes asked for are named, so the price that comes back is for the right ones (Kevin, 30 Dec 2026).
+  asks.forEach((a) => lines.push(`Do you have ${a.name}${a.sizes && a.sizes.length ? ` (${a.sizes.join(', ')})` : ''}?${qtyWord(a)} Your price${a.sizes && a.sizes.length > 1 ? ' for each' : ''}?`));
   if (prices.length) {
     lines.push('Are these prices still right?');
     prices.forEach((r) => lines.push(`${r.item} · ${n0(r.cost)}`));

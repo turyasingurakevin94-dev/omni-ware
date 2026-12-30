@@ -326,7 +326,7 @@ export interface SourcingAsk {
   createdAt: Ms;
   stageAt: Ms;
   itemId: string | null;
-  requests: { at: Ms; by: string | null; customerId: string | null; qty: number }[];
+  requests: { at: Ms; by: string | null; customerId: string | null; qty: number; /** The sizes or colours asked for, and what the number counts, when said. */ sizes?: string[]; unit?: string }[];
   /** Suppliers asked, and when ("Katwe Fabricators Wed 14 Oct"). */
   tried: { supplier: string; at: Ms }[];
   /** A photo of what is wanted (sourcing_leads.image, 0074): a link into product-images, or null. */
