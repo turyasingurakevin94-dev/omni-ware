@@ -112,3 +112,14 @@ button.ow-s-capture-row:active { background: #F1EEE8; }
 .ow-s-capture-typed .t { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-capture-typed .w { font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
 
+
+/* Seen at a shop, an item we sell (Sold.tsx): the tag in the box, the item's sizes as buttons */
+.ow-s-capture-find { position: relative; }
+.ow-s-capture-sold { position: absolute; right: 56px; top: 13px; height: 26px; padding: 0 10px; border-radius: 999px; background: #E4F4EA; color: #0F6B43; font-size: 12px; font-weight: 700; display: flex; align-items: center; pointer-events: none; }
+.ow-s-capture-pick { flex: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.ow-s-capture-pick > button { height: 44px; min-width: 56px; padding: 0 14px; border: none; border-radius: 12px; background: #ECE8E1; color: #1C2233; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ow-s-capture-pick > button.on { background: #16203C; color: #FFFFFF; }
+.ow-s-capture-pick > button.new { background: none; border: 1.5px dashed #C9C4BA; color: #5F6980; }
+.ow-s-capture-pick > button.new.on { border: 1.5px solid #16203C; color: #16203C; }
+.ow-s-capture-sizes .pair > b.soft { color: #5F6980; font-weight: 500; }
+.ow-s-capture-now { color: #5F6980; font-weight: 500; }

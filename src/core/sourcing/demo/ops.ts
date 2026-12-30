@@ -11,7 +11,7 @@ import { dayOf } from '../../time.ts';
 import { sameAsk, sellsLike } from '../match.ts';
 import { dueFor } from '../prices.ts';
 import { asksFor, bookStatus, stageOf } from '../rules.ts';
-import type { Heard, ListForm, PriceCheck, PriceIn } from '../source.ts';
+import type { Heard, ListForm, PriceCheck, PriceIn, SeenFor } from '../source.ts';
 import type { Ask, Asker, PriceRow, Quote, SourcingBooks } from '../types.ts';
 
 export type B = SourcingBooks;
@@ -149,6 +149,25 @@ export function capture(b: B, t: number, h: Heard): string {
   a.seen = h.how === 'spotted';
   seenAt(a);
   return a.id;
+}
+
+/** That shop's price for an item on the list: their known price moves, a new one is added; a new size goes last. */
+export function priceFor(b: B, t: number, x: SeenFor, shop: string): void {
+  const it = b.items.find((p) => p.id === x.productId);
+  if (!it) throw dataError('missing', 'No such item');
+  if (!(x.per && x.per.price > 0)) throw dataError('refused', 'Type their price first', 'noprice');
+  const sid = addSupplier(b, shop, '', '');
+  let vi = x.vi;
+  if (x.newSize && x.newSize.trim()) {
+    if (!it.sizes || !it.sizes.length) throw dataError('refused', 'Add this size on the console', 'twokinds');
+    const at = sizeAt(it.sizes, x.newSize);
+    if (at >= 0) vi = at; else { it.sizes = [...it.sizes, x.newSize.trim()]; vi = it.sizes.length - 1; }
+  }
+  if (it.sizes && it.sizes.length ? vi == null : vi != null) throw dataError('refused', 'Which size?', 'nosize');
+  const had = b.prices.find((r) => r.productId === it.id && r.supplierId === sid && (r.vi ?? null) === vi);
+  const row = { cost: x.per.price, unit: x.per.unit, packUnit: x.per.packUnit, packQty: x.per.packQty, day: dayOf(t) };
+  if (had) Object.assign(had, row, { source: 'confirmed' });
+  else b.prices.push({ id: `pr-${it.id}-${sid}-${vi ?? 'x'}`, productId: it.id, item: it.name + (vi != null && it.sizes ? ` · ${it.sizes[vi]}` : ''), supplierId: sid, vi, ...row, source: 'manual', inDemand: false });
 }
 
 export function missSame(b: B, norms: string[], productId: string): void {
