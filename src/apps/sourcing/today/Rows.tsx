@@ -15,7 +15,6 @@ import { firstWord, initials } from '../../../core/names.ts';
 import { clients, leadAsker, stageOf, WORD, type CleanRow, type NeedRow, type WaitRow } from '../../../core/sourcing/rules.ts';
 import type { Ask, Asker, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { weekday, whenShort } from '../../../core/time.ts';
-import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { askSupplier, held, onRow } from './actions.ts';
@@ -93,19 +92,22 @@ export function NeedView(p: { b: SourcingBooks; r: NeedRow }): JSX.Element {
   return <DecideRow b={b} ask={r.ask} drop={r.drop} k={r.key} />;
 }
 
-/** The Decide card (Today p3): bars per supplier, Per client (navy) and Stock it; with 0 clients, Drop. */
+/** The Decide card (Today p3): bars per supplier, Per client (navy) and Stock it; with 0 clients, Drop, and List it once it has a price (first, when it was seen at a shop). */
 export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: string }): JSX.Element {
   const { b, ask: a } = p;
   const bars = quoteBars(a);
-  if (p.drop) {
-    const best = bars[0];
+  // Seen at a shop and priced, nobody has to ask for it: listing it is what it was seen for (Kevin, 30 Dec 2026).
+  const listIt = { word: WORD.list, label: `List ${a.name}: opens the List sheet`, on: () => nav.push('decide/list', { ask: a.id, hold: 'stock' }) };
+  const dropIt = { word: WORD.drop, label: `Drop ${a.name}: opens the slide`, on: () => nav.push('decide/drop', { ask: a.id }) };
+  const best = bars[0], hasPrice = !!best && best.price != null;
+  if (p.drop && !hasPrice) {
     const seen = a.seen ? ` · seen at ${a.seenShop || 'a rival shop'} · ${weekday(a.createdAt)}` : '';
     return (
       <Row k={p.k} lead={<Lead icon="tag" />} title={a.name} label={`${a.name}, ${stageOf(a)}, nobody asked`}
         on={() => nav.push('today/stage', { stage: stageOf(a), ask: a.id })}
-        sub={<Mono>{best && best.price != null ? `${supName(b, best.supplierId)} ${fig(best.price)}` : WORD.noReply}</Mono>}
+        sub={<Mono>{WORD.noReply}</Mono>}
         lines={[<Mono>{`${clients(a).length} clients${seen}`}</Mono>]}
-        pills={[{ word: WORD.drop, label: `Drop ${a.name}: opens the slide`, on: () => nav.push('decide/drop', { ask: a.id }) }]} />
+        pills={[dropIt]} />
     );
   }
   return (
@@ -114,7 +116,8 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
         <Lead icon="scales" tone="decide" />
         <div class="ow-s-today-decide-t">
           <button type="button" class="ow-s-today-row-name" onClick={() => nav.push('today/stage', { stage: stageOf(a), ask: a.id })}>{a.name}</button>
-          <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>
+          {p.drop ? <Mono>{a.seen ? `seen at ${a.seenShop || 'a shop'} · ${weekday(a.createdAt)}` : '0 clients'}</Mono>
+            : <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
             {bars.map((q) => (
               <span key={q.supplierId} class={cx('ow-s-today-bar', q.price == null && 'none')}>
@@ -127,8 +130,9 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
         </div>
       </div>
       <div class="ow-s-today-decide-pills">
+        {p.drop ? (a.seen ? <><Pill {...listIt} /><Pill {...dropIt} outline /></> : <><Pill {...dropIt} /><Pill {...listIt} outline /></>) : <>
         <Pill word={WORD.client} label="Per client: open the List sheet" on={() => nav.push('decide/list', { ask: a.id, hold: 'client' })} />
-        <Pill word={WORD.stock} label="Stock it: open the List sheet" outline on={() => nav.push('decide/list', { ask: a.id, hold: 'stock' })} />
+        <Pill word={WORD.stock} label="Stock it: open the List sheet" outline on={() => nav.push('decide/list', { ask: a.id, hold: 'stock' })} /></>}
       </div>
     </div>
   );
