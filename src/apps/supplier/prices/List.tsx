@@ -8,6 +8,7 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { ageWord, hm, priceCounts } from '../../../core/supplier/rules.ts';
+import { daysApart } from '../../../core/time.ts';
 import type { Price, SupplierDay } from '../../../core/supplier/types.ts';
 import { Search } from '../../../ui/Search.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -21,22 +22,25 @@ import { Fig } from './bits.tsx';
 import { isAsked, type Show } from './rules.ts';
 import { canRetry, lastSaid, shownAgain } from './said.ts';
 
+/** A price this old is drawn amber: worth a look. */
+const OLD_DAYS = 30;
 export const show = signal<Show>('');
 export const find = signal('');
 
-export function Counts(p: { day: SupplierDay }): JSX.Element {
-  const n = priceCounts(p.day);
-  const one = (id: Show, v: number, w: string) => <button type="button" class={cx('ow-u-prices-count', id)} disabled={!v && show.value !== id} aria-pressed={show.value === id} aria-label={`${v} ${w}: show only these`} onClick={() => { show.value = show.value === id ? '' : id; }}><i /><b class="mono">{v}</b>{w}</button>;
-  return <div class="ow-u-prices-counts">{one('have', n.have, 'Have it')}{one('out', n.out, 'Out')}</div>;
+/** "1 out" beside the top's figure: a tap shows only those. Nothing out: nothing drawn. */
+export function OutCount(p: { day: SupplierDay }): JSX.Element | null {
+  const n = priceCounts(p.day).out, on = show.value === 'out';
+  if (!n && !on) return null;
+  return <button type="button" class="aside" aria-pressed={on} aria-label={`${n} out: show only these`} onClick={() => { show.value = on ? '' : 'out'; }}>{`${n} out`}</button>;
 }
-export const Find = (): JSX.Element => <Search tone="navy" class="ow-u-prices-find" placeholder="Find an item" label="Find an item" value={find.value} onInput={(v) => { find.value = v; }} onClear={() => { find.value = ''; }} />;
+export const Find = (): JSX.Element => <Search class="ow-u-prices-find" placeholder="Find an item" label="Find an item" value={find.value} onInput={(v) => { find.value = v; }} onClear={() => { find.value = ''; }} />;
 
 export const openOffer = (): void => nav.push('prices/offer');
 /** The heading says once who hears a tap in this list. */
 export function ListHead(p: { day: SupplierDay; whole?: boolean }): JSX.Element {
   const inside = <><h2>Your prices</h2>{!p.whole && <span class="mono n">{priceCounts(p.day).all}</span>}<Gets who={[p.day.team.Sourcing]} /></>;
   return p.whole
-    ? <div class="ow-u-prices-lhead">{inside}<Pill line icon="tag" label="Offer an item" class="offer" onClick={openOffer}>Offer</Pill></div>
+    ? <div class="ow-u-prices-lhead">{inside}<Pill icon="tag" label="Offer an item" class="offer" onClick={openOffer}>Offer</Pill></div>
     : <button type="button" class="ow-u-prices-lhead" aria-label={`Your prices, all ${priceCounts(p.day).all}`} onClick={() => nav.push('prices', { all: true })}>{inside}<Mark name="chevron-right" size={18} stroke={2.2} class="go" /></button>;
 }
 
@@ -71,9 +75,9 @@ function Row(p: { day: SupplierDay; price: Price }): JSX.Element {
   const open = () => (isAsked(d, x.priceId) ? nav.push('prices/ask', { priceId: x.priceId }) : nav.push('prices/price', { priceId: x.priceId }));
   return (
     <div class={cx('ow-u-prices-row', x.saved && 'saved')}>
-      <Line compact h={50} item={x.item} word={x.out ? 'Out' : 'Have it'} words={['Have it', 'Out']} state={busy ? 'busy' : undefined}
+      <Line compact quiet h={50} item={x.item} word={x.out ? 'Out' : 'Have it'} words={['Have it', 'Out']} state={busy ? 'busy' : undefined}
         fig={x.saved ? <span class="ow-u-prices-was"><Struck v={x.saved.was} /><Fig price={x.price} unit={x.item.unit} /></span> : <Fig price={x.price} unit={x.item.unit} />}
-        after={x.saved ? undefined : ageWord(x.day, d.today)} onOpen={open} onPick={(o) => pick(d, x, o)} />
+        after={x.saved ? undefined : <span class={daysApart(x.day, d.today) > OLD_DAYS ? 'old' : undefined}>{ageWord(x.day, d.today)}</span>} onOpen={open} onPick={(o) => pick(d, x, o)} />
       {x.saved && <p><Face who={d.team.Sourcing} size={22} /><b>Price saved</b><span class="mono">{hm(x.saved.at)}</span></p>}
     </div>
   );

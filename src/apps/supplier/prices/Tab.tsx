@@ -9,13 +9,13 @@ import type { ItemAsk, Price, PriceAsk, SupplierDay } from '../../../core/suppli
 import { AskCard, AskHead, askSub, askTitle, LineBones } from '../parts/ask.tsx';
 import { Pill } from '../parts/bits.tsx';
 import { Foot } from '../parts/foot.tsx';
-import { Hero } from '../parts/hero.tsx';
+import { Figure, Hero } from '../parts/hero.tsx';
 import { Line } from '../parts/line.tsx';
 import { EmptyCard, NoSignal, NotSent } from '../parts/say.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { day, draftsOf, now, online, setDraft } from '../shell/store.ts';
 import { Fig, Went } from './bits.tsx';
-import { Counts, Find, find, ListHead, openOffer, Rows, show } from './List.tsx';
+import { Find, find, ListHead, openOffer, OutCount, Rows, show } from './List.tsx';
 import { ItemStuck } from './ItemSheet.tsx';
 import { allPrices, findIn, lineWords, withSourcing } from './rules.ts';
 import { asIs, canRetry, lastSaid, notThere, onPrices, saidOf, seeItem, send, shownAgain } from './said.ts';
@@ -76,8 +76,9 @@ export function PricesTab(p: { params: Params }): JSX.Element {
   const list = whole ? findIn(order, show.value, find.value) : order.slice(0, 2);
   return (
     <main>
-      <Hero title="Prices" class="ow-u-prices-hero">{whole && n > 0 && <><Counts day={d} /><Find /></>}</Hero>
+      <Hero title="Prices" class="ow-u-prices-hero"><Figure label="On your list" v={n} aside={<OutCount day={d} />} /></Hero>
       <div class={whole ? 'su-body ow-u-prices-tab whole' : 'su-body ow-u-prices-tab'}>
+        {whole && n > 0 && <Find />}
         <Told />
         <Kept day={d} />
         <Refused day={d} />
@@ -88,7 +89,7 @@ export function PricesTab(p: { params: Params }): JSX.Element {
         <Went list={at.items} end="Listed" />
         {n > 0
           ? <section class="ow-u-prices-yours"><ListHead day={d} whole={whole} />{list.length > 0 ? <Rows day={d} list={list} /> : <EmptyCard icon="search" title="Not in your prices" />}</section>
-          : <><EmptyCard icon="tag" title="No prices yet" /><Pill line icon="tag" class="ow-u-prices-offer" onClick={openOffer}>Offer an item</Pill></>}
+          : <><EmptyCard icon="tag" title="No prices yet" /><Pill icon="tag" class="ow-u-prices-offer" onClick={openOffer}>Offer an item</Pill></>}
       </div>
     </main>
   );

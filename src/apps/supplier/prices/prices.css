@@ -1,13 +1,7 @@
 /* The Prices tab's own parts: docs/canvas/supplier-agent/tools/prices.py, value for value. */
-.ow-u-prices-hero { gap: 13px; padding-bottom: 16px; }
-.ow-u-prices-counts { display: flex; gap: 7px; }
-.ow-u-prices-count { height: 44px; padding: 0 14px 0 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(255,255,255,.08); color: var(--on-navy); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
-.ow-u-prices-count i { width: 9px; height: 9px; border-radius: 999px; background: var(--mint); } .ow-u-prices-count.out i { background: #F0A8A0; } .ow-u-prices-count b { font-size: 16px; font-weight: 600; color: #FFFFFF; }
-.ow-u-prices-count:active { background: rgba(255,255,255,.2); } .ow-u-prices-count[aria-pressed='true'] { background: #FFFFFF; color: var(--navy); } .ow-u-prices-count[aria-pressed='true'] b { color: var(--navy); }
-.ow-u-prices-count[aria-pressed='true'] i { background: var(--good); } .ow-u-prices-count.out[aria-pressed='true'] i { background: var(--oxide-pressed); }
-.ow-search.navy.ow-u-prices-find { height: 48px; box-sizing: border-box; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); } .ow-search.navy.ow-u-prices-find.focus { box-shadow: inset 0 0 0 1.5px #FFFFFF; } .ow-u-prices-find input { height: 100%; } .ow-search.navy.ow-u-prices-find input { font-size: 16px; } .ow-search.navy.ow-u-prices-find input::placeholder { color: var(--on-navy); font-size: 15px; }
 
-.ow-u-prices-tab { gap: 20px; padding-bottom: calc(var(--tabbar-h) + var(--app-bottom) + 20px); } .ow-u-prices-tab.whole { gap: 14px; }
+
+.ow-u-prices-tab { padding-bottom: calc(var(--tabbar-h) + var(--app-bottom) + 20px); }
 .ow-u-prices-ask, .ow-u-prices-stuck, .ow-u-prices-kept { display: flex; flex-direction: column; gap: 10px; }
 .ow-u-prices-ask .su-askhead .su-waited { align-self: flex-start; margin: 1px 0 0 -90px; } .ow-u-prices-ask .su-askhead h2 { line-height: 26px; }
 .ow-u-prices-kept .su-band ~ .su-band { display: none; }
@@ -44,3 +38,5 @@
 /* A long name takes a second line: its end is what tells two items apart. A price with a unit lets its age go under it. */
 :is(.ow-u-prices-tab, .ow-u-prices-sheet) :is(.su-line b, .su-editor .name b, .ow-u-prices-went > div > span > b, .ow-u-prices-no b) { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .ow-u-prices-list .su-line .fig { flex-wrap: wrap; row-gap: 0; }
+.ow-search.light.ow-u-prices-find { flex: none; height: 48px; box-sizing: border-box; } .ow-u-prices-find input { height: 100%; }
+.su-line .fig small > .old { color: var(--warn-ink); font-weight: 700; }

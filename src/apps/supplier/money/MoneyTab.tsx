@@ -23,7 +23,7 @@ export function MoneyTab(): JSX.Element {
   const d = day.value;
   if (!d) return <main class="ow-u-money"><Hero title="Money" /><div class="su-body">{readError.value ? (online.value ? <Band tone="bad" icon="warning" title="Did not load" /> : <NoSignal />) : <section class="su-card"><LineBones /></section>}</div></main>;
   const lead = leads(d), first = lead && 'bill' in lead ? lead.bill : null, others = openBills(d).filter((b) => b !== first), off = openBills(d).filter((b) => b.takenOff);
-  const left = d.money.left && (d.money.left.items.length || d.money.left.due) ? d.money.left : null, paid = paidNow(d), bare = !d.money.bills.length && !paid.length && !left;
+  const left = d.money.left && (d.money.left.items.length || d.money.left.due) ? d.money.left : null, paid = paidNow(d);
   return (
     <main class="ow-u-money">
       <Top d={d} lead={lead} many={d.owed.total !== (first ? first.balance : left ? left.due : 0)} />
@@ -32,7 +32,6 @@ export function MoneyTab(): JSX.Element {
         {off.map((b) => <TakenOff key={b.id} b={b} />)}
         {left ? <GoodsLeft l={left} /> : null}
         {paid.length > 0 ? <><Sec title="Paid to you"><button type="button" class="ow-u-money-more" aria-label="All paid to you" onClick={openAll}>All<Mark name="chevron-right" size={18} stroke={2.2} /></button></Sec><Rows>{paid.map((p) => <PaidRow key={p.id} p={p} />)}</Rows></> : !left && <EmptyCard icon="wallet" title="Nothing paid yet" />}
-        {bare && <EmptyCard icon="box" title={`No goods left with ${shopShort(d.shop.name)}`} />}
         <Months d={d} />
         {d.money.commission.length > 0 && <section class="su-card ow-u-money-ledger">{d.money.commission.map((c) => <LedgerRow key={c.month} icon="minus" tone="warn" title="Commission" sub={`${monthName(`${c.month}-01`)} · you pay ${shopShort(d.shop.name)}`} v={signed(-c.amount)} />)}</section>}
       </div>
@@ -45,7 +44,7 @@ function Top(p: { d: SupplierDay; lead: ReturnType<typeof leads>; many: boolean 
   const late = !!due && due < d.today, got = d.owed.total ? null : paidToday(d), who = d.team.Accounts, amount = (v: number) => <span class="mono">{money(v)}</span>;
   return (
     <Hero title="Money">
-      <Owes amount={d.owed.total} size={fits(money(d.owed.total), 42, 318)} />
+      <Owes amount={d.owed.total} size={fits(money(d.owed.total), 34, 318)} />
       {due && <p class={cx('ow-u-money-day', late && 'late')}><Mark name="calendar" size={22} /><b>{dayLabel(due)}</b><When due={due} /></p>}
       {got && <p class="ow-u-money-day"><Mark name="check" size={22} stroke={2.6} /><b>Paid today</b><span class="got"><Mark name={HOW[got.how]} size={18} /><span class="mono">{money(got.amount)}</span></span></p>}
       {b && b.due && b.due > b.day && <Days from={b.day} due={b.due} word={b.came ? 'Came' : 'Bill'} />}

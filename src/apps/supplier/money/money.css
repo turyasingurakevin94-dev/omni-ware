@@ -1,6 +1,6 @@
 /* Money: docs/canvas/supplier-agent/tools/money.py, value for value. */
 .ow-u-money { min-height: calc(100dvh - var(--app-top) - var(--tabbar-h) - var(--app-bottom)); box-sizing: border-box; padding-bottom: 16px; display: flex; flex-direction: column; }
-.ow-u-money > .su-body { flex: 1; padding-top: 12px; gap: 8px; }
+.ow-u-money > .su-body { flex: 1; }
 :is(.ow-u-money, .ow-u-money-full, .ow-u-money-all) .w { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ow-u-money-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; } .ow-u-money-ask { display: flex; flex-direction: column; gap: 10px; scroll-margin-bottom: calc(var(--tabbar-h) + var(--app-bottom) + 16px); } .sheet .ow-u-money-ask { scroll-margin-bottom: 18px; } .ow-u-money-foot.sheet { padding: 12px 16px 2px; }
 
