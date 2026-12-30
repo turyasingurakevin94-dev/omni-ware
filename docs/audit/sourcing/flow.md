@@ -73,7 +73,7 @@ Manager never sees the idea from step 10).
 | 5 | Replies · B: Price → change the packing (3) → type → Save | 5 + typed |
 | 6 | Replies · C: **No** | 1 |
 | 7 | Decide row: **Stock it** (opens the List sheet) | 1 |
-| 8 | List sheet · slide **List it · Ruth sets the markup** | slide |
+| 8 | List sheet · slide **List it** | slide |
 | 9 | Sam is pushed; Ruth is pushed | 0 |
 | | **Total** | **16 + 2 typed** (from 53 + 4) |
 

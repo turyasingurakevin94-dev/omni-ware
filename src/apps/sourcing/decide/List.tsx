@@ -1,7 +1,10 @@
 /*
  * The List sheet (route `decide/list`, { ask, hold } or { offer }; boards Decide p2 = Pipeline p3): the name, aisle and photo
  * already filled in, the cost from each supplier against a rival shop's price, a markup idea for Ruth, and the
- * dock: Per client · Stock it, the cost, and the one slide "List it · Ruth sets the markup".
+ * dock: Per client · Stock it, the cost, and the one slide "List it" (the markup line above it names Ruth).
+ *
+ * The aisle (Kevin, 30 Dec 2026): one line, never a wall of buttons. With none picked the line is open: type a
+ * few letters and the aisles that match sit in one row that slides sideways. The slide waits for an aisle.
  *
  * An item a supplier offers in their app ({ offer }, board supplier-shop-side Sourcing p2) opens the same sheet, filled in
  * with its name and their price; listed, their offer is answered yes.
@@ -9,7 +12,7 @@
  * Moses never sets a selling price (docs/decision-rights.md: the Manager prices it). The slide is sent now
  * and never kept on the phone; it opens Listed (decide/end kind listed).
  *
- * States (Decide board): no price yet → "Price first"; no name → "Name it to list"; sending → "Listing…";
+ * States (Decide board): no price yet → "Price first"; no name → "Name it to list"; no aisle → "Pick an aisle"; sending → "Listing…";
  * no signal → "List it needs signal"; refused → amber "Not listed · 11:42" and the slide says Try again.
  */
 import type { JSX } from 'preact';
@@ -42,6 +45,7 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const [name, setName] = useState<string | null>(null);
   const [aisle, setAisle] = useState<string | null>(null);
   const [field, setField] = useState<'name' | 'aisle' | 'idea' | null>(null);
+  const [find, setFind] = useState('');
   const [hold, setHold] = useState<Hold | null>(null);
   const [idea, setIdea] = useState<number | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -74,13 +78,17 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   };
 
   const max = Math.max(...priced.map((q) => q.price as number), rivalBar(a) || 0, 1);
-  const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' } : undefined;
+  const picking = field === 'aisle' || (!ai && field == null && aisles.length > 0);
+  const f = find.trim().toLowerCase();
+  const shown = f ? [...aisles.filter((x) => x.toLowerCase().startsWith(f)), ...aisles.filter((x) => !x.toLowerCase().startsWith(f) && x.toLowerCase().includes(f))] : aisles;
+  const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' }
+    : !ai && aisles.length ? { icon: 'lock' as const, label: 'Pick an aisle' } : undefined;
 
   return (
     <Sheet tall label="List it" tile={{ icon: 'box' }} title="List it" sub={sub}
       foot={(
         <ListDock hold={h} onHold={setHold} cost={best ? best.price as number : null} unit={one} from={!!a.sizes && a.sizes.length > 1}>
-          <Slide label={err ? 'Try again' : `List it · ${ruth} sets the markup`} onCommit={list} lock={lock}
+          <Slide label={err ? 'Try again' : 'List it'} onCommit={list} lock={lock}
             state={busy ? 'sending' : !online.value ? 'offline' : 'ready'} sendWord="Listing…" offlineLabel="List it needs signal"
             onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
         </ListDock>
@@ -89,10 +97,18 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
       <div class="ow-s-decide-fields">
         <FieldRow icon="pen" k="Name" v={nm} empty={!nm.trim()} on={() => setField(field === 'name' ? null : 'name')} />
         {field === 'name' && <input class="ow-s-decide-in" aria-label="Name" value={nm} ref={focusFirst} onInput={(e) => setName((e.target as HTMLInputElement).value)} />}
-        <FieldRow icon="pin" k="Aisle" v={ai || 'Pick an aisle'} empty={!ai} on={() => setField(field === 'aisle' ? null : 'aisle')} />
-        {field === 'aisle' && (
+        {picking ? (
+          <label class="ow-s-decide-field">
+            <span class="i"><Icon name="pin" size={18} stroke={2} /></span>
+            <span class="t"><span>Aisle</span>
+              <input class="ow-s-decide-find" aria-label="Find an aisle" placeholder={ai || 'Type the aisle'} value={find} ref={field === 'aisle' ? focusFirst : undefined}
+                onInput={(e) => setFind((e.target as HTMLInputElement).value)} /></span>
+          </label>
+        ) : <FieldRow icon="pin" k="Aisle" v={ai || 'Pick an aisle'} empty={!ai} on={() => { setFind(''); setField('aisle'); }} />}
+        {picking && (
           <div class="ow-s-decide-chips" role="radiogroup" aria-label="Aisle">
-            {aisles.map((x) => <button key={x} type="button" role="radio" aria-checked={x === ai} class={cx(x === ai && 'on')} onClick={() => { setAisle(x); setField(null); }}>{x}</button>)}
+            {shown.map((x) => <button key={x} type="button" role="radio" aria-checked={x === ai} class={cx(x === ai && 'on')} onClick={() => { setAisle(x); setFind(''); setField(null); }}>{x}</button>)}
+            {!shown.length && <span class="none">No aisle like that</span>}
           </div>
         )}
         <div class="ow-s-decide-field last">

@@ -92,8 +92,12 @@
 .ow-s-decide-field > .t > b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-decide-field.empty > .t > b { color: var(--ink-soft); font-weight: 600; }
 .ow-s-decide-in { box-sizing: border-box; width: 100%; height: 48px; margin: 6px 0; padding: 0 12px; border: 2px solid var(--navy); border-radius: 12px; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); }
-.ow-s-decide-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--tile); }
-.ow-s-decide-chips > button { height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--tile); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; }
+.ow-s-decide-chips { display: flex; gap: 6px; padding: 8px 12px; margin: 0 -12px; border-bottom: 1px solid var(--tile); overflow-x: auto; scrollbar-width: none; align-items: center; min-height: 44px; }
+.ow-s-decide-chips::-webkit-scrollbar { display: none; }
+.ow-s-decide-chips > .none { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-s-decide-find { border: none; outline: none; background: none; padding: 0; width: 100%; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); }
+.ow-s-decide-find::placeholder { color: var(--ink-soft); font-weight: 600; }
+.ow-s-decide-chips > button { height: 44px; flex: none; white-space: nowrap; padding: 0 14px; border: none; border-radius: 999px; background: var(--tile); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; }
 .ow-s-decide-chips > button.on { background: var(--navy); color: #FFFFFF; }
 .ow-s-decide-cost { background: #FFFFFF; border-radius: 16px; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px var(--line); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
 .ow-s-decide-cost > .r { display: flex; flex-direction: column; gap: 5px; }
