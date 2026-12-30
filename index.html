@@ -86270,6 +86270,8 @@ function deleteStaff(id){
   // prepared it, and staffName() already renders a departed member
   // gracefully.
   const live = (data.savedQuotes||[]).filter(q=>!q.voided);
+  // Who is going, read before the list loses them: their sign-in ends with them (endStaffLogin).
+  const leaving = (data.staff||[]).find(s=> s.id===id) || null;
   // Not a packed one: the goods are on the floor and the pick is over,
   // so it keeps the name of who packed it -- the record, the same way a
   // delivered order keeps its picker -- and waits for Loaded as before.
@@ -86302,7 +86304,8 @@ function deleteStaff(id){
     : '';
   const msg = (releasing.length
     ? `Delete this staff member? ${releasing.length} order${releasing.length===1?'':'s'} they are working on will go back to the board for someone else. Orders they have already finished keep their name.`
-    : 'Delete this staff member? Orders they have already finished will keep showing their name.') + tripNote + wageNote;
+    : 'Delete this staff member? Orders they have already finished will keep showing their name.') + tripNote + wageNote
+    + (leaving && leaving.userId ? ' Their sign-in to this shop ends too.' : '');
   if(!confirm(msg)) return;
   picking.forEach(q=>{
     q.assignedWorkerId = null;
@@ -86329,6 +86332,28 @@ function deleteStaff(id){
   toast(freed.length
     ? `Staff member deleted — ${freed.join(' and ')} released for reassignment`
     : 'Staff member deleted');
+  if(leaving && leaving.userId && typeof endStaffLogin === 'function') endStaffLogin(leaving);
+}
+/* Deleting a staff member ends their sign-in to this shop (Kevin, 30 Dec 2026). The delete used to take
+   the name off the staff list and leave the membership, so the person could still open their app.
+   Never an owner's or an admin's membership, never your own, never one another staff record still
+   uses, and only this shop's. The database lets an owner or admin remove a membership
+   ("self-leave or admin removes", 0001). Says what happened either way. */
+const STAFF_LOGIN_ROLES = ['staff','sales','buyer','store','manager','accounts','sourcing'];
+async function endStaffLogin(gone){
+  if(!gone || !gone.userId || !currentShopId) return 'none';
+  if(currentUser && gone.userId === currentUser.id) return 'self';
+  if((data.staff||[]).some(s=> s.userId === gone.userId)) return 'shared';
+  try{
+    const { data: ended, error } = await sb.from('shop_members').delete()
+      .eq('shop_id', currentShopId).eq('user_id', gone.userId).in('role', STAFF_LOGIN_ROLES).select('role');
+    if(error) throw error;
+    if(ended && ended.length){ toast('Their sign-in is ended'); return 'ended'; }
+    return 'none';
+  }catch(e){
+    toast('Deleted, but their sign-in is still on. Check your signal and tell Kevin');
+    return 'failed';
+  }
 }
 document.getElementById('ls_refresh').addEventListener('click', loadLoginSessions);
 document.getElementById('st_add_btn').addEventListener('click', ()=>{

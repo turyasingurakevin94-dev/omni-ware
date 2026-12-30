@@ -134,6 +134,8 @@ Consignment (Accounts); Worker view (Store). The sales desk mode went with them:
 Sales app, a yard login to the Store app. The screens are hidden and refused, not yet deleted
 (`RETIRED_TABS` in `index.html`; `test/console-retired-screens.test.js`).
 
+**Deleting a staff member ends their sign-in** (Kevin, 30 Dec 2026): the console's Delete on the Staff screen took the person off the staff list and left their membership, so they could still open their app. It now removes their membership of this shop too (`endStaffLogin` in `index.html`): never an owner's or an admin's, never your own, never one another staff record still uses. No database change: an owner or admin may already remove a membership. `test/staff-delete-ends-login.test.js`.
+
 **Products is back on** (Kevin, 30 Dec 2026): it was switched off with the others, then switched back on so a new shop's starting catalogue can be loaded in bulk at a desk. One item at a time is still the Sourcing app's job.
 
 **Reports only** (review step 8; Kevin, 29 Dec 2026): Order tracking, Invoices, Customers, Debtors, Creditors
