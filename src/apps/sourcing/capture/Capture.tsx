@@ -18,7 +18,7 @@ import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { sellsLike } from '../../../core/sourcing/match.ts';
-import { oneWord, perOf, unitList, unitWord } from '../../../core/sourcing/packing.ts';
+import { oneWord, unitList } from '../../../core/sourcing/packing.ts';
 import { clients, stageOf, STAGE_WORD, WORD } from '../../../core/sourcing/rules.ts';
 import type { Heard } from '../../../core/sourcing/source.ts';
 import type { Ask, Item, SourcingBooks } from '../../../core/sourcing/types.ts';
@@ -35,7 +35,7 @@ import { act, books, now, tap } from '../shell/store.ts';
 import { backThen } from '../parts/back.ts';
 import { FromChip } from '../parts/marks.tsx';
 import { CaptureSheet, Dock, Head, Pick, Tile } from './parts.tsx';
-import { NO_PACKING, PriceFor } from './PriceFor.tsx';
+import { ONE_ROW, rowsNeed, SizeRows, sizesSeen } from './SizeRows.tsx';
 import { askName, itemNamed, likeWhy, openAskFor, soldAsYouType } from './rules.ts';
 import './capture.css';
 
@@ -59,9 +59,8 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const [itemId, setItemId] = useState<string | null>(null);
   const [fresh, setFresh] = useState(false);
   const [picked, setPicked] = useState<Record<string, boolean>>({});
-  const [rival, setRival] = useState('');
   const [shop, setShop] = useState('');
-  const [packing, setPacking] = useState(NO_PACKING);
+  const [rows, setRows] = useState(ONE_ROW), [open, setOpen] = useState(0);
   const [phase, setPhase] = useState<Phase>({ k: 'idle' });
   const field = useRef<HTMLDivElement>(null);
   if (!b) return null;
@@ -82,9 +81,10 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   const close = () => nav.back();
   // A price seen is kept only once it says what it is for: a piece, a kilo, a carton of 24.
   const units = unitList(b.units), known = b.suppliers.find((s) => s.name.trim().toLowerCase() === shop.trim().replace(/\s+/g, ' ').toLowerCase());
-  const priced = saw && (kind === 'new' || kind === 'join') && Number(rival) > 0;
-  const per = priced ? perOf(Number(rival), unitWord(packing.what, units), Number(packing.count), unitWord(packing.inside, units)) : null;
-  const asksPacking = priced && !per ? (packing.what.trim() ? `1 ${oneWord(packing.what)} of what?` : 'Price for 1 what?') : null;
+  const theirs = saw && (kind === 'new' || kind === 'join');
+  const seen = theirs ? sizesSeen(rows, units) : [], sized = seen.length > 1 || (seen.length === 1 && !!seen[0].size);
+  const per = !sized && seen[0] ? seen[0].per : null;
+  const asksPacking = theirs ? rowsNeed(seen) : null;
 
   const edit = (v: string) => { setWords(v); setFresh(false); setItemId(null); if (phase.k === 'error') setPhase({ k: 'idle' }); };
   const listen = () => {
@@ -100,13 +100,13 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
   };
   const start = async (): Promise<void> => {
     const h: Heard = {
-      words: join ? join.name : name, qty: null, unit: per && per.unit !== 'Pcs' ? per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
-      rival: per ? per.price : null, rivalPer: per, shop: saw ? (known ? known.name : shop.trim().replace(/\s+/g, ' ')) : '', suppliers: join ? [] : chosen, join: join ? join.id : null,
+      words: join ? join.name : name, qty: null, unit: seen[0] && seen[0].per && seen[0].per.unit !== 'Pcs' ? seen[0].per.unit : '', how, customerId: client ? client.id : null, client: client ? client.name : null,
+      rival: per ? per.price : null, rivalPer: per, sizes: sized ? seen.map((x) => ({ size: x.size, per: x.per })) : undefined, shop: saw ? (known ? known.name : shop.trim().replace(/\s+/g, ' ')) : '', suppliers: join || shop.trim() ? [] : chosen, join: join ? join.id : null,
     };
     setPhase({ k: 'sending' });
     try {
       const r = await act('capture', h);
-      setPhase({ k: 'done', kept: r.kept, joined: join, name, chosen });
+      setPhase({ k: 'done', kept: r.kept, joined: join, name, chosen: shop.trim() ? [] : chosen });
     } catch (e) {
       setPhase({ k: 'error', why: String((e as Error).message || e) });
     }
@@ -137,12 +137,11 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
       onClick={() => { if (phase.k === 'error') setPhase({ k: 'idle' }); setChoosing(true); }}><Icon name="back" size={20} stroke={2} /></button>
   );
   const dockWords = kind === 'none' ? 'Nothing typed yet' : kind === 'item' ? 'We sell it · Sales takes it from here'
-    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, 'new', per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', shop.trim() && saw && !known ? 'new supplier' : '', like.length ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
+    : kind === 'join' ? `${(join as Ask).name} · ${STAGE_WORD[stageOf(join as Ask)]}` : [name, 'new', seen.length > 1 ? counted(seen.length, 'size') : seen[0] && seen[0].size, per && per.forPack ? `${fig(per.price)} a ${oneWord(per.unit)}` : '', shop.trim() && saw && !known ? 'new supplier' : '', like.length && !shop.trim() ? counted(chosen.length, 'supplier') : ''].filter(Boolean).join(' · ');
   const move = kind === 'none' ? { label: saw ? 'Type what you saw' : 'Type what you heard', icon: null, on: () => undefined }
     : asksPacking ? { label: asksPacking, icon: null, on: () => undefined }
     : kind === 'item' ? { label: phase.k === 'error' ? WORD.retry : WORD.sendToSales, icon: 'arrow-right' as const, on: sendToSales }
     : { label: phase.k === 'error' ? WORD.retry : kind === 'join' ? WORD.askFor : WORD.startAsk, icon: 'plus' as const, on: start };
-  const theirs = saw && (kind === 'new' || kind === 'join');
   const dock = (
     <Dock words={dockWords}>
       <Button kind="white" class="ow-s-capture-btn" icon={phase.k === 'error' || !move.icon ? undefined : move.icon}
@@ -206,19 +205,12 @@ export function CaptureView(p: { params: Params }): JSX.Element | null {
           <datalist id="ow-s-shops">{b.suppliers.map((x) => <option key={x.id} value={x.name} />)}</datalist>
         </label>
       )}
-      {theirs && (
-        <label class="ow-s-capture-price">
-          <Icon name="tag" size={20} stroke={2} />
-          <input inputMode="numeric" placeholder="Their price · optional" aria-label="Their price, optional" value={rival ? fig(Number(rival)) : ''}
-            onInput={(e) => setRival((e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 10))} />
-          <span class="mono">UGX</span>
-        </label>
-      )}
-      {priced && <PriceFor units={units} value={packing} on={setPacking} />}
+      {theirs && <SizeRows rows={rows} active={open} units={units} on={(r, i) => { setRows(r); setOpen(i); }} />}
       {kind === 'new' && (
         <>
-          {like.length > 0 && <Head title="Who sells like it" n={like.length} />}
-          {like.map((sid) => {
+          {/* The shop named, he knows who sells it. */}
+          {!shop.trim() && like.length > 0 && <Head title="Who sells like it" n={like.length} />}
+          {!shop.trim() && like.map((sid) => {
             const s = b.suppliers.find((x) => x.id === sid);
             if (!s) return null;
             const on = chosen.includes(sid);

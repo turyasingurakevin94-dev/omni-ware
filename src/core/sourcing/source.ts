@@ -17,6 +17,7 @@
 import type { Session, UGX } from '../types.ts';
 import type { DayMove } from './moves.ts';
 import type { RivalPrice } from './packing.ts';
+import type { SizeSeen } from './sizes.ts';
 import type { SourcingBooks } from './types.ts';
 
 /** A supplier's answer to one ask: their price for a unit, and the packing. */
@@ -40,6 +41,8 @@ export interface Heard {
   rivalPer?: RivalPrice | null;
   /** The shop it was seen at: a supplier, added when new; the price is then theirs, not a rival's (Kevin, 30 Dec 2026). */
   shop?: string;
+  /** The sizes seen, each with its own price: `rival` and `rivalPer` are then empty (sizes.ts). */
+  sizes?: SizeSeen[];
   /** Suppliers to put on it (who sells like it). */
   suppliers: string[];
   /** The open ask Moses chose to join; null: a new ask, he said "Not this"; left out: the words decide (sameAsk). */

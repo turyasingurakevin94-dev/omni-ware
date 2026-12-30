@@ -4,7 +4,7 @@ const path = require('path'), os = require('os'), fs = require('fs'), assert = r
 const esbuild = require('esbuild');
 (async () => {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'pack-')), 'x.cjs');
-  await esbuild.build({ stdin: { contents: "export * from './src/core/sourcing/packing.ts'; export { capture } from './src/core/sourcing/supabase/write.ts';", resolveDir: path.join(__dirname, '..'), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
+  await esbuild.build({ stdin: { contents: "export * from './src/core/sourcing/packing.ts'; export { capture, list, pricesIn } from './src/core/sourcing/supabase/write.ts'; export { booksOf, askOf } from './src/core/sourcing/supabase/rows.ts'; export * from './src/core/sourcing/sizes.ts';", resolveDir: path.join(__dirname, '..'), loader: 'ts' }, bundle: true, platform: 'node', format: 'cjs', outfile: out, logLevel: 'error' });
   const m = require(out);
   assert.deepStrictEqual(m.perOf(60000, 'Ctn', 24, 'Pcs'), { price: 2500, unit: 'Pcs', packUnit: 'Ctn', packQty: 24, forPack: true, said: 60000 });
   assert.strictEqual(m.perOf(60000, 'Pcs', 24, 'Pcs'), null);
@@ -33,5 +33,44 @@ const esbuild = require('esbuild');
   // The shop with no price: on the ask, still to be asked.
   await m.capture(sb, { shopId: 's', userId: 'u' }, raw, { asks: [] }, heard({ shop: 'Mukwano Hardware', rival: null, rivalPer: null }), Date.now(), 'S7');
   assert(row.status === 'asked' && row.candidates.some((c) => c.supplierId === 'S7' && !c.quotedAt && !c.askedAt));
+
+  /* Sizes: each keeps its own price and packing, from what was seen to the price list. A small shop in memory, tables as the books have them. */
+  const T = { sourcing_leads: [], products: [], prices: [], decision_log: [] };
+  const q1 = (t) => {
+    let rows = T[t] = T[t] || [], act = null; const f = [];
+    const hit = () => rows.filter((r) => f.every(([k, v]) => String(r[k]) === String(v)));
+    const o = {
+      select: () => o, eq: (k, v) => { f.push([k, v]); return o; }, order: () => o, limit: () => o,
+      insert: (r) => { act = () => { [].concat(r).forEach((x) => rows.push(structuredClone(x))); return null; }; return o; },
+      update: (r) => { act = () => { hit().forEach((x) => Object.assign(x, structuredClone(r))); return null; }; return o; },
+      upsert: (r) => { act = () => { const had = rows.find((x) => x.id === r.id); if (had) Object.assign(had, r); else rows.push(structuredClone(r)); return null; }; return o; },
+      maybeSingle: () => Promise.resolve({ data: structuredClone(hit()[0] || null), error: null }),
+      then: (a, b) => Promise.resolve({ data: act ? act() : structuredClone(hit()), error: null }).then(a, b),
+    };
+    return o;
+  };
+  let n = 0;
+  const db = { from: q1, rpc: (name) => Promise.resolve({ data: name === 'next_entity_id' ? 'P00' + ++n : { 'row:price': ++n }, error: null }) };
+  const S = { shopId: 's', userId: 'u', name: 'Moses' };
+  const R = { suppliers: [{ id: 'S7', name: 'Roto Industry' }, { id: 'S8', name: 'Kiseka' }], products: T.products, prices: T.prices, team: [], agents: [] }, B = { asks: [], items: [], prices: [], names: [], suppliers: [], team: [] };
+  const seen = [{ size: '5M', per: m.perOf(330000, 'Ctn', 20, 'Dozen') }, { size: ' 7.5m ', per: m.perOf(400000, 'Ctn', 20, 'Dozen') }, { size: '10M', per: m.perOf(420000, 'Ctn', 12, 'Dozen') }];
+  const id = await m.capture(db, S, R, B, heard({ words: 'Tape measure', rival: null, rivalPer: null, sizes: seen, suppliers: [], shop: 'Roto Industry' }), Date.now(), 'S7');
+  const lead = () => T.sourcing_leads.find((l) => l.id === id), read = () => m.askOf(R, lead(), B);
+  assert.deepStrictEqual(lead().variant_attrs, [{ name: 'Size', values: ['5M', '7.5m', '10M'] }]);
+  assert.deepStrictEqual([lead().status, read().sizes, read().quotes[0].price], ['priced', ['5M', '7.5m', '10M'], 16500]);
+  // Seen again elsewhere: one of the sizes and a new one. Places never move; the size nobody gave there stays empty.
+  B.asks = [read()];
+  await m.capture(db, S, R, B, heard({ words: 'Tape measure', rival: null, rivalPer: null, join: id, sizes: [{ size: '7.5M', per: m.perOf(19000, 'Dozen', 0, '') }, { size: '3M', per: m.perOf(9000, 'Dozen', 0, '') }], shop: 'Kiseka' }), Date.now(), 'S8');
+  assert.deepStrictEqual(read().sizes, ['5M', '7.5m', '10M', '3M']);
+  assert.deepStrictEqual(m.sizeCosts(read()).map((x) => [x.size, x.best.supplierId, x.best.price]), [['5M', 'S7', 16500], ['7.5m', 'S8', 19000], ['10M', 'S7', 35000], ['3M', 'S8', 9000]]);
+  B.asks = [read()];
+  await m.list(db, S, R, B, id, { name: 'Tape measure', aisle: 'Tools', hold: 'stock', idea: null }, Date.now());
+  const p = T.products[0];
+  assert.deepStrictEqual([p.type, p.variant_attributes, p.variants.map((v) => v.combo.Size), p.variants[1].sku], ['variable', [{ name: 'Size', values: ['5M', '7.5m', '10M', '3M'] }], ['5M', '7.5m', '10M', '3M'], '7.5M']);
+  assert.deepStrictEqual(T.prices.map((r) => [r.supplier_id, r.variant_idx, r.wholesale, r.retail, r.unit, r.pack_unit, r.pack_qty]), [
+    ['S7', '0', 16500, null, 'Dozen', 'Ctn', 20], ['S7', '1', 20000, null, 'Dozen', 'Ctn', 20], ['S7', '2', 35000, null, 'Dozen', 'Ctn', 12],
+    ['S8', '1', null, 19000, 'Dozen', '', 0], ['S8', '3', null, 9000, 'Dozen', '', 0]]);
+  assert.strictEqual(new Set(T.prices.map((r) => r.id)).size, 5);
+  assert.deepStrictEqual([m.kindOf(['Black', 'Dark grey']), m.kindOf(['Black', '5M']), m.twice(['5M', '5m']), m.twice(['5M', '7M'])], ['Colour', 'Size', '5m', null]);
   console.log('All sourcing packing checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

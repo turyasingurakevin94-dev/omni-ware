@@ -116,7 +116,7 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
         <Lead icon="scales" tone="decide" />
         <div class="ow-s-today-decide-t">
           <button type="button" class="ow-s-today-row-name" onClick={() => nav.push('today/stage', { stage: stageOf(a), ask: a.id })}>{a.name}</button>
-          {p.drop ? <Mono>{a.seen ? `seen at ${a.seenShop || 'a shop'} · ${weekday(a.createdAt)}` : '0 clients'}</Mono>
+          {p.drop ? <Mono>{`${a.seen ? `seen at ${a.seenShop || 'a shop'} · ${weekday(a.createdAt)}` : '0 clients'}${a.sizes && a.sizes.length ? ` · ${a.sizes.length > 1 ? `${a.sizes.length} sizes` : a.sizes[0]}` : ''}`}</Mono>
             : <span class="ow-s-today-decide-chips">{froms(a)}{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
             {bars.map((q) => (

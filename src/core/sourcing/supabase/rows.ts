@@ -47,6 +47,20 @@ function candPrice(c: Row): number | null {
   return p > 0 ? p : null;
 }
 
+/** The sizes a lead comes in: its one list, or none (two lists crossed are the console's to work on: shown as their crossings). */
+export function sizesOf(l: Row): string[] {
+  const attrs = (Array.isArray(l.variant_attrs) ? l.variant_attrs : []).map((a: Row) => (Array.isArray(a && a.values) ? a.values.map((v: unknown) => String(v).trim()).filter(Boolean) : [])).filter((v: string[]) => v.length);
+  return attrs.reduce((all: string[], vals: string[]) => (all.length ? all.flatMap((x) => vals.map((v) => `${x} / ${v}`)) : vals), []);
+}
+/** What a supplier charges for each size, by place. */
+function sizeQuotes(c: Row, n: number): NonNullable<Quote['sizes']> {
+  return Array.from({ length: n }, (_x, i) => {
+    const t = Array.isArray(c.variantOverrides) && Array.isArray(c.variantOverrides[i]) ? c.variantOverrides[i].map((x: Row) => Number(x && x.price) || 0).filter((p: number) => p > 0) : [];
+    const pk = (Array.isArray(c.packOverrides) && c.packOverrides[i]) || c;
+    return t.length ? { price: t[0], unit: String(pk.unit || c.unit || 'pc'), packUnit: String(pk.packUnit || ''), packQty: Number(pk.packQty) || 0 } : null;
+  });
+}
+
 const stockKey = (pid: string, vi: unknown): string => (vi == null || vi === '' ? pid : `${pid}::${vi}`);
 
 /**
@@ -96,11 +110,12 @@ function askerOf(raw: Raw, r: Row): Asker {
 /** 0139:321: the request a client-waits line makes says "The client waits for it". */
 const waitsNote = (r: Row): boolean => /client waits/i.test(String(r.note || ''));
 
-function quoteOf(c: Row): Quote | null {
+function quoteOf(c: Row, n: number): Quote | null {
   if (!c.supplierId) return null;   // a supplier typed by name only (not on file): shown nowhere until listed
+  const sizes = n ? sizeQuotes(c, n) : [], low = sizes.filter((x): x is NonNullable<typeof x> => !!x).sort((x, y) => x.price - y.price)[0];
   return {
-    supplierId: String(c.supplierId), askedAt: ms(c.askedAt) || null, price: candPrice(c), unit: String(c.unit || 'pc'),
-    packUnit: String(c.packUnit || ''), packQty: Number(c.packQty) || 0, answeredAt: ms(c.quotedAt) || null, no: !!c.noStock,
+    supplierId: String(c.supplierId), askedAt: ms(c.askedAt) || null, price: low ? low.price : candPrice(c), unit: String((low || c).unit || 'pc'),
+    packUnit: String((low || c).packUnit || ''), packQty: Number((low || c).packQty) || 0, answeredAt: ms(c.quotedAt) || null, no: !!c.noStock, ...(low ? { sizes } : {}),
   };
 }
 
@@ -114,13 +129,13 @@ export function askOf(raw: Raw, l: Row, b: SourcingBooks): Ask | null {
   const waits = requests.find((r) => String(r.source) === 'dropped' && waitsNote(r));
   const status = ['asked', 'looking', 'sourced', 'priced', 'listed'].includes(l.status) ? l.status : 'asked';
   const product = l.product_id ? raw.products.find((p) => String(p.id) === String(l.product_id)) : null;
-  const name = clean(l.name);
+  const name = clean(l.name), sizes = sizesOf(l);
   return {
     id: String(l.id), name, qty: requests.reduce((s, r) => s + (Number(r.qty) || 0), 0) || null, unit: String((requests[0] && requests[0].unit) || ''),
     status, createdAt: ms(l.created_at), stageAt: num(l.stage_entered_at) || ms(l.created_at), listedAt: ms(l.graduated_at) || null,
     dropped: l.voided ? { at: ms(l.dropped_at), reason: String(l.dropped_reason || '') } : null,
     productId: l.product_id ? String(l.product_id) : null, image: l.image ? String(l.image) : null,
-    askers: requests.map((r) => askerOf(raw, r)), quotes: cands.filter((c) => c && !c.kind).map(quoteOf).filter((q): q is Quote => !!q),
+    askers: requests.map((r) => askerOf(raw, r)), sizes, quotes: cands.filter((c) => c && !c.kind).map((c) => quoteOf(c, sizes.length)).filter((q): q is Quote => !!q),
     like: sellsLike(name, b, meta.aisle ? String(meta.aisle) : null),
     clientWaits: waits ? { by: waits.droppedBy ? String(waits.droppedBy) : null, orderId: num(waits.orderId), client: waits.customerName ? String(waits.customerName) : null, at: ms(waits.at) } : null,
     rival: rivals.length ? Number(rivals[0].price) : null, rivalUnit: rivals.length ? String(rivals[0].unit || '') : '',
@@ -148,6 +163,12 @@ function confirmer(raw: Raw, by: string, via: string): { by: string; name: strin
   return { by, name: m ? m.name : '', phone: via === 'phone' };
 }
 
+/** A listed item's size as the shop calls it ("7.5M"), else its number. */
+function sizeName(raw: Raw, pid: string, vi: number): string {
+  const p = raw.products.find((x) => String(x.id) === pid), v = p && Array.isArray(p.variants) ? p.variants[vi] : null;
+  return (v && v.combo ? Object.values(v.combo).map(String).filter(Boolean).join(' / ') : '') || String(vi + 1);
+}
+
 /** The books, shaped. Asks last: who sells like it reads the items and prices. */
 export function booksOf(raw: Raw): SourcingBooks {
   const keys = demand(raw), today = dayOf(raw.now);
@@ -160,7 +181,7 @@ export function booksOf(raw: Raw): SourcingBooks {
     const pid = String(r.product_id), p = byId.get(pid), t = tiersOf(r), line = confirms.find((x) => String(x.ref.id) === String(r.id));
     const vi = r.variant_idx == null || r.variant_idx === '' ? null : Number(r.variant_idx);
     return {
-      id: String(r.id), productId: pid, item: p ? p.name + (vi != null ? ` · ${vi + 1}` : '') : pid, supplierId: String(r.supplier_id), cost: t.length ? t[0].price : 0,
+      id: String(r.id), productId: pid, item: p ? p.name + (vi != null ? ` · ${sizeName(raw, pid, vi)}` : '') : pid, supplierId: String(r.supplier_id), cost: t.length ? t[0].price : 0,
       unit: String(r.unit || 'pc'), day: r.date ? String(r.date).slice(0, 10) : null, source: String(r.price_source || ''), inDemand: keys.has(stockKey(pid, r.variant_idx)),
       bySupplier: String(r.date || '').slice(0, 10) === today && r.confirmed_via === 'supplier' && !r.confirmed_by,
       confirmedBy: line ? { by: line.by ? String(line.by) : null, name: String(line.by_name || ''), phone: !!(line.after && line.after.how === 'phone') || line.role === 'buyer' }

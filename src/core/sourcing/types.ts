@@ -64,6 +64,8 @@ export interface Quote {
   answeredAt: Ms | null;
   /** They do not have it (candidates[].noStock). */
   no: boolean;
+  /** Their price for each of the ask's sizes, by place (sizes.ts); null: none given. `price` is then the lowest. */
+  sizes?: ({ price: UGX; unit: string; packUnit: string; packQty: number } | null)[];
 }
 
 /** A request to Sourcing: an **Ask** on screen (sourcing_leads, or an agent's stock ask not taken yet). */
@@ -87,6 +89,8 @@ export interface Ask {
   /** A photo (image): a link into product-images. */
   image: string | null;
   askers: Asker[];
+  /** Its sizes, or colours (variant_attrs), when it comes in more than one kind. */
+  sizes?: string[];
   quotes: Quote[];
   /** Suppliers who sell it or something like it, best first (match.ts sellsLike), for the Ask pill. */
   like: string[];
