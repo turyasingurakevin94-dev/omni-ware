@@ -13,6 +13,8 @@
 .ow-s-decide-call { color: var(--navy); text-decoration: none; }
 .ow-s-decide-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }
 .ow-s-decide-body > .ow-notice { margin: 0 -16px; flex: none; }
+/* In a column the search's own flex: 1 is its height, and squashes it (Who to ask). */
+.ow-s-decide-body > .ow-search.light { flex: none; }
 .ow-s-decide-foot { flex: none; }
 .ow-s-decide-navy { background: var(--navy); color: #FFFFFF; border-radius: 26px 26px 0 0; padding: 14px 16px calc(18px + var(--app-bottom, 0px)); display: flex; flex-direction: column; gap: 10px; }
 .ow-s-decide-navy.dock { gap: 12px; }
