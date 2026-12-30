@@ -4,6 +4,8 @@
  * ?demo&parts=main|main2 the parts gallery (src/ui/README.md).
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { AUTH_KEY } from '../../core/env.ts';
 import '../../ui/tokens.css';
 import './app.css';
 import { watchKeyboard } from '../../ui/keyboard.ts';
@@ -22,6 +24,8 @@ if (parts) {
   document.head.appendChild(el);
 } else {
   render(<App />, document.getElementById('app') as HTMLElement);
+  // An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+  mountFirstPassword(AUTH_KEY, 'Sales');
   // Inside the phone app: Back, the bars and the live update (shell/native.ts). Nothing in a browser.
   startNative();
   // The keyboard up for a field above a dock: the dock sits at the end of the page (src/ui/keyboard.ts).

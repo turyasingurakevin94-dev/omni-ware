@@ -5,6 +5,8 @@
  * (src/core/manager/demo).
  */
 import { render } from 'preact';
+import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
+import { MANAGER_AUTH_KEY } from '../../core/manager/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/manager.css';
@@ -18,6 +20,10 @@ import { libReady } from '../../core/supabase/client.ts';
 import { managerSupabase } from '../../core/manager/supabase.ts';
 
 render(<App />, document.getElementById('app') as HTMLElement);
+
+// An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
+
+mountFirstPassword(MANAGER_AUTH_KEY, 'Manager');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
