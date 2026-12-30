@@ -23,6 +23,7 @@ import { isSheet, nav } from '../shell/nav.ts';
 import { day, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
 import { AskOnToday, useTrying } from './AskOnToday.tsx';
 import { Chev, Ended, GoesBackCard, GoneLine, Leaf, NoneRow, NotTodayCard, Ring, Rows } from './bits.tsx';
+import { perUnit } from '../prices/rules.ts';
 import { PickupFoot } from './PickupFoot.tsx';
 import { goesBack, notNeeded, notToday, shownReady, stageOf } from './rules.ts';
 import './today.css';
@@ -70,7 +71,7 @@ function WaitRow(p: { w: Waiting; d: SupplierDay }): JSX.Element {
     <button type="button" class="ow-u-today-wait" onClick={to}>
       <Tile icon={about ? 'warning' : itemIcon(w.item)} tone="blue" size={44} />
       <span class="w"><b>{w.item ? w.item.name : WORD[w.kind]}</b><span><WithWho who={[w.with]} /></span></span>
-      {(w.item || w.price != null) && <span class="fig"><small>{w.from ? `From ${w.from}` : WORD[w.kind]}</small>{w.price != null && <span>{!!w.was && <Struck v={w.was} />}<b class="mono">{money(w.price)}</b></span>}</span>}
+      {(w.item || w.price != null) && <span class="fig"><small>{w.from ? `From ${w.from}` : WORD[w.kind]}</small>{w.price != null && <span>{!!w.was && <Struck v={w.was} />}<b class="mono">{money(w.price)}</b>{w.kind === 'item' && w.item && perUnit(w.item.unit) && <i>{perUnit(w.item.unit)}</i>}</span>}</span>}
       <Chev />
     </button>
   );

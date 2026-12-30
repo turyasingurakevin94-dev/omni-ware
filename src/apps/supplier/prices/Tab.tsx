@@ -38,6 +38,9 @@ function PricesAsked(p: { day: SupplierDay; ask: PriceAsk }): JSX.Element {
   );
 }
 
+/** What was asked, beside the name: the sizes it comes in, else how many. Nothing when the shop said neither (Kevin, 30 Dec 2026: a bare "0"). */
+const asked = (a: ItemAsk): string => (a.sizes && a.sizes.length > 1 ? `${a.sizes.length} sizes` : a.qty > 0 ? `${a.qty} ${a.item.unit}`.trim() : '');
+
 function ItemsAsked(p: { list: ItemAsk[] }): JSX.Element | null {
   const l = p.list;
   if (!l.length) return null;
@@ -45,7 +48,7 @@ function ItemsAsked(p: { list: ItemAsk[] }): JSX.Element | null {
   const first = l.reduce((a, b) => (a.at < b.at ? a : b));
   return (
     <AskCard head={<AskHead who={first.by} title={askTitle(first.by)} sub={askSub(first.by, l.length, 'item')} mins={minsSince(first.at, now.value)} />}>
-      {l.map((a) => <Line key={a.ref} item={a.item} word="" words={['Price', 'Out']} fig={`${a.qty} ${a.item.unit}`} onOpen={() => nav.push('prices/item', { ref: a.ref })} onPick={(out) => nav.push('prices/item', { ref: a.ref, out })} />)}
+      {l.map((a) => <Line key={a.ref} item={a.item} word="" words={['Price', 'Out']} fig={asked(a)} onOpen={() => nav.push('prices/item', { ref: a.ref })} onPick={(out) => nav.push('prices/item', { ref: a.ref, out })} />)}
     </AskCard>
   );
 }

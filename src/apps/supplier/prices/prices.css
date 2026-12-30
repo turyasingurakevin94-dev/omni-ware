@@ -14,7 +14,7 @@
 .ow-u-prices-row { padding: 7px 10px; display: flex; flex-direction: column; } .ow-u-prices-row + .ow-u-prices-row { border-top: 1px solid var(--line); } .ow-u-prices-row.saved { background: var(--good-soft); }
 .ow-u-prices-row > p { margin: 0; padding: 1px 0 3px 48px; display: flex; align-items: center; gap: 5px; font-size: 13px; } .ow-u-prices-row > p b { font-weight: 700; color: var(--good); } .ow-u-prices-row > p .mono { font-weight: 500; color: var(--ink-soft); }
 .ow-u-prices-was { display: inline-flex; align-items: baseline; gap: 5px; } .ow-u-prices-was + svg { margin-left: 0; }
-.su-line .fig small.ow-u-prices-unit { font-family: var(--font, inherit); font-size: 13px; letter-spacing: 0; }
+:is(.su-line .fig, .ow-u-prices-went .mono) small.ow-u-prices-unit { font-family: var(--font, inherit); font-size: 13px; letter-spacing: 0; }
 .ow-u-prices-no { min-height: 50px; display: flex; align-items: center; gap: 8px; } .ow-u-prices-no > span:not(.su-tile) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .ow-u-prices-no b { font-size: 15px; font-weight: 700; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-u-prices-no small { font-size: 13px; font-weight: 700; color: var(--bad); }
 .ow-u-prices-row .again { margin: 8px 0 4px; }
 .ow-u-prices-offer { width: 100%; }
