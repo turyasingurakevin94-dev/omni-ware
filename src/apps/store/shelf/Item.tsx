@@ -11,7 +11,7 @@
  */
 import { orderFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
-import { orderNo, unitsOf } from '../../../core/names.ts';
+import { orderNo, unitsOf, firstWord } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { recountOf } from '../../../core/store/counts.ts';
 import { aislesOf, dueNow, lastDecided, letterOf, lookOf, moved, onShelf, packedFor } from '../../../core/store/shelf.ts';
@@ -94,12 +94,12 @@ export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
   const joseph = b.people.find((x) => x.role === 'owner'), grace = person(b, 'sales', 'Sales'), denis = person(b, 'buyer', 'Buyer');
   return (
     <ItemSheet back={back} backLabel={backTo.value} head={head}>
-      {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${unitsOf(n.line.counted, it.unit)}`} /></>} />}
-      {n && n.kind === 'off' && <Banner tone="good" who={ruth} title={`${ruth.name.split(' ')[0]} wrote off ${n.r.qty} ${unitsOf(n.r.qty, it.unit)} · ${n.r.note || n.r.why}`} sub={<>just now · the shelf moved <Nums text={`${shelf + n.r.qty} → ${shelf}`} /></>} />}
-      {n && n.kind === 'kept' && <Banner tone="info" who={ruth} title={`${ruth.name.split(' ')[0]} kept the ${n.r.qty} on the shelf`} sub={<>just now · the shelf stays <Nums text={String(shelf)} /> · put them back</>} />}
+      {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${firstWord(ruth.name)} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${unitsOf(n.line.counted, it.unit)}`} /></>} />}
+      {n && n.kind === 'off' && <Banner tone="good" who={ruth} title={`${firstWord(ruth.name)} wrote off ${n.r.qty} ${unitsOf(n.r.qty, it.unit)} · ${n.r.note || n.r.why}`} sub={<>just now · the shelf moved <Nums text={`${shelf + n.r.qty} → ${shelf}`} /></>} />}
+      {n && n.kind === 'kept' && <Banner tone="info" who={ruth} title={`${firstWord(ruth.name)} kept the ${n.r.qty} on the shelf`} sub={<>just now · the shelf stays <Nums text={String(shelf)} /> · put them back</>} />}
       {n && n.kind === 'ask' && (
         <>
-          <Banner tone="info" who={denis} title={`${denis.name.split(' ')[0]}: ${String(n.a.payload.answer || 'On the restock list')}`} sub={<>just now · your ask of <Nums text={clock(n.a.createdAt)} /> · about {`${n.a.payload.qty} ${unitsOf(n.a.payload.qty, String(n.a.payload.unit || ''))}`}</>} />
+          <Banner tone="info" who={denis} title={`${firstWord(denis.name)}: ${String(n.a.payload.answer || 'On the restock list')}`} sub={<>just now · your ask of <Nums text={clock(n.a.createdAt)} /> · about {`${n.a.payload.qty} ${unitsOf(n.a.payload.qty, String(n.a.payload.unit || ''))}`}</>} />
           <div class="sh-info"><span aria-hidden="true"><Icon name="truck" size={20} stroke={1.9} /></span><span><span>You check it in when it's back at the yard</span><span>the trip after this one · Coming in shows it</span></span></div>
         </>
       )}
@@ -132,8 +132,8 @@ export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
       )}
       <div class="sh-gap2" />
       <GroupHead dot="#5F6980" title="What moved" meta="4 weeks" />
-      <Moved rows={moved(b, it.key, at)} now={at} ruth={ruth.name.split(' ')[0]} max={n && n.kind === 'ask' ? 3 : 4} />
-      {n && n.kind === 'count' && joseph && <div class="sh-line"><Avatar initials={joseph.initials} tint={joseph.tint} size={22} font={11} />{`${joseph.name.split(' ')[0]} sees it in the log`}</div>}
+      <Moved rows={moved(b, it.key, at)} now={at} ruth={firstWord(ruth.name)} max={n && n.kind === 'ask' ? 3 : 4} />
+      {n && n.kind === 'count' && joseph && <div class="sh-line"><Avatar initials={joseph.initials} tint={joseph.tint} size={22} font={11} />{`${firstWord(joseph.name)} sees it in the log`}</div>}
       {n && n.kind === 'count' && aisle && rest > 0 && (
         <Tap on={() => nav.push('shelf/count', { aisle: aisle.name })} class="sh-rest" label={`Rest of aisle ${aisle.letter}: count`}>
           <span aria-hidden="true"><Icon name="clock" size={18} stroke={2} /></span>

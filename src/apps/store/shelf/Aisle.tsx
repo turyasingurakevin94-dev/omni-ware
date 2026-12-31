@@ -6,7 +6,7 @@
  *                the shelf labels; Scan · Count aisle A
  *   no aisle     the items without a letter yet (or the ghost of one), the last given an aisle, Scan a label
  */
-import { plural } from '../../../core/names.ts';
+import { plural, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock, weekday } from '../../../core/time.ts';
@@ -82,7 +82,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
         {last && who && (
           <div class="sh-al-who">
             <span><Avatar initials={who.initials} tint={who.tint} size={26} font={11} /><Avatar initials={ruth.initials} tint={ruth.tint} size={26} font={11} /></span>
-            <span>{`${who.name.split(' ')[0]} counted ${daysSince(last.createdAt, at) === 0 ? 'today' : weekday(last.createdAt)} · ${ruth.name.split(' ')[0]} accepted `}<span class="mono">{clock(last.decidedAt as number)}</span></span>
+            <span>{`${firstWord(who.name)} counted ${daysSince(last.createdAt, at) === 0 ? 'today' : weekday(last.createdAt)} · ${firstWord(ruth.name)} accepted `}<span class="mono">{clock(last.decidedAt as number)}</span></span>
           </div>
         )}
       </div>
@@ -122,7 +122,7 @@ function NoAisle(p: { b: YardBooks }): JSX.Element {
       <span aria-hidden="true" class="sh-grab" />
       <div class="sh-head-row">
         <span aria-hidden="true" class="sh-al-q"><b class="mono">?</b></span>
-        <div class="sh-head-t"><span class="sh-al-t">No aisle yet</span><span><span class="mono">{waiting.length}</span>{` ${plural(waiting.length, 'item')} · ${moses.name.split(' ')[0]} gives each an aisle`}</span></div>
+        <div class="sh-head-t"><span class="sh-al-t">No aisle yet</span><span><span class="mono">{waiting.length}</span>{` ${plural(waiting.length, 'item')} · ${firstWord(moses.name)} gives each an aisle`}</span></div>
         <button type="button" class="sh-x" aria-label="Close" onClick={() => nav.to('shelf')}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
     </div>
@@ -144,7 +144,7 @@ function NoAisle(p: { b: YardBooks }): JSX.Element {
       {given && (
         <div class="sh-al-given">
           <span role="img" aria-label="Done"><Icon name="check" size={15} stroke={3} /></span>
-          <span><span>{given.name}</span><span>{`${moses.name.split(' ')[0]} gave it aisle ${letterOf(b, given.category)} · `}<span class="mono">{clock(given.listedAt as number)}</span></span></span>
+          <span><span>{given.name}</span><span>{`${firstWord(moses.name)} gave it aisle ${letterOf(b, given.category)} · `}<span class="mono">{clock(given.listedAt as number)}</span></span></span>
           <span class="mono" style={{ background: AISLE[aisleKey(given.category || '')].soft, color: AISLE[aisleKey(given.category || '')].ink }}>{letterOf(b, given.category)}</span>
         </div>
       )}

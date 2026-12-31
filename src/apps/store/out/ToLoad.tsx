@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock, dayOf, daysApart } from '../../../core/time.ts';
-import { orderNo, plural } from '../../../core/names.ts';
+import { orderNo, plural, firstWord } from '../../../core/names.ts';
 import { directions, driverOf, driversOf, runHeld, trucks, type Direction } from '../../../core/store/load.ts';
 import { onTheRoad } from '../../../core/store/door.ts';
 import { counts, moneyHeld, ordersAt, destinationOf } from '../../../core/store/yard.ts';
@@ -144,7 +144,7 @@ export function ToLoad(): JSX.Element {
     <SheetDock hint={held ? { icon: 'bell', text: 'Opens when paid', iconTone: 'mint' } : null}>
       {held
         ? <Slide label="Nothing can leave yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Nothing can leave yet' }} />
-        : <Slide label={`Slide to send ${driver ? driver.name.split(' ')[0] : 'the truck'} · ${first.drops.length} ${plural(first.drops.length, 'drop')}`}
+        : <Slide label={`Slide to send ${driver ? firstWord(driver.name) : 'the truck'} · ${first.drops.length} ${plural(first.drops.length, 'drop')}`}
           onCommit={() => { nav.push('out/run', { dir: first.key, go: true, ...(driver ? { driver: driver.id } : {}) }); }} />}
     </SheetDock>
   );

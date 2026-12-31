@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { orderNo, phone9, shutFor } from '../../../core/names.ts';
+import { orderNo, phone9, shutFor, firstWord } from '../../../core/names.ts';
 import { replyWindow, weekday, clock } from '../../../core/time.ts';
 import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
@@ -58,7 +58,7 @@ function TellSheet(p: { id: number }): JSX.Element | null {
       )}
       <div class="or-chat">
         <div class="or-bub">
-          <span class="or-bub-who">{b.me.name.split(' ')[0]}</span>
+          <span class="or-bub-who">{firstWord(b.me.name)}</span>
           <span key={text} ref={words} contentEditable aria-label="The message" class="or-bub-t" onBlur={(e) => setText((e.target as HTMLElement).innerText.trim())}><MonoText text={text} /></span>
           <span class="mono or-bub-at">now</span>
         </div>

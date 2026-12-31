@@ -5,7 +5,7 @@
  * ordered. Red packs the whole line, Short is amber. The dock is the body's last child.
  */
 import type { JSX } from 'preact';
-import { orderNo, unitsOf } from '../../../core/names.ts';
+import { orderNo, unitsOf, firstWord } from '../../../core/names.ts';
 import { whoIs, personFace } from '../../../core/store/faces.ts';
 import { aisleOf, dropped, unitWord, whereOf, cameShort } from '../../../core/store/pack.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
@@ -153,7 +153,7 @@ export interface ShortViewProps {
 export function ShortView(p: ShortViewProps): JSX.Element {
   const { b, o, l, n } = p, a = aisleOf(b, l), q = l.qty, ruth = b.people.find((x) => x.role === 'manager'), t = whoIs(b, o.takenBy);
   const opts = q <= 4 ? Array.from({ length: q + 1 }, (_v, i) => i) : [Math.max(0, q - 2), q - 1, q];
-  const rn = ruth ? ruth.name.split(' ')[0] : 'Manager', tn = t ? t.name.split(' ')[0] : 'Sales';
+  const rn = ruth ? firstWord(ruth.name) : 'Manager', tn = t ? t.name.split(' ')[0] : 'Sales';
   return (
     <>
       <div class="pk-card pk-line pk-short">
@@ -194,7 +194,7 @@ export function ShortView(p: ShortViewProps): JSX.Element {
 
 /** PK05: the short is with Ruth; every line is done and the order finishes (tap to finish now). */
 export function SentView(p: { b: YardBooks; o: YardOrder; l: YardLine; n: number; at: number; taker: string; onFinish: () => void }): JSX.Element {
-  const { b, o, l, n } = p, a = aisleOf(b, l), ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? ruth.name.split(' ')[0] : 'Manager';
+  const { b, o, l, n } = p, a = aisleOf(b, l), ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const steps: [string, string, boolean][] = [
     [`Sent to ${rn}`, `${n} of ${l.qty} ${unitsOf(l.qty, l.unit)} packed · ${clock(now.value)}`, true],
     [`${p.taker} told`, `sees “${l.qty - n} short · ${rn} settles”`, true],

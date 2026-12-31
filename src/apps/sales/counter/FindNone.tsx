@@ -4,7 +4,7 @@
  * lead, as sales.html does). KC26 · nobody has asked: "Ask Moses to stock it". KC25 · sent:
  * "Sent to Moses · just now", the button gone.
  */
-import { counted, sayItem, unitA } from '../../../core/names.ts';
+import { counted, sayItem, unitA, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { NoneMark } from '../../../ui/Empty.tsx';
 import { useState } from 'preact/hooks';
@@ -77,8 +77,8 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
   const [count, setCount] = useState(0);
   // Which size or colour they want: optional, never assumed (Kevin, 30 Dec 2026).
   const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
-  const moses = p.b.members.find((m) => m.role === 'sourcing'), first = moses ? moses.name.split(' ')[0] : 'Sourcing';
-  const ruth = p.b.members.find((m) => m.role === 'manager'), ruthFirst = ruth ? ruth.name.split(' ')[0] : 'the Manager';
+  const moses = p.b.members.find((m) => m.role === 'sourcing'), first = moses ? firstWord(moses.name) : 'Sourcing';
+  const ruth = p.b.members.find((m) => m.role === 'manager'), ruthFirst = ruth ? firstWord(ruth.name) : 'the Manager';
   const send = async () => {
     if (busy || sent) return;
     setBusy(true);

@@ -157,4 +157,12 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/\|\| waitsPrice\(r\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/core/buyer/rules.ts'), 'utf8')), 'tripPlan holds it');
 }
 
+/* St-9: a person's first name comes from the one name rule in every app, so "The owner" never reads "The" */
+{
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
+  const bad = walk(path.join(ROOT, 'src/apps')).filter((f) => /\b(ruth|denis|moses|joseph|who|driver|me|asker)\.name\.split\(' '\)\[0\]/.test(fs.readFileSync(f, 'utf8')));
+  t.check(bad.length === 0, 'no app cuts a person\'s name by hand');
+  t.check(/`Supplier \$\{firstWord\(s\.name\)\} owes us`/.test(fs.readFileSync(path.join(ROOT, 'src/apps/accounts/today/Rows.tsx'), 'utf8')), 'Accounts says it is a supplier who owes us (Ac-8)');
+}
+
 process.exit(t.done() ? 1 : 0);

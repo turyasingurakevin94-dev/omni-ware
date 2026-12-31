@@ -238,7 +238,7 @@ export function SentMoment(p: { title: string; who: YardPerson; what: string; st
         {p.hears.map(([who, line, push]) => (
           <span key={who.id} class={cx('sh-hear', push && 'push')}>
             <Avatar initials={who.initials} tint={who.tint} size={30} font={11} />
-            <span><span>{who.name.split(' ')[0]}</span><span><Icon name={push ? 'bell' : 'list'} size={12} stroke={2.2} />{line}</span></span>
+            <span><span>{firstWord(who.name)}</span><span><Icon name={push ? 'bell' : 'list'} size={12} stroke={2.2} />{line}</span></span>
           </span>
         ))}
       </div>

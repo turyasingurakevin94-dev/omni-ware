@@ -6,7 +6,7 @@
  * whose count waits with Ruth says this count replaces it). Keep for later keeps it on this phone; Send to Ruth
  * opens when every item is counted or not found (a partial count rides what could not be found apart, Pre 1).
  */
-import { plural, unitsOf } from '../../../core/names.ts';
+import { plural, unitsOf, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { aislePlace, aisleName, countLine, inLineUnit, levelsOf, spotPlace, waitingFor, type Level } from '../../../core/store/counts.ts';
@@ -71,8 +71,8 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
   };
   if (s.phase === 'sent') {
     return (
-      <SentMoment title={`Sent to ${ruth.name.split(' ')[0]}`} who={ruth} what={`aisle ${a.letter} · ${counted.length} ${plural(counted.length, 'item')}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
-        steps={[{ icon: 'send', title: `Sent to ${ruth.name.split(' ')[0]}`, sub: `aisle ${a.letter} · blind` }, { icon: 'clock', title: `${ruth.name.split(' ')[0]} checks it against the shelf`, sub: 'now · accepted, or counted again' }, { icon: 'tally', title: 'The shelf takes your count', sub: 'a push tells you either way' }]}
+      <SentMoment title={`Sent to ${firstWord(ruth.name)}`} who={ruth} what={`aisle ${a.letter} · ${counted.length} ${plural(counted.length, 'item')}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
+        steps={[{ icon: 'send', title: `Sent to ${firstWord(ruth.name)}`, sub: `aisle ${a.letter} · blind` }, { icon: 'clock', title: `${firstWord(ruth.name)} checks it against the shelf`, sub: 'now · accepted, or counted again' }, { icon: 'tally', title: 'The shelf takes your count', sub: 'a push tells you either way' }]}
         hears={[[ruth, 'gets a push', true]]} />
     );
   }
@@ -101,7 +101,7 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
               {[...above, ...missing].map((it) => got[it.key] === 'missing' ? (
                 <div key={it.key} class="sh-ac-row">
                   <span role="img" aria-label="Can't find" class="sh-ac-x"><Icon name="close" size={13} stroke={3} /></span>
-                  <span class="sh-ac-rt"><span>{it.name}</span><span class="miss">{`can't find · ${ruth.name.split(' ')[0]} sees it`}</span></span>
+                  <span class="sh-ac-rt"><span>{it.name}</span><span class="miss">{`can't find · ${firstWord(ruth.name)} sees it`}</span></span>
                   <button type="button" class="sh-ac-found" onClick={() => { const g = { ...got }; delete g[it.key]; setGot(g); setCur(it.key); }}>Found it</button>
                 </div>
               ) : (
@@ -129,7 +129,7 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
                 return (
                   <Tap key={it.key} on={() => open(it)} class="sh-ac-next" label={`Count ${it.name}`}>
                     <span aria-hidden="true" class="sh-ac-ring" />
-                    <span class="sh-ac-rt"><span>{it.name}</span>{w && <span class="sh-ac-w"><span class="sh-chip ruth"><span aria-hidden="true" class="sh-chip-face">{ruth.initials}</span>{`With ${ruth.name.split(' ')[0]}`}</span><span>this count replaces it</span></span>}</span>
+                    <span class="sh-ac-rt"><span>{it.name}</span>{w && <span class="sh-ac-w"><span class="sh-chip ruth"><span aria-hidden="true" class="sh-chip-face">{ruth.initials}</span>{`With ${firstWord(ruth.name)}`}</span><span>this count replaces it</span></span>}</span>
                   </Tap>
                 );
               })}
@@ -139,12 +139,12 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
         </div>
         <div class="sh-ac-dock">
           {s.phase === 'held' && <UndoPill />}
-          {s.phase === 'kept' ? <KeptCard to={ruth.name.split(' ')[0]} onRemove={s.remove} />
+          {s.phase === 'kept' ? <KeptCard to={firstWord(ruth.name)} onRemove={s.remove} />
             : s.phase === 'failed' ? <NotSaved sub={<>Your count is kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
             : (
               <div class="sh-ac-acts">
                 <button type="button" class="sh-ac-keep" onClick={() => { toast.show('Kept for later', { sub: `aisle ${a.letter} · on this phone` }); nav.back(); }}>Keep for later</button>
-                <button type="button" class={cx('sh-ac-send', !ready && 'off')} disabled={!ready || s.phase === 'held'} aria-disabled={!ready} onClick={send}><Icon name="send" size={18} stroke={2} />{s.phase === 'held' ? 'Sending…' : `Send to ${ruth.name.split(' ')[0]}`}</button>
+                <button type="button" class={cx('sh-ac-send', !ready && 'off')} disabled={!ready || s.phase === 'held'} aria-disabled={!ready} onClick={send}><Icon name="send" size={18} stroke={2} />{s.phase === 'held' ? 'Sending…' : `Send to ${firstWord(ruth.name)}`}</button>
               </div>
             )}
         </div>
