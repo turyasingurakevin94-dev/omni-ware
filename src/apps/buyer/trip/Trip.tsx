@@ -8,6 +8,7 @@
  * answer show (R2Answers B-2).
  */
 import type { JSX } from 'preact';
+import { planStops } from '../../../core/buyer/rules.ts';
 import { books, kept } from '../shell/store.ts';
 import { justDone } from './after.ts';
 import { Done } from './Done.tsx';
@@ -20,6 +21,7 @@ export function Trip(): JSX.Element {
   const raw = books.value;
   if (!raw) return <main class="ow-b-trip" aria-busy="true" />;
   const b = tripBooks(raw, kept.value), v = viewOf(b);
-  if (v === 'plan') return raw.trip && raw.trip.state === 'in' ? <Done params={{}} /> : <Plan b={raw} />;
+  // Line-up Bu-8: the handed-in trip shows only while nothing is left to plan; a new stop to buy opens the plan.
+  if (v === 'plan') return raw.trip && raw.trip.state === 'in' && planStops(raw).length === 0 ? <Done params={{}} /> : <Plan b={raw} />;
   return v === 'on' || justDone.value ? <On b={b} /> : <HandIn b={b} />;
 }
