@@ -122,6 +122,7 @@ export function rowStatus(b: Books, o: Order, now: Ms): RowStatus {
   if (o.stage === 'delivered') {
     if (openAsk(b, o, 'credit')) return { text: 'Return asked', face: rf, tone: 'info' };
     if (openAsk(b, o, 'void')) return { text: 'Void asked', face: rf, tone: 'info' };
+    if ((o.credited || 0) > 0 && orderTotal(o) <= 0) return { text: 'Credit note', tone: 'info' };
     return orderOwes(o) > 0 ? { text: 'Owes', tone: 'warn' } : { text: 'Paid', tone: 'good', tick: true };
   }
   if (openAsk(b, o, 'cancel')) return { text: 'Cancel asked', face: rf, tone: 'info' };

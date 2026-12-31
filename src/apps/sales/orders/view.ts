@@ -108,8 +108,12 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   if (o.cancelled) { left.k = `Order ${orderNo(o.id)}`; left.note = undefined; }
   else if (billOwes || o.voided) { left.k = `Bill ${orderNo(o.id)}`; left.note = billDay; }
   if (o.voided || o.cancelled) { left.struck = true; left.pill = o.cancelled ? 'Cancelled' : 'Void'; }
+  // A credit note came off the bill: say so, never "Not paid yet 0" (LINEUP E-4-4).
+  const credited = !ret && !o.voided && !o.cancelled ? o.credited || 0 : 0;
+  if (credited > 0) left.note = `${credited.toLocaleString('en-US')} credited`;
   let right: Tile;
-  if (ret) right = { k: 'Credit asked', v: creditBack(o, ret.amount), tone: 'warn', dot: true };
+  if (credited > 0 && total <= 0) right = { k: 'Credit note', v: credited, tone: 'good', note: 'nothing to pay' };
+  else if (ret) right = { k: 'Credit asked', v: creditBack(o, ret.amount), tone: 'warn', dot: true };
   else if (o.cancelled) right = { k: 'Owes', v: 0, note: `${vn} cancelled it${vAt ? ' ' + vAt : ''}` };
   else if (o.voided) right = { k: 'Owes', v: 0, note: `${vn} voided it${vAt ? ' ' + vAt : ''}` };
   else if (billOwes) { const age = o.invoicedAt ? daysApart(dayOf(o.invoicedAt), dayOf(now)) : 0; right = { k: 'Owes', v: orderOwes(o), tone: 'warn', note: counted(age, 'day') }; }

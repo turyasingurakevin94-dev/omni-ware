@@ -130,7 +130,7 @@ export function Return(p: { order: number }): JSX.Element {
         {phase === 'kept'
           ? <button type="button" class="rt-kept" disabled><Icon name="lock" size={18} stroke={2.2} />Not sent yet · kept on this phone</button>
           : <button type="button" class={cx('in-navybtn', phase === 'sending' && 'sending')} disabled={!ready && phase !== 'sending'} aria-busy={phase === 'sending'} onClick={() => { if (phase !== 'sending') void send(); }}>
-            {phase === 'sending' ? <><span aria-hidden="true" class="in-spin" />Sending…</> : <><Icon name="send" size={18} stroke={2} />{`Send to ${ruthName}`}</>}
+            {phase === 'sending' ? <><span aria-hidden="true" class="in-spin" />Sending…</> : !photo && !ready ? <><Icon name="camera" size={18} stroke={2} />Take a photo first</> : <><Icon name="send" size={18} stroke={2} />{`Send to ${ruthName}`}</>}
           </button>}
       </div>
     </div>
@@ -153,7 +153,7 @@ export function Return(p: { order: number }): JSX.Element {
         <div class="rt-photo">
           <span aria-hidden="true" class="rt-photo-pic">{photo ? (photo.url ? <img src={photo.url} alt="" width={64} height={64} /> : TORN_PHOTO) : <Icon name="camera" size={22} stroke={2} />}</span>
           <span class="in-line-t">
-            <span>{photo ? `1 photo · ${backLines(r, d).some((l) => d.condition[l.line.idx] === 'damaged') ? 'torn bags' : 'what came back'}` : 'Take a photo'}</span>
+            <span>{photo ? `1 photo · ${backLines(r, d).some((l) => d.condition[l.line.idx] === 'damaged') ? 'the damage' : 'what came back'}` : 'Take a photo'}</span>
             <span>{photo ? `${clock(photo.at)} · ${ruthName} sees it` : `${ruthName} sees it`}</span>
           </span>
           <button type="button" class="nl-cam" aria-label={photo ? 'Take another photo' : 'Take a photo'} onClick={async () => { const x = await takePhoto(now.value); if (x) setPhoto(x); }}><Icon name="camera" size={18} stroke={2} /></button>
