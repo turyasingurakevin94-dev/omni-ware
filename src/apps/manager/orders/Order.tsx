@@ -9,6 +9,7 @@ import type { JSX } from 'preact';
 import { asksOn, safePrice } from '../../../core/manager/orders.ts';
 import { lineShopPrice, scale } from '../../../core/manager/price.ts';
 import { askerOf, placeOf } from '../../../core/manager/queue.ts';
+import { billsIn, inWords, toBillThemselves } from '../../../core/manager/watch.ts';
 import type { Ask, ManagerBooks, MLine, MOrder } from '../../../core/manager/types.ts';
 import { AFTER_WORDS, askWord, doWord, hm, STAGES, STAGE, waited, whoSee } from '../../../core/manager/words.ts';
 import { money } from '../../../core/money.ts';
@@ -42,7 +43,7 @@ function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
           </span>
         </div>
       </div>
-      <div class="tot"><span><span class="mono">{money(o.total)}</span><span class="u">UGX</span></span><span class="mono n">{`${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}`}</span></div>
+      <div class="tot"><span><span class="u">UGX</span><span class="mono">{money(o.total)}</span></span><span class="mono n">{`${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}`}</span></div>
       <div class="track" role="img" aria-label={`${STAGE[o.stage]}: step ${at + 1} of 5`}>
         <div class="segs">{STAGES.map((s, i) => <i key={s} class={i < at ? 'done' : i === at ? 'now' : ''} />)}</div>
         <div class="names">{STAGES.map((s, i) => <span key={s} class={i < at ? 'done' : i === at ? 'now' : ''}>{STAGE[s]}</span>)}</div>
@@ -178,7 +179,8 @@ export function Order(p: { params: Params }): JSX.Element | null {
         {kept.rows.length > 0 && <H2 dot title="Waits on you" count={asks.length} />}
         {kept.rows.map((r) => <WaitCard key={r.key} a={r.v} o={o} b={b} q={q} t={now.value} keep={() => kept.keep(r.key, r.v)} />)}
         <MoveOn o={o} b={b} />
-        <H2 title="Lines" count={o.lines.length} />
+        {/* A delivered order with nothing to decide says what happens next, here too, not only on To bill (LINEUP Ma-2). */}
+        <H2 title="Lines" count={o.lines.length} right={toBillThemselves(b).some((x) => x.id === o.id) ? `bills itself ${inWords(billsIn(o, now.value))}` : undefined} />
         {o.lines.map((l) => <LineRow key={l.idx} l={l} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
         <CheckingRows o={o} b={b} />
       </div>

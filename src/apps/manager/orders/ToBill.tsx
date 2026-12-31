@@ -169,7 +169,7 @@ export function ToBill(): JSX.Element | null {
     <main class="mg-orders">
       <PageHead title="To bill" count={count} onBack={() => nav.back()}>
         <div class="mg-orders-billhead">
-          <span class="fig"><span class="mono">{money(sum)}</span><span class="u">UGX</span></span>
+          <span class="fig"><span class="u">UGX</span><span class="mono">{money(sum)}</span></span>
           <div class="split" aria-hidden="true"><i class="a" style={{ width: `${sum ? (x.itselfSum / sum) * 100 : 0}%` }} /><i class="b" /></div>
           <div class="leg"><span class="a">Bills itself · <span class="mono">{money(x.itselfSum)}</span></span><span>Wait on you · <span class="mono">{money(x.waitSum)}</span></span></div>
         </div>

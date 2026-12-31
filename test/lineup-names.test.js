@@ -41,4 +41,12 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/'money\/markups'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/shell/routes.ts'), 'utf8')), 'and that page exists');
 }
 
+/* Ma-2: a delivered order's own screen says it bills itself, and when */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8');
+  t.check(/right=\{toBillThemselves\(b\)\.some\(\(x\) => x\.id === o\.id\) \? `bills itself \$\{inWords\(billsIn\(o, now\.value\)\)\}`/.test(src), 'the Lines head of a delivered, unbilled order reads "bills itself in 6 h 05 m"');
+  const W = require(path.join(ROOT, 'src/core/manager/watch.ts'));
+  t.check(W.inWords(W.billsIn({ deliveredAt: 0 }, 0)) === 'in 24 h 00 m' && W.billsIn({ deliveredAt: null }, 5) === 0, 'the same clock To bill shows: 24 hours after delivery');
+}
+
 process.exit(t.done() ? 1 : 0);

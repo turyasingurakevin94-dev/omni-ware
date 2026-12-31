@@ -115,7 +115,7 @@ export function DoneCard(p: { b: BuyerBooks; d: Done; now: number }): JSX.Elemen
       </div>
       <div class="ow-b-replies-dbar">
         <SplitBar parts={live.map(() => ({ value: 1, color: '#0F6B43' }))} h={6} label={`${live.length} of ${counted(live.length, 'line')} Found`} />
-        <span class="mono"><span>{`${live.length} of ${counted(live.length, 'line')} Found`}</span><b>{fig(cost)} <span>UGX</span></b></span>
+        <span class="mono"><span>{`${live.length} of ${counted(live.length, 'line')} Found`}</span><b><span>UGX</span> {fig(cost)}</b></span>
       </div>
       <div class="ow-b-replies-tiles">
         {tile(t.toask, 'To ask', 'dash')}
