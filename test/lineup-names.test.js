@@ -123,7 +123,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 /* D5-1: money waiting at the gate is a job on Sales' Today */
 {
   const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
-  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
+  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !depositCovers\(b, o\)\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
   t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('orders\/order', \{ id: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
 }
 
@@ -235,7 +235,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 
 /* A1-12: Placed does not leave by itself while its own "Take payment" waits */
 {
-  t.check(/const stay = !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
+  t.check(/const stay = !!b && !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\) && !depositCovers\(b, o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
 }
 
 /* A4-4: on the counter's Sold screen the + starts a new, empty sale: "New sale", since "Sell again" means an old order's items (GLOSSARY) */
@@ -253,6 +253,22 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 {
   const v = fs.readFileSync(path.join(ROOT, 'src/core/manager/supabase/write.ts'), 'utf8');
   t.check(/if \(row && row\.status === 'completed' && !row\.invoiced\) await call\(sb, 'invoice_order', \{ p_shop_id: s\.shopId, p_quote_id: orderId \}\);\n      await call\(sb, 'raise_credit_note'/.test(v), 'bill, then credit note, each by its own writer');
+}
+
+/* 0210 · a deposit counts as payment: the one rule in Sales (depositCovers) and in the database (ow_money_hold) */
+{
+  const W = require(path.join(ROOT, 'src/core/owing.ts'));
+  const line = { qty: 1, price: 47700, state: null }, o = (id, more) => ({ id, customerId: 'c1', stage: 'packing', lines: [line], charges: [], discount: 0, credit: null, credited: 0, paid: 0, payments: [], invoiced: false, voided: false, cancelled: false, ...more });
+  const b = (owes, orders) => ({ customers: [{ id: 'c1', owes }], orders });
+  const a = o(1);
+  t.check(W.depositCovers(b(-50000, [a]), a) === true, 'a 50,000 deposit covers a 47,700 order');
+  t.check(W.depositCovers(b(-40000, [a]), a) === false && W.depositCovers(b(0, [a]), a) === false && W.depositCovers(b(120000, [a]), a) === false, 'too small a deposit, none, or a debt does not');
+  const out = o(2, { stage: 'delivered' });
+  t.check(W.depositCovers(b(-50000, [a, out]), a) === false && W.depositCovers(b(-95400, [a, out]), a) === true, 'another unbilled order already out leans on the deposit first');
+  t.check(W.depositCovers(b(-50000, [a]), o(1, { paid: 47700 })) === false, 'a paid order needs no deposit');
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0210_a_deposit_counts_at_the_gate.sql'), 'utf8');
+  t.check(/dep := greatest\(0, -coalesce\(c\.debt, 0\)\);/.test(sql) && /if dep - others >= owed then return null; end if;/.test(sql) && /q\.status in \('pending_delivery', 'completed'\)/.test(sql), 'the database rule reads the same');
+  t.check(/depositCovers\(b, o\)\) right = \{ k: 'Deposit'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8')) && /owes > 0 && !depositCovers\(b, o\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/Order.tsx'), 'utf8')) && /title: 'Deposit covers it'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'Sales shows the deposit and does not ask for the money again');
 }
 
 process.exit(t.done() ? 1 : 0);

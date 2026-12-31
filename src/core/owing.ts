@@ -154,3 +154,21 @@ export function readBills(param: unknown): number[] | null {
   if (param == null || param === '') return null;
   return String(param).split(',').map((s) => s.trim()).map((s) => (s === 'debt' ? DEBT : Number(s))).filter((n) => n === DEBT || n > 0);
 }
+
+/**
+ * A deposit counts as payment (Kevin, 1 Jan 2027: the less bureaucratic way; the database's own rule,
+ * ow_money_hold, migration 0210). An unpaid cash order is covered when the customer's deposit, less what
+ * their other orders already out of the yard and not yet billed still owe, is at least what this one owes.
+ * The bill uses the deposit when it is made (ow_invoice_core), so nobody takes the money twice.
+ */
+export function depositCovers(b: Pick<Books, 'orders' | 'customers'>, o: Order): boolean {
+  const owed = orderOwes(o);
+  if (!o.customerId || owed <= 0 || o.invoiced || o.voided || o.cancelled) return false;
+  const c = b.customers.find((x) => x.id === o.customerId);
+  const dep = c ? Math.max(0, -c.owes) : 0;
+  if (dep < owed) return false;
+  const others = b.orders
+    .filter((x) => x.id !== o.id && x.customerId === o.customerId && (x.stage === 'road' || x.stage === 'delivered') && !x.invoiced && !x.voided && !x.cancelled)
+    .reduce((t, x) => t + orderOwes(x), 0);
+  return dep - others >= owed;
+}

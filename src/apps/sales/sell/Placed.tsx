@@ -8,6 +8,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { lineTotal, orderTotal } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
+import { depositCovers } from '../../../core/owing.ts';
 import { isGenericName, orderNo, phoneText } from '../../../core/names.ts';
 import type { Books, Order } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -56,7 +57,8 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
     return [
       { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
       { icon: 'orders', title: 'Packing', sub: `now · ${st.first} packs it`, now: true },
-      ...(o.paid < orderTotal(o) ? [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment`, pay: true }] : []),
+      ...(o.paid >= orderTotal(o) ? [] : depositCovers(b, o) ? [{ icon: 'cash' as IconName, title: 'Deposit covers it', sub: 'nothing to take' }]
+        : [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment`, pay: true }]),
     ];
   }
   // Checking is the suppliers being asked (spec 01 §1); the Manager only when a price or credit waits (X-3).
@@ -107,7 +109,7 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
   const o = (b && b.orders.find((x) => x.id === id)) || (lastPlaced.value && lastPlaced.value.id === id ? lastPlaced.value : null);
   const [pct, setPct] = useState(0), here = !!(b && o);
   // An order with money still to take keeps the screen: "Take payment" is the seller's next move and must not be taken away (LINEUP A1-12).
-  const stay = !!o && o.stage === 'packing' && o.paid < orderTotal(o);
+  const stay = !!b && !!o && o.stage === 'packing' && o.paid < orderTotal(o) && !depositCovers(b, o);
   useEffect(() => {
     // The bar runs once the order is on screen: it never takes the phone home before "Placed" was seen.
     if (!here || stay) return undefined;
