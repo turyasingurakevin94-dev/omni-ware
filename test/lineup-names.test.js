@@ -165,4 +165,22 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/`Supplier \$\{firstWord\(s\.name\)\} owes us`/.test(fs.readFileSync(path.join(ROOT, 'src/apps/accounts/today/Rows.tsx'), 'utf8')), 'Accounts says it is a supplier who owes us (Ac-8)');
 }
 
+/* E-4-4: a bill a credit note has emptied reads "Credit note · nothing to pay" in Sales, never "Not paid yet 0" */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8');
+  t.check(/credited > 0 && total <= 0\) right = \{ k: 'Credit note', v: credited, tone: 'good', note: 'nothing to pay' \}/.test(v) && /left\.note = `\$\{credited\.toLocaleString\('en-US'\)\} credited`/.test(v), 'the credit note shows on the order\'s money tiles');
+}
+
+/* E-4-2: a return worth more than the customer owes reads "kept as a deposit" on the Manager's card, never a minus debt */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/return.tsx'), 'utf8');
+  t.check(/now=\{Math\.max\(0, m\.owesAfter\)\}/.test(v) && /Deposit held/.test(v), 'no minus debt on the return card');
+}
+
+/* St-10: the gate's return says why its button is grey ("Take a photo first"), and a damaged hose is not "torn bags" */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/store/in/Return.tsx'), 'utf8');
+  t.check(/Take a photo first/.test(v) && !/'torn bags'/.test(v), 'the return at the gate names the missing photo');
+}
+
 process.exit(t.done() ? 1 : 0);

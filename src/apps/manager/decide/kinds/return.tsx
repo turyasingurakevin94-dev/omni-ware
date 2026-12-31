@@ -26,6 +26,8 @@ export const kind: Kind<ReturnAsk> = (c) => {
   const { charge, amount } = returnSplit(o, lines);
   const owes = cust ? cust.owes : 0;
   const m = returnMoney(owes, amount, o.paid, cashBack);
+  // More credit than they owe: the rest is kept as a deposit, never "owes −47,700" (LINEUP E-4-2; the push says the same).
+  const kept = Math.max(0, -m.owesAfter);
   // Change walks the choices: back → damaged, then (money paid) the same two with cash back.
   const change = () => {
     if (back) { setBack(false); return; }
@@ -61,11 +63,11 @@ export const kind: Kind<ReturnAsk> = (c) => {
             </div>
           )}
           <div class="mg-af-how">
-            <span>{back ? AFTER_WORDS.backOnShelf : AFTER_WORDS.damaged}<i>{cashBack ? `${AFTER_WORDS.cashBack} ${money(m.cash)}` : AFTER_WORDS.offOwes}</i></span>
+            <span>{back ? AFTER_WORDS.backOnShelf : AFTER_WORDS.damaged}<i>{cashBack ? `${AFTER_WORDS.cashBack} ${money(m.cash)}` : kept > 0 && kept >= m.off ? 'Kept as a deposit' : AFTER_WORDS.offOwes}</i></span>
             <button type="button" class="mg-af-link" onClick={change}>Change</button>
           </div>
         </div>
-        {cust && <OwesBar who={`${cust.name} owes`} was={owes} now={m.owesAfter} />}
+        {cust && <OwesBar who={`${cust.name} owes`} was={Math.max(0, owes)} now={Math.max(0, m.owesAfter)} under={kept > 0 ? `Deposit held · ${money(kept)}` : undefined} />}
       </>
     ),
     dock: {
