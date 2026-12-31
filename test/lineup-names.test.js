@@ -68,4 +68,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/it\.qty = l\.picked; if \(it\.priceReview && it\.priceReview\.state\) it\.priceReview = \{ \.\.\.it\.priceReview, qty: l\.picked \};/.test(src), 'settling a short pick carries the price answer to the quantity that went');
 }
 
+/* G6-1: a closed day with nobody owing ends on "Back to Today", not "Send who owes" */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/accounts/cash/Closed.tsx'), 'utf8');
+  t.check(/pic\.sent \|\| !pic\.ws\.length \? <button[^>]*onClick=\{nav\.home\}>Back to Today/.test(src), 'nobody owes: the Closed screen offers Back to Today');
+}
+
 process.exit(t.done() ? 1 : 0);
