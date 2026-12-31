@@ -183,4 +183,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/Take a photo first/.test(v) && !/'torn bags'/.test(v), 'the return at the gate names the missing photo');
 }
 
+/* E-4-7: the Store's Coming in tile counts a return at the gate */
+{
+  t.check(/count: coming\.length \+ backs/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/today/parts.tsx'), 'utf8')), 'returns are counted on the tile');
+}
+
 process.exit(t.done() ? 1 : 0);

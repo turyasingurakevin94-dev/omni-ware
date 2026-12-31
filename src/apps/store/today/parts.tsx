@@ -78,6 +78,8 @@ const uniqFaces = (fs: Face[]): Face[] => fs.filter((f, i) => fs.findIndex((g) =
 export function OnTheMove(p: { b: YardBooks; me: string | null; now: number; jobs: Job[]; go: (id: string) => void; children?: JSX.Element | null }): JSX.Element {
   const { b, me, now } = p, c = yardCounts(b, me, now);
   const coming = p.jobs.filter((j) => j.kind === 'coming' || j.kind === 'checkin' || j.kind === 'delivery' || j.kind === 'ride');
+  // A return at the gate is coming in too: the tile counts it, as its list shows it (LINEUP E-4-7).
+  const backs = p.jobs.filter((j) => j.kind === 'return').length;
   const comingFaces = coming.map((j) => { const t0 = j.trips![0], r = j.kind === 'ride' ? b.people.find((x) => x.role === 'buyer') : whoIs(b, t0.runnerId); return r ? personFace(r) : { initials: t0.supplierName.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(), tint: 't4' as const }; });
   const of = (os: YardOrder[]) => uniqFaces(os.map((o) => orderFace(o, b) as Face));
   const toPack = [...ordersAt(b, 'for-you', me, now), ...ordersAt(b, 'to-pack', me, now)], packing = ordersAt(b, 'packing', me, now);
@@ -85,8 +87,8 @@ export function OnTheMove(p: { b: YardBooks; me: string | null; now: number; job
   const backNow = coming.filter((j) => j.ready).length;
   return (
     <StageTiles tiles={[
-      { stage: 'buying', word: 'Coming in', icon: 'tray-in', count: coming.length, faces: uniqFaces(comingFaces as Face[]), need: backNow || undefined, mark: backNow ? 'money' : undefined,
-        label: `${coming.length} coming in${coming.length ? ': ' + coming.map((j) => rowOf(j, b, now).title + (j.at ? ` ${j.ready ? 'at' : 'about'} ${clock(j.at)}` : '')).join(', ') : ''}`, on: () => p.go('in') },
+      { stage: 'buying', word: 'Coming in', icon: 'tray-in', count: coming.length + backs, faces: uniqFaces(comingFaces as Face[]), need: backNow || undefined, mark: backNow ? 'money' : undefined,
+        label: `${coming.length + backs} coming in${coming.length ? ': ' + coming.map((j) => rowOf(j, b, now).title + (j.at ? ` ${j.ready ? 'at' : 'about'} ${clock(j.at)}` : '')).join(', ') : ''}`, on: () => p.go('in') },
       { stage: 'packing', word: 'To pack', icon: 'orders', count: toPack.length, extra: packing.length ? `+${packing.length}` : undefined, faces: of([...toPack, ...packing]),
         label: `${toPack.length} to pack${toPack.length ? ', ' + toPack.map((o) => orderNo(o.id)).join(', ') : ''}${packing.length ? `; plus ${packing.length} packing now, ${packing.map((o) => orderNo(o.id)).join(', ')}` : ''}`, on: () => p.go('pack') },
       { stage: 'road', word: 'To load', icon: 'trolley', count: toLoad.length, faces: of(toLoad), mark: toLoad.some((o) => o.moneyHold) ? 'money' : undefined,
