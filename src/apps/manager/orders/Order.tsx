@@ -147,9 +147,10 @@ const FOUND: Record<string, { tone: TileTone; icon: IconName; word: string }> = 
   coming: { tone: 'warn', icon: 'clock', word: 'Price coming' },
 };
 
-function LineRow(p: { l: MLine; a: Ask | null }): JSX.Element {
+function LineRow(p: { l: MLine; a: Ask | null; bought?: boolean }): JSX.Element {
   const { l } = p;
-  const k = l.price == null ? 'coming' : l.buying;
+  // The Buyer's word ("Found") belongs to Checking and Buying: past them the line is packed or gone, and the word is stale (LINEUP Ma-3).
+  const k = l.price == null ? 'coming' : p.bought && l.buying === 'found' ? null : l.buying;
   const f = k ? FOUND[k] : null;
   const was = p.a && p.a.kind === 'price' && p.a.mode === 'up' && p.a.costWas != null && l.cost != null ? `cost ${money(p.a.costWas)} → ${money(l.cost)}` : null;
   return (
@@ -181,7 +182,7 @@ export function Order(p: { params: Params }): JSX.Element | null {
         <MoveOn o={o} b={b} />
         {/* A delivered order with nothing to decide says what happens next, here too, not only on To bill (LINEUP Ma-2). */}
         <H2 title="Lines" count={o.lines.length} right={toBillThemselves(b).some((x) => x.id === o.id) ? `bills itself ${inWords(billsIn(o, now.value))}` : undefined} />
-        {o.lines.map((l) => <LineRow key={l.idx} l={l} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
+        {o.lines.map((l) => <LineRow key={l.idx} l={l} bought={STAGES.indexOf(o.stage) > 1} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
         <CheckingRows o={o} b={b} />
       </div>
     </main>

@@ -131,8 +131,10 @@ function FindField(p: { value: string; onInput: (v: string) => void }): JSX.Elem
 /** OR03 · what Find found: the customer with the one act, then their orders on the move and delivered. */
 function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element {
   const { b, t } = p, r = findOrders(b, p.q), c = r.customer;
-  const moving = r.orders.filter((o) => o.stage !== 'delivered').sort((x, y) => y.placedAt - x.placedAt);
-  const gone = r.orders.filter((o) => o.stage === 'delivered').sort((x, y) => (y.invoicedAt || y.deliveredAt || 0) - (x.invoicedAt || x.deliveredAt || 0));
+  // A cancelled order is found, never "on the move": it has its own group, struck, with nothing in the sum (LINEUP E-6-7).
+  const off = r.orders.filter((o) => o.cancelled).sort((x, y) => y.placedAt - x.placedAt);
+  const moving = r.orders.filter((o) => !o.cancelled && o.stage !== 'delivered').sort((x, y) => y.placedAt - x.placedAt);
+  const gone = r.orders.filter((o) => !o.cancelled && o.stage === 'delivered').sort((x, y) => (y.invoicedAt || y.deliveredAt || 0) - (x.invoicedAt || x.deliveredAt || 0));
   const [more, setMore] = useState(false);
   const today = dayOf(t);
   const when = (at: number) => (dayOf(at) === today ? 'today ' + clock(at) : daysApart(dayOf(at), today) < 7 ? `${weekday(at)} ${clock(at)}` : dayLabel(at));
@@ -160,6 +162,14 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
               return <CustOrderRow key={o.id} aisle={o.stage === 'road' ? undefined : it?.aisle} icon={STAGE_ICON.road} title={`Placed ${when(o.placedAt)}`} sub={`${orderNo(o.id)} · ${what}`}
                 amount={orderTotal(o)} pill={{ text: STAGE_WORD[o.stage], tone: 'info' }} on={p.leave(() => openOrder(o.id))} />;
             })}
+          </GroupCard>
+        </div>
+      )}
+      {off.length > 0 && (
+        <div class="ow-sgroup">
+          <GroupHead dot="#8E2A22" title="Cancelled" count={off.length} sum="" />
+          <GroupCard>
+            {off.map((o) => <CustOrderRow key={o.id} icon="receipt" title={`Placed ${when(o.placedAt)}`} sub={orderNo(o.id)} amount={orderTotal(o)} struck pill={{ text: 'Cancelled', tone: 'bad' }} on={p.leave(() => openOrder(o.id))} />)}
           </GroupCard>
         </div>
       )}

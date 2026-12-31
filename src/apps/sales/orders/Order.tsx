@@ -53,7 +53,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
   const acts: Act[] = [];
   if (fresh) acts.push({ tone: 'call', icon: 'phone', word: `Call ${who}`, sub: phone, href: phone9(phone) ? 'tel:+256' + phone9(phone) : undefined });
   else acts.push({ tone: 'tell', duo: phWhatsapp, word: v.bill ? 'Tell them' : `Tell ${who}`, sub: v.tellSub, on: () => openTell(o.id) });
-  acts.push({ tone: 'receipt', icon: 'receipt', word: 'Receipt', sub: o.voided ? 'voided' : pending ? 'as it stands' : v.bill ? `${o.paid.toLocaleString('en-US')} paid` : total.toLocaleString('en-US'), on: () => nav.push('orders/receipt', { id: o.id }) });
+  acts.push({ tone: 'receipt', icon: 'receipt', word: 'Receipt', sub: o.cancelled ? 'cancelled' : o.voided ? 'voided' : pending ? 'as it stands' : v.bill ? `${o.paid.toLocaleString('en-US')} paid` : total.toLocaleString('en-US'), on: () => nav.push('orders/receipt', { id: o.id }) });
   if (o.voided) { /* nothing to fix on a voided bill */ }
   else if (v.bill) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${esther}`, label: 'Something wrong with this bill', on: () => openPayFix(o.id) });
   else if (delivered) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${ruth}`, label: v.returnAsk ? 'Something wrong with this sale' : 'Fix it: something wrong with this sale', on: () => openWrong(o.id) });
@@ -62,7 +62,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
     <FullSheet onBack={nav.back} backLabel="Back to Orders" gap={v.returnAsk ? 8 : 10}
       head={(
         <SheetHead face={faceOf(b, o)} name={name} sub={`${orderNo(o.id)} · ${orderWhen(o, t)}`} subMono phone={phone9(phone) ? '+256' + phone9(phone) : undefined} callLabel={`Call ${name}`} onClose={nav.back}>
-          <Track stage={o.stage} word={v.word} ready={v.ready} sub={v.sub} waits={v.waits} times={v.times} skipped={v.skipped} />
+          <Track stage={o.stage} word={v.word} ready={v.ready} sub={v.sub} waits={v.waits} times={v.times} skipped={v.skipped} nowTime={o.cancelled ? 'stopped' : undefined} nowIcon={o.cancelled ? 'close' : undefined} />
         </SheetHead>
       )}>
       {delivered && !v.returnAsk && o.deliveredAt && o.deliverTo && dayOf(o.deliveredAt) === dayOf(t) && <DoorCard place={o.deliverTo ? o.deliverTo.split(',')[0] : 'At the gate'} by={member(b, o.holderId)?.name} at={`${dayLabel(o.deliveredAt)} · ${clock(o.deliveredAt)}`} photo={o.deliveredPhoto} />}
