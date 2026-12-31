@@ -62,7 +62,7 @@ export function Delivery(p: { trip: string }): JSX.Element {
       <Done title="Checked in" undo={held.value ? undoHeld : undefined}
         who={<DoneWho lead={<span aria-hidden="true" class="in-truck sm"><Icon name="truck" size={18} stroke={2} /></span>} name={supplier} sub={`${sees} · ${clock(sentAt)}`} />}
         chips={<><NavyChip tone="mint" face={personFace(moses)}>{`${firstWord(moses ? moses.name : 'Sourcing')} told`}</NavyChip>{photo && <NavyChip tone="glass" face={personFace(esther)}>{`${firstWord(esther ? esther.name : 'Accounts')} has the note`}</NavyChip>}</>}>
-        <FlowCard head="Where it went" pics={Array.from({ length: 5 }, (_, i) => <span key={i} class="in-bagpic"><BagArt size={26} /></span>)} n={`+${good}`} mint
+        <FlowCard head="Where it went" pics={<span class="in-bagpic"><BagArt size={26} /></span>} n={`+${good}`} mint
           to={<span class="in-to white"><span>{letter}</span>{aisle}</span>} label={`${good} ${unitsOf(good, l.unit)} to the shelf, aisle ${letter}`}
           note={`On the shelf now · ${b.people.filter((x) => x.role === 'sales').slice(0, 2).map((x) => firstWord(x.name)).join(' and ')} can sell it`} />
         <Steps steps={[
@@ -146,7 +146,6 @@ export function Delivery(p: { trip: string }): JSX.Element {
             <span class="in-torn-w"><span><b class="mono">{good}</b>{` good · aisle ${letter}`}</span><span class="r"><b class="mono">{tornN}</b> torn · set aside</span></span>
           </div>
           <div class="in-torn-row">
-            <span aria-hidden="true" class="in-torn-bags">{Array.from({ length: Math.min(tornN, 6) }, (_, i) => <BagArt key={i} size={26} torn />)}</span>
             <span class="in-flex in-torn-l">{`Torn ${unitsOf(2, l.unit)}`}</span>
             <Stepper value={tornN} unit="" what={`torn ${unitsOf(2, l.unit)}`} max={n} onChange={setTorn} />
           </div>

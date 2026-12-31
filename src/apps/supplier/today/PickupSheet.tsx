@@ -22,7 +22,7 @@ import { day, drop, now, readySet, saidOn, setReady } from '../shell/store.ts';
 import { useTrying } from './AskOnToday.tsx';
 import { AnswerCard } from './bits.tsx';
 import { PickupFoot } from './PickupFoot.tsx';
-import { cellsOf, hands, shownReady, stageOf, typeCount, type Stage } from './rules.ts';
+import { hands, shownReady, stageOf, typeCount, type Stage } from './rules.ts';
 import './pickup.css';
 
 const BIG: Record<Stage, [MarkName, string]> = { coming: ['truck', 'Coming'], ready: ['box', 'Ready'], collected: ['out', 'Collected'], checkedIn: ['shop', 'Checked in'] };
@@ -45,11 +45,6 @@ const Head = (p: { l: PickupLine; size: number; children?: JSX.Element | false }
   <div class="ow-u-pickup-item"><Tile icon={itemIcon(p.l.item)} tone="blue" size={p.size} /><span><b>{p.l.item.name}</b><small class="mono">{`${money(p.l.price)} each`}</small></span>{p.children}</div>
 );
 
-/** One cell a piece, in tens, so 56 can be counted. */
-function Cells(p: { have: number; asked: number }): JSX.Element {
-  const { all, full } = cellsOf(p.have, p.asked, 60), tens = Array.from({ length: Math.ceil(all / 10) }, (_x, t) => t * 10);
-  return <div class="ow-u-pickup-cells" aria-hidden="true">{tens.map((t) => <div key={t}>{Array.from({ length: Math.min(10, all - t) }, (_x, i) => <i key={i} class={t + i < full ? 'full' : undefined} />)}</div>)}</div>;
-}
 
 /** How many of it are ready: one less, one more, or typed. */
 function Setter(p: { l: PickupLine; v: number; text: string | null; onSet: (n: number) => void; onType: () => void }): JSX.Element {
@@ -64,7 +59,6 @@ function Setter(p: { l: PickupLine; v: number; text: string | null; onSet: (n: n
         <button type="button" class="n" aria-label={`${v} of ${l.asked} ready: type it`} aria-pressed={typing} onClick={p.onType}><b class="mono">{typing ? p.text : v}</b>{typing && <i aria-hidden="true" />}<span class="mono">{`of ${l.asked}`}</span>{!typing && <Mark name="edit" size={16} stroke={2.3} />}</button>
         <button type="button" aria-label="One more" disabled={v >= l.asked} onClick={() => p.onSet(v + 1)}><Mark name="plus" size={26} stroke={2.4} /></button>
       </div>
-      {!typing && <Cells have={v} asked={l.asked} />}
     </section>
   );
 }
@@ -110,17 +104,15 @@ function Paid(p: { k: Pickup }): JSX.Element | null {
 
 /** Whose count, how many: the bars are to one scale, so ends that are level agree. */
 function Counts(p: { d: SupplierDay; k: Pickup; l: PickupLine }): JSX.Element {
-  const { l, k, d } = p, most = l.asked % 4 === 0 && l.asked <= 60 ? l.asked / 4 : 15;
+  const { l, k, d } = p;
   return (
     <section class="su-card ow-u-pickup-counts">
       <Head l={l} size={44} />
       <ul>{hands(k, l, d.me.name.split(' ')[0]).map((h) => {
-        const { all, full } = cellsOf(h.n, l.asked, most), agrees = h.tone === 'good';
         return (
           <li key={h.word} class={h.tone || undefined}>
             {h.who ? <Face who={h.who} size={34} /> : h.word === 'Ready' ? <Me name={d.me.name} size={34} /> : <Tile icon="shop" size={34} />}
             <span class="w"><b>{h.word}</b><small>{h.sub}</small></span>
-            <span class="bar" aria-hidden="true">{Array.from({ length: all }, (_x, i) => <i key={i} class={i < full ? (agrees ? 'agrees' : 'full') : undefined} />)}</span>
             <b class="mono">{h.n}</b>
           </li>
         );

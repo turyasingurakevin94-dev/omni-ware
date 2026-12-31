@@ -326,8 +326,11 @@ rule that disagree, and anything that would touch real client details.
 | Manager | Stock report, Extra on the truck, The carton | the shelf tiles, the truck tiles, the carton bar |
 | Buyer | Check (shelf against what you said) | the squares and the bar |
 | Buyer | Pack size | the dot per unit |
+| Store | An item's page | the block strip under "2 pcs on shelf" and its "one block = one pcs" |
+| Store | Delivery and Return done cards | the bag or unit drawn once per piece (one picture of the item stays) |
+| Supplier | Money, a bill, the pickup sheet | the cells, the unit icons and the bar per hand |
 
-Still to go, same rule: Supplier (`Cells`, the units on Money, the pickup bar), and any goods bar in Sales, Sourcing and the Owner's log. Bars of money, time and progress (cash split, goal, stage, days late) are left until Kevin says whether the rule covers them.
+Second batch, #119, is in the table. Sales and Sourcing were searched and hold only money bars. The rules behind the Supplier's cells (`cellsOf`, `countCells`) are now unused and can go with their tests. Bars of money, time and progress (cash split, goal, stage, days late) are left until Kevin says whether the rule covers them.
 
 ## Session log
 

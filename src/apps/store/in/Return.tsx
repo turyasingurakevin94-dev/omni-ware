@@ -90,7 +90,7 @@ export function Return(p: { order: number }): JSX.Element {
       <Done title={`Sent to ${ruthName}`} icon="send" tick={88} undo={phase === 'sent' ? () => { void undo(); } : undefined}
         who={<DoneWho lead={<Avatar {...orderFace(o, b)} size={30} />} name={name} sub={`${orderNo(o.id)} · ${qty} ${unitsOf(Number(qty), unit)}`} />}
         chips={<NavyChip tone="glass" face={personFace(sellerP)}>{`${seller} sees Return asked`}</NavyChip>}>
-        <FlowCard pics={Array.from({ length: Math.min(qty, 3) }, (_, i) => <Unit key={i} name={ls[0].name} size={30} torn={dmg} />)} n={String(qty)} unit={unit}
+        <FlowCard pics={<Unit name={ls[0].name} size={30} torn={dmg} />} n={String(qty)} unit={unit}
           to={<span class={cx('in-to', dmg ? 'amber' : 'mint')}><Icon name={dmg ? 'damaged' : 'rack'} size={15} stroke={2.2} />{dmg ? 'Damaged' : 'Good'}</span>}
           label={`${qty} ${dmg ? 'torn ' : ''}${unit}s put aside in ${dmg ? 'Damaged' : 'Good'}${dmg ? ', not for sale' : ''}`} />
         <Steps steps={[
