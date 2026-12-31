@@ -39,6 +39,7 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
   const text = edit ?? message(s, fresh, prices, b.me.name, session.value?.shopName || '');
   const inApp = takesAsks(b, s.id);
   const nothing = !fresh.length && !prices.length;
+  const one = about || (fresh.length === 1 ? fresh[0] : null);
   // No phone and not in the app: there is nobody for WhatsApp to open on.
   const canAsk = inApp || !!s.phone.trim();
   const words = nothing ? 'Every supplier asked' : [fresh.length ? counted(fresh.length, 'new ask') : '', prices.length ? counted(prices.length, 'price') : ''].filter(Boolean).join(' · ');
@@ -51,7 +52,10 @@ export function AskSheet(p: { params: Params }): JSX.Element | null {
       extra={<a class="ow-x-tile ow-s-decide-call" href={`tel:${s.phone.replace(/\s/g, '')}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={18} stroke={2} /></a>}
       foot={(
         <Foot words={words}>
-          <Button kind="white" icon={inApp ? 'bell' : 'bubble'} class="ow-s-decide-pill" state={nothing || !canAsk ? 'disabled' : 'idle'} onClick={send} label={canAsk ? `Ask ${s.name} ${how(b, s.id)}` : `${s.name} has no phone yet`}>{!canAsk ? 'No phone yet' : inApp ? WORD.ask : WORD.askOnWhatsApp}</Button>
+          {!canAsk && one
+            // Line-up So-6: no phone is not a dead end. They were asked face to face: type what they said (the price sheet that exists).
+            ? <Button kind="white" icon="pen" class="ow-s-decide-pill" onClick={() => nav.replace('decide/price', { supplier: s.id, ask: one.id, add: 1 })} label={`${s.name} has no phone: type their price`}>Type their price</Button>
+            : <Button kind="white" icon={inApp ? 'bell' : 'bubble'} class="ow-s-decide-pill" state={nothing || !canAsk ? 'disabled' : 'idle'} onClick={send} label={canAsk ? `Ask ${s.name} ${how(b, s.id)}` : `${s.name} has no phone yet`}>{!canAsk ? 'No phone yet' : inApp ? WORD.ask : WORD.askOnWhatsApp}</Button>}
         </Foot>
       )}>
       {about && p.params.add && <AskOrHave value="ask" supplier={s.id} ask={about.id} canAsk={canAsk} />}

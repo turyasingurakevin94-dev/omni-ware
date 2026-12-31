@@ -74,4 +74,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/pic\.sent \|\| !pic\.ws\.length \? <button[^>]*onClick=\{nav\.home\}>Back to Today/.test(src), 'nobody owes: the Closed screen offers Back to Today');
 }
 
+/* So-6: a supplier with no phone is not a dead end in Sourcing */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/sourcing/decide/Ask.tsx'), 'utf8');
+  t.check(/!canAsk && one/.test(src) && /nav\.replace\('decide\/price', \{ supplier: s\.id, ask: one\.id, add: 1 \}\)/.test(src) && />Type their price</.test(src), 'no phone: the ask sheet offers "Type their price" (the price sheet that exists)');
+}
+
 process.exit(t.done() ? 1 : 0);
