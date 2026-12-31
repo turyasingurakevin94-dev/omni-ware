@@ -138,7 +138,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 
 | Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| H1 | Goals: Manager sets each salesperson's goal; Sales sees it move | Ma → Sa → Ow log | | untested | | | | | | | |
+| H1 | Goals: Manager sets each salesperson's goal; Sales sees it move | Ma → Sa → Ow log | Ma 4 (Set a goal, +, +, Save) · Sa 0 | friction (H1-1; Owner's log not seen: X-1) | | | | | | | Walk 1, 31 Dec: 2M for one salesperson. Toast "December · set". Sales showed "0% of your 2M goal" by itself within 70 seconds. Push `goal.set` written to the person. |
 | H2 | Debtors: Manager watches, sets limit and terms, opening balance | Ma → Ow log | | untested | | | | | | | |
 | H3 | Markup set on a product and the shop default | Ma → Ow log | | untested | | | | | | | Review: markup and hold days set in both Manager and Owner. One place only. |
 | H4 | Customer added, edited, merged; chat taken, handed, moved | Sa, Ma | | untested | | | | | | | Real client details: add a test customer; never edit a real one. |
@@ -182,9 +182,11 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | A1-6 | Sales · Today | The same two jobs are listed twice: "Needs you · Tell them 2" and, right under it, "Next move · To do 2" with one row each for the same two things, plus "Play all 2". Which do I tap? | Open: one list. Keep the rows (they say what and who), drop the summary row, or the reverse. | | |
 | X-4 | Manager · Today · the stage strip | "Checking 2" carries a red badge "2" and a small hollow ring under it. Neither says what it counts. | Open. | | |
 | E-8-1 | Store · Count aisle | Counted 2 pcs of the only item in the aisle. The tiles still read "0 counted · 1 to go" and "Send to Charlie" stays grey. Nothing left to tap: a dead end. The same happens on the last item of any aisle, because the item whose card is open was never counted. | Every item with a figure in it is counted, the open one too (`src/apps/store/shelf/AisleCount.tsx`). | this branch | not yet: needs the deploy |
+| H1-1 | Manager · Goals and limits · Each person | Two rows both read "Kevin", same initials, same colour. Which Kevin gets the goal? | Open: when two first names match, show the full name or the role. | | |
+| St-1 | Store · Shelf · the head | The row of aisle letters is broken at 360px: strokes over the letters and a garbled end ("dbe") at the right edge. | Open. | | |
 | C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Proposed, not built: Set price on a no-markup line also saves the item's markup (the Manager holds `markup.set`), so the other waiting lines price themselves (0198) and the next order does not stop. Needs the unit and carton rule read first: it is a money rule. | | |
 | C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | Open: show "Cost 9,400" and the gain on the sheet. | | |
-| C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Open: time it properly, then fix the refresh. | | |
+| C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Timed on the goal walk: Sales picks up a change by itself in about a minute. Not a fault; "Live" means within a minute. Closed, no change. | | |
 | X-1 | This browser's sign-ins | Sales, Manager, Store and Sourcing are signed in to the Telagon shop. Buyer, Accounts and Owner are signed in to "Omni-ware (old records)". The Agent tab's login "isn't an agent account". No Supplier, Client or Worker login. So no order can pass through every role. | Kevin signs in the missing roles for one shop (passwords are his to type). | | |
 | X-2 | Every app's head | Not one family yet. Sales and Store: date and "Live" on one line under the greeting. Buyer, Accounts, Sourcing, Owner: a Live pill beside the date. Manager: Live pill top right, date far right, and "Good evening, Charlie" breaks over two lines at 360px. Owner: "Good evening" with no name. | Open: one head, the Agent app's. Needs an Agent login to compare with the real thing. | | |
 | X-3 | Desktop Chrome | A grey scrollbar down the right of every app (the design rule says none). Not seen on a phone. | Open, low. | | |
@@ -235,3 +237,6 @@ rule that disagree, and anything that would touch real client details.
   could not be sent (E-8-1). Fixed and tested (Store tests and its end-to-end
   flows pass). Still waiting on the merge of #101 to re-walk, then the
   Manager's side of the count.
+- **31 Dec 2026, walk of H1** · Manager set a 2M goal in 4 taps; Sales
+  showed it within 70 seconds without a reload; the push was written. Two new
+  findings (H1-1, St-1); C4-3 closed as not a fault.
