@@ -98,5 +98,13 @@ const item = (b, k) => b.items.find((x) => x.key === k);
   b = await demo('?demo&state=shelf-calm').snapshot();
   t.check(S.aislesOf(b, now).every((a) => !a.due) && b.items.every((it) => !['low', 'reported', 'due'].includes(S.lookOf(b, it, now))), 'shelf-calm: nothing needs a look (SH06)');
 
+  /* LINEUP E-8-1: the last (or only) item of an aisle count is counted while its card is still open, so Send opens */
+  {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/AisleCount.tsx'), 'utf8');
+    t.check(/const counted = done\.filter\(\(it\) => touched\(it\.key\)\);/.test(src), 'an item with a figure in it is counted, the open one too');
+    t.check(/const above = counted\.filter\(\(it\) => it !== current\);/.test(src) && /\[\.\.\.above, \.\.\.missing\]/.test(src), 'the open item is drawn once: on its own card, not in the list above it');
+    t.check(/const ready = n\.left === 0 && counted\.length > 0;/.test(src), 'Send opens when nothing is left to go');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

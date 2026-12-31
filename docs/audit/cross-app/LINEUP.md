@@ -104,7 +104,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | E-5 | Void a bill, with its money | Sa or Ac asks → Ma → Ac | | untested | | | | | | | Review: Manager and Store called a voided bill "Cancelled". |
 | E-6 | Cancel an order before it is billed: Sales asks, Manager decides, Store puts back, Buyer holds | Sa → Ma → St, Bu, Sa | | untested | | | | | | | |
 | E-7 | Stock report and write-off (damaged, lost, stolen) | St → Ma → St | | untested | | | | | | | |
-| E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | | untested | | | | | | | |
+| E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | St 3 so far (Count, +, +) | fails (E-8-1, fixed on the branch, not live) | | | | | | | Walk 1, 31 Dec: aisle G, one item. Could not send. |
 | E-9 | Trip comes back different from the Buyer's count; an extra on the truck | St → Ma → Bu | | untested | | | | | | | |
 | E-10 | A line nobody has: dropped at Checking, or the client waits | Bu → Sa, So | | untested | | | | | | | |
 | E-11 | Supplier says short, none, or a new price; line switched to another supplier or item | Su → Bu → Sa, Ma | | untested | | | | | | | |
@@ -181,6 +181,7 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | A1-5 | Sales · Who is it for? (empty state) | With no recent customers the sheet is two tiles and a blank page. Nothing says "type a name". | Open. | | |
 | A1-6 | Sales · Today | The same two jobs are listed twice: "Needs you · Tell them 2" and, right under it, "Next move · To do 2" with one row each for the same two things, plus "Play all 2". Which do I tap? | Open: one list. Keep the rows (they say what and who), drop the summary row, or the reverse. | | |
 | X-4 | Manager · Today · the stage strip | "Checking 2" carries a red badge "2" and a small hollow ring under it. Neither says what it counts. | Open. | | |
+| E-8-1 | Store · Count aisle | Counted 2 pcs of the only item in the aisle. The tiles still read "0 counted · 1 to go" and "Send to Charlie" stays grey. Nothing left to tap: a dead end. The same happens on the last item of any aisle, because the item whose card is open was never counted. | Every item with a figure in it is counted, the open one too (`src/apps/store/shelf/AisleCount.tsx`). | this branch | not yet: needs the deploy |
 | C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Proposed, not built: Set price on a no-markup line also saves the item's markup (the Manager holds `markup.set`), so the other waiting lines price themselves (0198) and the next order does not stop. Needs the unit and carton rule read first: it is a money rule. | | |
 | C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | Open: show "Cost 9,400" and the gain on the sheet. | | |
 | C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Open: time it properly, then fix the refresh. | | |
@@ -230,3 +231,7 @@ rule that disagree, and anything that would touch real client details.
   tests and the 13 end-to-end flows pass). Pull request #101 holds all three
   fixes; merging it was stopped by this session's safety check and waits for
   Kevin's yes, so nothing is live and no fix has been re-walked yet.
+- **31 Dec 2026, walk of E-8** · Store, Count aisle G (one item): the count
+  could not be sent (E-8-1). Fixed and tested (Store tests and its end-to-end
+  flows pass). Still waiting on the merge of #101 to re-walk, then the
+  Manager's side of the count.
