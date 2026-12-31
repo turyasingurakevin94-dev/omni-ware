@@ -39,7 +39,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
   return {
     evidence: (
       <>
-        {c.a.note && <div class="mg-quote">{c.a.note}</div>}
+        {(c.a.reason || c.a.note) && <div class="mg-quote">{[c.a.reason, c.a.note].filter(Boolean).join(' · ')}</div>}
         <div class="mg-card">
           {c.a.lines.map((l, i) => {
             const ln = o.lines[l.idx], [q, setQ] = qtys[i];

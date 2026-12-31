@@ -274,6 +274,10 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
     /* ---- after the order (W22–W28) ---- */
     async creditNote(askId: string, orderId: number, lines: { idx: number; qty: number; back: boolean }[], cashBack: boolean) {
       const a = raw().invoiceAsks.find((r) => String(r.id) === askId);
+      // A return asked on a delivered order that has not billed itself yet: the bill is made first, by its own
+      // writer, since a credit note needs a live invoice (LINEUP E-4-10; spec 04-screens-manager row 18).
+      const row = await readOrderRow(sb, s, orderId);
+      if (row && row.status === 'completed' && !row.invoiced) await call(sb, 'invoice_order', { p_shop_id: s.shopId, p_quote_id: orderId });
       await call(sb, 'raise_credit_note', { p_shop_id: s.shopId, p_order: orderId, p_lines: lines.map((l) => ({ idx: l.idx, qty: l.qty, restock: l.back })),
         p_reason: String((a && a.reason) || 'Returned'), p_cash_back: cashBack, p_ask: askId });
     },
