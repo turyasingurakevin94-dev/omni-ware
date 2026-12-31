@@ -59,7 +59,7 @@ function Count(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   const counted = x.over ? 0 : typed != null ? Number(typed) || 0 : x.back, gap = x.over ? 0 : counted - x.back, after = cash - x.over + counted;
   const lead = (size: number) => (who ? <Avatar initials={who.initials} tint={who.tint} size={size} font={size < 30 ? 12 : undefined} /> : null);
   const at = t.handedInAt == null ? '' : ` · handed in ${whenShort(t.handedInAt, now.value)}`;
-  const frame = { title: x.over ? `${name} paid over` : t.handedInAt == null ? `With ${name}` : `${name} is back`, sub: `${t.stops.length || t.handedInAt == null ? 'Trip' : 'Not used'}${at}`, lead: lead(44) };
+  const frame = { title: x.over ? `${name} paid over` : t.handedInAt == null || !t.stops.length ? `With ${name}` : `${name} is back`, sub: t.stops.length || t.handedInAt == null ? `Trip${at}` : 'Trip not started', lead: lead(44) };
   const pair = (v: Shot, good = false) => <div class="ow-a-today-pair"><ThenNow account="cash" was={v.was} now={v.now} good={good} /><ThenNow label={`With ${name}`} lead={lead(24)} was={v.given} now={0} /></div>;
   const shot: Shot = { was: cash, now: after, given: t.given, counted, over: x.over, gap, at: now.value };
 
