@@ -106,4 +106,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(!fs.existsSync(path.join(ROOT, 'src/apps/sales/shell/whichshop.css')) && /ui\/WhichShop\.tsx/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/shell/WhichShop.tsx'), 'utf8')) && /ui\/WhichShop\.tsx/.test(fs.readFileSync(path.join(ROOT, 'src/apps/owner/shell/App.tsx'), 'utf8')), 'Sales and the Owner share one "Which shop?" screen');
 }
 
+/* C8-1: the money gate treats "no carrier" as not carried, so the ask at the gate goes through (0208) */
+{
+  const sql = fs.readFileSync(path.join(ROOT, 'supabase/migrations/0208_the_gate_lets_the_ask_through.sql'), 'utf8');
+  t.check(/carried boolean := coalesce\(jsonb_typeof\(coalesce\(new\.payload, '\{\}'::jsonb\) -> 'carrier'\) = 'object', false\);/.test(sql) && /hint = 'OWCSH'/.test(sql), '0208: carried is never NULL, and the hold still raises OWCSH for goods that leave');
+}
+
 process.exit(t.done() ? 1 : 0);
