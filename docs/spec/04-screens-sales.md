@@ -64,7 +64,7 @@ Each row names the default being built until Kevin answers.
 | Q2 | May Sales change the delivery fee that the app fills in, or is that the Manager's call, like a price? | Sales may edit it (SL17) | `manifest/sell.json` |
 | Q3 | Is loading charged per bag, at 20 bags × 500? Is anything else on the order loaded free? | Per bag (SL16) | `manifest/sell.json` |
 | Q4 | What is the one word for an order not placed yet: "basket", "draft" or "Still open"? | "Still open" | `manifest/sell.json` |
-| Q5 | May Sales edit the items while an order is in Checking? | No: greyed, "Ruth changes items in Checking" (OR17) | `manifest/orders.json` |
+| Q5 | May Sales edit the items while an order is in Checking? | No. The greyed row "Ruth changes items in Checking" (OR17) was removed on 31 Dec 2026: a row that cannot be tapped is not drawn (LINEUP E-6-2). Sales cancels and sells again, or asks the Manager | `manifest/orders.json` |
 | Q6 | Is the transaction ID for a mobile money payment required? | Required (CU33). The old app treats it as optional. | `manifest/customers.json` |
 | Q7 | Do counter sales count toward the salesperson's goal? | No ("Today at the counter", no ring) | `manifest/counter.json` |
 | Q8 | May Sales see the searches that found nothing for them (TD20)? | Yes, their own searches only | `manifest/today.json` |
