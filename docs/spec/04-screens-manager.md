@@ -248,3 +248,7 @@ Each names the default built until Kevin answers. **Kevin, 24 Dec 2026: the defa
 | **The price keypad keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
 | **Two people with one first name are named in full** in a list of people (H1-1). | `core/names.ts` `nameAmong`; `team/Goals.tsx` | `lineup-names` |
 | **"UGX" comes before a big figure** (X-5), as in the Agent app: Today, Team, Goals, Money, Debtor, Customer; and the Buyer's Today and opening screen. | the eight files | `lineup-rewalk-e2e` |
+| **A delivered order's own screen says what happens next**: "bills itself in 23 h 10 m" on the Lines head, the clock To bill shows (Ma-2). | `orders/Order.tsx` | `lineup-names` |
+| **No nudge to oneself**: a stuck order the Manager holds shows no "Ruth sees: Ruth nudged you" (Ma-1). | `orders/OrderCard.tsx` | `lineup-names` |
+| **The Buyer's word "Found" shows only in Checking and Buying**; past them the line keeps its tick and loses the word (Ma-3). | `orders/Order.tsx` | `lineup-names` |
+| **The Team page names salespeople as Goals does** (`nameAmong`, H1-1). | `team/Team.tsx` | `lineup-names` |
