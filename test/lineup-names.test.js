@@ -49,4 +49,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(W.inWords(W.billsIn({ deliveredAt: 0 }, 0)) === 'in 24 h 00 m' && W.billsIn({ deliveredAt: null }, 5) === 0, 'the same clock To bill shows: 24 hours after delivery');
 }
 
+/* Ma-1: the stuck card previews a nudge only for someone else */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/OrderCard.tsx'), 'utf8');
+  t.check(/const nudged = holder && holder\.id !== b\.me\.id && holder\.userId && p\.stuck \? holder : null;/.test(src), 'no "sees: … nudged you" for an order the Manager holds themself');
+}
+
 process.exit(t.done() ? 1 : 0);
