@@ -18,7 +18,7 @@ export function BillNow(p: { id: number; amount: number }): JSX.Element {
     try { const r = await act('invoiceNow', p.id); toast.show(r.kept ? 'Kept on this phone' : 'Invoiced', r.kept ? { kind: 'warn', sub: 'Sends when online' } : { sub: money(p.amount) }); } catch (_e) { /* the bar says it */ } finally { setBusy(false); }
   };
   return (
-    <button type="button" class="mg-orders-btn navy h44 grow" style={{ width: '100%' }} disabled={busy} aria-busy={busy || undefined} onClick={() => { void go(); }}>
+    <button type="button" class="mg-orders-btn navy h44" style={{ width: '100%', flex: 'none', marginTop: '4px' }} disabled={busy} aria-busy={busy || undefined} onClick={() => { void go(); }}>
       {busy ? <span aria-hidden="true" class="ow-spin" /> : <Icon name="receipt" size={16} stroke={2} />}{`Invoice now · ${money(p.amount)}`}
     </button>
   );
