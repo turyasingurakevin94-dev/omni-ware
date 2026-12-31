@@ -227,4 +227,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/if \(o\.cancelled \|\| o\.voided\) return null;\n    if \(l\.state === 'nosupplier'\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8')), 'no buyer words on a cancelled order');
 }
 
+/* A4-3: the change tiles add up: what is under the smallest note shows as coins */
+{
+  t.check(/const coins = change - notes\.reduce/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/counter/Sold.tsx'), 'utf8')), 'coins on the Sold screen');
+}
+
 process.exit(t.done() ? 1 : 0);
