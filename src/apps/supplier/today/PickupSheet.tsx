@@ -2,6 +2,7 @@
  * The pickup. Coming (phone 5): how many are ready, a cell a piece, from all of it. After it is collected (phone 6): the
  * cash, the same goods counted in every hand, and Not right with its reasons already there.
  */
+import { firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
@@ -108,7 +109,7 @@ function Counts(p: { d: SupplierDay; k: Pickup; l: PickupLine }): JSX.Element {
   return (
     <section class="su-card ow-u-pickup-counts">
       <Head l={l} size={44} />
-      <ul>{hands(k, l, d.me.name.split(' ')[0]).map((h) => {
+      <ul>{hands(k, l, firstWord(d.me.name)).map((h) => {
         return (
           <li key={h.word} class={h.tone || undefined}>
             {h.who ? <Face who={h.who} size={34} /> : h.word === 'Ready' ? <Me name={d.me.name} size={34} /> : <Tile icon="shop" size={34} />}

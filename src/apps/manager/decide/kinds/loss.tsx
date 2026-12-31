@@ -4,6 +4,7 @@
  * "In the owner's log · at cost". The slide writes off the reports switched on; Kept on the shelf
  * (a tap) keeps them all. Nothing switched: "Pick what to write off"; no signal: the slide waits.
  */
+import { firstWord } from '../../../../core/names.ts';
 import type { JSX } from 'preact';
 import { money, signed } from '../../../../core/money.ts';
 import { lossOff, lossSplit, shelfAfter, units } from '../../../../core/manager/decide-stock.ts';
@@ -50,7 +51,7 @@ export const kind: Kind<LossAsk> = (c) => {
   const rs = c.a.reports, all = rs.map((r) => r.id);
   const [on, setOn] = c.pick<string[]>('on', all);
   const off = lossOff(rs, on), [ids, keep] = lossSplit(rs, on);
-  const who = c.asker ? c.asker.name.split(' ')[0] : '';
+  const who = c.asker ? firstWord(c.asker.name) : '';
   const first = rs[0];
   const why = first ? askWord('loss', undefined, first.why) : askWord('loss');
   // Bags and padlocks together are "items", never one unit over all of them.

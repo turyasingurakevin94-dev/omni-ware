@@ -8,7 +8,7 @@
  *
  * The words typed stay in the route's params, so Back lands on the search (routes §2).
  */
-import { unitsOf, counted } from '../../../core/names.ts';
+import { unitsOf, counted, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { closestTo, findShelf, nearWord, PAGE } from '../../../core/store/find.ts';
@@ -138,7 +138,7 @@ function Nothing(p: { b: YardBooks; q: string; at: number; onSearch: (q: string)
   const tell = () => {
     void cameraPhoto().then((photo) => {
       void act('notOnList', { tripId: '', supplierId: null, key: null, productId: null, variantIdx: null, name: p.q.trim(), qty: 1, unit: 'pc', why: 'In the yard, not on our list', newItem: true, photo })
-        .then(() => toast.show(`Sent to ${moses ? moses.name.split(' ')[0] : 'Sourcing'}`)).catch(() => undefined);
+        .then(() => toast.show(`Sent to ${moses ? firstWord(moses.name) : 'Sourcing'}`)).catch(() => undefined);
     });
   };
   return (
@@ -156,7 +156,7 @@ function Nothing(p: { b: YardBooks; q: string; at: number; onSearch: (q: string)
       )}
       <button type="button" class="sh-tell" onClick={tell}>
         <span aria-hidden="true" class="sh-tell-f">{moses && <Avatar initials={moses.initials} tint={moses.tint} size={30} font={11} />}</span>
-        <span class="sh-tell-t"><span>In the yard but not on our list?</span><span>{`${moses ? moses.name.split(' ')[0] : 'Sourcing'} adds it · send a photo`}</span></span>
+        <span class="sh-tell-t"><span>In the yard but not on our list?</span><span>{`${moses ? firstWord(moses.name) : 'Sourcing'} adds it · send a photo`}</span></span>
         <span class="sh-tell-b">Tell</span>
       </button>
       <Aisles b={b} first={close[0] ? close[0].category : null} at={p.at} />

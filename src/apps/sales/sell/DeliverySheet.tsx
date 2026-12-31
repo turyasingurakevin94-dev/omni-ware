@@ -3,6 +3,7 @@
  * the driver calls, how far, when, and the shop's fee for the area (Sales
  * may change it: spec 04 Q2, the default). Done puts it in the dock.
  */
+import { firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { deliveryFor } from '../../../core/services.ts';
@@ -33,7 +34,7 @@ export function DeliverySheet(): JSX.Element | null {
   const driver = b.members.find((m) => m.role === 'driver' && m.presence) || b.members.find((m) => m.role === 'driver');
   const mins = sv ? sv.mins : undefined;
   const saved = !!c && where === c.address;
-  const phoneHead = `Site phone${driver ? ` · ${driver.name.split(' ')[0]} calls it` : ''}`;
+  const phoneHead = `Site phone${driver ? ` · ${firstWord(driver.name)} calls it` : ''}`;
   const done = () => { setDelivery({ where, phone, when }, fee, area); sheet.close(); };
   return (
     <Frame title="The shop delivers" icon={<span aria-hidden="true" class="sl-dl-van"><Icon name="truck" size={22} stroke={1.9} /></span>} onClose={sheet.close} pad="14px 16px 20px"

@@ -5,7 +5,7 @@
  * out, prefilled), about how many (prefilled, a guess: Denis decides), what Denis will answer, navy "Send to
  * Denis" with Undo 10 s (restock.ts; W16). Then the Sent screen: on the restock list · comes on a trip.
  */
-import { unitsOf } from '../../../core/names.ts';
+import { unitsOf, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock } from '../../../core/time.ts';
@@ -30,9 +30,9 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
   const s = useSend(), denis = person(b, 'buyer', 'Buyer'), ruth = person(b, 'manager', 'Manager'), sentAt = useState(at)[0];
   if (s.phase === 'sent') {
     return (
-      <SentMoment title={`Sent to ${denis.name.split(' ')[0]}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unitsOf(Number(qty), unit)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
+      <SentMoment title={`Sent to ${firstWord(denis.name)}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unitsOf(Number(qty), unit)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
         steps={[
-          { icon: 'send', title: `Sent to ${denis.name.split(' ')[0]}`, sub: `${clock(sentAt)} · ${when === 'out' ? 'we’re out' : 'running low'} · about ${qty} ${unitsOf(Number(qty), unit)}` },
+          { icon: 'send', title: `Sent to ${firstWord(denis.name)}`, sub: `${clock(sentAt)} · ${when === 'out' ? 'we’re out' : 'running low'} · about ${qty} ${unitsOf(Number(qty), unit)}` },
           { icon: 'cart', title: 'On the restock list · next trip', sub: 'now · the answer comes back', on: () => nav.replace('shelf/item', { key: it.key }) },
           { icon: 'arrow-down', title: 'It comes in on a trip', sub: 'you check it in when it’s back at the yard' },
         ]}
@@ -44,11 +44,11 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
     <Over top={250} eyebrow={`${it.name} · aisle ${letterOf(b, it.category) || '?'}`} title="We need more" onClose={() => nav.back()}
       foot={
         <>
-          {s.phase === 'idle' && <div class="sh-ask-ans"><Avatar initials={denis.initials} tint={denis.tint} size={26} font={11} /><span>{`${denis.name.split(' ')[0]} answers: “On the restock list · next trip”`}</span></div>}
+          {s.phase === 'idle' && <div class="sh-ask-ans"><Avatar initials={denis.initials} tint={denis.tint} size={26} font={11} /><span>{`${firstWord(denis.name)} answers: “On the restock list · next trip”`}</span></div>}
           {busy && <UndoPill />}
-          {s.phase === 'kept' ? <KeptCard to={denis.name.split(' ')[0]} onRemove={s.remove} />
+          {s.phase === 'kept' ? <KeptCard to={firstWord(denis.name)} onRemove={s.remove} />
             : s.phase === 'failed' ? <NotSaved sub={<>Kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
-            : <SendButton label={`Send to ${denis.name.split(' ')[0]}`} state={busy ? 'sending' : 'idle'} onClick={() => s.go('We need more', 'restock', [restockOf(it, qty, when, short)])} />}
+            : <SendButton label={`Send to ${firstWord(denis.name)}`} state={busy ? 'sending' : 'idle'} onClick={() => s.go('We need more', 'restock', [restockOf(it, qty, when, short)])} />}
         </>
       }>
       <div class="sh-ask-shelf">
@@ -65,7 +65,7 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
         ))}
       </div>
       <div class="sh-ask-n">
-        <span><span>About how many</span><span>{`a guess is fine · ${denis.name.split(' ')[0]} decides`}</span></span>
+        <span><span>About how many</span><span>{`a guess is fine · ${firstWord(denis.name)} decides`}</span></span>
         <Stepper value={qty} unit={unit} min={1} what={unit} onChange={(n) => !busy && setQty(n)} />
       </div>
     </Over>

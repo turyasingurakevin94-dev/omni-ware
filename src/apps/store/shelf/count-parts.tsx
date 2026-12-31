@@ -8,7 +8,7 @@
  *   <Pad onKey={k} off={sending} />                       1–9, +1, 0, delete; a key pressed shows its ring a moment (SH19)
  */
 import { managerName } from '../shell/who.ts';
-import { unitsOf } from '../../../core/names.ts';
+import { unitsOf, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { inLineUnit, type Level } from '../../../core/store/counts.ts';
@@ -25,7 +25,7 @@ export function BlindRow(p: { ruth: YardPerson }): JSX.Element {
     <div class="sh-blind">
       <span aria-hidden="true"><Icon name="blind" size={19} stroke={2} /></span>
       <span><span>Blind count</span><span>no figures shown</span></span>
-      <span class="sh-blind-r"><Avatar initials={p.ruth.initials} tint={p.ruth.tint} size={24} font={11} />{`to ${p.ruth.name.split(' ')[0]} only`}</span>
+      <span class="sh-blind-r"><Avatar initials={p.ruth.initials} tint={p.ruth.tint} size={24} font={11} />{`to ${firstWord(p.ruth.name)} only`}</span>
     </div>
   );
 }

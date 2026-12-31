@@ -5,7 +5,7 @@
  * "Grace · Faith see: On the trip" line.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, firstWord } from '../../../core/names.ts';
 import type { Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -57,7 +57,7 @@ export function NavyHero(p: {
 /** Esther's tick on the hero: her face, a mint tick, when she gave the cash. */
 export function GavePill(p: { who: Member | undefined; at: string }): JSX.Element {
   return (
-    <span class="ow-b-trip-gave mono" aria-label={`${p.who ? p.who.name.split(' ')[0] : 'Accounts'} gave the cash at ${p.at}`}>
+    <span class="ow-b-trip-gave mono" aria-label={`${p.who ? firstWord(p.who.name) : 'Accounts'} gave the cash at ${p.at}`}>
       {p.who && <Avatar initials={p.who.initials} tint={p.who.tint} size={28} />}
       <Icon name="check" size={14} stroke={2.6} />{p.at}
     </span>

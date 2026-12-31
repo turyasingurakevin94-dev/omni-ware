@@ -5,6 +5,7 @@
  * stand-in when it exists). The sign-in form must be drawn on the canvas
  * before it is styled further (CLAUDE.md "Canvas first").
  */
+import { firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { isDataError } from '../../../core/datasource.ts';
@@ -48,7 +49,7 @@ export function SignedElsewhere(): JSX.Element {
       <div class="ow-gate-brand">Omni-ware <b>SALES</b></div>
       <div class="ow-gate-card">
         <h1>Signed in as someone else</h1>
-        <p>{who ? `Nothing is saved as ${who.name.split(' ')[0]}.` : 'Nothing is saved.'}</p>
+        <p>{who ? `Nothing is saved as ${firstWord(who.name)}.` : 'Nothing is saved.'}</p>
         <button type="button" class="ow-gate-btn" onClick={() => { void signOut(); }}>Sign in as yourself</button>
       </div>
     </main>
