@@ -150,7 +150,7 @@ const FOUND: Record<string, { tone: TileTone; icon: IconName; word: string }> = 
 function LineRow(p: { l: MLine; a: Ask | null; bought?: boolean }): JSX.Element {
   const { l } = p;
   // The Buyer's word ("Found") belongs to Checking and Buying: past them the line is packed or gone, and the word is stale (LINEUP Ma-3).
-  const k = l.price == null ? 'coming' : p.bought && l.buying === 'found' ? null : l.buying;
+  const k = l.price == null ? 'coming' : l.buying, stale = !!p.bought && k === 'found';
   const f = k ? FOUND[k] : null;
   const was = p.a && p.a.kind === 'price' && p.a.mode === 'up' && p.a.costWas != null && l.cost != null ? `cost ${money(p.a.costWas)} → ${money(l.cost)}` : null;
   return (
@@ -161,7 +161,7 @@ function LineRow(p: { l: MLine; a: Ask | null; bought?: boolean }): JSX.Element 
         <span class="mono s">{l.price != null ? `${l.qty} ${unitsOf(l.qty, l.unit)} × ${money(l.price)} = ${money(Math.round(l.qty * l.price))}` : `${l.qty} ${unitsOf(l.qty, l.unit)}`}</span>
         <span class="mono s">{was || l.supplierName}</span>
       </div>
-      {f && <span class={'mg-orders-pill ' + f.tone}>{f.word}</span>}
+      {f && !stale && <span class={'mg-orders-pill ' + f.tone}>{f.word}</span>}
     </div>
   );
 }

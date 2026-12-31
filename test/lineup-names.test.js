@@ -17,6 +17,7 @@ t.check(N.nameAmong('Akello Grace', team) === 'Akello Grace' && N.nameAmong('Ake
 t.check(N.nameAmong('akello grace', ['AKELLO B', 'akello grace']) === 'akello grace', 'the case of the letters does not hide a shared name');
 const goals = fs.readFileSync(path.join(ROOT, 'src/apps/manager/team/Goals.tsx'), 'utf8');
 t.check(/nameAmong\(x\.p\.name, rows\.map/.test(goals), 'Goals names each person through that one rule');
+t.check(/name = nameAmong\(s\.name, p\.b\.team\.filter/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/team/Team.tsx'), 'utf8')), 'and so does the Team page');
 const pad = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/pricecard.tsx'), 'utf8');
 t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the cost beside "Price, a kg"');
 
@@ -58,7 +59,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 /* Ma-3: "Found" is the Buyer's word; a line past Buying does not carry it */
 {
   const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8');
-  t.check(/p\.bought && l\.buying === 'found' \? null : l\.buying/.test(src) && /bought=\{STAGES\.indexOf\(o\.stage\) > 1\}/.test(src), 'a line of an order in Packing or later shows no "Found" chip; "Price up", "Not found" and "Price coming" still show');
+  t.check(/stale = !!p\.bought && k === 'found'/.test(src) && /\{f && !stale && <span class=\{'mg-orders-pill '/.test(src) && /bought=\{STAGES\.indexOf\(o\.stage\) > 1\}/.test(src), 'a line of an order in Packing or later shows no "Found" chip; "Price up", "Not found" and "Price coming" still show');
 }
 
 process.exit(t.done() ? 1 : 0);
