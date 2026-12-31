@@ -52,7 +52,7 @@ export interface BookLine {
   count: number;
 }
 
-/** A day of the cash book (cash_days). `counted` is there once it was closed, and stays when the day is opened again: the next day opened on it. */
+/** A day of the cash book (cash_days). `counted` is there once it was closed, and stays when the day is opened again; while it is open again the next day opens on its book, not on that count (hand.ts openingOf). */
 export interface CashDay {
   day: Day;
   /** Set by hand on the first day only; other days open on the day before (hand.ts openingOf). */

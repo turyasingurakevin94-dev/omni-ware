@@ -40,7 +40,8 @@ export const outOn = (b: Trips & Pick<AccountsBooks, 'days'>, day: Day): UGX => 
 
 /**
  * What a day opened with (accounts.html:1620 previousCashDate, carriedOpening): set by hand on the first day,
- * else the day before: its count (with the cash still out with the Buyer when it was counted), else its book.
+ * else the day before: its count (with the cash still out with the Buyer when it was counted), else its book
+ * (also when that day was opened again and not closed since).
  */
 export function openingOf(b: Lines & Trips, day: Day): Split {
   // Walk back to the last day whose figures are certain (set by hand, or counted), then come forward.
@@ -51,7 +52,9 @@ export function openingOf(b: Lines & Trips, day: Day): Split {
   if (mine && mine.opening) return { ...mine.opening };
   for (let i = known.length - 1; i >= 0; i -= 1) {
     const d = known[i], r = dayRow(b, d);
-    if (d < day && r && r.counted) { s = { ...r.counted, cash: r.counted.cash + (r.out || 0) }; from = i + 1; break; }
+    // A day opened again and not closed since is not counted: its old count misses what moved after it, so the
+    // next day opens on its book (Kevin, 1 Jan 2027: the less bureaucratic way; LINEUP Ac-6).
+    if (d < day && r && r.counted && !r.again) { s = { ...r.counted, cash: r.counted.cash + (r.out || 0) }; from = i + 1; break; }
     if (r && r.opening) { s = { ...r.opening }; from = i; break; }
   }
   for (let i = from; i < known.length && known[i] < day; i += 1) s = add(s, linesOn(b, known[i]));
