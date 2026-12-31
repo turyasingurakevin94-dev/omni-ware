@@ -23,7 +23,6 @@ function Line(p: { r: CheckinRow }): JSX.Element {
       <span class="mg-sk-tl-h"><b>{r.name}</b>
         <span><span class="mg-mono">{`${r.brought} · ${r.counted}`}</span>
           {d ? <span class="mg-mono mg-sk-tl-d">{`${signed(r.diff)} · ${signed(r.value)}`}</span> : <span class="ok"><Icon name="check" size={15} stroke={2.4} /></span>}</span></span>
-      <span class="mg-sk-tl-bars" aria-hidden="true"><i /><i class="m" style={{ width: `${r.brought ? Math.min(100, (r.counted / r.brought) * 100) : 100}%` }} /></span>
       {d && <span class="mg-mono mg-sk-tl-s">{`${r.place} · ${money(r.cost)} each`}</span>}
     </div>
   );

@@ -8,7 +8,7 @@
 import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { counted, unitsOf } from '../../../core/names.ts';
+import { unitsOf } from '../../../core/names.ts';
 import { isLoose } from '../../../core/units.ts';
 import { differs, quickTiles, whyChips, type CheckLine } from '../../../core/store/checkin.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
@@ -79,7 +79,7 @@ export function OpenLine(p: {
 }): JSX.Element {
   const { l } = p, [other, setOther] = useState(false), t = quickTiles(l.expected), c = p.count;
   if (c != null && differs(l, c) && p.why !== 'I miscounted') {
-    const diff = Math.abs(c - l.expected), max = Math.max(c, l.expected) || 1;
+    const diff = Math.abs(c - l.expected);
     return (
       <div class="in-card open-amber">
         <div class="in-open-h">
@@ -87,9 +87,9 @@ export function OpenLine(p: {
           <div class="in-open-t"><span>{l.name}</span><span class="in-open-s warn">{`${diff} ${unitsOf(diff, l.unit)} differ · why?`}</span></div>
           <span class="in-pill t-warn mono in-cnt">{`${c} ${unitsOf(c, l.unit)}`}</span>
         </div>
-        <div class="in-cmp" role="img" aria-label={`You counted ${counted(c, l.unit)}. ${p.denisName} bought ${counted(l.expected, l.unit)}. ${diff} differ`}>
-          <b>You</b><i><i style={{ width: `${(c / max) * 100}%` }} /></i><span class="mono">{`${c} ${unitsOf(c, l.unit)}`}</span>
-          <b class="d">{p.denisName}</b><i class="d" style={{ width: `${(l.expected / max) * 100}%` }} /><span class="mono d">{`${l.expected} ${unitsOf(l.expected, l.unit)}`}</span>
+        <div class="in-cmp">
+          <b>You</b><span class="mono">{`${c} ${unitsOf(c, l.unit)}`}</span>
+          <b class="d">{p.denisName}</b><span class="mono d">{`${l.expected} ${unitsOf(l.expected, l.unit)}`}</span>
         </div>
         <div class="in-why" role="group" aria-label="Why it differs">
           {whyChips(c, l.expected).map((w) => <button key={w} type="button" class="in-chip" aria-pressed={p.why === w} onClick={() => p.onWhy(w)}>{w}</button>)}

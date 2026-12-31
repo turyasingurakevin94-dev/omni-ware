@@ -40,7 +40,6 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
     );
   }
   const busy = s.phase === 'held';
-  const room = Math.min(24, Math.max(12, shelf + qty));
   return (
     <Over top={250} eyebrow={`${it.name} · aisle ${letterOf(b, it.category) || '?'}`} title="We need more" onClose={() => nav.back()}
       foot={
@@ -54,9 +53,6 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
       }>
       <div class="sh-ask-shelf">
         <div class="sh-ask-r"><ItemPic it={it} size={36} radius={10} /><span><span class="mono">{shelf}</span><span>{`${it.unit} on shelf`}</span></span>{when === 'low' && <span class="sh-chip low">Low</span>}</div>
-        <span role="img" aria-label={`${shelf} on the shelf, room for ${room}`} class="sh-ask-blocks">
-          {Array.from({ length: room }, (_, i) => <span key={i} class={i < shelf ? 'on' : ''} />)}
-        </span>
         <span class="sh-ask-l"><span>on the shelf</span><span>you ask for <span class="mono">{qty}</span> more</span></span>
       </div>
       <div role="radiogroup" aria-label="How soon" class="sh-ask-when">

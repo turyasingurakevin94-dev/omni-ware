@@ -85,12 +85,9 @@
 .in-tile:disabled { opacity: .45; }
 .in-loose { display: flex; align-items: center; gap: 12px; }
 .in-loose > span:first-child { flex: 1; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.in-cmp { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: 12px; background: #FDF6EE; }
+.in-cmp { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: 12px; background: #FDF6EE; }
 .in-cmp > b { font-size: 12px; font-weight: 700; }
 .in-cmp > b.d { color: var(--ink-soft); }
-.in-cmp > i { height: 8px; border-radius: 999px; background: var(--tile); overflow: hidden; }
-.in-cmp > i > i { display: block; height: 100%; border-radius: 999px; background: var(--navy); }
-.in-cmp > i.d { background: var(--dash); }
 .in-cmp > .mono { font-size: 12px; font-weight: 600; }
 .in-cmp > .mono.d { color: var(--ink-soft); }
 .in-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }

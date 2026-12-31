@@ -21,7 +21,6 @@ import { byRole, memberOf, supplierOf } from './model.ts';
 import './check.css';
 
 /** Pieces drawn one square each up to this many; more, one bar. */
-const SQUARES = 24;
 
 export interface CheckProps { b: BuyerBooks; stop: Stop & { check: StopCheck }; now: number; onWhy?: () => void }
 
@@ -65,15 +64,10 @@ function Sent(p: { l: CheckLine; who: Member | undefined }): JSX.Element {
 }
 
 function Taken(p: { l: CheckLine; place: string }): JSX.Element {
-  const { you, yard } = p.l, n = Math.max(you, yard), diff = (yard - you) * p.l.cost;
+  const { you, yard } = p.l, diff = (yard - you) * p.l.cost;
   return (
     <div class="ow-b-ck-taken">
       <div class="ow-b-ck-line"><span><b>{p.l.name}</b>{p.place && ` · ${p.place}`}</span><span class={cx('mono ow-b-ck-cost', diff < 0 && 'down')}>{`${fig(diff, false, true)} at cost`}</span></div>
-      {n <= SQUARES ? (
-        <span class="ow-b-ck-sq" aria-hidden="true">{Array.from({ length: n }, (_x, i) => <i key={i} class={cx(i < yard && 'on')} />)}</span>
-      ) : (
-        <span class="ow-b-ck-bar" aria-hidden="true"><i style={{ width: `${(yard / n) * 100}%` }} /></span>
-      )}
       <span class="ow-b-ck-foot"><b>{`the shelf has ${yard}`}</b><span>{`you said ${you}`}</span></span>
     </div>
   );

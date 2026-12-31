@@ -136,4 +136,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/o\.letGo\.decision !== 'cash' \? 'On credit' : 'Paid'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/out/Gate.tsx'), 'utf8')), 'the gate says "On credit" for an order let go unpaid');
 }
 
+/* Ma-12: the Manager can invoice a delivered order now, from the order (spec 04-screens-manager row 8) */
+{
+  const o = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8'), bn = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/BillNow.tsx'), 'utf8');
+  t.check(/toBillThemselves\(b\)\.some\(\(x\) => x\.id === o\.id\) && <BillNow/.test(o) && /act\('invoiceNow', p\.id\)/.test(bn), 'a delivered order that bills itself carries "Invoice now"; invoice_order is the writer');
+}
+
 process.exit(t.done() ? 1 : 0);
