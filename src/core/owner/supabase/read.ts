@@ -2,6 +2,7 @@
  * Reading the shop for the owner (spec §5): Accounts' own books (its readRaw, whole), and beside them the log, the
  * tasks, the switches, the goals and mobile payments. A table that is not there reads as empty.
  */
+import { chosenShop } from '../../shop-choice.ts';
 import { dataError } from '../../datasource.ts';
 import type { Raw } from '../../accounts/supabase/read.ts';
 import { readRaw } from '../../accounts/supabase/read.ts';
@@ -17,7 +18,8 @@ import { daysFrom, groupLines, logOf, type NameBook } from './log.ts';
 
 /** The owner and admins only (§5). */
 export const OWNER_ROLES = ['owner', 'admin'];
-export const readOwnerSession = (sb: Sb): Promise<Session | null> => readSession(sb, OWNER_ROLES, 'the Owner app');
+/** The shop this phone chose, when the owner's sign-in opens more than one (line-up Ow-1; core/shop-choice.ts). */
+export const readOwnerSession = (sb: Sb): Promise<Session | null> => readSession(sb, OWNER_ROLES, 'the Owner app', chosenShop());
 
 export interface OwnerRaw { base: Raw; log: Log; ready: boolean; tasks: Row[]; off: Row[]; targets: Row[]; mobile: Row[]; settings: Row[] }
 
