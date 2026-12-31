@@ -176,8 +176,8 @@ merge into a screen that exists → make it automatic → reword → redesign.
 |---|---|---|---|---|---|
 | A1-1 | Sales · New customer → Add and sell | The order opens saying "Walk-in order · no name · the shop packs it" for 5 to 9 seconds, then changes to the customer's name. "Did it work?" No: it looks as if the customer was lost. | The pill reads one rule, `whoOf` (`src/apps/sales/sell/people.ts`): a customer not in this phone's books yet is named from the order itself, marked "New customer". | this branch | not yet: needs the deploy |
 | A1-2 | Sales · every customer list | A customer whose name starts with "TEST" is saved and then can never be found again (0167 keeps test records out of every list). A junior never types TEST, so this only bites a tester. | None. Walks use made-up names without "TEST" (see Decided). | | |
-| A1-3 | Sales · an aisle | The tile says "Bolts & Nuts · 2 items". The aisle opens on its first group and shows one ("1 bolts"). Where is the other? Also "1 bolts". | Open: open the aisle on all its items; one counting rule. | | |
-| A1-4 | Sales · the order's dock | "Price coming" in big letters and "1 price coming" under it: the same thing said twice. | Open: drop the small line when it only repeats the big one. | | |
+| A1-3 | Sales · an aisle | The tile says "Bolts & Nuts · 2 items". The aisle opens on its first group and shows one ("1 bolts"). Where is the other? Also "1 bolts". | An aisle with a screenful or less (4 cards) opens on all of them; a chip still narrows it, and a second tap on it shows all again. One card reads "1 item". `src/apps/sales/sell/Aisle.tsx`. | this branch | not yet: needs the deploy |
+| A1-4 | Sales · the order's dock | "Price coming" in big letters and "1 price coming" under it: the same thing said twice. | With one line whose price is coming, the figure says "Price coming" once and the line under it is gone. `src/apps/sales/sell/OrderDock.tsx`. | this branch | not yet: needs the deploy |
 | A1-5 | Sales · Who is it for? (empty state) | With no recent customers the sheet is two tiles and a blank page. Nothing says "type a name". | Open. | | |
 | A1-6 | Sales · Today | The same two jobs are listed twice: "Needs you · Tell them 2" and, right under it, "Next move · To do 2" with one row each for the same two things, plus "Play all 2". Which do I tap? | Open: one list. Keep the rows (they say what and who), drop the summary row, or the reverse. | | |
 | X-4 | Manager · Today · the stage strip | "Checking 2" carries a red badge "2" and a small hollow ring under it. Neither says what it counts. | Open. | | |
@@ -209,6 +209,7 @@ rule that disagree, and anything that would touch real client details.
 
 | Date | Screen, step or file | Lines before | Lines after |
 |---|---|---|---|
+| 31 Dec 2026 | Sales · the order's dock: the second "1 price coming" under "Price coming" (one line on the order) | — | — |
 
 ## Session log
 
@@ -225,3 +226,7 @@ rule that disagree, and anything that would touch real client details.
   site. With only the four Telagon logins these can be walked now: A3 as far as
   Sourcing and the Manager's markup, C1 to C3 (price asks), E-7 and E-8 (stock
   report and count), H1 (goals).
+- **31 Dec 2026, after walk 1** · A1-3 and A1-4 fixed and tested (Sales
+  tests and the 13 end-to-end flows pass). Pull request #101 holds all three
+  fixes; merging it was stopped by this session's safety check and waits for
+  Kevin's yes, so nothing is live and no fix has been re-walked yet.

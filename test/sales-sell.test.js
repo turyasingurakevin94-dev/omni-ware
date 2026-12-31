@@ -133,6 +133,16 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
     t.check(/whoOf\(b, x\)/.test(src) && /isNew=\{!who\.known\}/.test(src), 'the order screen\'s pill reads that one rule, and marks a just-added customer "New customer"');
   }
 
+  /* ---- LINEUP A1-3, A1-4: a small aisle opens whole; the dock never says "Price coming" twice ---- */
+  {
+    const fs = require('fs');
+    const aisle = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Aisle.tsx'), 'utf8');
+    t.check(/export const SMALL = 4;/.test(aisle) && /small \? '' : \(kinds\[0\]/.test(aisle) && /cards\.slice\(0, SMALL\)/.test(aisle), 'an aisle of a screenful or less opens on all its items, not on its first kind');
+    t.check(/cards\.length === 1 \? 'item'/.test(aisle), 'one card is "1 item", never "1 bolts"');
+    const dock = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/OrderDock.tsx'), 'utf8');
+    t.check(/n === 1 && orderFig\(x\.lines, s\.total\) === PRICE_COMING \? null/.test(dock), 'one line with its price coming: the figure says it once');
+  }
+
   /* ---- A link-button keeps its own colour under a stuck :hover (Kevin, 11 Nov: "Add · 153,000" went ink on navy) ---- */
   {
     const css = require('fs').readFileSync(path.join(ROOT, 'src/ui/tokens.css'), 'utf8');
