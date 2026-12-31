@@ -5,8 +5,10 @@
 .dn-top { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; padding-top: 2px; }
 .dn-mark { width: 84px; height: 84px; border-radius: 999px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px rgba(111,220,176,.12); }
 .dn h1 { margin: 6px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
-.dn-chip { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 999px; background: rgba(255,255,255,.08); }
-.dn-chip-n { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.dn-chip { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 5px; border-radius: 999px; background: rgba(255,255,255,.08); max-width: 100%; min-width: 0; box-sizing: border-box; }
+.dn-chip-n { font-size: 14px; font-weight: 600; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dn-chip-s { flex: none; }
+.dn-top { min-width: 0; }
 .dn-chip-s { font-size: 13px; color: var(--on-navy); white-space: nowrap; }
 .dn-chip.photo { gap: 10px; height: 54px; border-radius: 16px; }
 .dn-thumb { position: relative; width: 44px; height: 44px; flex: none; border-radius: 12px; overflow: hidden; background: radial-gradient(120% 80% at 50% 30%, #4A5468 0%, #232B3D 70%); }

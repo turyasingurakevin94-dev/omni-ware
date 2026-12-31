@@ -104,7 +104,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   const took = o.workerAcceptedAt != null && o.pickingDoneAt != null ? o.pickingDoneAt - o.workerAcceptedAt : o.workerAcceptedAt != null ? now.value - o.workerAcceptedAt : null;
   const tiles: [string, string, string][] = [
     one ? [String(one.pickedQty ?? one.qty), `${unitsOf(one.pickedQty ?? one.qty, one.unit)} packed`, ''] : [took != null ? howLong(0, took).replace(/^(\d+) (\S+)$/, '$1$2') : '—', 'to pack', ''],
-    [`${pr.done}/${pr.of}`, 'lines in', 'mint'],
+    [`${pr.done}/${pr.of}`, 'lines done', 'mint'],
     drops ? [String(drops), 'dropped', 'rose'] : [String(pr.short), 'short', ''],
   ];
   // The next job ready now (core/store/jobs.ts, Today's list), not this order.

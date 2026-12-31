@@ -35,12 +35,13 @@ export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
   const held = plan.held.filter((r, i, all) => all.findIndex((x) => same(x, r)) === i);
   const nos = (r: LineRef) => [...new Set(plan.held.filter((x) => same(x, r)).map((x) => orderNo(x.order.id)))].join(' ');
   return (
-    <div class="ow-b-today-next" role="group" aria-label={`Next move: trip, ${n} stop${n === 1 ? '' : 's'}, cash ${fig(cash)}. The red plus starts it.`}>
-      <div class="ow-b-today-next-h">
+    <div class="ow-b-today-next" role="group" aria-label={`Next move: trip, ${n} stop${n === 1 ? '' : 's'}, cash ${fig(cash)}`} onClick={() => nav.push('trip')}>
+      <button type="button" class="ow-b-today-next-h" aria-label="Plan the trip">
         <span aria-hidden="true" class="ow-b-today-next-ic"><Icon name="truck" size={22} stroke={2} /></span>
         <div class="ow-b-today-next-t"><span>NEXT MOVE</span><span>{`Trip · ${n} stop${n === 1 ? '' : 's'}`}</span></div>
         <div class="ow-b-today-next-cash"><span>Cash</span><span class="mono">{fig(cash)}</span></div>
-      </div>
+        <Icon name="chevron-right" size={18} stroke={2} />
+      </button>
       <div class="ow-b-today-next-stops">
         {stops.map((s, i) => (
           <div key={s.supplierId} class="ow-b-today-next-stop">
