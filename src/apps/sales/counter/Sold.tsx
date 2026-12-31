@@ -1,7 +1,7 @@
 /*
  * KC14 / KC15 · Sold: the change to give, big, as the notes to hand back (cash), or paid in full
  * with the ID kept (mobile); the day at the counter as bars, this sale in mint. It does not go back
- * by itself (a cashier giving change must not lose the screen): Receipt, Sell again, Back to Today.
+ * by itself (a cashier giving change must not lose the screen): Receipt, New sale, Back to Today.
  */
 import type { JSX } from 'preact';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -102,7 +102,7 @@ export function Sold(p: ScreenProps): JSX.Element {
       <Day id={id} />
       <EndOfFlow bar={false} on={() => { reset(); nav.home(); }} moves={[
         { label: 'Receipt', icon: 'receipt', on: () => nav.push('counter/receipt', { id }) },
-        { label: 'Sell again', icon: 'plus', stroke: 2.4, on: again },
+        { label: 'New sale', icon: 'plus', stroke: 2.4, on: again },
       ]} />
     </main>
   );

@@ -238,4 +238,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/const stay = !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
 }
 
+/* A4-4: on the counter's Sold screen the + starts a new, empty sale: "New sale", since "Sell again" means an old order's items (GLOSSARY) */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/counter/Sold.tsx'), 'utf8');
+  t.check(/label: 'New sale'/.test(v) && !/label: 'Sell again'/.test(v), 'one word per concept on the counter');
+}
+
 process.exit(t.done() ? 1 : 0);
