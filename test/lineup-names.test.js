@@ -201,4 +201,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(W.toBillThemselves({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).some((x) => x.id === 2), 'so the second one bills itself');
 }
 
+/* A1-9: "Not paid yet · Take payment" on Placed opens the payment */
+{
+  t.check(/<button type="button" class="sl-step2 pay" onClick=\{\(\) => nav\.replace\('customers\/pay', \{ customer: o\.customerId \|\| '', order: o\.id \}\)\}>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the row that says Take payment takes it');
+}
+
 process.exit(t.done() ? 1 : 0);

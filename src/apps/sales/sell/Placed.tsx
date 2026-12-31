@@ -30,7 +30,7 @@ import { shown } from '../../../core/units.ts';
 
 const BACK_MS = 8000;
 
-interface Step { icon: IconName; title: string; sub: string; now?: boolean; skipped?: boolean }
+interface Step { icon: IconName; title: string; sub: string; now?: boolean; skipped?: boolean; pay?: boolean }
 
 /** What the Buyer buys, as said: "the hinge" (its price still coming), "8 Iron sheet G26" (a count of it, SL40). */
 const bought = (l: Order['lines'][number]) => (l.price == null ? `the ${l.name.split(' · ')[0].split(' ').slice(-1)[0].toLowerCase()}` : `${l.qty} ${l.name.split(' · ')[0]}`);
@@ -56,7 +56,7 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
     return [
       { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
       { icon: 'orders', title: 'Packing', sub: `now · ${st.first} packs it`, now: true },
-      ...(o.paid < orderTotal(o) ? [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment` }] : []),
+      ...(o.paid < orderTotal(o) ? [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment`, pay: true }] : []),
     ];
   }
   // Checking is the suppliers being asked (spec 01 §1); the Manager only when a price or credit waits (X-3).
@@ -160,10 +160,17 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
         {steps(b, o, who).map((s, i) => (
           <>
             {i > 0 && <span aria-hidden="true" class="ow-next-steps-line" />}
-            <div class={'sl-step2' + (s.now ? ' now' : '') + (s.skipped ? ' skip' : '')}>
-              <span aria-hidden="true" class="sl-step2-sq"><Icon name={s.icon} size={s.skipped ? 18 : 20} stroke={s.now ? 2 : s.skipped ? 1.8 : 1.9} /></span>
-              <span class="sl-step2-t"><span>{s.title}</span><span>{s.sub}</span></span>
-            </div>
+            {s.pay
+              /* The row names the next move, so it does it (LINEUP A1-9). */
+              ? <button type="button" class="sl-step2 pay" onClick={() => nav.replace('customers/pay', { customer: o.customerId || '', order: o.id })}>
+                  <span aria-hidden="true" class="sl-step2-sq"><Icon name={s.icon} size={20} stroke={1.9} /></span>
+                  <span class="sl-step2-t"><span>{s.title}</span><span>{s.sub}</span></span>
+                  <span aria-hidden="true" class="sl-step2-go"><Icon name="chevron-right" size={18} stroke={2.2} /></span>
+                </button>
+              : <div class={'sl-step2' + (s.now ? ' now' : '') + (s.skipped ? ' skip' : '')}>
+                  <span aria-hidden="true" class="sl-step2-sq"><Icon name={s.icon} size={s.skipped ? 18 : 20} stroke={s.now ? 2 : s.skipped ? 1.8 : 1.9} /></span>
+                  <span class="sl-step2-t"><span>{s.title}</span><span>{s.sub}</span></span>
+                </div>}
           </>
         ))}
       </div>
