@@ -18,7 +18,7 @@ import { firstWord, orderNo } from '../../../core/names.ts';
 import { bayFor } from '../../../core/store/bays.ts';
 import { whoIs } from '../../../core/store/faces.ts';
 import { keptPack } from '../../../core/store/outbox.ts';
-import { currentLine, isLastOpen, progress, type LineMark } from '../../../core/store/pack.ts';
+import { currentLine, isLastOpen, progress, type LineMark, cameShort } from '../../../core/store/pack.ts';
 import type { PickAnswer } from '../../../core/store/source.ts';
 import { isMine, isPickup, stageOf } from '../../../core/store/yard.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
@@ -151,7 +151,7 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
       <FullSheet onBack={() => nav.back()} backLabel={backTo.value} head={head} pad="14px 16px 16px">
         <LineView b={books_} o={order} l={cur} busy={busy} kept={cur ? keptIdx.includes(cur.idx) : kp.finish} taker={tName} onFinish={() => finish()}
           onPacked={() => cur && send({ idx: cur.idx, status: 'done', qty: cur.qty }, () => finish())}
-          onShort={() => cur && setMode({ k: 'short', idx: cur.idx, n: Math.max(0, cur.qty - 1) })}
+          onShort={() => cur && setMode({ k: 'short', idx: cur.idx, n: cameShort(cur) ?? Math.max(0, cur.qty - 1) })}
           retry={retry} onClose={() => { setBusy(null); notDone.value = null; }} />
       </FullSheet>
     );

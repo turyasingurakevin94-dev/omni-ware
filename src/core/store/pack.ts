@@ -35,6 +35,15 @@ export function notPicked(o: YardOrder, l: YardLine): boolean {
   return settledToNothing(o, l);
 }
 
+/**
+ * Line-up E-9-1: a bought-in line of which fewer came than the order asks (the check-in said so). The yard can
+ * pack only what came: the card says "1 of 2 came" and offers the short pack at that count, never red for 2.
+ */
+export function cameShort(l: YardLine): number | null {
+  if (!l.supplierId || l.supplierId === '__stock__' || l.receivedAt == null || l.receivedQty == null) return null;
+  return l.receivedQty < l.qty ? Math.max(0, l.receivedQty) : null;
+}
+
 export const packLines = (o: YardOrder): YardLine[] => o.lines.filter((l) => !notPicked(o, l));
 export const isAnswered = (l: YardLine): boolean => l.pickStatus === 'done' || l.pickStatus === 'short';
 export const dropped = (o: YardOrder): YardLine[] => o.lines.filter((l) => l.dropped);
