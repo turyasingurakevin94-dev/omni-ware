@@ -12,7 +12,7 @@ import { aboutPace } from '../../../core/manager/nudge.ts';
 import { everyoneElse, freeMove, goalSplit, inM, others, overLimit, shortNames, unnamed } from '../../../core/manager/team.ts';
 import type { ManagerBooks, Person } from '../../../core/manager/types.ts';
 import { onPace, pace, stuck } from '../../../core/manager/watch.ts';
-import { firstWord, orderNo, TINTS } from '../../../core/names.ts';
+import { firstWord, nameAmong, orderNo, TINTS } from '../../../core/names.ts';
 import { ROLE } from '../../../core/manager/words.ts';
 import { monthName } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -62,7 +62,7 @@ function Hero(p: { b: ManagerBooks }): JSX.Element {
 }
 
 function SalesRow(p: { b: ManagerBooks; s: Person }): JSX.Element {
-  const s = p.s, t = now.value, x = onPace(s.sold, s.goal, t), name = firstWord(s.name), id = 'nudge:' + s.id, ph = phaseOf(id), none = !s.goal;
+  const s = p.s, t = now.value, x = onPace(s.sold, s.goal, t), name = nameAmong(s.name, p.b.team.filter((m) => m.role === 'sales').map((m) => m.name)), id = 'nudge:' + s.id, ph = phaseOf(id), none = !s.goal;
   const open = () => nav.push('team/person', { staff: s.id });
   const nudge = () => tapMove(id, `Nudged ${name}`, 'nudge', [s.id, null, aboutPace(s, t, monthName(t))]);
   const moved = ph === 'held' || ph === 'done';
