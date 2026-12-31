@@ -13,6 +13,8 @@
 .sl-placed-ls .t { align-items: stretch; justify-content: space-between; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; font-weight: 600; color: var(--mint); }
 .sl-placed-ls .t .mono { font-size: 15px; font-weight: 600; color: #FFFFFF; }
 .sl-step2 { display: flex; align-items: center; gap: 12px; }
+button.sl-step2.pay { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sl-step2-go { margin-left: auto; flex: none; color: var(--on-navy); opacity: .7; display: flex; }
 .sl-step2-sq { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(255,255,255,.1); color: var(--on-navy); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .sl-step2.now .sl-step2-sq { background: var(--mint); color: var(--navy); animation: owGlow 2s infinite; }
 .sl-step2.skip .sl-step2-sq { background: transparent; border: 1.5px dashed rgba(255,255,255,.22); color: var(--on-navy-2); }
