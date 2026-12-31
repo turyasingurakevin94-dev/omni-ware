@@ -62,4 +62,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/stale = !!p\.bought && k === 'found'/.test(src) && /\{f && !stale && <span class=\{'mg-orders-pill '/.test(src) && /bought=\{STAGES\.indexOf\(o\.stage\) > 1\}/.test(src), 'a line of an order in Packing or later shows no "Found" chip; "Price up", "Not found" and "Price coming" still show');
 }
 
+/* E-1-4: "Bill what went" keeps the Manager's price answer, so a delivered order does not ask for its price again */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/core/manager/supabase/write.ts'), 'utf8');
+  t.check(/it\.qty = l\.picked; if \(it\.priceReview && it\.priceReview\.state\) it\.priceReview = \{ \.\.\.it\.priceReview, qty: l\.picked \};/.test(src), 'settling a short pick carries the price answer to the quantity that went');
+}
+
 process.exit(t.done() ? 1 : 0);

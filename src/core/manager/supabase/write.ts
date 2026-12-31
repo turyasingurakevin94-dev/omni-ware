@@ -212,7 +212,7 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
       const q = await change(orderId, ['items', 'pickShortfallAckAt', 'pickSettle'], (o) => {
         const lines = shortLines(o);
         if (!shortWaits(o) || !lines.length) return false;
-        if (all) o.pickShortfallAckAt = Date.now(); else lines.forEach((l) => { items(o)[l.idx].qty = l.picked; });
+        if (all) o.pickShortfallAckAt = Date.now(); else lines.forEach((l) => { const it = items(o)[l.idx]; it.qty = l.picked; if (it.priceReview && it.priceReview.state) it.priceReview = { ...it.priceReview, qty: l.picked }; }); // E-1-4: her price answer stands for what went
         o.pickSettle = { pick: all ? 'full' : 'went', ...by(), at: iso(), lines: lines.map((l) => ({ idx: l.idx, ordered: l.ordered, picked: l.picked })) };
         return true;
       });
