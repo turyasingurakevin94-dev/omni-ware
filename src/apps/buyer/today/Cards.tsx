@@ -8,7 +8,7 @@
  *   <WaitingOn/>    Waiting on others: Ruth and the suppliers asked, faces and names (opens Replies).
  */
 import type { JSX } from 'preact';
-import { WORD, handIn, lineRefs, planStops, tripCash, tripPlan, type LineRef } from '../../../core/buyer/rules.ts';
+import { WORD, handIn, lineRefs, planStops, tripCash, tripPlan, waitsPrice, type LineRef } from '../../../core/buyer/rules.ts';
 import { whenShort } from '../../../core/time.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { orderNo } from '../../../core/names.ts';
@@ -54,7 +54,7 @@ export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
       {held.length > 0 && (
         <div class="ow-b-today-next-held">
           <span>Held</span>
-          {held.map((r) => r.state === 'priceup'
+          {held.map((r) => r.state === 'priceup' || waitsPrice(r)
             ? <span key={`${r.order.id}-${r.line.key}`} class="ow-b-today-chip warn face"><Dot m={ruth} />{`${itemName(r.line.name)} · ${ruth ? firstName(ruth) : 'Manager'} decides`}</span>
             : <span key={`${r.order.id}-${r.line.key}`} class="ow-b-today-chip neutral">{`${itemName(r.line.name)} · `}<span class="mono">{nos(r)}</span>{` · ${WORD[r.state]}`}</span>)}
         </div>

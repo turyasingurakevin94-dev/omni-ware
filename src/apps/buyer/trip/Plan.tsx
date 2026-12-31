@@ -8,7 +8,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { UNIT, planStops, tiles, type LineRef } from '../../../core/buyer/rules.ts';
+import { UNIT, planStops, tiles, waitsPrice, type LineRef } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import { dayLabel, whenShort } from '../../../core/time.ts';
@@ -35,7 +35,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
   const [busy, setBusy] = useState<string | null>(null);
   const esther = byRole(b, 'accounts'), en = firstWord(esther?.name || 'Accounts');
   const on = plan.stops.filter((s) => !s.off);
-  const heldPrice = (sid: string): LineRef[] => plan.held.filter((r) => r.state === 'priceup' && r.line.supplierId === sid);
+  const heldPrice = (sid: string): LineRef[] => plan.held.filter((r) => (r.state === 'priceup' || waitsPrice(r)) && r.line.supplierId === sid);
   const stopIds = new Set(plan.stops.map((s) => s.supplierId));
   const heldElse = new Map<string, LineRef[]>();
   plan.held.filter((r) => r.line.supplierId && (r.state === 'newprice' || !stopIds.has(r.line.supplierId)))

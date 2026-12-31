@@ -44,7 +44,7 @@ function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
           </span>
         </div>
       </div>
-      <div class="tot"><span><span class="u">UGX</span><span class="mono">{money(o.total)}</span></span><span class="mono n">{`${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}`}</span></div>
+      <div class="tot"><span><span class="u">UGX</span><span class="mono">{money(o.total)}</span></span><span class="mono n">{`${o.lines.length} ${o.lines.length === 1 ? 'line' : 'lines'}${o.invoiced ? ' · billed' : ''}`}</span></div>
       <div class="track" role="img" aria-label={`${STAGE[o.stage]}: step ${at + 1} of 5`}>
         <div class="segs">{STAGES.map((s, i) => <i key={s} class={i < at ? 'done' : i === at ? 'now' : ''} />)}</div>
         <div class="names">{STAGES.map((s, i) => <span key={s} class={i < at ? 'done' : i === at ? 'now' : ''}>{STAGE[s]}</span>)}</div>

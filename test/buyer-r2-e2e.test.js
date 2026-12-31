@@ -71,7 +71,7 @@ async function open(b, q, refused) {
     await s.p.getByRole('link', { name: /^The trip/ }).first().click(); await s.p.waitForTimeout(600);
     txt = await s.text();
     t.check(/Ruth took Musa’s check-in 15:20/.test(txt) && /−45,000 at cost/.test(txt) && /the shelf has 11 you said 12/.test(txt), 'B-2: Ruth took Musa’s check-in 15:20 · −45,000 at cost · the shelf has 11, you said 12');
-    t.check(await s.p.locator('.ow-b-ck-sq i').count() === 12 && await s.p.locator('.ow-b-ck-sq i.on').count() === 11, 'B-2: 11 of 12 squares');
+    t.check(await s.p.locator('.ow-b-ck-sq, .ow-b-ck-bar').count() === 0, 'B-2: the count is a number, not squares or a bar (Kevin, 31 Dec 2026)');
     t.check(/Musa counted .*You say why .*Ruth decides/.test(txt) && /Back to Today/.test(txt), 'B-2: the three steps, Back to Today');
     await s.clean('B-2 taken');
     await shot(s.p, 'taken');

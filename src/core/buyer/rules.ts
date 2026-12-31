@@ -221,6 +221,12 @@ export interface TripPlan {
  * The trip the app proposes: every found line, one stop per supplier, in route order; the cash is their cost.
  * A stop the Buyer took off the planned trip is not in it: Today, the + and the Plan read one figure.
  */
+/**
+ * Line-up Bu-9: a found line whose order is still in Checking because the Manager has a price to decide. The
+ * writer will not take it on a trip (trip.ts runsToGo: past Checking only), so the plan holds it and says who decides.
+ */
+export const waitsPrice = (r: LineRef): boolean => r.state === 'found' && r.order.status === 'draft' && r.order.lines.some((l) => l.ruthDecides);
+
 export function tripPlan(b: BuyerBooks): TripPlan {
   const refs = lineRefs(b);
   const found = refs.filter((r) => r.state === 'found');
@@ -236,7 +242,7 @@ export function tripPlan(b: BuyerBooks): TripPlan {
   const planned = b.trip && (b.trip.state === 'planned' || b.trip.state === 'cash') ? b.trip : null;
   // Once there is a planned trip its own stops are the plan: they hold what can be bought now (past Checking), and
   // Today said 760,450 against the plan's 776,000 when it added the lines up for itself (28 Dec 2026).
-  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'newprice' || r.state === 'asked');
+  const held = refs.filter((r) => r.state === 'priceup' || r.state === 'newprice' || r.state === 'asked' || waitsPrice(r));
   const isHeld = new Set(held.map((r) => `${r.order.id}|${r.line.key}`));
   const go = (planned ? planned.stops : stops).filter((s) => !s.off && s.lines.some((l) => !isHeld.has(`${l.orderId}|${l.key}`)));
   return { stops: go, cash: tripCash(go), held };
