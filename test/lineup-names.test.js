@@ -232,4 +232,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/const coins = change - notes\.reduce/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/counter/Sold.tsx'), 'utf8')), 'coins on the Sold screen');
 }
 
+/* A1-12: Placed does not leave by itself while its own "Take payment" waits */
+{
+  t.check(/const stay = !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
+}
+
 process.exit(t.done() ? 1 : 0);
