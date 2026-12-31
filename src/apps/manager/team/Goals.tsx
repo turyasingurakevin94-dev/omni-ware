@@ -12,7 +12,7 @@ import type { Stage } from '../../../core/manager/types.ts';
 import { limitsOf, stuck } from '../../../core/manager/watch.ts';
 import { limitWord, STAGE } from '../../../core/manager/words.ts';
 import { short } from '../../../core/money.ts';
-import { firstWord, TINTS } from '../../../core/names.ts';
+import { firstWord, nameAmong, TINTS } from '../../../core/names.ts';
 import { addDays, dayOf, monthName } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { SplitBar } from '../../../ui/Bar.tsx';
@@ -88,7 +88,7 @@ export function Goals(): JSX.Element | null {
         <SectionHead title="Each person" meta={month} />
         <div class="mg-tg-card">
           {rows.map((x) => {
-            const who = x.p ? firstWord(x.p.name) : 'Counter · agents';
+            const who = x.p ? nameAmong(x.p.name, rows.map((y) => (y.p ? y.p.name : ''))) : 'Counter · agents';
             return (
               <div key={x.id} class="mg-tg-person">
                 {x.p ? <Avatar initials={x.p.initials} tint={x.p.tint} size={32} /> : <span class="mg-tg-sq" aria-hidden="true"><Icon name="store" size={18} stroke={2} /></span>}
