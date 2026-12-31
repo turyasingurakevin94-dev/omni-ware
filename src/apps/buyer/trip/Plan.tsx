@@ -64,7 +64,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
       if (r.kept) { toast.show('Saved on this phone', { kind: 'warn', sub: 'Sends when online' }); return; }
       setBack({ err: null, at: null });
       const first = on[0] ? supplierOf(b, on[0].supplierId) : undefined;
-      toast.show(`Sent to ${en}`, { sub: first ? `Wait for the cash · then ${first.place}` : undefined });
+      toast.show(`Sent to ${en}`, { sub: first && first.place ? `Wait for the cash · then ${first.place}` : 'Wait for the cash' });
     } catch (e) {
       toast.show('Not sent', { kind: 'error', sub: String((e as Error).message || e), retry: () => { void send(); } });
     }
