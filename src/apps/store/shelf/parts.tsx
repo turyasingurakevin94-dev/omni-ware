@@ -35,7 +35,7 @@ import './parts.css';
 
 const UNIT: Record<string, [string, string]> = { pc: ['piece', 'pieces'], ctn: ['carton', 'cartons'], bag: ['bag', 'bags'], tin: ['tin', 'tins'], box: ['box', 'boxes'], pair: ['pair', 'pairs'], kg: ['kg', 'kg'], bundle: ['bundle', 'bundles'] };
 /** "piece", "cartons". */
-export const unitWord = (u: string, n = 1): string => (UNIT[u] ? UNIT[u][n === 1 ? 0 : 1] : u);
+export const unitWord = (u: string, n = 1): string => (UNIT[u] ? UNIT[u][n === 1 ? 0 : 1] : unitsOf(n, u));
 /** "sold by the piece", "sold by the kg". */
 export const soldBy = (it: Pick<ShelfItem, 'unit'>): string => `sold by the ${unitWord(it.unit)}`;
 /** "Iron sheet G28 · 3m" → "Iron sheet G28"; "Wheelbarrow, heavy duty" → "Wheelbarrow". */
