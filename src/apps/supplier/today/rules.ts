@@ -35,12 +35,6 @@ export function answeredLines(ask: Ask): Answered[] {
   });
 }
 
-/** Cells to count by: one a piece while they fit in `most`, else one for several. A short count always shows one empty. */
-export function cellsOf(have: number, asked: number, most: number): { all: number; full: number } {
-  const per = Math.max(1, Math.ceil(asked / most)), all = Math.max(1, Math.ceil(asked / per));
-  return { all, full: have >= asked ? all : have <= 0 ? 0 : Math.min(all - 1, Math.max(1, Math.round(have / per))) };
-}
-
 export interface Hand { who: Who | null; word: string; sub: string; n: number; tone: '' | 'good' | 'warn' }
 /** The same goods in each hand, as far as they have gone. What was short stands where it arose; the shop's count agrees. */
 export function hands(p: Pickup, l: PickupLine, me: string): Hand[] {
