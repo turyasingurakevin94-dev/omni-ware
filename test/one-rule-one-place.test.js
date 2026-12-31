@@ -30,6 +30,10 @@ t.check(S.stageAfter(cameIn) === 'preparing', 'bought in and already at the yard
 t.check(S.stageAfter(noSupplier) === 'preparing' && !S.awaitsGoods(noSupplier), 'a line with no supplier is not "to come" (the gate holds it; it is not Buying)');
 t.check(S.stageAfter({ status: 'awaiting_goods', items: shelf.items }) === 'preparing' && S.stageAfter({ status: 'preparing', items: [] }) === 'pending_delivery'
   && S.stageAfter({ status: 'pending_delivery', items: [] }) === 'completed' && S.stageAfter({ status: 'completed', items: [] }) === null, 'every later stage moves one on, and Delivered has none');
+const huntedOnly = { status: 'draft', items: [{ productId: 'P1', qty: 2, supplierId: '', clientWaits: { at: 1, via: 'sourcing' } }] };
+const huntedAndShelf = { status: 'draft', items: [...huntedOnly.items, ...shelf.items] };
+t.check(S.stageAfter(huntedOnly) === 'awaiting_goods', 'line-up A3-2: every line still hunted by Sourcing: Checking → Buying, never "New to pack" for goods nobody found');
+t.check(S.stageAfter(huntedAndShelf) === 'preparing', 'a hunted line beside a shelf line: the order goes on to Packing and the hunted line follows');
 t.check(B.boughtIn === S.boughtIn && B.received === S.received && B.SHELF === S.SHELF, 'the Buyer uses the shared rule, not a copy');
 t.check(!/const awaitsGoods = /.test(read('src/core/buyer/supabase/order.ts')), 'the Buyer keeps no "goods to come" of its own');
 t.check(/const to = stageAfter\(q\) as string/.test(read('src/core/manager/supabase/jobs.ts')), 'the Manager\'s "Move it on" writes the shared rule\'s stage');
