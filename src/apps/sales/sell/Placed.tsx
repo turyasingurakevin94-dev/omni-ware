@@ -106,13 +106,15 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
   const b = books.value, id = Number(p.params.id);
   const o = (b && b.orders.find((x) => x.id === id)) || (lastPlaced.value && lastPlaced.value.id === id ? lastPlaced.value : null);
   const [pct, setPct] = useState(0), here = !!(b && o);
+  // An order with money still to take keeps the screen: "Take payment" is the seller's next move and must not be taken away (LINEUP A1-12).
+  const stay = !!o && o.stage === 'packing' && o.paid < orderTotal(o);
   useEffect(() => {
     // The bar runs once the order is on screen: it never takes the phone home before "Placed" was seen.
-    if (!here) return undefined;
+    if (!here || stay) return undefined;
     const t0 = Date.now();
     const iv = window.setInterval(() => { const k = Math.min(1, (Date.now() - t0) / BACK_MS); setPct(Math.round(k * 1000) / 10); if (k >= 1) { clearInterval(iv); nav.home(); } }, 100);
     return () => clearInterval(iv);
-  }, [here]);
+  }, [here, stay]);
   if (!b || !o) return <main class="ow-moment sl-placed" aria-busy="true" />;
   const c = o.customerId ? b.customers.find((x) => x.id === o.customerId) || null : null;
   const pic = pictures.value.get(o.id), who = whoOf(b, o, pic ? pic.chatId : null), to = who || 'them';
