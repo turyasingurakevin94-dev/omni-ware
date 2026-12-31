@@ -181,6 +181,7 @@ export function lineOf(it: Row, pb: PriceBook, p: Row = {}): Line {
       // The shop's markup priced it when the cost came in (shopPriced, 0198): told to the customer as a decided price is.
       : it.shopPriced && num(it.shopPriced.price) > 0 ? { state: 'changed', price: whole(it.shopPriced.price), was: null, by: '', byName: 'The shop', at: ms(it.shopPriced.at) || 0 } : null,
     priceToldAt: ms(it.priceToldAt),
+    ...(num(it.receivedQty) > 0 ? { came: true as const } : {}),
     state: it.pickStatus === 'done' ? 'packed' : it.pickStatus === 'short' ? 'short' : num(it.receivedQty) > 0 ? 'came' : buyWord(it, p),
     stateAt: ms(it.pickedAt || it.receivedAt),
   };
@@ -258,12 +259,17 @@ export function itemsOf(pb: PriceBook, held: Map<string, number>): Item[] {
   return out;
 }
 
-/** What live orders will take off the shelf (sales.html:4258 heldIndex): shelf lines past Checking, not invoiced. */
+/**
+ * What live orders will take off the shelf (sales.html:4258 heldIndex; decision-rights "What is on the shelf to sell"):
+ * each line from the shelf, or bought in and received, on an order past Checking and not invoiced. A bought-in line
+ * stays held once it is packed or delivered: its goods went on the books at check-in and leave them only at the bill,
+ * so reading the pick state alone put them back "on shelf" in Sales after they had left the yard (LINEUP E-7-1).
+ */
 export function heldOf(orders: Order[]): Map<string, number> {
   const m = new Map<string, number>();
   orders.forEach((o) => {
     if (o.invoiced || o.voided || o.cancelled || o.stage === 'checking') return;
-    o.lines.forEach((l) => { if (l.from !== 'shelf' && l.state !== 'came') return; const k = stockKey(l.itemId, l.variantIdx); m.set(k, (m.get(k) || 0) + Math.max(0, l.qty)); });
+    o.lines.forEach((l) => { if (l.from !== 'shelf' && !l.came && l.state !== 'came') return; const k = stockKey(l.itemId, l.variantIdx); m.set(k, (m.get(k) || 0) + Math.max(0, l.qty)); });
   });
   return m;
 }

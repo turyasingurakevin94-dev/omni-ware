@@ -129,6 +129,8 @@ export interface Line {
   qty: number;
   /** The selling price each. null = "Price coming" (no shop price yet, spec 02 Q4). */
   price: UGX | null;
+  /** Bought in and counted in at the yard (items[].receivedQty): on the books' shelf until the bill takes it, whatever the packing says since. */
+  came?: true;
   /** The cost each (items[].price). The floor; never drawn. */
   cost: UGX | null;
   /** The shop's price each, when the line has a rule (to show "−1,000" against it). */

@@ -20,4 +20,18 @@ t.check(/nameAmong\(x\.p\.name, rows\.map/.test(goals), 'Goals names each person
 const pad = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/pricecard.tsx'), 'utf8');
 t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the cost beside "Price, a kg"');
 
+/* E-7-1: goods bought in for an order, packed and gone, are not "on shelf" in Sales until the bill takes them off the books */
+{
+  const R = require(path.join(ROOT, 'src/core/supabase/rows.ts'));
+  const line = (o) => ({ itemId: 'P1', variantIdx: null, qty: 2, from: 'supplier', state: 'waiting', ...o });
+  const order = (lines, o) => ({ invoiced: false, voided: false, cancelled: false, stage: 'delivered', lines, ...o });
+  const held = (os) => [...R.heldOf(os).values()].reduce((a, b) => a + b, 0);
+  t.check(held([order([line({ state: 'packed', came: true })])]) === 2, 'bought in, received, packed, delivered, not billed: still held (2)');
+  t.check(held([order([line({ state: 'came', came: true })])]) === 2 && held([order([line({ from: 'shelf', state: 'packed' })])]) === 2, 'received and waiting to pack, or a shelf line: held, as before');
+  t.check(held([order([line({ state: 'packed' })])]) === 0, 'a bought-in line never counted in holds nothing: it was never on the books');
+  t.check(held([order([line({ came: true })], { invoiced: true })]) === 0 && held([order([line({ came: true })], { stage: 'checking' })]) === 0, 'billed, or still in Checking: nothing held');
+  const pb = R.priceBookOf([{ id: 'P1', name: 'Anchor Bolts', category: 'Fasteners' }], [], [], [], {});
+  t.check(R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2, receivedQty: 2, pickStatus: 'done' }, pb).came === true && !R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2 }, pb).came, 'a line says it came in from its receivedQty, packed or not');
+}
+
 process.exit(t.done() ? 1 : 0);

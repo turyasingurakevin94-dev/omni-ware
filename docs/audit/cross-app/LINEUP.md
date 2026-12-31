@@ -103,7 +103,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | E-4 | Return and credit note (goods back on the shelf or not; refund due) | Sa, St or Ac asks → Ma → Ac (refund) | | untested | | | | | | | Review finding 3 (phones left credit notes out of what is owed) marked done 29 Dec. Check the figure in Sa, Ma, Ac. |
 | E-5 | Void a bill, with its money | Sa or Ac asks → Ma → Ac | | untested | | | | | | | Review: Manager and Store called a voided bill "Cancelled". |
 | E-6 | Cancel an order before it is billed: Sales asks, Manager decides, Store puts back, Buyer holds | Sa → Ma → St, Bu, Sa | | untested | | | | | | | |
-| E-7 | Stock report and write-off (damaged, lost, stolen) | St → Ma → St | | untested | | | | | | | |
+| E-7 | Stock report and write-off (damaged, lost, stolen) | St → Ma → St | St 3 to reach Report (aisle, item, Report) | fails (nothing on the shelf to report in the test shop; E-7-1 fixed on the branch) | | | | | ok ("Nothing on the shelf to report · Count it now") | | Walk 1, 31 Dec: Camera. Store says 0 on shelf, rightly. Sales said 2. St-2. |
 | E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | St 3 so far (Count, +, +) | fails (E-8-1, fixed on the branch, not live) | | | | | | | Walk 1, 31 Dec: aisle G, one item. Could not send. |
 | E-9 | Trip comes back different from the Buyer's count; an extra on the truck | St → Ma → Bu | | untested | | | | | | | |
 | E-10 | A line nobody has: dropped at Checking, or the client waits | Bu → Sa, So | | untested | | | | | | | |
@@ -184,6 +184,8 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | E-8-1 | Store · Count aisle | Counted 2 pcs of the only item in the aisle. The tiles still read "0 counted · 1 to go" and "Send to Charlie" stays grey. Nothing left to tap: a dead end. The same happens on the last item of any aisle, because the item whose card is open was never counted. | Every item with a figure in it is counted, the open one too (`src/apps/store/shelf/AisleCount.tsx`). | this branch | not yet: needs the deploy |
 | H1-1 | Manager · Goals and limits · Each person | Two rows both read "Kevin", same initials, same colour. Which Kevin gets the goal? | A person whose first name another row shares is named in full (`nameAmong`, `src/core/names.ts`). If the two full names are the same too, the records are the same name twice: left, it is test data. | this branch | not yet: needs the deploy |
 | St-1 | Store · Shelf · the head | The row of aisle letters is broken at 360px: strokes over the letters and a garbled end ("dbe") at the right edge. | Open. | | |
+| E-7-1 | Sales · every "on shelf" figure | Sales offered "Camera · 2 on shelf" and took an order for 3 from the shelf (#0636). The Store says 0, and the Store is right: the 2 were bought in for #0634, packed and delivered, and stay on the books only until the bill. Two apps, two figures for one shelf. | Sales' rule (`heldOf`, `src/core/supabase/rows.ts`) now keeps a bought-in line held once it has been counted in, packed or not, as decision-rights says. Not a second rule: the same one, missing a case. | this branch | not yet: needs the deploy |
+| St-2 | Store · an aisle's head | "Never counted · due in 21" beside a red "Count due" chip on its only item. Due now, or in 21 days? 21 what? | Open. | | |
 | C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Proposed, not built: Set price on a no-markup line also saves the item's markup (the Manager holds `markup.set`), so the other waiting lines price themselves (0198) and the next order does not stop. Needs the unit and carton rule read first: it is a money rule. | | |
 | C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | The keypad's label reads "Price, a Kg · cost 9,400" (`pricecard.tsx`). The gain is not added: one short line is enough to pass. | this branch | not yet: needs the deploy |
 | C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Timed on the goal walk: Sales picks up a change by itself in about a minute. Not a fault; "Live" means within a minute. Closed, no change. | | |
@@ -244,3 +246,8 @@ rule that disagree, and anything that would touch real client details.
   end-to-end flows pass). Found on the way: the Telagon shop has a member for
   every role (accounts, buyer, owner too), so X-1 is only about which logins
   this browser holds.
+- **31 Dec 2026, walk of E-7** · Store, Report on Camera: "Nothing on the
+  shelf to report" (right: the books hold 2, both delivered on #0634 and not
+  billed yet). Sales showed "2 on shelf" for the same item (E-7-1): fixed and
+  tested. Still open from the 29 Dec review: Sales holds the full ordered
+  count, the Store what was packed.
