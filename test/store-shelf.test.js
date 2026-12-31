@@ -118,5 +118,11 @@ const item = (b, k) => b.items.find((x) => x.key === k);
     t.check(/never \? '' : <>due in/.test(rd('src/apps/store/shelf/Aisle.tsx')), 'an aisle never counted says "Never counted", with no "due in 21"');
   }
 
+  /* LINEUP St-1: the Shelf head's strip has one column an aisle, not the sample shop's twelve */
+  {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/Shelf.tsx'), 'utf8');
+    t.check(/gridTemplateColumns: `repeat\(\$\{Math\.max\(1, p\.aisles\.length\)\}, minmax\(0, 1fr\)\) 24px`/.test(src), 'the strip takes its columns from the shop\'s aisles');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

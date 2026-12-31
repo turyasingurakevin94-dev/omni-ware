@@ -70,7 +70,8 @@ function Bars(p: { aisles: Aisle[]; dim: boolean; onTap: () => void }): JSX.Elem
   const label = `Days since each aisle was counted: ${p.aisles.map((a) => `${a.letter} ${a.days ?? 'never'}`).join(', ')}. Due every ${COUNT_DUE_DAYS} days.${p.aisles.filter((a) => a.due).map((a) => ` Aisle ${a.letter} is over.`).join('')}`;
   return (
     <Tap on={p.onTap} label={label} class="sh-bars-a">
-      <span aria-hidden="true" class={cx('sh-bars', p.dim && 'dim')}>
+      {/* One column an aisle, however many the shop has: the sample shop's 12 was fixed in the CSS, so a shop with 18 broke the row in two (LINEUP St-1). */}
+      <span aria-hidden="true" class={cx('sh-bars', p.dim && 'dim')} style={{ gridTemplateColumns: `repeat(${Math.max(1, p.aisles.length)}, minmax(0, 1fr)) 24px`, gap: p.aisles.length > 14 ? '3px' : undefined }}>
         <span class="sh-bars-line" />
         {p.aisles.map((a) => {
           const d = a.days ?? 0, tone = a.due ? 'over' : d >= 10 ? 'soon' : '';
