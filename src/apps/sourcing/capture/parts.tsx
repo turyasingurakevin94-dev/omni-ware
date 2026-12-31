@@ -85,7 +85,7 @@ export function Pick(p: PickProps): JSX.Element {
         {p.selected && <span class="ow-s-capture-tick" aria-label="Selected"><Icon name="check" size={14} stroke={2.6} /></span>}
         {p.aside}
       </span>
-      {p.sub != null && <span class="ow-s-capture-row-s mono">{p.sub}</span>}
+      {p.sub != null && p.sub !== '' && <span class="ow-s-capture-row-s mono">{p.sub}</span>}
       {p.foot && <span class="ow-s-capture-row-f">{p.foot}</span>}
     </>
   );
