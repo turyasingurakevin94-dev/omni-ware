@@ -81,6 +81,9 @@ function wanted(b: Pick<YardBooks, 'orders'>, key: string): number {
     .reduce((n, o) => n + o.lines.filter((l) => l.key === key && !l.dropped && l.pickStatus !== 'done' && l.pickStatus !== 'short' && (!l.supplierId || l.supplierId === '__stock__')).reduce((m, l) => m + l.qty, 0), 0);
 }
 
+/** Is a count due, by the shelf figure: one reading for the item, its aisle, the Shelf list and Today's job (LINEUP St-2). An empty shelf is never due. */
+export const dueNow = (b: YardBooks, it: ShelfItem, now: Ms): boolean => countDue(it, b, now, onShelf(b, it.key));
+
 export type Look = 'reported' | 'short' | 'out' | 'low' | 'due';
 
 /** What is wrong with an item, worst first, or null (store.html:5132 lookOf). An empty shelf nobody asks for is fine. */
@@ -90,7 +93,7 @@ export function lookOf(b: YardBooks, it: ShelfItem, now: Ms): Look | null {
   if (wanted(b, it.key) > shelf) return 'short';
   if (shelf <= 0 && wk > 0) return 'out';
   if (shelf > 0 && wk >= 1 && shelf < wk) return 'low';
-  if (countDue(it, b, now)) return 'due';
+  if (dueNow(b, it, now)) return 'due';
   return null;
 }
 
@@ -102,7 +105,7 @@ export function aislesOf(b: YardBooks, now: Ms): Aisle[] {
     const items = b.items.filter((x) => x.category === name);
     const oldest = items.reduce<Ms | null>((m, x) => (x.countedAt == null ? m : m == null ? x.countedAt : Math.min(m, x.countedAt)), null);
     const days = oldest == null ? null : daysSince(oldest, now);
-    return { name, letter: aisleLetter(b, name), items, days, due: items.some((x) => countDue(x, b, now, onShelf(b, x.key))) };
+    return { name, letter: aisleLetter(b, name), items, days, due: items.some((x) => dueNow(b as YardBooks, x, now)) };
   });
 }
 

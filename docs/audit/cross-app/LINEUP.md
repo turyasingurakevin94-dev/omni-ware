@@ -185,7 +185,7 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | H1-1 | Manager · Goals and limits · Each person | Two rows both read "Kevin", same initials, same colour. Which Kevin gets the goal? | A person whose first name another row shares is named in full (`nameAmong`, `src/core/names.ts`). If the two full names are the same too, the records are the same name twice: left, it is test data. | this branch | not yet: needs the deploy |
 | St-1 | Store · Shelf · the head | The row of aisle letters is broken at 360px: strokes over the letters and a garbled end ("dbe") at the right edge. | Open. | | |
 | E-7-1 | Sales · every "on shelf" figure | Sales offered "Camera · 2 on shelf" and took an order for 3 from the shelf (#0636). The Store says 0, and the Store is right: the 2 were bought in for #0634, packed and delivered, and stay on the books only until the bill. Two apps, two figures for one shelf. | Sales' rule (`heldOf`, `src/core/supabase/rows.ts`) now keeps a bought-in line held once it has been counted in, packed or not, as decision-rights says. Not a second rule: the same one, missing a case. | this branch | not yet: needs the deploy |
-| St-2 | Store · an aisle's head | "Never counted · due in 21" beside a red "Count due" chip on its only item. Due now, or in 21 days? 21 what? | Open. | | |
+| St-2 | Store · an aisle's head | "Never counted · due in 21" beside a red "Count due" chip on its only item. Due now, or in 21 days? 21 what? Cause: the aisle read the shelf figure (0, not due) while the item, the Shelf list and Today's job read the books (2, due). | One reading, the shelf figure (`dueNow`, `src/core/store/shelf.ts`), in all five places. An aisle never counted says only "Never counted"; a counted one says "due in 5 days". | this branch | not yet: needs the deploy |
 | C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Proposed, not built: Set price on a no-markup line also saves the item's markup (the Manager holds `markup.set`), so the other waiting lines price themselves (0198) and the next order does not stop. Needs the unit and carton rule read first: it is a money rule. | | |
 | C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | The keypad's label reads "Price, a Kg · cost 9,400" (`pricecard.tsx`). The gain is not added: one short line is enough to pass. | this branch | not yet: needs the deploy |
 | C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Timed on the goal walk: Sales picks up a change by itself in about a minute. Not a fault; "Live" means within a minute. Closed, no change. | | |
@@ -197,6 +197,7 @@ merge into a screen that exists → make it automatic → reword → redesign.
 
 | Date | Choice | Why the simpler option |
 |---|---|---|
+| 31 Dec 2026 | A count is due only when something is on the shelf to count (the shelf figure), not whenever the books hold some. | Five places asked the question two ways and disagreed on one screen. The shelf reading removes a job (counting an empty shelf) and is what `countDue`'s own note says ("on the shelf and not counted"). The books are still checked: a count that is sent adds back what left for orders (0142). |
 | 31 Dec 2026 | Walks are done in the **Telagon** shop for now, though Kevin said on 30 Dec to test the whole order process in "Omni-ware (old records)". | Four of the role logins in this browser are Telagon's and it holds only test orders. Kevin can overrule: it only changes which shop the missing roles sign in to (X-1). |
 | 31 Dec 2026 | Four role apps side by side, each in a 360 × 800 frame on one page of the live site, instead of one browser tab each. | The window cannot go narrower than about 500px beside the side panel; a frame is a true 360. One screenshot shows the hand-off arriving. Each app keeps its own sign-in, as on four phones. |
 | 31 Dec 2026 | Walk customers are made-up names without "TEST" ("Lineup Junior", phone 0700 000 002). | A "TEST …" customer is hidden from every Sales list and its orders are left out of every figure (0167), so a walk with one cannot check a figure or find the customer twice. |
@@ -214,6 +215,7 @@ rule that disagree, and anything that would touch real client details.
 
 | Date | Screen, step or file | Lines before | Lines after |
 |---|---|---|---|
+| 31 Dec 2026 | Store · Today's job "Count · aisle" (and the red "Count due" marks) for an aisle whose shelf is empty: its goods have all left for orders | — | — |
 | 31 Dec 2026 | Sales · the order's dock: the second "1 price coming" under "Price coming" (one line on the order) | — | — |
 
 ## Session log
@@ -251,3 +253,7 @@ rule that disagree, and anything that would touch real client details.
   billed yet). Sales showed "2 on shelf" for the same item (E-7-1): fixed and
   tested. Still open from the 29 Dec review: Sales holds the full ordered
   count, the Store what was packed.
+- **31 Dec 2026** · St-2 fixed and tested (Store tests and its end-to-end
+  flows pass). It also removes E-8's job in the test shop: aisle G's shelf is
+  empty, so its count is no longer asked for. E-8 needs an aisle with goods on
+  it for its re-walk.

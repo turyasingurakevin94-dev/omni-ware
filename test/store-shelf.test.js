@@ -106,5 +106,17 @@ const item = (b, k) => b.items.find((x) => x.key === k);
     t.check(/const ready = n\.left === 0 && counted\.length > 0;/.test(src), 'Send opens when nothing is left to go');
   }
 
+  /* LINEUP St-2: "count due" is one reading, the shelf figure, for the item, its aisle, the Shelf list and Today's job */
+  {
+    const fs = require('fs'), P = require('path'), rd = (f) => fs.readFileSync(P.join(__dirname, '..', f), 'utf8');
+    const it = { key: 'k1', category: 'Aisle Z', books: 2, countedAt: null };
+    const gone = { items: [it], counts: [], aisles: [], orders: [{ invoiced: false, status: 'completed', lines: [{ key: 'k1', pickStatus: 'done', pickedQty: 2 }] }] };
+    t.check(S.onShelf(gone, 'k1') === 0 && S.dueNow(gone, it, now) === false, 'the books hold 2, both packed and gone: the shelf is empty, so no count is due');
+    t.check(S.dueNow({ ...gone, orders: [] }, it, now) === true, 'the same item on the shelf and never counted: due');
+    t.check(C.aislesDue(gone, now, (k) => S.onShelf(gone, k)).length === 0 && C.aislesDue({ ...gone, orders: [] }, now, () => 2).length === 1, 'Today\'s count job reads the same figure');
+    t.check(['src/apps/store/shelf/Aisle.tsx', 'src/apps/store/shelf/Shelf.tsx', 'src/apps/store/shelf/rows.tsx', 'src/apps/store/shelf/Item.tsx'].every((f) => !/countDue\(/.test(rd(f))), 'no Shelf screen asks countDue by the books\' figure');
+    t.check(/never \? '' : <>due in/.test(rd('src/apps/store/shelf/Aisle.tsx')), 'an aisle never counted says "Never counted", with no "due in 21"');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

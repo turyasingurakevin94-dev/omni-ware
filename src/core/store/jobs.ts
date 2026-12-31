@@ -24,6 +24,7 @@
 import { clock, dayOf, isOldWork } from '../time.ts';
 import type { Ms } from '../types.ts';
 import { aislesDue } from './counts.ts';
+import { onShelf } from './shelf.ts';
 import { isAgent } from './gate.ts';
 import { roundsOf } from './keys.ts';
 import type { StoreReturn, Trip, YardBooks, YardOrder } from './types.ts';
@@ -120,7 +121,7 @@ export function yardJobs(b: YardBooks, me: string | null, now: Ms): Job[] {
   ordersAt(b, 'to-pack', me, now).forEach((o) => jobs.push(pack('pack', o)));
   returnsAtGate(b).forEach((r) => jobs.push({ kind: 'return', key: 'return:' + r.id, ready: true, route: 'in/return', params: { order: r.orderId }, at: r.dueAt ?? r.createdAt, orderId: r.orderId, ret: r }));
   foundOpen(b).forEach((f) => jobs.push({ kind: 'report', key: 'report:' + f.key, ready: true, route: 'shelf/item', params: { key: f.key }, at: f.at, itemKey: f.key }));
-  aislesDue(b, now).forEach((a) => jobs.push({ kind: 'count', key: 'count:' + a.aisle, ready: true, route: 'shelf/count', params: { aisle: a.aisle }, at: null, aisle: a.aisle }));
+  aislesDue(b, now, (k) => onShelf(b, k)).forEach((a) => jobs.push({ kind: 'count', key: 'count:' + a.aisle, ready: true, route: 'shelf/count', params: { aisle: a.aisle }, at: null, aisle: a.aisle }));
   const loadable = ordersAt(b, 'packed', me, now).filter((o) => !moneyHeld(o) && !isPickup(o, b.customers));
   if (loadable.length) jobs.push({ kind: 'load', key: 'load', ready: true, route: 'out/load', params: {}, at: loadable[0].pickingDoneAt, orderId: loadable[0].id });
   ordersAt(b, 'ready', me, now).filter((o) => !moneyHeld(o)).forEach((o) => jobs.push({ kind: 'gate', key: 'gate:' + o.id, ready: true,

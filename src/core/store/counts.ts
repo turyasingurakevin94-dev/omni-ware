@@ -63,9 +63,9 @@ export function aisleLetter(b: Pick<YardBooks, 'aisles'>, aisle: string | null):
 export interface AisleDue { aisle: string; letter: string; days: number | null; items: number }
 
 /** The aisles to count: any item due, no count of the aisle waiting on Ruth; the oldest first. */
-export function aislesDue(b: Pick<YardBooks, 'items' | 'counts' | 'aisles'>, now: Ms): AisleDue[] {
+export function aislesDue(b: Pick<YardBooks, 'items' | 'counts' | 'aisles'>, now: Ms, shelf?: (key: string) => number): AisleDue[] {
   const by = new Map<string, ShelfItem[]>();
-  b.items.forEach((it) => { if (it.category && countDue(it, b, now)) by.set(it.category, [...(by.get(it.category) || []), it]); });
+  b.items.forEach((it) => { if (it.category && countDue(it, b, now, shelf ? shelf(it.key) : it.books)) by.set(it.category, [...(by.get(it.category) || []), it]); });
   const out: AisleDue[] = [];
   by.forEach((list, aisle) => {
     if (countWaiting({ key: '', category: aisle }, b.counts)) return;

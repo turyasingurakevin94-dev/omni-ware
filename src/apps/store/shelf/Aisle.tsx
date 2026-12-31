@@ -10,8 +10,8 @@ import { plural } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock, weekday } from '../../../core/time.ts';
-import { COUNT_DUE_DAYS, countDue, daysSince } from '../../../core/store/counts.ts';
-import { aisleItems, aislesOf, letterOf, noAisle, onShelf, orderIn, packedFor } from '../../../core/store/shelf.ts';
+import { COUNT_DUE_DAYS, daysSince } from '../../../core/store/counts.ts';
+import { aisleItems, aislesOf, dueNow, letterOf, noAisle, onShelf, orderIn, packedFor } from '../../../core/store/shelf.ts';
 import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { AISLE, AisleIcon, aisleKey, Icon } from '../../../ui/icons.tsx';
@@ -38,7 +38,7 @@ function holds(items: ShelfItem[]): string {
 }
 
 function Row(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
-  const { b, it, at } = p, due = countDue(it, b, at), shelf = onShelf(b, it.key), pk = packedFor(b, it.key), oi = orderIn(b, it.key), found = foundFor(it.key);
+  const { b, it, at } = p, due = dueNow(b, it, at), shelf = onShelf(b, it.key), pk = packedFor(b, it.key), oi = orderIn(b, it.key), found = foundFor(it.key);
   const pkn = pk.reduce((s, x) => s + x.qty, 0);
   const line = pkn ? `+${pkn} packed${pk.some((x) => x.order.pickingStatus === 'done') && pk.length === 1 ? ` · #${String(pk[0].order.id).padStart(4, '0')}` : ''}`
     : oi.length && !shelf ? `for #${String(oi[0].order.id).padStart(4, '0')}${oi[0].due ? ` · ~${clock(oi[0].due)}` : ''}`
@@ -77,7 +77,7 @@ function OneAisle(p: { b: YardBooks; name: string }): JSX.Element {
         <button type="button" class="sh-x" aria-label="Close" onClick={() => nav.to('shelf')}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
       <div class="sh-al-fresh">
-        <span class="sh-al-n">{never ? <b class="sh-al-never">Never counted</b> : <span class="mono">{days}</span>}<span>{never ? '' : `${days === 1 ? 'day' : 'days'} since counted · `}{a.due ? 'due now' : <>due in <span class="mono">{left}</span></>}</span></span>
+        <span class="sh-al-n">{never ? <b class="sh-al-never">Never counted</b> : <span class="mono">{days}</span>}<span>{never ? '' : `${days === 1 ? 'day' : 'days'} since counted · `}{a.due ? 'due now' : never ? '' : <>due in <span class="mono">{left}</span>{` ${left === 1 ? 'day' : 'days'}`}</>}</span></span>
         <span role="img" aria-label={`Counted ${days} days ago, due every ${COUNT_DUE_DAYS} days`} class="sh-al-dash">{Array.from({ length: COUNT_DUE_DAYS }, (_, i) => <span key={i} class={cx(i < days && (a.due ? 'over' : 'on'))} />)}</span>
         {last && who && (
           <div class="sh-al-who">
