@@ -149,10 +149,12 @@ export function NeedRow(p: RowProps): JSX.Element | null {
       const t = b.trips.find((x) => x.id === n.id);
       if (!t) return null;
       const x = tripBack(t);
+      // Line-up Ac-4: cash given and no stop paid from it yet is still with the Buyer; "is back" was not true.
+      const unused = !t.stops.length;
       return (
-        <AskRow lead={<Face who={who} />} title={x.over ? `${name} paid over` : `${name} is back`} sub={x.paid ? `${fig(t.given)} − ${fig(x.paid)}` : 'Not used'} amount={x.over || x.back} kept={kept}
+        <AskRow lead={<Face who={who} />} title={x.over ? `${name} paid over` : unused ? `With ${name}` : `${name} is back`} sub={x.paid ? `${fig(t.given)} − ${fig(x.paid)}` : unused ? 'Trip not started' : 'Not used'} amount={x.over || x.back} kept={kept}
           picture={<Split2 a={Math.min(x.paid, t.given)} b={x.over || x.back} />} told={<Told who={name} words={x.over ? `Paid back ${fig(x.over)}` : 'Counted'} />}
-          act={<Pill on={() => nav.push('today/trip', { trip: t.id })}>Count</Pill>} />
+          act={<Pill on={() => nav.push('today/trip', { trip: t.id })}>{unused ? 'Take back' : 'Count'}</Pill>} />
       );
     }
     case 'refund': {

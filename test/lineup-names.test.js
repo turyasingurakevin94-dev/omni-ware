@@ -93,4 +93,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/p\.retryWord \|\| 'Try again'/.test(fs.readFileSync(path.join(ROOT, 'src/ui/toast.tsx'), 'utf8')), 'the toast\'s retry button can carry its own word');
 }
 
+/* Ac-4: cash given with no stop paid from it is still with the Buyer, never "is back" */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/accounts/today/Rows.tsx'), 'utf8');
+  t.check(/const unused = !t\.stops\.length;/.test(src) && /unused \? `With \$\{name\}` : `\$\{name\} is back`/.test(src) && /unused \? 'Take back' : 'Count'/.test(src), 'a trip not started reads "With Sam · Trip not started · Take back"');
+}
+
 process.exit(t.done() ? 1 : 0);
