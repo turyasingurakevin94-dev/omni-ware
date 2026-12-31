@@ -13,7 +13,7 @@ import { soldByAisle } from '../../../core/aisles.ts';
 import { waitingChats } from '../../../core/chats.ts';
 import { dueCustomers } from '../../../core/customers.ts';
 import { daysInStage, heldFor, LATE_DAYS, priceUntold, readyToCollect } from '../../../core/orders.ts';
-import { HOLD_DAYS, holdDay, orderTotal, promiseState } from '../../../core/money.ts';
+import { HOLD_DAYS, holdDay, orderOwes, orderTotal, promiseState } from '../../../core/money.ts';
 import { owedBy, takeWithHeld, type Owed } from '../../../core/owing.ts';
 import { addDays, dayOf } from '../../../core/time.ts';
 import type { Books, ChatBooks, Customer, Day, Ms, Order, PayPromise, SourcingAsk, Stage, UGX } from '../../../core/types.ts';
@@ -169,6 +169,8 @@ export function askSaid(a: Pick<SourcingAsk, 'itemId' | 'name'>, b: Books, qty: 
 
 export interface Needs {
   take: Owing[];
+  /** Line-up D5-1: packed and waiting at the gate with money still to take; the Store cannot hand it over until it is paid. */
+  gate: Order[];
   tellPrice: Order[];
   tellAsk: SourcingAsk[];
   waiting: ReturnType<typeof waitingChats>;
@@ -180,9 +182,10 @@ export function needs(b: Books, cb: ChatBooks | null, now: Ms, told: string[]): 
   const take = owing(b, now).filter((w) => w.take > 0).sort((x, y) => y.age - x.age);
   const tellPrice = priceTells(b).filter((o) => !told.includes('price:' + o.id)), tellAsk = askTells(b, told);
   const waiting = cb ? waitingChats(cb, b.me.id, now) : [];
+  const gate = mine(b).filter((o) => readyToCollect(o) && !o.invoiced && !o.cancelled && !o.voided && !o.qa && orderOwes(o) > 0);
   const lateN = mine(b).filter((o) => packingLate(o, now));
   const late = lateN.length > 1 ? lateN : [];
-  return { take, tellPrice, tellAsk, waiting, late, total: take.length + tellPrice.length + tellAsk.length + waiting.length + late.length };
+  return { take, gate, tellPrice, tellAsk, waiting, late, total: take.length + gate.length + tellPrice.length + tellAsk.length + waiting.length + late.length };
 }
 
 /* ---------------- next move ---------------- */

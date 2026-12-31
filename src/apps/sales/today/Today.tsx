@@ -11,7 +11,7 @@
 import { MiniRow } from '../../../ui/ActRow.tsx';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { money, short } from '../../../core/money.ts';
+import { money, orderOwes, short } from '../../../core/money.ts';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, howLong, monthName, monthOf } from '../../../core/time.ts';
 import type { Books } from '../../../core/types.ts';
@@ -92,6 +92,7 @@ export function Today(): JSX.Element {
   const ts = tiles(b, n), held = live.find((o) => o.stage === 'checking' && o.holderId === me.id);
   const heldOwing = held && owe.find((w) => w.c.id === held.customerId);
   const paid = calm ? b.payments.filter((p) => p.by === me.id && p.day === today && p.at <= n && Number(clock(p.at).split(':')[0]) >= 12) : [];
+  const gateOwes = nd.gate.reduce((s, o) => s + orderOwes(o), 0);
   const take = nd.take.reduce((s, w) => s + w.take, 0), tellN = nd.tellPrice.length + nd.tellAsk.length;
   const words = nd.tellPrice.length > 1 || nd.tellAsk.length > 1;
   const tellSub = [nd.tellPrice.length ? (words ? `${nd.tellPrice.length} new prices` : 'a new price') : '',
@@ -143,6 +144,8 @@ export function Today(): JSX.Element {
               {off && kept_ > 0 && <NeedsRow kind="notsent" title="Not sent yet" sub="kept on this phone" count={kept_} on={() => { void flush(); }} />}
               {!off && kept_ > 0 && <NeedsRow kind="notsent" title={ns.title} sub={ns.sub} count={kept_} pill="Open" on={() => openNotSent(n)} />}
               {nd.take.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(take)} · oldest ${counted(nd.take[0].age, 'day')}`} count={nd.take.length} on={() => nav.push('today/to-collect')} />}
+              {nd.gate.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(gateOwes)} · ${nd.gate.length === 1 ? firstWord((custOf(b, nd.gate[0].customerId) || { name: 'the customer' }).name) : 'they'} at the gate`} count={nd.gate.length}
+                on={() => (nd.gate.length === 1 ? go('orders/order', { id: nd.gate[0].id }) : go('orders', { stage: 'road' }))} />}
               {!off && tellN > 0 && <NeedsRow kind="tell" title="Tell them" sub={tellSub} count={tellN} on={() => openTell(0)} />}
               {!off && nd.waiting.length > 0 && <NeedsRow kind="chats" title="Chats waiting" sub={`oldest ${howLong(nd.waiting[0].since, n)}${newChats ? ` · ${newChats} new` : ''}`} count={nd.waiting.length} on={() => nav.tab('chats')} />}
               {off && (

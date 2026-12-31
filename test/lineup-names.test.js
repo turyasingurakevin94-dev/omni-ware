@@ -112,4 +112,19 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/carried boolean := coalesce\(jsonb_typeof\(coalesce\(new\.payload, '\{\}'::jsonb\) -> 'carrier'\) = 'object', false\);/.test(sql) && /hint = 'OWCSH'/.test(sql), '0208: carried is never NULL, and the hold still raises OWCSH for goods that leave');
 }
 
+/* C8-3, C8-4: the gate says where the ask stands; a pickup is not a truck */
+{
+  const g = fs.readFileSync(path.join(ROOT, 'src/apps/store/out/GateHeld.tsx'), 'utf8');
+  t.check(/asked · <i>\{clock\(ask\.at\)\} · waiting<\/i>/.test(g) && /ans\.decision === 'cash' \? 'money first' : 'let it go'/.test(g) && /r && !o\.letGoAsk \? \[/.test(g), 'the gate shows "asked · waiting" then the answer, and does not offer to ask twice');
+  t.check(!/0772000101/.test(g), 'no phone number is written in the gate code');
+  t.check(/'Waits at the gate'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/storecredit.tsx'), 'utf8')), 'a pickup with no carrier reads "Waits at the gate", not "Truck waits"');
+}
+
+/* D5-1: money waiting at the gate is a job on Sales' Today */
+{
+  const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
+  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
+  t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('orders\/order', \{ id: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
+}
+
 process.exit(t.done() ? 1 : 0);
