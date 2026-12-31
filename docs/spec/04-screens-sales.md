@@ -174,3 +174,5 @@ Open (Kevin): `test/sales-core-demo.test.js` counts gone quiet at **twice or mor
 | **A cancelled order says Cancelled** (E-6-5, E-6-6): the track "Cancelled · by Ruth", the figure "Order #0638 · Cancelled", "Ruth cancelled it", Tell "it is cancelled", the list pill "Cancelled". "Void" is only for a bill voided after it was raised. | `orders/view.ts` | `sales-orders` |
 | **No tick for a line nobody has found, priced or not** (A2-2): the Buyer's word ("Needs a supplier") comes before the price's tick. | `orders/view.ts` | `sales-orders` |
 | **Change this order has no "Edit items" row** (E-6-2; see Q5). | `orders/Change.tsx` | parity `orders.json` |
+| **A cancelled order found by its number has its own group, "Cancelled"**, struck, out of "On the move" and its sum; its track's stop says "stopped" and its Receipt "cancelled" (E-6-7). | `orders/List.tsx`, `orders/Order.tsx` | `sales-orders` |
+| **A just-added customer's order opens as a customer's**: no shop-wide "You sell most" to vanish a moment later, so the aisles do not move under the finger (A1-7). | `sell/Start.tsx` `named` | `sales-sell` |
