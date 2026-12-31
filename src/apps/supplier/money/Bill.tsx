@@ -15,7 +15,7 @@ import { EmptyCard } from '../parts/say.tsx';
 import { Steps, type Step } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
 import { day } from '../shell/store.ts';
-import { Ask, Asked, Cells, CountFoot, Ledger, PaidRow, Rows, When } from './bits.tsx';
+import { Ask, Asked, CountFoot, Ledger, PaidRow, Rows, When } from './bits.tsx';
 import { count, fits, paidBeside, paidOn, pieces } from './rules.ts';
 
 export const BILL_CHAIN: Step[] = [['Bill recorded', 'receipt'], ['Due', 'calendar'], ['Paid', 'coins']];
@@ -59,7 +59,6 @@ function Paper(p: { b: Bill }): JSX.Element {
       {b.lines.map((l, i) => <div class="ow-u-money-item" key={`${l.item.id}:${i}`}><Tile icon={itemIcon(l.item)} tone="blue" size={one ? 44 : 40} /><span class="w"><b>{l.item.name}</b>{one && <small>{sub}</small>}</span><span class="x mono">{count(l.qty)} × {money(l.price)}</span></div>)}
       {b.came && of > 0 && (
         <>
-          <Cells of={of} done={b.came.qty} unit={one ? b.lines[0].item.unit : undefined} />
           <CountFoot by={b.came.by} agrees={b.came.qty === of} short={b.came.qty < of}><span class={b.came.qty === of ? 'good' : undefined}>{count(b.came.qty)} of {count(of)} checked in</span></CountFoot>
         </>
       )}

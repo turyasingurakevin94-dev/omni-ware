@@ -50,32 +50,20 @@ function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typ
   if (due) {
     return <div class="sh-pict"><div class="sh-pict-r"><span class="sh-pict-n"><span class="sh-pict-due"><Icon name="blind" size={20} stroke={2} />Count due</span><span>no figure until it is counted</span></span></div></div>;
   }
-  const per = it.packQty > 1 ? it.packQty : 1, full = Math.floor(shelf / per), part = (shelf % per) / per;
-  // Just written off (SH22): the pieces gone, red, above what is left in the last bundle.
-  const offPart = n && n.kind === 'off' && per > 1 ? Math.min(n.r.qty / per, 1 - part) : 0;
-  const blocks = per > 1 || shelf + ask + (old && old > shelf ? old - shelf : 0) <= 24;
+  const per = it.packQty > 1 ? it.packQty : 1, full = Math.floor(shelf / per);
   const label = per > 1 ? `${shelf} pieces on the shelf: ${full} ${it.packUnit}s of ${per} and ${shelf % per} loose.${pk ? ` ${pk} more packed for order ${packed.map((x) => x.order.id).join(', ')}.` : ''}`
     : `${shelf} ${unitsOf(shelf, it.unit)} on the shelf${old != null ? `; the shelf had ${old}` : ''}${ask ? `, about ${ask} more on the next trip` : ''}`;
   return (
-    <div role="img" aria-label={label} class="sh-pict">
+    <div aria-label={label} class="sh-pict">
       <div class={cx('sh-pict-r', low && 'low')}>
         <span class="sh-pict-n">{old != null && <s class="mono">{old}</s>}<span class="mono">{shelf}</span><span>{`${it.unit} on shelf`}</span></span>
         {low ? <span class="sh-pict-low">Low</span>
           : <span class="sh-pict-sales"><Avatar initials={grace.initials} tint="me" size={22} font={11} />Sales sees <b class="mono">{shelf}</b></span>}
       </div>
-      {blocks && (
-        <span aria-hidden="true" class={cx('sh-blocks', ask > 0 && 'big')}>
-          {Array.from({ length: per > 1 ? full : shelf }, (_, i) => <span key={i} class="f" />)}
-          {per > 1 && (part > 0 || offPart > 0) && <span class="part"><span style={{ height: `${Math.round(part * 100)}%` }} />{offPart > 0 && <span class="off" style={{ bottom: `${Math.round(part * 100)}%`, height: `${Math.round(offPart * 100)}%` }} />}</span>}
-          {old != null && old > shelf && per === 1 && Array.from({ length: old - shelf }, (_, i) => <span key={'g' + i} class="gone" />)}
-          {Array.from({ length: per === 1 ? ask : 0 }, (_, i) => <span key={'a' + i} class="come" />)}
-          {pk > 0 && <><span class="gap" />{Array.from({ length: Math.ceil(pk / per) }, (_, i) => <span key={'p' + i} class="pk" />)}</>}
-        </span>
-      )}
       <span class="sh-legend">
-        {per > 1 ? <span><i class="w" />{`${it.packUnit}s of ${per} · `}<b class="mono">{`${full} + ${shelf % per}`}</b></span>
-          : <span>{ask ? 'on the shelf' : `one block = one ${it.unit === 'ctn' ? 'carton' : it.unit}`}</span>}
-        {pk > 0 && <span><i class="b" />{`packed for ${packed.map((x) => orderNo(x.order.id)).join(', ')} · `}<b class="mono">{pk}</b></span>}
+        {per > 1 ? <span>{`${it.packUnit}s of ${per} · `}<b class="mono">{`${full} + ${shelf % per}`}</b></span>
+          : ask ? <span>on the shelf</span> : null}
+        {pk > 0 && <span>{`packed for ${packed.map((x) => orderNo(x.order.id)).join(', ')} · `}<b class="mono">{pk}</b></span>}
         {old != null && old > shelf && per === 1 && <span class="red">{`${old - shelf} not found`}</span>}
         {ask > 0 && <span class="mint">{`about ${ask} on the next trip`}</span>}
       </span>

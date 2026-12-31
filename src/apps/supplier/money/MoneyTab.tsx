@@ -16,7 +16,7 @@ import { Band, EmptyCard, NoSignal, WithWho } from '../parts/say.tsx';
 import { nav } from '../shell/nav.ts';
 import { day, online, readError } from '../shell/store.ts';
 import { openAll } from './All.tsx';
-import { Ask, Asked, BillRow, Cells, CountFoot, Days, HOW, isOpen, Ledger, LedgerRow, PaidRow, Rows, When } from './bits.tsx';
+import { Ask, Asked, BillRow, CountFoot, Days, HOW, isOpen, Ledger, LedgerRow, PaidRow, Rows, When } from './bits.tsx';
 import { billWhat, count, fits, leads, openBills, paidNow, paidToday } from './rules.ts';
 
 export function MoneyTab(): JSX.Element {
@@ -80,7 +80,6 @@ function LeftCard(p: { i: LeftItem }): JSX.Element {
   return (
     <section class="su-card ow-u-money-goods">
       <div class="ow-u-money-item"><Tile icon={icon} size={44} /><span class="w"><b>{i.item.name}</b><small>{count(i.came)} since {shortDay(dayLabel(i.since))}</small></span><span class="x"><strong>{count(i.sold)} sold</strong> <span class="mono">× {money(i.price)}</span></span></div>
-      {i.came <= 20 && Number.isInteger(i.came) ? <div class="ow-u-money-units" aria-hidden="true">{Array.from({ length: i.came }, (_x, n) => <i key={n} class={n < i.sold ? 'on' : undefined}><Mark name={icon} size={23} /></i>)}</div> : <Cells of={i.came} done={i.sold} unit={i.item.unit} />}
       <CountFoot by={i.countedOn ? i.countedBy : undefined} on={i.countedOn} agrees={!!i.countedOn}><strong>{count(i.sold)} sold</strong> · {count(i.came - i.sold)} left</CountFoot>
     </section>
   );

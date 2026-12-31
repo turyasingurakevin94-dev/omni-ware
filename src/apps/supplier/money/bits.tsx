@@ -21,7 +21,7 @@ import { Band, WithWho } from '../parts/say.tsx';
 import { Chain, Steps, type Step } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
 import { day, saidOn } from '../shell/store.ts';
-import { askedAt, billWhat, changed, countCells, dayCells, ledgerOf } from './rules.ts';
+import { askedAt, billWhat, changed, dayCells, ledgerOf } from './rules.ts';
 import './money.css';
 
 export const HOW: Record<How, MarkName> = { Cash: 'cash', Mobile: 'mobile', Bank: 'bank' };
@@ -72,16 +72,6 @@ export function BillRow(p: { b: Bill }): JSX.Element {
   );
 }
 
-/** Upright cells in tens, two tens across; what is not there is an outline. Many pieces share a cell, and it says so. */
-export function Cells(p: { of: number; done: number; unit?: string }): JSX.Element {
-  const c = countCells(p.of, p.done), n = c.full + c.empty;
-  return (
-    <div class="ow-u-money-cells" aria-hidden="true">
-      <div>{Array.from({ length: Math.ceil(n / 10) }, (_x, t) => <span key={t}>{Array.from({ length: Math.min(10, n - t * 10) }, (_y, i) => <i key={i} class={t * 10 + i < c.full ? 'on' : undefined} />)}</span>)}</div>
-      {c.each > 1 && <p><i class="on" />= {money(c.each)}{p.unit && ` ${p.unit}`}</p>}
-    </div>
-  );
-}
 export function CountFoot(p: { by?: Who; on?: string | null; agrees: boolean; short?: boolean; children: ComponentChildren }): JSX.Element {
   return (
     <div class="ow-u-money-count">
