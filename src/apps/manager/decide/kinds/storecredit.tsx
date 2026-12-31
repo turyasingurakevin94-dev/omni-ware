@@ -33,14 +33,14 @@ export const kind: Kind<StoreCreditAsk> = (c) => {
     evidence: (
       <>
         <div class="mg-card mg-ow-truck">
-          <span class="mg-ow-ring" role="img" aria-label={`The truck has waited ${w.mins} minutes`}>
+          <span class="mg-ow-ring" role="img" aria-label={`${carrier ? 'The truck' : 'The customer'} has waited ${w.mins} minutes`}>
             <svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true">
               <circle cx="27" cy="27" r={R} fill="none" stroke="#F3DCC4" stroke-width="5" />
               <circle cx="27" cy="27" r={R} fill="none" stroke="#95530C" stroke-width="5" stroke-linecap="round" stroke-dasharray={`${(w.fill * CIRC).toFixed(1)} ${CIRC.toFixed(1)}`} transform="rotate(-90 27 27)" />
             </svg>
             <span><b>{w.mins}</b><small>min</small></span>
           </span>
-          <span class="t"><b>{carrier ? `Truck waits · ${carrier}` : 'Truck waits'}</b><span>{`${orderNo(o.id)} packed · not paid`}</span></span>
+          <span class="t"><b>{carrier ? `Truck waits · ${carrier}` : 'Waits at the gate'}</b><span>{`${orderNo(o.id)} packed · not paid`}</span></span>
         </div>
         <OweGauge label="Would owe" parts={[...(cu.owes > 0 ? [{ v: cu.owes, k: 'Owes' }] : []), { v: left, k: orderNo(o.id), hatch: true }]}
           max={gaugeMax([need, pick && pick.limit])} marks={marks} legend={false}>
