@@ -143,6 +143,13 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
     t.check(/n === 1 && orderFig\(x\.lines, s\.total\) === PRICE_COMING \? null/.test(dock), 'one line with its price coming: the figure says it once');
   }
 
+  /* ---- LINEUP A1-7: a just-added customer's order opens as a customer's, so the aisles do not jump a moment later ---- */
+  {
+    const fs = require('fs');
+    t.check(/const most = c \|\| p\.named \? \[\] : sellMost/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Start.tsx'), 'utf8'))
+      && /<Start b=\{b\} c=\{c\} named=\{!!who && !c\} \/>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Order.tsx'), 'utf8')), 'no shop-wide "You sell most" for a customer whose record is still on its way');
+  }
+
   /* ---- A link-button keeps its own colour under a stuck :hover (Kevin, 11 Nov: "Add · 153,000" went ink on navy) ---- */
   {
     const css = require('fs').readFileSync(path.join(ROOT, 'src/ui/tokens.css'), 'utf8');

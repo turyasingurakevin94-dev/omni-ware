@@ -126,7 +126,7 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
         onAisles={openAisles} />
       <main class={'sl-main' + (!typing && ((x.lines.length === 0 && c) || (x.lines.length > 0 && (!!askMatch(b, c) || (openId.value != null && !openWarns.value)))) ? ' g12' : '')}>
         {typing ? <Find b={b} c={c} />
-          : x.lines.length === 0 ? <Start b={b} c={c} />
+          : x.lines.length === 0 ? <Start b={b} c={c} named={!!who && !c} />
           : (
             <>
               <ChatAsk b={b} c={c} />

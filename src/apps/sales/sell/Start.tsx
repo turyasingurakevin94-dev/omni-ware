@@ -47,7 +47,8 @@ function askedIn(b: Books, c: Customer): { it: Item; qty: number } | null {
   return null;
 }
 
-export function Start(p: { b: Books; c: Customer | null }): JSX.Element {
+/** `named`: a customer is chosen but not in this phone's books yet (added a moment ago): drawn as a customer from the start, so nothing jumps when their record arrives (LINEUP A1-7). */
+export function Start(p: { b: Books; c: Customer | null; named?: boolean }): JSX.Element {
   const b = p.b, c = p.c, x = cur.value, mine = me.value ? me.value.id : '';
   const cards: JSX.Element[] = [];
   if (c) {
@@ -94,7 +95,7 @@ export function Start(p: { b: Books; c: Customer | null }): JSX.Element {
       cards.push(<LastOrder key="last" b={b} c={c} />);
     }
   }
-  const most = c ? [] : sellMost(b, mine, now.value);
+  const most = c || p.named ? [] : sellMost(b, mine, now.value);
   const marks = aisleMarks(b, c), shown = tileAisles(b, mine);
   const all = aisles(b);
   return (
