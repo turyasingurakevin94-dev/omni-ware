@@ -127,6 +127,14 @@ const split = (cash, momo, bank) => ({ cash, momo, bank });
     eq(H.notClosed({ ...re, days: re.days.map((x) => (x.day === old ? { ...x, closedAt: null } : x)) }, TODAY), [], 'an old day nobody ever closed is not, though it holds a count');
     eq(H.dayPage(at('1645').shop, TODAY, 0).days.map((x) => x.mark), ['closed', 'closed', 'closed', 'closed', 'closed', 'now'], 'the days strip');
     eq([H.notClosed(at('0940').shop, TODAY), H.openingOf(at('0940').shop, TODAY)], [[], split(2150000, 1840000, 9260000)], 'once closed, today opens on its count');
+    {
+      // Ac-6: yesterday opened again and 50,000 more cash taken after its count: today opens on yesterday's book, not on the old count.
+      const sh = at('0940').shop, y = sh.days.filter((x) => x.day < TODAY && x.counted).map((x) => x.day).sort().pop();
+      const closedOpen = H.openingOf(sh, TODAY), book = H.bookOf(sh, y);
+      const again = { ...sh, days: sh.days.map((x) => (x.day === y ? { ...x, closedAt: null, again: true } : x)) };
+      eq(H.openingOf(again, TODAY), book, 'a day opened again: the next day opens on its book');
+      t.check(H.sumOf(closedOpen) > 0, 'and on its count once it is closed again', JSON.stringify(closedOpen));
+    }
   }
 
   /* ---- each write, on the demo's books ---- */
