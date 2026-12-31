@@ -66,14 +66,6 @@ export function dayCells(from: string, due: string, today: string): { cells: Day
 }
 
 export const MOST_CELLS = 100;
-/** A count as cells: one a piece up to 100, then 2, 5, 10, 20 … to a cell. What is short always shows. */
-export function countCells(of: number, done: number): { each: number; full: number; empty: number } {
-  let each = 1;
-  for (let i = 0; of / each > MOST_CELLS; i += 1) each = [2, 5, 10][i % 3] * 10 ** Math.floor(i / 3);
-  const n = Math.ceil(of / each), full = done >= of ? n : Math.min(n - 1, Math.max(done > 0 ? 1 : 0, Math.floor(done / each)));
-  return { each, full: Math.max(0, full), empty: n - Math.max(0, full) };
-}
-
 /** The size a figure can have and stay whole on its line: `room` px, mono, with UGX before it. */
 export const fits = (words: string, size: number, room: number): number => Math.min(size, Math.floor((room - 8) / (words.length * 0.58 + 0.76)));
 
