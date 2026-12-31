@@ -164,5 +164,14 @@ const at = async (q) => { const s = demoSource(q); return { s, b: await s.books(
     t.check(pv.lines[0].mark.k !== 'ok' && pv.lines[0].word && pv.lines[0].word.text === 'Needs a supplier', 'priced by the Manager, found by nobody: "Needs a supplier", never a tick', JSON.stringify(pv.lines[0].mark));
   }
 
+  /* ---- LINEUP E-6-7: a cancelled order found by its number is in its own group, never "On the move" ---- */
+  {
+    const fs = require('fs');
+    const list = fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/List.tsx'), 'utf8');
+    t.check(/const moving = r\.orders\.filter\(\(o\) => !o\.cancelled && o\.stage !== 'delivered'\)/.test(list) && /title="Cancelled" count=\{off\.length\}/.test(list), 'Find lists a cancelled order under "Cancelled", struck, out of On the move and its sum');
+    const ord = fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/Order.tsx'), 'utf8');
+    t.check(/o\.cancelled \? 'cancelled' : o\.voided \? 'voided'/.test(ord) && /nowTime=\{o\.cancelled \? 'stopped' : undefined\}/.test(ord), 'its Receipt says cancelled, and the track\'s stop says "stopped", not "now"');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
