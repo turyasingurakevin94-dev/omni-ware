@@ -244,4 +244,15 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/label: 'New sale'/.test(v) && !/label: 'Sell again'/.test(v), 'one word per concept on the counter');
 }
 
+/* E-4-9: the Manager's return card says why the goods come back */
+{
+  t.check(/\[c\.a\.reason, c\.a\.note\]\.filter\(Boolean\)\.join\(' · '\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/return.tsx'), 'utf8')), 'the reason is on the card');
+}
+
+/* E-4-10: a return on a delivered, unbilled order: the Manager's slide bills it first, then raises the credit note */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/core/manager/supabase/write.ts'), 'utf8');
+  t.check(/if \(row && row\.status === 'completed' && !row\.invoiced\) await call\(sb, 'invoice_order', \{ p_shop_id: s\.shopId, p_quote_id: orderId \}\);\n      await call\(sb, 'raise_credit_note'/.test(v), 'bill, then credit note, each by its own writer');
+}
+
 process.exit(t.done() ? 1 : 0);
