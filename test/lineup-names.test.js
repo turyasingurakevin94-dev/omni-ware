@@ -86,4 +86,11 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/raw\.trip\.state === 'in' && planStops\(raw\)\.length === 0 \? <Done/.test(src), 'the handed-in trip shows only while nothing is left to plan');
 }
 
+/* G6-2: a write refused because the day is closed offers "Open again", not a retry that cannot work */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/accounts/shell/store.ts'), 'utf8');
+  t.check(/is closed\\\./.test(src) && /retryWord: 'Open again', retry: \(\) => nav\.push\('cash\/closed'/.test(src), 'closed day: the toast opens the closed day');
+  t.check(/p\.retryWord \|\| 'Try again'/.test(fs.readFileSync(path.join(ROOT, 'src/ui/toast.tsx'), 'utf8')), 'the toast\'s retry button can carry its own word');
+}
+
 process.exit(t.done() ? 1 : 0);

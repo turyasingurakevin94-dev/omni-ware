@@ -30,7 +30,7 @@ import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../co
 import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
-import { top } from './nav.ts';
+import { nav, top } from './nav.ts';
 
 declare global {
   interface Window { owAccountsDemo?: { accountsDemo: (search: string) => AccountsSource } }
@@ -278,7 +278,11 @@ export function tap(label: string, kind: WriteName, args: unknown[], undo?: () =
 }
 /** A tap's write; refused, the old state is back and the card says what did not go, with the reason and Try again (the same key). */
 const sendTap = (label: string, kind: WriteName, all: unknown[], shown?: (why: string) => boolean): Promise<unknown> => run(kind, all).catch((e) => {
-  if (isDataError(e) && e.kind === 'refused' && !(shown && shown(e.message))) toast.show('Not saved', { kind: 'error', sub: `${label}. ${e.message}`, ms: 20000, retry: () => { void sendTap(label, kind, all); } });
+  if (!isDataError(e) || e.kind !== 'refused' || (shown && shown(e.message))) return;
+  // Line-up G6-2: a closed day refuses the write (0197:204). Sending again cannot work: the one way on is to open the day.
+  const closed = /^(.+) is closed\./.exec(e.message);
+  if (closed) toast.show('Not saved', { kind: 'error', sub: `${closed[1]} is closed`, ms: 20000, retryWord: 'Open again', retry: () => nav.push('cash/closed', {}) });
+  else toast.show('Not saved', { kind: 'error', sub: `${label}. ${e.message}`, ms: 20000, retry: () => { void sendTap(label, kind, all); } });
 });
 let heldOn = 0;
 // Leaving the screen a tap was made on sends it at once.

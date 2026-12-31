@@ -27,10 +27,10 @@ import { Keep, cx } from './util.tsx';
 import './toast.css';
 
 type Kind = 'ok' | 'warn' | 'error';
-interface Toast { id: number; text: string; kind: Kind; sub: string; undo: (() => void) | null; retry: (() => void) | null; tag: string; ms: number }
+interface Toast { id: number; text: string; kind: Kind; sub: string; undo: (() => void) | null; retry: (() => void) | null; retryWord: string; tag: string; ms: number }
 
 /** `tag`: the screen a toast belongs to, so that screen takes it with it when it closes (hide(tag); Sales SAL-025). */
-type ShowOpts = { kind?: Kind; sub?: string; undo?: () => void; retry?: () => void; ms?: number; tag?: string };
+type ShowOpts = { kind?: Kind; sub?: string; undo?: () => void; retry?: () => void; /** The retry button's word when it does something other than send again ("Open again"). */ retryWord?: string; ms?: number; tag?: string };
 
 const current = signal<Toast | null>(null);
 let n = 0, timer = 0, shownAt = 0, held = 0;
@@ -78,7 +78,7 @@ function next(): void {
 export const toast = {
   show(text: string, o: ShowOpts = {}): void {
     const ms = o.ms ?? (o.undo ? UNDO_MS : o.kind === 'error' ? 8000 : 3200);
-    const t: Toast = { id: ++n, text, kind: o.kind || 'ok', sub: o.sub || '', undo: o.undo || null, retry: o.retry || null, tag: o.tag || '', ms };
+    const t: Toast = { id: ++n, text, kind: o.kind || 'ok', sub: o.sub || '', undo: o.undo || null, retry: o.retry || null, retryWord: o.retryWord || 'Try again', tag: o.tag || '', ms };
     const c = current.value, young = c && c.undo ? UNDO_HOLD_MS - (Date.now() - shownAt) : 0;
     if (young > 0) {
       // Behind a fresh Undo: it waits its turn, then shows (and any after it, one by one).
@@ -113,6 +113,7 @@ export interface ToastViewProps {
   sub?: string;
   undo?: (() => void) | null;
   retry?: (() => void) | null;
+  retryWord?: string;
   /** Drawn in place instead of fixed to the screen. */
   inline?: boolean;
   /** How far above the bottom an error sits (the tab bar 84, the dock, or 0). */
@@ -147,7 +148,7 @@ export function ToastView(p: ToastViewProps): JSX.Element {
       <div role="alert" class={cx('ow-toast-error', p.inline && 'inline')} style={p.inline ? undefined : { bottom: `${(p.above || 0) + 12}px` }}>
         <span class="ow-toast-err-disc" aria-hidden="true">!</span>
         <span class="ow-toast-err-words"><b>{p.text}</b>{p.sub && <span>{p.sub}</span>}</span>
-        {p.retry && <button type="button" class="ow-toast-retry" onClick={() => { close(); p.retry && p.retry(); }}>Try again</button>}
+        {p.retry && <button type="button" class="ow-toast-retry" onClick={() => { close(); p.retry && p.retry(); }}>{p.retryWord || 'Try again'}</button>}
         <button type="button" class="ow-toast-x" aria-label="Close" onClick={close}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
     );
@@ -201,7 +202,7 @@ export function ToastHost(p: ToastHostProps): JSX.Element | null {
   const all = p.below && t.kind !== 'error' && typeof document !== 'undefined' ? document.querySelectorAll(p.below) : null;
   const el = all && all.length && !p.bottom ? all[all.length - 1] : null;
   const top = el ? el.getBoundingClientRect().bottom + 8 : undefined;
-  return <ToastView key={t.id} text={t.text} kind={t.kind} sub={t.sub} undo={t.undo} retry={t.retry} above={p.above} top={top} twoLine={p.twoLine} bottom={p.bottom && t.kind !== 'error'} ms={t.ms} />;
+  return <ToastView key={t.id} text={t.text} kind={t.kind} sub={t.sub} undo={t.undo} retry={t.retry} retryWord={t.retryWord} above={p.above} top={top} twoLine={p.twoLine} bottom={p.bottom && t.kind !== 'error'} ms={t.ms} />;
 }
 
 /**
