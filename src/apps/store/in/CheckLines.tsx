@@ -9,6 +9,7 @@ import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { counted, unitsOf } from '../../../core/names.ts';
+import { isLoose } from '../../../core/units.ts';
 import { differs, quickTiles, whyChips, type CheckLine } from '../../../core/store/checkin.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -104,7 +105,7 @@ export function OpenLine(p: {
         <ItemArt name={l.name} size={56} radius={14} />
         <div class="in-open-t">
           <span>{l.name}</span>
-          <span class="in-open-s"><Icon name="eye-off" size={14} stroke={2} />{t.kind === 'stack' ? `Tap the stacks of ${t.step} you see` : 'How many came off?'}</span>
+          <span class="in-open-s"><Icon name="eye-off" size={14} stroke={2} />{t.kind === 'stack' && !isLoose(l.unit) ? `Tap the stacks of ${t.step} you see` : 'How many came off?'}</span>
         </div>
         {p.of > 1 ? <span class="mono in-of">{`line ${p.nth} of ${p.of}`}</span> : p.aside}
       </div>

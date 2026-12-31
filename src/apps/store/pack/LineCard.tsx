@@ -198,7 +198,7 @@ export function SentView(p: { b: YardBooks; o: YardOrder; l: YardLine; n: number
   const steps: [string, string, boolean][] = [
     [`Sent to ${rn}`, `${n} of ${l.qty} ${unitsOf(l.qty, l.unit)} packed · ${clock(now.value)}`, true],
     [`${p.taker} told`, `sees “${l.qty - n} short · ${rn} settles”`, true],
-    [`${rn} settles the short`, 'her answer comes back here as a push', false],
+    [`${rn} settles the short`, 'the answer comes back here', false],
   ];
   return (
     <>

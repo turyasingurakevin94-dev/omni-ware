@@ -16,6 +16,9 @@ import type { Item, Line } from './types.ts';
 /** A weight or a length says what is inside, not a pack it sells by (agent.html LOOSE_UNITS): "25kg ctn" nails. */
 const LOOSE = ['kg', 'g', 'm', 'ft', 'l', 'litre', 'liter', 'metre', 'meter'];
 
+/** A unit that is weighed or measured, never stacked and counted (the same list). */
+export const isLoose = (unit: string | null | undefined): boolean => LOOSE.includes((unit || '').trim().toLowerCase());
+
 /** The price of one of the item's unit when it is sold by its pack (the unit's own price); null when it sells by the unit only. */
 export function packEach(it: Pick<Item, 'price' | 'packQty' | 'packUnit' | 'unit'>): number | null {
   const pu = (it.packUnit || '').trim().toLowerCase();

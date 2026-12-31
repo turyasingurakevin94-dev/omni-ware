@@ -1,6 +1,8 @@
 /* Today's cards: Next move, all clear, waiting on others (board Today, phones 2 and 4), value for value. */
 .ow-b-today-next { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.ow-b-today-next-h { display: flex; align-items: center; gap: 10px; }
+.ow-b-today-next { cursor: pointer; }
+.ow-b-today-next-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ow-b-today-next-h > svg { flex: none; color: var(--ink-faint); }
 .ow-b-today-next-ic { width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
 .ow-b-today-next-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ow-b-today-next-t > span:first-child { font-size: 11px; font-weight: 700; letter-spacing: .06em; color: var(--ink-soft); }
