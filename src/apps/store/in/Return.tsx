@@ -78,6 +78,8 @@ export function Return(p: { order: number }): JSX.Element {
   const [photo, setPhoto] = useState<Photo | null>(null), [phase, setPhase] = useState<Phase>('form'), [open, setOpen] = useState<number[]>([]);
   const [gateAt] = useState(() => now.value);
   if (!b || !r || !d) return <Screen head={<TripHead lead={null} name="Return" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That order is gone.</p></Screen>;
+  // Reopened after the Manager answered: nothing asked, nothing of mine, nothing left to come back (LINEUP E-4-8).
+  if (!r.asked && !r.mine && phase === 'form' && r.lines.every((l) => l.left <= 0)) return <Screen head={<TripHead lead={null} name="Return" sub={orderNo(r.order.id)} onClose={() => nav.home()} />}><p class="in-gone-p">Nothing left to come back.</p></Screen>;
   const o = r.order, name = o.client.name, ruth = byRole(b, 'manager'), ruthName = firstWord(ruth ? ruth.name : 'Manager');
   const asker = r.asked ? byLogin(b, r.asked.by) : null, seller = firstWord(asker ? asker.name : (byLogin(b, o.takenBy) || { name: 'Sales' }).name);
   const sellerP = asker || byLogin(b, o.takenBy), bringer = o.carrier && o.carrier.kind === 'staff' ? b.people.find((x) => x.id === o.carrier!.staffId) || null : null;
