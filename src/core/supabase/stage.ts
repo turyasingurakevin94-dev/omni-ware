@@ -18,7 +18,16 @@ export const received = (it: Row | null): boolean => !!(it && it.receivedAt && N
  * Goods still to come from a supplier. An order with none has nothing to buy: out of Checking it goes straight
  * to Packing, never to Buying (spec 01 §5 Q3), whoever moves it: the Buyer's last yes or the Manager's "Move it on".
  */
-export const awaitsGoods = (q: Row): boolean => (q.items || []).some((it: Row) => boughtIn(it) && !received(it));
+/** A line Sourcing still hunts: no supplier yet and the client waits for it (0139). Nothing of it is on any shelf. */
+export const hunted = (it: Row | null): boolean => !!(it && !it.supplierId && it.clientWaits);
+/**
+ * Line-up A3-2: an order whose every line is hunted has nothing to pack, so it waits in Buying; the yard is not
+ * told "New to pack" for goods nobody has found. With another line ready, the order goes on and the hunted line follows.
+ */
+export const awaitsGoods = (q: Row): boolean => {
+  const items: Row[] = q.items || [];
+  return items.some((it) => boughtIn(it) && !received(it)) || (items.length > 0 && items.every(hunted));
+};
 /** The stage after this one for the order as it stands; null at the end. */
 export function stageAfter(q: Row): string | null {
   const i = STATUS_ORDER.indexOf(String(q.status || 'draft'));
