@@ -55,4 +55,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/const nudged = holder && holder\.id !== b\.me\.id && holder\.userId && p\.stuck \? holder : null;/.test(src), 'no "sees: … nudged you" for an order the Manager holds themself');
 }
 
+/* Ma-3: "Found" is the Buyer's word; a line past Buying does not carry it */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8');
+  t.check(/p\.bought && l\.buying === 'found' \? null : l\.buying/.test(src) && /bought=\{STAGES\.indexOf\(o\.stage\) > 1\}/.test(src), 'a line of an order in Packing or later shows no "Found" chip; "Price up", "Not found" and "Price coming" still show');
+}
+
 process.exit(t.done() ? 1 : 0);
