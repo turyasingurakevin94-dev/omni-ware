@@ -37,7 +37,7 @@ function Box(p: { value: number | null; unit: string; label: string; onChange: (
     <div class="sh-box">
       <button type="button" aria-label={`Fewer ${p.label}`} onClick={() => p.onChange(Math.max(0, (p.value || 0) - 1))}><Icon name="minus" size={18} stroke={2.2} /></button>
       <label><input inputMode="numeric" aria-label={`How many ${p.label}`} value={p.value == null ? '' : String(p.value)} placeholder="–"
-        onInput={(e) => { const v = (e.target as HTMLInputElement).value.replace(/\D/g, ''); p.onChange(v ? Number(v) : null); }} /><span>{p.unit}</span></label>
+        onInput={(e) => { const v = (e.target as HTMLInputElement).value.replace(/\D/g, ''); p.onChange(v ? Number(v) : null); }} /><span>{unitsOf(p.value ?? 2, p.unit)}</span></label>
       <button type="button" aria-label={`More ${p.label}`} onClick={() => p.onChange((p.value || 0) + 1)}><Icon name="plus" size={18} stroke={2.2} /></button>
     </div>
   );
@@ -49,7 +49,8 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
   const b = books.value as YardBooks, at = now.value, a = aislesOf(b, at).find((x) => x.name === p.aisle);
   const [got, setGot] = useState<Record<string, Got>>(() => load(p.aisle)), [cur, setCur] = useState<string | null>(null), [page, setPage] = useState(1);
   const s = useSend(), ruth = person(b, 'manager', 'Manager');
-  useEffect(() => { if (!isDemo) try { localStorage.setItem(KEEP(p.aisle), JSON.stringify(got)); } catch (_e) { /* kept for this visit */ } }, [got]);
+  // Kept on the phone while it is being counted; gone once it is sent, so the next count of the aisle starts blind (LINEUP E-8-2).
+  useEffect(() => { if (!isDemo) try { if (s.phase === 'sent') localStorage.removeItem(KEEP(p.aisle)); else localStorage.setItem(KEEP(p.aisle), JSON.stringify(got)); } catch (_e) { /* kept for this visit */ } }, [got, s.phase]);
   if (!a) return <main class="sh-wait"><p class="sh-gone">No such aisle.</p></main>;
   const items = a.items, done = items.filter((it) => Array.isArray(got[it.key])), missing = items.filter((it) => got[it.key] === 'missing');
   const left = items.filter((it) => !got[it.key] || (!Array.isArray(got[it.key]) && got[it.key] !== 'missing'));

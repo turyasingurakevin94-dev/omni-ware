@@ -206,4 +206,14 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/<button type="button" class="sl-step2 pay" onClick=\{\(\) => nav\.replace\('customers\/pay', \{ customer: o\.customerId \|\| '', order: o\.id \}\)\}>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the row that says Take payment takes it');
 }
 
+/* E-8-2: a sent aisle count is not kept on the phone, so the next count starts blind */
+{
+  t.check(/if \(s\.phase === 'sent'\) localStorage\.removeItem\(KEEP\(p\.aisle\)\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'the kept count goes when it is sent');
+}
+
+/* E-8-3: the Store shelf says "6 rolls": a unit outside its own table goes through the one unit rule */
+{
+  t.check(/: unitsOf\(n, u\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/parts.tsx'), 'utf8')) && /unitsOf\(p\.value \?\? 2, p\.unit\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'plural units on the count');
+}
+
 process.exit(t.done() ? 1 : 0);
