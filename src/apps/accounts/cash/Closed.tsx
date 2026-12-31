@@ -147,8 +147,8 @@ function SendDock(p: { pic: Pic }): JSX.Element {
   const { pic } = p, off = !online.value;
   return (
     <>
-      {off && !pic.sent ? <Say title="Not sent yet" sub="Kept on this phone" /> : pic.failed && <Say bad title="Not sent" sub="WhatsApp did not open" />}
-      {pic.sent ? <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>
+      {off && !pic.sent && pic.ws.length > 0 ? <Say title="Not sent yet" sub="Kept on this phone" /> : pic.failed && <Say bad title="Not sent" sub="WhatsApp did not open" />}
+      {pic.sent || !pic.ws.length ? <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>
         : off ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="offline" size={18} />Waiting for signal</button>
           : pic.drawing ? <button type="button" class="ow-a-cash-white off" disabled><Mark name="whatsapp" size={18} />Drawing the picture</button>
             : pic.busy ? <button type="button" class="ow-a-cash-white busy" disabled><span class="ow-spin" />Sending</button>
