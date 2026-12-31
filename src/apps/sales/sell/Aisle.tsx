@@ -34,6 +34,8 @@ export function kindOf(name: string): string {
   const k = w.find((x) => /^[a-z]{4,}s$/i.test(x) && !/ss$/i.test(x)) || w[0] || name.trim();
   return isAcronym(k) ? k : k.charAt(0).toUpperCase() + k.slice(1).toLowerCase();
 }
+/** The cards one screen shows before "Show more": an aisle with no more than this opens on all of them. */
+export const SMALL = 4;
 const isAcronym = (k: string) => /^[A-Z]{2,4}$/.test(k);
 /** The kind in a sentence ("12 nails · most sold first", "3 PVC"). */
 const kindWord = (k: string) => (isAcronym(k) ? k : k.toLowerCase());
@@ -56,7 +58,9 @@ export function AisleScreen(p: ScreenProps): JSX.Element | null {
   // Its kinds, most sold first, then the biggest.
   const kinds = [...new Set(all.map((i) => kindOf(i.name)))].map((k) => { const cs = cardsOf(b as Books, all.filter((i) => kindOf(i.name) === k)); return { k, n: cs.length, sold: cs.reduce((t, c) => t + c.sold, 0) }; })
     .sort((m, n) => n.sold - m.sold || n.n - m.n);
-  const [kind, setKind] = useState(shelfMode ? '' : String(p.params.group || '') || (kinds[0] || { k: '' }).k);
+  // A small aisle opens whole: with a screenful or less (SMALL cards) picking the first kind would hide the rest behind a chip (LINEUP A1-3).
+  const small = kinds.reduce((t, k) => t + k.n, 0) <= SMALL;
+  const [kind, setKind] = useState(shelfMode ? '' : String(p.params.group || '') || (small ? '' : (kinds[0] || { k: '' }).k));
   const [q, setQ] = useState(''), [more, setMore] = useState(false);
   if (!b || !x) return null;
   const c = x.customerId ? b.customers.find((y) => y.id === x.customerId) || null : null;
@@ -64,8 +68,8 @@ export function AisleScreen(p: ScreenProps): JSX.Element | null {
     ? shelf === 'usual' && c ? b.items.filter((i) => c.usual.some((u) => u.itemId === i.id)) : shelf === 'new' ? b.items.filter((i) => isNew(i.listedAt, now.value)) : b.items
     : all.filter((i) => !kind || kindOf(i.name) === kind);
   if (q.trim()) pool = all.filter((i) => i.name.toLowerCase().includes(q.trim().toLowerCase()));
-  const cards = cardsOf(b, pool).slice(0, shelf === 'most' ? 20 : undefined), shown = more ? cards : cards.slice(0, 4);
-  const s = sums.value, n = x.lines.length, word = kind ? kindWord(kind) : 'items';
+  const cards = cardsOf(b, pool).slice(0, shelf === 'most' ? 20 : undefined), shown = more ? cards : cards.slice(0, SMALL);
+  const s = sums.value, n = x.lines.length, word = cards.length === 1 ? 'item' : kind ? kindWord(kind) : 'items';
   // A shelf from Browse the shop (SL33): its own name and icon, as on its chip in SL11.
   const shelfName = shelf === 'usual' && c ? `${whose(c.name)} usual` : shelf === 'new' ? 'New' : 'Most sold';
   const shelfIcon = shelf === 'usual' ? phAgain : shelf === 'new' ? phSparkle : phFlame;
@@ -79,7 +83,7 @@ export function AisleScreen(p: ScreenProps): JSX.Element | null {
         </div>
         <div role="group" aria-label="Show" class="sl-aisle-k">
           <a href="#" class="sl-aisle-a" onClick={(e) => { e.preventDefault(); openAisles(); }}><span aria-hidden="true">{shelfMode ? <Duo i={shelfIcon} size={18} color="#FFFFFF" /> : <AisleIcon aisle={aisle} size={18} color="#FFFFFF" />}</span>{shelfMode ? shelfName : aisle}<Icon name="chevron-down" size={14} stroke={2.4} /></a>
-          {!shelfMode && kinds.map((k) => <button key={k.k} type="button" aria-pressed={kind === k.k} class={kind === k.k ? 'on' : ''} onClick={() => { setKind(k.k); setMore(false); }}>{k.k}<b class="mono">{k.n}</b></button>)}
+          {!shelfMode && kinds.map((k) => <button key={k.k} type="button" aria-pressed={kind === k.k} class={kind === k.k ? 'on' : ''} onClick={() => { setKind(kind === k.k && small ? '' : k.k); setMore(false); }}>{k.k}<b class="mono">{k.n}</b></button>)}
         </div>
       </div>
       <main class="sl-aisle-m">

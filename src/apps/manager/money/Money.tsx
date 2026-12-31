@@ -76,7 +76,7 @@ export function Money(): JSX.Element | null {
         me={{ initials: b.me.initials, tint: b.me.tint }} onMe={() => nav.push('shell/you', {})}>
         <div class="mg-mo-in">
           <span class="mg-mo-eye">IN TODAY ›</span>
-          <span class="mg-mo-big mono">{money(inT)} <small>UGX</small></span>
+          <span class="mg-mo-big mono"><small>UGX</small> {money(inT)}</span>
           <div class="mg-mo-in-bar" aria-hidden="true">
             {t.cash > 0 && <i style={{ width: pct(t.cash / Math.max(1, inT)) }} />}
             {t.momo > 0 && <i class="momo" />}

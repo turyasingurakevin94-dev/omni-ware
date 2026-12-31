@@ -13,8 +13,8 @@ import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
 import { counted, plural, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
-import { aislesOf, lookOf, onShelf, openReports, type Aisle } from '../../../core/store/shelf.ts';
-import { COUNT_DUE_DAYS, countDue, recountOf } from '../../../core/store/counts.ts';
+import { aislesOf, dueNow, lookOf, onShelf, openReports, type Aisle } from '../../../core/store/shelf.ts';
+import { COUNT_DUE_DAYS, recountOf } from '../../../core/store/counts.ts';
 import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
 import { Duo, Icon, phBox, phClock, phHourglass } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
@@ -36,7 +36,7 @@ export function needsLook(b: YardBooks, at: number): Look[] {
     out.push({ kind: 'low', title: low.some((x) => x.w !== 'low') ? 'Out' : 'Running low', sub: `${shortName(it.name)} · ${n} ${unitsOf(n, it.unit)}`, n: low.length, act: 'Ask', go: () => nav.push('shelf/ask', { key: it.key }) });
   }
   const asked = b.items.filter((it) => recountOf(b, it.key));
-  const dueAisles = aislesOf(b, at).filter((a) => a.items.some((it) => countDue(it, b, at) && !recountOf(b, it.key)));
+  const dueAisles = aislesOf(b, at).filter((a) => a.items.some((it) => dueNow(b, it, at) && !recountOf(b, it.key)));
   if (asked.length || dueAisles.length) {
     const first = asked[0];
     out.push({
@@ -70,7 +70,8 @@ function Bars(p: { aisles: Aisle[]; dim: boolean; onTap: () => void }): JSX.Elem
   const label = `Days since each aisle was counted: ${p.aisles.map((a) => `${a.letter} ${a.days ?? 'never'}`).join(', ')}. Due every ${COUNT_DUE_DAYS} days.${p.aisles.filter((a) => a.due).map((a) => ` Aisle ${a.letter} is over.`).join('')}`;
   return (
     <Tap on={p.onTap} label={label} class="sh-bars-a">
-      <span aria-hidden="true" class={cx('sh-bars', p.dim && 'dim')}>
+      {/* One column an aisle, however many the shop has: the sample shop's 12 was fixed in the CSS, so a shop with 18 broke the row in two (LINEUP St-1). */}
+      <span aria-hidden="true" class={cx('sh-bars', p.dim && 'dim')} style={{ gridTemplateColumns: `repeat(${Math.max(1, p.aisles.length)}, minmax(0, 1fr)) 24px`, gap: p.aisles.length > 14 ? '3px' : undefined }}>
         <span class="sh-bars-line" />
         {p.aisles.map((a) => {
           const d = a.days ?? 0, tone = a.due ? 'over' : d >= 10 ? 'soon' : '';
@@ -86,7 +87,7 @@ function Bars(p: { aisles: Aisle[]; dim: boolean; onTap: () => void }): JSX.Elem
 function aisleNote(b: YardBooks, a: Aisle, at: number, found: string[]): { badge: number; dot: boolean; label: string } {
   const low = a.items.filter((it) => { const w = lookOf(b, it, at); return w === 'low' || w === 'out' || w === 'short'; }).length;
   const rep = a.items.filter((it) => found.includes(it.key) || openReports(b, it.key).length).length;
-  const due = a.items.some((it: ShelfItem) => countDue(it, b, at));
+  const due = a.items.some((it: ShelfItem) => dueNow(b, it, at));
   const bits = [rep ? `${rep} to report` : '', low ? `${low} running low` : '', due ? 'count due' : ''].filter(Boolean);
   return { badge: low + rep, dot: due && !(low + rep), label: `Aisle ${a.letter}, ${a.name.replace('&', 'and')}, ${counted(a.items.length, 'item')}${bits.length ? ', ' + bits.join(', ') : ''}` };
 }

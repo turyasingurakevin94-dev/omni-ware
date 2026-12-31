@@ -120,6 +120,29 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
     t.check(pl.qtyIn === 'pack' && pl.qty === 50 && pl.sellPrice === 1700 && pl.packQty === 50 && pl.packUnit === 'carton' && !pl.priceBy, 'SL42: place_order gets the carton as sales.html wrote it: qty 50 pair, sellPrice 1,700, qtyIn pack, no price ask', JSON.stringify(pl));
   }
 
+  /* ---- LINEUP A1-1: a customer added a moment ago is named on the order at once, never "Walk-in order" ---- */
+  {
+    const P = require(path.join(ROOT, 'src/apps/sales/sell/people.ts'));
+    const known = b.customers[0];
+    const k = P.whoOf(b, { customerId: known.id, client: { name: 'another name' } });
+    t.check(k && k.known === known && k.name === known.name && k.initials === known.initials, 'a customer in the books is named from the books');
+    const j = P.whoOf(b, { customerId: 'C-not-here-yet', client: { name: 'Akello Grace' } });
+    t.check(j && j.known === null && j.name === 'Akello Grace' && j.initials === 'AG' && !!j.tint, 'added a moment ago, not in the books on this phone yet: the pill says their name', JSON.stringify(j));
+    t.check(P.whoOf(b, { customerId: null, client: { name: 'Walk-in' } }) === null && P.whoOf(b, { customerId: 'C-x', client: { name: ' ' } }) === null, 'no customer, or no name: a walk-in');
+    const src = require('fs').readFileSync(path.join(ROOT, 'src/apps/sales/sell/Order.tsx'), 'utf8');
+    t.check(/whoOf\(b, x\)/.test(src) && /isNew=\{!who\.known\}/.test(src), 'the order screen\'s pill reads that one rule, and marks a just-added customer "New customer"');
+  }
+
+  /* ---- LINEUP A1-3, A1-4: a small aisle opens whole; the dock never says "Price coming" twice ---- */
+  {
+    const fs = require('fs');
+    const aisle = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Aisle.tsx'), 'utf8');
+    t.check(/export const SMALL = 4;/.test(aisle) && /small \? '' : \(kinds\[0\]/.test(aisle) && /cards\.slice\(0, SMALL\)/.test(aisle), 'an aisle of a screenful or less opens on all its items, not on its first kind');
+    t.check(/cards\.length === 1 \? 'item'/.test(aisle), 'one card is "1 item", never "1 bolts"');
+    const dock = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/OrderDock.tsx'), 'utf8');
+    t.check(/n === 1 && orderFig\(x\.lines, s\.total\) === PRICE_COMING \? null/.test(dock), 'one line with its price coming: the figure says it once');
+  }
+
   /* ---- A link-button keeps its own colour under a stuck :hover (Kevin, 11 Nov: "Add · 153,000" went ink on navy) ---- */
   {
     const css = require('fs').readFileSync(path.join(ROOT, 'src/ui/tokens.css'), 'utf8');

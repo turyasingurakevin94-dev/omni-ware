@@ -69,7 +69,8 @@ export function OrderCard(p: { o: MOrder; b: ManagerBooks; q: Ask[]; now: number
   const over = c.limit > 0 && c.mins > c.limit;
   const place = ask ? placeOf(q, ask.key) : null;
   const asker = ask ? askerOf(b, ask) : null;
-  const nudged = holder && holder.userId && p.stuck ? holder : null;
+  // Never a nudge to oneself: an order stuck on the Manager's own answer shows no "Ruth sees: Ruth nudged you" (LINEUP Ma-1), as its button is not offered.
+  const nudged = holder && holder.id !== b.me.id && holder.userId && p.stuck ? holder : null;
   const sub = spot.st === 'held' && nudged ? `${firstWord(nudged.name)} is told · 10 s to undo`
     : ask ? askWord(ask.kind, ask.kind === 'price' ? ask.mode : ask.kind === 'credit' ? ask.why : undefined) : whatItIs(o);
   return (

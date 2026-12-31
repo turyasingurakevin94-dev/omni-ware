@@ -13,8 +13,8 @@ import { orderFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { orderNo, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
-import { countDue, recountOf } from '../../../core/store/counts.ts';
-import { aislesOf, lastDecided, letterOf, lookOf, moved, onShelf, packedFor } from '../../../core/store/shelf.ts';
+import { recountOf } from '../../../core/store/counts.ts';
+import { aislesOf, dueNow, lastDecided, letterOf, lookOf, moved, onShelf, packedFor } from '../../../core/store/shelf.ts';
 import { askedFor } from '../../../core/store/restock.ts';
 import type { ShelfItem, YardBooks, YardPerson } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -43,7 +43,7 @@ function news(b: YardBooks, it: ShelfItem, at: number) {
 
 /** The head's picture: the figure, Sales sees it (or Low), the blocks, the legend. */
 function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typeof news> }): JSX.Element {
-  const { b, it, at, n } = p, shelf = onShelf(b, it.key), due = countDue(it, b, at) || !!recountOf(b, it.key);
+  const { b, it, at, n } = p, shelf = onShelf(b, it.key), due = dueNow(b, it, at) || !!recountOf(b, it.key);
   const grace = person(b, 'sales', 'Sales'), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), pk = packed.reduce((s, x) => s + x.qty, 0);
   const low = lookOf(b, it, at) === 'low', ask = n && n.kind === 'ask' ? Number(n.a.payload.qty) || 0 : 0;
   const old = n && n.kind === 'count' ? n.old : n && n.kind === 'off' ? shelf + n.r.qty : null;

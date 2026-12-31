@@ -98,5 +98,31 @@ const item = (b, k) => b.items.find((x) => x.key === k);
   b = await demo('?demo&state=shelf-calm').snapshot();
   t.check(S.aislesOf(b, now).every((a) => !a.due) && b.items.every((it) => !['low', 'reported', 'due'].includes(S.lookOf(b, it, now))), 'shelf-calm: nothing needs a look (SH06)');
 
+  /* LINEUP E-8-1: the last (or only) item of an aisle count is counted while its card is still open, so Send opens */
+  {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/AisleCount.tsx'), 'utf8');
+    t.check(/const counted = done\.filter\(\(it\) => touched\(it\.key\)\);/.test(src), 'an item with a figure in it is counted, the open one too');
+    t.check(/const above = counted\.filter\(\(it\) => it !== current\);/.test(src) && /\[\.\.\.above, \.\.\.missing\]/.test(src), 'the open item is drawn once: on its own card, not in the list above it');
+    t.check(/const ready = n\.left === 0 && counted\.length > 0;/.test(src), 'Send opens when nothing is left to go');
+  }
+
+  /* LINEUP St-2: "count due" is one reading, the shelf figure, for the item, its aisle, the Shelf list and Today's job */
+  {
+    const fs = require('fs'), P = require('path'), rd = (f) => fs.readFileSync(P.join(__dirname, '..', f), 'utf8');
+    const it = { key: 'k1', category: 'Aisle Z', books: 2, countedAt: null };
+    const gone = { items: [it], counts: [], aisles: [], orders: [{ invoiced: false, status: 'completed', lines: [{ key: 'k1', pickStatus: 'done', pickedQty: 2 }] }] };
+    t.check(S.onShelf(gone, 'k1') === 0 && S.dueNow(gone, it, now) === false, 'the books hold 2, both packed and gone: the shelf is empty, so no count is due');
+    t.check(S.dueNow({ ...gone, orders: [] }, it, now) === true, 'the same item on the shelf and never counted: due');
+    t.check(C.aislesDue(gone, now, (k) => S.onShelf(gone, k)).length === 0 && C.aislesDue({ ...gone, orders: [] }, now, () => 2).length === 1, 'Today\'s count job reads the same figure');
+    t.check(['src/apps/store/shelf/Aisle.tsx', 'src/apps/store/shelf/Shelf.tsx', 'src/apps/store/shelf/rows.tsx', 'src/apps/store/shelf/Item.tsx'].every((f) => !/countDue\(/.test(rd(f))), 'no Shelf screen asks countDue by the books\' figure');
+    t.check(/never \? '' : <>due in/.test(rd('src/apps/store/shelf/Aisle.tsx')), 'an aisle never counted says "Never counted", with no "due in 21"');
+  }
+
+  /* LINEUP St-1: the Shelf head's strip has one column an aisle, not the sample shop's twelve */
+  {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/Shelf.tsx'), 'utf8');
+    t.check(/gridTemplateColumns: `repeat\(\$\{Math\.max\(1, p\.aisles\.length\)\}, minmax\(0, 1fr\)\) 24px`/.test(src), 'the strip takes its columns from the shop\'s aisles');
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

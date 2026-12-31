@@ -309,3 +309,11 @@ Every "yes" row of `docs/audit/store/STORE-TODAY.md` §3, as a rule the new app 
 | 10 | Kevin · light band | The strip behind the clock follows a coloured head (Android) | `src/native` bars |
 
 Rows that go with the old layout (the floating play button's room, the old compact headers, the old token set, the sticky aisle bar, the slip's live label) keep only their rule, in brackets above. Deferred and still open from `LOG.md`, now in the new migration or the data questions: the `store.handover` words ("passed you the yard", 0183), stable stored aisle letters, the 13 products still in Furniture, the owner's display name, `worker.html` reading orders directly.
+
+## Line-up changes (31 Dec 2026, docs/audit/cross-app/LINEUP.md)
+
+| Rule | Where | Test |
+|---|---|---|
+| **A count is due by the shelf figure, one reading everywhere** (St-2): the item, its aisle, the Shelf's "Needs a look", Today's count job and the rings all ask `dueNow` (the books less what has left for orders). An empty shelf asks for no count. An aisle never counted says "Never counted"; a counted one "due in 5 days". Decided without Kevin; his to overrule. | `core/store/shelf.ts` `dueNow`; `counts.ts` `aislesDue(b, now, shelf)` | `store-shelf` |
+| **Every item with a figure in it is counted, the open one too** (E-8-1), so the last item of an aisle (or its only one) lets the count be sent. | `shelf/AisleCount.tsx` | `store-shelf`, `lineup-rewalk-e2e` |
+| **The Shelf head's strip has one column an aisle**, however many the shop has (St-1). | `shelf/Shelf.tsx` | `store-shelf` |

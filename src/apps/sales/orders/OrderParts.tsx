@@ -255,7 +255,7 @@ export function TwinCard(p: { b: Books; o: Order }): JSX.Element | null {
     <div class={'or-twr' + (copy ? ' copy' : '')}>
       <span><b class="mono">{orderNo(x.id)}</b><span>{`Invoice · ${x.invoicedAt ? `${weekday(x.invoicedAt)} ${clock(x.invoicedAt)}` : ''}${copy ? ' · the copy' : ''}`}</span></span>
       {x.voided ? <s class="mono">{orderTotal(x).toLocaleString('en-US')}</s> : <span class="mono">{orderTotal(x).toLocaleString('en-US')}</span>}
-      {x.voided ? <OrderPill tone="bad">Void</OrderPill> : x.paid >= orderTotal(x) ? <OrderPill tone="good" tick>Paid</OrderPill> : <OrderPill tone="warn">Owes</OrderPill>}
+      {x.cancelled ? <OrderPill tone="bad">Cancelled</OrderPill> : x.voided ? <OrderPill tone="bad">Void</OrderPill> : x.paid >= orderTotal(x) ? <OrderPill tone="good" tick>Paid</OrderPill> : <OrderPill tone="warn">Owes</OrderPill>}
     </div>
   );
   return (

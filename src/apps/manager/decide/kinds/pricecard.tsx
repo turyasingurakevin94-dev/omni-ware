@@ -121,7 +121,8 @@ function Pad(p: PadProps): JSX.Element {
   const v = d ? Number(d) : null;
   const under = p.what === 'price' && v != null && underCost(v, p.floor);
   const diff = v == null ? undefined : under ? `under ${money(p.floor)}` : p.what === 'price' && p.shop != null && v !== p.shop ? signed(v - p.shop) : undefined;
-  const word = p.what === 'cost' ? `Cost, a ${unitA(p.l.unit)}` : `Price, a ${unitA(p.l.unit)}`;
+  // The cost stays in sight while a price is typed: the screen behind the sheet is dimmed, and a price may not go under it (LINEUP C4-2).
+  const word = p.what === 'cost' ? `Cost, a ${unitA(p.l.unit)}` : `Price, a ${unitA(p.l.unit)}${p.floor != null ? ` · cost ${money(p.floor)}` : ''}`;
   return (
     <LightSheet eyebrow={`${orderNo(p.o.id)} · ${p.o.customerName}`} title={`${p.what === 'cost' ? 'Cost' : 'Price'} · ${p.l.name}`} onClose={sheet.close} pad="10px 16px 20px"
       foot={<Button h={52} fs={15} state={v == null || under ? 'disabled' : 'idle'} icon="check" onClick={() => { if (v != null && !under) { sheet.close(); p.onUse(v); } }}>

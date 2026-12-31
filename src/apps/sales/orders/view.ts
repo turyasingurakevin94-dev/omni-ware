@@ -82,7 +82,9 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
 
   const ready = readyToCollect(o);
   let sub = '';
-  if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : orderOwes(o) > 0 ? 'Not paid yet' : `${rn} · checking`;
+  // Called off before any bill (0177): "Cancelled", never "Checking · Not paid yet", a Bill or a Void (LINEUP E-6-5, E-6-6).
+  if (o.cancelled) sub = `by ${vn}${vAt ? ' · ' + vAt : ''}`;
+  else if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : orderOwes(o) > 0 ? 'Not paid yet' : `${rn} · checking`;
   else if (fresh) sub = `${rn} set ${(fresh.price as number).toLocaleString('en-US')} · ${clock((fresh.priceReview as { at: number }).at)}`;
   else if (o.voided) sub = `Voided by ${vn}`;
   else if (o.stage === 'delivered') {
@@ -103,10 +105,12 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   if (ret) { left.k = `${who} paid`; left.v = paid; if (paid < total) left.note = `of ${total.toLocaleString('en-US')}`; }
   const billOwes = o.invoiced && !ret && !o.voided && orderOwes(o) > 0;
   const billDay = o.invoicedAt ? dayLabel(o.invoicedAt) : '';
-  if (billOwes || o.voided) { left.k = `Bill ${orderNo(o.id)}`; left.note = billDay; }
-  if (o.voided) { left.struck = true; left.pill = 'Void'; }
+  if (o.cancelled) { left.k = `Order ${orderNo(o.id)}`; left.note = undefined; }
+  else if (billOwes || o.voided) { left.k = `Bill ${orderNo(o.id)}`; left.note = billDay; }
+  if (o.voided || o.cancelled) { left.struck = true; left.pill = o.cancelled ? 'Cancelled' : 'Void'; }
   let right: Tile;
   if (ret) right = { k: 'Credit asked', v: creditBack(o, ret.amount), tone: 'warn', dot: true };
+  else if (o.cancelled) right = { k: 'Owes', v: 0, note: `${vn} cancelled it${vAt ? ' ' + vAt : ''}` };
   else if (o.voided) right = { k: 'Owes', v: 0, note: `${vn} voided it${vAt ? ' ' + vAt : ''}` };
   else if (billOwes) { const age = o.invoicedAt ? daysApart(dayOf(o.invoicedAt), dayOf(now)) : 0; right = { k: 'Owes', v: orderOwes(o), tone: 'warn', note: counted(age, 'day') }; }
   else if (paid >= total && total > 0) {
@@ -126,9 +130,10 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
     if (o.stage === 'checking') {
       if (waitsRuth(l)) return { ...base, amount: l.price == null ? undefined : amount, word: l.price == null ? { text: 'Price coming', tone: 'warn' } : undefined,
         mark: { k: 'face', face: faceOfMember(ruth || (b.me)), label: l.price == null ? `Price coming: ${rn} decides` : `${rn} decides the price` } };
-      if (rv) return { ...base, amount, was: rv.was != null ? Math.round(rv.was * l.qty) : undefined, mark: { k: 'ok', at: clock(rv.at), label: `On the shelf; ${rn} ${rv.price === l.shopPrice ? 'kept' : 'set'} ${rv.price.toLocaleString('en-US')} at ${clock(rv.at)}` } };
+      // The Buyer's word comes before the price's tick: a line the Manager has priced and nobody has found yet is not "On the shelf" (LINEUP A2-2).
       const bw = buyMark(l, base, amount);
       if (bw) return bw;
+      if (rv && l.from === 'shelf') return { ...base, amount, was: rv.was != null ? Math.round(rv.was * l.qty) : undefined, mark: { k: 'ok', at: clock(rv.at), label: `On the shelf; ${rn} ${rv.price === l.shopPrice ? 'kept' : 'set'} ${rv.price.toLocaleString('en-US')} at ${clock(rv.at)}` } };
       if (l.from === 'supplier') return l.state === 'waiting'
         ? { ...base, amount, mark: { k: 'spin', word: 'Order in', wordTone: 'info', label: 'Order in: the supplier is being asked' } }
         : { ...base, amount, word: { text: 'Order in', tone: 'info' }, mark: { k: 'ok', label: 'Order in: the supplier said yes' } };
@@ -160,7 +165,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
 
   // The Tell tile's sub.
   let tellSub = 'it\'s being checked';
-  if (o.voided) tellSub = twinOf(b.orders, o, true) ? 'the copy is struck out' : 'it is struck out';
+  if (o.cancelled && !twinOf(b.orders, o, true)) tellSub = 'it is cancelled';
+  else if (o.voided) tellSub = twinOf(b.orders, o, true) ? 'the copy is struck out' : 'it is struck out';
   else if (ret) tellSub = 'about the return';
   else if (billOwes && o.paid > 0) tellSub = 'what is owed';
   else if (o.stage === 'buying' && goneLines.length) tellSub = 'what was found';
@@ -170,5 +176,5 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   else if (ready) tellSub = 'it\'s ready to collect';
   else tellSub = { checking: 'it\'s being checked', buying: 'it\'s being bought', packing: 'it\'s packing', road: 'it\'s on the way', delivered: 'it\'s delivered' }[o.stage];
 
-  return { word: ready ? 'Ready to collect' : undefined, ready, sub, waits: o.stage === 'checking' && (waiting.length > 0 || orderOwes(o) > 0), times, skipped, tiles: [left, right], head, lines, tellSub, returnAsk: ret, bill: billOwes && o.paid > 0 };
+  return { word: o.cancelled ? 'Cancelled' : ready ? 'Ready to collect' : undefined, ready, sub, waits: !o.cancelled && o.stage === 'checking' && (waiting.length > 0 || orderOwes(o) > 0), times, skipped, tiles: [left, right], head, lines, tellSub, returnAsk: ret, bill: billOwes && o.paid > 0 };
 }

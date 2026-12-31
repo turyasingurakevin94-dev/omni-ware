@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { counted } from '../../../core/names.ts';
 import { Icon } from '../../../ui/icons.tsx';
-import { fig, orderFig } from '../../../ui/Money.tsx';
+import { fig, orderFig, PRICE_COMING } from '../../../ui/Money.tsx';
 import { ModeSwitch, useDockHeight } from '../../../ui/Dock.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -30,7 +30,10 @@ export function OrderDock(p: { onPlace: () => unknown; sending: boolean; locked?
   if (!empty) {
     if (s.coming > 0 && s.forRuth > 0) {
       sub = <span class="sl-dock-pills"><span>{`${counted(s.coming, 'price')} coming`}</span><span>{`${s.forRuth} for ${m.first}`}</span></span>;
-    } else if (s.coming > 0) sub = <>{`${counted(s.coming, 'price')} coming`}</>;
+    } else if (s.coming > 0) {
+      // One line, and its price is coming: the big figure says "Price coming" already, so the line under it would only repeat it (LINEUP A1-4).
+      sub = n === 1 && orderFig(x.lines, s.total) === PRICE_COMING ? null : <>{`${counted(s.coming, 'price')} coming`}</>;
+    }
     else if (s.forRuth > 0) sub = <>{`${s.forRuth} for ${m.first}`}</>;
     else if (x.credit && s.hold) sub = <>{`credit · ${m.first} decides`}</>;
     else if (s.allShelf) sub = <span class="sl-dock-mint">all on shelf</span>;

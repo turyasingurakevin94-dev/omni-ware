@@ -11,6 +11,15 @@ export function initials(name: string): string {
   return (w[0][0] + (w[1] ? w[1][0] : w[0][1] || '')).toUpperCase();
 }
 
+/**
+ * A person in a list of people: their first name, or the whole name when someone else in the list shares
+ * that first name ("Kevin Kylan", "Kevin Moses"), so two rows never read the same (LINEUP H1-1).
+ */
+export function nameAmong(name: string, all: string[]): string {
+  const f = firstWord(name);
+  return all.filter((n) => firstWord(n).toLowerCase() === f.toLowerCase()).length > 1 ? String(name || '').trim() || f : f;
+}
+
 /** "Ruth Nakato" → "Ruth". */
 export function firstWord(name: string): string {
   const n = String(name || '').trim();

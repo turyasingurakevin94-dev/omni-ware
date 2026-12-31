@@ -41,7 +41,7 @@ export function Opening(p: { items: BarItem<Tab>[] }): JSX.Element {
             <div class="ow-b-today-buy ow-b-opening-dim" aria-hidden="true">
               <span class="ow-b-today-buy-fig">
                 <span class="ow-b-today-eyebrow">TO BUY TODAY ›</span>
-                <span class="mono ow-b-today-fig">{fig(toBuy(b))} <small>UGX</small></span>
+                <span class="mono ow-b-today-fig"><small>UGX</small> {fig(toBuy(b))}</span>
               </span>
               <span class="ow-b-today-bar"><i style={{ width: barW(t.suppliers ? (t.foundSuppliers / t.suppliers) * 100 : 0) }} /></span>
               <span class="ow-b-today-line"><b class="mono">{t.foundSuppliers}</b> of <b class="mono">{t.suppliers}</b> suppliers found ›</span>

@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * The line-up walks (docs/audit/cross-app/LINEUP.md), kept fixed:
+ *   H1-1  two people with one first name never read the same in a list of people;
+ *   C4-2  the Manager's price keypad keeps the cost in sight.
+ */
+const path = require('path');
+const fs = require('fs');
+const { ROOT, createReporter } = require('./_extract');
+const t = createReporter('line-up names and the price keypad');
+const N = require(path.join(ROOT, 'src/core/names.ts'));
+
+const team = ['Akello Grace', 'Akello Byaruhanga', 'Nakato Mary', ''];
+t.check(N.nameAmong('Nakato Mary', team) === 'Nakato', 'a first name nobody shares stays short');
+t.check(N.nameAmong('Akello Grace', team) === 'Akello Grace' && N.nameAmong('Akello Byaruhanga', team) === 'Akello Byaruhanga', 'a shared first name is said in full, both rows');
+t.check(N.nameAmong('akello grace', ['AKELLO B', 'akello grace']) === 'akello grace', 'the case of the letters does not hide a shared name');
+const goals = fs.readFileSync(path.join(ROOT, 'src/apps/manager/team/Goals.tsx'), 'utf8');
+t.check(/nameAmong\(x\.p\.name, rows\.map/.test(goals), 'Goals names each person through that one rule');
+const pad = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/pricecard.tsx'), 'utf8');
+t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the cost beside "Price, a kg"');
+
+/* E-7-1: goods bought in for an order, packed and gone, are not "on shelf" in Sales until the bill takes them off the books */
+{
+  const R = require(path.join(ROOT, 'src/core/supabase/rows.ts'));
+  const line = (o) => ({ itemId: 'P1', variantIdx: null, qty: 2, from: 'supplier', state: 'waiting', ...o });
+  const order = (lines, o) => ({ invoiced: false, voided: false, cancelled: false, stage: 'delivered', lines, ...o });
+  const held = (os) => [...R.heldOf(os).values()].reduce((a, b) => a + b, 0);
+  t.check(held([order([line({ state: 'packed', came: true })])]) === 2, 'bought in, received, packed, delivered, not billed: still held (2)');
+  t.check(held([order([line({ state: 'came', came: true })])]) === 2 && held([order([line({ from: 'shelf', state: 'packed' })])]) === 2, 'received and waiting to pack, or a shelf line: held, as before');
+  t.check(held([order([line({ state: 'packed' })])]) === 0, 'a bought-in line never counted in holds nothing: it was never on the books');
+  t.check(held([order([line({ came: true })], { invoiced: true })]) === 0 && held([order([line({ came: true })], { stage: 'checking' })]) === 0, 'billed, or still in Checking: nothing held');
+  const pb = R.priceBookOf([{ id: 'P1', name: 'Anchor Bolts', category: 'Fasteners' }], [], [], [], {});
+  t.check(R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2, receivedQty: 2, pickStatus: 'done' }, pb).came === true && !R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2 }, pb).came, 'a line says it came in from its receivedQty, packed or not');
+}
+
+/* C4-1: "No markup on this item" offers the way to the cause, Money · Markups, beside the price for this order */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/price.tsx'), 'utf8');
+  t.check(/secondary: \{ label: 'Markups', on: \(\) => nav\.push\('money\/markups'\) \}/.test(src), 'the no-markup ask has a second button to Money · Markups');
+  t.check(/'money\/markups'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/shell/routes.ts'), 'utf8')), 'and that page exists');
+}
+
+/* Ma-2: a delivered order's own screen says it bills itself, and when */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8');
+  t.check(/right=\{toBillThemselves\(b\)\.some\(\(x\) => x\.id === o\.id\) \? `bills itself \$\{inWords\(billsIn\(o, now\.value\)\)\}`/.test(src), 'the Lines head of a delivered, unbilled order reads "bills itself in 6 h 05 m"');
+  const W = require(path.join(ROOT, 'src/core/manager/watch.ts'));
+  t.check(W.inWords(W.billsIn({ deliveredAt: 0 }, 0)) === 'in 24 h 00 m' && W.billsIn({ deliveredAt: null }, 5) === 0, 'the same clock To bill shows: 24 hours after delivery');
+}
+
+/* Ma-1: the stuck card previews a nudge only for someone else */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/OrderCard.tsx'), 'utf8');
+  t.check(/const nudged = holder && holder\.id !== b\.me\.id && holder\.userId && p\.stuck \? holder : null;/.test(src), 'no "sees: … nudged you" for an order the Manager holds themself');
+}
+
+process.exit(t.done() ? 1 : 0);

@@ -47,7 +47,7 @@ export function Head(p: { b: BuyerBooks; now: number; offline: boolean; waiting?
       <div class="ow-b-today-buy">
         <Tap on={() => nav.push('trip')} label={`To buy today: ${fig(buy)} UGX. Open the trip.`} class="ow-b-today-buy-fig">
           <span class="ow-b-today-eyebrow">TO BUY TODAY ›</span>
-          <span class="mono ow-b-today-fig">{fig(buy)} <small>UGX</small></span>
+          <span class="mono ow-b-today-fig"><small>UGX</small> {fig(buy)}</span>
         </Tap>
         <span aria-hidden="true" class={'ow-b-today-bar' + (back ? ' mint' : '')}><i style={{ width: barW(pct) }} /></span>
         {back ? (

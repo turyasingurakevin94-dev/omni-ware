@@ -11,8 +11,8 @@ import { orderFace, personFace } from '../../../core/store/faces.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { orderNo, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
-import { countDue, daysSince, recountOf, spotPlace, waitingFor } from '../../../core/store/counts.ts';
-import { letterOf, lookOf, onShelf, orderIn } from '../../../core/store/shelf.ts';
+import { daysSince, recountOf, spotPlace, waitingFor } from '../../../core/store/counts.ts';
+import { dueNow, letterOf, lookOf, onShelf, orderIn } from '../../../core/store/shelf.ts';
 import type { ShelfItem, YardBooks, YardOrder } from '../../../core/store/types.ts';
 import { stageOf } from '../../../core/store/yard.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -25,7 +25,7 @@ import './rows.css';
 export interface ItemState { ruth: boolean; due: boolean; recount: boolean; orderIn: ReturnType<typeof orderIn>; shelf: number | null; low: boolean; at: number | null }
 
 export function itemState(b: YardBooks, it: ShelfItem, now: number): ItemState {
-  const w = waitingFor(b, spotPlace(it)), due = countDue(it, b, now), oi = orderIn(b, it.key), look = lookOf(b, it, now);
+  const w = waitingFor(b, spotPlace(it)), due = dueNow(b, it, now), oi = orderIn(b, it.key), look = lookOf(b, it, now);
   return { ruth: !!w, due, recount: !!recountOf(b, it.key), orderIn: oi, shelf: due ? null : onShelf(b, it.key), low: look === 'low' || look === 'out', at: w ? w.createdAt : null };
 }
 

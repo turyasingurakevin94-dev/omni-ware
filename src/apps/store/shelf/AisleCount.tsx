@@ -55,7 +55,10 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
   const left = items.filter((it) => !got[it.key] || (!Array.isArray(got[it.key]) && got[it.key] !== 'missing'));
   const touched = (k: string) => Array.isArray(got[k]) && (got[k] as (number | null)[]).some((v) => v != null);
   const current = cur ? items.find((x) => x.key === cur) || null : left[0] || null;
-  const counted = done.filter((it) => it.key !== (current && current.key) || false).filter((it) => touched(it.key));
+  // Every item with a figure in it is counted, the one still open too: the last item of an aisle (or the only one) has no next
+  // item to move on to, so leaving it out kept "1 to go" and Send shut for ever (LINEUP E-8-1). `above` is the list over the open card.
+  const counted = done.filter((it) => touched(it.key));
+  const above = counted.filter((it) => it !== current);
   const toGo = left.filter((it) => it !== current);
   const n = { counted: counted.length, missing: missing.length, left: items.length - counted.length - missing.length };
   const open = (it: ShelfItem) => { if (current && !touched(current.key) && got[current.key] !== 'missing') { const g = { ...got }; delete g[current.key]; setGot(g); } setCur(it.key); };
@@ -93,9 +96,9 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
           <span role="img" aria-label={`${n.counted + n.missing} of ${items.length} done`} class="sh-ac-bar"><span style={{ width: `${(n.counted / items.length) * 100}%` }} /><span class="m" style={{ width: `${(n.missing / items.length) * 100}%` }} /></span>
         </div>
         <div class="sh-body sh-ac-body">
-          {(counted.length > 0 || missing.length > 0) && (
+          {(above.length > 0 || missing.length > 0) && (
             <div class="sh-ac-done">
-              {[...counted, ...missing].map((it) => got[it.key] === 'missing' ? (
+              {[...above, ...missing].map((it) => got[it.key] === 'missing' ? (
                 <div key={it.key} class="sh-ac-row">
                   <span role="img" aria-label="Can't find" class="sh-ac-x"><Icon name="close" size={13} stroke={3} /></span>
                   <span class="sh-ac-rt"><span>{it.name}</span><span class="miss">{`can't find · ${ruth.name.split(' ')[0]} sees it`}</span></span>

@@ -85,7 +85,7 @@ export function Stock(): JSX.Element | null {
             {buyer && <span><Avatar initials={buyer.initials} tint={buyer.tint === 'me' ? 'n' : buyer.tint} size={18} />{bn}</span>}</span>
         </div>
         <span class="mg-stk-k">{`THIS TRIP · ${lines.length} ${lines.length === 1 ? 'LINE' : 'LINES'}`}</span>
-        <span class="mg-stk-big"><b class="mono">{money(plan.total)}</b><span class="mono">UGX</span></span>
+        <span class="mg-stk-big"><span class="mono">UGX</span><b class="mono">{money(plan.total)}</b></span>
         <SplitBar h={6} label={`Go ahead ${money(plan.ahead)}, Not yet ${money(plan.notYet)}`}
           parts={plan.total ? [{ value: plan.ahead, color: '#FFFFFF' }, { value: plan.notYet, color: '#F5B26B' }] : [{ value: 1, color: 'rgba(255,255,255,.18)' }]} />
         <span class="mg-stk-legend">

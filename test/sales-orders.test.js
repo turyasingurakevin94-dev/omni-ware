@@ -147,5 +147,22 @@ const at = async (q) => { const s = demoSource(q); return { s, b: await s.books(
     const { b, now } = await at('?demo&state=empty');
     t.check(D.stageCounts(b, now).delivered === 0 && D.liveOrders(b).length === 0, '&state=empty: Orders 0 (OR04)');
   }
+  /* ---- LINEUP E-6-5, E-6-6, A2-2: a cancelled order says Cancelled; a priced line nobody found is no tick ---- */
+  {
+    const { b, now } = await at('?demo&clock=9:30');
+    const base = b.orders.find((o) => o.stage === 'checking' && !o.voided && !o.cancelled && o.lines.length);
+    const gone = { ...base, cancelled: true, voided: true, voidedAt: now, invoiced: false };
+    const v = V.orderView(b, gone, now);
+    t.check(v.word === 'Cancelled' && /^by /.test(v.sub) && v.waits === false, 'the track says Cancelled, by whom, and waits on nothing', `${v.word} · ${v.sub}`);
+    t.check(/^Order #/.test(v.tiles[0].k) && v.tiles[0].pill === 'Cancelled' && v.tiles[0].struck === true && /cancelled it/.test(v.tiles[1].note), 'the figures say "Order #…  Cancelled" and who cancelled it: never Bill or Void', JSON.stringify(v.tiles));
+    t.check(v.tellSub === 'it is cancelled', 'Tell says it is cancelled');
+    const voided = V.orderView(b, { ...base, voided: true, cancelled: false, invoiced: true, invoicedAt: now, voidedAt: now }, now);
+    t.check(voided.tiles[0].pill === 'Void' && /voided it/.test(voided.tiles[1].note) && voided.word !== 'Cancelled', 'a bill voided after it was raised still says Void');
+    const l0 = base.lines[0];
+    const priced = { ...l0, from: 'none', supplierId: '', state: 'nosupplier', price: 12000, priceNote: null, priceBy: null, priceReview: { state: 'changed', price: 12000, was: null, by: 'r', byName: 'Ruth', at: now } };
+    const pv = V.orderView(b, { ...base, lines: [priced] }, now);
+    t.check(pv.lines[0].mark.k !== 'ok' && pv.lines[0].word && pv.lines[0].word.text === 'Needs a supplier', 'priced by the Manager, found by nobody: "Needs a supplier", never a tick', JSON.stringify(pv.lines[0].mark));
+  }
+
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

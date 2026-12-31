@@ -12,7 +12,7 @@ import type { Stage } from '../../../core/manager/types.ts';
 import { limitsOf, stuck } from '../../../core/manager/watch.ts';
 import { limitWord, STAGE } from '../../../core/manager/words.ts';
 import { short } from '../../../core/money.ts';
-import { firstWord, TINTS } from '../../../core/names.ts';
+import { firstWord, nameAmong, TINTS } from '../../../core/names.ts';
 import { addDays, dayOf, monthName } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { SplitBar } from '../../../ui/Bar.tsx';
@@ -74,7 +74,7 @@ export function Goals(): JSX.Element | null {
           <h1>Goals and limits</h1>
         </div>
         <span class="mg-tg-over">{`SHOP'S GOAL · ${month.toUpperCase()}`}</span>
-        <span class="mg-tg-fig">{sum.toLocaleString('en-US')} <small>UGX</small></span>
+        <span class="mg-tg-fig"><small>UGX</small> {sum.toLocaleString('en-US')}</span>
         <SplitBar h={12} gap={3} label={rows.map((x) => `${x.p ? firstWord(x.p.name) : 'Counter and agents'} ${short(x.goal)}`).join(', ') + `: ${short(sum)}`}
           parts={rows.map((x) => ({ value: x.goal, color: x.p ? TINTS[x.p.tint].bg : 'rgba(255,255,255,.5)' }))} />
         <span class="mg-tg-keys" aria-hidden="true">
@@ -88,7 +88,7 @@ export function Goals(): JSX.Element | null {
         <SectionHead title="Each person" meta={month} />
         <div class="mg-tg-card">
           {rows.map((x) => {
-            const who = x.p ? firstWord(x.p.name) : 'Counter · agents';
+            const who = x.p ? nameAmong(x.p.name, rows.map((y) => (y.p ? y.p.name : ''))) : 'Counter · agents';
             return (
               <div key={x.id} class="mg-tg-person">
                 {x.p ? <Avatar initials={x.p.initials} tint={x.p.tint} size={32} /> : <span class="mg-tg-sq" aria-hidden="true"><Icon name="store" size={18} stroke={2} /></span>}

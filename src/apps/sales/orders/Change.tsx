@@ -90,10 +90,7 @@ function ChangeSheet(p: { id: number }): JSX.Element | null {
             <Chevron />
           </button>
         )}
-        <div class="or-row off" aria-disabled="true">
-          <span aria-hidden="true" class="or-row-ic"><Icon name="pen" size={19} stroke={2} /></span>
-          <span class="or-row-t"><span>Edit items</span><span class="soft">{rf && <Avatar {...rf} size={18} />}{`${rn} changes items in ${STAGE_WORD[o.stage]}`}</span></span>
-        </div>
+        {/* No "Edit items" row: it could never be tapped (LINEUP E-6-2; Kevin, 30 Dec 2026: drop what cannot be used). */}
       </div>
     </LightSheet>
   );

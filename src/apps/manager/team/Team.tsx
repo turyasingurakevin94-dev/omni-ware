@@ -45,7 +45,7 @@ function Hero(p: { b: ManagerBooks }): JSX.Element {
       <button type="button" class="mg-team-sold" onClick={() => nav.push('team/goals')}
         aria-label={none ? `Sales invoiced in ${month}: ${money(sold)}. No goal set. Set a goal` : `Sales invoiced in ${month}: ${money(sold)} of ${money(goal)}, ${inM(Math.abs(x.ahead))} ${x.ahead >= 0 ? 'ahead of' : 'behind'} pace. Open goals and limits`}>
         <span class="mg-team-over">{`SALES INVOICED · ${month.toUpperCase()} ›`}</span>
-        <span class="mg-team-fig">{money(sold)} <small>UGX</small></span>
+        <span class="mg-team-fig"><small>UGX</small> {money(sold)}</span>
         <span class="mg-team-bar" aria-hidden="true">
           {split.map((s, i) => <i key={s.id} style={{ width: pctOf(s.sold, goal), background: s.p ? TINTS[s.p.tint].bg : 'rgba(255,255,255,.5)', borderRadius: i === 0 ? '999px 0 0 999px' : i === split.length - 1 ? '0 3px 3px 0' : undefined }} />)}
           {!none && <i class="tick" style={{ left: pctOf(x.pacePct, 1) }} />}

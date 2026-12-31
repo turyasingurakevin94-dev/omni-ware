@@ -1,0 +1,299 @@
+# Line-up ledger: every scenario, every role app
+
+**Goal (Kevin, 31 Dec 2026):** one order travels receive → buy → yard → deliver →
+get paid through every role app, in every scenario the shop really has, with no
+step that fails, confuses or is not needed. A 15-year-old who has never seen the
+apps can do any role's part from the screen alone. Simple beats complete.
+
+This file is the memory of that work. A later session reads it first, then takes
+the worst row that is not "clean". It is updated and committed after every walk.
+
+## How a walk is done
+
+- In real Chrome, on the running site, 360px wide, one tab per role, each signed
+  in as that role's test user. Tap, type and read like a person.
+- Test customers only. Client names, phones and places are real and never go
+  into this file, a commit, a test or the code.
+- At every screen the junior's four questions: (1) where am I and what is this
+  for, (2) what do I tap next, (3) did it work, (4) did I need to know anything
+  not on the screen. Any "no" or hesitation is a finding. So is any tap, field,
+  screen, word or approval the junior could do without.
+- A screenshot at every step, kept under `docs/audit/cross-app/lineup/<id>/`.
+  Taps are counted per role.
+
+## Status words
+
+`untested` · `fails` (a step cannot be done) · `friction` (works, with a
+finding) · `clean` (three walks in a row, online and offline, no finding).
+
+## The edge runs
+
+Every scenario is also run these six ways. A cell is blank until run, then
+`ok` or the finding's id.
+
+| Code | Run |
+|---|---|
+| E1 | Offline in the middle of a step, then back online |
+| E2 | Double tap on the action |
+| E3 | App closed and opened again in the middle of the flow |
+| E4 | Wrong role tries the step |
+| E5 | Empty state (nothing of this kind yet) |
+| E6 | First day, a shop with no data |
+
+## The scenarios
+
+Roles: Sa Sales · So Sourcing · Bu Buyer · St Store · Wo Worker · Ma Manager ·
+Ac Accounts · Ow Owner · Ag Agent · Su Supplier · Cl Client · Ca Catalogue ·
+SL staff link · Co console. Taps: `before → now`, blank until counted on screen.
+
+### A. The main road
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | Stock sale from the yard: every line on our shelf, skips Checking, packed, delivered, billed, paid | Sa → St → Ma (bill) → Ac (send) → Sa or Ac (paid) | | untested | | | | | | | |
+| A2 | An item that must be bought: suppliers asked, trip planned, cash given, ridden, handed in, checked in, then as A1 | Sa → Bu ⇄ Su → Ac (cash) → Bu → St → Ac (count) → St → Ma → Ac | Sa 7 + 2 typed (new customer, 1 line) · Ma 6 | fails (stopped at the Buyer: X-1) | | | | | A1-5 | | Walk 1, 31 Dec, order #0638: placed, the Manager priced it, Sales saw it. A1-1 (fixed), A1-3, A1-4, A1-5. Pushes written: `order.to_ask`, `price.waits`, `price.decided`. Database agrees with both screens (cost 9,400, price 12,000). |
+| A3 | An item that must be sourced: Sales forwards "we don't sell it", Sourcing finds, prices, lists; Manager sets markup; Sales told; then as A2 | Sa → So ⇄ Su → Ma → Sa → Bu … | Sa 3 + 2 typed (plus, New order, Send) · So 2 to reach "Who to ask" | friction, stopped before the supplier is asked (a real supplier would get a message) | | | | | | | Walk 1, 31 Dec: "garden hose". Sales' screen passes all four questions. Sourcing showed it in about 75 seconds; push `sourcing.request` written. So-1 (fixed), So-2, So-3, A3-1. |
+| A4 | Counter sale at or above the shop's price: sold, paid, billed in one slide | Sa (St sees stock out; Ac sees income) | | untested | | | | | | | |
+| A5 | Counter sale below the shop's price: waits for the Manager's yes, then sold | Sa → Ma → Sa | | untested | | | | | | | Review 29 Dec: "approved as asked" told nobody at the counter; 0205 says it now does. Check on screen. |
+| A6 | Pickup at the gate: packed, Ready to collect, handed over | Sa → St → Ma → Ac | | untested | | | | | | | Review: Sales and Store used two tests for "is it a pickup". Check both screens on one order. |
+
+### B. Orders that come from outside the shop
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| B1 | Agent order: agent sends, shop confirms, agent pays first (prepay) or on terms, delivered to agent's client | Ag → Bu → St → Ma → Ac → Ag | | untested | | | | | | | Review: no salesperson on the order, so "unpaid at the gate" told nobody. Agents get none of the new pushes. |
+| B2 | Agent asks to change or cancel an order | Ag → Ma → Bu, Ag | | untested | | | | | | | |
+| B3 | Client portal order | Cl → Bu → St → Ma → Ac → Cl | | untested | | | | | | | Same gap as B1: who is the salesperson? |
+| B4 | Website (Catalogue) order or enquiry | Ca → Sa … | | untested | | | | | | | |
+| B5 | WhatsApp order: cart becomes an order; chat taken by a salesperson | customer → Sa … | | untested | | | | | | | Must not message a real client. Walk only with a test number, else mark "could not walk" and say why. |
+
+### C. Price and credit
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | Price ask, approved as asked | Sa → Ma → Sa | | untested | | | | | | | |
+| C2 | Price ask, changed by the Manager; Sales gets "Tell them" | Sa → Ma → Sa | | untested | | | | | | | |
+| C3 | Price ask, refused: back to the shop's price | Sa → Ma → Sa | | untested | | | | | | | |
+| C4 | Price coming: a line with no cost; Buyer finds the cost; the markup prices it | Sa → Bu → (Ma only if no markup) → Sa | Ma 6 (Open, Set price, 3 keys, Use) | friction | | | | | | | Walked the no-markup branch on #0638. C4-1, C4-2, C4-3. |
+| C5 | Credit sale inside the limit | Sa → … | | untested | | | | | | | |
+| C6 | Credit sale over the limit, or no limit set: held, Manager releases / cash first | Sa → Ma → Sa | | untested | | | | | | | Review: two orders of reasons for a hold inside the Manager app. |
+| C7 | Credit limit asked for a customer and answered | Sa or Ac → Ma → asker | | untested | | | | | | | |
+| C8 | Packed, unpaid, cash customer at the gate: Store asks, Manager lets it go or not | St → Ma → St, Sa | | untested | | | | | | | |
+
+### D. Getting paid
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| D1 | Payment in full on a bill | Sa or Ac (other is told quietly) | | untested | | | | | | | Review finding 1 (Sales sent no key) is marked done 29 Dec. E1 and E2 prove it. |
+| D2 | Part payment | Sa or Ac | | untested | | | | | | | |
+| D3 | Overpayment: give change, or keep as a deposit | Sa → Ac | | untested | | | | | | | |
+| D4 | Payment on account (no bill named), spread oldest first | Sa or Ac | | untested | | | | | | | |
+| D5 | Payment taken before the bill exists (on the order) | Sa | | untested | | | | | | | |
+| D6 | A payment corrected or moved to the right bill | Sa or Ma asks → Ac | | untested | | | | | | | |
+| D7 | Promise to pay recorded; debtor chased; statement sent | Sa, Ma, Ac | | untested | | | | | | | Statement goes to a client: walk to the last screen before send only. |
+| D8 | Auto-invoice 24 hours after delivery; a held one goes to the Manager | (job) → Ma → Ac, Sa | | untested | | | | | | | Cannot wait 24 h in a walk: check on an order delivered more than a day ago. |
+
+### E. When something goes wrong
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| E-1 | Short pick: Store packs fewer; Manager bills what went or the full count | St → Ma → Sa | | untested | | | | | | | |
+| E-2 | Failed delivery: comes back to the yard | St → Sa, Ma | | untested | | | | | | | |
+| E-3 | Part delivery | St → Ma → Sa | | untested | | | | | | | |
+| E-4 | Return and credit note (goods back on the shelf or not; refund due) | Sa, St or Ac asks → Ma → Ac (refund) | | untested | | | | | | | Review finding 3 (phones left credit notes out of what is owed) marked done 29 Dec. Check the figure in Sa, Ma, Ac. |
+| E-5 | Void a bill, with its money | Sa or Ac asks → Ma → Ac | | untested | | | | | | | Review: Manager and Store called a voided bill "Cancelled". |
+| E-6 | Cancel an order before it is billed: Sales asks, Manager decides, Store puts back, Buyer holds | Sa → Ma → St, Bu, Sa | Sa 5 (Orders, the order, Change, Cancel order, Ask) · Ma 1 (Cancel order, with a 10-second Undo) | friction (Sales' words after the cancel, fixed on the branch; the Buyer's hold not seen: X-1) | | | | | | | Walk 1, 31 Dec, #0638 in Checking, nothing packed. Sales showed the answer by itself in about 80 seconds. Database: `cancelled`, voided, the why and who. E-6-2 to E-6-6, A2-2, H1-2. |
+| E-7 | Stock report and write-off (damaged, lost, stolen) | St → Ma → St | St 3 to reach Report (aisle, item, Report) | fails (nothing on the shelf to report in the test shop; E-7-1 fixed on the branch) | | | | | ok ("Nothing on the shelf to report · Count it now") | | Walk 1, 31 Dec: Camera. Store says 0 on shelf, rightly. Sales said 2. St-2. |
+| E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | St 3 so far (Count, +, +) | fails (E-8-1, fixed on the branch, not live) | | | | | | | Walk 1, 31 Dec: aisle G, one item. Could not send. |
+| E-9 | Trip comes back different from the Buyer's count; an extra on the truck | St → Ma → Bu | | untested | | | | | | | |
+| E-10 | A line nobody has: dropped at Checking, or the client waits | Bu → Sa, So | | untested | | | | | | | |
+| E-11 | Supplier says short, none, or a new price; line switched to another supplier or item | Su → Bu → Sa, Ma | | untested | | | | | | | |
+
+### F. Buying and suppliers
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | Restock: Store says "We need more", Buyer adds it to a trip, Manager may hold it | St → Bu → (Ma) → St | | untested | | | | | | | decision-rights said the Buyer's screen for these asks was still to come. Check. |
+| F2 | Supplier's bill recorded and paid | St (counted) → Ac | | untested | | | | | | | |
+| F3 | Buyer pays a trip from their own pocket; Accounts pays back | Bu → Ac | | untested | | | | | | | rebuild.md: the new Buyer passed on no `own_money`. Check. |
+| F4 | Trip cash: asked, given, counted back, short or over | Bu → Ac → Bu, Ma | | untested | | | | | | | |
+| F5 | Sourcing confirms the day's prices; a supplier proposes a price in the Supplier app | So ⇄ Su | | untested | | | | | | | |
+| F6 | Supplier invited by link; answers an ask; says a pickup is ready | So or Bu → Su → Bu | | untested | | | | | | | |
+| F7 | Goods left with us (a supplier paid when they sell) settled | Ac | | untested | | | | | | | |
+
+### G. Money in the back office
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| G1 | Expense recorded | Ac → Ow log | | untested | | | | | | | |
+| G2 | Other income recorded | Ac → Ow log | | untested | | | | | | | |
+| G3 | Transfer between Cash, Mobile and Bank | Ac → Ow log | | untested | | | | | | | |
+| G4 | Payroll and rent: days worked (Manager), dues paid (Accounts) | Ma → Ac → Ow log | | untested | | | | | | | |
+| G5 | Loan received and repaid | Ac → Ow log | | untested | | | | | | | Review: loans and assets were not in the new Accounts app. Kevin said "not now" to thrown-away assets (29 Dec). Loans: check; if no screen, ask Kevin (a job with no home). |
+| G6 | Daily close: three counts, agrees / short / over; day opened again | Ac → Ow log | | untested (looked at on the demo page only: the Cash book's week strip and Count button pass the first two questions) | | | | | | | |
+| G7 | Agent commission (bonus) asked and paid; cash an agent brings in | Ag → Ac → Ag | | untested | | | | | | | |
+| G8 | Refund given | Ma (void, cancel, credit note) → Ac → Sa, Ma | | untested | | | | | | | |
+
+### H. The team and the owner
+
+| Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| H1 | Goals: Manager sets each salesperson's goal; Sales sees it move | Ma → Sa → Ow log | Ma 4 (Set a goal, +, +, Save) · Sa 0 | friction (H1-1; Owner's log not seen: X-1) | | | | | | | Walk 1, 31 Dec: 2M for one salesperson. Toast "December · set". Sales showed "0% of your 2M goal" by itself within 70 seconds. Push `goal.set` written to the person. |
+| H2 | Debtors: Manager watches, sets limit and terms, opening balance | Ma → Ow log | | untested | | | | | | | |
+| H3 | Markup set on a product and the shop default | Ma → Ow log | | untested | | | | | | | Review: markup and hold days set in both Manager and Owner. One place only. |
+| H4 | Customer added, edited, merged; chat taken, handed, moved | Sa, Ma | | untested | | | | | | | Real client details: add a test customer; never edit a real one. |
+| H5 | Owner's log: every decision above shows once; the evening summary | Ow | | untested (looked at on the demo page only: the Log reads as a log, each line with what changed and one way to step in) | | | | | | | |
+| H6 | Owner steps in: puts a decision back | Ow → the role | | untested | | | | | | | |
+| H7 | Owner's settings: hire, role, task switch, policy numbers, receipt details | Ow | | untested | | | | | | | Review: no role app read the tasks the owner switched off. Check a switched-off task in the role's app. |
+| H8 | New staff joins by the staff link; a yard worker by the Worker app | SL, Wo, Ow | | untested | | | | | | | Review asks 10: does the Worker page still have a job the Store app does not do? |
+| H9 | Pass the yard to a colleague; close the yard | St → St, Ma | | untested | | | | | | | |
+| H10 | Console: each workflow above that still passes through index.html | Co | | untested | | | | | | | Kevin, 29 Dec: six console screens are reports only. Check none still acts. |
+
+## One family: each app beside the Agent app at 360px
+
+| App | Reads as the Agent app? | Decorative elements left | States missing | Accessibility |
+|---|---|---|---|---|
+| Agent (the reference) | Could not be opened: this browser's login is not an agent, and it has no demo. Read from its code instead (`agent.html`): the hero figure is a small "UGX" before the number. | | | |
+| Sales | Head: date and "Live" as plain words on one line; a search circle beside a ringed face. "UGX" before the figure, as the Agent app. | | | |
+| Sourcing | Head: date, then a Live pill. No money figure. | | | |
+| Buyer | Head: date, then a Live pill. "UGX" came after the figure: fixed (X-5). | | | |
+| Store | Head as Sales (date · Live as words). No money. The demo page stayed blank for 9 seconds on first load: to look at. | | | |
+| Worker | Not looked at yet. | | | |
+| Manager | Head differs most: Live pill beside the name, the date far right under the face. "UGX" came after the figure: fixed (X-5). | | | |
+| Accounts | Head: date, then a Live pill. "UGX" before. | | | |
+| Owner | Head: date, then a Live pill. "UGX" before. With a real login the greeting had no name. | | | |
+| Supplier | Head: date, then a Live pill; a filled light face where the others are outlined. "UGX" before. | | | |
+| Client | Without its link: "This is not working", in a serif type on plain boxes. Not this family at all. Needs a link to see more. | | | |
+| Catalogue | Without its link: one grey line, "This catalogue link is missing." Needs a link to see more. | | | |
+| Staff link | Not looked at yet. | | | |
+
+**Accessibility, first pass (31 Dec 2026).** Measured by `test/e2e/lineup-rewalk.cjs` ("A11y Today") on the Today screen of the eight rebuilt apps, demo pages, 360 × 800: every control is 44 × 44 or more and has a name, nothing is wider than the phone, and all text holds 4.5:1 (3:1 for big text). No fault found. The 16 other tabs of the eight apps (Chats, Orders, Customers, Suppliers, Shelf, Money, Team, Owed, Bills, Cash book, Prices, Log, Team & rules) measured the same way by hand on 31 Dec: no fault. Two things the measure flags that are not faults: a search box's own field is 21px tall inside a label that is the 44px target (Sales' three lists, the Buyer's Suppliers), and the Owner's Log reads the picked day's "33" against the wrong ground (it is dark on white on screen). **Not covered yet:** every screen behind a tab, sheets and keypads, focus order, a screen reader read-through, big text, and the Agent, Worker, Client, Catalogue and staff-link pages. The contrast measure treats a gradient head as plain navy.
+
+## Findings
+
+One row per finding. Id = scenario id + a number. Fix order: delete the step →
+merge into a screen that exists → make it automatic → reword → redesign.
+
+| Id | Where | What the junior hit | Fix | Commit | Re-walked |
+|---|---|---|---|---|---|
+| A1-1 | Sales · New customer → Add and sell | The order opens saying "Walk-in order · no name · the shop packs it" for 5 to 9 seconds, then changes to the customer's name. "Did it work?" No: it looks as if the customer was lost. | The pill reads one rule, `whoOf` (`src/apps/sales/sell/people.ts`): a customer not in this phone's books yet is named from the order itself, marked "New customer". | this branch | not yet: needs the deploy |
+| A1-2 | Sales · every customer list | A customer whose name starts with "TEST" is saved and then can never be found again (0167 keeps test records out of every list). A junior never types TEST, so this only bites a tester. | None. Walks use made-up names without "TEST" (see Decided). | | |
+| A1-3 | Sales · an aisle | The tile says "Bolts & Nuts · 2 items". The aisle opens on its first group and shows one ("1 bolts"). Where is the other? Also "1 bolts". | An aisle with a screenful or less (4 cards) opens on all of them; a chip still narrows it, and a second tap on it shows all again. One card reads "1 item". `src/apps/sales/sell/Aisle.tsx`. | this branch | not yet: needs the deploy |
+| A1-4 | Sales · the order's dock | "Price coming" in big letters and "1 price coming" under it: the same thing said twice. | With one line whose price is coming, the figure says "Price coming" once and the line under it is gone. `src/apps/sales/sell/OrderDock.tsx`. | this branch | not yet: needs the deploy |
+| A1-5 | Sales · Who is it for? (empty state) | With no recent customers the sheet is two tiles and a blank page. Nothing says "type a name". | Open. | | |
+| A1-6 | Sales · Today | The same two jobs are listed twice: "Needs you · Tell them 2" and, right under it, "Next move · To do 2" with one row each for the same two things, plus "Play all 2". Which do I tap? | Open. Both lists are on the approved Today board (TD01, TD03), so merging them reshapes a screen: to be drawn with /design first. Proposal to draw: keep "Next move" (rows that say what and who), drop the "Needs you" summary rows it repeats. | | |
+| X-4 | Manager · Today · the stage strip | "Checking 2" carries a red badge "2" and a small hollow ring under it. Neither says what it counts. | Open. | | |
+| E-8-1 | Store · Count aisle | Counted 2 pcs of the only item in the aisle. The tiles still read "0 counted · 1 to go" and "Send to Charlie" stays grey. Nothing left to tap: a dead end. The same happens on the last item of any aisle, because the item whose card is open was never counted. | Every item with a figure in it is counted, the open one too (`src/apps/store/shelf/AisleCount.tsx`). | this branch | not yet: needs the deploy |
+| H1-1 | Manager · Goals and limits · Each person | Two rows both read "Kevin", same initials, same colour. Which Kevin gets the goal? | A person whose first name another row shares is named in full (`nameAmong`, `src/core/names.ts`). If the two full names are the same too, the records are the same name twice: left, it is test data. | this branch | not yet: needs the deploy |
+| St-1 | Store · Shelf · the head | The row of aisle letters is broken at 360px: strokes over the letters and a garbled end ("dbe") at the right edge. Cause: the strip was fixed at the sample shop's 12 aisles; this shop has 18, so it broke in two rows. | One column an aisle, however many (`Shelf.tsx`). Not seen on screen yet: the demo has 12. | this branch | not yet: needs the deploy |
+| E-7-1 | Sales · every "on shelf" figure | Sales offered "Camera · 2 on shelf" and took an order for 3 from the shelf (#0636). The Store says 0, and the Store is right: the 2 were bought in for #0634, packed and delivered, and stay on the books only until the bill. Two apps, two figures for one shelf. | Sales' rule (`heldOf`, `src/core/supabase/rows.ts`) now keeps a bought-in line held once it has been counted in, packed or not, as decision-rights says. Not a second rule: the same one, missing a case. | this branch | not yet: needs the deploy |
+| St-2 | Store · an aisle's head | "Never counted · due in 21" beside a red "Count due" chip on its only item. Due now, or in 21 days? 21 what? Cause: the aisle read the shelf figure (0, not due) while the item, the Shelf list and Today's job read the books (2, due). | One reading, the shelf figure (`dueNow`, `src/core/store/shelf.ts`), in all five places. An aisle never counted says only "Never counted"; a counted one says "due in 5 days". | this branch | not yet: needs the deploy |
+| So-1 | Sourcing · Who to ask | 57 of 58 suppliers carry the line "a supplier" under their name. It says nothing. | The line is gone when nothing is known of what they sell (`capture/rules.ts`, `parts.tsx`). | this branch | not yet: needs the deploy |
+| So-2 | Sourcing · Who to ask | 58 names from A to Z. Who sells a garden hose? The junior has to know. Suppliers that sell something like it come first, but for a new kind of item none does. | Open: needs an idea worth drawing (what each supplier sells, by aisle, as a filter). | | |
+| So-3 | Sourcing · Who to ask · the dock | The only button is "Drop". The thing to do (tap a name) is a small grey line above it. | Open: reshapes the dock, to be drawn. | | |
+| A3-1 | Push `sourcing.request` | Its title is "A new request". Other pushes name who and what ("Scovia · To ask · #0638"). | Open: a migration (words only). | | |
+| E-6-5 | Sales · a cancelled order | The head still reads "Checking · Not paid yet" with the stage strip on "Checking now". | The track says "Cancelled · by Charlie" and waits on nothing (`orders/view.ts`). | this branch | not yet: needs the deploy |
+| E-6-6 | Sales · a cancelled order | "Bill #0638 · Void", "Charlie voided it", "Receipt · voided", list pill "Void". There never was a bill: it was cancelled in Checking. | "Order #0638 · Cancelled", "Charlie cancelled it", Tell "it is cancelled", list pill "Cancelled". A bill voided after it was raised still says Void. | this branch | not yet: needs the deploy |
+| A2-2 | Sales · an order in Checking | Black Bolts carries a green tick and "1 of 1", read out as "On the shelf", though nobody sells it yet and the Buyer has not found it. The Manager pricing it put the tick there. | The Buyer's word comes first: "Needs a supplier", no tick (`orders/view.ts`; the rule SAL-1 already said so). | this branch | not yet: needs the deploy |
+| E-6-4 | Sales · after asking for a cancel | The green toast "Asked Charlie to cancel #0638 · Undo" was still on screen two minutes later, after the Manager had cancelled. What would Undo do now? | Closed, as built on purpose: an Undo toast stays until the person's next tap (`src/ui/toast.tsx`), and nobody tapped. | | |
+| E-6-3 | Sales · Cancel this order? | The first reason, "… changed their mind", is picked already. The design rule: nothing picked for you when someone else acts on it. One tap saved, one wrong reason risked. | Open: Kevin's rule against a tap. Left as built; noted. | | |
+| E-6-2 | Sales · Change this order | "Edit items · Charlie changes items in Checking" is a grey row that cannot be tapped. | Removed (`orders/Change.tsx`); spec 04 Q5 says so. | this branch | not yet: needs the deploy |
+| H1-2 | Manager · Today · Watch | A goal set on the last day of the month at once shows "Scovia behind · 2M under the pace" with a Nudge button. | Open, low: the pace rule (`src/core/pace.ts`) does not know the day a goal was set, and the books do not hand it to the app. A real shop sets goals at the start of a month. | | |
+| X-5 | Buyer and Manager · every big money figure | "41,450 UGX" where Sales, Accounts, Owner, Supplier and the Agent app write "UGX 41,450". Two orders for one thing. | "UGX" before the figure in twelve places (four more found on 31 Dec: the Manager's order head, To bill and the stock plan; the Buyer's replies total); first eight: (Buyer Today and its opening screen; Manager Today, Team, Goals, Money, Debtor, Customer). Small prices in a line ("9,400 UGX / kg") are left. | this branch | not yet: needs the deploy |
+| Ac-1 | Accounts · Today · Needs you (seen on the demo page) | The first two jobs are a name, a figure and a button: "Lubowa 276,000 · Brian · No bill → Tue 22 Sep · Matches", "Ggaba 600,000 · Thu 1 Oct → Fri 9 Oct · Correct / Leave it". No word says they are payments being checked, and tapping the row opens nothing. What does "Matches" do? | Open: one word for the kind of job ("Payment", as "To send" has) or a row that opens. To be walked with a real Accounts login before rewording. | | |
+| Ma-2 | Manager · a delivered order's own screen | The stages, the lines, and nothing else: no button, no word on what happens next or who it waits on. (Billing is on Orders → the Delivered tile → To bill, or by itself after 24 hours.) | The Lines head reads "bills itself in 23 h 10 m", the same clock To bill shows (`orders/Order.tsx`). No second Bill button: To bill has it. Picture: `lineup/rewalk/Ma-2-delivered-order-bills-itself.png`. | this branch | on the branch build (demo, 360px) |
+| Ma-1 | Manager · Orders · a stuck order's card | "Charlie sees: Charlie nudged you", on Charlie's own phone. A nudge to oneself. | Traced: the card previews the nudge its button would send, but the preview lacked the button's own guard (not for oneself). Guard added (`orders/OrderCard.tsx`). | this branch | not yet: needs the deploy |
+| Ma-3 | Manager · a delivered line | The line's chip still says "Found" after it was delivered. | Open, low. | | |
+| C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Cause found: the shop's default markup is 0 in all three shops (the real one too), and the drawn "new item to price" ask (D-33) is never raised from the real books, only in the demo. Built, the small part: the no-markup ask has a second button, "Markups", to Money · Markups, where the number is set once. **Not built:** turning the price typed for one order into the item's markup: which markup (wholesale or retail, a percent or shillings, a unit or a carton) is a money rule with more than one fair answer. For Kevin. | this branch | not yet: needs the deploy |
+| C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | The keypad's label reads "Price, a Kg · cost 9,400" (`pricecard.tsx`). The gain is not added: one short line is enough to pass. | this branch | not yet: needs the deploy |
+| C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Timed on the goal walk: Sales picks up a change by itself in about a minute. Not a fault; "Live" means within a minute. Closed, no change. | | |
+| X-1 | This browser's sign-ins | Sales, Manager, Store and Sourcing are signed in to the Telagon shop. Buyer, Accounts and Owner are signed in to "Omni-ware (old records)". The Agent tab's login "isn't an agent account". No Supplier, Client or Worker login. So no order can pass through every role. | Kevin signs in the missing roles for one shop (passwords are his to type). | | |
+| X-2 | Every app's head | Not one family yet. Sales and Store: date and "Live" on one line under the greeting. Buyer, Accounts, Sourcing, Owner: a Live pill beside the date. Manager: Live pill top right, date far right, and "Good evening, Charlie" breaks over two lines at 360px. Owner: "Good evening" with no name. | Open: one head, the Agent app's. Needs an Agent login to compare with the real thing. | | |
+| X-3 | Desktop Chrome | A grey scrollbar down the right of every app (the design rule says none). Not seen on a phone. | Open, low. | | |
+
+## Decided without Kevin
+
+| Date | Choice | Why the simpler option |
+|---|---|---|
+| 31 Dec 2026 | A count is due only when something is on the shelf to count (the shelf figure), not whenever the books hold some. | Five places asked the question two ways and disagreed on one screen. The shelf reading removes a job (counting an empty shelf) and is what `countDue`'s own note says ("on the shelf and not counted"). The books are still checked: a count that is sent adds back what left for orders (0142). |
+| 31 Dec 2026 | Walks are done in the **Telagon** shop for now, though Kevin said on 30 Dec to test the whole order process in "Omni-ware (old records)". | Four of the role logins in this browser are Telagon's and it holds only test orders. Kevin can overrule: it only changes which shop the missing roles sign in to (X-1). |
+| 31 Dec 2026 | Four role apps side by side, each in a 360 × 800 frame on one page of the live site, instead of one browser tab each. | The window cannot go narrower than about 500px beside the side panel; a frame is a true 360. One screenshot shows the hand-off arriving. Each app keeps its own sign-in, as on four phones. |
+| 31 Dec 2026 | Walk customers are made-up names without "TEST" ("Lineup Junior", phone 0700 000 002). | A "TEST …" customer is hidden from every Sales list and its orders are left out of every figure (0167), so a walk with one cannot check a figure or find the customer twice. |
+| 31 Dec 2026 | A walk stops before any step that sends a message to a real supplier, as it does for a client. | Suppliers are real people too; a test must not reach their phones. Such steps need a made-up supplier with a made-up number. |
+| 31 Dec 2026 | In the four-frames page, an app's Back can pop another app's screen (the frames share one browser history), which once left Sales blank. Not an app fault: after working in another frame, load the frame again before using Back. | A real phone runs one app a page; the harness must not invent findings. |
+| 31 Dec 2026 | Screenshots that show a client's name, phone or place are looked at and not committed. | Client details never go into a commit. Only vetted pictures go under `lineup/`. |
+
+## For Kevin to decide
+
+Only three kinds of thing stop here: a job with no role, two copies of a money
+rule that disagree, and anything that would touch real client details.
+
+| Date | Question | What waits on it |
+|---|---|---|
+| 31 Dec 2026 | **The shop's markup is 0 in every shop, Vimbo Trades too.** Until the Manager sets it (Manager app, Money · Markups), every item with no markup of its own stops each order for a typed price. What is the shop's markup? | C4-1; every "Price coming" walk |
+| 31 Dec 2026 | When the Manager types a price for an item with no markup, should that price also become the item's markup, so the next order does not stop? If yes: as a percent over cost, or as shillings a unit? | C4-1 |
+| 31 Dec 2026 | A count is now due only when something is on the shelf (St-2). Keep, or go back to the books' figure? | E-8 |
+
+## Removed
+
+| Date | Screen, step or file | Lines before | Lines after |
+|---|---|---|---|
+| 31 Dec 2026 | **All of `src/` (.ts, .tsx, .css), main at ae3c136 against this branch** | 102,127 | 102,180 (+53: 115 added, 62 taken out, in 31 files). The line-up has added more than it removed so far: the fixes were mostly missing cases, not spare screens. |
+| 31 Dec 2026 | Sales · Change this order: the grey "Edit items" row that could not be tapped | 4 | 0 |
+| 31 Dec 2026 | Sourcing · Who to ask: the line "a supplier" under each name with nothing known | — | — |
+| 31 Dec 2026 | Store · Today's job "Count · aisle" (and the red "Count due" marks) for an aisle whose shelf is empty: its goods have all left for orders | — | — |
+| 31 Dec 2026 | Sales · the order's dock: the second "1 price coming" under "Price coming" (one line on the order) | — | — |
+
+## Session log
+
+- **31 Dec 2026** · Ledger written from decision-rights, the spec's order
+  journey and the 29 Dec review. Nothing walked yet.
+- **31 Dec 2026, walk 1** · A2 in Telagon, order #0638 for a new made-up
+  customer, one line (Black Bolts, 1 Kg, ordered in, no markup). Sales placed
+  it; the Manager's "Price coming" ask arrived in under 20 seconds; the Manager
+  set 12,000; Sales showed "+12k on the move" and "Tell them · a new price"
+  after a reload. Stopped at the Buyer: that tab is another shop's (X-1).
+  Thirteen findings; A1-1 fixed. Picture: `lineup/A2/walk1-four-roles-after-price.jpg` (the four Telagon roles after the Manager's price). **Next:** Kevin's sign-ins (X-1), then go on
+  with #0638 from the Buyer's "Needs a supplier"; build C4-1 after reading
+  `src/core/manager/price.ts` and the markup columns; re-walk A1-1 on the live
+  site. With only the four Telagon logins these can be walked now: A3 as far as
+  Sourcing and the Manager's markup, C1 to C3 (price asks), E-7 and E-8 (stock
+  report and count), H1 (goals).
+- **31 Dec 2026, after walk 1** · A1-3 and A1-4 fixed and tested (Sales
+  tests and the 13 end-to-end flows pass). Pull request #101 holds all three
+  fixes; merging it was stopped by this session's safety check and waits for
+  Kevin's yes, so nothing is live and no fix has been re-walked yet.
+- **31 Dec 2026, walk of E-8** · Store, Count aisle G (one item): the count
+  could not be sent (E-8-1). Fixed and tested (Store tests and its end-to-end
+  flows pass). Still waiting on the merge of #101 to re-walk, then the
+  Manager's side of the count.
+- **31 Dec 2026, walk of H1** · Manager set a 2M goal in 4 taps; Sales
+  showed it within 70 seconds without a reload; the push was written. Two new
+  findings (H1-1, St-1); C4-3 closed as not a fault.
+- **31 Dec 2026** · H1-1 and C4-2 fixed and tested (Manager tests and its
+  end-to-end flows pass). Found on the way: the Telagon shop has a member for
+  every role (accounts, buyer, owner too), so X-1 is only about which logins
+  this browser holds.
+- **31 Dec 2026, walk of E-7** · Store, Report on Camera: "Nothing on the
+  shelf to report" (right: the books hold 2, both delivered on #0634 and not
+  billed yet). Sales showed "2 on shelf" for the same item (E-7-1): fixed and
+  tested. Still open from the 29 Dec review: Sales holds the full ordered
+  count, the Store what was packed.
+- **31 Dec 2026** · St-2 fixed and tested (Store tests and its end-to-end
+  flows pass). It also removes E-8's job in the test shop: aisle G's shelf is
+  empty, so its count is no longer asked for. E-8 needs an aisle with goods on
+  it for its re-walk.
+- **31 Dec 2026** · St-1 fixed and tested. A1-6 needs a drawing before it is built.
+- **31 Dec 2026** · C4-1's cause found (no shop markup; D-33's ask not raised from real books). Small part built; two questions for Kevin.
+- **31 Dec 2026, walk of A3** · Sales to Sourcing works and is clear. Stopped at "Who to ask". So-1 fixed and tested (Sourcing tests pass).
+- **31 Dec 2026, walk of E-6** · Cancel asked and given: 5 taps and 1 tap. E-6-5, E-6-6 and A2-2 fixed and tested (Sales tests and its end-to-end flows pass). Four more left open.
+- **31 Dec 2026** · E-6-2 removed (spec 04 Q5 updated); E-6-4 closed as built on purpose.
+- **31 Dec 2026, family check, first pass** · The eight rebuilt apps' Today heads side by side at 360px, from their demo pages (the Agent app has no demo and no login here). X-5 fixed and tested (Buyer and Manager tests and end-to-end flows pass). The head itself (X-2) still differs in three ways: where "Live" sits, the face, the date.
+- **31 Dec 2026, re-walks on the branch build** · `test/e2e/lineup-rewalk.cjs` (in `npm test` as `lineup-rewalk-e2e`) walks fixed findings again by taps at 360 × 800 on the built demo pages. So far E-8-1 (14 counted, 0 to go, Send open on the last item) and X-5 (Buyer "UGX 0", Manager "UGX 61,110,000"). Pictures in `lineup/rewalk/`. This is the branch build, not the live site: the live re-walks still wait on the merge. The procedure is now a skill, `.claude/skills/lineup-walk/`.
+- **31 Dec 2026** · Looked at Accounts on its demo page at 360px (no Accounts login for Telagon here). Today and the Cash book read well; Ac-1 noted. A demo look is not a walk: G-rows stay untested.
+- **31 Dec 2026** · Looked at the Owner's Log on its demo page: passes the first two questions. H1-2 left open with its reason.
+- **31 Dec 2026, the spec** · What the line-up built is now in `docs/spec/04-screens-sales.md`, `-store.md`, `-manager.md` and the glossary (Cancelled · Void; UGX before a figure). Sourcing's So-1 is too small for a spec line.
+- **31 Dec 2026, accessibility, first pass** · Today of the eight rebuilt apps measured: tap size, names, width, contrast. All pass. Kept as a check in `lineup-rewalk-e2e`.
+- **31 Dec 2026** · Accessibility measure run on the 16 other tabs: no fault. Source line count recorded under Removed (+53 net).
+- **31 Dec 2026, the Manager's delivered order** · Ma-2 fixed, tested and looked at on the branch build. Four more trailing "UGX" put first. Manager and Buyer tests and end-to-end flows pass (Manager 16 of 16).
+- **31 Dec 2026** · Ma-1 traced and fixed; Manager tests and its 16 end-to-end flows pass.

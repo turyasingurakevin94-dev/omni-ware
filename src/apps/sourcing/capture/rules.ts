@@ -68,7 +68,8 @@ export function likeWhy(b: SourcingBooks, sid: string, words: string): string {
   // Its kind, not its size: "sells PVC pipe" (Capture p4), not "PVC pipe 4 in".
   if (best) return `sells ${(best as Item).name.replace(/\s+\d[\d./]*\s*[a-z]{0,3}(\s.*)?$/i, '')}`;
   const top = Object.keys(aisles).sort((x, y) => aisles[y] - aisles[x])[0];
-  return top ? `sells ${top.toLowerCase()}` : 'a supplier';
+  // Nothing known of what they sell: no line at all. "a supplier" under 57 of 58 names said nothing (LINEUP So-1).
+  return top ? `sells ${top.toLowerCase()}` : '';
 }
 
 export type MissKind = 'sales' | 'agent' | 'web';

@@ -239,3 +239,12 @@ Each names the default built until Kevin answers. **Kevin, 24 Dec 2026: the defa
 | Q7 | **Taken twice?** sits on Orders → To bill (Orders p4, the + showing 2 at 10:05), not in the queue | Not in the queue or the + badge; shown on To bill with Open → the slide | Orders p4 |
 
 > **Kevin, 24 Dec 2026 (Q-C):** the limit chips on a yes to credit (D-5, D-6, D-7) cover what the customer would owe with this order **plus their other orders not billed yet** (`limitNeed`, src/core/manager/credit.ts), so one yes covers the day. "Would owe" on the card stays this order's.
+
+## Line-up changes (31 Dec 2026, docs/audit/cross-app/LINEUP.md)
+
+| Rule | Where | Test |
+|---|---|---|
+| **"No markup on this item" offers the way to the cause**: a second button, "Markups", to Money · Markups (C4-1, the small part). Whether the typed price should become the item's markup is open for Kevin. | `decide/kinds/price.tsx` | `lineup-names` |
+| **The price keypad keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
+| **Two people with one first name are named in full** in a list of people (H1-1). | `core/names.ts` `nameAmong`; `team/Goals.tsx` | `lineup-names` |
+| **"UGX" comes before a big figure** (X-5), as in the Agent app: Today, Team, Goals, Money, Debtor, Customer; and the Buyer's Today and opening screen. | the eight files | `lineup-rewalk-e2e` |
