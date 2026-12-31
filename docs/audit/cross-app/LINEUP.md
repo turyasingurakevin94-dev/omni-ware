@@ -167,7 +167,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | Catalogue | Without its link: one grey line, "This catalogue link is missing." Needs a link to see more. | | | |
 | Staff link | Not looked at yet. | | | |
 
-**Accessibility, first pass (31 Dec 2026).** Measured by `test/e2e/lineup-rewalk.cjs` ("A11y Today") on the Today screen of the eight rebuilt apps, demo pages, 360 × 800: every control is 44 × 44 or more and has a name, nothing is wider than the phone, and all text holds 4.5:1 (3:1 for big text). No fault found. **Not covered yet:** every screen past Today, sheets and keypads, focus order, a screen reader read-through, big text, and the Agent, Worker, Client, Catalogue and staff-link pages. The contrast measure treats a gradient head as plain navy.
+**Accessibility, first pass (31 Dec 2026).** Measured by `test/e2e/lineup-rewalk.cjs` ("A11y Today") on the Today screen of the eight rebuilt apps, demo pages, 360 × 800: every control is 44 × 44 or more and has a name, nothing is wider than the phone, and all text holds 4.5:1 (3:1 for big text). No fault found. The 16 other tabs of the eight apps (Chats, Orders, Customers, Suppliers, Shelf, Money, Team, Owed, Bills, Cash book, Prices, Log, Team & rules) measured the same way by hand on 31 Dec: no fault. Two things the measure flags that are not faults: a search box's own field is 21px tall inside a label that is the 44px target (Sales' three lists, the Buyer's Suppliers), and the Owner's Log reads the picked day's "33" against the wrong ground (it is dark on white on screen). **Not covered yet:** every screen behind a tab, sheets and keypads, focus order, a screen reader read-through, big text, and the Agent, Worker, Client, Catalogue and staff-link pages. The contrast measure treats a gradient head as plain navy.
 
 ## Findings
 
@@ -235,6 +235,7 @@ rule that disagree, and anything that would touch real client details.
 
 | Date | Screen, step or file | Lines before | Lines after |
 |---|---|---|---|
+| 31 Dec 2026 | **All of `src/` (.ts, .tsx, .css), main at ae3c136 against this branch** | 102,127 | 102,180 (+53: 115 added, 62 taken out, in 31 files). The line-up has added more than it removed so far: the fixes were mostly missing cases, not spare screens. |
 | 31 Dec 2026 | Sales · Change this order: the grey "Edit items" row that could not be tapped | 4 | 0 |
 | 31 Dec 2026 | Sourcing · Who to ask: the line "a supplier" under each name with nothing known | — | — |
 | 31 Dec 2026 | Store · Today's job "Count · aisle" (and the red "Count due" marks) for an aisle whose shelf is empty: its goods have all left for orders | — | — |
@@ -290,3 +291,4 @@ rule that disagree, and anything that would touch real client details.
 - **31 Dec 2026** · Looked at the Owner's Log on its demo page: passes the first two questions. H1-2 left open with its reason.
 - **31 Dec 2026, the spec** · What the line-up built is now in `docs/spec/04-screens-sales.md`, `-store.md`, `-manager.md` and the glossary (Cancelled · Void; UGX before a figure). Sourcing's So-1 is too small for a spec line.
 - **31 Dec 2026, accessibility, first pass** · Today of the eight rebuilt apps measured: tap size, names, width, contrast. All pass. Kept as a check in `lineup-rewalk-e2e`.
+- **31 Dec 2026** · Accessibility measure run on the 16 other tabs: no fault. Source line count recorded under Removed (+53 net).
