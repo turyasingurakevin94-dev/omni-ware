@@ -80,4 +80,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/!canAsk && one/.test(src) && /nav\.replace\('decide\/price', \{ supplier: s\.id, ask: one\.id, add: 1 \}\)/.test(src) && />Type their price</.test(src), 'no phone: the ask sheet offers "Type their price" (the price sheet that exists)');
 }
 
+/* Bu-8: after a trip is handed in, a new stop to buy opens the plan, not the old "Handed in" */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/buyer/trip/Trip.tsx'), 'utf8');
+  t.check(/raw\.trip\.state === 'in' && planStops\(raw\)\.length === 0 \? <Done/.test(src), 'the handed-in trip shows only while nothing is left to plan');
+}
+
 process.exit(t.done() ? 1 : 0);
