@@ -153,19 +153,19 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 
 | App | Reads as the Agent app? | Decorative elements left | States missing | Accessibility |
 |---|---|---|---|---|
-| Agent (the reference) | | | | |
-| Sales | | | | |
-| Sourcing | | | | |
-| Buyer | | | | |
-| Store | | | | |
-| Worker | | | | |
-| Manager | | | | |
-| Accounts | | | | |
-| Owner | | | | |
-| Supplier | | | | |
-| Client | | | | |
-| Catalogue | | | | |
-| Staff link | | | | |
+| Agent (the reference) | Could not be opened: this browser's login is not an agent, and it has no demo. Read from its code instead (`agent.html`): the hero figure is a small "UGX" before the number. | | | |
+| Sales | Head: date and "Live" as plain words on one line; a search circle beside a ringed face. "UGX" before the figure, as the Agent app. | | | |
+| Sourcing | Head: date, then a Live pill. No money figure. | | | |
+| Buyer | Head: date, then a Live pill. "UGX" came after the figure: fixed (X-5). | | | |
+| Store | Head as Sales (date · Live as words). No money. The demo page stayed blank for 9 seconds on first load: to look at. | | | |
+| Worker | Not looked at yet. | | | |
+| Manager | Head differs most: Live pill beside the name, the date far right under the face. "UGX" came after the figure: fixed (X-5). | | | |
+| Accounts | Head: date, then a Live pill. "UGX" before. | | | |
+| Owner | Head: date, then a Live pill. "UGX" before. With a real login the greeting had no name. | | | |
+| Supplier | Head: date, then a Live pill; a filled light face where the others are outlined. "UGX" before. | | | |
+| Client | Without its link: "This is not working", in a serif type on plain boxes. Not this family at all. Needs a link to see more. | | | |
+| Catalogue | Without its link: one grey line, "This catalogue link is missing." Needs a link to see more. | | | |
+| Staff link | Not looked at yet. | | | |
 
 ## Findings
 
@@ -197,6 +197,7 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | E-6-3 | Sales · Cancel this order? | The first reason, "… changed their mind", is picked already. The design rule: nothing picked for you when someone else acts on it. One tap saved, one wrong reason risked. | Open: Kevin's rule against a tap. Left as built; noted. | | |
 | E-6-2 | Sales · Change this order | "Edit items · Charlie changes items in Checking" is a grey row that cannot be tapped. | Removed (`orders/Change.tsx`); spec 04 Q5 says so. | this branch | not yet: needs the deploy |
 | H1-2 | Manager · Today · Watch | A goal set on the last day of the month at once shows "Scovia behind · 2M under the pace" with a Nudge button. | Open: no pace on the day a goal is set, or offer next month when few days are left. | | |
+| X-5 | Buyer and Manager · every big money figure | "41,450 UGX" where Sales, Accounts, Owner, Supplier and the Agent app write "UGX 41,450". Two orders for one thing. | "UGX" before the figure in the eight places (Buyer Today and its opening screen; Manager Today, Team, Goals, Money, Debtor, Customer). Small prices in a line ("9,400 UGX / kg") are left. | this branch | not yet: needs the deploy |
 | C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Cause found: the shop's default markup is 0 in all three shops (the real one too), and the drawn "new item to price" ask (D-33) is never raised from the real books, only in the demo. Built, the small part: the no-markup ask has a second button, "Markups", to Money · Markups, where the number is set once. **Not built:** turning the price typed for one order into the item's markup: which markup (wholesale or retail, a percent or shillings, a unit or a carton) is a money rule with more than one fair answer. For Kevin. | this branch | not yet: needs the deploy |
 | C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | The keypad's label reads "Price, a Kg · cost 9,400" (`pricecard.tsx`). The gain is not added: one short line is enough to pass. | this branch | not yet: needs the deploy |
 | C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Timed on the goal walk: Sales picks up a change by itself in about a minute. Not a fault; "Live" means within a minute. Closed, no change. | | |
@@ -280,3 +281,4 @@ rule that disagree, and anything that would touch real client details.
 - **31 Dec 2026, walk of A3** · Sales to Sourcing works and is clear. Stopped at "Who to ask". So-1 fixed and tested (Sourcing tests pass).
 - **31 Dec 2026, walk of E-6** · Cancel asked and given: 5 taps and 1 tap. E-6-5, E-6-6 and A2-2 fixed and tested (Sales tests and its end-to-end flows pass). Four more left open.
 - **31 Dec 2026** · E-6-2 removed (spec 04 Q5 updated); E-6-4 closed as built on purpose.
+- **31 Dec 2026, family check, first pass** · The eight rebuilt apps' Today heads side by side at 360px, from their demo pages (the Agent app has no demo and no login here). X-5 fixed and tested (Buyer and Manager tests and end-to-end flows pass). The head itself (X-2) still differs in three ways: where "Live" sits, the face, the date.

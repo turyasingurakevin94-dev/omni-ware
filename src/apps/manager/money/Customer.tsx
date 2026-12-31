@@ -82,7 +82,7 @@ export function Customer(p: { params: Params }): JSX.Element | null {
       <CustHead c={c} people={sellersOf(b, c)}>
         <div class="mg-mo-dhead">
           <button type="button" class="mg-mo-eye" onClick={() => nav.push('money/debtor', { customer: c.id })}>OWES ›</button>
-          <span class="mg-mo-cfig mono">{money(Math.max(0, c.owes))} <small>UGX</small></span>
+          <span class="mg-mo-cfig mono"><small>UGX</small> {money(Math.max(0, c.owes))}</span>
           {c.limit ? (
             <>
               <div class="mg-mo-cbar" aria-hidden="true"><i style={{ width: `${Math.min(100, share * 100)}%` }} /></div>

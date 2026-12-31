@@ -38,7 +38,7 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
       </div>
       <button type="button" class="mg-today-sold" aria-label={`Sales invoiced in ${monthName(p.at)}: ${money(g.sold)} UGX. Open the team`} onClick={() => nav.tab('team')}>
         <span class="mg-today-over"><span>{`SALES INVOICED · ${monthName(p.at).toUpperCase()} ›`}</span><span class="d">{dayLabel(p.at)}</span></span>
-        <span class="mg-today-fig">{money(g.sold)} <small>UGX</small></span>
+        <span class="mg-today-fig"><small>UGX</small> {money(g.sold)}</span>
       </button>
       <button type="button" class="mg-today-goal" onClick={() => nav.push('team/goals', {})}
         aria-label={none ? `No goal set for ${monthName(p.at)}. Set a goal` : `${pct}% of the ${money(g.goal)} goal; ${money(Math.abs(g.ahead))} ${ahead ? 'ahead of' : 'behind'} the pace. Open goals`}>

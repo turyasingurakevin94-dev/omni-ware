@@ -294,7 +294,7 @@ const small = new Set();
     await s.tap('Take Owino Plumbing off this trip');
     await s.tap('Close the trip');
     txt = await s.text();
-    t.check(txt.includes('TO BUY TODAY › 2,960,000') && await s.btn('The trip, 2 stops to buy').isVisible(), 'Owino off: Today says 2,960,000 and 2 stops');
+    t.check(txt.includes('TO BUY TODAY › UGX 2,960,000') && await s.btn('The trip, 2 stops to buy').isVisible(), 'Owino off: Today says 2,960,000 and 2 stops');
 
     /* ---- not found: the client waits, Moses finds it ---- */
     s = await open(b, '?demo&state=midday');

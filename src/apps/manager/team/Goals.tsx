@@ -74,7 +74,7 @@ export function Goals(): JSX.Element | null {
           <h1>Goals and limits</h1>
         </div>
         <span class="mg-tg-over">{`SHOP'S GOAL · ${month.toUpperCase()}`}</span>
-        <span class="mg-tg-fig">{sum.toLocaleString('en-US')} <small>UGX</small></span>
+        <span class="mg-tg-fig"><small>UGX</small> {sum.toLocaleString('en-US')}</span>
         <SplitBar h={12} gap={3} label={rows.map((x) => `${x.p ? firstWord(x.p.name) : 'Counter and agents'} ${short(x.goal)}`).join(', ') + `: ${short(sum)}`}
           parts={rows.map((x) => ({ value: x.goal, color: x.p ? TINTS[x.p.tint].bg : 'rgba(255,255,255,.5)' }))} />
         <span class="mg-tg-keys" aria-hidden="true">

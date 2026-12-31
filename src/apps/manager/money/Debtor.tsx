@@ -67,7 +67,7 @@ export function Debtor(p: { params: Params }): JSX.Element | null {
           <button type="button" class="mg-mo-eye" onClick={() => nav.push('money/customer', { customer: c.id })}>
             OWES ›{isHeld(days, hold) && <span class="mg-mo-chip held">Held</span>}
           </button>
-          <span class="mg-mo-big mono">{money(Math.max(0, c.owes))} <small>UGX</small></span>
+          <span class="mg-mo-big mono"><small>UGX</small> {money(Math.max(0, c.owes))}</span>
           {days > 0 && <div class="mg-mo-dtrack"><Track days={days} hold={hold} band={bandOf(days)} w={260} navy /><b class="mono">{`${days} d`}</b></div>}
           <span class="mg-mo-soft">{noDate(c) ? 'no date' : 'oldest bill'} · new orders held from <b>{`${hold} d`}</b></span>
         </div>
