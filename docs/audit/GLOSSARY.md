@@ -94,6 +94,8 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Opening balance | What a customer owed before these books; its own striped line, never a bill | an unlabelled debt | Manager R1 · DATA-02 |
 | Below cost | A line sold for less than it cost; red, with the loss | — | Manager R1 · DATA-04 |
 | Given away | A line billed at 0 on purpose, with a reason; counted at cost in Margins | a silent 0 | Manager R1 · DATA-09 |
+| Cancelled · Void | **Cancelled**: an order called off before any bill ("Order #0638 · Cancelled · Ruth cancelled it"). **Void**: a bill voided after it was raised. Never one for the other. | "Bill #0638 · Void" for an order that never had a bill | Line-up, 31 Dec 2026 (E-6-6) |
+| UGX 41,450 | The currency word comes before a big figure, small, in every app (the Agent app's way). A small price in a line may trail it ("9,400 UGX / kg"). | "41,450 UGX" as a hero figure | Line-up, 31 Dec 2026 (X-5) |
 | Refund | Money given back to a customer out of the cash book (a void with money) | — | Manager R1 · DATA-07 |
 | No seller | Sales on invoices that name no salesperson (old records) | "not linked" | Manager R1 · DATA-06 |
 | Sales invoiced | The one sales figure: invoiced goods in the period, no delivery fees, no test records; Today and Margins show the same | "sold" for a different sum | Manager R1 · DATA-08 |
