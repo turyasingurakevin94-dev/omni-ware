@@ -216,4 +216,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/: unitsOf\(n, u\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/parts.tsx'), 'utf8')) && /unitsOf\(p\.value \?\? 2, p\.unit\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'plural units on the count');
 }
 
+/* A1-11: a kept order reads the shelf again when it is resumed */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8');
+  t.check(/cur\.value = \{ \.\.\.x, lines: x\.lines\.map\(shelfNow\) \}/.test(v) && /l\.from === 'none' && !l\.supplierId && has\) return \{ \.\.\.l, from: 'shelf', supplierId: '__stock__' \}/.test(v), 'a resumed line is sourced from today\'s shelf');
+}
+
 process.exit(t.done() ? 1 : 0);

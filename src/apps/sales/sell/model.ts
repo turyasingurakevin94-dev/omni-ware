@@ -101,11 +101,26 @@ function fromDraft(d: Draft): Build {
   };
 }
 
+/**
+ * A kept line reads the shelf again: a draft made while the shelf was empty must not send a line to
+ * Buying once the goods are in, nor promise the shelf once they are gone (LINEUP A1-11). Only a line
+ * nobody chose a supplier for moves; a split line and a line with a supplier stay as they were made.
+ */
+function shelfNow(l: Line): Line {
+  const b = books.value, it = b ? itemOf(b, l.itemId, l.variantIdx) : undefined;
+  if (!it || l.state) return l;
+  const has = (it.onShelf || 0) > 0;
+  if (l.from === 'none' && !l.supplierId && has) return { ...l, from: 'shelf', supplierId: '__stock__' };
+  if (l.from === 'shelf' && l.supplierId === '__stock__' && !has) return { ...l, from: 'none', supplierId: '' };
+  return l;
+}
+
 /** Resume an order kept for later ("Still open"). */
 export function resume(key: string): Build | null {
   const d = drafts.value.find((x) => x.key === key);
   if (!d) return null;
-  cur.value = fromDraft(d); openId.value = null; query.value = '';
+  const x = fromDraft(d);
+  cur.value = { ...x, lines: x.lines.map(shelfNow) }; openId.value = null; query.value = '';
   return cur.value;
 }
 
