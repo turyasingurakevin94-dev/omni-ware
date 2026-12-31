@@ -42,7 +42,8 @@ export function Calls(p: { b: YardBooks; o: YardOrder }): JSX.Element {
   return (
     <div class="gt-acts">
       <ActBar acts={[
-        ...(g ? [{ tone: 'call' as const, icon: 'phone' as const, word: `Call ${firstWord(g.name)}`, sub: 'takes the payment', href: tel(g.phone || '0772000101'), label: `Call ${g.name}` }] : []),
+        // Line-up X-7: no number on the books, no Call button (a number was written here as a fallback).
+        ...(g && g.phone ? [{ tone: 'call' as const, icon: 'phone' as const, word: `Call ${firstWord(g.name)}`, sub: 'takes the payment', href: tel(g.phone), label: `Call ${g.name}` }] : []),
         { tone: 'tell', icon: 'phone', word: 'Call them', sub: /walk-?in/i.test(o.client.name) ? 'the walk-in' : o.client.name, href: tel(o.client.phone), label: `Call ${o.client.name}, ${phoneText(o.client.phone)}` },
         ...(r ? [{ tone: 'teal' as const, icon: 'hand-over' as const, word: `Ask ${firstWord(r.name)}`, sub: 'to let it go', on: () => { void ask(); }, label: `Ask ${r.name} to let it go on credit` }] : []),
       ]} />
