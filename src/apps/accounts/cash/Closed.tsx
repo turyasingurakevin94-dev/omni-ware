@@ -95,7 +95,7 @@ const Today = (p: { b: AccountsBooks; c: ClosedDay; just: boolean; again: boolea
  * Today's sends who owes, and "Open again" puts the slide in the button's place; an earlier day has the slide alone.
  */
 function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boolean; again?: boolean }): JSX.Element {
-  const { b, c, pic } = p, foot = useRef<HTMLDivElement>(null), [asked, setAsked] = useState(!pic || !!p.again);
+  const { b, c, pic } = p, foot = useRef<HTMLDivElement>(null), [asked, setAsked] = useState(!!p.again);
   useDockHeight(foot, true);
   const kept = waitingFor('openDay', (a) => a[0] === c.day), opening = asked || !!kept;
   const sales = b.members.filter((m) => m.role === 'sales'), names = sales.slice(0, 3).map((m) => firstWord(m.name)).join(', ');
@@ -119,8 +119,9 @@ function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boole
           {ACCOUNTS.map((a) => <div key={a}><Tile what={ACCOUNT_ICON[a]} /><span><small>{ACCOUNT_WORD[a]}</small><b class="mono">{fig(c.counted[a])}</b></span><GapChip gap={c.gap[a]} /></div>)}
           {out.map((x) => <div key={x.word} class="out">{x.m ? <Avatar initials={x.m.initials} tint={x.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><small>{x.word}</small><b class="mono">{fig(x.given)}</b></span><small>Not in the count</small></div>)}
         </section>
-        {pic && !kept && (
-          <button type="button" class="ow-a-cash-card ow-a-cash-reopen" aria-expanded={asked} onClick={() => setAsked(!asked)}><Tile what={asked ? 'send' : 'lock'} size={32} /><b>{asked ? 'Send who owes' : 'Open again'}</b><Mark name="chevron-right" size={16} /></button>
+        {/* Line-up G6-4, G6-3: the row always says what it does; a finished day's main action is Back, never the undo. */}
+        {!kept && (
+          <button type="button" class="ow-a-cash-card ow-a-cash-reopen" aria-expanded={asked} onClick={() => setAsked(!asked)}><Tile what="lock" size={32} /><b>{asked ? 'Keep it closed' : 'Open again'}</b><Mark name="chevron-right" size={16} /></button>
         )}
         <Sums b={b} c={c} />
         {pic && (
@@ -131,7 +132,7 @@ function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boole
           </section>
         )}
       </div>
-      <div ref={foot} class="ow-dockwrap"><div class="ow-dock tight">{opening || !pic ? <OpenAgain day={c.day} /> : <SendDock pic={pic} />}</div></div>
+      <div ref={foot} class="ow-dockwrap"><div class="ow-dock tight">{opening ? <OpenAgain day={c.day} /> : pic ? <SendDock pic={pic} /> : <button type="button" class="ow-a-cash-white" onClick={nav.home}>Back to Today</button>}</div></div>
     </main>
   );
 }

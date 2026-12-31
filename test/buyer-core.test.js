@@ -50,7 +50,7 @@ const T = require(path.join(ROOT, 'src/core/time.ts'));
   const plan = R.tripPlan(b);
   t.check(plan.stops.map((s) => s.supplierId).join() === 's-nakawa,s-owino,s-namanve', 'the trip runs Nakawa, Owino, Namanve');
   t.check(plan.stops.map((s) => s.planned).join() === '680000,540000,2280000' && plan.cash === 3500000, 'stops 680,000 · 540,000 · 2,280,000 = 3,500,000');
-  t.check(plan.held.length === 2, 'two lines held: the ridge cap (Ruth) and the timber (asked)');
+  t.check(plan.held.length === 3 && plan.held.filter(R.waitsPrice).length === 1, 'three lines held: the ridge cap (Ruth), the timber (asked), and #0552\'s iron sheet, found but kept in Checking by the ridge cap\'s price (line-up Bu-9: the writer buys only past Checking)');
   const notFound = R.lineRefs(b).filter((r) => r.state === 'notfound');
   {
     const d2 = buyerDemo('?demo&state=midday', { instant: true });

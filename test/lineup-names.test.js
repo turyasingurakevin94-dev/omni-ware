@@ -142,4 +142,19 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/toBillThemselves\(b\)\.some\(\(x\) => x\.id === o\.id\) && <BillNow/.test(o) && /act\('invoiceNow', p\.id\)/.test(bn), 'a delivered order that bills itself carries "Invoice now"; invoice_order is the writer');
 }
 
+/* Ma-13: an invoiced order says so on its head; G6-4: a closed day's dock is Back to Today */
+{
+  t.check(/o\.invoiced \? ' · billed' : ''/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/orders/Order.tsx'), 'utf8')), 'the Manager\'s order head reads "· billed" once invoiced');
+  const c = fs.readFileSync(path.join(ROOT, 'src/apps/accounts/cash/Closed.tsx'), 'utf8');
+  t.check(/opening \? <OpenAgain day=\{c\.day\} \/> : pic \? <SendDock pic=\{pic\} \/> : <button[^>]*onClick=\{nav\.home\}>Back to Today/.test(c) && /useState\(!!p\.again\)/.test(c), 'a past closed day opens on Back to Today; the slide to open it again comes only after asking');
+}
+
+/* Bu-9: a found line whose order still waits for the Manager's price is held on the plan, not a stop */
+{
+  const R = require(path.join(ROOT, 'src/core/buyer/rules.ts'));
+  const line = { key: 'l1', ruthDecides: true }, order = { id: 1, status: 'draft', lines: [line] };
+  t.check(R.waitsPrice({ state: 'found', order, line }) === true && R.waitsPrice({ state: 'found', order: { ...order, status: 'awaiting_goods' }, line }) === false && R.waitsPrice({ state: 'asked', order, line }) === false, 'waitsPrice: found, still in Checking, a price to decide');
+  t.check(/\|\| waitsPrice\(r\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/core/buyer/rules.ts'), 'utf8')), 'tripPlan holds it');
+}
+
 process.exit(t.done() ? 1 : 0);
