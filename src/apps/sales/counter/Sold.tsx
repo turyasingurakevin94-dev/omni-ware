@@ -63,6 +63,8 @@ export function Sold(p: ScreenProps): JSX.Element {
   const again = () => { reset(); nav.replace('counter'); };
   if (!s) return <main class="kc-sold" aria-busy="true" />;
   const total = orderTotal(s.o), change = s.method === 'cash' ? Math.max(0, s.given - total) : 0, notes = notesFor(change);
+  // What is under the smallest note is coins: shown too, so the tiles add up to the change (LINEUP A4-3).
+  const coins = change - notes.reduce((t, n) => t + n, 0);
   const name = s.o.client.name || 'Walk-in', c = books.value && s.o.customerId ? books.value.customers.find((x) => x.id === s.o.customerId) : null;
   return (
     <main class="kc-sold">
@@ -80,8 +82,9 @@ export function Sold(p: ScreenProps): JSX.Element {
         <div class="kc-card">
           <div class="kc-card-h"><span class="kc-chg-k">Give change</span><span class="kc-gave-t">{'They gave '}<span class="mono">{fig(s.given)}</span></span></div>
           <span class="mono kc-big">{fig(change)}</span>
-          <div role="img" aria-label={`Give ${notes.map((n) => 'one ' + fig(n)).join(', ').replace(/, ([^,]*)$/, ' and $1')}`} class="kc-give" style={{ gridTemplateColumns: `repeat(${Math.max(3, notes.length)}, minmax(0, 1fr))` }}>
+          <div role="img" aria-label={`Give ${[...notes.map((n) => 'one ' + fig(n)), ...(coins > 0 ? [`${fig(coins)} in coins`] : [])].join(', ').replace(/, ([^,]*)$/, ' and $1')}`} class="kc-give" style={{ gridTemplateColumns: `repeat(${Math.max(3, notes.length + (coins > 0 ? 1 : 0))}, minmax(0, 1fr))` }}>
             {notes.map((n, i) => <span key={i} class="mono" style={{ background: NOTE_TINT[n][0], color: NOTE_TINT[n][1] }}>{fig(n)}</span>)}
+            {coins > 0 && <span class="mono" style={{ background: 'rgba(255,255,255,.14)', color: 'var(--on-navy)' }}>{`${fig(coins)} coins`}</span>}
           </div>
         </div>
       ) : (
