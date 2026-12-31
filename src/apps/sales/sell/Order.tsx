@@ -27,12 +27,13 @@ import { ChargeLines } from './ChargeLines.tsx';
 import { CreditLine, Foot } from './Foot.tsx';
 import { whoLine } from './insights.ts';
 import { closeLine, Lines, openWarns } from './Lines.tsx';
-import { add, cur, customerOf, forget, itemOf, keep, openId, plain, query, resume, setPrice, start, toDraft } from './model.ts';
+import { add, cur, forget, itemOf, keep, openId, plain, query, resume, setPrice, start, toDraft } from './model.ts';
 import { OrderDock } from './OrderDock.tsx';
 import { lastPlaced, sendPicture } from './picture.ts';
 import { openAisles, openSwitch, openVoice } from './sheets.tsx';
 import { sellAgain, Start, usualInto } from './Start.tsx';
 import { Suggest } from './Suggest.tsx';
+import { whoOf } from './people.ts';
 import './order.css';
 
 function init(b: Books, p: ScreenProps['params']): void {
@@ -79,7 +80,7 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
   if (b && !ready && !cur.value) init(b, p.params);
   const x = cur.value;
   if (!b || !x) return <main class="sl-order" aria-busy="true" />;
-  const c = customerOf(b, x.customerId), mine = me.value ? me.value.id : '';
+  const who = whoOf(b, x), c = who ? who.known : null, mine = me.value ? me.value.id : '';
   const line = c ? whoLine(b, c, now.value) : null;
   // What was typed is found, unless a sheet took it up (SL21: the hinge's sheet over the order).
   const typing = query.value.trim().length > 0 && !sheet.isOpen;
@@ -119,7 +120,7 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
   return (
     <div class="sl-order">
       <TopBar onClose={close}
-        who={c ? <WhoPill on={() => openSwitch()} face={{ initials: c.initials, tint: c.tint }} name={c.name} sub={line ? line.text : ''} dot={line ? line.dot : undefined} />
+        who={who ? <WhoPill on={() => openSwitch()} face={{ initials: who.initials, tint: who.tint }} name={who.name} sub={line ? line.text : who.known ? '' : 'New customer'} dot={line ? line.dot : undefined} isNew={!who.known} />
           : <WhoPill on={() => openSwitch()} face={{ initials: 'WI', tint: 't4' }} name="Walk-in order" sub="no name · the shop packs it" dot="#9AA1AE" />}
         search={{ placeholder: 'Add an item', label: 'Add an item: type its name', value: query.value, onInput: (v) => { query.value = v; }, onEnter: () => enterFind(), onMic: openVoice }}
         onAisles={openAisles} />

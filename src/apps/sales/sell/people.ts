@@ -3,8 +3,8 @@
  * the Buyer finds the cost of a "Price coming" line and buys what is ordered in, the Store packs).
  * Always the person's display name, never the role.
  */
-import { firstWord } from '../../../core/names.ts';
-import type { Books, Member, Role } from '../../../core/types.ts';
+import { firstWord, initials, tintFor } from '../../../core/names.ts';
+import type { Books, Customer, Member, Role } from '../../../core/types.ts';
 
 export interface Who { id: string; name: string; first: string; initials: string; tint: Member['tint'] }
 
@@ -21,3 +21,15 @@ export const sourcing = (b: Books) => one(b, ['sourcing'], 'Sourcing');
 export const buyer = (b: Books) => one(b, ['buyer'], 'The Buyer');
 /** Musa: packs. */
 export const store = (b: Books) => one(b, ['store'], 'The Store');
+
+/**
+ * Who the order is for, as the pill shows it. A customer added a moment ago is not in the books on this phone
+ * until the next refresh: the order carries their name (start's `client`), so the pill says it at once and
+ * never "Walk-in order" for someone with a name (docs/audit/cross-app/LINEUP.md, A1-1). null = a walk-in.
+ */
+export function whoOf(b: Books, x: { customerId: string | null; client: { name: string } }): { name: string; initials: string; tint: Customer['tint']; known: Customer | null } | null {
+  const c = x.customerId ? b.customers.find((k) => k.id === x.customerId) || null : null;
+  if (c) return { name: c.name, initials: c.initials, tint: c.tint, known: c };
+  const name = x.customerId ? String(x.client.name || '').trim() : '';
+  return name ? { name, initials: initials(name), tint: tintFor(name), known: null } : null;
+}

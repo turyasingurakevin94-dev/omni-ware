@@ -51,7 +51,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A1 | Stock sale from the yard: every line on our shelf, skips Checking, packed, delivered, billed, paid | Sa → St → Ma (bill) → Ac (send) → Sa or Ac (paid) | | untested | | | | | | | |
-| A2 | An item that must be bought: suppliers asked, trip planned, cash given, ridden, handed in, checked in, then as A1 | Sa → Bu ⇄ Su → Ac (cash) → Bu → St → Ac (count) → St → Ma → Ac | | untested | | | | | | | |
+| A2 | An item that must be bought: suppliers asked, trip planned, cash given, ridden, handed in, checked in, then as A1 | Sa → Bu ⇄ Su → Ac (cash) → Bu → St → Ac (count) → St → Ma → Ac | Sa 7 + 2 typed (new customer, 1 line) · Ma 6 | fails (stopped at the Buyer: X-1) | | | | | A1-5 | | Walk 1, 31 Dec, order #0638: placed, the Manager priced it, Sales saw it. A1-1 (fixed), A1-3, A1-4, A1-5. Pushes written: `order.to_ask`, `price.waits`, `price.decided`. Database agrees with both screens (cost 9,400, price 12,000). |
 | A3 | An item that must be sourced: Sales forwards "we don't sell it", Sourcing finds, prices, lists; Manager sets markup; Sales told; then as A2 | Sa → So ⇄ Su → Ma → Sa → Bu … | | untested | | | | | | | |
 | A4 | Counter sale at or above the shop's price: sold, paid, billed in one slide | Sa (St sees stock out; Ac sees income) | | untested | | | | | | | |
 | A5 | Counter sale below the shop's price: waits for the Manager's yes, then sold | Sa → Ma → Sa | | untested | | | | | | | Review 29 Dec: "approved as asked" told nobody at the counter; 0205 says it now does. Check on screen. |
@@ -74,7 +74,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | C1 | Price ask, approved as asked | Sa → Ma → Sa | | untested | | | | | | | |
 | C2 | Price ask, changed by the Manager; Sales gets "Tell them" | Sa → Ma → Sa | | untested | | | | | | | |
 | C3 | Price ask, refused: back to the shop's price | Sa → Ma → Sa | | untested | | | | | | | |
-| C4 | Price coming: a line with no cost; Buyer finds the cost; the markup prices it | Sa → Bu → (Ma only if no markup) → Sa | | untested | | | | | | | |
+| C4 | Price coming: a line with no cost; Buyer finds the cost; the markup prices it | Sa → Bu → (Ma only if no markup) → Sa | Ma 6 (Open, Set price, 3 keys, Use) | friction | | | | | | | Walked the no-markup branch on #0638. C4-1, C4-2, C4-3. |
 | C5 | Credit sale inside the limit | Sa → … | | untested | | | | | | | |
 | C6 | Credit sale over the limit, or no limit set: held, Manager releases / cash first | Sa → Ma → Sa | | untested | | | | | | | Review: two orders of reasons for a hold inside the Manager app. |
 | C7 | Credit limit asked for a customer and answered | Sa or Ac → Ma → asker | | untested | | | | | | | |
@@ -174,11 +174,28 @@ merge into a screen that exists → make it automatic → reword → redesign.
 
 | Id | Where | What the junior hit | Fix | Commit | Re-walked |
 |---|---|---|---|---|---|
+| A1-1 | Sales · New customer → Add and sell | The order opens saying "Walk-in order · no name · the shop packs it" for 5 to 9 seconds, then changes to the customer's name. "Did it work?" No: it looks as if the customer was lost. | The pill reads one rule, `whoOf` (`src/apps/sales/sell/people.ts`): a customer not in this phone's books yet is named from the order itself, marked "New customer". | this branch | not yet: needs the deploy |
+| A1-2 | Sales · every customer list | A customer whose name starts with "TEST" is saved and then can never be found again (0167 keeps test records out of every list). A junior never types TEST, so this only bites a tester. | None. Walks use made-up names without "TEST" (see Decided). | | |
+| A1-3 | Sales · an aisle | The tile says "Bolts & Nuts · 2 items". The aisle opens on its first group and shows one ("1 bolts"). Where is the other? Also "1 bolts". | Open: open the aisle on all its items; one counting rule. | | |
+| A1-4 | Sales · the order's dock | "Price coming" in big letters and "1 price coming" under it: the same thing said twice. | Open: drop the small line when it only repeats the big one. | | |
+| A1-5 | Sales · Who is it for? (empty state) | With no recent customers the sheet is two tiles and a blank page. Nothing says "type a name". | Open. | | |
+| A1-6 | Sales · Today | The same two jobs are listed twice: "Needs you · Tell them 2" and, right under it, "Next move · To do 2" with one row each for the same two things, plus "Play all 2". Which do I tap? | Open: one list. Keep the rows (they say what and who), drop the summary row, or the reverse. | | |
+| X-4 | Manager · Today · the stage strip | "Checking 2" carries a red badge "2" and a small hollow ring under it. Neither says what it counts. | Open. | | |
+| C4-1 | Manager · Price coming · "No markup on this item" | The Manager priced Black Bolts at 12,000 a Kg for #0638. The very next ask was the same item at the same cost for #0636, "Shop's price not set". Every order of an item with no markup stops for the Manager, for ever. | Proposed, not built: Set price on a no-markup line also saves the item's markup (the Manager holds `markup.set`), so the other waiting lines price themselves (0198) and the next order does not stop. Needs the unit and carton rule read first: it is a money rule. | | |
+| C4-2 | Manager · the price keypad | The cost (9,400) is on the screen behind the sheet, dimmed. The junior must remember it while typing a price that may not go under it. | Open: show "Cost 9,400" and the gain on the sheet. | | |
+| C4-3 | Sales · Today | Says "Live", yet the Manager's new price showed only after the page was loaded again (not within about 45 seconds). | Open: time it properly, then fix the refresh. | | |
+| X-1 | This browser's sign-ins | Sales, Manager, Store and Sourcing are signed in to the Telagon shop. Buyer, Accounts and Owner are signed in to "Omni-ware (old records)". The Agent tab's login "isn't an agent account". No Supplier, Client or Worker login. So no order can pass through every role. | Kevin signs in the missing roles for one shop (passwords are his to type). | | |
+| X-2 | Every app's head | Not one family yet. Sales and Store: date and "Live" on one line under the greeting. Buyer, Accounts, Sourcing, Owner: a Live pill beside the date. Manager: Live pill top right, date far right, and "Good evening, Charlie" breaks over two lines at 360px. Owner: "Good evening" with no name. | Open: one head, the Agent app's. Needs an Agent login to compare with the real thing. | | |
+| X-3 | Desktop Chrome | A grey scrollbar down the right of every app (the design rule says none). Not seen on a phone. | Open, low. | | |
 
 ## Decided without Kevin
 
 | Date | Choice | Why the simpler option |
 |---|---|---|
+| 31 Dec 2026 | Walks are done in the **Telagon** shop for now, though Kevin said on 30 Dec to test the whole order process in "Omni-ware (old records)". | Four of the role logins in this browser are Telagon's and it holds only test orders. Kevin can overrule: it only changes which shop the missing roles sign in to (X-1). |
+| 31 Dec 2026 | Four role apps side by side, each in a 360 × 800 frame on one page of the live site, instead of one browser tab each. | The window cannot go narrower than about 500px beside the side panel; a frame is a true 360. One screenshot shows the hand-off arriving. Each app keeps its own sign-in, as on four phones. |
+| 31 Dec 2026 | Walk customers are made-up names without "TEST" ("Lineup Junior", phone 0700 000 002). | A "TEST …" customer is hidden from every Sales list and its orders are left out of every figure (0167), so a walk with one cannot check a figure or find the customer twice. |
+| 31 Dec 2026 | Screenshots that show a client's name, phone or place are looked at and not committed. | Client details never go into a commit. Only vetted pictures go under `lineup/`. |
 
 ## For Kevin to decide
 
@@ -197,3 +214,14 @@ rule that disagree, and anything that would touch real client details.
 
 - **31 Dec 2026** · Ledger written from decision-rights, the spec's order
   journey and the 29 Dec review. Nothing walked yet.
+- **31 Dec 2026, walk 1** · A2 in Telagon, order #0638 for a new made-up
+  customer, one line (Black Bolts, 1 Kg, ordered in, no markup). Sales placed
+  it; the Manager's "Price coming" ask arrived in under 20 seconds; the Manager
+  set 12,000; Sales showed "+12k on the move" and "Tell them · a new price"
+  after a reload. Stopped at the Buyer: that tab is another shop's (X-1).
+  Thirteen findings; A1-1 fixed. Picture: `lineup/A2/walk1-four-roles-after-price.jpg` (the four Telagon roles after the Manager's price). **Next:** Kevin's sign-ins (X-1), then go on
+  with #0638 from the Buyer's "Needs a supplier"; build C4-1 after reading
+  `src/core/manager/price.ts` and the markup columns; re-walk A1-1 on the live
+  site. With only the four Telagon logins these can be walked now: A3 as far as
+  Sourcing and the Manager's markup, C1 to C3 (price asks), E-7 and E-8 (stock
+  report and count), H1 (goals).
