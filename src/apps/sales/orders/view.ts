@@ -62,6 +62,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   // The Buyer's words on a line (SAL-1 · X-2, core/lineword.ts): never a tick for a line nobody has found.
   const dn = firstWord(byRole(b, 'buyer')?.name || 'The buyer'), sn = firstWord(byRole(b, 'sourcing')?.name || 'Sourcing');
   const buyMark = (l: Order['lines'][number], base: object, amount: number): CLine | null => {
+    // A cancelled or voided order waits on nobody: its lines carry no "Needs a supplier" (LINEUP E-6-7).
+    if (o.cancelled || o.voided) return null;
     if (l.state === 'nosupplier') return { ...base, amount, word: { text: 'Needs a supplier', tone: 'warn' }, mark: { k: 'wait', label: `Needs a supplier: ${dn} picks one` } } as CLine;
     if (l.state === 'notfound') return { ...base, amount, word: { text: 'Not found', tone: 'warn' }, mark: { k: 'wait', label: `Not found: ${dn} looks for another` } } as CLine;
     if (l.state === 'clientwaits') return { ...base, amount, word: { text: 'Client waits', tone: 'info' }, mark: { k: 'wait', label: `Client waits: ${sn} looks for it` } } as CLine;

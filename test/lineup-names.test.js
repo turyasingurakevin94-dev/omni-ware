@@ -222,4 +222,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/cur\.value = \{ \.\.\.x, lines: x\.lines\.map\(shelfNow\) \}/.test(v) && /l\.from === 'none' && !l\.supplierId && has\) return \{ \.\.\.l, from: 'shelf', supplierId: '__stock__' \}/.test(v), 'a resumed line is sourced from today\'s shelf');
 }
 
+/* E-6-7: a cancelled order's lines wait on nobody */
+{
+  t.check(/if \(o\.cancelled \|\| o\.voided\) return null;\n    if \(l\.state === 'nosupplier'\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8')), 'no buyer words on a cancelled order');
+}
+
 process.exit(t.done() ? 1 : 0);
