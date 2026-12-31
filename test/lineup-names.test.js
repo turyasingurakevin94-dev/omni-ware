@@ -34,4 +34,11 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2, receivedQty: 2, pickStatus: 'done' }, pb).came === true && !R.lineOf({ productId: 'P1', supplierId: 'S1', qty: 2 }, pb).came, 'a line says it came in from its receivedQty, packed or not');
 }
 
+/* C4-1: "No markup on this item" offers the way to the cause, Money · Markups, beside the price for this order */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/price.tsx'), 'utf8');
+  t.check(/secondary: \{ label: 'Markups', on: \(\) => nav\.push\('money\/markups'\) \}/.test(src), 'the no-markup ask has a second button to Money · Markups');
+  t.check(/'money\/markups'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/shell/routes.ts'), 'utf8')), 'and that page exists');
+}
+
 process.exit(t.done() ? 1 : 0);

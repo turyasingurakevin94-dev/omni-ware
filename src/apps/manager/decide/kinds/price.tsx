@@ -12,6 +12,7 @@ import { units } from '../../../../core/manager/decide-stock.ts';
 import type { CounterAsk, MLine, MOrder, Person, PriceAsk, UGX } from '../../../../core/manager/types.ts';
 import { ANSWER } from '../../../../core/manager/words.ts';
 import { TINTS } from '../../../../core/names.ts';
+import { nav } from '../../shell/nav.ts';
 import type { Ctx, Dock, Kind, KindView } from '../kit.ts';
 import { ItemCard, openPad, PriceScale, Rung, ScaleCard, signed, type Fact, type Mark } from './pricecard.tsx';
 
@@ -177,7 +178,9 @@ function coming(c: C, o: MOrder, l: MLine): KindView {
           <ScaleCard title={oneUnit(l.unit)} unit={l.unit} facts={[{ k: 'Cost', v: money(cost) }, { k: 'Shop\'s price', v: 'not set', tone: 'warn' }]}><span /></ScaleCard>
         </>
       ),
-      dock: { told, word: ANSWER.priceSet, primary: { tap: { label: ANSWER.priceSet, on: set } } },
+      // The cause is one number nobody set: the shop's markup. From here it is one tap to Money · Markups, where setting it once
+      // gives every such item its shop's price, so the next order does not stop (LINEUP C4-1). The price for this order is still typed.
+      dock: { told, word: ANSWER.priceSet, primary: { tap: { label: ANSWER.priceSet, on: set } }, secondary: { label: 'Markups', on: () => nav.push('money/markups') } },
     };
   }
   const price = l.cost != null ? (lineShopPrice(l, c.b.shop.defaultMarkup) ?? shopPriceOf(cost, markup)) : shopPriceOf(cost, markup);
