@@ -26,7 +26,8 @@ function sig(o: MOrder): string {
 }
 export function twins(b: Pick<ManagerBooks, 'orders'>): { keep: MOrder; drop: MOrder; same: boolean }[] {
   const by = new Map<string, MOrder[]>();
-  b.orders.filter((o) => o.stage !== 'cancelled' && o.customerId).forEach((o) => {
+  // A bill a credit note emptied (all of it came back) is no twin: selling it again is the usual next step (LINEUP A1-10).
+  b.orders.filter((o) => o.stage !== 'cancelled' && o.customerId && !(o.invoiced && o.total <= 0)).forEach((o) => {
     const k = o.customerId as string;
     by.set(k, [...(by.get(k) || []), o]);
   });

@@ -188,4 +188,17 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/count: coming\.length \+ backs/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/today/parts.tsx'), 'utf8')), 'returns are counted on the tile');
 }
 
+/* E-4-8: a return page reopened after the answer, with nothing left to come back, says so and asks for nothing */
+{
+  t.check(/r\.lines\.every\(\(l\) => l\.left <= 0\)\) return <Screen[^\n]*Nothing left to come back\./.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/in/Return.tsx'), 'utf8')), 'no dead return form');
+}
+
+/* A1-10: an order sold again after a full return is not "Taken twice?" */
+{
+  const W = require(path.join(ROOT, 'src/core/manager/watch.ts'));
+  const o = (id, at, more) => ({ id, customerId: 'c1', stage: 'completed', createdAt: at, lines: [{ name: 'Hose', qty: 1 }], total: 47700, invoiced: false, heldCode: null, twinOk: [], ...more });
+  t.check(W.twins({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).length === 0 && W.twins({ orders: [o(1, 0), o(2, 3600e3)] }).length === 1, 'a fully returned bill is no twin; two live ones still are');
+  t.check(W.toBillThemselves({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).some((x) => x.id === 2), 'so the second one bills itself');
+}
+
 process.exit(t.done() ? 1 : 0);
