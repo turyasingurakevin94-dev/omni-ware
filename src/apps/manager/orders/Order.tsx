@@ -6,7 +6,7 @@
  * MoveOn.tsx); then the Lines, each with what the Buyer found.
  */
 import type { JSX } from 'preact';
-import { asksOn, safePrice } from '../../../core/manager/orders.ts';
+import { asksOn, billAmount, safePrice } from '../../../core/manager/orders.ts';
 import { lineShopPrice, scale } from '../../../core/manager/price.ts';
 import { askerOf, placeOf } from '../../../core/manager/queue.ts';
 import { billsIn, inWords, toBillThemselves } from '../../../core/manager/watch.ts';
@@ -21,6 +21,7 @@ import { Icon, type IconName } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, waiting } from '../shell/store.ts';
+import { BillNow } from './BillNow.tsx';
 import { Strip } from './Strip.tsx';
 import { useInPlace, useKept } from './useAnswer.ts';
 import { H2, Spinner, Told } from './Bits.tsx';
@@ -184,6 +185,7 @@ export function Order(p: { params: Params }): JSX.Element | null {
         <H2 title="Lines" count={o.lines.length} right={toBillThemselves(b).some((x) => x.id === o.id) ? `bills itself ${inWords(billsIn(o, now.value))}` : undefined} />
         {o.lines.map((l) => <LineRow key={l.idx} l={l} bought={STAGES.indexOf(o.stage) > 1} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
         <CheckingRows o={o} b={b} />
+        {toBillThemselves(b).some((x) => x.id === o.id) && <BillNow id={o.id} amount={billAmount(o, b.shop.defaultMarkup)} />}
       </div>
     </main>
   );
