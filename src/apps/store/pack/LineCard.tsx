@@ -17,7 +17,6 @@ import { nav } from '../shell/nav.ts';
 import { now } from '../shell/store.ts';
 import type { Busy } from './Pack.tsx';
 import { NotDoneCard, TopNotice, WhereCard } from './parts.tsx';
-import { Boxes } from './pics.tsx';
 
 const no = (b: YardBooks, l: YardLine, o: YardOrder) => `Line ${o.lines.indexOf(l) + 1} of ${o.lines.length}`;
 
@@ -172,8 +171,7 @@ export function ShortView(p: ShortViewProps): JSX.Element {
             </button>
           ))}
         </div>
-        <div role="img" aria-label={`${n} of ${q} ${unitWord(l.unit)} here, ${q - n} short`} class="pk-goes">
-          <Boxes have={n} of={q} size={38} />
+        <div class="pk-goes">
           <span><b class="good"><span class="mono">{n}</span>{` ${unitsOf(n, l.unit)} ${n === 1 ? 'goes' : 'go'}`}</b><b class="warn"><span class="mono">{q - n}</span>{` ${unitsOf(q - n, l.unit)} short`}</b></span>
         </div>
       </div>
@@ -209,7 +207,6 @@ export function SentView(p: { b: YardBooks; o: YardOrder; l: YardLine; n: number
           <AisleTile b={b} l={l} />
           <span class="pk-line-e"><span>{`${no(b, l, o)}${a ? ` · aisle ${a.letter}` : ''}`}</span><b>{l.name}</b></span>
         </div>
-        <div role="img" aria-label={`${n} ${unitWord(l.unit, n)} packed, ${l.qty - n} short`} class="pk-pic small"><Boxes have={n} of={l.qty} size={72} max={2} /></div>
         <div class="pk-sent-f"><span>packed</span><span><span class="mono">{n}</span>{` of ${l.qty} ${unitsOf(l.qty, l.unit)}`}</span></div>
         <span class="pk-stamp warn">{`${l.qty - n} short`}</span>
       </div>

@@ -104,7 +104,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | E-5 | Void a bill, with its money | Sa or Ac asks → Ma → Ac | | untested | | | | | | | Review: Manager and Store called a voided bill "Cancelled". |
 | E-6 | Cancel an order before it is billed: Sales asks, Manager decides, Store puts back, Buyer holds | Sa → Ma → St, Bu, Sa | Sa 5 (Orders, the order, Change, Cancel order, Ask) · Ma 1 (Cancel order, with a 10-second Undo) | friction (Sales' words after the cancel, fixed on the branch; the Buyer's hold not seen: X-1) | | | | | | | Walk 1, 31 Dec, #0638 in Checking, nothing packed. Sales showed the answer by itself in about 80 seconds. Database: `cancelled`, voided, the why and who. E-6-2 to E-6-6, A2-2, H1-2. |
 | E-7 | Stock report and write-off (damaged, lost, stolen) | St → Ma → St | St 3 to reach Report (aisle, item, Report) | fails (nothing on the shelf to report in the test shop; E-7-1 fixed on the branch) | | | | | ok ("Nothing on the shelf to report · Count it now") | | Walk 1, 31 Dec: Camera. Store says 0 on shelf, rightly. Sales said 2. St-2. |
-| E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | St 3 so far (Count, +, +) | fails (E-8-1, fixed on the branch, not live) | | | | | | | Walk 1, 31 Dec: aisle G, one item. Could not send. |
+| E-8 | Stock count: Store counts blind, Manager takes it or asks again | St → Ma → St | St 7 + send · Ma 2 + slide | walked once end to end | | | | | | | Walk 1, 31 Dec: aisle G, one item. Could not send. Walk 2, 31 Dec, live: aisle G counted blind (2 items), sent; the Manager saw "Camera 0 → 2 +330,000 · Garden hose 0 → 4 +180,000 · net at cost +510,000" and took the count; the shelf has the goods. |
 | E-9 | Trip comes back different from the Buyer's count; an extra on the truck | St → Ma → Bu | St 3 + slide · Ma 2 | walked once, wording findings | | | | | Walk 1 on #0646: the Store counted 1 where the Buyer said 2; "You 1 roll · Sam 2 rolls · why?" and four reasons; the Manager saw "2 · 1 · −1 · −45,000" and took the check-in. Pushes `trip.difference`, `trip.difference.decided`. E-9-1, Ma-10, Ma-11. |
 | E-10 | A line nobody has: dropped at Checking, or the client waits | Bu → Sa, So | | untested | | | | | | | |
 | E-11 | Supplier says short, none, or a new price; line switched to another supplier or item | Su → Bu → Sa, Ma | | untested | | | | | | | |
@@ -312,6 +312,23 @@ rule that disagree, and anything that would touch real client details.
 | 31 Dec 2026 | Store · Today's job "Count · aisle" (and the red "Count due" marks) for an aisle whose shelf is empty: its goods have all left for orders | — | — |
 | 31 Dec 2026 | Sales · the order's dock: the second "1 price coming" under "Price coming" (one line on the order) | — | — |
 
+**Quantity pictures removed (Kevin, 31 Dec 2026, 23:26: "remove the visualisation that uses horizontal bars to represent quantities, or any form of quantity visualisation that tries to draw shapes equivalent to the quantity").** The numbers stay; the shapes go. First batch, #118:
+
+| App | Screen | What went |
+|---|---|---|
+| Store | Short sheet and "Sent" card | the boxes, one per unit (`pack/pics.tsx` deleted) |
+| Store | We need more | the row of shelf blocks |
+| Store | Check-in differs | the "You / Sam" bars |
+| Store | Return | the unit tiles; the stepper that was already there for big counts is now the one way |
+| Manager | Packed short | the grid of units and the two bars |
+| Manager | Check-in differs | the bar on each line |
+| Manager | A count to check | the square per item |
+| Manager | Stock report, Extra on the truck, The carton | the shelf tiles, the truck tiles, the carton bar |
+| Buyer | Check (shelf against what you said) | the squares and the bar |
+| Buyer | Pack size | the dot per unit |
+
+Still to go, same rule: Supplier (`Cells`, the units on Money, the pickup bar), and any goods bar in Sales, Sourcing and the Owner's log. Bars of money, time and progress (cash split, goal, stage, days late) are left until Kevin says whether the rule covers them.
+
 ## Session log
 
 - **31 Dec 2026** · Ledger written from decision-rights, the spec's order
@@ -390,3 +407,4 @@ rule that disagree, and anything that would touch real client details.
 - **31 Dec 2026** · Fixed from the #0644 walk: Sales' Today now has a job for money waiting at the gate (D5-1), the Store's gate shows where its ask stands (C8-3), a pickup is not called a truck (C8-4, part), no phone number in the gate code (X-7). Sales, Store and Manager tests and end-to-end flows pass.
 - **31 Dec 2026, the third whole order (#0646)** · Placed in 7 taps with no price ask. Along the way: the Store counted one roll fewer than the Buyer bought (E-9), packed short (E-1), the Manager billed what went, the Store asked to let it go and the Manager said yes on credit (C8). Live re-walks that hold: E-1-4, D5-1, C8-3, Ac-4, Bu-2, Bu-8. The Manager cleared the leftover price ask on #0636 through the app.
 - **31 Dec 2026, 23:21, Kevin signed in to the Owner app** · It opens Telagon. H5 walked: the log shows the whole day's decisions made by the other roles during these walks, the unusual ones first with "Put back" or "Call". Ma-12 built (Invoice now), so billed-order scenarios can be walked next: payment on a bill, overpayment, payment on account, return, void.
+- **31 Dec 2026, 23:24–23:26, Kevin** · "Add shelf stock to test the counter and stock sales": done through the apps, as a Store count of aisle G that the Manager took (Camera 2, Garden hose 4; E-8 walked, E-8-1 holds live). "Remove quantity drawn as bars or shapes": first batch removed in the Store, Manager and Buyer; the rule is in CLAUDE.md. Unit and end-to-end tests of the three apps pass.

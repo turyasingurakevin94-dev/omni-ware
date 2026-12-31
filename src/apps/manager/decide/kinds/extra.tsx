@@ -12,11 +12,9 @@ import { Icon } from '../../../../ui/icons.tsx';
 import type { Kind } from '../kit.ts';
 import './stock.css';
 
-const TILES = 44;
 
 export const kind: Kind<ExtraAsk> = (c) => {
   const a = c.a, v = extraValue(a), one = unitOne(a.unit), u = units(a.qty, one);
-  const all = a.onList + a.qty, n = Math.min(all, TILES), extra = Math.max(1, Math.round((a.qty / all) * n));
   const keep = v == null ? ANSWER.keepIt : `${ANSWER.keepIt} · ${money(v)}`;
   const place = a.from.split(' ')[0];
   return {
@@ -25,9 +23,6 @@ export const kind: Kind<ExtraAsk> = (c) => {
       <>
         <div class="mg-card">
           <div class="mg-card-h"><b class="mg-sk-h">On the truck</b><span class="mg-mono mg-soft">{`${a.name} · ${units(2, one)}`}</span></div>
-          <span class="mg-sk-truck" role="img" aria-label={`${a.onList} ${units(a.onList, u)} on the list, ${all} on the truck: ${a.qty} extra`}>
-            {Array.from({ length: n }, (_, i) => <i key={i} class={i >= n - extra ? 'x' : ''} />)}
-          </span>
           <div class="mg-sk-ends">
             <span><span class="k"><i />On the list</span><b class="mg-mono">{a.onList}</b></span>
             <span class="r"><span class="k w"><i class="x" />Not on the list</span><b class="mg-mono w">{`+${a.qty}`}</b></span>

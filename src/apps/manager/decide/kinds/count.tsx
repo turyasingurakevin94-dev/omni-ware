@@ -20,9 +20,6 @@ export const kind: Kind<CountAsk> = (c) => {
       <>
         <div class="mg-card">
           <div class="mg-sk-cnt">
-            <span class="mg-sk-cnt-t" role="img" aria-label={`${k.rows.length} items: ${k.rows.length - k.differ.length} agree, ${k.differ.length} differ`}>
-              {[...k.rows].sort((x, y) => Number(x.counted !== x.system) - Number(y.counted !== y.system)).map((r) => <i key={r.key} class={r.counted !== r.system ? 'x' : ''} />)}
-            </span>
             <b class={'mg-mono mg-sk-cnt-n ' + tone(k.net)}>{signed(k.net)}</b>
           </div>
           <span class="mg-sk-legend"><span><i class="m" /><b class="mg-mono">{k.rows.length - k.differ.length}</b> agree</span><span><i class="a" /><b class="mg-mono">{k.differ.length}</b> differ</span><span>net at cost</span></span>

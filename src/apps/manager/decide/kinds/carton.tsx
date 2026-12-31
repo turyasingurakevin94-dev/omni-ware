@@ -21,9 +21,6 @@ export const kind: Kind<CartonAsk> = (c) => {
       <>
         <div class="mg-card">
           <div class="mg-card-h"><b class="mg-sk-h">The carton</b><span class="mg-mono mg-soft">{`${k.packs} ${units(k.packs, a.unit)}`}</span></div>
-          <span class="mg-sk-cbar" role="img" aria-label={`${a.forOrder} ${units(a.forOrder, a.unit)} for the order, ${a.forShelf} for the shelf`}>
-            <i style={{ width: `${Math.max(3, (a.forOrder / k.packs) * 100)}%` }} /><i class="shelf" />
-          </span>
           <div class="mg-sk-ends">
             <span><span class="k"><i />For the order</span><b class="mg-mono">{a.forOrder}</b></span>
             <span class="r"><span class="k"><i class="g" />For the shelf</span><b class="mg-mono g">{a.forShelf}</b></span>

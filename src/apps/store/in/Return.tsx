@@ -53,7 +53,6 @@ function BackCard(p: { r: ReturnLine; seller: string; d: ReturnDraft; set: (d: R
   const l = p.r.line, idx = l.idx, n = p.d.qty[idx] || 0, cond = p.d.condition[idx] || 'good', of = l.pickedQty ?? l.qty;
   const setN = (v: number) => p.set({ ...p.d, qty: { ...p.d.qty, [idx]: clampBack(p.r, v) } });
   const setC = (c: Condition) => p.set({ ...p.d, condition: { ...p.d.condition, [idx]: c } });
-  const tiles = of <= 6;
   return (
     <div class="in-card open-navy">
       <div class="in-open-h">
@@ -63,20 +62,7 @@ function BackCard(p: { r: ReturnLine; seller: string; d: ReturnDraft; set: (d: R
           <span class="in-open-s rt-nw">{p.r.asked ? <>{`${p.seller} asked `}<b class="mono rt-b">{`${p.r.asked} of ${of}`}</b>{` ${l.unit}`}</> : `How many came back? · of ${of} ${unitsOf(of, l.unit)}`}</span>
         </div>
       </div>
-      {tiles ? (
-        <div class="rt-units" role="group" aria-label={`Of ${of} ${unitsOf(of, l.unit)}, ${of - n} stays and ${n} came back. Tap one to change`}>
-          {Array.from({ length: of }, (_, i) => {
-            const back = i >= of - n;
-            return (
-              <button key={i} type="button" class={cx('rt-unit', back && 'back')} aria-pressed={back} disabled={!back && n >= p.r.left}
-                aria-label={back ? `${l.unit} ${i + 1} came back` : `${l.unit} ${i + 1} stays`} onClick={() => setN(back ? of - i - 1 : of - i)}>
-                <span class="rt-pic"><Unit name={l.name} size={36} torn={back && cond === 'damaged'} />{back && <span class="rt-badge"><Icon name="return" size={10} stroke={3} /></span>}</span>
-                <span class="rt-w">{back ? 'back' : 'kept'}</span>
-              </button>
-            );
-          })}
-        </div>
-      ) : <div class="in-loose"><span>Came back</span><Stepper value={n} unit={l.unit} max={p.r.left} onChange={setN} /></div>}
+      <div class="in-loose"><span>Came back</span><Stepper value={n} unit={l.unit} max={p.r.left} onChange={setN} /></div>
       <div class="rt-seg" role="radiogroup" aria-label="What state is it in">
         <button type="button" role="radio" aria-checked={cond === 'good'} class={cx(cond === 'good' && 'on')} onClick={() => setC('good')}><Icon name="rack" size={15} stroke={2} />Good · to the shelf</button>
         <button type="button" role="radio" aria-checked={cond === 'damaged'} class={cx('bad', cond === 'damaged' && 'on')} onClick={() => setC('damaged')}><Icon name="damaged" size={15} stroke={2} />Damaged</button>

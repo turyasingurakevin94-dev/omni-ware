@@ -15,7 +15,6 @@ import { online } from '../../shell/store.ts';
 import type { Kind } from '../kit.ts';
 import './stock.css';
 
-const TILES = 54;
 
 /** The photo, or (no picture yet, as in the demo) the board's stand-in: two bags and the time it was taken. */
 function Photo(p: { r: LossReport; who: string }): JSX.Element {
@@ -37,15 +36,11 @@ function Photo(p: { r: LossReport; who: string }): JSX.Element {
 }
 
 function Shelf(p: { r: LossReport; on: boolean }): JSX.Element {
-  const s = shelfAfter(p.r, p.on), n = Math.min(s.now, TILES);
-  const off = s.now ? Math.max(p.on && p.r.qty ? 1 : 0, Math.round(((s.now - s.after) / s.now) * n)) : 0;
+  const s = shelfAfter(p.r, p.on);
   return (
     <span class="mg-sk-shelf">
       <span class="mg-sk-k">On the shelf</span>
       <span class="mg-sk-to"><b class="mg-mono">{s.now}</b><span>→</span><b class="mg-mono">{s.after}</b><span class="u">{units(s.now, p.r.unit)}</span></span>
-      <span class="mg-sk-tiles" role="img" aria-label={`${s.now} ${units(s.now, p.r.unit)} on the shelf, ${s.now - s.after} come off`}>
-        {Array.from({ length: n }, (_, i) => <i key={i} class={i >= n - off ? 'off' : ''} />)}
-      </span>
       <span class="mg-sk-legend"><span><i /><b class="mg-mono">{s.after}</b> stay</span>{s.now > s.after && <span><i class="off" /><b class="mg-mono">{s.now - s.after}</b> off</span>}</span>
     </span>
   );

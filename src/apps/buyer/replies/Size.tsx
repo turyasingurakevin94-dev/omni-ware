@@ -14,7 +14,6 @@ import { unitWord } from '../today/rules.ts';
 export type Pack = number | null;
 
 /** The most units drawn one by one; past it the figure says it alone. */
-const DRAWN = 40;
 
 export function PackPick(p: { unit: string; pack: string; sizes: number[]; value: Pack; each: number; off: boolean; onPick: (v: Pack) => void }): JSX.Element {
   const [other, setOther] = useState(false);
@@ -38,11 +37,6 @@ export function PackPick(p: { unit: string; pack: string; sizes: number[]; value
       )}
       {!!p.value && p.each > 0 && (
         <div class="ow-b-size-one">
-          {p.value <= DRAWN && (
-            <span class="pic" role="img" aria-label={`${p.value} ${unitWord(p.value, p.unit)} make one ${p.pack}`}>
-              {Array.from({ length: p.value }, (_, i) => <i key={i} />)}
-            </span>
-          )}
           <span class="t"><span>{`1 ${p.pack}`}</span><b class="mono">{fig(p.each * p.value)}</b></span>
         </div>
       )}
