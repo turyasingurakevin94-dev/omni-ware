@@ -177,7 +177,7 @@ export function Gate(p: { params: Params }): JSX.Element {
                 <Avatar {...orderFace(o, b)} size={36} font={13} style={{ letterSpacing: '-.02em' }} />
                 <span class="gt-who-t"><span>{o.client.name}</span><span class="mono">{orderNo(o.id)} · {clock(o.createdAt ?? n)}</span></span>
                 {held ? <NotPaid /> : kept ? <SoftPill tone="warn" icon={<Icon name="clock" size={12} stroke={2.4} />}>Not sent yet</SoftPill>
-                  : <SoftPill tone="good" icon={<Icon name="check" size={12} stroke={2.6} />}>{paidBy && o.paidAt != null ? `Paid · ${firstWord(paidBy.name)} ${clock(o.paidAt)}` : 'Paid'}</SoftPill>}
+                  : <SoftPill tone="good" icon={<Icon name="check" size={12} stroke={2.6} />}>{paidBy && o.paidAt != null ? `Paid · ${firstWord(paidBy.name)} ${clock(o.paidAt)}` : o.paidAt == null && o.letGo && o.letGo.decision !== 'cash' ? 'On credit' : 'Paid'}</SoftPill>}
               </div>
               <div class="gt-lines">{o.lines.filter((l) => !l.dropped).map((_, i, all) => <GateLine key={i} b={b} o={o} i={i} tail={held ? 'leaves when paid' : `${all.length} ${plural(all.length, 'line')}, read it out`} />)}</div>
               {!held && <label class={cx('gt-field', dim && 'dim')}>

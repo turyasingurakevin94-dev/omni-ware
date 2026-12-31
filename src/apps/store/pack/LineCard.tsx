@@ -7,7 +7,7 @@
 import type { JSX } from 'preact';
 import { orderNo, unitsOf } from '../../../core/names.ts';
 import { whoIs, personFace } from '../../../core/store/faces.ts';
-import { aisleOf, dropped, unitWord, whereOf } from '../../../core/store/pack.ts';
+import { aisleOf, dropped, unitWord, whereOf, cameShort } from '../../../core/store/pack.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
 import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -36,7 +36,8 @@ function cameIn(b: YardBooks, o: YardOrder, l: YardLine): string | null {
   if (!l.supplierId || l.supplierId === '__stock__' || l.receivedAt == null) return null;
   const t = b.trips.find((x) => x.lines.some((y) => y.orderId === o.id && y.productId === l.productId));
   const r = t ? whoIs(b, t.runnerId) : null;
-  return `Came in ${clock(l.receivedAt)}${r ? ` · ${r.name.split(' ')[0]}’s trip` : t ? ` · ${t.supplierName}` : ''}`;
+  const few = cameShort(l);
+  return `${few != null ? `${few} of ${l.qty} came` : 'Came in'} ${clock(l.receivedAt)}${r ? ` · ${r.name.split(' ')[0]}’s trip` : t ? ` · ${t.supplierName}` : ''}`;
 }
 
 /** The line's name, broken where its own comma is ("Wheelbarrow, / heavy duty"). */
@@ -126,10 +127,11 @@ export function LineView(p: LineViewProps): JSX.Element {
       {p.busy === 'failed' && p.retry ? <NotDoneCard what={`Packed ${orderNo(o.id)} · your ticks are kept on this phone`} onRetry={p.retry} onClose={p.onClose} />
         : p.kept ? <KeptDock /> : (
           <div class="pk-dock">
-            <button type="button" class="pk-btn white" disabled={p.busy === 'sending'} onClick={p.onShort}><Icon name="minus" size={18} stroke={2.4} />Short</button>
-            <button type="button" class="pk-btn red" disabled={p.busy === 'sending'} aria-busy={p.busy === 'sending'} onClick={p.onPacked}>
+            {cameShort(l) == null && <button type="button" class="pk-btn white" disabled={p.busy === 'sending'} onClick={p.onShort}><Icon name="minus" size={18} stroke={2.4} />Short</button>}
+            {cameShort(l) != null ? <button type="button" class="pk-btn amber" style={{ flex: 1 }} onClick={p.onShort}><Icon name="minus" size={18} stroke={2.4} />{`Pack short · ${cameShort(l)} of ${l.qty} ${unitsOf(l.qty, l.unit)}`}</button>
+            : <button type="button" class="pk-btn red" disabled={p.busy === 'sending'} aria-busy={p.busy === 'sending'} onClick={p.onPacked}>
               {p.busy === 'sending' ? <><span aria-hidden="true" class="pk-spin" />Sending…</> : <><Icon name="check" size={18} stroke={2.6} /><span class="pk-btn-w">{'Packed · '}<span class="mono">{l.qty}</span>{` ${unitsOf(l.qty, l.unit)}`}</span></>}
-            </button>
+            </button>}
           </div>
         )}
     </>
