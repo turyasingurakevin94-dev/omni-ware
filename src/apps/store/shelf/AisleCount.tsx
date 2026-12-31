@@ -28,7 +28,8 @@ const KEEP = (a: string) => `ow-store-aislecount:${a}`;
 
 function load(a: string): Record<string, Got> {
   if (isDemo) return {};
-  try { return JSON.parse(localStorage.getItem(KEEP(a)) || '{}') as Record<string, Got>; } catch (_e) { return {}; }
+  // A count is one day's job: what was kept on another day (or before counts were dated) is not today's shelf.
+  try { const k = JSON.parse(localStorage.getItem(KEEP(a)) || 'null') as { day?: string; got?: Record<string, Got> } | null; return k && k.day === new Date().toDateString() && k.got ? k.got : {}; } catch (_e) { return {}; }
 }
 
 /** A number box with − and +: type it, or step it. */
@@ -50,7 +51,7 @@ export function AisleCount(p: { aisle: string }): JSX.Element {
   const [got, setGot] = useState<Record<string, Got>>(() => load(p.aisle)), [cur, setCur] = useState<string | null>(null), [page, setPage] = useState(1);
   const s = useSend(), ruth = person(b, 'manager', 'Manager');
   // Kept on the phone while it is being counted; gone once it is sent, so the next count of the aisle starts blind (LINEUP E-8-2).
-  useEffect(() => { if (!isDemo) try { if (s.phase === 'sent') localStorage.removeItem(KEEP(p.aisle)); else localStorage.setItem(KEEP(p.aisle), JSON.stringify(got)); } catch (_e) { /* kept for this visit */ } }, [got, s.phase]);
+  useEffect(() => { if (!isDemo) try { if (s.phase === 'sent') localStorage.removeItem(KEEP(p.aisle)); else localStorage.setItem(KEEP(p.aisle), JSON.stringify({ day: new Date().toDateString(), got })); } catch (_e) { /* kept for this visit */ } }, [got, s.phase]);
   if (!a) return <main class="sh-wait"><p class="sh-gone">No such aisle.</p></main>;
   const items = a.items, done = items.filter((it) => Array.isArray(got[it.key])), missing = items.filter((it) => got[it.key] === 'missing');
   const left = items.filter((it) => !got[it.key] || (!Array.isArray(got[it.key]) && got[it.key] !== 'missing'));
