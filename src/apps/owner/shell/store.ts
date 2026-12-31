@@ -13,6 +13,7 @@
  *   books    the shop as last read, with what was just said already in it (core/owner/ops.ts ahead). null: loading
  *   asOf     when it was read, for "As of 18:40"
  */
+import { chooseShopOnPhone, chosenShop, forgetShop } from '../../../core/shop-choice.ts';
 import { computed, signal, type ReadonlySignal } from '@preact/signals';
 import { createContext } from 'preact';
 import { useContext, useEffect } from 'preact/hooks';
@@ -34,7 +35,7 @@ declare global {
   interface Window { owOwnerDemo?: { ownerDemo: (search: string) => OwnerSource } }
 }
 
-export type Phase = 'starting' | 'login' | 'ready';
+export type Phase = 'starting' | 'login' | 'which-shop' | 'ready';
 export const isDemo = typeof location !== 'undefined' && /[?&]demo(&|=|$)/.test(location.search);
 
 export const phase = signal<Phase>('starting');
@@ -238,12 +239,22 @@ async function notMine(e: unknown): Promise<void> {
   try { await src().signOut(); } catch (_x) { /* signed out on this phone either way */ }
   toLogin();
 }
+/** Line-up Ow-1: a sign-in that opens more than one shop asks which (kept on this phone until sign-out), instead of opening the first. */
+async function enter(s: Session): Promise<void> {
+  if (s.shops && s.shops.length > 1 && !s.shops.some((x) => x.shopId === chosenShop())) { session.value = s; phase.value = 'which-shop'; return; }
+  await ready(s);
+}
+export async function openShop(shopId: string): Promise<void> {
+  chooseShopOnPhone(shopId);
+  phase.value = 'starting';
+  await start();
+}
 export async function start(real?: () => Promise<OwnerSource>): Promise<void> {
   try {
     source = isDemo ? await loadDemo() : real ? await real() : source;
     const s = await src().session();
     if (!s) { phase.value = 'login'; return; }
-    await ready(s);
+    await enter(s);
   } catch (e) {
     if (isOffline(e)) { online.value = false; window.addEventListener('online', () => { void start(real); }, { once: true }); }
     await notMine(e);
@@ -253,12 +264,13 @@ export async function start(real?: () => Promise<OwnerSource>): Promise<void> {
 export async function signIn(email: string, password: string): Promise<void> {
   let s: Session;
   try { s = await src().signIn(email, password); } catch (e) { await notMine(e); throw e; }
-  await ready(s);
+  await enter(s);
 }
 /** False: something is not sent yet, and it stays until it is. */
 export async function signOut(): Promise<boolean> {
   if (says) { await says.leave(); await says.flush(); if (says.unsent) return false; }
   await src().signOut();
+  forgetShop();
   went.value = null; pushes.value = false;
   toLogin();
   return true;

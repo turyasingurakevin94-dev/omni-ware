@@ -5,6 +5,7 @@
  * What was just said shows where it was said (parts/row.tsx, claimed with useClaim). Said on a page they have left, the
  * frame says it over the bar: Undo with its seconds, then who heard, "Not sent yet", or "Not saved" with Try again.
  */
+import { WhichShop } from '../../../ui/WhichShop.tsx';
 import { effect, untracked } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
@@ -15,7 +16,7 @@ import { Mark, type MarkName } from '../parts/glyph.tsx';
 import { SaidBar } from '../parts/say.tsx';
 import { Loading } from './Gate.tsx';
 import { barTab, isSheet, nav, screen, showTabBar, top, under, type Tab } from './nav.ts';
-import { claimed, Covered, phase, said, went } from './store.ts';
+import { claimed, Covered, openShop, phase, said, session, went } from './store.ts';
 
 const ITEMS: { id: Tab; word: string; icon: MarkName }[] = [{ id: 'today', word: 'Today', icon: 'sun' }, { id: 'log', word: 'Log', icon: 'log' }, { id: 'team', word: 'Team & rules', icon: 'team' }];
 
@@ -63,6 +64,7 @@ export function App(): JSX.Element {
   useSheetKeys();
   const ph = phase.value;
   if (ph === 'starting') return <div class="ow-frame own"><Loading /></div>;
+  if (ph === 'which-shop') return <WhichShop shops={(session.value && session.value.shops) || []} app="OWNER" onOpen={(id) => { void openShop(id); }} />;
   if (ph === 'login') return <div class="ow-frame own"><View id="shell/sign-in" params={{}} k={0} /></div>;
   const t = top.value, bar = showTabBar.value, u = under.value, over = isSheet.value;
   return (

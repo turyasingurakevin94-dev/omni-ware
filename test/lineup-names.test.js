@@ -99,4 +99,11 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/const unused = !t\.stops\.length;/.test(src) && /unused \? `With \$\{name\}` : `\$\{name\} is back`/.test(src) && /unused \? 'Take back' : 'Count'/.test(src), 'a trip not started reads "With Sam · Trip not started · Take back"');
 }
 
+/* Ow-1: the Owner app asks "Which shop?" when the sign-in opens more than one, with the one shared screen */
+{
+  const st = fs.readFileSync(path.join(ROOT, 'src/apps/owner/shell/store.ts'), 'utf8'), rd = fs.readFileSync(path.join(ROOT, 'src/core/owner/supabase/read.ts'), 'utf8');
+  t.check(/s\.shops\.length > 1 && !s\.shops\.some\(\(x\) => x\.shopId === chosenShop\(\)\)/.test(st) && /'the Owner app', chosenShop\(\)\)/.test(rd), 'two shops and none chosen: the Owner app asks which');
+  t.check(!fs.existsSync(path.join(ROOT, 'src/apps/sales/shell/whichshop.css')) && /ui\/WhichShop\.tsx/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/shell/WhichShop.tsx'), 'utf8')) && /ui\/WhichShop\.tsx/.test(fs.readFileSync(path.join(ROOT, 'src/apps/owner/shell/App.tsx'), 'utf8')), 'Sales and the Owner share one "Which shop?" screen');
+}
+
 process.exit(t.done() ? 1 : 0);
