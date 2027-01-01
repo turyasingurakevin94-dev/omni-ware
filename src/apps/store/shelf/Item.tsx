@@ -37,7 +37,9 @@ function news(b: YardBooks, it: ShelfItem, at: number) {
   const r = b.reports.filter((x) => x.key === it.key && x.decidedAt != null && at - x.decidedAt < RECENT).sort((x, y) => (y.decidedAt || 0) - (x.decidedAt || 0))[0];
   if (r) return { kind: r.status === 'written_off' ? 'off' as const : 'kept' as const, r };
   const a = askedFor(b, it.key);
-  if (a && a.status === 'accepted' && a.decidedAt != null && at - a.decidedAt < RECENT) return { kind: 'ask' as const, a };
+  // Until the goods come: once a delivery of it is on the shelf after the answer, "on the next trip" is no longer true (LINEUP F1-5).
+  const came = !!a && a.decidedAt != null && b.log.some((r) => r.key === it.key && r.delta > 0 && r.at > (a.decidedAt as number));
+  if (a && a.status === 'accepted' && a.decidedAt != null && at - a.decidedAt < RECENT && !came) return { kind: 'ask' as const, a };
   return null;
 }
 
@@ -56,7 +58,7 @@ function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typ
   return (
     <div aria-label={label} class="sh-pict">
       <div class={cx('sh-pict-r', low && 'low')}>
-        <span class="sh-pict-n">{old != null && <s class="mono">{old}</s>}<span class="mono">{shelf}</span><span>{`${it.unit} on shelf`}</span></span>
+        <span class="sh-pict-n">{old != null && <s class="mono">{old}</s>}<span class="mono">{shelf}</span><span>{`${unitsOf(shelf, it.unit)} on shelf`}</span></span>
         {low ? <span class="sh-pict-low">Low</span>
           : <span class="sh-pict-sales"><Avatar initials={grace.initials} tint="me" size={22} font={11} />Sales sees <b class="mono">{shelf}</b></span>}
       </div>

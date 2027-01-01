@@ -280,6 +280,9 @@ merge into a screen that exists → make it automatic → reword → redesign.
 | F1-2 | Buyer · Hand in and Handed in, a shelf line | "Shelf Shelf", and "Packing" with the order stage bar, for goods no order waits on. | Hand in reads "Shelf · to the shelf"; Handed in names the item and says "On the shelf", no stage bar. | #165 | not yet |
 | F1-3 | Store · Checked in, a shelf trip | "Where it went" was an empty card. | A row per shelf line: "Garden hose · 15 rolls · on the shelf". | #165 | not yet |
 | F1-4 | Store · check-in foot, a shelf trip | "Sales sees Buying" though no salesperson waits. | "The shelf gets it". | #165 | not yet |
+| F1-5 | Store · item page after the shelf goods came | "Sam: On the restock list · about 15 on the next trip · You check it in when it's back" still showed after the 15 were checked in. | The banner ends once a delivery of the item is on the shelf after the answer. | #166 | not yet |
+| F1-6 | Store · "Sent to Sam" | Step 2 read "On the restock list · next trip" before the Buyer had answered: a yes promised that may be "Not now". | "Sam answers · next trip, or not now", "Then it comes in on a trip". | #166 | not yet |
+| St-14 | Store · item page and We need more | "15 roll on shelf". | The one unit rule: "15 rolls on shelf". | #166 | not yet |
 | A3-5 | Buyer · a listed item arrives "Needs a supplier · Pick" | Walked again (#0690): Pick opens the sheet with the listed supplier first and one Ask. Two taps, a real choice (ask, other item, or client waits). | Kept as it is; closed. | – | #0690 |
 | E-6-7 | Sales · a cancelled order | Its line still read "Needs a supplier". | A cancelled or voided order's lines carry no buyer words. | #136 | not yet |
 | E-1-5 | Manager · an order with a short line | The line shows a green tick and "2 Rolls × 47,700 = 95,400" while the ask above says packed short. | The line reads "1 of 2 packed" until settled. | | |
