@@ -38,6 +38,8 @@ export function demoSource(search: string | DemoFlags = '?demo'): DemoSource {
   const me = s.books.me;
   let signedIn = true, failed = false, payKept = false, brianTook = false;
 
+  // &offline=1: the browser's own 'online' event brings the signal back, as in Manager's demo.
+  if (flags.offline && typeof window !== 'undefined') window.addEventListener('online', () => { flags.offline = false; });
   const write = <T>(fn: () => T): Promise<T> => {
     if (flags.offline) return Promise.reject(dataError('offline', 'No signal'));
     return later(fn);
