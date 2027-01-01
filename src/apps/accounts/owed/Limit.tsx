@@ -4,6 +4,7 @@
  * Esther's to say, ACC-015); the button is the ask,
  * with Undo. Asked once: until Ruth answers, the page shows what was asked and the button waits.
  */
+import { useWaits } from '../../../core/fresh.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { daysLate, LIMIT_DAYS, limitPlan, owerOf, type LimitPlan } from '../../../core/accounts/owed.ts';
@@ -42,6 +43,8 @@ function Columns(p: { plan: LimitPlan; asked: UGX | null }): JSX.Element {
 export function Limit(p: { params: Record<string, unknown> }): JSX.Element {
   const b = books.value, id = String(p.params.customer || ''), c = b && b.customers.find((x) => x.id === id);
   const [limit, setLimit] = useState<UGX | null | undefined>(undefined), [days, setDays] = useState<number | null>(null), [why, setWhy] = useState<string | null>(null);
+  // While the ask waits this page reads again sooner, so the answer shows here by itself.
+  useWaits(!!b && b.limitAsks.some((a) => a.customerId === id && a.status === 'sent'));
   if (!b || !c) return <Raised onBack={nav.back} back={backTo.value} head={null}>{null}</Raised>;
   const plan = limitPlan(b, c, now.value), hold = b.settings.holdDays || HOLD_DAYS, manager = managerOf(b), who = owerOf(b, c, now.value), usual = daysLate(who, hold) > 0 ? null : WHY[0];
   const sent = b.limitAsks.find((a) => a.customerId === id && a.status === 'sent'), waits = waitingFor('askLimit', (a) => a[0] === id), w = waits && (waits.args as [string, number, number, string]);
@@ -61,7 +64,7 @@ export function Limit(p: { params: Record<string, unknown> }): JSX.Element {
         <>
           <Told who={manager} words="Credit asked" navy done={!!sent} />
           {off ? <button type="button" disabled class="ow-a-owed-wait"><Icon name={sent ? 'check' : 'offline'} size={18} />{sent ? 'Credit asked' : 'Not sent yet'}</button>
-            : asked == null ? <button type="button" disabled class="ow-a-owed-wait">Pick a limit</button>
+            : asked == null || asked === plan.limit ? <button type="button" disabled class="ow-a-owed-wait">{asked == null ? 'Pick a limit' : 'That is the limit now'}</button>
               : !reason ? <button type="button" disabled class="ow-a-owed-wait">Pick why</button>
               : <Button kind="white" class="ow-a-owed-ask" onClick={() => tap('Credit asked', 'askLimit', [id, asked, term, reason])}>{`Ask ${manager} · ${fig(asked)} · ${term} days`}</Button>}
         </>

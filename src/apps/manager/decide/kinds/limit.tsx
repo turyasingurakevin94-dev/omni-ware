@@ -10,7 +10,7 @@ import { dayOf } from '../../../../core/time.ts';
 import { atLimit, limitChip, oldestSay } from '../../../../core/manager/credit.ts';
 import { gaugeMax, orderLeft, termsWord } from '../../../../core/manager/decide-money.ts';
 import type { LimitAsk } from '../../../../core/manager/types.ts';
-import { ANSWER, STAGE } from '../../../../core/manager/words.ts';
+import { keepsWord, STAGE } from '../../../../core/manager/words.ts';
 import { Avatar } from '../../../../ui/Avatar.tsx';
 import type { Kind } from '../kit.ts';
 import { Facts, OweGauge, type GMark, type Part } from './owe.tsx';
@@ -64,7 +64,7 @@ export const kind: Kind<LimitAsk> = (c) => {
       told: [a.askerId || '', cu.sellers[0] || ''].filter((x, i, xs) => xs.indexOf(x) === i),
       word,
       primary: { tap: { label: word, on: () => c.tap(word, 'limitAsk', [a.askId, true, pick]) } },
-      secondary: { label: ANSWER.cashOnly, on: () => c.tap(ANSWER.cashOnly, 'limitAsk', [a.askId, false, null]) },
+      secondary: { label: keepsWord(cu.limit), on: () => c.tap(keepsWord(cu.limit), 'limitAsk', [a.askId, false, null]) },
     },
   };
 };

@@ -12,7 +12,7 @@ import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
 import { oldestDays } from '../../../core/manager/credit.ts';
 import type { Cust, LimitAsk } from '../../../core/manager/types.ts';
-import { ANSWER, creditChip, JOB, waited, whoSee, hm } from '../../../core/manager/words.ts';
+import { ANSWER, keepsWord, creditChip, JOB, waited, whoSee, hm } from '../../../core/manager/words.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import type { Params } from '../../../ui/stack.ts';
@@ -59,7 +59,7 @@ function Asked(p: { a: LimitAsk; c: Cust; spot: InPlace }): JSX.Element | null {
       </div>
       <div class="mg-mo-ask-a">
         <button type="button" class="mg-mo-pill navy" onClick={() => p.spot.go(word, 'limitAsk', [p.a.askId, true, { limit: p.a.amount, days: p.a.days }], p.a.key)}>{word}</button>
-        <button type="button" class="mg-mo-pill" onClick={() => p.spot.go(ANSWER.cashOnly, 'limitAsk', [p.a.askId, false, null], p.a.key)}>{ANSWER.cashOnly}</button>
+        <button type="button" class="mg-mo-pill" onClick={() => p.spot.go(keepsWord(p.c.limit), 'limitAsk', [p.a.askId, false, null], p.a.key)}>{keepsWord(p.c.limit)}</button>
       </div>
       <div class="mg-mo-ask-who"><Icon name="bell" size={14} stroke={2} /><span>{whoSee(told)} <b>{word}</b></span></div>
     </div>

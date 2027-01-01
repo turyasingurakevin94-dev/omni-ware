@@ -59,7 +59,9 @@ const orderOf = (b: Pick<ManagerBooks, 'orders'>, a: Ask): MOrder | null => (a.o
 const ROW_SHORT: Partial<Record<AskKind, string>> = { counter: 'At the counter', storecredit: 'Load on credit?', given: 'A line at 0', checkin: 'Check-in differs' };
 
 /** A row's title: the ask word, with the item where the board names it ("Price up · Ridge cap", "Damaged · 3 Cement"). */
-export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<ManagerBooks, 'team'>>): string {
+export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<ManagerBooks, 'team' | 'customers'>>): string {
+  // Whose limit: one tap on this row raises it (LINEUP Ma-18).
+  if (a.kind === 'limit' && b.customers) { const c = b.customers.find((x) => x.id === a.customerId); if (c) return `Credit · ${c.name}`; }
   // "Peter asks: fewer": this word is said with the asker's name (handover §3).
   const brief = ROW_SHORT[a.kind];
   if (brief) return brief;

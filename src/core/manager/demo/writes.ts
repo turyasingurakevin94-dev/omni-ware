@@ -7,7 +7,7 @@ import { orderNo } from '../../names.ts';
 import { money } from '../../money.ts';
 import type { Money, PriceWord, LimitPick } from '../source.ts';
 import type { Ask, Cust, Day, ManagerBooks, MOrder, Ms, Stage, UGX } from '../types.ts';
-import { ANSWER } from '../words.ts';
+import { ANSWER, keepsWord } from '../words.ts';
 import { returnAmount } from '../decide-orders.ts';
 
 type B = () => ManagerBooks;
@@ -77,7 +77,7 @@ export function demoWrites(get: B, now: () => Ms) {
       if (!a || a.kind !== 'limit') throw new Error('Someone else just did this');
       const c = cust(a.customerId);
       if (yes) limitOn(c, limit || { limit: a.amount, days: a.days });
-      done(yes ? `Limit ${money(limit ? limit.limit : a.amount)}` : ANSWER.cashOnly, c ? c.name : '', [a.askerId, c && c.sellers[0]]);
+      done(yes ? `Limit ${money(limit ? limit.limit : a.amount)}` : keepsWord(c && c.limit), c ? c.name : '', [a.askerId, c && c.sellers[0]]);
     },
     setLimit(customerId: string, limit: LimitPick | null) {
       const c = cust(customerId);

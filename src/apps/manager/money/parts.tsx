@@ -11,7 +11,7 @@ import { TINTS } from '../../../core/names.ts';
 import { firstWord } from '../../../core/names.ts';
 import { trackFrac } from '../../../core/manager/money.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
-import { doWord, ANSWER, whoSee } from '../../../core/manager/words.ts';
+import { doWord, keepsWord, whoSee } from '../../../core/manager/words.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
@@ -197,7 +197,7 @@ export function waitsRows(b: ManagerBooks, kept: Kept[], customerId?: string): {
     if (!c || (customerId && c.id !== customerId)) return null;
     if (k.kind === 'limitAsk') {
       const l = a[2] as { limit: number; days: number } | null;
-      return { key: k.id, face: c.initials, title: a[1] && l ? `Limit ${money(l.limit)}` : ANSWER.cashOnly, sub: a[1] && l ? `${l.days} days` : c.name, person: false, tint: null };
+      return { key: k.id, face: c.initials, title: a[1] && l ? `Limit ${money(l.limit)}` : keepsWord(c.limit), sub: a[1] && l ? `${l.days} days` : c.name, person: false, tint: null };
     }
     if (k.kind === 'setLimit') {
       const l = a[1] as { limit: number; days: number } | null;
