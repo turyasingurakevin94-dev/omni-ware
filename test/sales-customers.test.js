@@ -89,7 +89,7 @@ async function flows(browser) {
   t.check((await p.locator('.ow-knob').count()) === 1, 'mobile: with the ID the slide can go');
   await p.getByRole('radio', { name: 'Cash' }).click();
   await p.getByRole('radio', { name: '430,000' }).click();
-  t.check(/10,000 change/.test(await text(p)), 'cash over: 10,000 change');
+  t.check(/Give back\s*10,000/.test(await text(p)), 'cash over: 10,000 change');
   t.check(said(await p.locator('.ow-slide-l').innerText()) === 'Slide to record 420,000', 'cash over, change: records 420,000');
   await p.getByRole('radio', { name: 'Deposit' }).click();
   t.check(said(await p.locator('.ow-slide-l').innerText()) === 'Slide to record 430,000', 'cash over, deposit: records 430,000');
@@ -177,7 +177,7 @@ async function flows(browser) {
   t.check(/Give change/.test(k) && /Deposit/.test(k) && /120,000/.test(k), 'Fix it: Take payment again, 120,000 over: Give change or Deposit');
   t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '300,000' && (await p.getByRole('radio', { name: '420,000' }).getAttribute('aria-checked')) === 'true',
     'Fix it opens as CU35: All 300,000, they gave the kept 420,000');
-  t.check(/pays now\s*300,000/.test(await p.locator('.cu-gave-h').innerText()), 'Fix it: pays now 300,000 (payPlan toDebt)');
+  t.check(/Give back\s*120,000/.test(await p.locator('.cu-back').innerText()) && /Clears all they owe/.test(k), 'Fix it: 300,000 clears it, 120,000 goes back (payPlan)');
   await slide(p).catch(() => {});
   await p.waitForTimeout(800);
   k = await text(p);
@@ -259,7 +259,7 @@ async function flows(browser) {
   await p.locator(':is(a,button):has-text("Not paid yet")').first().click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/#0551/.test(k) && /the order · not paid yet/.test(k) && /Slide to record 1,100,000/.test(k), 'held order: #0551 is offered with the bills, 1,100,000 in all');
+  t.check(/#0551/.test(k) && /not billed yet/.test(k) && /Slide to record 1,100,000/.test(k), 'held order: #0551 is offered with the bills, 1,100,000 in all');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);
@@ -280,7 +280,7 @@ async function flows(browser) {
   await p.locator('.or-take').click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/#0552/.test(k) && /Slide to record 1,810,000/.test(k) && /not this time/.test(k), 'from #0552: Take payment offers that order, 1,810,000; the bills are not ticked');
+  t.check(/#0552/.test(k) && /Slide to record 1,810,000/.test(k) && (await p.getByRole('checkbox', { name: '#0531, 300,000' }).getAttribute('aria-checked')) === 'false', 'from #0552: Take payment offers that order, 1,810,000; the bills are not ticked');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);
@@ -299,7 +299,7 @@ async function flows(browser) {
   await p.locator('.or-take').click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/Slide to record 120,000/.test(k) && /#0531[\s\S]*not this time/.test(k), 'from #0544: Take payment offers that bill, 120,000');
+  t.check(/Slide to record 120,000/.test(k) && /300,000 still owed/.test(k) && (await p.getByRole('checkbox', { name: '#0531, 300,000' }).getAttribute('aria-checked')) === 'false', 'from #0544: Take payment offers that bill, 120,000');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);

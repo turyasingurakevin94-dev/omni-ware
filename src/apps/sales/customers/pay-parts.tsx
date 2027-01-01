@@ -1,26 +1,76 @@
 /*
- * The pieces of Take payment (CU30–CU36) that S02 does not draw: the quick
- * amounts, the reference field, what the money pays bill by bill, the
- * paid-over split and its choice, the walk-in's order and who owes the rest.
+ * The pieces of Take payment: the big amount, what they gave and what goes back, the reference field, the bills it
+ * pays, the receipt switch, and who owes the rest of a walk-in's order.
  */
 import { billNo } from '../../../core/owing.ts';
 import type { ComponentChildren, JSX } from 'preact';
-import { Duo, Icon, phSearch } from '../../../ui/icons.tsx';
-import { barW, cx } from '../../../ui/util.tsx';
+import { useRef } from 'preact/hooks';
+import { Duo, Icon, phSearch, phWhatsapp } from '../../../ui/icons.tsx';
+import { digits } from '../../../ui/PayMethod.tsx';
+import { cx } from '../../../ui/util.tsx';
 import { money } from '../../../core/money.ts';
-import { counted, orderNo, TINTS } from '../../../core/names.ts';
+import { counted, TINTS } from '../../../core/names.ts';
 import type { Tint } from '../../../core/types.ts';
 
-/** "All 420,000 · #0531 300,000 · Other": 36 visible inside a 44 target (S02). */
-export function QuickAmounts(p: { opts: { word: string; amount: number }[]; chosen: number | null; onPick: (i: number) => void; onOther: () => void }): JSX.Element {
-  const b = (on: boolean, inner: ComponentChildren, click: () => void, key: string) => (
-    <button key={key} type="button" role="radio" aria-checked={on} class="cu-q36" onClick={click}><span class={cx(on && 'on')}>{inner}</span></button>
-  );
+/**
+ * The one big figure: what they pay now, typed where it stands, and in one line what it does to what they owe.
+ * "All" comes back when the figure is not all of it.
+ */
+export function PayHero(p: { who: string; value: number; line: string; tone: 'good' | 'warn' | 'quiet'; all: number | null; onAll: () => void; onInput: (v: number) => void }): JSX.Element {
+  const t = p.value ? money(p.value) : '', el = useRef<HTMLInputElement>(null);
   return (
-    <div role="radiogroup" aria-label="Quick amounts" class="cu-quick36">
-      {p.opts.map((o, i) => b(p.chosen === i, <>{o.word + ' '}<b class="mono">{money(o.amount)}</b></>, () => p.onPick(i), o.word))}
-      {b(p.chosen == null, 'Other', p.onOther, 'other')}
+    <div class="cu-hero">
+      <label class="cu-hero-v">
+        <span>UGX</span>
+        <input ref={el} type="text" inputMode="numeric" class={cx('mono', t.length > 9 && 'long')} style={{ width: `${Math.max(1, t.length)}ch` }} aria-label={`Amount ${p.who} pays now`} placeholder="0" value={t}
+          onFocus={(e) => (e.target as HTMLInputElement).select()}
+          onInput={(e) => { const x = e.target as HTMLInputElement, v = digits(x.value); x.value = v ? money(v) : ''; p.onInput(v); }} />
+        <span aria-hidden="true" class="cu-hero-pen"><Icon name="pen" size={16} stroke={2.2} /></span>
+      </label>
+      <div class="cu-hero-l">
+        <span aria-live="polite" class={p.tone}>{p.tone === 'good' && <Icon name="check" size={14} stroke={3} />}{p.line}</span>
+        {p.all != null && <button type="button" onClick={p.onAll}><span>All <b class="mono">{money(p.all)}</b></span></button>}
+      </div>
     </div>
+  );
+}
+
+/** They gave: the exact money or the next notes, then the change, large, or the deposit they keep with the shop. */
+export function GaveCard(p: { given: number | 'exact'; notes: number[]; onGiven: (v: number | 'exact') => void; children?: ComponentChildren }): JSX.Element {
+  return (
+    <div class="cu-card">
+      <span class="cu-card-k">They gave</span>
+      <div role="radiogroup" aria-label="They gave" class="cu-notes">
+        <button type="button" role="radio" aria-checked={p.given === 'exact'} onClick={() => p.onGiven('exact')}>Exact</button>
+        {p.notes.map((n) => <button key={n} type="button" role="radio" aria-checked={p.given === n} class="mono" onClick={() => p.onGiven(n)}>{money(n)}</button>)}
+      </div>
+      {p.children}
+    </div>
+  );
+}
+
+/** What is over: change to give, or a deposit when they say keep it (customers only). */
+export function OverRow(p: { amount: number; how: 'change' | 'deposit'; onHow: ((h: 'change' | 'deposit') => void) | null }): JSX.Element {
+  const on = p.onHow;
+  return (
+    <div class="cu-back">
+      <span class="cu-back-t"><span>{p.how === 'deposit' ? 'Their next bill uses it' : 'Give back'}</span><b class="mono">{money(p.amount)}</b></span>
+      {on && (
+        <div role="radiogroup" aria-label={`The ${money(p.amount)} over`} class="cu-back-o">
+          <button type="button" role="radio" aria-checked={p.how === 'change'} onClick={() => on('change')}>Give change</button>
+          <button type="button" role="radio" aria-checked={p.how === 'deposit'} onClick={() => on('deposit')}>Deposit</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The receipt on their WhatsApp, on or off. */
+export function ReceiptRow(p: { on: boolean; label: string; toggle: () => void }): JSX.Element {
+  return (
+    <button type="button" role="switch" aria-checked={p.on} aria-label={p.label} class="cu-rc" onClick={p.toggle}>
+      <Duo i={phWhatsapp} size={22} color="#0F6B43" /><span>Send the receipt</span><span aria-hidden="true" class="cu-rc-s"><span /></span>
+    </button>
   );
 }
 
@@ -42,61 +92,21 @@ export interface PaysRow { id: number; day: string; age: number; undated: boolea
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const dm = (day: string) => { const d = new Date(day + 'T00:00:00Z'); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
 
-/** What it pays, bill by bill: a tick, the bill, how much of it this clears. */
-export function PaysCard(p: { rows: PaysRow[]; pick: boolean; onToggle: (id: number) => void }): JSX.Element {
-  const clear = p.rows.filter((r) => r.on && r.applied >= r.left).length, picked = p.rows.filter((r) => r.on).length;
-  const chip = p.pick ? { t: `${picked} picked`, c: 'neutral' } : { t: `${clear} of ${p.rows.length} clear`, c: clear === p.rows.length ? 'good' : 'warn' };
+/** Which bills it pays, when there is more than one: a tick each; only a bill it does not clear says what stays. */
+export function PaysCard(p: { rows: PaysRow[]; onToggle: (id: number) => void }): JSX.Element {
   return (
-    <div class="cu-pays">
-      <div class="cu-pays-h"><span>{p.pick ? 'What it pays · you pick' : 'What it pays · oldest first'}</span><span class={'cu-chip ' + chip.c}>{chip.t}</span></div>
+    <div class="cu-card cu-pays">
+      <span class="cu-card-k">What it pays</span>
       {p.rows.map((r) => {
-        const pct = r.left ? Math.round((Math.min(r.applied, r.left) / r.left) * 100) : 0, full = r.applied >= r.left;
-        const tag = !r.on || !(r.applied > 0) ? { t: 'not this time', c: 'neutral' } : full ? { t: 'clears', c: 'good' } : { t: `${money(r.left - r.applied)} left`, c: 'warn' };
+        const hit = r.on && r.applied > 0, rest = r.left - r.applied;
         return (
-          <button key={r.id} type="button" role="checkbox" aria-checked={r.on} aria-label={`${billNo(r.id)}, ${money(r.left)}`} class="cu-pay-row" onClick={() => p.onToggle(r.id)}>
+          <button key={r.id} type="button" role="checkbox" aria-checked={r.on} aria-label={`${billNo(r.id)}, ${money(r.left)}`} class={cx('cu-pay-row', !hit && 'off')} onClick={() => p.onToggle(r.id)}>
             <span aria-hidden="true" class={cx('cu-tick', r.on && 'on')}>{r.on && <Icon name="check" size={13} stroke={3.2} />}</span>
-            <span class={cx('cu-pay-t', !r.on && 'off')}>
-              <span><span>{`${billNo(r.id)} `}<span>{r.order ? 'the order · not paid yet' : r.undated ? 'no date' : `${dm(r.day)} · ${counted(r.age, 'day')}`}</span></span><span class="mono">{money(r.left)}</span></span>
-              <span><span aria-hidden="true" class="cu-pay-bar"><span style={{ width: `${pct}%`, background: full ? '#0F6B43' : '#95530C' }} /></span><span class={'cu-tag ' + tag.c}>{tag.t}</span></span>
-            </span>
+            <span class="cu-pay-t"><b>{billNo(r.id)}</b><span>{r.order ? 'not billed yet' : r.undated ? 'no date' : r.age > 0 ? `${dm(r.day)} · ${counted(r.age, 'day')}` : 'today'}</span></span>
+            <span class="cu-pay-v"><b class="mono">{money(r.left)}</b>{r.on && rest > 0 && <span>{hit ? <><span class="mono">{money(rest)}</span> left</> : 'not this time'}</span>}</span>
           </button>
         );
       })}
-    </div>
-  );
-}
-
-/** They gave more than they pay now: the split, and Give change or Deposit (CU35, CU36). */
-export function OverCard(p: { pays: number; over: number; bills: number[]; how: 'change' | 'deposit'; onHow: (h: 'change' | 'deposit') => void; name: string; checker: { initials: string; tint: Tint; name: string } }): JSX.Element {
-  const what = p.bills.length === 2 ? `${billNo(p.bills[0])} and ${billNo(p.bills[1])}` : p.bills.length === 1 ? billNo(p.bills[0]) : p.bills.map(billNo).join(', ');
-  const word = p.how === 'change' ? 'change' : 'deposit', t = TINTS[p.checker.tint];
-  const opt = (h: 'change' | 'deposit', label: string) => (
-    <button type="button" role="radio" aria-checked={p.how === h} class={cx('cu-over-o', p.how === h && 'on')} onClick={() => p.onHow(h)}>
-      <span aria-hidden="true" class="cu-choice-dot">{p.how === h && <Icon name="check" size={13} stroke={3.2} />}</span><span>{label}</span>
-    </button>
-  );
-  return (
-    <>
-      <div class="cu-over">
-        <span role="img" aria-label={`They gave ${money(p.pays + p.over)}: ${money(p.pays)} pays ${p.bills.length === 2 ? 'both bills' : what}, ${money(p.over)} is ${word}`} class="cu-over-bar">
-          <span style={{ flex: Math.round(p.pays / 1000) }} /><span class={p.how} style={{ flex: Math.round(p.over / 1000) }} />
-        </span>
-        <span class="cu-over-l"><span><b class="mono">{money(p.pays)}</b>{` pays ${what}`}</span><span><b class="mono">{money(p.over)}</b>{` ${word}`}</span></span>
-      </div>
-      <div role="radiogroup" aria-label={`The ${money(p.over)} over`} class="cu-over-os">{opt('change', 'Give change')}{opt('deposit', 'Deposit')}</div>
-      <span class="cu-over-note"><span aria-hidden="true" style={{ background: t.bg, color: t.fg }}>{p.checker.initials}</span>
-        {p.how === 'change' ? `Change unless ${p.name} says keep it · ${p.checker.name} sees it` : `${p.name} says keep it · next bill uses it first · ${p.checker.name} sees it`}</span>
-    </>
-  );
-}
-
-/** The walk-in's order: where it is, and how much of it this pays (CU34). */
-export function OrderCard(p: { id: number; where: string; status: string | null; paid: number; total: number }): JSX.Element {
-  const pct = p.total ? Math.round((p.paid / p.total) * 100) : 0;
-  return (
-    <div class="cu-ordc">
-      <span class="cu-ordc-h"><span>{`${orderNo(p.id)} `}<span>{p.where}</span></span>{p.status && <span class="cu-chip good">{p.status}</span>}</span>
-      <span class="cu-ordc-b"><span role="img" aria-label={`${money(p.paid)} of ${money(p.total)}`} class="cu-pay-bar"><span style={{ width: barW(pct), background: '#95530C' }} /></span><span class="mono">{`${money(p.paid)} of ${money(p.total)}`}</span></span>
     </div>
   );
 }
