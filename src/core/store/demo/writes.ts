@@ -104,6 +104,12 @@ export function demoWrites(b: () => YardBooks, now: () => number) {
       if (o.status !== 'pending_delivery') throw dataError('refused', 'That order has moved on', 'P0001');
       o.comingBack = { why, at: now(), by: me().userId, byName: me().name };
     },
+    cameBack(oid: number) {
+      const o = order(oid);
+      if (o.status !== 'pending_delivery' || !o.comingBack) throw dataError('refused', 'That order has moved on', 'P0001');
+      o.comingBack = { ...o.comingBack, home: now() }; o.carrier = null; o.assignedDeliveryId = null;
+      move(o, 'preparing');
+    },
     askLetGo(oid: number, c: CarrierPick | null) { const o = order(oid); o.letGoAsk = { at: now(), by: me().userId, byName: me().name, answer: null }; if (c) o.runDriver = c.staffId; },
     withdrawLetGo(oid: number) { order(oid).letGoAsk = null; },
     nameDirection(_key: string, name: string) { if (!name.trim()) throw dataError('refused', 'Give it a name', 'P0001'); },

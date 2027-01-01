@@ -11,6 +11,7 @@ import type { Row } from '../../supabase/client.ts';
 import type { Role } from '../../types.ts';
 import { countPlace, msOf, stockKey } from '../keys.ts';
 import { putAway } from '../yard.ts';
+import { readDeliver } from '../../deliver.ts';
 import type { Carrier, ShelfItem, StockCount, StockReport, StoreAsk, StoreReturn, StoreSession, Trip, TripLine, YardBooks, YardLine, YardOrder, YardPerson } from '../types.ts';
 
 /** The snapshot as read: the raw keys, kept so a write can send what the phone saw (p_expect). */
@@ -58,6 +59,7 @@ function carrierOf(c: Row | null | undefined): Carrier | null {
 export function orderOf(q: Row, holds: Row): YardOrder {
   const p: Row = q.payload || {};
   const ask = p.letGoAsk && typeof p.letGoAsk === 'object' ? p.letGoAsk : null;
+  const to = readDeliver(p.deliverTo == null ? '' : str(p.deliverTo));
   const back = p.comingBack && typeof p.comingBack === 'object' ? p.comingBack : null;
   return {
     id: num(q.id), status: q.status || 'draft', invoiced: !!q.invoiced, invoicedAt: msOf(q.invoiced_ts), voided: !!q.voided, date: str(q.date),
@@ -81,8 +83,8 @@ export function orderOf(q: Row, holds: Row): YardOrder {
     takenBack: (Array.isArray(p.takenBack) ? p.takenBack : []).map((cn: Row) => ({ askId: strOrNull(cn.askId), voided: !!cn.voided, restocked: !!cn.restocked,
       lines: (Array.isArray(cn.lines) ? cn.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty), restocked: l.restocked == null ? null : !!l.restocked })) })),
     runDriver: strOrNull(p.runDriver), takenBy: strOrNull(p.takenBy), createdAt: msOf(p.createdAt), savedAt: msOf(p.savedAt),
-    deliverTo: p.deliverTo == null ? null : str(p.deliverTo), deliverWhen: strOrNull(p.deliverWhen), deliverPhone: strOrNull(p.deliverPhone),
-    counter: !!p.counter, comingBack: back && back.at ? { why: str(back.why), at: msOf(back.at) || 0, by: strOrNull(back.by), byName: str(back.byName) } : null,
+    deliverTo: p.deliverTo == null ? null : to.place, deliverWhen: strOrNull(p.deliverWhen) || to.when, deliverPhone: strOrNull(p.deliverPhone) || to.phone,
+    counter: !!p.counter, comingBack: back && back.at ? { why: str(back.why), at: msOf(back.at) || 0, by: strOrNull(back.by), byName: str(back.byName), home: msOf(back.home) } : null,
     putBack: p.putBack && typeof p.putBack === 'object' ? { at: msOf(p.putBack.at) || 0, by: strOrNull(p.putBack.by), byName: str(p.putBack.byName),
       lines: (Array.isArray(p.putBack.lines) ? p.putBack.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) })) } : null,
     moneyHold: !!(holds && holds[String(q.id)]), copyOf: null,

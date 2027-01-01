@@ -9,6 +9,7 @@
  * Manager is src/core/orders.ts. Placing is act('placeOrder') (place_order,
  * 0180), with the draft's own key so a retry is the same order.
  */
+import { DELIVER_SEP } from '../../../core/deliver.ts';
 import { computed, signal } from '@preact/signals';
 import { cashTotal, creditCharge, creditHold, orderTotal, pricesComing } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
@@ -90,9 +91,8 @@ export function start(customerId: string | null, o: { chatId?: number | null; cl
   return build;
 }
 
-const SEP = ' · ';
 function fromDraft(d: Draft): Build {
-  const parts = d.deliverTo ? d.deliverTo.split(SEP) : [];
+  const parts = d.deliverTo ? d.deliverTo.split(DELIVER_SEP) : [];
   const when = (Object.keys(WHEN_WORD) as When[]).find((w) => WHEN_WORD[w] === parts[1]) || 'today-pm';
   return {
     key: d.key, at: d.at, customerId: d.customerId, client: d.client, chatId: d.chatId ?? chatOf(d.customerId), lines: d.lines.slice(),
@@ -130,7 +130,7 @@ export function toDraft(x: Build): Draft {
   return {
     key: x.key, at: x.at, customerId: x.customerId, client: x.client, lines: written(x), charges: x.charges,
     credit: x.credit ? { pct: b.settings.creditPct, days: b.settings.chaseAfterDays } : null,
-    deliverTo: x.mode === 'delivery' && x.delivery ? [x.delivery.where, WHEN_WORD[x.delivery.when], x.delivery.phone].join(SEP) : null,
+    deliverTo: x.mode === 'delivery' && x.delivery ? [x.delivery.where, WHEN_WORD[x.delivery.when], x.delivery.phone].join(DELIVER_SEP) : null,
     chatId: x.chatId,
   };
 }

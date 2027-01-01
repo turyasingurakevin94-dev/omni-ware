@@ -124,7 +124,9 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     tag: { tone: 'blue', icon: row.icon, text: row.title },
     ring: { tone: 'none', fill: 0, face: o ? orderFace(o, b) : personFace(b.me) },
     name: o ? shortName(o) : row.title, big: row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
-    tiles: [], foot: j.kind === 'gate' ? { label: 'Waits', value: 'At the gate' } : { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
+    tiles: [], foot: j.kind === 'gate' ? { label: 'Waits', value: 'At the gate' }
+      : j.kind === 'back' && o && o.comingBack ? { label: 'Not delivered', value: o.comingBack.why }
+      : j.kind === 'door' && o ? { label: 'Goes to', value: (o.deliverTo || '').split(',')[0].trim() || o.client.name } : { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
   };
 }
 
@@ -167,6 +169,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
         label: `At the door: deliver ${orderNo(j.orderId as number)}${o ? ' to ' + o.client.name : ''}` };
     }
     case 'gate': return { icon: 'gate', tone: 'good', title: `Ready to collect · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Hand over', label: `Hand over ${orderNo(j.orderId as number)} at the gate` };
+    case 'back': return { icon: 'return', tone: 'warn', title: `Coming back · ${orderNo(j.orderId as number)}`, sub: o ? [shortName(o), o.comingBack ? o.comingBack.why.toLowerCase() : ''].filter(Boolean).join(' · ') : '', act: 'It’s back', label: `${orderNo(j.orderId as number)} is back in the yard` };
     case 'putback': return { icon: 'return', tone: 'bad', title: `Cancelled · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Put back', label: `Put back ${orderNo(j.orderId as number)}, cancelled` };
     case 'close': return { icon: 'moon', tone: 'neutral', title: 'Close the yard', sub: 'from 17:30', act: 'Close', label: 'Close the yard' };
     default: return { icon: 'orders', tone: 'info', title: `${j.kind === 'carry-on' ? 'Carry on' : 'Pack'} · ${o ? orderNo(o.id) : ''}`, sub: o ? `${shortName(o)} · ${counted(live(o).length, 'line')}` : '', act: j.kind === 'carry-on' ? 'Carry on' : 'Pack', label: `Pack ${o ? orderNo(o.id) : ''}` };

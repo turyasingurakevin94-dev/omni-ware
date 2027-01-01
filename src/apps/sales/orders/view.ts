@@ -94,7 +94,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
     const at = o.deliveredAt || o.stageAt;
     // Sold over the counter, or collected at the gate: neither went to a door (LINEUP A5-2).
     sub = daysApart(dayOf(at), dayOf(now)) < 7 ? `${o.counter ? 'At the counter' : isPickup(o) ? 'Collected' : 'At the door'} ${dayOf(at) === dayOf(now) ? clock(at) : `${weekday(at)} ${clock(at)}`}` : `Billed ${dayLabel(o.invoicedAt || at)}`;
-  } else if (ready) sub = 'at the gate';
+  } else if (o.back) sub = `${o.back.why} · ${o.back.home ? `back in the yard ${clock(o.back.home)}` : 'coming back'}`;
+  else if (ready) sub = 'at the gate';
   else if (o.stage === 'road') sub = `${hn} · left ${clock(o.stageAt)}`;
   else sub = skipped.length ? `${hn} · all on our shelf` : `${hn} · since ${clock(o.stageAt)}`;
 

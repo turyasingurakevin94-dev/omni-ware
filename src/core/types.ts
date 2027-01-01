@@ -207,6 +207,8 @@ export interface Order {
   counter: boolean;
   /** Where it goes; null = they collect it. */
   deliverTo: string | null;
+  /** payload.comingBack (0183, 0225): could not be delivered; home: when it was back in the yard. */
+  back?: { why: string; at: Ms; home: Ms | null } | null;
   deliveredAt: Ms | null;
   /**
    * The photo at their door (or the signed delivery note), taken by the Store when it marks the delivery done:

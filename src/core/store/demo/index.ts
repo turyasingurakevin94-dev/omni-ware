@@ -136,6 +136,7 @@ export function storeDemo(search: string = '?demo', opts: { instant?: boolean } 
     handOver: (id, name, agent) => later('handOver', () => W.handOver(id, name, agent)),
     deliver: (id, p) => later('deliver', () => W.deliver(id, p)),
     cantDeliver: (id, why) => later('cantDeliver', () => W.cantDeliver(id, why)),
+    cameBack: (id) => later('cameBack', () => W.cameBack(id)),
     askLetGo: (id, c) => later('askLetGo', () => W.askLetGo(id, c)),
     withdrawLetGo: (id) => later('withdrawLetGo', () => W.withdrawLetGo(id)),
     nameDirection: (k, n) => later('nameDirection', () => W.nameDirection(k, n)),

@@ -19,7 +19,7 @@ import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { StageSheet } from '../shell/StageSheet.tsx';
-import { books, flush, me, now, online, side, status } from '../shell/store.ts';
+import { books, flush, hold, me, now, online, side, status } from '../shell/store.ts';
 import { keptFor } from './commit.ts';
 import { Card, DotHead, EmptyWords, FlowBar, Ghost, GhostRow, MiniOrder, NotPaid, SideTiles, SoftPill, WayIn } from './parts.tsx';
 import './road.css';
@@ -30,23 +30,6 @@ const tel = (p: string) => 'tel:+256' + p.replace(/[^0-9]/g, '').replace(/^0/, '
 function placeName(b: YardBooks, o: YardOrder): string {
   const d = destinationOf(o, b.customers) || '', pin = placeOf(d, side.value, yardPin(side.value, b.shopName));
   return pin ? pin.name : d.split(',')[0].trim();
-}
-
-function RouteMap(p: { r: Run; b: YardBooks }): JSX.Element {
-  return (
-    <div role="img" aria-label={`${p.r.driver}'s route: ${p.r.stops.map((o) => destinationOf(o, p.b.customers)?.split(',')[0]).join(', then ')}`} class="rd-map">
-      <svg width="304" height="78" viewBox="0 0 304 78" aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-        <path d="M0 58 C70 54 110 30 160 30 S250 64 304 56" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
-        <path d="M120 0 L140 78" fill="none" stroke="#FFFFFF" stroke-width="6" />
-        <rect x="200" y="8" width="40" height="18" rx="4" fill="#E1E4DC" /><rect x="24" y="10" width="34" height="20" rx="4" fill="#E1E4DC" />
-        <path d="M30 58 C70 54 100 36 130 32" fill="none" stroke="#0F6B43" stroke-width="4" stroke-linecap="round" />
-        <path d="M130 32 C170 28 230 64 270 58" fill="none" stroke="#0F6B43" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" />
-      </svg>
-      <span aria-hidden="true" class="rd-yard"><Icon name="store" size={14} stroke={2} /></span>
-      <span aria-hidden="true" class="rd-truck"><Icon name="truck" size={14} stroke={2} /></span>
-      {p.r.stops.slice(0, 2).map((_, i) => <span key={i} aria-hidden="true" class="rd-pin mono" style={i ? { left: '262px', top: '46px' } : { left: '176px', top: '28px' }}>{i + 1}</span>)}
-    </div>
-  );
 }
 
 function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
@@ -67,15 +50,15 @@ function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
         </span>
         <a href={tel(dr ? dr.phone : '')} aria-label={`Call ${p.r.driver}`} class="rd-call"><Icon name="phone" size={18} stroke={2} /></a>
       </div>
-      {!back.length && <RouteMap r={p.r} b={b} />}
       {p.r.stops.map((o, i) => {
         const kept = keptFor('deliver', o.id), cancel = isCancelled(o);
         return (
           <div key={o.id} class="rd-stop">
             <span aria-hidden="true" class="rd-no mono">{i + 1}</span>
             <Avatar {...orderFace(o, b)} size={32} font={12} style={{ letterSpacing: '-.02em' }} />
-            <span class="rd-stop-t"><span>{o.client.name}</span><span class="mono">{`${orderNo(o.id)} · ${cancel ? 'skip ' : ''}${placeName(b, o)}`}</span></span>
-            {cancel ? <span class="rd-back"><Icon name="return" size={13} stroke={2.2} />Bring back</span>
+            <span class="rd-stop-t"><span>{o.client.name}</span><span class="mono">{`${orderNo(o.id)} · ${cancel ? 'skip ' : ''}${o.comingBack && !cancel ? o.comingBack.why.toLowerCase() : placeName(b, o)}`}</span></span>
+            {o.comingBack && !cancel ? <Tap on={() => hold(`${orderNo(o.id)} is back in the yard`, 'cameBack', [o.id])} class="rd-go" label={`${orderNo(o.id)} is back in the yard`}><span><Icon name="return" size={15} stroke={2} />It’s back</span></Tap>
+              : cancel ? <span class="rd-back"><Icon name="return" size={13} stroke={2.2} />Bring back</span>
               : kept ? <span class="rd-wait" role="img" aria-label="Delivered, not sent yet"><Icon name="clock" size={16} stroke={2.2} /></span>
                 : <Tap on={() => nav.push('out/door', { id: o.id })} class="rd-go" label={`Delivered: ${o.client.name}, ${orderNo(o.id)}`}><span><Icon name="camera" size={15} stroke={2} />Delivered</span></Tap>}
           </div>

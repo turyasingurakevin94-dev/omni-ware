@@ -5,7 +5,6 @@
  *   directions(b, side, me, now)   packed deliveries grouped by compass sector from the yard (45°), each
  *                                  named once by its farthest place; nearest direction first, last drop first
  *   driversOf(b, run)              Ssali · Hassan · Hired · Me, the run's driver chosen (OU02 "Who drives")
- *   trucks(b)                      each driver of ours: out (back ~12:10) or in the yard (OU01 "Trucks")
  *   pastHired(b)                   the last 8 hired drivers by their phone (OU03)
  *   hiredPhoneOk(p)                a Ugandan mobile, 256 7/3 + 8 digits (store.html:4783)
  *   packWords(qty, unit, …)        "40 pc · 2 bundles"
@@ -111,16 +110,6 @@ export function staffDrivers(b: YardBooks): YardPerson[] {
 /** A driver's order on a truck now, if he is out. */
 const outWith = (b: YardBooks, id: string): YardOrder | undefined =>
   b.orders.find((o) => o.status === 'pending_delivery' && !o.deliveredAt && o.carrier && o.carrier.kind === 'staff' && o.carrier.staffId === id);
-
-export interface Truck { p: YardPerson; out: boolean; dueBack: Ms | null }
-
-/** Each driver of ours, out or in the yard (OU01 "Trucks · 1 in the yard"). */
-export function trucks(b: YardBooks): Truck[] {
-  return staffDrivers(b).map((p) => {
-    const o = outWith(b, p.id);
-    return { p, out: !!o, dueBack: o && o.carrier ? o.carrier.dueBack ?? null : null };
-  });
-}
 
 /** The last staff carrier who took a drop to this place ("Ssali drove Ntinda last"). */
 export function droveLast(b: YardBooks, place: string): Carrier | null {

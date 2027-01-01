@@ -138,6 +138,8 @@ export function rowStatus(b: Books, o: Order, now: Ms): RowStatus {
     return { text: `${came} of ${o.lines.length} came`, tone: 'good', bar: { done: came, of: o.lines.length } };
   }
   if (days >= LATE_DAYS) return { chip: { text: `${days}+ days`, tone: 'bad' } };
+  // Not delivered (LINEUP E-2): said until the next truck takes it.
+  if (o.back) return { text: `${o.back.home ? 'In the yard' : 'Coming back'} · ${o.back.why.toLowerCase()}`, tone: 'warn' };
   const h = member(b, o.holderId);
   if (o.stage === 'packing') return { text: `${h ? firstWord(h.name) : 'Store'} packing`, tone: 'info' };
   if (o.stage === 'road') return h ? { text: `${firstWord(h.name)} driving`, tone: 'info' } : { text: 'Ready to collect', tone: 'good' };

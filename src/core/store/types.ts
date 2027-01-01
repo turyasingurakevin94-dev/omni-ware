@@ -69,8 +69,8 @@ export interface Carrier {
   dueBack?: Ms | null;
 }
 
-/** payload.comingBack (0183, W27): can't deliver · bring it back. */
-export interface ComingBack { why: string; at: Ms; by: string | null; byName: string }
+/** payload.comingBack (0183, W27): can't deliver · bring it back. home (0225): when it was back in the yard. */
+export interface ComingBack { why: string; at: Ms; by: string | null; byName: string; home?: Ms | null }
 
 /** payload.putBack (0183, W7): who put a cancelled order's goods back, when, and how many of each line. */
 export interface PutBack { at: Ms; by: string | null; byName: string; lines: { idx: number; qty: number }[] }

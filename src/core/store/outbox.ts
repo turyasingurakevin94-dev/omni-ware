@@ -46,6 +46,8 @@ export function keptLine(k: Kept, b: YardBooks): KeptLine {
     case 'load': return { title: `Loaded · ${(arg<number[]>(k, 0) || []).map(orderNo).join(' ')}`, icon: 'truck', who: null };
     case 'handOver': return { title: `${orderNo(arg<number>(k, 0))} · handed over`, icon: 'gate', who: sellerOf(arg<number>(k, 0)) };
     case 'deliver': return { title: `${orderNo(arg<number>(k, 0))} · delivered`, icon: 'truck', who: sellerOf(arg<number>(k, 0)) };
+    case 'cantDeliver': return { title: `${orderNo(arg<number>(k, 0))} · coming back`, icon: 'return', who: sellerOf(arg<number>(k, 0)) };
+    case 'cameBack': return { title: `${orderNo(arg<number>(k, 0))} · back in the yard`, icon: 'return', who: sellerOf(arg<number>(k, 0)) };
     default: return { title: k.kind, icon: 'other', who: null };
   }
 }

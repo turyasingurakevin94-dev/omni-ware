@@ -19,7 +19,7 @@ export { notDoneLine, TELL, type NotDone, type NotDoneTone } from '../notdone.ts
  */
 export const WRITE_CODE: Record<string, string> = {
   claim: 'PK', pick: 'PK', finishPack: 'PK', setBay: 'PK', unpack: 'PK', release: 'PK', putBack: 'PK',
-  load: 'LD', handOver: 'GT', deliver: 'DR', cantDeliver: 'DR', askLetGo: 'LD', withdrawLetGo: 'LD', nameDirection: 'LD', lockRoute: 'LD',
+  load: 'LD', handOver: 'GT', deliver: 'DR', cantDeliver: 'DR', cameBack: 'DR', askLetGo: 'LD', withdrawLetGo: 'LD', nameDirection: 'LD', lockRoute: 'LD',
   checkIn: 'CI', notOnList: 'CI', returnAsk: 'RT', withdrawReturn: 'RT', rideTick: 'TR', rideHandIn: 'TR',
   restock: 'SR', reportLoss: 'SR', sendCount: 'SC', replaceCount: 'SC',
   passYard: 'ST', gotYard: 'ST', closeYard: 'ST', setMyName: 'ST', pushOn: 'ST',

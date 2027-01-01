@@ -20,7 +20,7 @@ import { readOrderRow } from './read.ts';
 export const ORDER_KEYS = ['items', 'assignedWorkerId', 'assignedDeliveryId', 'pickingStatus', 'pickCursor', 'pickingAssignedAt', 'workerAcceptedAt',
   'pickingDoneAt', 'bay', 'carrier', 'stageEnteredAt', 'stageLog', 'deliveredTo', 'deliveredAt', 'deliveredPhoto', 'deliveredPhotoKind', 'deliveredNote',
   'handoverCheckedAt', 'letGoAsk', 'comingBack'];
-const MOVES: Record<string, string[]> = { preparing: ['pending_delivery', 'completed'], pending_delivery: ['completed'] };
+const MOVES: Record<string, string[]> = { preparing: ['pending_delivery', 'completed'], pending_delivery: ['completed', 'preparing'] };
 const ANSWERED = ['done', 'short'];
 
 /** The order as store.html holds it: the payload spread over the row (store.html:1111 rowToQuote). */
@@ -94,6 +94,7 @@ export function orderWrites(sb: Sb, s: StoreSession, seen: (id: number) => Row |
   const mine = (): string => { if (!s.staffId) throw dataError('refused', 'You are not on the team yet: the owner adds you', 'nostaff'); return s.staffId; };
   const carrierOf = (c: CarrierPick, now: number): Row => ({ kind: c.kind, name: c.name || '', what: c.what || '', phone: c.phone || '', at: now, by: s.name, ...(c.staffId ? { staffId: c.staffId } : {}) });
   const load = (q: Q, c: CarrierPick, now: number) => {
+    q.comingBack = undefined;
     q.carrier = carrierOf(c, now);
     q.assignedDeliveryId = c.kind === 'staff' ? c.staffId : c.kind === 'hired' ? '__carrier__' : c.kind === 'agent' ? '__agent__' : '__client__';
     if (q.status === 'preparing') { q.pickingStatus = 'done'; q.pickingDoneAt = q.pickingDoneAt || now; move(q, 'pending_delivery', now); }
@@ -176,6 +177,13 @@ export function orderWrites(sb: Sb, s: StoreSession, seen: (id: number) => Row |
     cantDeliver: (id: number, why: string) => change(id, (q) => {
       if (q.status !== 'pending_delivery') return false;
       q.comingBack = { why: why.slice(0, 120), at: Date.now(), by: s.userId, byName: s.name };
+      return true;
+    }),
+    /** 0225: what could not be delivered is back in the yard, packed as it was; it waits for the next truck. */
+    cameBack: (id: number) => change(id, (q) => {
+      if (q.status !== 'pending_delivery' || !q.comingBack) return false;
+      q.comingBack = { ...q.comingBack, home: Date.now() }; q.carrier = undefined; q.assignedDeliveryId = undefined;
+      move(q, 'preparing', Date.now());
       return true;
     }),
     /** W11 store.html:4805: the ask rides on the order (letGoAsk; the books keep creditAsk). */

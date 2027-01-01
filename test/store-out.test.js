@@ -33,8 +33,6 @@ const o = (b, id) => b.orders.find((x) => x.id === id);
   t.check(L.runHeld(ds[0]) && L.runHeld(ds[1]), 'nothing can leave: both Not paid yet');
   t.check(L.driverOf(b, ds[0]) === 'st-ss', 'Ssali drives Ntinda: the run planned him, though he is out now');
   t.check(L.driversOf(b, ds[0]).map((p) => p.name).join() === 'Ssali,Hassan', 'the drivers offered: Ssali, Hassan');
-  const tr = L.trucks(b);
-  t.check(tr.length === 2 && tr[0].out && T.clock(tr[0].dueBack) === '12:10' && !tr[1].out, 'Trucks: Ssali out, back ~12:10; Hassan in the yard');
   t.check(L.roadsThatWay(side, b.shopName, ds[1]).join() === 'Bweyogerere,Kireka,Jinja Rd', 'the roads east: Bweyogerere, Kireka, Jinja Rd (OU31)');
   t.check(L.packWords(40, 'pc', 20, 'bundle') === 'pc · 2 bundles' && L.packWords(2, 'pc', 1, '') === 'pc', '"40 pc · 2 bundles", "2 pc"');
 
