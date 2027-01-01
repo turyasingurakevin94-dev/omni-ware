@@ -8,6 +8,9 @@
   "name": "omni-ware-preview",
   "compatibility_date": "2026-09-25",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    // A page keeps its own name: /sales.html is /sales.html, as on Vercel. Cloudflare's default sends it on to /sales,
+    // and then the phone's own copy (offline) and a tapped push no longer know the page. _redirects sends the short names back.
+    "html_handling": "none"
   }
 }
