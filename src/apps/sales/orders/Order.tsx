@@ -17,7 +17,7 @@ import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
-import { twinOf } from '../../../core/orders.ts';
+import { cancelsAlone, twinOf } from '../../../core/orders.ts';
 import { custOf, faceOf, kept, member, openAsk, nameOf, orderOf, orderWhen, overPaymentOf, owesOnceFixed, payFixesOf, shortItem, shortName } from './data.ts';
 import { go, payFor } from './links.ts';
 import { CheckList, CheckPills } from '../../../ui/CheckList.tsx';
@@ -58,7 +58,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
   if (o.voided) { /* nothing to fix on a voided bill */ }
   else if (v.bill) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${esther}`, label: 'Something wrong with this bill', on: () => openPayFix(o.id) });
   else if (delivered) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${ruth}`, label: v.returnAsk ? 'Something wrong with this sale' : 'Fix it: something wrong with this sale', on: () => openWrong(o.id) });
-  else acts.push({ tone: 'change', icon: 'pen', word: 'Change', sub: `ask ${ruth}`, label: `Change this order: ask ${ruth}`, on: () => openChange(o.id) });
+  else acts.push({ tone: 'change', icon: 'pen', word: 'Change', sub: cancelsAlone(o, b.me.id) ? 'or cancel' : `ask ${ruth}`, label: cancelsAlone(o, b.me.id) ? 'Change or cancel this order' : `Change this order: ask ${ruth}`, on: () => openChange(o.id) });
   return (
     <FullSheet onBack={nav.back} backLabel="Back to Orders" gap={v.returnAsk ? 8 : 10}
       head={(
