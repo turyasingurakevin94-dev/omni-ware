@@ -1,6 +1,6 @@
 /*
  * Money between our own accounts (Plus p3): both accounts before and after on one scale, what moved between them,
- * and In hand, which stays the same. Bank the cash opens on what to take (Q8); a key typed starts it afresh.
+ * and In hand, which stays the same. Bank the cash opens on what to take (Q8); a digit typed starts it afresh.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -14,7 +14,7 @@ import { dayOf } from '../../../core/time.ts';
 import type { UGX } from '../../../core/types.ts';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Tile } from '../parts/glyph.tsx';
-import { DockTotal, Keys } from '../parts/plus.tsx';
+import { DockTotal } from '../parts/plus.tsx';
 import type { Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { PhotoPick } from '../parts/photo.tsx';
@@ -44,8 +44,7 @@ function View(p: { b: AccountsBooks; from: Account; to: Account }): JSX.Element 
   return (
     <Sheet label={word} failed={send.failed} zero={!amount} class="move" head={<KindHead name={word} sub="Move" icon="move" tone="blue" />} dock={(
       <>
-        <DockTotal {...(to === 'bank' && !low ? { lead: <PhotoPick word="Slip photo" value={photo} onChange={setPhoto} /> } : { name: word })} value={amount} sub={to === 'bank' && !low ? undefined : amount && !low ? <Flow was={money(split[to])} now={money(after[to])} /> : <span class="mono ow-a-plus-flow">{ACCOUNT_WORD[from]} {money(split[from])}</span>} />
-        <Keys value={typed || ''} onChange={setTyped} />
+        <DockTotal {...(to === 'bank' && !low ? { lead: <PhotoPick word="Slip photo" value={photo} onChange={setPhoto} /> } : { name: word })} value={amount} type={{ label: 'Amount', value: typed || '', onChange: setTyped }} sub={to === 'bank' && !low ? undefined : amount && !low ? <Flow was={money(split[to])} now={money(after[to])} /> : <span class="mono ow-a-plus-flow">{ACCOUNT_WORD[from]} {money(split[from])}</span>} />
         <Commit send={send} lock={lock} label={word} go={() => send.go('book', ['move', amount, from, to, photo ? { photo } : {}], `${word} · ${money(amount)}`)} />
       </>
     )}>

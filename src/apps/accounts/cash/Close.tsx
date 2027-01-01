@@ -17,9 +17,9 @@ import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { AskTile, CountTiles, StillOut } from '../parts/count.tsx';
-import { Keys } from '../parts/plus.tsx';
 import { Say } from '../parts/say.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
@@ -112,16 +112,13 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
             <div class="n">
               <small>{row ? `${ACCOUNT_WORD[row.account]} counted` : 'Counted'}</small>
               <span class={cx('c', known && (gap ? 'apart' : 'ok'))} aria-live="polite">{row && !known ? <>Book <b class="mono">{fig(row.book)}</b></> : row ? gapWord(row.gap) : c.word}</span>
-              <b class={cx('mono', row && !known && 'none')}><i>UGX</i>{fig(row ? row.count || 0 : c.total)}{row && <span aria-hidden="true" class="ax-caret" />}</b>
+              <b class={cx('mono', row && 'ow-typeon', row && !known && 'none')}><i>UGX</i>{fig(row ? row.count || 0 : c.total)}{row && <><span aria-hidden="true" class="ow-type-caret" /><TypeOver key={row.account} auto label={`${ACCOUNT_WORD[row.account]} counted`} value={digits} onChange={(v) => { setDigits(v); put(row.account, v === '' ? null : Number(v)); }} /></>}</b>
             </div>
           </header>
         )}
         foot={<div ref={foot} class="ow-dock inline tight ow-a-cash-countf">{notice}<Slide {...slide} /></div>}>
         {row ? (
-          <>
-            <div class="ax-pair2">{c.rows.filter((r) => r !== row).map((r) => <AskTile key={r.account} row={r} onSame={() => same(r)} onType={() => type(r.account)} />)}</div>
-            <Keys paper value={digits} onChange={(v) => { setDigits(v); put(row.account, v === '' ? null : Number(v)); }} />
-          </>
+          <div class="ax-pair2">{c.rows.filter((r) => r !== row).map((r) => <AskTile key={r.account} row={r} onSame={() => same(r)} onType={() => type(r.account)} />)}</div>
         ) : (
           <>
             <CountTiles rows={c.rows} onTap={type} />

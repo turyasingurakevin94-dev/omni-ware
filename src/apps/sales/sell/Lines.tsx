@@ -122,7 +122,7 @@ function Shelf(p: { n: number; unit?: string }): JSX.Element {
   return <span class="sl-shelf-c"><b class="mono">{fig(p.n)}</b>{p.unit ? ` ${p.unit} on shelf` : ' on shelf'}</span>;
 }
 
-/** Their price, each (or a carton, SL42): a tap opens the keypad (SL18). */
+/** Their price, each (or a carton, SL42): a tap opens it to type (SL18). */
 function PriceLink(p: { l: Line }): JSX.Element {
   const l = p.l, per = perShown(l), diff = l.price != null && l.shopPrice != null ? (l.price - l.shopPrice) * per : 0;
   const word = per > 1 ? `Their price, a ${l.packUnit}` : 'Their price, each', each = shown(l).each;

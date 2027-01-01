@@ -150,7 +150,7 @@ export function extra(s: DemoState, f: DemoFlags): void {
   catalogue(s);
   lines(s, f);
   const b = s.books;
-  // SL18: the iron sheet's cost (never shown; not in FACTS) puts 36,500 at the ladder's 66% (ui/Keypad ladderPct);
+  // SL18: the iron sheet's cost (never shown; not in FACTS) puts 36,500 at the ladder's 66% (ui/Price ladderPct);
   // SL20's 24,000 is under it, so the floor refuses it (0171).
   const sheet = b.items.find((i) => i.id === 'iron-g28-3m');
   if (sheet) sheet.cost = 24500;

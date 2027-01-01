@@ -85,7 +85,6 @@ export function Thin(p: { act: Act; lead?: 'thing' | 'word' | 'why'; face?: bool
 
 const Called = (p: { at: number | null; words: string }): JSX.Element => (p.at ? <em class="called">{`Called ${hm(p.at)}`}</em> : <span>{p.words}</span>);
 /** From a day in the stage, the limit and what is over it say it all, on one line. */
-const DAY = 1440;
 /** An order past its stage's limit: the limit and what is over it, in one bar. */
 export function StuckCard(p: { look: Extract<Look, { kind: 'order' }> }): JSX.Element {
   const { o, mins, limit, over, call } = p.look, [called, setCalled] = useState<number | null>(null);
@@ -93,7 +92,7 @@ export function StuckCard(p: { look: Extract<Look, { kind: 'order' }> }): JSX.El
     <Card class="own-stuck">
       <div><Face who={call} size={40} /><p><b><span class="mono">{orderNo(o.id)}</span> {firstWord(o.customer)}</b><Called at={called} words={`${STAGE_WORD[o.stage]}${call ? ` · ${call.first}` : ''}`} /></p><CallPill who={call} onCalled={() => setCalled(now.value)} /></div>
       <Bar parts={[[limit / mins, 'dash'], [over / mins, 'amber']]} />
-      <div><small class="mono">{mins < DAY ? `${span(mins)} · limit ${span(limit)}` : `Limit ${span(limit)}`}</small><Why icon="clock">{`Stuck · ${span(over)} over`}</Why></div>
+      <div><small class="mono">{`Limit ${span(limit)}`}</small><Why icon="clock">{`Stuck · ${span(over)} over`}</Why></div>
     </Card>
   );
 }

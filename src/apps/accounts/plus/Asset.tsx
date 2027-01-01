@@ -12,7 +12,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, type MarkName } from '../parts/glyph.tsx';
 import { PhotoPick } from '../parts/photo.tsx';
-import { AccountPicker, DockTotal, Keys } from '../parts/plus.tsx';
+import { AccountPicker, DockTotal } from '../parts/plus.tsx';
 import { books, now } from '../shell/store.ts';
 import { Commit, KindHead, Seg, Sheet, useSend } from './Sheet.tsx';
 
@@ -26,9 +26,8 @@ function Buy(p: { b: AccountsBooks }): JSX.Element {
   return (
     <Sheet label="Asset bought" failed={send.failed} zero={!amount} class="asset" head={<KindHead name="Asset" sub="Out" icon="box" tone="warn" />} dock={(
       <>
-        <DockTotal name="Cost" value={amount ? -amount : 0} />
+        <DockTotal name="Cost" value={amount ? -amount : 0} type={{ label: 'Amount', value: typed, onChange: setTyped }} />
         <AccountPicker value={account} onChange={setAccount} was={split} after={amount ? (a) => split[a] - amount : undefined} />
-        <Keys value={typed} onChange={setTyped} />
         <Commit send={send} lock={lock} label={`Pay ${money(amount)}`} go={() => send.go('book', ['asset_bought', amount, account, null, { category: 'Equipment purchase', name: what, years, ...(photo ? { photo } : {}) }], `${what} · ${money(amount)}`)} />
       </>
     )}>
@@ -52,9 +51,8 @@ function Sell(p: { b: AccountsBooks }): JSX.Element {
   return (
     <Sheet label="Asset sold" failed={send.failed} zero={!amount} class="sold" head={<KindHead name="Asset sold" sub="In" icon="box" tone="good" />} dock={(
       <>
-        <DockTotal name={one ? one.name : 'Asset sold'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} />
+        <DockTotal name={one ? one.name : 'Asset sold'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} type={{ label: 'Amount', value: typed, onChange: setTyped }} />
         <AccountPicker value={account} onChange={setAccount} was={split} after={amount ? (a) => split[a] + amount : undefined} />
-        <Keys value={typed} onChange={setTyped} />
         <Commit send={send} lock={lock} label={`Take ${money(amount)}`} go={() => send.go('book', ['asset_sold', amount, account, null, { category: 'Asset Sale', assetId: id }], `${one ? one.name : 'Asset sold'} · ${money(amount)}`)} />
       </>
     )}>

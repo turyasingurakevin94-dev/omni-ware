@@ -3,7 +3,7 @@
  *
  * The price says its size and what it is for (Kevin, 30 Dec 2026; 0207), with the rows the shop itself types a
  * supplier's price in (src/ui/SizeRows.tsx): the sizes the shop named are listed, one left empty is a size they do not
- * have, another is typed here; "For 1 [Ctn] of [24] [Pcs]" under each price. The phone's own keyboard, not the pad:
+ * have, another is typed here; "For 1 [Ctn] of [24] [Pcs]" under each price. The phone's own keyboard:
  * a size and a pack are words. Send waits until every price says what it is for.
  */
 import type { JSX } from 'preact';

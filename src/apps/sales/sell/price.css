@@ -1,4 +1,4 @@
-/* SL18–SL20 · the price keypad sheet; the sheets' shared pieces (value for value). */
+/* SL18–SL20 · the price sheet; the sheets' shared pieces (value for value). */
 .sl-ladder { display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
 .sl-ladder-t { position: relative; height: 20px; }
 .sl-ladder-b { position: absolute; left: 0; right: 0; top: 7px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #FBE5E2 0 18%, #FDEEE1 18% 72%, #E4F4EA 72% 100%); }
@@ -14,7 +14,6 @@
 .sl-pf-t { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .sl-pf-t > span:first-child { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
 .sl-pf-t .mono { font-size: 22px; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
-.sl-caret { display: inline-block; width: 2px; height: 22px; margin-left: 2px; vertical-align: -3px; background: currentColor; animation: slBlink 1s steps(1) infinite; }
 @keyframes slBlink { 50% { opacity: 0 } }
 .sl-pf.bad { border-color: #8E2A22; background: #FBE5E2; }
 .sl-pf.bad .sl-pf-t > span, .sl-pf.bad .sl-pf-t .mono { color: #8E2A22; }
@@ -39,7 +38,7 @@
 .sl-sheet21 h2 { font-size: 21px !important; line-height: 1.2; }
 .sl-sheet-h { display: flex; align-items: center; gap: 12px; }
 .sl-rate { color: var(--ink-soft); background: #F1EEE8; }
-/* SAL-5: the warning's own slot — the same height empty or full, so the keypad never moves while typing. */
+/* SAL-5: the warning's own slot — the same height empty or full, so nothing moves while typing. */
 .sl-slot { height: 52px; flex: none; display: flex; flex-direction: column; justify-content: center; }
 .sl-slot > .sl-callout { height: 52px; min-height: 0; box-sizing: border-box; overflow: hidden; }
 .sl-callout.rest { background: var(--tile); color: var(--ink-soft); font-size: 12px; font-weight: 600; }

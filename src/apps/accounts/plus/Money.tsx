@@ -1,6 +1,6 @@
 /*
  * The + as it opens (Plus p1): every kind at the top, the last cost's kind and account already picked, its
- * note offered beside the pen (a tap takes it; it is never filled in by itself, ACC-008), the keypad and the slide under the thumb. More turns the page into every Out kind; the dock does not move.
+ * note offered beside the pen (a tap takes it; it is never filled in by itself, ACC-008), the amount (typed with the phone's own keyboard) and the slide under the thumb. More turns the page into every Out kind; the dock does not move.
  * Customer, Loan, Asset sold, Asset and the moves go to their own face (the other files here).
  */
 import type { JSX } from 'preact';
@@ -15,7 +15,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile } from '../parts/glyph.tsx';
-import { AccountPicker, DockTotal, Keys, KindTile } from '../parts/plus.tsx';
+import { AccountPicker, DockTotal, KindTile } from '../parts/plus.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { IN_TILES, lastOf, MOVES, OUT_ALL, OUT_FIRST, startKind } from './rules.ts';
@@ -63,15 +63,15 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
       {offer && <button type="button" class="ow-a-plus-note offer" aria-label={`Use the last note: ${offer}`} onClick={() => set(offer)}><span>{offer}</span></button>}
     </span>
   );
+  const type = { label: 'Amount', value: typed, onChange: setTyped };
   return (
     <Sheet label="Money in, out or moved" failed={send.failed} zero={!amount} class="kinds" dock={(
       <>
         {k && out
-          ? <DockTotal name={editing ? undefined : word} value={amount ? -amount : 0} sub={noteLine} />
-          : <DockTotal name={editing ? undefined : k ? 'Other' : 'Pick a kind'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} sub={noteLine} />}
+          ? <DockTotal name={editing ? undefined : word} value={amount ? -amount : 0} sub={noteLine} type={type} />
+          : <DockTotal name={editing ? undefined : k ? 'Other' : 'Pick a kind'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} sub={noteLine} type={k ? type : undefined} />}
         {seg && <Seg<KindId> navy label="Whose money" value={id} onChange={setId} items={[{ id: 'otherIn', word: 'Other' }, { id: 'ownerIn', word: 'Owner puts in', icon: 'person' }]} />}
         {k && <AccountPicker value={account} onChange={setPicked} was={split} after={amount ? (a) => split[a] + (out ? -amount : amount) : undefined} />}
-        {k && <Keys value={typed} onChange={setTyped} />}
         <Commit send={send} lock={lock} label={`${out ? 'Pay' : 'Take'} ${money(amount)}`} go={go} />
       </>
     )}>

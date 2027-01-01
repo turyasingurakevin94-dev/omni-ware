@@ -4,7 +4,7 @@
  * demo, but for &push=<kind>.
  */
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { HOLD_MS } from '../../../core/held.ts';
 import { idbStore } from '../../../core/outbox.ts';
 import { call, doorHere } from '../../../core/supplier/portal.ts';
@@ -18,7 +18,7 @@ import { route } from './routes.ts';
 import { day, isDemo, phase, refresh, say, session } from './store.ts';
 
 /** supplier.html's page and key, so a phone its layer updated settles here once switched. */
-export const SUPPLIER_APP: NativeApp = { role: 'supplier', source: 'https://omni-ware.vercel.app/supplier.html', key: 'ow-supplier-bundle', build: 'owSupplierBuild' };
+export const SUPPLIER_APP: NativeApp = { role: 'supplier', source: LIVE + 'supplier.html', key: 'ow-supplier-bundle', build: 'owSupplierBuild' };
 
 /** Open a page: a tab, or a sheet with its tab under it, so Back lands there. */
 export function goTo(id: string, params: Params = {}): void {

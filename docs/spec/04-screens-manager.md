@@ -19,7 +19,7 @@ The approved canvas is "Manager — Agent language" (https://claude.ai/artifact/
 |---|---|---|---|
 | `Today` | 1 Today 09:40 · 2 Decide next 1 of 8 · 3 Answered, the next slides in · 4 All decided | default, pressed, disabled, sending (a row answer); success (Undo 8); error (Try again); offline (1 waiting to send); empty (Nothing waits on you, the + a tick); the push with its action; the push Undo 10 s | `today`, `decide`, `decide/done` |
 | `Orders` | 1 Orders by stage · 2 One order #0552 · 3 Stuck · 4 To bill 10:05 | the push (Can't bill itself · Only 567); pressed, disabled (Price coming, no cost · Taken twice, #0545 invoiced); sending (Nudging); success (Nudged · Undo); error (Not sent · Someone else just did this); offline; empty (Nothing stuck · nothing to bill) | `orders`, `orders/order`, `orders/stuck`, `orders/bill` |
-| `Money` | 1 Money · 2 One debtor · 3 A promise · 4 Customer Ggaba Stores | Nudge on the card (default, pressed); merge (disabled until one is ticked, sending, success with Undo); opening balance slide; error (promise not saved · merge not done); offline; empty (Nobody owes) | `money`, `money/debtor`, `money/promise`, `money/customer` |
+| `Money` | 1 Money · 2 One debtor · 3 A promise · 4 Customer Ggaba Stores | Nudge on the card (default, pressed); merge (disabled until one is ticked, sending, success with Undo); opening balance slide; error (promise not saved · merge not done); offline; empty (Nobody owes) | `money`, `money/promise`, `money/customer` |
 | `Added3` | 1 Details (D-25) · 2 Markups (D-33) · 3 Move it on #0549 (D-31) · 4 Give a trip to Joy (D-31) · Old books · Nansana, another amount | the ways in (Money's last row, Details · Change); old books another amount; pressed (a markup step); Kept in Checking (the gate, the race); sending (Moving); disabled (Waits on Ndeeba's yes · Nothing to save); success (Undo 10); error (Not sent · Try again); offline (Waits); empty (Every item has a markup · Nobody else free to ride) | `money/details`, `money/markups`, `money/opening`, `orders/order`, `team/nudge` |
 | `Team` | 1 Team · 2 One person (sheet) · 3 Goals and limits · 4 Nudge Denis (sheet) | the move on the row; pressed → Nudged with Undo; disabled (Give it to: only Denis buys · Nothing to save); sending; success (November set · the quiet push); error; offline; empty (Joy holds nothing) | `team`, `team/person`, `team/goals`, `team/nudge` |
 | `DecidePrice` | D-1 Under the shop's price · D-4 At the counter · D-3 Price up · D-2 Price coming | D-33 A new item to price; pressed; disabled (no known cost → Ask Denis; under cost → Use waits); sending from the push; success Undo 10 s; error; offline; empty (Every price decided) | `decide` kinds `price`, `counter`, `markup` |
@@ -76,9 +76,8 @@ A decision sheet has one shape (§3.2). Its **kind** chooses the evidence and th
 | Id | Params | Kind | Boards |
 |---|---|---|---|
 | `money` | — | tab | Money p1 (In today · To collect with the age bands · the debtors); states: default, pressed, offline, empty |
-| `money/debtor` | `{ customer }` | pushed | Money p2 (Owes · Bills · Promises · Chase; dock Nudge Grace · Promise) |
 | `money/promise` | `{ customer }` | sheet | Money p3 (How much · Which day · Their promises · If kept; dock Promised · 2,310,000 · Mon 19) |
-| `money/customer` | `{ customer }` | pushed | Money p4 (Ggaba Stores: the limit bar, Credit asked in place, Limit now · Change, Look alike · Open, Old books · Open) |
+| `money/customer` | `{ customer }` | pushed | OneCustomer: one customer, one page (1 Jan 2027, LINEUP Ma-28; was Money p2 and p4). The limit bar and how old the debt is · Credit asked in place · Bills · Promises · Limit · Change · Details · Call · Change · Look alike · Open · Old books · Open; dock while they owe: Nudge · Promise |
 | `money/limit` | `{ customer }` | sheet | **to draw** (AD03: the Change behind "Limit now", D-25) |
 | `money/merge` | `{ keep, drop }` | sheet | **to draw** (AD04: the Look alike · Open sheet; the dock is drawn in Money's states: Pick the one to keep · Merging · Merged · Undo) |
 | `money/opening` | `{ customer }` | sheet | **to draw** (AD04: the Old books · Open sheet; the dock is drawn, Opening balance · 290,000 slide); Added3 "Old books · Nansana" (before they trade: the figure · Another amount (keypad) · Another day (the day strip), D-27) |
@@ -171,7 +170,7 @@ The words are handover §3, and only those (`src/core/manager/words.ts` holds th
 | 24 | A carton for the shelf? · Denis | the carton bar 200 packs: 1 for the order · 199 for the shelf; Lasts ~14 months of selling (Oct 2026 → Dec 2027); tiles Shelf part OK 199 · 298,500 / Order only 1 · 1,500 | **Shelf part OK · 298,500** · Order only · 1,500 | Denis sees Shelf part OK | 2 · 1 |
 | 25 | (Money · the customer) | Limit now 2,000,000 · 14 days; **Details** 0772 418 330 · Ggaba (Added3 p1) | **Change** → the limit sheet (AD03); **Details · Change** → name, phone, area, **Save · new phone** (Undo 10). Save tells the salesperson | Grace: `customer.changed` "Ggaba Stores changed · Ruth: New phone 0701 266 914" | 5 · — (details 4) |
 | 26 | Look alike · Same phone (Money · the customer) | Ggaba Stores 0772 418 330 · 6 orders 1,615,000 / Gaba Stores 1 order 0; tick the one kept | slide **Merge into Ggaba Stores** (grey until one is ticked) | the owner's log | 4 · — |
-| 27 | Old books · since 1 Oct · 290,000 | the figure and since when; before they trade (0148), **Another amount** (the keypad: "150,000 · since 1 Oct · owes 0 → 150,000") · **Another day** (the day strip): Nansana Hardware 180,000 (Added3) | slide **Opening balance · 290,000** (or the amount typed) | the owner's log | 4 · — |
+| 27 | Old books · since 1 Oct · 290,000 | the figure and since when; before they trade (0148), **Another amount** (typed: "150,000 · since 1 Oct · owes 0 → 150,000") · **Another day** (the day strip): Nansana Hardware 180,000 (Added3) | slide **Opening balance · 290,000** (or the amount typed) | the owner's log | 4 · — |
 | 28 | Promise (Money · a debtor) | How much (All 2,310,000 · Oldest bill 1,450,000 · Part); Which day (Sat 17 … Fri 23, Pick a day later); Their promises (1 kept · 2 broken); If kept · Mon 19 | **Promised · 2,310,000 · Mon 19** (Undo 10) | Grace sees Promised · Mon 19 | 4 · — |
 | 29 | Goals and limits (Team) | the shop's goal split by person (adds up to 105M); each person −/+ ; Next month · Goals · 105M; stage limits (2 h · 1 d · 2 h · 4 h, 1 over); credit hold line 21 d (Lubowa 25 d · Kyaligonza 38 d past it) | **Goals · 105M** (one tap saves all; Undo 10) | each salesperson: "Your goal for November" (quiet) | 4 · — |
 | 30 | Chase (Today's watch, Money) | Kyaligonza & Sons 2,310,000 · oldest 9 Sep · 38 d · Held | **Nudge Grace** (on the row and the card) | Grace sees "Ruth nudged you" | 2 · — |
@@ -203,7 +202,7 @@ Each rule lives once in `src/core/manager/` (the file named). A board figure tha
 
 | Rule | Where | Source |
 |---|---|---|
-| **Never under cost.** A price under the line's cost is refused, except a line given away (D-10). The keypad's Use waits under cost and says "under 38,000" | `price.ts` | 0171; decision-rights §1 |
+| **Never under cost.** A price under the line's cost is refused, except a line given away (D-10). Its Use waits under cost and says "under 38,000" | `price.ts` | 0171; decision-rights §1 |
 | **The shop's price** is cost × (1 + the item's markup), else the shop's default markup; "Same gain" is the old gain a piece on the new cost | `price.ts` | `manager.html` price page; DecidePrice D-3 |
 | **Would owe** = what the customer owes now + this order's total. The credit gauge marks the limit; the hatch is this order | `credit.ts` | MoneyCredit |
 | **Held for credit**: over the limit, owing past the hold days (21, `presets.creditHold`), or no limit set | `credit.ts` | 0119/0174 `ow_gate_reason`; 0167 |
@@ -245,7 +244,7 @@ Each names the default built until Kevin answers. **Kevin, 24 Dec 2026: the defa
 | Rule | Where | Test |
 |---|---|---|
 | **"No markup on this item" offers the way to the cause**: a second button, "Markups", to Money · Markups (C4-1, the small part). Whether the typed price should become the item's markup is open for Kevin. | `decide/kinds/price.tsx` | `lineup-names` |
-| **The price keypad keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
+| **The price being typed keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
 | **Two people with one first name are named in full** in a list of people (H1-1). | `core/names.ts` `nameAmong`; `team/Goals.tsx` | `lineup-names` |
 | **"UGX" comes before a big figure** (X-5), as in the Agent app: Today, Team, Goals, Money, Debtor, Customer; and the Buyer's Today and opening screen. | the eight files | `lineup-rewalk-e2e` |
 | **A delivered order's own screen says what happens next**: "bills itself in 23 h 10 m" on the Lines head, the clock To bill shows (Ma-2). | `orders/Order.tsx` | `lineup-names` |

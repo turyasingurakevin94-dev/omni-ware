@@ -1,9 +1,9 @@
 /*
- * SL18–SL20 · their price on a line (S03 keypad, in a light sheet):
+ * SL18–SL20 · their price on a line (S03, in a light sheet; typed with the phone's own keyboard):
  *   SL18  under the shop's price: the Manager decides it ("Ruth says yes before it is packed")
  *   SL19  about ten times the shop's: a zero too many? "Make it 38,200"
  *   SL20  under what it costs the shop: refused (0171 OWCST); only "Keep 38,000". The cost is never said.
- * The first key replaces the figure; the rest add to it.
+ * The first digit replaces the figure; the rest add to it.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -11,10 +11,11 @@ import { lineTotal } from '../../../core/money.ts';
 import { priceTooLow } from '../../../core/orders.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
-import { Keypad, ladderPct } from '../../../ui/Keypad.tsx';
+import { ladderPct } from '../../../ui/Price.tsx';
 import { counted } from '../../../core/names.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { Frame } from './Frame.tsx';
 import { books, me } from '../shell/store.ts';
 import { first, lastPaid } from './insights.ts';
@@ -59,12 +60,13 @@ export function PriceSheet(p: { lineId: number }): JSX.Element | null {
         </div>
         <div class="sl-ladder-l"><span>cost</span><span class="mono">{`shop${ring ? ' · last' : ''} ${fig(shop)}`}</span></div>
       </div>
-      <div class={'sl-pf ' + tone}>
-        <span class="sl-pf-t"><span>{per > 1 ? `Their price, a ${l.packUnit}` : 'Their price, each'}</span><span class="mono">{fig(v)}<span aria-hidden="true" class="sl-caret" /></span></span>
+      <div class={'sl-pf ow-typeon ' + tone}>
+        <span class="sl-pf-t"><span>{per > 1 ? `Their price, a ${l.packUnit}` : 'Their price, each'}</span><span class="mono">{fig(v)}<span aria-hidden="true" class="ow-type-caret" /></span></span>
         {under && <span class="mono sl-pfield-d"><Icon name="tag" size={12} stroke={2.4} />{fig(v - shop)}</span>}
+        <TypeOver label={per > 1 ? `Their price, a ${l.packUnit}` : 'Their price, each'} value={typed ?? ''} onChange={setTyped} auto />
       </div>
       <div class="sl-outcome"><span>{`${countWord(s.n, l.name, s.unit)} come to`}</span>{low ? <span class="mono faint">—</span> : <span class="mono">{v !== now && <><s>{fig(was)}</s>{' → '}</>}{fig(will)}</span>}</div>
-      {/* SAL-5 (board SalesPriceKeypad): one slot, always there, so a warning never moves a key under the finger. */}
+      {/* SAL-5 (board SalesPriceKeypad): one slot, always there, so a warning never moves the buttons under the finger. */}
       <div class="sl-slot" aria-live="polite">
         {under ? <div class="sl-callout warn"><span aria-hidden="true" class="ow-av" style={avatarStyle({ initials: m.initials, tint: m.tint, size: 28, font: 11 })}>{m.initials}</span><span>{`Under the shop’s price. ${m.first} says yes before it is packed.`}</span></div>
           : high ? <div role="alert" class="sl-callout bad"><Icon name="warning" size={18} stroke={2} /><span>About <span class="mono">{Math.round(v / shop)}</span> times the shop’s <span class="mono">{fig(shop)}</span>. A zero too many?</span></div>
@@ -72,7 +74,6 @@ export function PriceSheet(p: { lineId: number }): JSX.Element | null {
               : zero ? <div role="alert" class="sl-callout warn zero"><Icon name="warning" size={18} stroke={2} /><span><span class="mono">0</span> is not a price · only {m.first} gives a line away</span></div>
                 : <div class="sl-callout rest"><span>The shop’s price <span class="mono">{fig(shop)}</span></span></div>}
       </div>
-      <Keypad value={typed == null ? '' : typed} onChange={(d) => setTyped(d)} />
       <div class={'sl-two' + (low ? ' one' : '')}>
         {low
           ? <button type="button" class="sl-btn navy" onClick={keep}>Keep <span class="mono">{fig(shop)}</span></button>

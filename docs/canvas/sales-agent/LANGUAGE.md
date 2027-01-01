@@ -1422,7 +1422,9 @@ On light (Take payment): a 3-way segmented card, 52 tall, white hairline, radius
 </div>
 ```
 
-#### S03 · The price change keypad
+#### S03 · The price change
+
+> **1 Jan 2027, Kevin: no on-screen number pads.** The keypad drawn here is gone: the figure is typed in its field with the phone's own keyboard (`src/ui/TypeOver.tsx`). The rest of the sheet stands.
 
 A light sheet "Price · Iron sheet G28". At the top the **ladder** (where this price sits, shown not told): a 6 px track from cost to the shop's price with two ticks, the cost end hatched `#FBE5E2` (never shown as a number to Sales: the end is labelled "cost" only), a 20 px navy marker for the typed price; under it "shop 38,000" mono 12 at its tick. Then the price field (P12 open line's field: 60 tall, `2px solid #1C2233`, radius 14, key "Their price, each" 11/700, value mono 22/600) and the outcome row "40 sheets come to ~~1,520,000~~ → 1,460,000" mono. Below the shop's price: a `#FDEEE1` row with a clock: "Under the shop's price. Ruth says yes before it is packed." Then the keypad: a 3 × 4 grid of 56 px keys (radius 14, white hairline, mono 22/600; "000" key; the backspace icon), and the button pair "Keep 38,000" (ghost) / "Use 36,500" (navy; red is reserved).
 

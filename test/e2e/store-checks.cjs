@@ -108,7 +108,7 @@ async function failed(open) {
  *              The demo's #0552 at 10:41 has one line left and it is short: 1 + 0 + 1 + 1 = 3.
  *   load       OU02  To load 1 · All on 1 · slide 1 = 3       (13:15, #0552 paid, our driver)
  *   gate       OU10  Ready card 1 · slide 1 = 2               (10:47, #0555 paid, name from the order)
- *   agent      OU11  card 1 · code 4 · slide 1 = 6            (10:47 &state=agent, #0554, code 0554)
+ *   agent      OU11  card 1 · slide 1 = 2, and the code typed            (10:47 &state=agent, #0554, code 0554)
  *   deliver    OU21  Next job "At the door" 1 · the shutter 1 = 2   (14:05, #0552 at the Ntinda site)
  *   checkin    IN02/IN03  open 1 · 3 quick tiles · That is all 1 (only a stack count that differs, St-12) · 1 why chip · slide 1 = 7   (11:30, Denis's trip)
  *   return     IN20  open 1 · photo 1 · Send to Ruth 1 = 3    (#0548 at the gate)
@@ -159,9 +159,9 @@ async function taps(open) {
 
   const h = await open('&at=1047&state=agent');
   await job(h, 'agent', async (c) => {
-    // Today's card opens on #0554's keypad (OU11): no tap to open it.
+    // Today's card opens on #0554's code, ready to type (OU11): no tap to open it.
     await c.tap({ label: 'Hand over #0554 at the gate' });
-    for (const d of '0554') await c.tap({ sel: `.gc-key:text-is("${d}")` });
+    await h.type('0554', { sel: '.gc-boxes input' });
     await c.slide();
     await h.wait('Delivered · collected');
   }, async () => (await order(h, 554)).status === 'completed');

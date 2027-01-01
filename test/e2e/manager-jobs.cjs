@@ -16,7 +16,6 @@ const clipped = (k, sel) => k.p.locator(sel).first().evaluate((el) => [el, ...el
 async function ggaba(k) {
   await k.tab('money');
   await k.tap({ text: 'Ggaba Stores' }, 600);
-  await k.tap({ sel: '.mg-mo-eye' }, 600);
 }
 
 async function openDetails(k) {
@@ -27,13 +26,13 @@ async function openDetails(k) {
 async function details(open) {
   let k = await open('');
   await openDetails(k);
-  const dock = () => k.p.locator('.mg-mo-dock').innerText();
+  const dock = () => k.p.locator('.mg-mo-sheet .mg-mo-dock').innerText();
   k.check(/Nothing to save/.test(await dock()), 'Details: nothing changed → "Nothing to save"', await dock());
   await k.type('0701 266 914', { sel: '.mg-dt-box input.mono' });
   const d = await dock();
   k.check(/Grace sees/.test(d) && /Ggaba Stores changed/.test(d) && /Save · new phone/.test(d), 'the dock: Grace sees · Ggaba Stores changed · Save · new phone', d);
   k.check(/was\s*0772 418 330/.test(await k.all()), 'the old phone struck: was 0772 418 330 · changed');
-  await k.tap({ sel: '.mg-mo-dock .mg-mo-ans' }, 900);
+  await k.tap({ sel: '.mg-mo-sheet .mg-mo-dock .mg-mo-ans' }, 900);
   const t = await k.toast(200);
   k.check(/Ggaba Stores changed/.test(t) && /Grace sees it/.test(t) && /Undo/.test(t), 'saved: "Ggaba Stores changed · Grace sees it" with Undo', t);
   k.check(/0701 266 914/.test(await k.text()), 'the customer page shows the new phone');
@@ -42,7 +41,7 @@ async function details(open) {
   k = await open('&fail=editCustomer');
   await openDetails(k);
   await k.type('0701 266 914', { sel: '.mg-dt-box input.mono' });
-  await k.tap({ sel: '.mg-mo-dock .mg-mo-ans' }, 900);
+  await k.tap({ sel: '.mg-mo-sheet .mg-mo-dock .mg-mo-ans' }, 900);
   let all = await k.all();
   k.check(/Not sent/.test(all) && /Try again/.test(all) && /0701 266 914/.test(await k.p.locator('.mg-dt-box input.mono').inputValue()), '&fail: "Not sent · Try again", the typing stays', all.slice(0, 300));
   await k.tap({ sel: '.mg-mo-errcard .mg-mo-pill' }, 900);
@@ -51,7 +50,7 @@ async function details(open) {
   k = await open('&offline');
   await openDetails(k);
   await k.type('0701 266 914', { sel: '.mg-dt-box input.mono' });
-  await k.tap({ sel: '.mg-mo-dock .mg-mo-ans' }, 900);
+  await k.tap({ sel: '.mg-mo-sheet .mg-mo-dock .mg-mo-ans' }, 900);
   all = await k.all();
   k.check(/Waits/.test(all) && /new phone 0701 266 914/.test(all), 'no signal: kept, the page says "new phone 0701 266 914 · Waits"', all.slice(0, 400));
 }
@@ -226,16 +225,16 @@ async function opening(open) {
   let all = await k.all();
   k.check(/180,000/.test(all) && /Another amount/.test(all) && /Another day/.test(all), 'Nansana (no bill yet): 180,000 · Another amount · Another day', all.slice(0, 300));
   await k.tap({ text: 'Another amount' }, 300);
-  for (const key of ['1', '5', '000', '0']) await k.tap({ sel: `.ow-key:text-is("${key}")` }, 120);
+  await k.type('150000', { sel: '.mg-ob-type input' });
   const typed = await k.p.locator('.mg-ob-type').innerText();
-  k.check(/150,000/.test(typed) && /since 1 Oct/.test(typed) && /owes 0 → 150,000/.test(typed), 'the keypad: 150,000 · since 1 Oct · owes 0 → 150,000', typed);
+  k.check(/150,000/.test(typed) && /since 1 Oct/.test(typed) && /owes 0 → 150,000/.test(typed), 'typed: 150,000 · since 1 Oct · owes 0 → 150,000', typed);
   k.check(/Opening balance · 150,000/.test(await k.slideSays()), 'the slide: Opening balance · 150,000');
   await k.tap({ text: 'Another day' }, 300);
   await k.tap({ sel: '.mg-mo-day >> nth=3' }, 300);
   k.check(/since 14 Oct/.test(await k.p.locator('.mg-mo-sh-t').innerText()), 'Another day: since Wed 14');
   const fig = await k.p.locator('.mg-mo-obfig').innerText();
   k.check(/150,000/.test(fig) && /14 Oct/.test(fig) && !/1 Oct\s*$/.test(fig), 'R4-3: the big card shows what the slide saves: 150,000 since 14 Oct', fig);
-  await k.slide('.mg-mo-dock .ow-knob');
+  await k.slide('.mg-mo-sheet .mg-mo-dock .ow-knob');
   const ot = await k.toast(300);
   k.check(/Opening balance\s+·\s+150,000/.test(ot), 'slid: Opening balance · 150,000', ot);
 
@@ -245,7 +244,7 @@ async function opening(open) {
 
   k = await open('&fail=opening&push=payment.ask.decided:customerId=nansana');
   await nansana(k);
-  await k.slide('.mg-mo-dock .ow-knob');
+  await k.slide('.mg-mo-sheet .mg-mo-dock .ow-knob');
   all = await k.all();
   k.check(/Not sent · Try again/.test(all), '&fail: "Not sent · Try again"', all.slice(0, 300));
 

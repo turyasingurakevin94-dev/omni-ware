@@ -6,8 +6,8 @@ export function pinWords(code: string, left: number | null, says: string): strin
   return code === 'old' ? 'This PIN is old' : code === 'locked' ? 'PIN locked' : says || 'It did not open';
 }
 
-/** The figures after +256. The 0 people start with is not one of them. */
-export const typeNumber = (v: string, key: string): string => (key === 'del' ? v.slice(0, -1) : (v + key).replace(/^0+/, '').slice(0, 9));
+/** The figures after +256. The 0 people start with is not one of them, nor is the 256 of a number pasted whole. */
+export const numberTyped = (v: string): string => (v.length > 9 ? v.replace(/^(00)?256/, '') : v).replace(/^0+/, '').slice(0, 9);
 /** The whole number once nine are typed and it is a phone's (core/names.ts phoneOk); '' when it is not. */
 export const wholeNumber = (v: string): string => (phoneOk('+256' + v) ? '+256' + v : '');
 /** "7•• •••", and the last two once it is whole, as every screen hides it (core maskPhone). */

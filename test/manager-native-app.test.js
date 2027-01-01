@@ -20,7 +20,7 @@ const { ROOT, read, createReporter } = require('./_extract');
 const t = createReporter('manager native app');
 const transform = require(path.join(ROOT, 'apps', 'manager', 'src', 'transform.js'));
 const src = read('manager.html');
-const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'manager', source: 'https://omni-ware.vercel.app/manager.html', key: 'ow-manager-bundle', build: 'owManagerBuild' });
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'manager', source: 'https://omni-ware-preview.turyasingurakevin94.workers.dev/manager.html', key: 'ow-manager-bundle', build: 'owManagerBuild' });
 
 /* ---------- 1. the page the app ships ---------- */
 {
@@ -42,7 +42,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'mana
 {
   const w = read('src/apps/manager/shell/native.ts'), n = read('src/native/start.ts');
   t.check(/from '\.\.\/\.\.\/\.\.\/native\/start\.ts'/.test(w), 'the Manager uses the shared layer, not a copy');
-  t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/manager\.html'/.test(w) && /key: 'ow-manager-bundle'/.test(w) && /build: 'owManagerBuild'/.test(w),
+  t.check(/source: LIVE \+ 'manager\.html'/.test(w) && /key: 'ow-manager-bundle'/.test(w) && /build: 'owManagerBuild'/.test(w),
     'on its own page, the old app\'s key and its own build id (as this test does)');
   t.check(/sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the Manager\'s own sheet and stack');
   t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n), 'the layer does nothing in a browser or in the demo');

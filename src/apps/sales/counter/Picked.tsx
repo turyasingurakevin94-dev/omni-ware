@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon } from '../../../ui/icons.tsx';
-import { PriceLadder, ladderPct } from '../../../ui/Keypad.tsx';
+import { PriceLadder, ladderPct } from '../../../ui/Price.tsx';
 import { PRICE_COMING, fig, isPriced } from '../../../ui/Money.tsx';
 import { lineTotal } from '../../../core/money.ts';
 import type { Item, Line } from '../../../core/types.ts';
@@ -13,7 +13,7 @@ import { LineLink, OpenLine, type PriceChipKind } from '../../../ui/LineCard.tsx
 
 type Chip = { kind: PriceChipKind; v: number };
 const words = (l: Line) => ({ name: l.name, qty: l.qty, unit: l.unit, price: l.price });
-import '../../../ui/keypad.css';
+import '../../../ui/price.css';
 
 export interface PickedProps {
   lines: Line[];

@@ -19,7 +19,7 @@ const { ROOT, read, createReporter } = require('./_extract');
 const t = createReporter('buyer native app');
 const transform = require(path.join(ROOT, 'apps', 'buyer', 'src', 'transform.js'));
 const src = read('buyer.html');
-const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buyer', source: 'https://omni-ware.vercel.app/buyer.html', key: 'ow-buyer-bundle', build: 'owBuyerBuild' });
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buyer', source: 'https://omni-ware-preview.turyasingurakevin94.workers.dev/buyer.html', key: 'ow-buyer-bundle', build: 'owBuyerBuild' });
 
 /* ---------- 1. the page the app ships ---------- */
 {
@@ -43,7 +43,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
 {
   const w = read('src/apps/buyer/shell/native.ts'), n = read('src/native/start.ts');
   t.check(/from '\.\.\/\.\.\/\.\.\/native\/start\.ts'/.test(w), 'the Buyer uses the shared layer, not a copy');
-  t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/buyer\.html'/.test(w) && /key: 'ow-buyer-bundle'/.test(w) && /build: 'owBuyerBuild'/.test(w),
+  t.check(/source: LIVE \+ 'buyer\.html'/.test(w) && /key: 'ow-buyer-bundle'/.test(w) && /build: 'owBuyerBuild'/.test(w),
     'on its own page, the old app\'s key and its own build id (as this test does)');
   t.check(/sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the Buyer\'s own sheet and stack');
   t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n), 'the layer does nothing in a browser or in the demo');

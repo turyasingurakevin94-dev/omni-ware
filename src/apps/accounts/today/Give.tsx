@@ -13,7 +13,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { CountField } from '../parts/count.tsx';
 import { Told } from '../parts/glyph.tsx';
 import { ThenNow } from '../parts/hand.tsx';
-import { AccountPicker, Keys } from '../parts/plus.tsx';
+import { AccountPicker } from '../parts/plus.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, retry, tap, waitingFor } from '../shell/store.ts';
 import { Say } from '../parts/say.tsx';
@@ -46,10 +46,9 @@ function Give(p: { b: AccountsBooks; t: TripCash }): JSX.Element {
   return (
     <Frame {...frame} dock={(
       <>
-        <CountField label="Give" value={amount} hot={typed != null}>
+        <CountField label="Give" value={amount} hot={typed != null} type={typed != null ? { label: 'Cash to give', value: typed, onChange: setTyped, auto: true } : undefined}>
           {typed == null ? <Pill tone="ghost" icon="pen" on={() => setTyped('')}>Differs</Pill> : <span class="ow-a-today-gap type">{`Asked ${fig(t.asked)}`}</span>}
         </CountField>
-        {typed != null && <Keys value={typed} onChange={setTyped} />}
         <AccountPicker value={acc} onChange={setAcc} was={h.split} after={amount ? (a) => h.split[a] - amount : undefined} />
         <Told who={name} words={amount ? `Gave ${fig(amount)}` : 'Gave'} navy />
         <Button kind="white" state={!amount || low ? 'disabled' : 'idle'} onClick={give}>{!amount ? 'Type it' : low ? `Only ${fig(have)} in ${ACCOUNT_WORD[acc]}` : 'Give cash'}</Button>

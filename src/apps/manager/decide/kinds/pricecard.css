@@ -1,4 +1,4 @@
-/* The price kinds' evidence (DecidePrice p1–p4, D-33): the line card, the scale, the rung, the keypad's under-cost field. */
+/* The price kinds' evidence (DecidePrice p1–p4, D-33): the line card, the scale, the rung, the under-cost field. */
 .mg-pc-item { background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; color: #1C2233; }
 .mg-pc-item .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mg-pc-item .t b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -59,7 +59,7 @@
 .mg-pc-rung .t b { font-size: 14px; font-weight: 700; }
 .mg-pc-rung .t span { font-size: 11px; color: #6B7480; }
 
-/* the keypad's field under cost: the red outline and figure (DecidePrice "disabled") */
+/* the price typed under cost: the red outline and figure (DecidePrice "disabled") */
 .mg-pc-under .ow-pfield { border-color: #8E2A22; }
 .mg-pc-under .ow-pfield-t .mono { color: #8E2A22; }
 .mg-pc-under .ow-pfield-d { color: #8E2A22; background: #FBE5E2; }

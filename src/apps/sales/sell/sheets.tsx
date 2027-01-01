@@ -1,9 +1,9 @@
 /*
  * The Sell tab's sheets, opened from one place (P17; sheets are not routes):
- *   openPrice        SL18–SL20  their price on a line, on a keypad
+ *   openPrice        SL18–SL20  their price on a line, typed
  *   openPriceComing  SL21       an item with no selling price yet
  *   openCharge       SL16       a charge at the shop's rate
- *   openAmount                  any other amount (a charge), on the same keypad
+ *   openAmount                  any other amount (a charge), typed
  *   openDelivery     SL17       the shop delivers: where, who receives it, when, the fee
  *   openSwitch       SL26       another customer: the lines go along, or this order waits
  *   openVoice        SL10       say it
