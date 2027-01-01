@@ -28,7 +28,7 @@
   main { margin: 20px 16px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 16px; }
   .say { margin: 0 0 14px; display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--bad-soft); color: var(--bad); font-size: 14px; font-weight: 700; }
   .say.off { background: var(--warn-soft); color: var(--warn-ink); }
-  .say[hidden] { display: none; }
+  [hidden] { display: none !important; }
   button { width: 100%; height: 56px; border: 0; border-radius: 999px; background: var(--navy); color: #fff; font: 700 16px Figtree, system-ui, sans-serif; }
   button:active, button.busy { background: var(--navy-2); }
   button:disabled:not(.busy) { background: var(--dash); }
@@ -41,7 +41,7 @@
     <span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     <div><small>Omni-Ware</small><h1 id="role">Your app</h1></div>
   </div>
-  <p>This link is yours. It works once.</p>
+  <p id="yours">This link is yours. It works once.</p>
 </header>
 <main>
   <p class="say" id="say" role="alert" hidden></p>
@@ -72,7 +72,7 @@
 
   window.addEventListener('hashchange', function () { location.reload(); });
   if (app) $('role').textContent = app[0];
-  if (!whole) { say('This link is not whole. Ask for a new one.'); rest(false); return; }
+  if (!whole) { say('Part of this link is missing. Ask for a new one.'); $('yours').hidden = true; go.hidden = true; return; }
 
   go.addEventListener('click', async function () {
     if (go.disabled) return;

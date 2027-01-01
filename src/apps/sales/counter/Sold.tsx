@@ -100,7 +100,7 @@ export function Sold(p: ScreenProps): JSX.Element {
         </div>
       )}
       <Day id={id} />
-      <EndOfFlow bar={false} on={() => { reset(); nav.home(); }} moves={[
+      <EndOfFlow on={() => { reset(); nav.home(); }} moves={[
         { label: 'Receipt', icon: 'receipt', on: () => nav.push('counter/receipt', { id }) },
         { label: 'New sale', icon: 'plus', stroke: 2.4, on: again },
       ]} />

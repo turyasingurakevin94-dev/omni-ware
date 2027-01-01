@@ -62,7 +62,7 @@ export function CloseYard(): JSX.Element {
             { icon: 'clock', title: `Tomorrow · ${YARD_OPENS}`, sub: stays && stays.order ? `${orderNo(stays.order.id)} waits on bay ${stays.bay}` : 'every bay free' },
             { icon: 'bell', title: 'Alerts stay on', sub: 'a buzz if a trip comes back' },
           ]}
-          end={<EndOfFlow on={() => nav.home()} ms={0} pct={33} />} />
+          end={<EndOfFlow on={() => nav.home()} />} />
       </div>
     );
   }

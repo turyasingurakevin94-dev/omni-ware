@@ -100,16 +100,14 @@ export interface EndOfFlowProps {
   /** "Back to Today", always. */
   label?: string;
   on: () => void;
-  /** Goes back by itself after this long (the mint bar runs it); 0: it waits. */
+  /** Goes back by itself after this long (the mint bar runs it); none: it waits, and there is no bar. */
   ms?: number;
-  /** The bar drawn still at this % (the parts gallery). */
+  /** The bar at this %, for a screen that runs its own clock. */
   pct?: number;
   /** The quieter second move, a glass pill above. */
   quiet?: { label: string; icon?: IconName; on: () => void };
   /** Side by side above the button, glass pills with a mint icon (KC14 Sold: Receipt · Sell again). */
   moves?: { label: string; icon: IconName; stroke?: number; on: () => void }[];
-  /** false: no bar, it does not go back by itself (a cashier giving change must not lose the screen). */
-  bar?: boolean;
 }
 
 /** The end of every flow: one white button, one label, and the mint bar that returns to Today by itself. */
@@ -131,7 +129,7 @@ export function EndOfFlow(p: EndOfFlowProps): JSX.Element {
       )}
       {p.quiet && <button type="button" class="ow-end-quiet" onClick={p.quiet.on}>{p.quiet.icon && <Icon name={p.quiet.icon} size={16} stroke={2.2} />}{p.quiet.label}</button>}
       <Tap on={p.on} class="ow-end-btn">{p.label || 'Back to Today'}</Tap>
-      {p.bar !== false && <span aria-hidden="true" class="ow-end-bar"><span style={{ width: w, transition: p.ms ? `width ${p.ms}ms linear` : undefined }} /></span>}
+      {(p.ms || p.pct != null) && <span aria-hidden="true" class="ow-end-bar"><span style={{ width: w, transition: p.ms ? `width ${p.ms}ms linear` : undefined }} /></span>}
     </div>
   );
 }

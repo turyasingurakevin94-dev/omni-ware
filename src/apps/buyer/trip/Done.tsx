@@ -31,7 +31,7 @@ export function Done(p: { params: Params }): JSX.Element {
   if (!b || !t) return <main class="ow-b-trip" aria-busy="true" />;
   const h = handIn(t, b), came = ordersCame(b, t), checks = checkDiffers(t), checked = t.stops.some((s) => !!s.check), musa = byRole(b, 'store'), esther = byRole(b, 'accounts');
   const mn = firstWord(musa?.name || 'The store');
-  const end = <div class="ow-b-hi-end"><EndOfFlow on={() => nav.home()} bar={false} /></div>;
+  const end = <div class="ow-b-hi-end"><EndOfFlow on={() => nav.home()} /></div>;
 
   if (kept) {
     return (

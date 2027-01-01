@@ -99,7 +99,7 @@ function Waiting(p: { draftKey: string }): JSX.Element {
         </div>
       )}
       {d && <div class="sl-wait-once"><Icon name="lock" size={16} stroke={2.2} />Placed once only: sending again is never a second order</div>}
-      <EndOfFlow on={() => nav.home()} pct={0} />
+      <EndOfFlow on={() => nav.home()} />
     </div>
   );
 }
