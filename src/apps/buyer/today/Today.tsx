@@ -26,7 +26,7 @@ import { nav } from '../shell/nav.ts';
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { AllClear, NextTrip, WaitingOn, RunningTrip } from './Cards.tsx';
 import { Head } from './Head.tsx';
-import { AskRow, Chip, DiffersRow, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees, ShelfAskRow } from './Rows.tsx';
+import { AskRow, Chip, DiffersRow, NeedsGroupRow, needsRows, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees, ShelfAskRow } from './Rows.tsx';
 import { PriceRow, QuestionRow, ShortRow } from './Said.tsx';
 import { calm, sellersOf, tripReady, waitingOn, tripRunning } from './rules.ts';
 import { MoveTiles } from './Tiles.tsx';
@@ -72,12 +72,12 @@ export function Today(): JSX.Element {
   const no = lineRefs(b).filter((r) => r.state === 'notfound');
   const short = no.filter((r) => (shortOf(b, r.line)?.have || 0) > 0), nf = no.filter((r) => !short.includes(r));
   // X-2: a line nobody sells yet is the Buyer's to pick; "Every supplier asked" only when none is left (BUY-2).
-  const needs = lineRefs(b).filter((r) => r.state === 'nosupplier');
+  const alone = lineRefs(b).filter((r) => r.state === 'nosupplier'), needs = needsRows(b, alone, n);
   const asks = askGroups(b, n), reps = replyRows(b, n);
   const ready = tripReady(b, n), quiet = calm(b, n);
   const waits = quiet ? waitingOn(b, n) : [];
   const late = reps.some((g) => g.late);
-  const nJobs = jobs(b, n);
+  const nJobs = jobs(b, n) - alone.length + needs.length; // as many jobs as rows
 
   return (
     <>
@@ -107,7 +107,7 @@ export function Today(): JSX.Element {
                 {short.map((r) => <ShortRow key={`s-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {priceJobs(b).map((j) => <PriceRow key={j.key} b={b} j={j} />)}
                 {nf.map((r) => <NotFoundRow key={`${r.order.id}-${r.line.key}`} b={b} r={r} />)}
-                {needs.map((r) => <NeedsSupplierRow key={`ns-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
+                {needs.map((l) => (l.length > 1 ? <NeedsGroupRow key={`ng-${l[0].order.id}-${l[0].line.key}`} b={b} l={l} /> : <NeedsSupplierRow key={`ns-${l[0].order.id}-${l[0].line.key}`} b={b} r={l[0]} />))}
                 {asks.map((g) => <AskRow key={g.supplier.id} b={b} g={g} />)}
                 {(b.shelfAsks || []).map((a) => <ShelfAskRow key={`sh-${a.id}`} a={a} />)}
               </>

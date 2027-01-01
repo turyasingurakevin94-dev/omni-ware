@@ -46,7 +46,7 @@ export function DoorCard(p: { place: string; by?: string; at: string; photo: str
 }
 
 /** Who takes the order where it goes (OR08): a customer's site manager; a walk-in themself (CU34's "walk-in · at the gate"). */
-const receiver = (o: Order, who: string): string => (o.customerId ? `${who}'s site manager receives it` : o.deliverTo ? 'The walk-in receives it' : 'The walk-in collects it');
+const receiver = (o: Order, who: string): string => (o.deliverTo && o.deliverWho ? `${o.deliverWho} receives it` : o.customerId ? `${who}'s site manager receives it` : o.deliverTo ? 'The walk-in receives it' : 'The walk-in collects it');
 
 /**
  * OR38 · ready to collect at the gate (core/orders.ts readyToCollect): since when. No drawing of a shop and a

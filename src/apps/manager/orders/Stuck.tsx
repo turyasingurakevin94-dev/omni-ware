@@ -23,7 +23,7 @@ import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, waiting } from '../shell/store.ts';
 import { Strip } from './Strip.tsx';
-import { Clock, Empty, Spinner, StageCols, tintBg, Told } from './Bits.tsx';
+import { Empty, Spinner, StageCols, tintBg, Told } from './Bits.tsx';
 import { nudgeWords, whatItIs } from './OrderCard.tsx';
 import { useInPlace } from './useAnswer.ts';
 import './orders.css';
@@ -37,7 +37,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
   const [act, setAct] = useState('');
   const seller = b.team.find((x) => x.id === o.sellerId) || null;
   const holder = holderOf(b, o), to = giveTo(b, o);
-  const c = clockOf(o, b.shop, t, true);
+  const c = clockOf(o, b.shop, t);
   const l = o.lines[0];
   const me = firstWord(b.me.name);
   const busy = spot.st === 'held' || spot.st === 'sending';
@@ -58,7 +58,6 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
         </button>
         <div class="clockbox">
           <div class="r"><span class="mono big">{inStage(c.mins)}</span><span class="mono s">{`in ${STAGE[o.stage]} · limit ${limitWord(c.limit)}`}</span></div>
-          <Clock fill={c.fillPct} tick={c.tickPct} over h={8} text="" />
           <div class="r3 mono"><span>{`${whenShort(o.stageAt, t)} in`}</span><b>{c.over >= 2880 ? '' : `${hm(o.stageAt + c.limit * 60000)} limit`}</b><b>{`${inStage(c.over)} over`}</b></div>
         </div>
         {l && (

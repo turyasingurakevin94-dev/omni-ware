@@ -132,6 +132,8 @@ export interface YardOrder {
   deliverTo: string | null;
   deliverWhen: string | null;
   deliverPhone: string | null;
+  /** Who receives it, as Sales wrote it; none on an order that did not say. */
+  deliverWho?: string | null;
   /** A counter sale: never a yard collection (0183, IM-31). */
   counter: boolean;
   comingBack: ComingBack | null;

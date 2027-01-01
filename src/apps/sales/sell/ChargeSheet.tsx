@@ -30,7 +30,7 @@ export function ChargeSheet(): JSX.Element | null {
   const n = lines.reduce((s, l) => s + l.qty, 0), amount = sv ? serviceAmount(sv, x.lines) : 0;
   const first = lines[0], it = first ? itemOf(b, first.itemId, first.variantIdx) : null;
   const thing = first ? first.name.split(' · ')[0].split(' ')[0].toLowerCase() : '';
-  const other = (label: string, rate?: number) => openAmount({ title: label, eyebrow: eye, value: 0, rate, verb: 'Add', onUse: (v) => addCharge(label, v) });
+  const other = (label: string, rate?: number) => openAmount({ title: label, eyebrow: eye, value: 0, rate, onUse: (v) => addCharge(label, v) });
   const add = () => { if (sv && amount > 0) { addCharge(sv.label, amount); sheet.close(); } };
   return (
     <Frame title="Add a charge" eyebrow={eye} onClose={sheet.close} pad="12px 16px 20px"

@@ -17,7 +17,7 @@ import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { nav } from '../shell/nav.ts';
 import { Strip } from './Strip.tsx';
-import { Clock, Spinner, Told } from './Bits.tsx';
+import { Spinner, Told } from './Bits.tsx';
 import { useInPlace, type InPlace } from './useAnswer.ts';
 
 /** What the order is, in a few words: its line (and the supplier asked), or how many lines. */
@@ -85,10 +85,10 @@ export function OrderCard(p: { o: MOrder; b: ManagerBooks; q: Ask[]; now: number
         </div>
         <div class="end">
           <span class="tot mono">{money(o.total)}</span>
+          {c.limit > 0 && <span class={'clk mono' + (over ? ' over' : '')}>{`${inStage(c.mins)} / ${limitWord(c.limit)}`}</span>}
           {holder && <span class="who"><Avatar initials={holder.initials} tint={holder.tint} size={22} />{firstWord(holder.name)}</span>}
         </div>
       </div>
-      {c.limit > 0 && <Clock fill={c.fillPct} tick={c.tickPct} over={over} text={`${inStage(c.mins)} / ${limitWord(c.limit)}`} />}
       {p.stuck && <StuckAnswers o={o} b={b} now={p.now} spot={spot} act={act} setAct={setAct} />}
       {p.stuck && nudged && (spot.st === 'idle' || spot.st === 'sending') && <Told who={`${firstWord(nudged.name)} sees`} word={`${firstWord(b.me.name)} nudged you`} />}
       {ask && asker && (

@@ -55,6 +55,11 @@ export const STATES: Record<string, DemoState> = {
   nolink: S('Today 1 · empty', () => moment(SAT, '08:40'), undefined, 'none'),
   again: S('Today 3 · Asked again', () => change(moment(SAT, '09:16'), (d) => { if (d.ask) d.ask.again = true; d.now = iso(SAT, '09:35'); })),
   notneeded: S('Today 3 · Not needed', () => change(moment(SAT, '09:09'), (d) => { if (d.ask) d.ask = { ...d.ask, ref: 'ask-2', lines: d.ask.lines.slice(0, 1) }; d.notices.push({ kind: 'not_needed', item: F.RIDGE, at: iso(SAT, '09:08') }); })),
+  busy: S('Today · a day of many sales', () => change(moment(SAT, '09:06'), (d) => {
+    const H = { id: 'P9', name: 'Garden hose 30 m', unit: 'Roll' };
+    d.done = [...[9, 22, 15, 2, 2, 5, 1, 1, 2, 1, 1, 11, 10].map((q, i) => ({ pickupId: `s-${i}`, item: H, qty: q, of: i === 3 ? 3 : q, amount: q * 45000, how: 'Cash' })), { pickupId: 's-12', item: F.RIDGE, qty: 4, of: 4, amount: 96000, how: 'Later' }];
+    d.waiting.push({ kind: 'offer', with: F.MOSES, item: { id: 'offer:81', name: 'Paint brush 4 inch', unit: 'Ctn' }, price: 60000, at: iso(SAT, '08:31') });
+  })),
   answered: S('Today 3 · success', () => moment(SAT, '09:20')),
   nottoday: S('Today 5 · Not today', () => change(moment(SAT, '11:40'), (d) => { d.ask = null; d.notices.push({ kind: 'not_today', item: F.G28, qty: F.PICK.asked, day: MON, at: iso(SAT, '11:40') }); })),
   goesback: S('Today 6 · Goes back to you', () => change(moment(SAT, '17:10'), (d) => { d.notices.push({ kind: 'goes_back', item: F.RIDGE, qty: 2, at: iso(SAT, '17:05') }); })),

@@ -56,11 +56,24 @@ const ROOT = path.join(__dirname, '..');
   check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'nothing is wider than 360 px');
   await p.close();
 
-  /* what was sold today: quiet rows, no big rings (Kevin, 1 Jan 2027) */
-  p = await open('clear'); await tab(p, 0);
-  const row = p.locator('.ow-u-today-done').first();
-  check(await row.count() === 1 && await row.evaluate((e) => e.offsetHeight <= 72 && !e.querySelector('circle[stroke-width]') && !/of \d/.test(e.querySelector('.w').innerText) === (e.querySelector('small.short') === null)), 'a sale is one short row; the count says "of" only when some did not come', await row.innerText());
-  check(/Paid · Cash/.test(await row.innerText()), 'the row says how it was paid');
+  /* Today is only what is happening now: sold today is one line, offers stay on Prices (Kevin, 1 Jan 2027) */
+  p = await open('busy'); await tab(p, 0);
+  check(/Sold today 13 sales 3,786,000/.test(await text(p)) && /Needs you 1/i.test(await text(p)) && !/With Mukasa|Done today|Paint brush/.test(await text(p)), 'thirteen sales are one line; the offer is not on Today', await text(p));
+  await tab(p, 1); check(/Paint brush 4 inch/.test(await text(p)), 'the offer is on Prices'); await tab(p, 0);
+  await p.locator('.ow-u-sold-tile').click(); await p.waitForTimeout(500);
+  const over = () => p.locator('main').last().innerText().then((x) => x.replace(/\s+/g, ' '));
+  check(await p.locator('.ow-u-sold-item').count() === 2 && /82 Rolls, 13 sales 3,690,000/.test(await over()) && /96,000 paid later/.test(await over()), 'a row an item, and what is paid later', await over());
+  await p.locator('.ow-u-sold-item .head').first().click(); await p.waitForTimeout(200);
+  check(await p.locator('.ow-u-sold-item .sale').count() === 4 && /9 more sales/.test(await over()), 'an item opens to its last sales');
+  await p.getByText('9 more sales').click(); await p.waitForTimeout(200);
+  check(await p.locator('.ow-u-sold-item .sale').count() === 13 && /2 of 3 Rolls × 45,000/.test(await over()) && await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'then all of them; "of" only when some did not come', await over());
+  await p.close();
+  p = await open('clear'); await tab(p, 0); await p.locator('.ow-u-sold-tile').click(); await p.waitForTimeout(500);
+  await p.locator('.ow-u-sold-item button.sale').click(); await p.waitForTimeout(500);
+  check(/Something wrong\?/.test(await over()), 'the last pickup still opens from its sale', await over());
+  await p.close();
+  p = await open('answered'); await tab(p, 0);
+  check(/On the way 1 Denis is coming/i.test(await text(p)) && !/Needs you/i.test(await text(p)), 'answered, it moves to On the way', await text(p));
   await p.close();
 
   /* Offer an item: show it, name it, price it (Kevin, 1 Jan 2027; canvas OfferItem) */
