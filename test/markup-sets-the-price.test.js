@@ -21,7 +21,7 @@ t.check(/^\| 0198 \| /m.test(read('docs/decision-rights.md')), 'docs/decision-ri
 t.check('saved_quotes_ow_a_decisions' < 'saved_quotes_ow_b_shop_price' && 'saved_quotes_ow_b_shop_price' < 'saved_quotes_ow_checking_gate', 'it runs after who may write, before what still waits');
 const sheet = read('src/apps/sales/sell/ComingSheet.tsx'), placed = read('src/apps/sales/sell/Placed.tsx');
 t.check(/ml = buyer\(b\)/.test(sheet) && /\$\{d\.first\} finds the cost/.test(placed) && !/sourcing/.test(placed), 'Sales says the Buyer finds the cost');
-t.check(/unit: sizesOf\(now0, r\.line\)\.unit/.test(read('src/apps/buyer/shell/ask.ts')) && /unit: size\.unit/.test(read('src/apps/buyer/orders/NotFound.tsx')), 'the message to a supplier takes the unit from the item\'s other sizes');
+t.check(/unit: sizesOf\(now0, r\.line\)\.unit/.test(read('src/apps/buyer/shell/ask.ts')) && /unit: sizesOf\(b, l\)\.unit/.test(read('src/apps/buyer/orders/ask-best.ts')), 'the message to a supplier takes the unit from the item\'s other sizes');
 
 /* ---- Sales reads the shop's price as a price to tell, and marks it told ---- */
 {

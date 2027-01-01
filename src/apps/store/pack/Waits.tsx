@@ -39,7 +39,6 @@ export function Waits(p: { o: YardOrder }): JSX.Element {
   const bought = trips.filter((x) => x && x.got).length;
   const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales';
   const placed = o.createdAt ?? o.savedAt ?? now.value;
-  const a = aisleOf(b, first), k = AISLE[aisleKey(a ? a.name : first.name)];
   const say = (x: { t: Trip; got: boolean } | null) => x ? (x.got ? `Bought${x.t.collectedAt != null ? ' ' + clock(x.t.collectedAt) : ''} · ${x.t.supplierName.split(' ')[0]} · on ${rn}’s truck` : `${rn} is looking · ${x.t.supplierName}`) : 'Not bought yet';
   return (
     <FullSheet onBack={toSheet} backLabel="Back to To pack" pad="14px 16px 16px"
@@ -54,11 +53,6 @@ export function Waits(p: { o: YardOrder }): JSX.Element {
           <span class="pk-line-e"><span>{`Line ${o.lines.indexOf(first) + 1} of ${o.lines.length} · not here yet`}</span>
             <span class="pk-came info"><Icon name="cart" size={14} stroke={2.2} />{say(firstTrip)}</span></span>
         </div>
-        <Tap on={() => nav.push('shelf/item', { key: first.key })} label={`${first.name}: open the item`} class="pk-pic" style={{ height: '132px' }}>
-          <span style={{ opacity: 0.55, display: 'flex' }}><Duo i={k.i} size={84} color={k.ink} /></span>
-          <span class="mono pk-pic-x">{`×${first.qty}`}</span>
-          <span class="pk-pic-w"><Icon name="hourglass" size={13} stroke={2.2} />Waits for the goods</span>
-        </Tap>
         <div class="pk-line-f"><span class="pk-line-n">{first.name}</span><span class="pk-line-q soft"><span class="mono">{first.qty}</span><span>{first.unit}</span></span></div>
       </div>
       {out.slice(1).map((l, i) => {

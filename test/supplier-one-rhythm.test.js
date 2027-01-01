@@ -84,6 +84,7 @@ const ROOT = path.join(__dirname, '..');
   check(await p.locator('.ow-s-capture-sizes .from .u').evaluate((e) => e.scrollWidth <= e.clientWidth), 'what it is counted in is never cut, even on a narrower phone');
   await p.getByLabel('The price is for one').fill('roll'); await p.setViewportSize({ width: 360, height: 780 });
   await p.getByText('+ Sizes or colours').click(); await p.getByLabel('Size or colour, optional').fill('30 m');
+  await p.waitForTimeout(400); // a person's second tap, not the double tap src/ui/doubletap.ts stops
   await p.getByRole('button', { name: '+ Another size' }).click(); await p.getByLabel('Size or colour, optional').fill('15 m'); await p.getByLabel('Their price, optional').fill('25000'); await p.waitForTimeout(200);
   check(/Offer · 2 sizes/.test(await dock()) && await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'or a price for each size', await dock());
   const knob = await p.locator('.su-foot .ow-knob').last().boundingBox();

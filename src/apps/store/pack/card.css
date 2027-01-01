@@ -12,11 +12,8 @@
 .pk-asks { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .pk-asks b { font-size: 12px; font-weight: 600; color: var(--ink); }
 .pk-pic { position: relative; height: 150px; border-radius: 16px; background: radial-gradient(90% 90% at 50% 30%, #FFFFFF 0%, #F3EEE6 100%); box-shadow: inset 0 0 0 1px #EFEBE4; display: flex; align-items: center; justify-content: center; color: inherit; }
-.pk-pic.small { height: 104px; }
 .pk-pic.stamped { height: 118px; }
 .pk-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.pk-pic-x { position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 9px; border-radius: 999px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; font-size: 13px; font-weight: 600; }
-.pk-pic-w { position: absolute; right: 10px; top: 10px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--info-soft); color: var(--info); display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
 .pk-stamp { position: absolute; right: 22px; top: 76px; transform: rotate(-8deg); padding: 6px 12px; border-radius: 10px; border: 2.5px dashed var(--warn); color: var(--warn-ink); font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.92); display: flex; align-items: center; gap: 6px; }
 .pk-pic .pk-stamp { top: 26px; right: 12px; }
 .pk-stamp.warn { border-style: solid; font-size: 15px; letter-spacing: .08em; }

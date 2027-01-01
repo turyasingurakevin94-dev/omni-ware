@@ -103,7 +103,7 @@ export function LineView(p: LineViewProps): JSX.Element {
       </>
     );
   }
-  const came = cameIn(b, o, l), a = aisleOf(b, l), c = AISLE[aisleKey(a ? a.name : l.name)];
+  const came = cameIn(b, o, l), a = aisleOf(b, l);
   const it = b.items.find((x) => x.key === l.key);
   const stamp = p.kept ? 'Packed · not sent' : p.busy === 'failed' ? 'Packed · not saved' : null;
   return (
@@ -114,11 +114,11 @@ export function LineView(p: LineViewProps): JSX.Element {
           <AisleTile b={b} l={l} />
           <span class="pk-line-e"><span>{`${no(b, l, o)}${a ? ` · aisle ${a.letter}` : ''}`}</span>{came && <span class="pk-came"><Icon name="came-in" size={14} stroke={2.2} />{came}</span>}</span>
         </div>
-        <Tap on={() => nav.push('shelf/item', { key: l.key })} label={`${l.name}: open the item`} class={cx('pk-pic', stamp && 'stamped')}>
-          {it && it.image ? <img src={it.image} alt="" /> : <Duo i={c.i} size={84} color={c.ink} />}
-          <span class="mono pk-pic-x">{`×${l.qty}`}</span>
+        {/* A real photo of the item, or nothing: a drawn box told nobody which item it was. */}
+        {((it && it.image) || stamp) && <Tap on={() => nav.push('shelf/item', { key: l.key })} label={`${l.name}: open the item`} class={cx('pk-pic', stamp && 'stamped')}>
+          {it && it.image && <img src={it.image} alt="" />}
           {stamp && <span class={cx('pk-stamp', p.busy === 'failed' && !p.kept && 'bad')}><Icon name="clock" size={16} stroke={2.4} />{stamp}</span>}
-        </Tap>
+        </Tap>}
         <div class="pk-line-f"><Name name={l.name} /><span class="pk-line-q"><span class="mono">{l.qty}</span><span>{unitsOf(l.qty, l.unit)}</span></span></div>
       </div>
       <WhereCard where={whereOf(o, b)} name={o.client.name} />

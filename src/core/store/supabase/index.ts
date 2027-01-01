@@ -108,6 +108,7 @@ export function storeSupabase(): StoreSource {
     handOver: w((id, name, agent) => O().handOver(id, name, agent)),
     deliver: w((id, proof) => O().deliver(id, proof)),
     cantDeliver: w((id, why) => O().cantDeliver(id, why)),
+    cameBack: w((id: number) => O().cameBack(id)),
     askLetGo: w((id, c) => O().askLetGo(id, c)),
     withdrawLetGo: w((id: number) => O().withdrawLetGo(id)),
     nameDirection: w((key, name) => Y().nameDirection(key, name)),

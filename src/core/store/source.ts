@@ -142,6 +142,8 @@ export interface StoreSource {
   deliver(id: number, proof: DoorProof): Promise<void>;
   /** W27 can't deliver · bring it back (0183 comingBack): stays On the road. */
   cantDeliver(id: number, why: string): Promise<void>;
+  /** 0225 it is back in the yard: packed as it was, for the next truck. */
+  cameBack(id: number): Promise<void>;
   /** W11 ask Ruth to let it go on credit (a customer with a record only). */
   askLetGo(id: number, carrier: CarrierPick | null): Promise<void>;
   /** W11a take the ask back. */
@@ -193,7 +195,7 @@ export interface StoreSource {
 /** Every write's name, for the outbox, &fail=<write> and the tests. */
 export const WRITES = [
   'claim', 'pick', 'finishPack', 'setBay', 'unpack', 'release', 'putBack',
-  'load', 'handOver', 'deliver', 'cantDeliver', 'askLetGo', 'withdrawLetGo', 'nameDirection', 'lockRoute',
+  'load', 'handOver', 'deliver', 'cantDeliver', 'cameBack', 'askLetGo', 'withdrawLetGo', 'nameDirection', 'lockRoute',
   'checkIn', 'notOnList', 'returnAsk', 'withdrawReturn', 'rideTick', 'rideHandIn',
   'restock', 'reportLoss', 'sendCount', 'replaceCount',
   'passYard', 'gotYard', 'closeYard', 'setMyName',

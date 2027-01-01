@@ -30,10 +30,10 @@ import { roundsOf } from './keys.ts';
 import type { StoreReturn, Trip, YardBooks, YardOrder } from './types.ts';
 import { isCancelled, isPickup, moneyHeld, onATruck, ordersAt } from './yard.ts';
 
-export type JobKind = 'door' | 'carry-on' | 'for-you' | 'checkin' | 'delivery' | 'ride' | 'pack' | 'putback' | 'return' | 'coming' | 'report' | 'count' | 'load' | 'gate' | 'close';
+export type JobKind = 'door' | 'carry-on' | 'for-you' | 'checkin' | 'delivery' | 'ride' | 'pack' | 'putback' | 'back' | 'return' | 'coming' | 'report' | 'count' | 'load' | 'gate' | 'close';
 
 /** The yard's order of jobs (head of file). */
-export const JOB_ORDER: JobKind[] = ['door', 'carry-on', 'for-you', 'checkin', 'delivery', 'ride', 'pack', 'putback', 'return', 'coming', 'report', 'count', 'load', 'gate', 'close'];
+export const JOB_ORDER: JobKind[] = ['door', 'carry-on', 'for-you', 'checkin', 'delivery', 'ride', 'pack', 'putback', 'back', 'return', 'coming', 'report', 'count', 'load', 'gate', 'close'];
 
 export interface Job {
   kind: JobKind;
@@ -121,6 +121,8 @@ export function yardJobs(b: YardBooks, me: string | null, now: Ms): Job[] {
   ordersAt(b, 'to-pack', me, now).forEach((o) => jobs.push(pack('pack', o)));
   // Packed, then called off: its goods stand in the yard until somebody puts them back (LINEUP St-29).
   ordersAt(b, 'cancelled', me, now).filter((o) => !onATruck(o)).forEach((o) => jobs.push({ kind: 'putback', key: 'putback:' + o.id, ready: true, route: 'pack/put-back', params: { id: o.id }, at: o.cancelledAt, orderId: o.id }));
+  // Could not be delivered: it waits for somebody to say it is back in the yard (LINEUP E-2).
+  ordersAt(b, 'coming-back', me, now).forEach((o) => jobs.push({ kind: 'back', key: 'back:' + o.id, ready: true, route: 'out/road', params: {}, at: o.comingBack?.at ?? null, orderId: o.id }));
   returnsAtGate(b).forEach((r) => jobs.push({ kind: 'return', key: 'return:' + r.id, ready: true, route: 'in/return', params: { order: r.orderId }, at: r.dueAt ?? r.createdAt, orderId: r.orderId, ret: r }));
   foundOpen(b).forEach((f) => jobs.push({ kind: 'report', key: 'report:' + f.key, ready: true, route: 'shelf/item', params: { key: f.key }, at: f.at, itemKey: f.key }));
   aislesDue(b, now, (k) => onShelf(b, k)).forEach((a) => jobs.push({ kind: 'count', key: 'count:' + a.aisle, ready: true, route: 'shelf/count', params: { aisle: a.aisle }, at: null, aisle: a.aisle }));

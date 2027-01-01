@@ -3,6 +3,7 @@
  * Each mapper names the sales.html mapper it follows, so the two read the
  * books the same way (sales.html:3911-3975 loadAll, rowToQuote, rowToAsk …).
  */
+import { readDeliver } from '../deliver.ts';
 import { lineWord } from '../lineword.ts';
 import { orderTotal, whole } from '../money.ts';
 import { priceUntold } from '../orders.ts';
@@ -227,7 +228,8 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     creditSaid: p.creditCheck && ['release', 'cash', 'hold'].includes(p.creditCheck.decision) ? p.creditCheck.decision : null,
     cancelled: q.status === 'cancelled' || !!p.cancelledAt,
     counter: !!(p.counter || p.counterSale),
-    deliverTo: p.deliveryAddress ? String(p.deliveryAddress) : p.deliverTo ? String(p.deliverTo) : null,
+    deliverTo: p.deliveryAddress ? String(p.deliveryAddress) : p.deliverTo ? readDeliver(String(p.deliverTo)).place : null,
+    back: p.comingBack && typeof p.comingBack === 'object' && p.comingBack.at && ['preparing', 'pending_delivery'].includes(String(q.status)) ? { why: String(p.comingBack.why || 'Not delivered'), at: ms(p.comingBack.at) || 0, home: ms(p.comingBack.home) } : null,
     deliveredAt: ms(p.deliveredAt),
     deliveredPhoto: typeof p.deliveredPhoto === 'string' && p.deliveredPhoto ? p.deliveredPhoto : null,
     toldTotal: null,

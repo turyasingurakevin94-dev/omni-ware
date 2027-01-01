@@ -1,15 +1,14 @@
 /*
  * To load (out/load, a stage sheet; OU01, OU30): packed deliveries by direction, nearest first. The first
  * direction is the next run: who drives (remembered) and where its first drop goes; every drop opens its
- * run (out/run { dir }). An unnamed direction offers "Name it" (OU31, NameSheet.tsx). Trucks: each driver
- * of ours, out or in the yard. Not paid yet is the label only: nothing can leave, the slide is locked and
+ * run (out/run { dir }). An unnamed direction offers "Name it" (OU31, NameSheet.tsx).  Not paid yet is the label only: nothing can leave, the slide is locked and
  * "Opens when paid". The dock's slide sends the first run as it stands (the run's own screen is one tap).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { clock, dayOf, daysApart } from '../../../core/time.ts';
 import { orderNo, plural, firstWord } from '../../../core/names.ts';
-import { directions, driverOf, driversOf, runHeld, trucks, type Direction } from '../../../core/store/load.ts';
+import { directions, driverOf, driversOf, runHeld, type Direction } from '../../../core/store/load.ts';
 import { onTheRoad } from '../../../core/store/door.ts';
 import { counts, moneyHeld, ordersAt, destinationOf } from '../../../core/store/yard.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
@@ -81,23 +80,6 @@ function OtherRun(p: { b: YardBooks; d: Direction }): JSX.Element {
   );
 }
 
-function Trucks(p: { b: YardBooks }): JSX.Element {
-  const ts = trucks(p.b), inYard = ts.filter((t) => !t.out).length;
-  return (
-    <>
-      <div class="ld-trucks-h"><span>Trucks</span><span class="mono">{inYard} in the yard</span></div>
-      <div class="ld-trucks">
-        {ts.map((t) => (
-          <div key={t.p.id} class="ld-truck">
-            <Avatar initials={t.p.initials} tint="t4" size={32} font={12} style={{ letterSpacing: '-.02em' }} />
-            <span class="ld-truck-t"><span>{t.p.name}</span><span class={t.out ? '' : 'in'}>{t.out ? `out${t.dueBack != null ? ` · back ~${clock(t.dueBack)}` : ''}` : 'in the yard'}</span></span>
-          </div>
-        ))}
-      </div>
-    </>
-  );
-}
-
 /** OU30: nothing packed to go out; what is being packed for a truck, and the ways on. */
 function Empty(p: { b: YardBooks }): JSX.Element {
   const b = p.b, n = now.value, c = counts(b, me.value, n);
@@ -154,7 +136,6 @@ export function ToLoad(): JSX.Element {
         ? <>
           <NextRun b={b} d={first} pick={chosen} onPick={setPick} />
           {ds.slice(1).map((d) => <OtherRun key={d.key} b={b} d={d} />)}
-          <Trucks b={b} />
         </>
         : <Empty b={b} />}
     </StageSheet>

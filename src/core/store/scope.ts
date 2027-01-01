@@ -4,7 +4,7 @@
  */
 import type { ScopeOf } from '../outbox.ts';
 
-const ORDER = ['claim', 'pick', 'finishPack', 'setBay', 'unpack', 'release', 'putBack', 'handOver', 'deliver', 'cantDeliver', 'askLetGo', 'withdrawLetGo'];
+const ORDER = ['claim', 'pick', 'finishPack', 'setBay', 'unpack', 'release', 'putBack', 'handOver', 'deliver', 'cantDeliver', 'cameBack', 'askLetGo', 'withdrawLetGo'];
 
 export const storeScope: ScopeOf = (kind, args) => {
   const a = Array.isArray(args) ? args[0] : args;
