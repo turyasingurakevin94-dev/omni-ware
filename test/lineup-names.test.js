@@ -199,6 +199,8 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   const o = (id, at, more) => ({ id, customerId: 'c1', stage: 'completed', createdAt: at, lines: [{ name: 'Hose', qty: 1 }], total: 47700, invoiced: false, heldCode: null, twinOk: [], ...more });
   t.check(W.twins({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).length === 0 && W.twins({ orders: [o(1, 0), o(2, 3600e3)] }).length === 1, 'a fully returned bill is no twin; two live ones still are');
   t.check(W.toBillThemselves({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).some((x) => x.id === 2), 'so the second one bills itself');
+  /* A1-14: two orders each paid in full are real: nobody is asked */
+  t.check(W.twins({ orders: [o(1, 0, { paid: 47700 }), o(2, 3600e3, { paid: 47700 })] }).length === 0 && W.twins({ orders: [o(1, 0, { paid: 47700 }), o(2, 3600e3, { paid: 0 })] }).length === 1, 'paid twice is real; an unpaid copy is still asked');
 }
 
 /* A1-9: "Not paid yet · Take payment" on Placed opens the payment */

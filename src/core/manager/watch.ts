@@ -39,6 +39,9 @@ export function twins(b: Pick<ManagerBooks, 'orders'>): { keep: MOrder; drop: MO
         const a = list[i], c = list[j];
         if (c.createdAt - a.createdAt > TWIN_HOURS * 3600e3) break;
         if (a.twinOk.includes(c.id) || c.twinOk.includes(a.id)) continue;
+        // Each paid in full by its own money: the customer bought it twice, so both are real and nobody is asked
+        // (Kevin, 1 Jan 2027: less bureaucracy; LINEUP A1-14). The question stays for a copy nobody paid for.
+        if (a.total > 0 && c.total > 0 && a.paid >= a.total && c.paid >= c.total) continue;
         const same = sig(a) !== '' && sig(a) === sig(c);
         if (same || (a.total > 0 && a.total === c.total)) out.push({ keep: a, drop: c, same });
       }
