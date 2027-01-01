@@ -65,8 +65,11 @@ function run(f) {
 (async () => {
   const t0 = Date.now(), results = [];
   let next = 0;
-  const worker = async () => { while (next < files.length) results.push(await run(files[next++])); };
-  await Promise.all(Array.from({ length: jobs }, worker));
+  // The walks on the test shop (*-testshop) share one shop and each sets it up afresh: one after another, never two at once.
+  const shop = files.filter((f) => /-testshop\.test\.js$/.test(f)), rest = files.filter((f) => !shop.includes(f));
+  const worker = async () => { while (next < rest.length) results.push(await run(rest[next++])); };
+  const inTurn = async () => { for (const f of shop) results.push(await run(f)); };
+  if (jobs === 1) { await worker(); await inTurn(); } else await Promise.all([inTurn(), ...Array.from({ length: jobs - 1 }, worker)]);
 
   const failed = results.filter((r) => r.status !== 0).map((r) => r.f).sort();
   const skipped = results.filter((r) => r.skipped).map((r) => r.f).sort();

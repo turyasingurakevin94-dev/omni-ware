@@ -473,14 +473,6 @@
   .ax-tiles.busy .ax-tile{min-height:96px;gap:4px;}
   .ax-tiles.busy .ax-tile .t b{font-size:20px;}
   .ax-tiles.busy .ax-tile .t .icon{width:16px;height:16px;}
-  .ax-faces.dots{align-items:center;}
-  .ax-faces.dots i{width:18px;height:18px;border-radius:999px;box-shadow:0 0 0 1.5px var(--bg);background:var(--av-4-bg);}
-  .ax-faces.dots i + i{margin-left:-7px;}
-  .ax-faces.dots i.t0{background:var(--av-0-bg);}
-  .ax-faces.dots i.t1{background:var(--av-1-bg);}
-  .ax-faces.dots i.t2{background:var(--av-2-bg);}
-  .ax-faces.dots i.t3{background:var(--av-3-bg);}
-  .ax-faces.dots small{margin-left:3px;font-family:var(--font-money);font-size:11px;font-weight:600;color:var(--ink-faint);}
   .ax-nk-h{display:flex;align-items:center;gap:8px;padding:6px 4px 0;font-size:17px;font-weight:700;}
   .ax-nk-h i{width:8px;height:8px;border-radius:999px;background:var(--bad);}
   .ax-nk-h span{flex:1;}
@@ -8059,7 +8051,7 @@ function renderMove(){
   const baskets = quoteBasketSummaries(agentClients, carts, chosenClient ? chosenClient.id : null, unnamedCart).filter(b=> b.count > 0);
   // Who is in each, as faces: the count says how many, the faces say who.
   const faces = (clients)=> clients.length
-    ? `<span class="ax-faces dots">${clients.slice(0, 3).map(c=> `<i class="${avTint(c.id)}"></i>`).join('')}${clients.length > 3 ? `<small>+${clients.length - 3}</small>` : ''}</span>` : '';
+    ? `<span class="ax-faces">${clients.slice(0, 2).map(c=> avHTML(c, 'xs')).join('')}${clients.length > 2 ? `<span class="ax-av xs more">+${clients.length - 2}</span>` : ''}</span>` : '';
   // A badge says how many of it need you.
   const tile = (key, label, icon, n, dot, cls, who, need)=>
     `<button type="button" class="ax-tile${cls ? ' ' + cls : ''}${n ? '' : ' zero'}" data-move="${key}" aria-label="${n} ${esc(label)}${need ? `, ${need} need you` : ''}">

@@ -706,3 +706,5 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **Removed:** the Agent app's "Sorry" screen (Ag-10; 178 lines): it opened over a payment, asked why the customer cancelled though nobody at the shop can see the answer, failed to save it, and rained. The push and the order say it.
 - **Ma-36:** the answer list said "Agreed" for a cancel (now "Cancelled"); the sheet said the Buyer is told when nothing was bought.
 - **test/buyer-testshop, 22:25:** 22 of 22 (its setup drops the shelf's own list, which rides on the trip now).
+- **Whole suite, 1 Jan, 22:50:** 610 of 614, and the four explained: two were better words ("100 bags came in"), one walk used the Shelf's old addresses (rebuilt tonight by the other session), one was cut off because five walks set up the same test shop at once; test/run-all.js now runs those one after another. Each passes alone.
+- **Ag-11:** the Agent's "On the move" drew blank coloured dots; they are the clients' initials now, as in every other app.
