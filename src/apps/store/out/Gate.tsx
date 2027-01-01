@@ -145,7 +145,7 @@ export function Gate(p: { params: Params }): JSX.Element {
         <div key={x.id} class="gt-next">
           <Avatar {...orderFace(x, b)} size={36} font={13} style={{ letterSpacing: '-.02em' }} />
           <span class="gt-next-t"><span>{isAgent(x) ? `${x.client.name} · agent` : x.client.name}</span>
-            <span class="mono">{`${orderNo(x.id)} · packed ${clock(x.pickingDoneAt ?? n)} · ${x.lines.filter((l) => !l.dropped).length} ${plural(x.lines.filter((l) => !l.dropped).length, 'line')}`}</span></span>
+            <span class="mono">{moneyHeld(x) ? orderNo(x.id) : `${orderNo(x.id)} · packed ${clock(x.pickingDoneAt ?? n)} · ${x.lines.filter((l) => !l.dropped).length} ${plural(x.lines.filter((l) => !l.dropped).length, 'line')}`}</span></span>
           {moneyHeld(x) && <NotPaid />}
           {dim ? <span role="link" aria-disabled="true" class="gt-code dim"><span>{isAgent(x) ? 'Code' : 'Open'}</span></span>
             : <Tap on={() => (isAgent(x) ? nav.push('out/gate-code', { id: x.id }) : nav.push('out/gate', { id: x.id }))} class="gt-code">

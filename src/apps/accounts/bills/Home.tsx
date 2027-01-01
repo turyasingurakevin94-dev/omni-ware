@@ -77,7 +77,7 @@ function Page(p: { b: AccountsBooks }): JSX.Element {
         {!t.due.length && !paid && <Clear icon="check" title="Nothing to pay today" sub={t.next ? `Next: ${dayLabel(t.next.day)} · ${fig(t.next.total)}` : undefined} />}
         {!t.due.length && <div class="ow-a-bills-h next"><span>{paid && next}</span><NewBill /></div>}
         <div class="ow-a-bills-halves">
-          {t.later.length > 0 && <Half icon="calendar" title={`Later · ${t.later.length}`} when={daySpan(t.later)} value={t.later.reduce((s, x) => s + x.amount, 0)} on={() => nav.push('bills/later')} />}
+          {t.later.length > 0 && <Half icon="calendar" title="Later" when={daySpan(t.later)} value={t.later.reduce((s, x) => s + x.amount, 0)} on={() => nav.push('bills/later')} />}
           <Half icon="customers" title="Wages" when={wm.due ? (wm.paid ? 'Paid' : dayNo(wm.due)) : ''} value={wm.paid ? wm.total : wm.left} on={() => nav.push('bills/wages')} />
         </div>
       </div>

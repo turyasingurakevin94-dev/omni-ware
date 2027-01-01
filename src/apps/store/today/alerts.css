@@ -16,10 +16,6 @@
 .st-al .st-al-t + .st-al-now { margin-left: -8px; }
 .st-al-t.wrap > span:first-child { white-space: normal; }
 .st-al-t .w { color: var(--warn-ink); }
-.st-ruthbars { display: flex; gap: 3px; }
-.st-ruthbars > span { width: 8px; height: 22px; border-radius: 999px; }
-.st-ruthbars > .y { background: var(--warn); }
-.st-ruthbars > .w { background: var(--info); opacity: .45; }
 .st-al-h { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 6px 4px 0; }
 .st-al-h h2 { margin: 0; font-size: 14px; font-weight: 700; }
 .st-al-h .mono { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
@@ -46,13 +42,6 @@
 .st-ruth-who .st-al-t > span:first-child { color: #FFFFFF; }
 .st-ruth-who .st-al-t > span.on { color: var(--on-navy); }
 .st-ruth-call { width: 44px; height: 44px; flex: none; border-radius: 999px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; }
-.st-ruth-bar { display: flex; gap: 3px; height: 8px; }
-.st-ruth-bar > span { flex: 1; border-radius: 3px; }
-.st-ruth-bar > span:first-child { border-radius: 999px 3px 3px 999px; }
-.st-ruth-bar > span:last-child { border-radius: 3px 999px 999px 3px; }
-.st-ruth-bar > .y { background: var(--amber-on-navy); }
-.st-ruth-bar > .w { background: #9DB7E0; }
-.st-ruth-bar > .a { background: var(--mint); }
 .st-ruth-leg { display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: var(--on-navy); }
 .st-ruth-leg > span { display: flex; align-items: center; gap: 5px; }
 .st-ruth-leg > span > span { width: 8px; height: 8px; border-radius: 999px; }

@@ -123,8 +123,9 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     compact,
     tag: { tone: 'blue', icon: row.icon, text: row.title },
     ring: { tone: 'none', fill: 0, face: o ? orderFace(o, b) : personFace(b.me) },
-    name: o ? shortName(o) : row.title, big: row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
+    name: o ? shortName(o) : row.title, big: j.kind === 'return' && j.ret ? j.ret.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + ') : row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
     tiles: [], foot: j.kind === 'gate' ? { label: 'Waits', value: 'At the gate' }
+      : j.kind === 'return' && j.ret ? { label: 'Why', value: j.ret.reason || 'Not said' }
       : j.kind === 'back' && o && o.comingBack ? { label: 'Not delivered', value: o.comingBack.why }
       : j.kind === 'door' && o ? { label: 'Goes to', value: (o.deliverTo || '').split(',')[0].trim() || o.client.name } : { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
   };
@@ -138,7 +139,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
   switch (j.kind) {
     case 'return': {
       const r = j.ret, who = o ? shortName(o) : '', q = r ? r.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + ') : '';
-      return { icon: 'return', tone: 'info', title: `Coming back · ${orderNo(j.orderId as number)}`, sub: [j.at ? clock(j.at) : '', q, who].filter(Boolean).join(' · '), act: 'Gate',
+      return { icon: 'return', tone: 'info', title: `Coming back · ${orderNo(j.orderId as number)}`, sub: [j.at ? clock(j.at) : '', q, who].filter(Boolean).join(' · '), act: 'Check',
         label: `Return from ${who}, ${orderNo(j.orderId as number)}, ${r ? r.lines.map((l) => `${l.qty} ${(r.reason || '').split(' ')[0].toLowerCase()} ${unitsOf(l.qty, l.unit)}`).join(', ') : ''}, back about ${j.at ? clock(j.at) : ''}` };
     }
     case 'coming': case 'checkin': case 'delivery': {
