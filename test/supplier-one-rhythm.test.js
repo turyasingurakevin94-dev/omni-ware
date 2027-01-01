@@ -56,6 +56,13 @@ const ROOT = path.join(__dirname, '..');
   check(await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'nothing is wider than 360 px');
   await p.close();
 
+  /* what was sold today: quiet rows, no big rings (Kevin, 1 Jan 2027) */
+  p = await open('clear'); await tab(p, 0);
+  const row = p.locator('.ow-u-today-done').first();
+  check(await row.count() === 1 && await row.evaluate((e) => e.offsetHeight <= 72 && !e.querySelector('circle[stroke-width]') && !/of \d/.test(e.querySelector('.w').innerText) === (e.querySelector('small.short') === null)), 'a sale is one short row; the count says "of" only when some did not come', await row.innerText());
+  check(/Paid · Cash/.test(await row.innerText()), 'the row says how it was paid');
+  await p.close();
+
   /* an item asked for: its price says its size and what it is for (0207) */
   p = await open('item');
   const top = () => p.locator('main').last().innerText().then((x) => x.replace(/\s+/g, ' '));

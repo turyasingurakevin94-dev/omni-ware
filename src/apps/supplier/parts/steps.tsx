@@ -6,7 +6,6 @@
  *   <Steps done={1} now={1} chain={[['Sent', 'send'], ['With Moses', <Face … />], ['Price saved', 'check']]} />
  *   <Chain><Steps … /><MoneyLine … /></Chain>                            its white card, the words close to the edges
  *   <MoneyLine words="Denis pays cash" when="when collected" />
- *   <StepsDone first={['Yes', '09:17']} last={['Checked in', '14:55']} />   the whole track folded to one line
  */
 import type { ComponentChildren, JSX } from 'preact';
 import type { Pickup } from '../../../core/supplier/types.ts';
@@ -49,12 +48,4 @@ export function Steps(p: { done: number; now?: number | null; times?: string[]; 
 export const Chain = (p: { children: ComponentChildren }): JSX.Element => <section class="su-card su-chain">{p.children}</section>;
 export function MoneyLine(p: { words: string; when: string; dark?: boolean }): JSX.Element {
   return <div class={cx('su-moneyline', p.dark && 'dark')}><Mark name="cash" size={20} stroke={2.2} /><b>{p.words}</b><span>{p.when}</span></div>;
-}
-export function StepsDone(p: { first: [string, string]; last: [string, string]; count?: number }): JSX.Element {
-  return (
-    <div class="su-stepsdone">
-      <div aria-hidden="true">{Array.from({ length: p.count || 5 }, (_x, i) => [i > 0 && <i key={`l${i}`} />, <span key={i}><Mark name="check" size={14} stroke={3} /></span>])}</div>
-      <p>{[p.first, p.last].map(([w, t]) => <span key={w}><b>{w}</b><small class="mono">{t}</small></span>)}</p>
-    </div>
-  );
 }

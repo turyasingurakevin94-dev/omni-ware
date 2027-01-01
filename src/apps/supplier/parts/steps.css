@@ -14,7 +14,4 @@
 .su-moneyline { border-top: 1px solid var(--line); padding-top: 10px; display: flex; align-items: center; gap: 8px; } .su-moneyline svg { color: var(--good); }
 .su-moneyline b { flex: 1; font-size: 14px; font-weight: 700; white-space: nowrap; } .su-moneyline span { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 .su-moneyline.dark { border-color: rgba(255,255,255,.14); color: #FFFFFF; } .su-moneyline.dark svg { color: var(--mint); } .su-moneyline.dark span { color: var(--on-navy); }
-.su-stepsdone { display: flex; flex-direction: column; gap: 7px; } .su-stepsdone div { display: flex; align-items: center; gap: 5px; } .su-stepsdone i { flex: 1; height: 2px; border-radius: 2px; background: var(--good); }
-.su-stepsdone div span { width: 24px; height: 24px; flex: none; border-radius: 999px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
-.su-stepsdone p { margin: 0; display: flex; justify-content: space-between; } .su-stepsdone p span { display: inline-flex; gap: 6px; align-items: baseline; font-size: 12px; } .su-stepsdone b { font-weight: 700; color: var(--good); } .su-stepsdone small { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
 .su-chain { padding: 13px 4px 11px; } .su-chain .su-moneyline { margin: 11px 9px 0; }
