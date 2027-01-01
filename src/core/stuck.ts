@@ -29,3 +29,11 @@ export function stuckIn<O extends { stage: string; stageAt: Ms }>(live: O[], lim
     .map((x) => ({ ...x, over: x.mins - x.limit }))
     .sort((x, y) => x.o.stageAt - y.o.stageAt);
 }
+
+/** Whose job an order is now: the one named on it, else the first at work in the stage's roles, else the first of them (the Owner's Orders and the Manager's Watch, LINEUP Ma-30). */
+export function handOf<P extends { id: string; userId: string | null; role: string; off: boolean }>(named: string | null, roles: string[], people: P[]): P | null {
+  const p = named ? people.find((x) => x.id === named || x.userId === named) : null;
+  if (p) return p;
+  const first = people.filter((x) => roles.includes(x.role));
+  return first.find((x) => !x.off) || first[0] || null;
+}
