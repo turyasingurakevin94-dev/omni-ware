@@ -17,12 +17,13 @@ export interface Opens { id: string; params?: Params }
 const HOME: Opens = { id: 'today' };
 type To = (d: PushData, day: SupplierDay | null) => Opens;
 const pickup: To = (d, day) => (day && !day.pickup ? HOME : { id: 'today/pickup', params: d.answer === 'fewer' ? { typing: true } : {} });
+const ask: To = (_d, day) => (day && !day.ask ? HOME : { id: 'today/ask' });
 const bill = (id: string | undefined): Opens => (id ? { id: 'money/bill', params: { id: Number(id) } } : { id: 'money' });
 const paid = (id: string | undefined): Opens => (id ? { id: 'money/paid', params: { id } } : { id: 'money' });
 
 export const PUSHES: Record<string, To> = {
-  'supplier.ask': () => HOME,
-  'supplier.ask.changed': () => HOME,
+  'supplier.ask': ask,
+  'supplier.ask.changed': ask,
   'supplier.pickup': pickup,
   'supplier.collected': pickup,
   'supplier.checked_in': pickup,

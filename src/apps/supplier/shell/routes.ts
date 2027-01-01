@@ -18,8 +18,9 @@ export const ROUTES: Route[] = [
   r('signin/pin', 'signin', 'full', '', 'Today 2 (08:41) · states 2'),
 
   r('today', 'today', 'tab', '', 'Today 3 (09:06) · 7 (17:10) · states 3 · Not needed, Asked again, Not today, Goes back to you'),
-  r('today/ask', 'today', 'sheet', '{ item?, price?, have? }', 'Today 4 (09:16) · states 4 · Not all of it'),
-  r('today/pickup', 'today', 'sheet', '{ ready?, typing? }', 'Today 5 (11:50) · 6 (14:56) · states 5, 6 · Fewer, None ready, Corrected, Kept as it was'),
+  r('today/ask', 'today', 'sheet', '', 'Order page 1 · After yes'),
+  r('today/change', 'today', 'sheet', '{ item?, price?, have? }', 'Order page · Change or remove'),
+  r('today/pickup', 'today', 'sheet', '{ ready?, typing? }', 'Order page · After yes · Paid · Fewer, None ready, Corrected, Kept as it was'),
 
   r('prices', 'prices', 'tab', '', 'Prices 1 (09:21) · 4 (09:40) · states 1, 4 (Out) · One is Out'),
   r('prices/ask', 'prices', 'sheet', '{ priceId?, price? }', 'Prices 2 (09:22) · states 2'),

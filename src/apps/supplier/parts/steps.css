@@ -11,7 +11,4 @@
 .su-steps.dark .at, .su-steps.dark small { color: var(--on-navy); } .su-steps.dark .dot { border-color: #6C789A; }
 .su-steps.dark .done .dot { background: rgba(111,220,176,.18); color: var(--mint); } .su-steps.dark :is(.done, .held) b { color: #FFFFFF; } .su-steps.dark .on b { color: var(--mint); }
 .su-steps.dark .on .dot { background: var(--mint); color: var(--navy); box-shadow: 0 0 0 5px rgba(111,220,176,.22); } .su-steps.dark .held .dot { border-color: #FFFFFF; color: #FFFFFF; }
-.su-moneyline { border-top: 1px solid var(--line); padding-top: 10px; display: flex; align-items: center; gap: 8px; } .su-moneyline svg { color: var(--good); }
-.su-moneyline b { flex: 1; font-size: 14px; font-weight: 700; white-space: nowrap; } .su-moneyline span { font-size: 13px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.su-moneyline.dark { border-color: rgba(255,255,255,.14); color: #FFFFFF; } .su-moneyline.dark svg { color: var(--mint); } .su-moneyline.dark span { color: var(--on-navy); }
-.su-chain { padding: 13px 4px 11px; } .su-chain .su-moneyline { margin: 11px 9px 0; }
+.su-chain { padding: 13px 4px 11px; }
