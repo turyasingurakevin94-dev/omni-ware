@@ -27,7 +27,7 @@ const spec = fs.readFileSync(path.join(ROOT, 'docs/spec/04-screens-store-routes.
 const section2 = spec.slice(spec.indexOf('## 2. The routes'), spec.indexOf('## 3.'));
 const specIds = [...section2.matchAll(/^\| `([a-z/-]+)` \|/gm)].map((m) => m[1]);
 const ids = ROUTES.map((r) => r.id);
-t.check(specIds.length === 33 && ids.length === 33, `33 route ids in the spec and in routes.ts (spec ${specIds.length}, table ${ids.length})`);
+t.check(specIds.length === 34 && ids.length === 34, `34 route ids in the spec and in routes.ts (spec ${specIds.length}, table ${ids.length})`);
 t.check(specIds.every((id) => ids.includes(id)), `every spec id is in routes.ts${specIds.filter((id) => !ids.includes(id)).map((x) => ' · missing ' + x).join('')}`);
 t.check(new Set(ids).size === ids.length, 'one row per id');
 const boards = new Set(fs.readdirSync(path.join(ROOT, 'docs/canvas/store-agent/boards')).map((f) => (f.match(/^([A-Z]{2}\d{2})/) || [])[1]).filter(Boolean));

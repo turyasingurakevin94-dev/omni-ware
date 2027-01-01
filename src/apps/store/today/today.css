@@ -14,7 +14,7 @@
 .st-yfig.off .n, .st-yfig.off .w { color: var(--on-navy-2); }
 .st-ybarwrap { display: flex; flex-direction: column; gap: 9px; min-height: 44px; justify-content: center; }
 .st-ybar { display: flex; gap: 3px; height: 8px; }
-.st-ybar > span { flex: 1; border-radius: 3px; background: rgba(255,255,255,.12); }
+.st-ybar > span { flex: 1; min-width: 4px; border-radius: 3px; background: rgba(255,255,255,.12); }
 .st-ybar > span:first-child { border-radius: 999px 3px 3px 999px; }
 .st-ybar > span:last-child { border-radius: 3px 999px 999px 3px; }
 .st-ybar > span:only-child { border-radius: 999px; }
@@ -112,8 +112,23 @@
 /* Done today. */
 .st-donecard { background: #FFFFFF; border-radius: 18px; box-shadow: var(--sh-row); padding: 0 12px; display: flex; flex-direction: column; }
 .st-done { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.st-done-t { display: inline-flex; align-items: center; gap: 4px; }
+.st-done-all { margin: 0 -12px; padding: 0 14px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--tile); border-radius: 0 0 18px 18px; color: var(--navy); font-size: 14px; font-weight: 700; }
+.st-done-all:active { background: var(--tile); }
+.st-done-all .mono { font-weight: 600; }
 .st-done + .st-done { border-top: 1px solid var(--tile); }
 .st-sees { flex: none; display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 3px; border-radius: 999px; background: var(--tile); font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.st-sees.bare { padding-left: 10px; }
+
+/* Done today, all of it (today/done): the kinds on the navy head, then Afternoon and Morning. */
+.st-dk { display: grid; gap: 6px; }
+.st-dk > span { height: 58px; border-radius: 12px; background: rgba(255,255,255,.07); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.st-dk > span > span:first-child { display: flex; align-items: center; gap: 6px; color: var(--on-navy-3); }
+.st-dk b { font-size: 17px; font-weight: 600; color: #FFFFFF; }
+.st-dk > span > span:last-child { font-size: 11px; font-weight: 600; color: var(--on-navy); white-space: nowrap; }
+.st-donepage { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
+.st-donepart { display: flex; flex-direction: column; gap: 10px; }
+.st-donepage h2 { margin: 0; padding: 4px 4px 0; font-size: 15px; font-weight: 700; }
 
 /* Waiting to send (TD06). */
 .st-kept { display: flex; align-items: center; gap: 12px; min-height: 64px; }

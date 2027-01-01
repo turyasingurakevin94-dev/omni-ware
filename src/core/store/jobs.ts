@@ -192,3 +192,19 @@ export function doneToday(b: YardBooks, now: Ms): Done[] {
     .forEach((r) => out.push({ kind: 'returned', at: r.createdAt, orders: b.orders.filter((o) => o.id === r.orderId), status: r.status }));
   return out.sort((x, y) => y.at - x.at);
 }
+
+/** A row of Done today. An order packed and delivered (or handed over) the same day is one row, with both times. */
+export interface DoneRowOf extends Done { packedAt?: Ms }
+export function doneRows(done: Done[]): DoneRowOf[] {
+  const out = (d: Done): boolean => d.kind === 'delivered' || d.kind === 'handed-over';
+  const packed = new Map(done.filter((d) => d.kind === 'packed').map((d) => [d.orders[0].id, d.at] as const));
+  const gone = new Set(done.filter(out).map((d) => d.orders[0].id));
+  return done.filter((d) => !(d.kind === 'packed' && gone.has(d.orders[0].id)))
+    .map((d) => (out(d) && packed.has(d.orders[0].id) ? { ...d, packedAt: packed.get(d.orders[0].id) } : d));
+}
+
+/** How many of each kind, in the yard's order; they add up to the jobs done. Delivered holds the ones collected at the gate. */
+export function doneKinds(done: Done[]): { kind: DoneKind; n: number }[] {
+  const order: DoneKind[] = ['checked-in', 'packed', 'loaded', 'delivered', 'counted', 'reported', 'returned'];
+  return order.map((kind) => ({ kind, n: done.filter((d) => (d.kind === 'handed-over' ? 'delivered' : d.kind) === kind).length })).filter((k) => k.n > 0);
+}

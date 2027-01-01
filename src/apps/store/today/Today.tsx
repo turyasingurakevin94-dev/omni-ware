@@ -30,7 +30,8 @@ import { books, discard, flush, kept, me, notDone, now, online, session, updateR
 import { bellCount } from './alerts-model.ts';
 import { cardOf } from './cards.tsx';
 import { JobCard } from './JobCard.tsx';
-import { CompactHead, DoneRow, KeptRow, NeedRow, OnTheMove, UnpaidRow, YardHead } from './parts.tsx';
+import { DoneCard } from './Done.tsx';
+import { CompactHead, KeptRow, NeedRow, OnTheMove, UnpaidRow, YardHead } from './parts.tsx';
 import { FirstDay, NotLoaded, Passed, YardIsYours } from './states.tsx';
 import './today.css';
 
@@ -122,8 +123,8 @@ export function Today(): JSX.Element {
           <div class="st-group10">{waiting.map((o) => <UnpaidRow key={o.id} o={o} b={b} now={n} on={() => nav.push('out/load')} />)}</div>
         </>}
         {!waitingPass && done.length > 0 && <>
-          <SectionHead title="Done today" meta={`${done.length} · who sees it`} after />
-          <div class="st-donecard">{done.map((d, i) => <DoneRow key={i} d={d} b={b} />)}</div>
+          <SectionHead title="Done today" meta={String(done.length)} after />
+          <DoneCard done={done} b={b} />
         </>}
       </main>
     </>
