@@ -9,6 +9,7 @@
  *
  *   sellsByPack(it)        whether it may switch at all (it names a pack of more than one, and the pack is not a weight)
  *   shown(l)               how a line reads: 2 bundle × 105,000, or 3 pcs × 10,500
+ *   mixOf(l)               a count past a whole pack: 31 pcs of a bundle of 10 is 3 bdl + 1 pcs (agent.html packLineSubHTML)
  *   switchQty(q, per, to)  the count in the other unit, whole ones rounding up: 12 pcs → 2 bundles (20 pcs)
  */
 import type { Item, Line } from './types.ts';
@@ -39,6 +40,17 @@ export const perShown = (l: Pick<Line, 'qtyIn' | 'packQty' | 'packUnit'>): numbe
 export function shown(l: Pick<Line, 'qty' | 'unit' | 'packUnit' | 'packQty' | 'qtyIn' | 'price'>): { n: number; unit: string; each: number | null } {
   const per = perShown(l);
   return { n: Math.round((l.qty / per) * 100) / 100, unit: per > 1 ? l.packUnit : l.unit, each: l.price == null ? null : l.price * per };
+}
+
+/** A pack's short word, for a tag on a line (agent.html PACK_SHORT). */
+const SHORT: Record<string, string> = { carton: 'ctn', packet: 'pkt', bundle: 'bdl', dozen: 'doz', pack: 'pk' };
+
+/** A count of whole packs and some loose ("3 bdl + 1 pcs = 31"); null when it is whole packs, under one pack, or the item has no pack. */
+export function mixOf(l: Pick<Line, 'qty' | 'unit' | 'packUnit' | 'packQty'>): { packs: number; pack: string; loose: number; unit: string; all: number } | null {
+  const pu = (l.packUnit || '').trim().toLowerCase();
+  if (!(l.packQty > 1) || !pu || isLoose(pu) || pu === (l.unit || '').trim().toLowerCase()) return null;
+  const packs = Math.floor(l.qty / l.packQty + 1e-9), loose = Math.round((l.qty - packs * l.packQty) * 100) / 100;
+  return packs > 0 && loose > 0 ? { packs, pack: SHORT[pu] || pu, loose, unit: l.unit, all: l.qty } : null;
 }
 
 /**

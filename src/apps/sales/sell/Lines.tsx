@@ -26,7 +26,7 @@ import { openPrice, openPriceComing } from './sheets.tsx';
 import { lastPaid } from './insights.ts';
 import './lines.css';
 import { plural, sayItem, unitsOf } from '../../../core/names.ts';
-import { perShown, shown } from '../../../core/units.ts';
+import { mixOf, perShown, shown } from '../../../core/units.ts';
 import { UnitSwitch } from './LineUnit.tsx';
 
 /** What was asked of a line in other words than its own ("20 kg" of a carton-only item: SL15). */
@@ -55,7 +55,9 @@ export function openLine(id: number): void {
 
 
 function Sub(p: { l: Line; it?: Item }): JSX.Element {
-  const l = p.l, x = cur.value, rest = x ? restOf(x, l) : 0, s = shown(l);
+  const l = p.l, x = cur.value, rest = x ? restOf(x, l) : 0, s = shown(l), m = mixOf(l);
+  // Whole packs and some loose: as the Agent app's line says it (Kevin, 1 Jan 2027).
+  if (m && !rest) return <span class="mono sl-line-s sl-mix"><b>{fig(m.packs)} {m.pack}</b>+<b class="soft">{fig(m.loose)} {unitsOf(m.loose, m.unit).toLowerCase()}</b><span>{`= ${fig(m.all)}`}</span></span>;
   if (s.each == null) return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{unitsOf(s.n, s.unit)}</span>{' · '}<span class="ow-word">Order in</span></span>;
   return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{unitsOf(s.n, s.unit)}</span>{` × ${fig(s.each)}${rest > 0 ? ' ' : ''}`}{rest > 0 && <span class="ow-word">{`· ${rest} order in`}</span>}</span>;
 }
@@ -75,7 +77,7 @@ function Head(p: { l: Line; b: Books; chip?: JSX.Element }): JSX.Element {
   const l = p.l, it = itemOf(p.b, l.itemId, l.variantIdx);
   return (
     <>
-      <ItemSquare aisle={it ? it.aisle : ''} size={40} />
+      <ItemSquare aisle={it ? it.aisle : ''} photo={it?.image || undefined} size={40} />
       <span class="sl-line-t"><span class="sl-line-n">{l.name}</span><Sub l={l} it={it} /></span>
       {p.chip || (l.price == null ? <span class="sl-chip warn">{PRICE_COMING}</span>
         /* More than the shelf holds and no choice made yet: the closed row says so too (LINEUP A2-6). */
