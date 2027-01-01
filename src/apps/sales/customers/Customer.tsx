@@ -26,7 +26,7 @@ import { openBillCheck } from './BillCheck.tsx';
 import { AgeTrack, ApartHead, CustHead, PaidUp, SplitHead, first } from './cust-head.tsx';
 import { AsksCard, BillRow, BillsCard, BillsHead, OnTheMove, PaidBills, Rhythm, TodayPaid } from './cust-cards.tsx';
 import { billNo, owingOf } from '../../../core/owing.ts';
-import { liveOf, placeKind, rhythmOf, short, takeOf } from './data.ts';
+import { liveOf, placeKind, promiseOf, rhythmOf, short, takeOf } from './data.ts';
 import { markOpened } from './opened.ts';
 import { openPromise } from './Promise.tsx';
 import { sendStatement } from './statement.ts';
@@ -108,13 +108,15 @@ function Sheet(p: { b: Books; c: Customer; cb: ChatBooks | null }): JSX.Element 
       label={`Last order ${lastWords}, due ${dayLabel(r.due)}, ${late ? `${counted(late, 'day')} late` : r.toDue === 0 ? 'due today' : `due in ${counted(r.toDue, 'day')}`}`} labels={labels} />;
   })() : null;
 
+  // What they promised stays on their page: recorded, it showed only as a message that went (LINEUP D7-1).
+  const promised = promiseOf(b, c, today);
   return (
     <FullSheet onBack={() => nav.back()} backLabel="Back to Customers" pad={showMove ? '12px 16px 14px' : undefined} gap={showMove ? 8 : undefined}
       head={<CustHead c={c} sub={placeKind(c)} tone={r.tone} fill={r.fill} onClose={() => nav.back()}>{picture}</CustHead>}>
       {todays.length > 0 && <TodayPaid rows={todays} />}
       {m.owes > 0 && <ActBar icon={20} acts={[
         { tone: 'take', icon: 'cash', word: 'Take payment', sub: take.amount.toLocaleString('en-US'), on: () => pay() },
-        { tone: 'promise', icon: 'calendar', word: 'Promise', sub: 'by when', on: () => openPromise(c.id) },
+        { tone: 'promise', icon: 'calendar', word: promised ? 'Promised' : 'Promise', sub: promised ? dayLabel(promised.on) : 'by when', on: () => openPromise(c.id) },
         { tone: 'tell', icon: 'receipt', word: 'Statement', sub: 'on WhatsApp', on: () => { void sendStatement(b, c, p.cb).then((w) => toast.show(w)); } },
       ]} />}
       {m.apart > 0 && <AsksCard checker={esther} askedAt={ask ? `asked ${dayOf(ask.at) === today ? 'today' : dayLabel(ask.at)} ${clock(ask.at)} · you get a push` : 'you get a push'}

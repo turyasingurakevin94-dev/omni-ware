@@ -10,6 +10,7 @@ import { firstWord, orderNo, plural } from '../names.ts';
 import { limitChip, limitChoices, limitNeed, wouldOwe } from './credit.ts';
 import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
+import { isHeld, openPromise } from './money.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
 import type { Ask, AskKind, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
@@ -205,7 +206,8 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, sub: `${inStage(s.over)} over its limit · ${first(sp.name)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
   if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, sub: `${short(Math.abs(w.ahead), 2)} under the pace`, what: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });
-  const d = debtors(b, dayOf(now)).find((x) => !x.undated);
+  // Only a debt past the shop's hold day, with no promise still ahead: a nudge over a bill made this morning said nothing (LINEUP Ma-16).
+  const d = debtors(b, dayOf(now)).find((x) => !x.undated && isHeld(x.days, b.shop.holdDays) && !openPromise(x.c, dayOf(now)));
   const dp = d ? who(d.c.sellers[0]) : null;
   if (d && dp) out.push({ key: 'debtor', staff: dp, order: null, sub: `${d.days} ${plural(d.days, 'day')} owing · ${first(dp.name)}`, what: d.c.name, label: `Nudge ${first(dp.name)}: ${d.c.name} owes ${money(d.c.owes)}, oldest bill ${d.days} days` });
   return out;
