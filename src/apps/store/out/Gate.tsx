@@ -12,7 +12,7 @@ import { useState } from 'preact/hooks';
 import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
 import { aisleLetter, aisleOf } from '../../../core/store/door.ts';
 import { atTheGate, collectedToday, collector, comingToTheGate, isAgent } from '../../../core/store/gate.ts';
-import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
+import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
 import { counts, moneyHeld, goWord } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
 import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
@@ -42,15 +42,17 @@ export function GatePic(p: { since: number; held?: boolean }): JSX.Element {
   );
 }
 
-/** One line to read out: the item, "2 pc · 1 line, read it out", its aisle letter. */
-export function GateLine(p: { b: YardBooks; o: YardOrder; i: number; tail: string; pill?: JSX.Element | null }): JSX.Element {
-  const l = p.o.lines.filter((x) => !x.dropped)[p.i];
-  const letter = aisleLetter(p.b, l.key);
+/** What is handed over: nothing for a line called off or packed at 0. */
+export const goesOut = (o: YardOrder): YardLine[] => o.lines.filter((l) => !l.dropped && (l.pickedQty ?? l.qty) > 0);
+
+/** One line to hand over: the item, how many, its aisle letter. */
+export function GateLine(p: { b: YardBooks; l: YardLine }): JSX.Element {
+  const l = p.l, letter = aisleLetter(p.b, l.key), n = l.pickedQty ?? l.qty;
   return (
     <div class="gt-line">
       <ItemSquare aisle={aisleOf(p.b, l.key) || 'Tools'} size={34} radius={9} icon={20} />
-      <span class="gt-line-t"><span>{l.name}</span><span class="mono">{l.pickedQty ?? l.qty} <span class="rn-u">{`${unitsOf(l.pickedQty ?? l.qty, l.unit)} · ${p.tail}`}</span></span></span>
-      {p.pill !== undefined ? p.pill : letter && <SoftPill tone="info">{letter}</SoftPill>}
+      <span class="gt-line-t"><span>{l.name}</span><span class="mono">{n} <span class="rn-u">{unitsOf(n, l.unit)}</span></span></span>
+      {letter && <SoftPill tone="info">{letter}</SoftPill>}
     </div>
   );
 }
@@ -161,7 +163,7 @@ export function Gate(p: { params: Params }): JSX.Element {
                 {held ? <NotPaid /> : kept ? <SoftPill tone="warn" icon={<Icon name="clock" size={12} stroke={2.4} />}>Not sent yet</SoftPill>
                   : <SoftPill tone="good" icon={<Icon name="check" size={12} stroke={2.6} />}>{paidBy && o.paidAt != null ? `Paid · ${firstWord(paidBy.name)} ${clock(o.paidAt)}` : goWord(o)}</SoftPill>}
               </div>
-              <div class="gt-lines">{o.lines.filter((l) => !l.dropped).map((_, i, all) => <GateLine key={i} b={b} o={o} i={i} tail={held ? 'leaves when paid' : `${all.length} ${plural(all.length, 'line')}, read it out`} />)}</div>
+              <div class="gt-lines">{goesOut(o).map((l) => <GateLine key={l.idx} b={b} l={l} />)}</div>
               {!held && <label class={cx('gt-field', dim && 'dim')}>
                 <span class="gt-field-k">Who collects · from the order</span>
                 <span class="gt-field-v">

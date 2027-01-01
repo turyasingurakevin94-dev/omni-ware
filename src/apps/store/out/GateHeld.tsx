@@ -17,8 +17,8 @@ import { toast } from '../../../ui/toast.tsx';
 import { Track } from '../../../ui/Track.tsx';
 import { backTo, nav } from '../shell/nav.ts';
 import { act, now } from '../shell/store.ts';
-import { GateLine, GatePic } from './Gate.tsx';
-import { manager, NotPaid, seller, SheetDock } from './parts.tsx';
+import { GateLine, goesOut, GatePic } from './Gate.tsx';
+import { manager, seller, SheetDock } from './parts.tsx';
 
 const tel = (p: string) => 'tel:+256' + p.replace(/[^0-9]/g, '').replace(/^0/, '').replace(/^256/, '');
 
@@ -74,7 +74,7 @@ export function NotPaidGate(p: { b: YardBooks; o: YardOrder }): JSX.Element {
       <div class="gt-card">
         <GatePic since={o.stageEnteredAt ?? n} held />
         <div class="gt-body held">
-          {o.lines.filter((l) => !l.dropped).map((_, i) => <GateLine key={i} b={b} o={o} i={i} tail="leaves when paid" pill={<NotPaid />} />)}
+          {goesOut(o).map((l) => <GateLine key={l.idx} b={b} l={l} />)}
         </div>
       </div>
       <Told b={b} o={o} />
