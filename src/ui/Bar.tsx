@@ -3,7 +3,7 @@
  * part, its width the part's share) and a meter (a fill on a track).
  *
  *   <SplitBar label="165,000 to collect, 125,000 being checked" h={10}
- *     parts={[{ value: 165000, color: '#F5B26B' }, { value: 125000, color: 'hatch' }]} />   S06, P03 owed bar, P03b stages
+ *     parts={[{ value: 165000, color: '#F5B26B' }, { value: 125000, color: 'hatch' }]} />   S06, P03 owed bar
  *   <Meter pct={50} fill="#1A5A8A" />                     P13's "7/14", S04's load bar, P22's way back to Today
  */
 import type { JSX } from 'preact';

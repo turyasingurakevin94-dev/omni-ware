@@ -16,7 +16,6 @@ import { Keypad, Outcome, PriceField, PriceLadder } from '../Keypad.tsx';
 import { MoneySplit } from '../MoneySplit.tsx';
 import { NavyCard } from '../NavyCard.tsx';
 import { Callout } from '../Notice.tsx';
-import { StageBar } from '../PageHead.tsx';
 import { AmountField, MethodPicker, TheyGave } from '../PayMethod.tsx';
 import { PersonPicker } from '../PersonPicker.tsx';
 import { ChipRow, FilterChip } from '../Pill.tsx';
@@ -98,8 +97,7 @@ export function Main2Board(): JSX.Element {
           <Part k="S07 · Something wrong" meta={'opened by "Fix it" on an order'}>
             <div class="g-stack"><ReasonCard kind="return" on={nop} /><ReasonCard kind="void" on={nop} /><ReasonCard kind="payment" on={nop} /></div>
           </Part>
-          <Part k="S05 · Orders by stage" meta="the bar is the filter's key">
-            <NavyCard ground="head"><StageBar counts={{ checking: 3, buying: 2, packing: 4, road: 3, delivered: 8 }} /></NavyCard>
+          <Part k="S05 · Orders by stage" meta="the chips count and filter">
             <ChipRow label="Show" wrap>
               <FilterChip count={20} onClick={nop}>All</FilterChip>
               <FilterChip on dot={STAGE_DOT.checking} count={3} onClick={nop}>Checking</FilterChip>

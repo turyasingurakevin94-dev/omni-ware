@@ -27,7 +27,7 @@ Every part on the canvas's two parts boards (`docs/canvas/sales-agent/boards/Mai
 |---|---|---|---|
 | P01 | — | Ground and gutters are the screen's own `<main>`: `padding: 18px 16px 100px; gap: 10px` (12 on the order, 16 between list groups). | |
 | P02 | `Hero.tsx` | `Hero` greeting, date, `status` live/updating, `savedAt`, `me`, `onMe`, `month`, `sold`, `onSold`, `goal` `{pct, movePct, target, daysLeft}` · `{hit, over}` · `null`, `manager`, `onGoal`, `doors[]` `{tone, icon, value, label, on}`; the Store's `bell` `{count, label, on}` and `children` (no `month`: no Sold block) | `<Hero greeting="Good morning, Grace" date="Sat 17 Oct" me={me} onMe={…} month="October" sold={12480000} onSold={…} goal={{ pct: 36, movePct: 9, target: '35M', daysLeft: 14 }} onGoal={…} doors={…} />` |
-| P03 | `PageHead.tsx` | `PageHead` title, count, `actions[]` `{icon, label, on, white}`, `search` (SearchProps), children = the picture. Pictures: `HeadStat` amount, word, label, pill, `bar` `{parts, legend, label}` (P03a + the owed bar); `StageBar` counts (P03b); `WeekStrip` days `{name, count, faces, kind, selected, on}`, title, hint (P03c); `STAGE_BAR` | `<PageHead title="Customers" count={38} actions={…} search={…}><HeadStat amount={1910000} word="owed" pill="4 owe" /></PageHead>` |
+| P03 | `PageHead.tsx` | `PageHead` title, count, `actions[]` `{icon, label, on, white}`, `search` (SearchProps), children = the picture. Pictures: `HeadStat` amount, word, label, pill, `bar` `{parts, legend, label}` (P03a + the owed bar); `WeekStrip` days `{name, count, faces, kind, selected, on}`, title, hint (P03c) | `<PageHead title="Customers" count={38} actions={…} search={…}><HeadStat amount={1910000} word="owed" pill="4 owe" /></PageHead>` |
 | P04 | `FullSheet.tsx` | `FullSheet` onBack, backLabel, head, pad, gap, ground, foot, inline (the 40 px strip = back; pull down = back). `SheetHead` face, name, sub, subMono, onName, phone, callLabel, onClose, chips, `pad="chat"`, children = picture. `HeadChip` on, label (S01's glass chips) | `<FullSheet onBack={nav.back} backLabel="Back to Orders" head={<SheetHead … />}>…</FullSheet>` |
 | P05 | `TopBar.tsx` | `TopBar` onClose, who, baskets[], search, onAisles. `WhoPill` on, face, name, sub, dot, isNew, empty. `BasketChip` face, count, label, on | `<TopBar onClose={…} who={<WhoPill on={pick} />} search={{ placeholder: 'Add an item', label: 'Add an item: type its name', onMic: … }} onAisles={…} />` |
 | P05/P03 | `Search.tsx` | `Search` tone light/navy, placeholder, label, value, onInput, onEnter, onMic (focus: navy outline, clear replaces mic) | `<Search tone="navy" placeholder="Name, phone or place" label="Find a customer" value={q} onInput={setQ} />` |
@@ -69,7 +69,7 @@ Every part on the canvas's two parts boards (`docs/canvas/sales-agent/boards/Mai
 | S02 | `PayMethod.tsx` | `MethodPicker` value, onChange, navy. `AmountField` who, value, options[] `{word, amount, on}`, chosen, onOther. `TheyGave` notes, value (number or 'exact'), onPick, change, onKeep | `<MethodPicker value="cash" onChange={setM} />` |
 | S03 | `Keypad.tsx` | `PriceLadder` pct, shop, label, shopWord, shopPct. `ladderPct(price, cost, shop)`. `PriceField` label, value, diff. `Outcome` words, was, now. `Keypad` value (digits), onChange, max | in a `LightSheet`, with `Callout` and a ghost/navy `Button` pair (`h={52} fs={15}`) |
 | S04 | `PersonPicker.tsx` | `PersonPicker` people[] `{id, face, name, line, load, heavy, presence, self}`, value, onChange, name | then a note field and `<Button h={52} icon="hand-over">Give to Brian</Button>` |
-| S05 | `PageHead.tsx` + `Pill.tsx` | `StageBar` in the Orders head; `ChipRow` of `FilterChip`s with `dot={STAGE_DOT[stage]}` | |
+| S05 | `PageHead.tsx` + `Pill.tsx` | `ChipRow` of `FilterChip`s with `dot={STAGE_DOT[stage]}` | |
 | S06 | `MoneySplit.tsx` | `MoneySplit` owes, collect, checked, checker `{face, name}`, onCollect, onChecked (on navy: a head or `NavyCard`) | |
 | — | `NavyCard.tsx` | `NavyCard` ground flat/head/dark: a navy card on light for a navy picture | `<NavyCard><MoneySplit … /></NavyCard>` |
 | S07 | `ReasonCard.tsx` | `ReasonCard` kind return/void/payment, title, sub, on, off | `<ReasonCard kind="void" off="Delivered · use a return" />` |
@@ -80,7 +80,7 @@ Every part on the canvas's two parts boards (`docs/canvas/sales-agent/boards/Mai
 
 ## What the tab builders must know
 
-- **Layout is the screen's.** Parts have no outer margins; the screen's `<main>` sets gutter and gap (P01). A part that sits on navy (Track, MoneySplit, StageBar, HeadStat) goes inside a head or a `NavyCard`.
+- **Layout is the screen's.** Parts have no outer margins; the screen's `<main>` sets gutter and gap (P01). A part that sits on navy (Track, MoneySplit, HeadStat) goes inside a head or a `NavyCard`.
 - **Words and numbers come in as props; money as numbers.** `fig()` writes them (`1,810,000`, `short` → `1.8M`, a true minus). A string is drawn as given. Build a sentence that mixes values into one string (`` `${n} checking` ``), not `{n} checking`: separate text nodes shape differently from the board.
 - **Names, not roles**: parts with a default person ("Ruth decides", "Esther checks it") take the name as a prop; pass the shop's real people.
 - **Every control has a name**: icon-only parts take a `label`; pass one that says what and whom ("Call Kato Construction").

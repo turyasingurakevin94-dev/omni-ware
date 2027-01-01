@@ -22,10 +22,6 @@
 .ow-hstat-legend > span { display: flex; align-items: center; gap: 5px; }
 .ow-hstat-legend > span > span { width: 8px; height: 8px; border-radius: 999px; }
 .ow-hstat-legend b { font-weight: 600; color: #FFFFFF; }
-.ow-stagebar { display: flex; flex-direction: column; gap: 8px; }
-.ow-stagebar-l { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; color: var(--on-navy); }
-.ow-stagebar-l .amber { color: var(--amber-on-navy); }
-.ow-stagebar-l .mint { color: var(--mint); }
 .ow-week { display: flex; flex-direction: column; gap: 8px; }
 .ow-week-h { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--on-navy); }
 .ow-week-h > span:first-child { display: flex; align-items: center; gap: 6px; }
