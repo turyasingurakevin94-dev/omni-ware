@@ -33,7 +33,7 @@
 .ow-thead-t.small > span + span { display: flex; align-items: center; gap: 5px; font-size: 12px; }
 /* A short sheet hugs what is in it, over the page it came from (an app's shell draws that page in .ow-under). */
 .ow-view, .ow-hug { display: contents; }
-.ow-under { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.ow-under { position: fixed; inset: var(--app-top) 0 0; overflow: hidden; pointer-events: none; }
 .ow-hug .ow-full { background: var(--scrim); }
 .ow-hug .ow-full-back { height: auto; bottom: 0; z-index: 0; }
 .ow-hug .ow-full-sheet { top: auto; max-height: calc(100% - 40px); z-index: 1; }
