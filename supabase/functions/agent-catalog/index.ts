@@ -204,6 +204,101 @@ function effectiveTiers(row: any): { minQty: number; price: number }[] {
   return synthesized;
 }
 
+/* THE SHELF IS PRICED AS THE SHOP PRICES IT (Kevin, 1 Jan 2027: "the agents
+   order should take from the shelf first and the shops markups apply to the
+   agents as well. The only difference is that the agents get an agent
+   discount"). A line our own stock covers starts from the shop's price for
+   a shelf line -- what that stock cost us, marked up by the shelf's own
+   rule, else the item's, else the shop's; the same steps as
+   src/core/price.ts shopPrice and 0119 ow_markup_rule -- and the agent's
+   share of that margin then comes off it, never below cost. Kept word for
+   word the same in agent-catalog (what is SHOWN) and agent-submit-order
+   (what is CHARGED); test/agent-shelf-price.test.js fails if they differ. */
+function stockMarkupRule(product: any, variantIdx: number | null, kind: MarkupKind, dflt: any = null): MarkupRule {
+  const K = kind === "wholesale" ? "Wholesale" : "Retail";
+  const v = variantIdx != null && Array.isArray(product.variants) ? product.variants[variantIdx] : null;
+  const vVal = v ? Number(v["stock" + K + "MarkupValue"]) || 0 : 0;
+  if (vVal > 0) return { type: v["stock" + K + "MarkupType"] === "fixed" ? "fixed" : "percent", value: vVal };
+  const pVal = Number(product["stock_" + kind + "_markup_value"]) || 0;
+  if (pVal > 0) return { type: product["stock_" + kind + "_markup_type"] === "fixed" ? "fixed" : "percent", value: pVal };
+  return effectiveMarkupRule(product, variantIdx, kind, dflt);
+}
+function shelfFloorPrice(product: any, priceRow: any, qty: number, shelfCost: number, discountWholesalePct: number, discountRetailPct: number, dflt: any = null) {
+  if (!priceRow || !(shelfCost > 0)) return null;
+  const packQty = Number(priceRow.pack_qty) || 0;
+  const variantIdx = priceRow.variant_idx == null || priceRow.variant_idx === "" ? null : Number(priceRow.variant_idx);
+  const natural: MarkupKind = packQty > 0 && qty >= packQty ? "wholesale" : "retail";
+  const other: MarkupKind = natural === "wholesale" ? "retail" : "wholesale";
+  // A shelf line has no supplier's row to say which side it was bought on,
+  // so a shop with one markup only still has a price (sellSideFor).
+  const tier: MarkupKind = !stockMarkupRule(product, variantIdx, natural, dflt) && stockMarkupRule(product, variantIdx, other, dflt) ? other : natural;
+  const rule = stockMarkupRule(product, variantIdx, tier, dflt);
+  // A carton's markup in shillings and no carton size is no price (0200).
+  if (rule && rule.type === "fixed" && tier === "wholesale" && !(packQty > 0)) return null;
+  const marked = !rule ? shelfCost
+    : rule.type === "fixed" ? shelfCost + (tier === "wholesale" && packQty > 0 ? rule.value / packQty : rule.value)
+    : shelfCost * (1 + rule.value / 100);
+  const ourPrice = Math.round(marked);
+  const discountPct = Math.min(100, Math.max(0, Number(tier === "wholesale" ? discountWholesalePct : discountRetailPct) || 0));
+  const floorPrice = Math.max(shelfCost, Math.round(shelfCost + (ourPrice - shelfCost) * (1 - discountPct / 100)));
+  return { tier, floorPrice, ourPrice, cost: shelfCost, unit: priceRow.unit || "", packUnit: priceRow.pack_unit || "", packQty };
+}
+// The shelf's unit, and a line's quantity restated in it; null when it cannot be.
+function unitKey(u: any): string { return String(u || "").trim().toLowerCase(); }
+function shelfQtyOf(rows: any[], qty: number, unit: any): number | null {
+  const packs = (r: any) => Number(r.pack_qty) > 0 && !!r.pack_unit && unitKey(r.pack_unit) !== unitKey(r.unit);
+  const packed = rows.filter((r: any) => !r.out_of_stock).find(packs) || rows.find(packs) || null;
+  const shelfUnit = String((packed ? packed.unit : (rows.find((r: any) => r.unit) || {}).unit) || "");
+  const said = unitKey(unit);
+  if (!said || !shelfUnit || said === unitKey(shelfUnit)) return qty;
+  if (packed && said === unitKey(packed.pack_unit)) return qty * Number(packed.pack_qty);
+  return null;
+}
+/* What the shelf holds, what its oldest stock cost, and what open (not yet
+   billed) orders already have from it. `skip` is the order being replaced. */
+async function shelfBook(admin: any, shopId: string, keys: string[] | null, skip: any = null) {
+  const stockQ = admin.from("stock").select("key, qty").eq("shop_id", shopId);
+  const lotsQ = admin.from("stock_lots").select("id, key, qty, cost").eq("shop_id", shopId);
+  const [stockR, lotsR, openR] = await Promise.all([
+    keys ? stockQ.in("key", keys) : stockQ,
+    (keys ? lotsQ.in("key", keys) : lotsQ).order("id"),
+    admin.from("saved_quotes").select("id, items:payload->items").eq("shop_id", shopId).eq("invoiced", false).eq("voided", false),
+  ]);
+  if (stockR.error || lotsR.error || openR.error) return null;
+  const have = new Map<string, number>((stockR.data || []).map((r: any) => [String(r.key), Number(r.qty) || 0]));
+  const lot = new Map<string, number>();
+  for (const l of lotsR.data || []) {
+    if (!lot.has(l.key) && Number(l.qty) > 0 && Number(l.cost) > 0) lot.set(l.key, Number(l.cost));
+  }
+  const open = ((openR.data || []) as any[]).filter((o) => !(skip != null && o.id === skip));
+  return { have, lot, spoken: new Map<string, number>(), open };
+}
+/* The price of `qty` of one item: off the shelf when the shelf can cover
+   all of it, else from the cheapest supplier. `spoken` is filled on first
+   use for a key, from the open orders, in the shelf's unit. */
+function pricedLine(book: any, product: any, rows: any[], best: any, qty: number, discountWholesalePct: number, discountRetailPct: number, dflt: any = null): any {
+  const supplier = () => computeFloorPrice(product, best, qty, discountWholesalePct, discountRetailPct, dflt);
+  if (!book || !best) return { priced: supplier(), fromShelf: false, need: null, lot: null };
+  const variantIdx = best.variant_idx == null || best.variant_idx === "" ? null : Number(best.variant_idx);
+  const sk = stockKeyOf(product.id, variantIdx);
+  if (!book.have.has(sk)) return { priced: supplier(), fromShelf: false, need: null, lot: null };
+  if (!book.spoken.has(sk)) {
+    let n = 0;
+    for (const o of book.open) for (const x of (Array.isArray(o.items) ? o.items : [])) {
+      if (!x || x.supplierId !== "__stock__" || stockKeyOf(x.productId, x.variantIdx == null ? null : x.variantIdx) !== sk) continue;
+      const s = shelfQtyOf(rows, Number(x.qty) || 0, x.unit);
+      n += s == null ? Number(x.qty) || 0 : s;
+    }
+    book.spoken.set(sk, n);
+  }
+  const need = shelfQtyOf(rows, qty, best.unit);
+  const free = book.have.get(sk) - book.spoken.get(sk);
+  if (!(need != null && need > 0 && free >= need)) return { priced: supplier(), fromShelf: false, need, lot: null };
+  const lot = book.lot.get(sk) ?? null;
+  const shelfCost = lot != null ? Math.round(lot * need / qty * 100) / 100 : 0;
+  return { priced: shelfFloorPrice(product, best, qty, shelfCost, discountWholesalePct, discountRetailPct, dflt) || supplier(), fromShelf: true, need, lot, free };
+}
+
 // Every quantity breakpoint this price row has, each resolved into the
 // same agent-facing floor price computeFloorPrice() would return for a
 // real order placed at exactly that quantity -- markup and discount
@@ -211,7 +306,7 @@ function effectiveTiers(row: any): { minQty: number; price: number }[] {
 // price curve at once (so an agent can see what a bigger order would
 // cost before typing it) without exposing anything beyond what a single
 // "price" call already exposes for one quantity at a time.
-function buildFloorPriceLadder(product: any, priceRow: any, discountWholesalePct: number, discountRetailPct: number, dflt: any = null) {
+function buildFloorPriceLadder(product: any, priceRow: any, discountWholesalePct: number, discountRetailPct: number, dflt: any = null, book: any = null, rows: any[] = []) {
   // qty 1 is always a rung, even when no tier starts there.
   //
   // A row whose breakpoints begin above 1 (say tiers at 10 and 50) charges
@@ -232,11 +327,15 @@ function buildFloorPriceLadder(product: any, priceRow: any, discountWholesalePct
   // tierForQty() always finds a real match and its fallback stops being
   // reachable. Deduped, so rows whose tiers already start at 1 (every row
   // that goes through effectiveTiers()' legacy synthesis) are unchanged.
+  // One more rung where the shelf runs out: up to there the line is our
+  // own stock at the shop's shelf price, past it the supplier's price.
+  const one = pricedLine(book, product, rows, priceRow, 1, discountWholesalePct, discountRetailPct, dflt);
+  const past = one.fromShelf && one.need > 0 ? Math.floor(one.free / one.need) + 1 : 0;
   const minQtys = Array.from(
-    new Set<number>([1, ...effectiveTiers(priceRow).map((t) => Number(t.minQty))]),
+    new Set<number>([1, past, ...effectiveTiers(priceRow).map((t) => Number(t.minQty))]),
   ).filter((q) => q > 0).sort((a, b) => a - b);
   return minQtys.map((minQty) => {
-    const resolved = computeFloorPrice(product, priceRow, minQty, discountWholesalePct, discountRetailPct, dflt);
+    const resolved = pricedLine(book, product, rows, priceRow, minQty, discountWholesalePct, discountRetailPct, dflt).priced;
     return resolved ? { minQty, unitPrice: resolved.floorPrice, tier: resolved.tier } : null;
   }).filter((x): x is { minQty: number; unitPrice: number; tier: MarkupKind } => x != null);
 }
@@ -371,14 +470,15 @@ Deno.serve(async (req) => {
         const best = pickBestPriceRow(priceRows || []);
         if (!best) return json({ ok: true, available: false });
         const { discountWholesalePct, discountRetailPct } = resolveDiscountPcts(product, presets);
-        const result = computeFloorPrice(product, best, Number(qty), discountWholesalePct, discountRetailPct, defaultMarkup);
+        const book = await shelfBook(admin, shopId, [stockKeyOf(productId, variantIdx == null ? null : Number(variantIdx))]);
+        const result = pricedLine(book, product, priceRows || [], best, Number(qty), discountWholesalePct, discountRetailPct, defaultMarkup).priced;
         if (!result) return json({ ok: true, available: false });
         const { cost, ...safeResult } = result; // cost never leaves this function
         // The full breakpoint ladder travels alongside the single resolved
         // price for the requested qty -- the app fetches this once when an
         // item's detail panel opens, then resolves every further qty/unit
         // change against it locally instead of calling this action again.
-        const tiers = buildFloorPriceLadder(product, best, discountWholesalePct, discountRetailPct, defaultMarkup);
+        const tiers = buildFloorPriceLadder(product, best, discountWholesalePct, discountRetailPct, defaultMarkup, book, priceRows || []);
         return json({ ok: true, available: true, ...safeResult, tiers });
       }
 
@@ -386,13 +486,14 @@ Deno.serve(async (req) => {
       // representative (qty=1, always retail-tier) floor price -- good
       // enough for browsing/Explore; the New Quote screen calls "price"
       // again live once a real quantity is entered.
-      const [{ data: products, error: productsErr }, { data: priceRows, error: priceErr }, namesRes, stockRes] = await Promise.all([
+      const [{ data: products, error: productsErr }, { data: priceRows, error: priceErr }, namesRes, stockRes, book] = await Promise.all([
         admin.from("products").select("*").eq("shop_id", shopId),
         admin.from("prices").select("*").eq("shop_id", shopId),
         // The words clients use for an item (0112). A shop that has not run
         // that migration gets an error here, read as "no names yet".
         admin.from("item_names").select("word, product_id, variant_idx").eq("shop_id", shopId),
         admin.from("stock").select("key, qty").eq("shop_id", shopId),
+        shelfBook(admin, shopId, null),
       ]);
       if (productsErr) return json({ error: productsErr.message, stage: "products_list" }, 500);
       if (priceErr) return json({ error: priceErr.message, stage: "prices_list" }, 500);
@@ -420,8 +521,9 @@ Deno.serve(async (req) => {
         const variantIdxs: (number | null)[] = variantCount > 0 ? p.variants.map((_: any, i: number) => i) : [null];
         return variantIdxs.map((variantIdx) => {
           const key = `${p.id}::${variantIdx == null ? "" : variantIdx}`;
-          const best = pickBestPriceRow(rowsByProduct.get(key) || []);
-          let priced = best ? computeFloorPrice(p, best, 1, discountWholesalePct, discountRetailPct, defaultMarkup) : null;
+          const itemRows = rowsByProduct.get(key) || [];
+          const best = pickBestPriceRow(itemRows);
+          let priced = best ? pricedLine(book, p, itemRows, best, 1, discountWholesalePct, discountRetailPct, defaultMarkup).priced : null;
           // A price entry with only a wholesale figure (no retail) fails
           // the qty=1 probe above and would otherwise vanish from Browse
           // entirely, even though it's a real, orderable item -- retry at
@@ -441,7 +543,7 @@ Deno.serve(async (req) => {
           // once, only for the one item an agent has actually opened).
           let bestTierMinQty: number | null = null, bestTierPrice: number | null = null;
           if (best) {
-            const ladder = buildFloorPriceLadder(p, best, discountWholesalePct, discountRetailPct, defaultMarkup);
+            const ladder = buildFloorPriceLadder(p, best, discountWholesalePct, discountRetailPct, defaultMarkup, book, itemRows);
             if (ladder.length > 1) {
               const cheapest = ladder.reduce((a, b) => (b.unitPrice < a.unitPrice ? b : a));
               if (priced && cheapest.unitPrice < priced.floorPrice) {

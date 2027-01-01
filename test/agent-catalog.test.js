@@ -53,11 +53,11 @@ const code = strip(src);
 
   let fns = null, err = null;
   try {
-    fns = compileScope(
-      ['effectiveMarkupRule', 'suggestedSellingPrice', 'tieredUnitPrice', 'computeFloorPrice', 'effectiveTiers', 'buildFloorPriceLadder']
-        .map(n => detype(extractFunction(src, n, 'agent-catalog'))),
-      {}, ['buildFloorPriceLadder', 'computeFloorPrice'], { typescript: true },
-    );
+    // esbuild takes the types off (as the build does): the shelf pricing uses forms stripTypes does not cover.
+    const js = require('esbuild').transformSync(
+      ['effectiveMarkupRule', 'suggestedSellingPrice', 'tieredUnitPrice', 'computeFloorPrice', 'effectiveTiers', 'stockKeyOf', 'stockMarkupRule', 'shelfFloorPrice', 'unitKey', 'shelfQtyOf', 'pricedLine', 'buildFloorPriceLadder']
+        .map(n => extractFunction(src, n, 'agent-catalog')).join('\n'), { loader: 'ts' }).code;
+    fns = new Function(js + '\nreturn { buildFloorPriceLadder, computeFloorPrice };')();
   } catch (e) { err = e; }
   t.check(!!fns, `the ladder builder compiles${err ? ` (${err.message})` : ''}`);
 
@@ -100,11 +100,12 @@ const code = strip(src);
      forgets it would quietly show the old cost-floor for ruleless items. */
   t.check(/const defaultMarkup = presets\.defaultMarkup \|\| null;/.test(code),
     'the default is derived where the presets land');
-  t.check(code.includes('computeFloorPrice(product, best, Number(qty), discountWholesalePct, discountRetailPct, defaultMarkup)')
-    && code.includes('computeFloorPrice(p, best, 1, discountWholesalePct, discountRetailPct, defaultMarkup)')
+  // Every call goes through pricedLine now (the shelf first, then the supplier: test/agent-shelf-price.test.js).
+  t.check(code.includes('pricedLine(book, product, priceRows || [], best, Number(qty), discountWholesalePct, discountRetailPct, defaultMarkup)')
+    && code.includes('pricedLine(book, p, itemRows, best, 1, discountWholesalePct, discountRetailPct, defaultMarkup)')
     && code.includes('computeFloorPrice(p, best, Number(best.pack_qty), discountWholesalePct, discountRetailPct, defaultMarkup)')
-    && code.includes('buildFloorPriceLadder(product, best, discountWholesalePct, discountRetailPct, defaultMarkup)')
-    && code.includes('buildFloorPriceLadder(p, best, discountWholesalePct, discountRetailPct, defaultMarkup)'),
+    && code.includes('buildFloorPriceLadder(product, best, discountWholesalePct, discountRetailPct, defaultMarkup, book, priceRows || [])')
+    && code.includes('buildFloorPriceLadder(p, best, discountWholesalePct, discountRetailPct, defaultMarkup, book, itemRows)'),
     'and threaded into every pricing call — price, both list probes, both ladders');
 }
 
