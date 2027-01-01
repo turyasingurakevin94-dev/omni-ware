@@ -1,4 +1,4 @@
--- 0222 · A supplier's offer can be cheaper for more.
+-- 0223 · A supplier's offer can be cheaper for more.
 --
 -- Kevin, 1 Jan 2027, of "variable pricing" on the Offer page: "i actually meant a cheaper price for buying more". A
 -- price said by a supplier (the say of 0207 and 0220, for one kind or for a size) may now carry
@@ -91,7 +91,7 @@ declare src text; was text := '''photo'', x.payload ->> ''photo'',';
 begin
   src := replace(pg_get_functiondef('supplier_day(uuid,text)'::regprocedure), E'\r', '');
   if position('''typed'' -> ''more''' in src) = 0 then
-    if position(was in src) = 0 then raise exception '0222: supplier_day is not as 0220 left it'; end if;
+    if position(was in src) = 0 then raise exception '0223: supplier_day is not as 0220 left it'; end if;
     execute replace(src, was, was || ' ''more'', x.payload -> ''typed'' -> ''more'',');
   end if;
 end $do$;

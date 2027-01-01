@@ -101,7 +101,7 @@ const eq = (got, want, msg) => { const a = JSON.stringify(got), b = JSON.stringi
     const hose = raw.products.find((p) => p.name === 'Garden hose');
     eq([hose.type, hose.image === PIC, hose.variants.map((v) => v.combo.Size), raw.prices.filter((r) => r.product_id === hose.id).map((r) => [String(r.variant_idx), Number(r.retail), r.unit]).sort(), b.said.length], ['variable', true, ['15 m', '30 m'], [['0', 25000, 'Roll'], ['1', 45000, 'Roll']], 0], 'listed: the photo, both sizes, each with its price');
 
-    // Cheaper for more (0222): read beside the price, and on the list as a further tier.
+    // Cheaper for more (0223): read beside the price, and on the list as a further tier.
     await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '${JSON.stringify({ name: 'Binding wire', lines: [{ label: '', qty: 1, price: 1500 }], typed: { price: 45000, unit: 'Roll', more: [{ from: 10, price: 42000 }] },
       quote: { unit: 'Kg', packUnit: 'Roll', packQty: 30, via: 'supplier', tiers: [{ minQty: 30, price: 1500 }, { minQty: 300, price: 1400 }] } })}')`);
     ({ raw, b } = await read());

@@ -77,7 +77,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   // 0199 run again puts its own three functions back: 0207 writes them again, and is run again after it (it too runs twice).
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0207_a_suppliers_price_says_its_size.sql'), 'utf8'));
   // 0220 changes two of them in place: run again after, and once more, when it must change nothing.
-  for (let i = 0; i < 2; i++) for (const f of ['0220_an_offer_has_a_photo_and_sizes', '0222_an_offer_is_cheaper_for_more']) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', `${f}.sql`), 'utf8'));
+  for (let i = 0; i < 2; i++) for (const f of ['0220_an_offer_has_a_photo_and_sizes', '0223_an_offer_is_cheaper_for_more']) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', `${f}.sql`), 'utf8'));
   t.check(true, '0199 runs a second time, on a shop with books');
 
   let seen = 0, shapes = 0;
@@ -535,7 +535,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   same([got.attrs, got.quote.variantOverrides.map((x) => x[0].price), got.lines.map((x) => x.label), got.photo], [[{ name: 'Size', values: ['30 m', '15 m'] }], [45000, 25000], ['15 m', '30 m'], PIC], 'said again in sizes: each has its price, one with none is dropped, the photo stays');
   got = await waits('garden hose');
   same([got.price, got.sizes, (await day()).waiting.filter((w) => w.kind === 'offer' && /hose/i.test(w.item.name)).length], [25000, 2, 1], 'it waits once, from its lowest price');
-  /* ---- 0222: cheaper for more (Kevin, 1 Jan 2027) ---- */
+  /* ---- 0223: cheaper for more (Kevin, 1 Jan 2027) ---- */
   await say({ kind: 'offer', name: 'Binding wire', price: 1500, unit: 'Kg', packUnit: 'Roll', packQty: 30, forPack: true, more: [{ qty: 1500, price: 1300 }, { qty: 300, price: 1400 }, { qty: 600, price: 1600 }, { qty: 30, price: 100 }, { qty: 'x', price: 9 }], typed: { price: 45000, unit: 'Roll', more: [{ from: 50, price: 39000 }, { from: 10, price: 42000 }, { from: 20, price: 48000 }] } });
   got = await offered('Binding wire');
   same(got.quote.tiers, [{ minQty: 30, price: 1500 }, { minQty: 300, price: 1400 }, { minQty: 1500, price: 1300 }], 'cheaper for more: further tiers in order; one not cheaper, not for more or not a number is dropped');

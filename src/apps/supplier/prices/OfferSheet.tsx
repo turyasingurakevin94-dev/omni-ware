@@ -5,7 +5,7 @@
  *   the photo     one tap: the phone's own choice of camera or gallery. It may be left out.
  *   the name      on the phone's keyboard
  *   the price     one row, and what it is for once it is typed; "+ Cheaper for more" adds "From 10 · 140,000" under it
- *                 (0222); "+ Sizes or colours" opens the rows an answer to Sourcing has (src/ui/SizeRows.tsx), a
+ *                 (0223); "+ Sizes or colours" opens the rows an answer to Sourcing has (src/ui/SizeRows.tsx), a
  *                 price for each
  *
  * The photo goes as soon as it is chosen, so the offer itself is only words and is kept with no signal like any answer.
