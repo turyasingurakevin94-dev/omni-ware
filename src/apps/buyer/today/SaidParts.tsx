@@ -10,7 +10,7 @@ import type { JSX } from 'preact';
 import type { Ms } from '../../../core/types.ts';
 import { whenShort } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
-import { barW, cx } from '../../../ui/util.tsx';
+import { cx } from '../../../ui/util.tsx';
 import { now } from '../shell/store.ts';
 import './said.css';
 
@@ -31,8 +31,8 @@ export function OfBar(p: { have: number; asked: number; tone?: 'warn' | 'good'; 
   const tone = p.tone || (p.have >= p.asked ? 'good' : 'warn');
   return (
     <span class="ow-b-said-of" role="img" aria-label={`${p.label ? p.label + ' ' : ''}${p.have} of ${p.asked}`}>
-      <span class="track"><i class={tone} style={{ width: barW(p.asked > 0 ? (p.have / p.asked) * 100 : 0) }} /></span>
-      <span class="mono">{`${p.have} of ${p.asked}`}</span>
+      {/* The count as a number; the bar sized by it is gone (Kevin, 31 Dec 2026; LINEUP Bu-13). */}
+      <span class={cx('mono', tone)}>{`${p.have} of ${p.asked}`}</span>
     </span>
   );
 }
