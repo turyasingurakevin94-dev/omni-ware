@@ -2,7 +2,7 @@
 /*
  * Tell, Chats and Give, from Today, by taps (test/e2e/sales-flows.cjs runs them).
  * FACTS §4.2: #0552 was told 1,750,000; Ruth kept the shop's 38,000 a sheet, so it is 1,810,000 and
- * "Tell Kato · a new price" waits on Grace (TD04). §5: Needs you 7 = Take 2 + Tell 2 + Chats 3.
+ * "Tell Kato · a new price" waits on Grace (TD04). Tell is 3: Kato's new price (his missing hinges in the same message), Lubowa's handles nobody had, an item that came in.
  * §3.4: 0701 552 904 ("Mama Shine") asked for 3m iron sheets at 10:37 (CH14).
  */
 const NEEDS = /Needs you\s*(\d+)/;
@@ -20,17 +20,17 @@ async function tellToday(open) {
   const ph = await open('');
   const { tap, check } = ph;
   let t = await todayTell(ph);
-  check(t.tell === 2 && t.kato, 'tell today: Today starts with Tell them 2, Kato · a new price among them', t.s.slice(0, 900));
+  check(t.tell === 3 && t.kato, 'tell today: Today starts with Tell them 3, Kato · a new price among them', t.s.slice(0, 900));
   await tap('Tell them');
   const sheet = await ph.all();
-  check(/Tell Kato/.test(sheet) && /36,500 → 38,000/.test(sheet) && /1,810,000/.test(sheet), 'tell today: the sheet is Tell Kato, 36,500 → 38,000, pays 1,810,000', sheet.slice(-800));
+  check(/Tell Kato/.test(sheet) && /36,500 → 38,000/.test(sheet) && /1,810,000/.test(sheet) && /could not find the/.test(sheet), 'tell today: the sheet is Tell Kato, 36,500 → 38,000, pays 1,810,000', sheet.slice(-800));
   await tap('Send to Kato', 1200);
   check(/Sent to Kato/.test(await ph.all()), 'tell today: "Sent to Kato" shows');
   await tap('Close');
   await ph.tab('today');
   t = await todayTell(ph);
   check(!t.kato, 'tell today: Kato · a new price is gone from Today (told)', t.s.slice(0, 1200));
-  check(t.tell === 1 && /an item is in/.test(t.what) && !/new price/.test(t.what), 'tell today: Tell them is 1 · an item is in', t.what + ' ' + t.tell);
+  check(t.tell === 2 && /1 not found · an item is in/.test(t.what) && !/new price/.test(t.what), 'tell today: Tell them is 2 · 1 not found · an item is in', t.what + ' ' + t.tell);
   // The order agrees: #0552's own Tell no longer says the new price as news.
   await ph.tab('orders');
   await tap({ sel: 'button.ow-orow-main:has-text("#0552")' });
@@ -48,7 +48,7 @@ async function tellOrder(open) {
   const ph = await open('');
   const { tap, check } = ph;
   let t = await todayTell(ph);
-  check(t.kato && t.tell === 2, 'tell order: Today starts with Kato · a new price to tell', t.s.slice(0, 900));
+  check(t.kato && t.tell === 3, 'tell order: Today starts with Kato · a new price to tell', t.s.slice(0, 900));
   await ph.tab('orders');
   await tap({ sel: 'button.ow-orow-main:has-text("#0552")' });
   await tap({ sel: 'button.ow-act:has-text("Tell Kato")' });
@@ -67,7 +67,7 @@ async function tellOrder(open) {
   await ph.tab('today');
   t = await todayTell(ph);
   check(!t.kato, 'OR10: Kato · a new price is marked told on Today after the order\'s Tell sent it', t.s.slice(0, 1200));
-  check(t.tell === 1, 'OR10: Tell them drops to 1', `${t.tell} · ${t.what}`);
+  check(t.tell === 2, 'OR10: Tell them drops to 2', `${t.tell} · ${t.what}`);
 
   // OR11: Nansana's chat is shut (2 days): SMS leads, with the message and her number.
   await ph.tab('orders');

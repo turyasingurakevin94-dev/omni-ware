@@ -157,3 +157,17 @@ export function readyToCollect(o: Pick<Order, 'stage' | 'deliverTo'>): boolean {
 export function heldFor(o: Order, me: string): boolean {
   return o.stage === 'checking' && o.holderId === me && !o.invoiced && !o.cancelled && !o.voided && !o.qa && orderOwes(o) > 0;
 }
+
+/** Lines nobody had, taken off the order (droppedLines), by item: how many came off and how many of it still come. */
+export function goneItems(o: Order): { name: string; unit: string; gone: number; coming: number }[] {
+  const out = new Map<string, { name: string; unit: string; gone: number; coming: number }>(), key = (l: Order['lines'][number]) => `${l.itemId}::${l.variantIdx ?? ''}::${l.name}`;
+  o.lines.filter((l) => l.state === 'dropped').forEach((l) => { const x = out.get(key(l)) || { name: l.name, unit: l.unit, gone: 0, coming: 0 }; x.gone += l.qty; out.set(key(l), x); });
+  o.lines.filter((l) => l.state !== 'dropped' && l.qty > 0).forEach((l) => { const x = out.get(key(l)); if (x) x.coming += l.qty; });
+  return [...out.values()];
+}
+/** "we found 1 of the 2 Garden hose you asked for", "we could not find the Wood glue": what they are told (LINEUP Sa-8). */
+export function goneSaid(o: Order): string {
+  const short = (n: string) => n.split(/ [·—–] /)[0];
+  const part = goneItems(o).filter((x) => x.coming > 0).map((x) => `${x.coming} of the ${x.coming + x.gone} ${short(x.name)} you asked for`), none = goneItems(o).filter((x) => !x.coming).map((x) => `the ${short(x.name)}`);
+  return [part.length ? `we found ${part.join(' and ')}` : '', none.length ? `we could not find ${none.join(' or ')}` : ''].filter(Boolean).join(', and ');
+}
