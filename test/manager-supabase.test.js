@@ -282,6 +282,14 @@ function seed() {
       t.check(grace.sold - g2.sold === 100000, 'Sales invoiced is net of this month\'s credit notes (an older note is not)', `${grace.sold} → ${g2.sold}`);
     } else t.check(false, 'a billed order of Grace\'s to put a credit note on');
   }
+  {
+    // Ma-14: live, 1 Jan 2027, seven counter sales were in the seller's row and the counter's: 855,200 for 521,300; an agent's bills were in neither.
+    const { invoicedMonth } = require(require('path').join(__dirname, '..', 'src/core/manager/today.ts'));
+    const sum = (fn) => { const r = JSON.parse(JSON.stringify(raw)); fn(r.quotes.find((x) => x.invoiced && !x.voided && x.payload && x.payload.takenBy === 'u-grace').payload); return booksOf(r, S, NOW); };
+    const all = invoicedMonth(b), counter = sum((p) => { p.counterSale = true; }), agents = sum((p) => { p.takenBy = null; p.originAgentId = 'ag1'; });
+    t.check(all > 0 && invoicedMonth(counter) === all && counter.team.find((p) => p.id === 'grace').sold === grace.sold, 'a counter sale with a salesperson is theirs, and once in the shop\'s figure', `${all} → ${invoicedMonth(counter)}`);
+    t.check(invoicedMonth(agents) === all && agents.shop.counterSold - b.shop.counterSold === grace.sold - agents.team.find((p) => p.id === 'grace').sold, 'an agent\'s bill is in the counter and agents row, and in the shop\'s figure', `${all} → ${invoicedMonth(agents)}`);
+  }
   t.check(me.id === 'ruth' && me.tint === 'me' && grace.goal === 35000000 && grace.goalNoteId === 'g-grace' && grace.role === 'sales', 'me, and Grace with her goal');
   t.check(ssali.role === 'driver' && ssali.userId === null && hassan.off && hassan.holds === 'Off', 'a driver with no login; one off today');
   t.check(b.team.some((p) => p.id === 'user:u-esther' && p.role === 'accounts') && b.team.some((p) => p.id === 'agent:ag1' && p.role === 'agent'), 'a member with no staff card; the agent who asks');
