@@ -19,7 +19,7 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
 t.check(!failed.length, 'every migration applied, 0234, 0235 and 0236 twice ' + failed.join('; '));
 const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
 const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
@@ -78,4 +78,10 @@ send(908, [line({ qty: 3 })]); put(908, { agentChange: { at: 'y', state: 'asked'
 t.check(/^Kept as it was · #0908$/.test(told('agent.answer', 908)), 'a no is told too');
 run(`set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; update saved_quotes set payload = payload || '{"agentPaymentStatus":"paid"}' where id = 902`);
 t.check(at(902).st === 'draft', 'one a supplier has not answered stays');
+// 0237: the words.
+const close = (carries) => run(`set session_replication_role = origin; insert into store_asks(shop_id, kind, ref, payload, asked_by) values ('${S}', 'close', '${carries.length}', '{"out": 24, "carries": ${JSON.stringify(carries)}}', '${U('a')}')`);
+const last = () => run("select body from push_outbox where kind = 'store.closed' order by id desc limit 1");
+close([]); t.check(/closed the yard · 24 out\.$/.test(last()), `the yard closed with nothing left: no empty list (${last()})`);
+close(['530', '531']); t.check(/24 out · 2 packed for tomorrow\.$/.test(last()), `two stay packed: counted (${last()})`);
+t.check(run("select count(*) from pg_proc where prosrc ~ 'gate · (your )?code'") === '0', 'no push names a code for a collection');
 process.exit(t.done() ? 1 : 0);
