@@ -336,4 +336,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(!/onCommit=\{\(\) => handInNow\(\)\}/.test(on), 'no second live Hand in slide on the trip screen');
 }
 
+/* St-12: a count built from a stack and loose ones is judged only at That is all */
+{
+  const cl = fs.readFileSync(path.join(ROOT, 'src/apps/store/in/CheckLines.tsx'), 'utf8');
+  t.check(/differs\(l, c\) && p\.why !== 'I miscounted' && sure\)/.test(cl) && /That is all · \$\{unitWord\(c\)\}/.test(cl), 'a stack count waits for That is all before it is judged');
+}
+
 process.exit(t.done() ? 1 : 0);

@@ -110,11 +110,11 @@ async function failed(open) {
  *   gate       OU10  Ready card 1 · slide 1 = 2               (10:47, #0555 paid, name from the order)
  *   agent      OU11  card 1 · code 4 · slide 1 = 6            (10:47 &state=agent, #0554, code 0554)
  *   deliver    OU21  Next job "At the door" 1 · the shutter 1 = 2   (14:05, #0552 at the Ntinda site)
- *   checkin    IN02/IN03  open 1 · 3 quick tiles · 1 why chip · slide 1 = 6   (11:30, Denis's trip)
+ *   checkin    IN02/IN03  open 1 · 3 quick tiles · That is all 1 (only a stack count that differs, St-12) · 1 why chip · slide 1 = 7   (11:30, Denis's trip)
  *   return     IN20  open 1 · photo 1 · Send to Ruth 1 = 3    (#0548 at the gate)
  */
 
-const FLOW = { pack: 3, load: 3, gate: 2, agent: 6, deliver: 2, checkin: 6, return: 3 };
+const FLOW = { pack: 3, load: 3, gate: 2, agent: 6, deliver: 2, checkin: 7, return: 3 };
 
 /**
  * One job: the taps, then whether it got done (the books say so). A write held for its 10 s Undo goes when the
@@ -182,6 +182,7 @@ async function taps(open) {
     await c.tap('4 boxes');
     await c.tap('1 tin');
     await c.tap('18 pcs');
+    await c.tap('That is all · 18 pcs');
     await c.tap('Never came');
     await c.slide();
     await k.wait('Sent to Ruth · 1 differs');

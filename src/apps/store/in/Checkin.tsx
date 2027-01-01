@@ -77,6 +77,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
   // A check-in of this trip still kept on the phone opens as kept (after a reload too): it is not sent twice.
   const [phase, setPhase] = useState<Phase>(() => (t && keptAt('checkIn', forStops(t.stops.map((s) => s.id))) != null ? 'kept' : 'count'));
   const [sent, setSent] = useState<Sent | null>(null);
+  const [building, setBuilding] = useState(false);
   useEffect(() => { if (phase === 'count' || phase === 'failed') saveDraft(p.trip, draft); }, [draft, phase]);
 
   if (!b || !t) return <Screen head={<TripHead lead={null} name="Check in" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That trip is gone.</p></Screen>;
@@ -140,7 +141,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
   const move = phase === 'sending' ? { kind: 'slide' as const, props: { label: 'Sending…', onCommit: () => undefined, state: 'sending' as const } }
     : phase === 'kept' ? { kind: 'wait' as const, label: 'Waiting to send' }
       : isReady ? { kind: 'slide' as const, props: { label: `Slide to check in · ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`, onCommit: send } }
-        : { kind: 'wait' as const, label: left > 0 ? `Count ${left} more first` : 'Say why first' };
+        : { kind: 'wait' as const, label: left > 0 ? `Count ${left} more first` : building ? 'Finish the count first' : 'Say why first' };
 
   const head = (
     <TripHead lead={<Avatar {...personFace(runner)} size={44} />} name={`${denis}'s trip`} sub="back at the yard" onScan={() => nav.push('shelf/scan', { then: 'checkin' })} scanOff={phase === 'sending'}
@@ -172,7 +173,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
           if (l.id === open) {
             flushRun();
             parts.push(<OpenLine key={l.id} l={l} nth={lines.indexOf(l) + 1} of={lines.length} count={draft.counts[l.id]} why={draft.whys[l.id]} ruth={personFace(ruth)} ruthName={ruthName}
-              denisName={denis} onCount={(n, c) => setCount(l, n, c)} onWhy={(w) => setWhy(l, w)} />);
+              denisName={denis} onCount={(n, c) => setCount(l, n, c)} onWhy={(w) => setWhy(l, w)} onBuilding={setBuilding} />);
             return;
           }
           run.push(<LineRow key={l.id} l={l} count={draft.counts[l.id]} on={() => setOpen(l.id)} />);

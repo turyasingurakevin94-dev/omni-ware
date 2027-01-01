@@ -93,7 +93,7 @@ export function StopCard(p: StopCardProps): JSX.Element {
               <span class="ow-b-on-lt"><span>{r.line.name}</span><OrderChip who={memberOf(p.b, r.order.sellerId)} id={r.order.id} /></span>
               {mode === 'short'
                 ? <Stepper value={g} unit={`of ${r.line.qty}`} min={0} max={r.line.qty} what={`${r.line.name} for ${orderNo(r.order.id)}`} onChange={(v) => setGot({ ...got, [k]: v })} />
-                : <span class="mono ow-b-on-qty">{r.line.qty} <small>{unitOr(r.line.unit)}</small></span>}
+                : <span class="mono ow-b-on-qty">{r.line.qty} <small>{unitsOf(r.line.qty, unitOr(r.line.unit))}</small></span>}
             </div>
             {last && <ReadyBar have={last.have} asked={last.asked} />}
           </div>

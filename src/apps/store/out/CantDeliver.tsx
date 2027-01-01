@@ -6,7 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo, plural } from '../../../core/names.ts';
+import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
 import { aisleLetter, aisleOf, CANT_WHY, lineQty, offTheTruck } from '../../../core/store/door.ts';
 import { orderFace, yardFace, shortName } from '../../../core/store/faces.ts';
 import { trackTimes } from '../../../core/store/load.ts';
@@ -86,7 +86,7 @@ export function CantDeliver(p: { id: number }): JSX.Element {
         {lines.map((l) => (
           <div key={l.idx} class="cd-line">
             <ItemSquare aisle={aisleOf(b, l.key) || 'Tools'} size={34} radius={9} icon={20} />
-            <span class="gt-line-t"><span>{l.name}</span><span class="mono">{lineQty(l)} <span class="rn-u">{`${l.unit}${aisleLetter(b, l.key) ? ` · to aisle ${aisleLetter(b, l.key)}` : ''}`}</span></span></span>
+            <span class="gt-line-t"><span>{l.name}</span><span class="mono">{lineQty(l)} <span class="rn-u">{`${unitsOf(lineQty(l), l.unit)}${aisleLetter(b, l.key) ? ` · to aisle ${aisleLetter(b, l.key)}` : ''}`}</span></span></span>
             <span role="img" aria-label="Coming back" class="cd-ret"><Icon name="return" size={13} stroke={2.6} /></span>
           </div>
         ))}

@@ -7,7 +7,7 @@
  */
 import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { unitsOf } from '../../../core/names.ts';
 import { isLoose } from '../../../core/units.ts';
 import { differs, quickTiles, whyChips, type CheckLine } from '../../../core/store/checkin.ts';
@@ -74,11 +74,18 @@ export function GroupRow(p: { title: string; lines: CheckLine[]; words: string; 
 export function OpenLine(p: {
   l: CheckLine; nth: number; of: number; count: number | undefined; why: string | undefined; ruth: Face; ruthName: string; denisName: string;
   onCount: (n: number, close: boolean) => void; onWhy: (w: string) => void;
+  /** Told while a count that differs is still being built (not yet "That is all"), so the slide can say so. */
+  onBuilding?: (b: boolean) => void;
   /** What sits right of the name when there is no "line 2 of 3" (the delivery's Torn?). */
   aside?: JSX.Element | null;
 }): JSX.Element {
   const { l } = p, [other, setOther] = useState(false), t = quickTiles(l.expected), c = p.count;
-  if (c != null && differs(l, c) && p.why !== 'I miscounted') {
+  // A count built from a stack and the loose ones on top (20, then 2 more) is judged only once the counter says
+  // that is all: judged at the first tap, the card asked "why?" at 20 and showed the Buyer's figure (LINEUP St-12).
+  const [sure, setSure] = useState(c != null && differs(l, c));
+  const building = c != null && differs(l, c) && !sure;
+  useEffect(() => { if (p.onBuilding) p.onBuilding(building); return () => { if (p.onBuilding) p.onBuilding(false); }; }, [building]);
+  if (c != null && differs(l, c) && p.why !== 'I miscounted' && sure) {
     const diff = Math.abs(c - l.expected);
     return (
       <div class="in-card open-amber">
@@ -92,7 +99,7 @@ export function OpenLine(p: {
           <b class="d">{p.denisName}</b><span class="mono d">{`${l.expected} ${unitsOf(l.expected, l.unit)}`}</span>
         </div>
         <div class="in-why" role="group" aria-label="Why it differs">
-          {whyChips(c, l.expected).map((w) => <button key={w} type="button" class="in-chip" aria-pressed={p.why === w} onClick={() => p.onWhy(w)}>{w}</button>)}
+          {whyChips(c, l.expected).map((w) => <button key={w} type="button" class="in-chip" aria-pressed={p.why === w} onClick={() => { if (w === 'I miscounted') setSure(false); p.onWhy(w); }}>{w}</button>)}
         </div>
         <span class="in-by"><Avatar {...p.ruth} size={20} />{`${p.ruthName} decides the difference`}</span>
       </div>
@@ -112,7 +119,7 @@ export function OpenLine(p: {
       {t.kind === 'few' ? (
         <div class="in-tiles" role="group" aria-label={`How many ${unitsOf(2, l.unit)}`}>
           {t.values.map((v) => (
-            <button key={v} type="button" class={cx('in-tile', c === v && !other && 'on')} aria-label={unitWord(v)} aria-pressed={c === v && !other ? 'true' : undefined} onClick={() => { setOther(false); p.onCount(v, true); }}>
+            <button key={v} type="button" class={cx('in-tile', c === v && !other && 'on')} aria-label={unitWord(v)} aria-pressed={c === v && !other ? 'true' : undefined} onClick={() => { setOther(false); setSure(true); p.onCount(v, true); }}>
               <span class="mono">{v}</span><span>{unitsOf(v, l.unit)}</span>
             </button>
           ))}
@@ -132,6 +139,9 @@ export function OpenLine(p: {
           <span>{t.kind === 'stack' ? `Loose ${unitsOf(2, l.unit)} on top` : 'How many'}</span>
           <Stepper value={c ?? 0} unit={l.unit} what={`${unitsOf(2, l.unit)}`} onChange={(n) => p.onCount(n, false)} />
         </div>
+      )}
+      {c != null && c > 0 && differs(l, c) && (
+        <button type="button" class="in-all" onClick={() => setSure(true)}><Icon name="check" size={16} stroke={2.4} />{`That is all · ${unitWord(c)}`}</button>
       )}
     </div>
   );

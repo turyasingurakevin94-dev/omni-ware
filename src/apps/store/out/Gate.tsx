@@ -8,7 +8,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo, plural } from '../../../core/names.ts';
+import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
 import { aisleLetter, aisleOf } from '../../../core/store/door.ts';
 import { atTheGate, collectedToday, collector, comingToTheGate, isAgent } from '../../../core/store/gate.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
@@ -47,7 +47,7 @@ export function GateLine(p: { b: YardBooks; o: YardOrder; i: number; tail: strin
   return (
     <div class="gt-line">
       <ItemSquare aisle={aisleOf(p.b, l.key) || 'Tools'} size={34} radius={9} icon={20} />
-      <span class="gt-line-t"><span>{l.name}</span><span class="mono">{l.pickedQty ?? l.qty} <span class="rn-u">{`${l.unit} · ${p.tail}`}</span></span></span>
+      <span class="gt-line-t"><span>{l.name}</span><span class="mono">{l.pickedQty ?? l.qty} <span class="rn-u">{`${unitsOf(l.pickedQty ?? l.qty, l.unit)} · ${p.tail}`}</span></span></span>
       {p.pill !== undefined ? p.pill : letter && <SoftPill tone="info">{letter}</SoftPill>}
     </div>
   );
