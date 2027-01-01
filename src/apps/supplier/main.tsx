@@ -3,6 +3,8 @@
  * Built by tools/build-app.js into supplier.html (switched 2026-12-29; the old page is old/supplier.html). ?demo opens the
  * sample day, nothing sent anywhere (src/core/supplier/demo, &state=ask|coming|prices|money …); &push=<kind> taps a push.
  */
+import '../../ui/autofocus.ts';
+import '../../ui/doubletap.ts';
 import { render } from 'preact';
 import '../../ui/tokens.css';
 import '../sales/app.css';
