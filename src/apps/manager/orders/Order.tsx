@@ -37,7 +37,10 @@ function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
       <div class="row">
         <button type="button" class="back" aria-label="Back to Orders" onClick={() => nav.back()}><Icon name="back" size={20} stroke={2.2} /></button>
         <div class="who">
-          <span class="nm">{o.customerName}</span>
+          {/* The way to a customer who owes nothing: their limit, details and twins were out of reach (LINEUP Ma-31). */}
+          {o.customerId && b.customers.some((x) => x.id === o.customerId)
+            ? <button type="button" class="nm go" aria-label={`Open ${o.customerName}`} onClick={() => nav.push('money/customer', { customer: o.customerId as string })}><span>{o.customerName}</span><Icon name="chevron-right" size={18} stroke={2.4} /></button>
+            : <span class="nm">{o.customerName}</span>}
           <span class="from">
             {seller && <Avatar initials={seller.initials} tint={seller.tint} size={22} />}
             {seller ? `From ${firstWord(seller.name)} · ` : ''}<span class="mono">{orderNo(o.id)}</span>
