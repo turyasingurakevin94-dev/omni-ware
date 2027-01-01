@@ -6,7 +6,7 @@
 import { heldFor } from '../../../core/orders.ts';
 import { rhythm } from '../../../core/customers.ts';
 import { takeWithHeld, type Owing } from '../../../core/owing.ts';
-import type { Books, Customer, Day, Order, PayPromise } from '../../../core/types.ts';
+import type { Books, Customer, Day, Order } from '../../../core/types.ts';
 
 export type RingTone = 'due' | 'late' | 'quiet' | 'early';
 
@@ -34,10 +34,7 @@ export function rhythmOf(b: Books, c: Customer, today: Day): Rhythm {
   return { every, last, lastDay: r.last, due: r.next, toDue, tone, fill: tone === 'early' ? Math.max(0, Math.min(1, gone / every)) : 1 };
 }
 
-/** The promise to pay still ahead (or today), soonest first. */
-export function promiseOf(b: Books, c: Customer, today: Day): PayPromise | null {
-  return b.promises.filter((p) => p.customerId === c.id && p.on >= today).sort((x, y) => (x.on < y.on ? -1 : 1))[0] || null;
-}
+export { promiseAhead as promiseOf } from '../../../core/customers.ts';
 
 /** Live orders that wait on Sales for money before they move (Mukono's #0551: "Not paid yet"). */
 export function waitingOnMe(b: Books, c: Customer): Order[] {

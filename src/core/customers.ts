@@ -11,7 +11,7 @@
  */
 import { isCopy } from './orders.ts';
 import { addDays, dayOf, daysApart } from './time.ts';
-import type { Customer, Day, Order, UsualLine } from './types.ts';
+import type { Books, Customer, Day, Order, PayPromise, UsualLine } from './types.ts';
 
 export interface Rhythm {
   /** Their usual gap in days (Customer.everyDays), null when not known. */
@@ -96,4 +96,9 @@ export function usualOf(customerId: string, orders: Order[]): UsualLine[] {
   };
   return [...seen.values()].filter((e) => e.orders >= need).sort((a, b) => b.orders - a.orders || a.first - b.first)
     .map((e) => ({ itemId: e.itemId, variantIdx: e.variantIdx, qty: mode(e.qtys), seen: e.orders, of: n }));
+}
+
+/** The promise to pay still ahead (or today), soonest first. */
+export function promiseAhead(b: Pick<Books, 'promises'>, c: Customer, today: Day): PayPromise | null {
+  return b.promises.filter((p) => p.customerId === c.id && p.on >= today).sort((x, y) => (x.on < y.on ? -1 : 1))[0] || null;
 }

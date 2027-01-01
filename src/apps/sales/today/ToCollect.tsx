@@ -5,6 +5,7 @@
  */
 import { ageSay } from '../../../core/owing.ts';
 import type { JSX } from 'preact';
+import { promiseAhead } from '../../../core/customers.ts';
 import { money, short } from '../../../core/money.ts';
 import { counted, firstWord, orderNo, sayName } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
@@ -60,12 +61,12 @@ function OweRow(p: { b: Books; w: Owing; past?: boolean }): JSX.Element {
   const chk = w.bills.find((x) => x.checked);
   const openChecked = () => { if (chk && chk.orderId != null) void callTab('customers', 'openBillChecked', c.id, chk.orderId); else open(); };
   const takeBills = w.bills.filter((x) => x.past && !x.checked), checker = b.members.find((m) => m.role === 'accounts');
-  const promise = promiseToShow(b, c, today);
+  const promise = promiseToShow(b, c, today), ahead = promiseAhead(b, c, today);
   const chat = chats.value ? chats.value.chats.find((x) => x.customerId === c.id) : null;
   const amount = p.past ? w.take : w.held ? takeHeld(w) : 0;
   const sub = p.past && takeBills.length === 1 && takeBills[0].orderId ? `${orderNo(takeBills[0].orderId)} · ${counted(takeBills[0].age, 'day')}`
     : amount > 0 ? `${ageSay(w)} · ${counted(w.bills.length, 'bill')}`
-    : <><span class="mono">{money(w.owes)}</span>{w.undated ? ' · no date' : ` · hold ${dayLabel(holdOf(w, b) || today)}`}</>;
+    : <><span class="mono">{money(w.owes)}</span>{w.undated ? ' · no date' : ahead ? ` · promised ${dayLabel(ahead.on)}` : ` · hold ${dayLabel(holdOf(w, b) || today)}`}</>;
   const pay = () => go('customers/pay', takeOf(w, !!p.past));
   return (
     <div class={'td-owe' + (amount > 0 && !(w.checked > 0 || w.held || promise) ? ' tight' : '')}>
