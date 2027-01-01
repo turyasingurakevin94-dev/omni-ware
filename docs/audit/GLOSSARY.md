@@ -83,6 +83,7 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Cost | What the shop pays the supplier for a line (the buyer's price, stored in `items[].price`); shown beside Client pays, never as the order | "price" for the supplier's price on an order line | Buyer R1 · BUY-02 |
 | Far from the list | A typed cost more than 50% above or below the list price: "Far from the list (24,000) · check it", then "Save anyway" | a silent save of a slip | Buyer R1 · BUY-07 |
 | Not paid yet | An order that can't leave until it is paid. One label on the bay, Today, Load and the slip. The one reason, only on the order: "Sales take the money before it leaves, or Ruth lets it go on credit." | waits on money; holds; cash customer | Store R6 · WORD-03 |
+| Can go | The Store's word for an order the money does not hold, when it does not know it was paid (a customer with a limit, a deposit, or paid): the yard sees no money. "Paid" only with the time it was paid; "On credit" when the Manager let it go | "Paid" for every order not held | The line-up · C5-2 |
 | Owes | What a customer owes the shop (one customer: "Owes"; the list: "Owe") | — | Sales UX audit |
 | To collect | Money owed that Sales should collect | — | Sales UX audit |
 | Take payment | Record money a customer paid | — | Sales |

@@ -10,7 +10,7 @@ import { aisleLetter, aisleOf, bringBack, lineQty, onTheRoad, offTheTruck, type 
 import { atTheGate, collectedToday } from '../../../core/store/gate.ts';
 import { packWords, placeOf, yardPin } from '../../../core/store/load.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
-import { counts, destinationOf, isCancelled, moneyHeld, ordersAt } from '../../../core/store/yard.ts';
+import { counts, destinationOf, isCancelled, moneyHeld, goWord, ordersAt } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
 import { orderFace, whoIs } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -169,7 +169,7 @@ export function Road(): JSX.Element {
               <Tap key={o.id} on={() => nav.push('out/gate', { id: o.id })} class="rd-ready">
                 <Avatar {...orderFace(o, b)} size={32} font={12} style={{ letterSpacing: '-.02em' }} />
                 <span class="rd-stop-t"><span>{o.client.name}</span><span class="mono">{`${orderNo(o.id)} · since ${clock(o.stageEnteredAt ?? n)}`}</span></span>
-                {moneyHeld(o) ? <NotPaid /> : <SoftPill tone="good">Paid</SoftPill>}
+                {moneyHeld(o) ? <NotPaid /> : <SoftPill tone="good">{goWord(o)}</SoftPill>}
                 <span aria-hidden="true" class="ld-chev"><Icon name="chevron-right" size={14} stroke={2.4} /></span>
               </Tap>
             ))}</Card>

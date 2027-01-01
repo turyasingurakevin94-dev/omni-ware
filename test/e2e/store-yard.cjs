@@ -101,7 +101,7 @@ async function collect(open) {
   a.check(/At the gate · they collect/i.test(s) && /Grace sees: Ready to collect/.test(s), 'collect: Ready to collect · at the gate, Grace sees it (PK07)', s.slice(0, 700));
   await a.tap({ sel: '.mo-back-r:has-text("Hand over")' });
   s = await a.text();
-  a.check(/#0556/.test(s) && /Paid/.test(s) && /Who collects · from the order/.test(s) && /Nansana Hardware · 0752 610 044/.test(s), 'collect: the gate has #0556, Paid, who collects from the order (OU10)', s.slice(0, 700));
+  a.check(/#0556/.test(s) && /Can go/.test(s) && /Who collects · from the order/.test(s) && /Nansana Hardware · 0752 610 044/.test(s), 'collect: the gate has #0556, Can go, who collects from the order (OU10)', s.slice(0, 700));
   a.check(/^Slide to hand over #0556/.test(await slideWords(a)), 'collect: the slide says Slide to hand over #0556', await slideWords(a));
   await a.slide();
   await a.wait('Handed over');
