@@ -110,7 +110,7 @@ function askerOf(raw: Raw, r: Row): Asker {
 /** 0139:321: the request a client-waits line makes says "The client waits for it". */
 const waitsNote = (r: Row): boolean => /client waits/i.test(String(r.note || ''));
 
-function quoteOf(c: Row, n: number): Quote | null {
+export function quoteOf(c: Row, n: number): Quote | null {
   if (!c.supplierId) return null;   // a supplier typed by name only (not on file): shown nowhere until listed
   const sizes = n ? sizeQuotes(c, n) : [], low = sizes.filter((x): x is NonNullable<typeof x> => !!x).sort((x, y) => x.price - y.price)[0];
   return {

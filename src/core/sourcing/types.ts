@@ -215,6 +215,8 @@ export interface Said {
   from: number | null;
   /** The other steps Yes would change. */
   steps: { qty: number; price: UGX }[];
+  /** An item they offer with all it says (0220): its photo, its sizes, their price for each. null: a name and one figure. */
+  offer?: { photo: string | null; sizes: string[]; quote: Quote; /** As they typed it: 45,000 a Roll. */ typed: { price: UGX; unit: string } | null } | null;
   /** The item comes in sizes: the server takes no one price for it. */
   sizes: boolean;
   at: Ms;

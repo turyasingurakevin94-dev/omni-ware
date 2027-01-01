@@ -12,7 +12,7 @@ import { Editor } from '../parts/line.tsx';
 import { Band, NotSent, NotSentYet } from '../parts/say.tsx';
 import { nav } from '../shell/nav.ts';
 import { drop } from '../shell/store.ts';
-import { OfferFields } from './bits.tsx';
+import { Offered } from './bits.tsx';
 import { keptWords, unitsOf } from './rules.ts';
 import { canRetry, onPrices, saidOf, seenItem, shownAgain, type SaidOf } from './said.ts';
 
@@ -56,7 +56,7 @@ export function Refused(p: { day: SupplierDay }): JSX.Element {
       {saidOf('offer').filter(stuck).map((x) => (
         <div key={x.key} class="ow-u-prices-stuck">
           {x.state === 'refused' && <NotSent said={x} />}
-          <OfferFields name={x.say.name} price={money(x.say.price)} focus="" onFocus={() => nav.push('prices/offer', { name: x.say.name })} />
+          <button type="button" class="su-card ow-u-prices-offered" aria-label={`${x.say.name}: change it`} onClick={() => nav.push('prices/offer', { name: x.say.name })}><Offered name={x.say.name} price={x.say.typed ? x.say.typed.price : x.say.price} unit={x.say.typed ? x.say.typed.unit : ''} photo={x.say.photo} sizes={x.say.sizes && x.say.sizes.length} /></button>
           <Foot go={{ words: x.words, ok: true }} who={[p.day.team.Sourcing]} said={x} onSend={nothing} />
         </div>
       ))}

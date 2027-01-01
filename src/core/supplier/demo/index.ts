@@ -40,6 +40,7 @@ export const STATES: Record<string, DemoState> = {
   prices: S('Prices 1', () => moment(MON, '09:21'), { id: 'prices' }),
   changed: S('Prices 2', () => moment(MON, '09:22'), { id: 'prices/ask', params: { priceId: 12, price: F.GUTTER_NEW } }),
   item: S('Prices 3', () => moment(SAT, '10:23'), { id: 'prices/item', params: { ref: 'item-1', price: F.ITEM.price } }),
+  offer: S('Prices 4 · Offer an item', () => moment(MON, '09:40'), { id: 'prices/offer' }),
   list: S('Prices 4', () => moment(MON, '09:40'), { id: 'prices' }),
   // Money, phones 1 to 4
   money: S('Money 1', () => moment(SAT, '15:00'), { id: 'money' }),
@@ -130,6 +131,7 @@ export function supplierDemo(search: string = '?demo', opts: { instant?: boolean
       d = ahead(d, say, now());
       return structuredClone(d);
     },
+    photo: async (b) => { await signal(); if (refuse) throw dataError('refused', 'The photo did not go. Try again'); return URL.createObjectURL(b); },
     subscribe: async () => undefined,
     unsubscribe: async () => undefined,
   };

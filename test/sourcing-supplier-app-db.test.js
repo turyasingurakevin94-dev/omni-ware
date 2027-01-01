@@ -90,6 +90,17 @@ const eq = (got, want, msg) => { const a = JSON.stringify(got), b = JSON.stringi
     ({ raw, b } = await read());
     eq([b.items.filter((p) => p.name === 'Chalk line').length, b.asks.filter((a) => a.name === 'Chalk line').length, b.said.length], [1, 1, 0], 'a List cut off half way and tried again lists it once');
 
+    // An offer with its photo and a price for each size (0220) is listed with all of it.
+    const PIC = `https://x/storage/v1/object/public/product-images/${S}/offer-1.jpg`;
+    await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '${JSON.stringify({ name: 'Garden hose', photo: PIC, lines: [{ label: '15 m', qty: 1, price: 25000 }], attrs: [{ name: 'Size', values: ['15 m', '30 m'] }], typed: { price: 25000, unit: 'Roll' },
+      quote: { tiers: [], unit: 'Roll', packUnit: '', packQty: 0, via: 'supplier', variantOverrides: [[{ minQty: 1, price: 25000 }], [{ minQty: 1, price: 45000 }]], packOverrides: [{ unit: 'Roll', packUnit: '', packQty: 0 }, { unit: 'Roll', packUnit: '', packQty: 0 }] } })}')`);
+    ({ raw, b } = await read());
+    eq([b.said[0].offer.sizes, b.said[0].offer.photo === PIC, b.said[0].offer.quote.sizes.map((x) => [x.price, x.unit])], [['15 m', '30 m'], true, [[25000, 'Roll'], [45000, 'Roll']]], 'an offer is read with its photo and sizes');
+    await A.listOffer(sb, s, raw, b, b.said[0].id, { ...form, name: 'Garden hose' }, clock);
+    ({ raw, b } = await read());
+    const hose = raw.products.find((p) => p.name === 'Garden hose');
+    eq([hose.type, hose.image === PIC, hose.variants.map((v) => v.combo.Size), raw.prices.filter((r) => r.product_id === hose.id).map((r) => [String(r.variant_idx), Number(r.retail), r.unit]).sort(), b.said.length], ['variable', true, ['15 m', '30 m'], [['0', 25000, 'Roll'], ['1', 45000, 'Roll']], 0], 'listed: the photo, both sizes, each with its price');
+
     // One they said no to on another phone is not listed.
     await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '{"name": "Spirit level", "lines": [{"label": "", "qty": 1, "price": 30000}]}')`);
     ({ raw, b } = await read());

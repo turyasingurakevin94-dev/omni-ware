@@ -42,13 +42,14 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
     maybeSingle() { this.one = true; return this; }
     then(ok, no) { return Promise.resolve(this.run()).then(ok, no); }
   }
-  const admin = { from: (x) => new Q(x), rpc: async (name, args) => { rpcs.push([name, args]); return { data: typeof rpc[name] === 'function' ? rpc[name](args) : rpc[name], error: null }; } };
+  const stored = [], bucket = (name) => ({ upload: async (path, bytes, o) => { stored.push([name, path, bytes.length, o.contentType]); return { error: null }; }, getPublicUrl: (path) => ({ data: { publicUrl: `http://db/storage/v1/object/public/${name}/${path}` } }) });
+  const admin = { storage: { from: bucket }, from: (x) => new Q(x), rpc: async (name, args) => { rpcs.push([name, args]); return { data: typeof rpc[name] === 'function' ? rpc[name](args) : rpc[name], error: null }; } };
   let handler = null;
   const Deno = { env: { get: (k) => ({ SUPABASE_URL: 'http://db', SUPABASE_SERVICE_ROLE_KEY: 'k', ...env })[k] }, serve: (h) => { handler = h; } };
   const js = esbuild.transformSync(read(file).replace(/^import .*$/gm, ''), { loader: 'ts', format: 'cjs' }).code;
   new Function('Deno', 'createClient', 'webpush', 'fetch', 'module', 'console', js)(Deno, () => admin, { setVapidDetails() {}, ...webpush }, net || (async () => { throw new Error('no network'); }), { exports: {} }, { ...console, log() {}, warn() {}, error() {} });
   const post = async (body) => { const r = await handler(new Request('http://x', { method: 'POST', body: JSON.stringify(body) })); return { status: r.status, body: await r.json() }; };
-  return { post, writes, rpcs };
+  return { post, writes, rpcs, stored };
 }
 
 (async () => {
@@ -56,7 +57,7 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   const tables = { supplier_sessions: [{ id: 5, shop_id: 'H', supplier_id: 'S1', token_hash: sha('tok'), expires_at: '2999-01-01', revoked_at: null }], supplier_accounts: [{ shop_id: 'H', supplier_id: 'S1', status: 'active' }] };
   const portal = (rpc = {}, env = { VAPID_PUBLIC_KEY: 'PUB' }) => serve('supabase/functions/supplier-portal/index.ts', { tables, rpc, env });
   const mine = { shopId: 'H', token: 'tok' };
-  for (const action of ['day', 'say', 'subscribe', 'unsubscribe']) {
+  for (const action of ['day', 'say', 'photo', 'subscribe', 'unsubscribe']) {
     const p = portal({ supplier_day: {}, supplier_say: {} }), r = await p.post({ action, shopId: 'H', token: 'other' });
     same([r.status, p.rpcs.length, p.writes.length], [401, 0, 0], `${action} needs the supplier’s own session`);
   }
@@ -67,6 +68,14 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   p = portal({ supplier_say: (a) => (a.p_say.kind === 'ready' ? { ok: true, day: { today: 'x' } } : { error: 'Denis has set off', code: 'moved' }) });
   same(await p.post({ action: 'say', ...mine, key: 'k', kind: 'ready' }), { status: 200, body: { ok: true, day: { today: 'x', pushKey: 'PUB' } } }, 'say: done, with the day after it');
   same(await p.post({ action: 'say', ...mine, key: 'k', kind: 'answer' }), { status: 409, body: { error: 'Denis has set off', code: 'moved' } }, 'or refused in plain words, with its code');
+  // A photo of an item they offer (0220): a JPEG, into their shop's own folder; an offer carries only such a link.
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2]).toString('base64');
+  p = portal({ supplier_say: { ok: true, day: {} } });
+  const pic = await p.post({ action: 'photo', ...mine, image: jpg });
+  t.check(/^http:\/\/db\/storage\/v1\/object\/public\/product-images\/H\/offer-[a-z0-9-]+\.jpg$/.test(pic.body.url) && p.stored[0][2] === 6, `photo: kept in the shop's folder, its link back (${pic.body.url})`);
+  same([(await p.post({ action: 'photo', ...mine, image: Buffer.from('<svg>').toString('base64') })).status, (await p.post({ action: 'photo', ...mine })).status, (await p.post({ action: 'photo', ...mine, image: 'A'.repeat(2000001) })).status, p.stored.length], [400, 400, 400, 1], 'what is no JPEG, or too big, is not kept');
+  await p.post({ action: 'say', ...mine, key: 'k', kind: 'offer', photo: pic.body.url }); await p.post({ action: 'say', ...mine, key: 'k', kind: 'offer', photo: 'https://elsewhere/a.jpg' });
+  same(p.rpcs.map((x) => x[1].p_say.photo || null), [pic.body.url, null], 'an offer keeps our photo, never a link to somewhere else');
   p = portal({ supplier_open_who: (a) => (a.p_code === 'good' ? { name: 'Namanve Sheets' } : null), supplier_open: (a) => (a.p_code === 'good' ? { ok: true, token: 'T' } : { error: 'This link is old. Ask for a new one', code: 'gone' }) });
   same([(await p.post({ action: 'who', code: 'good' })).body, (await p.post({ action: 'who', code: 'bad' })).status], [{ name: 'Namanve Sheets' }, 404], 'who: whose link it is, with no session');
   same([(await p.post({ action: 'open', code: 'good', deviceId: 'd' })).body.token, (await p.post({ action: 'open', code: 'old', deviceId: 'd' })).status], ['T', 409], 'open: the link for a session, or it is old');

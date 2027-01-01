@@ -107,10 +107,18 @@ export function supplierPortal(): SupplierSource {
     kept: keptDay,
     day,
     say: async (s: Said) => keep((await ask<{ day: SupplierDay }>('say', s)).day),
+    photo: async (b) => (await ask<{ url: string }>('photo', { image: await base64(b) })).url,
     subscribe: async (t: PushTarget) => { await ask('subscribe', t); },
     unsubscribe: async (t: PushTarget) => { await ask('unsubscribe', t); },
   };
 }
+
+/** A photo as text, for a JSON body: without the data: part. */
+const base64 = (b: Blob): Promise<string> => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).replace(/^[^,]*,/, '')); r.onerror = () => no(dataError('refused', 'The photo did not open'));
+  r.readAsDataURL(b);
+});
 
 /** For the service worker: this page's door, while signed in. */
 export const doorHere = (): Door | null => (get(K.token) && get(K.shop) ? { url: portalUrl(location.hostname, !!(window as unknown as { Capacitor?: unknown }).Capacitor), shopId: get(K.shop), token: get(K.token) } : null);
