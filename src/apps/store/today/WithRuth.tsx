@@ -104,6 +104,22 @@ function Card(p: { s: Said; yours?: boolean }): JSX.Element {
   );
 }
 
+/** With Ruth, from Today while something waits with her: one row, her face, yours first · with her, a bar per ask. */
+export function RuthRow(p: { b: YardBooks; n: number }): JSX.Element | null {
+  const ruth = p.b.people.find((x) => x.role === 'manager'), r = withRuth(p.b, me.value, p.n);
+  const yours = r.filter((x) => x.state === 'yours').length, wr = r.filter((x) => x.state === 'with-ruth').length, rn = ruth ? firstWord(ruth.name) : 'Manager';
+  if (!yours && !wr) return null;
+  return (
+    <Tap on={() => nav.push('today/with-ruth')} class="st-ruthrow" label={`With ${rn}: ${yours} yours first, ${wr} to answer`}>
+      <span class="st-al-f">{ruth && <span aria-hidden="true" class="ow-av" style={avatarStyle({ ...personFace(ruth), size: 40, font: 13, style: { letterSpacing: '-.02em' } })}>{ruth.initials}</span>}<span aria-hidden="true" class="st-on" /></span>
+      <span class="st-al-t"><span class="big">{`With ${rn}`}</span>
+        <span>{yours + wr === 0 ? 'nothing waiting' : <>{yours > 0 && <span class="w">{`${yours} yours first`}</span>}{yours > 0 && wr > 0 && ' · '}{wr > 0 && `${wr} to answer`}</>}</span></span>
+      {yours + wr > 0 && <span aria-hidden="true" class="st-ruthbars">{[...Array(yours).fill('y'), ...Array(wr).fill('w')].slice(0, 8).map((x, i) => <span key={i} class={x} />)}</span>}
+      <span aria-hidden="true" class="ow-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
+    </Tap>
+  );
+}
+
 export function WithRuth(): JSX.Element {
   const b = books.value, n = now.value;
   if (!b) return <main class="st-ph" />;

@@ -7,7 +7,7 @@
  */
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
-import { limitChip, limitChoices, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
+import { limitChip, limitChoices, limitNeed, outNotBilled, wouldOwe } from '../../../../core/manager/credit.ts';
 import { creditFacts, gaugeMax, orderLeft, truckWait } from '../../../../core/manager/decide-money.ts';
 import type { StoreCreditAsk } from '../../../../core/manager/types.ts';
 import { ANSWER, creditChip } from '../../../../core/manager/words.ts';
@@ -20,7 +20,7 @@ export const kind: Kind<StoreCreditAsk> = (c) => {
   const o = c.b.orders.find((x) => x.id === c.a.orderId);
   const cu = o && o.customerId ? c.b.customers.find((x) => x.id === o.customerId) : null;
   if (!o || !cu) return { evidence: <div class="mg-card">This order is gone</div>, dock: { told: [], word: '', primary: { tap: { label: '', disabled: 'This order is gone', on: () => undefined } } } };
-  const need = wouldOwe(cu, o), left = orderLeft(o);
+  const out = outNotBilled(cu, c.b.orders, o.id), need = wouldOwe(cu, o) + out, left = orderLeft(o);
   const choices = limitChoices(limitNeed(cu, o, c.b.orders), cu.termsDays);
   const [on, setOn] = c.pick<number | null>('limit', 0);
   const pick = on != null ? choices[on] : null;
@@ -42,7 +42,7 @@ export const kind: Kind<StoreCreditAsk> = (c) => {
           </span>
           <span class="t"><b>{carrier ? `Truck waits · ${carrier}` : 'Waits at the gate'}</b><span>{`${orderNo(o.id)} packed · not paid`}</span></span>
         </div>
-        <OweGauge label="Would owe" parts={[...(cu.owes > 0 ? [{ v: cu.owes, k: 'Owes' }] : []), { v: left, k: orderNo(o.id), hatch: true }]}
+        <OweGauge label="Would owe" parts={[...(cu.owes > 0 ? [{ v: cu.owes, k: 'Owes' }] : []), ...(out ? [{ v: out, k: 'Out, not billed' }] : []), { v: left, k: orderNo(o.id), hatch: true }]}
           max={gaugeMax([need, pick && pick.limit])} marks={marks} legend={false}>
           <div class="mg-ow-chips">{creditFacts(cu).map((f) => <span key={f.text} class={'mg-pill' + (f.tone === 'good' ? ' good' : '')}>{f.text}</span>)}</div>
         </OweGauge>

@@ -195,19 +195,19 @@ select _try('ruth: decides the difference', 'ok', $q$update collection_trips set
 select _try('check: "Ruth took Musa''s check-in" to Musa, who checked it in, and Denis, who ran it (0184; "Ruth decided the 2 pc" to Musa before it)', 'ok', $q$select _is($c$case when to_regprocedure('answer_from_push(bigint,text,uuid)') is null then _to('trip.difference.decided', 'Ruth decided the 2 pc') = '0e' else _to('trip.difference.decided', 'Ruth took Musa''s check-in') = '0c,0e' end$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: checks in Hima Cement''s own delivery', 'ok', $q$select receive_trip('11111111-1111-1111-1111-111111111111','T2','[{"shop":100}]')$q$);
-select _try('check: "Hima Cement · 100 bag came in" to Moses (Sourcing) and Esther (the delivery note); no trip.checked', 'ok', $q$select _is($c$_to('delivery.checked', 'Hima Cement · 100 bag came in') = '11,12' and not exists(select 1 from push_outbox where kind = 'trip.checked' and ref->>'id' = 'T2')$c$)$q$);
+select _try('check: "Hima Cement · 100 bag came in" to Moses (Sourcing) and Esther ("Bill to record", 0197); no trip.checked', 'ok', $q$select _is($c$_to('delivery.checked', 'Hima Cement · 100 bag came in') = '11' and _to('delivery.checked', 'Bill to record') = '12' and not exists(select 1 from push_outbox where kind = 'trip.checked' and ref->>'id' = 'T2')$c$)$q$);
 
 -- ---------------- the shelf and the shift
 select _try('musa: sends a blind count of Wire nails 4"', 'ok', $q$select store_count_replace('11111111-1111-1111-1111-111111111111',null,'Aisle C','[{"key":"P3","productId":"P3","name":"Wire nails 4\"","counted":17,"system":18}]','[]','Musa')$q$);
 select _try('check: "Musa''s count of Wire nails 4" · 17" to Ruth only, never the owner', 'ok', $q$select _is($c$_to('stock.count.sent', 'Musa''s count of Wire nails 4" · 17') = '0b'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: asks for it again', 'ok', $q$select ask_recount((select id from stock_counts where status = 'sent' limit 1))$q$);
-select _try('check: "Ruth asked: count it again" to Musa', 'ok', $q$select _is($c$_to('stock.recount', 'Ruth asked: count it again') = '0e'$c$)$q$);
+select _try('check: "Count it again" and the aisle, to Musa', 'ok', $q$select _is($c$_to('stock.recount', 'Count it again · %') = '0e'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: counts it again', 'ok', $q$select store_count_replace('11111111-1111-1111-1111-111111111111',null,'Aisle C','[{"key":"P3","productId":"P3","name":"Wire nails 4\"","counted":18,"system":18}]','[]','Musa')$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: accepts the count', 'ok', $q$select accept_stock_count((select id from stock_counts where status = 'sent' limit 1))$q$);
-select _try('check: "Ruth accepted your count" to Musa', 'ok', $q$select _is($c$_to('stock.count.decided', 'Ruth accepted your count') = '0e'$c$)$q$);
+select _try('check: "Count taken" and the aisle, to Musa', 'ok', $q$select _is($c$_to('stock.count.decided', 'Count taken · %') = '0e'$c$)$q$);
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: we need more gloss paint', 'ok', $q$insert into store_asks(shop_id, kind, payload, asked_by, asked_by_name) values ('11111111-1111-1111-1111-111111111111','restock','{"name":"Gloss paint","qty":10,"unit":"tin"}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
@@ -220,7 +220,7 @@ select _try('musa: binding wire on the truck, not on the list', 'ok', $q$insert 
 select _try('check: "Not on the list · Binding wire 20kg · keep it?" to Ruth', 'ok', $q$select _is($c$_to('store.extra', 'Not on the list · Binding wire 20kg · keep it?') = '0b'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: keep it', 'ok', $q$select answer_store_ask((select id from store_asks where kind = 'extra'),'accepted',null)$q$);
-select _try('check: "Ruth: keep it" to Musa, Denis and Esther', 'ok', $q$select _is($c$_to('store.ask.decided', 'Ruth: keep it') = '0c,0e,12'$c$)$q$);
+select _try('check: "Ruth: keep it" to Musa, Denis and Esther', 'ok', $q$select _is($c$_to('store.ask.decided', 'Ruth: keep it') = '0c,0e' and _to('store.ask.decided', 'Bill to record') = '12'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: passes the yard to Okello', 'ok', $q$insert into store_asks(shop_id, kind, payload, asked_by, asked_by_name) values ('11111111-1111-1111-1111-111111111111','handover','{"toUserId":"00000000-0000-0000-0000-00000000000f","orders":[]}','00000000-0000-0000-0000-00000000000e','Musa Kiggundu')$q$);
 select _try('check: "Musa passed you the yard" to Okello', 'ok', $q$select _is($c$_to('store.handover', 'Musa passed you the yard') = '0f'$c$)$q$);
@@ -234,10 +234,10 @@ select _try('grace: asks a return on #0548, 2 bag', 'ok', $q$insert into invoice
 select _try('check: "#0548 coming back · 2 bag" to the yard', 'ok', $q$select _is($c$_to('return.coming', '#0548 coming back · 2 bag') = '0e,0f,10'$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
 select _try('musa: the return of #0546 at the gate, 2 bag damaged', 'ok', $q$select store_return_ask('11111111-1111-1111-1111-111111111111',546,'[{"idx":0,"qty":2,"condition":"damaged"}]','Came back · damaged',null)$q$);
-select _try('check: "#0546 · 2 bag damaged" to Ruth, once (the yard''s words, not 0131''s)', 'ok', $q$select _is($c$_to('invoice.ask', '#0546 · 2 bag damaged') = '0b' and (select count(*) from push_outbox where kind = 'invoice.ask' and ref->>'quote' = '546') = 1$c$)$q$);
+select _try('check: "Musa · Return asked · #0546" to Ruth, once (the yard''s words, not 0131''s)', 'ok', $q$select _is($c$_to('invoice.ask', 'Musa · Return asked · #0546') = '0b' and (select count(*) from push_outbox where kind = 'invoice.ask' and ref->>'quote' = '546') = 1$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: takes it back', 'ok', $q$select decide_invoice_ask((select id from invoice_asks where quote_id = 546),'accepted')$q$);
-select _try('check: "Ruth took it back · 2 bag" to Musa and Grace', 'ok', $q$select _is($c$_to('invoice.ask.decided', 'Ruth took it back · 2 bag') = '0d,0e'$c$)$q$);
+select _try('check: "Credit note raised · #0546" to Musa and Grace', 'ok', $q$select _is($c$_to('invoice.ask.decided', 'Credit note raised · #0546') = '0d,0e'$c$)$q$);
 select _try('check: takenBack carries restocked', 'ok', $q$select _is($c$(store_order('11111111-1111-1111-1111-111111111111',548) -> 'payload' -> 'takenBack' -> 0 ->> 'restocked') = 'true' and (store_order('11111111-1111-1111-1111-111111111111',548) -> 'payload' -> 'takenBack' -> 0 -> 'lines' -> 0 ->> 'restocked') = 'true' and not (store_order('11111111-1111-1111-1111-111111111111',548)::text like '%35000%')$c$)$q$);
 select _try('check: the counter sale''s flag reaches the yard, and it pushes nobody', 'ok', $q$select _is($c$(store_order('11111111-1111-1111-1111-111111111111',560) -> 'payload' ->> 'counter') = 'true' and not exists(select 1 from push_outbox where ref->>'id' = '560')$c$)$q$);
 

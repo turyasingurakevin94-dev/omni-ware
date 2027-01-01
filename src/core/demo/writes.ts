@@ -6,6 +6,7 @@
  * change or a deposit (OWOVR), a typed price under cost is refused (OWCST).
  * Each names the server function it stands in for.
  */
+import { outOwed } from '../owing.ts';
 import { dataError, type CounterPay, type CounterResult, type OrderDraft, type PayArgs, type PayResult } from '../datasource.ts';
 import { cashTotal, orderOwes, orderTotal, payPlan, splitPayment } from '../money.ts';
 import { initials, invoiceNo, isGenericName, tintFor } from '../names.ts';
@@ -51,7 +52,7 @@ export function placeOrder(s: DemoState, d: OrderDraft): Order {
   const cust = d.customerId ? b.customers.find((c) => c.id === d.customerId) || null : null;
   if (d.customerId && !cust) throw dataError('refused', 'That customer is not in the books', 'P0002');
   const draft: OrderDraft = { ...d, credit: d.credit ? { pct: b.settings.creditPct, days: d.credit.days } : null };
-  const stage = startStage(draft, b.items, cust, dayOf(s.now), b.settings.holdDays, orderTotal({ lines: draft.lines, charges: draft.charges, discount: 0, credit: draft.credit }));
+  const stage = startStage(draft, b.items, cust, dayOf(s.now), b.settings.holdDays, orderTotal({ lines: draft.lines, charges: draft.charges, discount: 0, credit: draft.credit }), cust ? outOwed(b.orders, cust.id) : 0);
   const o = newOrder(s, draft, nextOrderId(s), stage);
   b.orders.push(o);
   if (d.key) keys.set(d.key, o.id);

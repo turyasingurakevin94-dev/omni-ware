@@ -313,7 +313,7 @@ export function pastHold(billDay: Day, today: Day, holdDays: number = HOLD_DAYS)
 
 /**
  * Would a new order on credit wait in Checking for the Manager? spec 02 §5.4 (sales.html:4452 creditHoldFor;
- * server ow_gate_reason 0167, 0174): over the limit with it, owed past the hold, or no limit set on credit.
+ * server ow_gate_reason 0167, 0174, 0226): over the limit with it, owed past the hold, or no limit set on credit.
  */
 export function creditHold(
   c: Pick<Customer, 'owes' | 'creditLimit' | 'debtLog'>,
@@ -321,9 +321,11 @@ export function creditHold(
   onCredit: boolean,
   today: Day,
   holdDays: number = HOLD_DAYS,
+  /** Goods that left and are not billed yet (owing.ts outOwed; server ow_out_on_credit, 0226). */
+  out: UGX = 0,
 ): { over: boolean; old: boolean; noLimit: boolean; age: number } | null {
   const limit = c.creditLimit && c.creditLimit > 0 ? c.creditLimit : 0;
-  const withIt = Math.max(0, c.owes) + Math.max(0, orderAmount);
+  const withIt = c.owes + Math.max(0, out) + Math.max(0, orderAmount);
   const over = limit > 0 && withIt > limit;
   const age = c.owes > 0 ? oldestAge(c, today) : 0;
   const old = age > holdDays;

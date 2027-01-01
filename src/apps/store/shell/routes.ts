@@ -33,7 +33,6 @@ export const ROUTES: Route[] = [
   r('shell/no-reach', 'shell', 'full', '', 'TD22'),
 
   r('today', 'today', 'tab', '', 'TD01 TD09 TD02 TD03 TD04 TD05 TD06 TD07 TD08 TD33 TD35 TD15 TD25 TD32'),
-  r('today/alerts', 'today', 'pushed', '', 'TD10 TD29'),
   r('today/with-ruth', 'today', 'pushed', '', 'TD11 TD30'),
   r('today/done', 'today', 'pushed', '', 'TD34'),
   r('today/you', 'today', 'pushed', '', 'TD12'),

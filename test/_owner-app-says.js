@@ -34,7 +34,8 @@ module.exports = async ({ t, same, S, WHO, uid, C, at, lit, theDay, open, ownerS
     put('to pay by today', toPay(b.money, day).due.reduce((s, y) => s + y.amount, 0), await val(`select coalesce(sum((y ->> 'amount')::numeric), 0) from (select to_jsonb(d) as y from ow_pay_due('${S}', '${day}') d) q`));
     // ow_order_total is already less its credit notes; the app takes them off itself.
     put('sold this month', b.sales.sold, await val(`select coalesce(sum(case when invoiced and invoiced_at >= date_trunc('month', date '${day}') then ow_order_total(shop_id, payload, false) else 0 end), 0) from saved_quotes where not coalesce(voided, false)`));
-    put('of it, the counter', b.sales.counter, await val(`select coalesce(sum(ow_order_total(shop_id, payload, false)), 0) from saved_quotes where invoiced and not coalesce(voided, false) and coalesce(payload ->> 'counterSale', payload ->> 'counter') = 'true' and invoiced_at >= date_trunc('month', date '${day}')`));
+    // What no salesperson sold: a salesperson's counter sale is theirs (LINEUP Ma-15).
+    put('of it, the counter', b.sales.counter, await val(`select coalesce(sum(ow_order_total(shop_id, payload, false)), 0) from saved_quotes where invoiced and not coalesce(voided, false) and not exists (select 1 from shop_members m where m.shop_id = saved_quotes.shop_id and m.role = 'sales' and m.user_id::text = payload ->> 'takenBy') and invoiced_at >= date_trunc('month', date '${day}')`));
     put('stuck orders', R.ordersSay(b, t0).stuck, await val(`ow_orders_stuck('${S}')`));
     put('open orders', R.ordersSay(b, t0).open, await val(`select count(*) from saved_quotes where status in ('draft', 'awaiting_goods', 'preparing', 'pending_delivery') and not coalesce(voided, false)`));
     const days = await j(`owner_log_days('${S}', '${C('time.ts').addDays(day, -6)}', '${day}') -> 'days'`, WHO.JOSEPH), says = R.decidedSays(b, t0);

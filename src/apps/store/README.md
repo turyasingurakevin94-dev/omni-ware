@@ -6,7 +6,7 @@ Built to the approved canvas `docs/canvas/store-agent/` (boards at 360 × 800, `
 
 | Area | Folder | Route ids (routes §2) |
 |---|---|---|
-| Today (and the shell's boot screens) | `today/` | `today` (its frame is in: `today/Today.tsx`), `today/alerts`, `today/with-ruth`, `today/you`, `today/pass-yard`, `today/close-yard`, `shell/sign-in`, `shell/checking`, `shell/no-reach` |
+| Today (and the shell's boot screens) | `today/` | `today` (its frame is in: `today/Today.tsx`), `today/with-ruth`, `today/you`, `today/pass-yard`, `today/close-yard`, `shell/sign-in`, `shell/checking`, `shell/no-reach` |
 | Pack | `pack/` | `pack` (stage sheet), `pack/order`, `pack/look`, `pack/put-back` |
 | Goods in | `in/` | `in` (stage sheet), `in/checkin`, `in/delivery`, `in/return`, `in/ride` |
 | Shelf | `shelf/` | `shelf` (tab), `shelf/aisle`, `shelf/find`, `shelf/scan`, `shelf/item`, `shelf/count`, `shelf/report`, `shelf/ask` |

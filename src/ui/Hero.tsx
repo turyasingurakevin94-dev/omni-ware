@@ -62,8 +62,6 @@ export interface HeroProps {
   onGoal?: () => void;
   manager?: string;
   doors?: HeroDoor[];
-  /** The glass Alerts bell beside the avatar, with its count (the Store, TD01). */
-  bell?: { count: number; label: string; on: () => void };
   /** What a role draws under the head row instead of Sold and the goal (the Store's yard). */
   children?: ComponentChildren;
 }
@@ -86,15 +84,9 @@ export function Hero(p: HeroProps): JSX.Element {
             tone={p.status === 'off' ? 'off' : p.status === 'checking' ? 'chk' : 'upd'} />
         )}
       </div>
-      {p.onFind || p.bell ? (
+      {p.onFind ? (
         <div class="ow-hero-acts">
-          {p.onFind && <Tap on={p.onFind} label="Find a chat, customer, order or item" class="ow-hero-find"><Icon name="search" size={20} stroke={2} /></Tap>}
-          {p.bell && (
-            <Tap on={p.bell.on} label={p.bell.label} class="ow-hero-find ow-hero-bell">
-              <Icon name="bell" size={20} stroke={2} />
-              {p.bell.count > 0 && <span aria-hidden="true" class="ow-hero-bell-n mono">{p.bell.count}</span>}
-            </Tap>
-          )}
+          <Tap on={p.onFind} label="Find a chat, customer, order or item" class="ow-hero-find"><Icon name="search" size={20} stroke={2} /></Tap>
           {me}
         </div>
       ) : me}

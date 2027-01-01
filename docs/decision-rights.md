@@ -683,6 +683,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0223 | A supplier's offer can be cheaper for more (Kevin, 1 Jan 2027; `0223_an_offer_is_cheaper_for_more.sql`): a new helper `ow_sup_more`; the quote keeps "from 10, this price" as further tiers, which List puts on the price list. Sourcing still lists or says no, and the Manager still prices. No right moved. |
 | 0224 | A supplier can change their offer, or take it back, until Sourcing answers it (Kevin, 1 Jan 2027; `0224_an_offer_can_be_changed.sql`): `supplier_say` kind `offer` takes `ref` and `out`; answered, it says so. Their own words about their own item: no right moved. |
 | 0225 | A delivery that could not be made comes home (the line-up E-2, 1 Jan 2027; `0225_a_delivery_comes_home.sql`): after "Can't deliver" the yard says "It's back" and the order is in Packing again, packed as it was, for the next truck. The one step back the Store may take, only on an order it said was coming back; the Manager's undo (`order.move`) is as before. No money and no stock moves. |
+| 0226 | Goods that left on credit count toward the limit (Kevin, 1 Jan 2027; `0226_goods_out_count_to_the_limit.sql`): an order waits for the Manager when what they owe, plus the unpaid part of their orders that left the yard and are not billed yet, plus this order, is over their limit. Waiting at the gate is not left; a paid order is not credit. The Manager decides as before. |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

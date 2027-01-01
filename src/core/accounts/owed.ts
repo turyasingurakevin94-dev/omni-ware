@@ -5,7 +5,7 @@
  */
 import { orderOwes, promiseState, splitPayment, HOLD_DAYS } from '../money.ts';
 import { orderNo } from '../names.ts';
-import { DEBT, owingOf, type OpenBill, type Owing } from '../owing.ts';
+import { DEBT, outOwed, owingOf, type OpenBill, type Owing } from '../owing.ts';
 import { dayLabel, dayOf } from '../time.ts';
 import type { Customer, Day, Ms, PayPromise, UGX } from '../types.ts';
 import type { Account, AccountsBooks, BookLine } from './types.ts';
@@ -134,9 +134,9 @@ export const LIMIT_DAYS = [7, 14, 30];
  * cover it: the next 500,000, the next whole million, a million more.
  */
 export function limitPlan(b: OwedBooks, c: Customer, now: Ms): LimitPlan {
-  const owes = owingOf(b, c, dayOf(now)).owes;
   const o = b.orders.filter((x) => x.customerId === c.id && x.credit && !x.invoiced && !x.voided && !x.cancelled && !x.qa).sort((x, y) => y.placedAt - x.placedAt)[0];
-  const order = o ? { id: o.id, amount: orderOwes(o) } : null, would = owes + (order ? order.amount : 0);
+  // Goods that left and are not billed yet count to the limit (0226).
+  const owes = owingOf(b, c, dayOf(now)).owes + outOwed(b.orders, c.id, o?.id), order = o ? { id: o.id, amount: orderOwes(o) } : null, would = owes + (order ? order.amount : 0);
   const a = Math.max(500000, Math.ceil(would / 500000) * 500000), m = (Math.floor(a / 1000000) + 1) * 1000000;
   return { owes, order, would, limit: c.creditLimit || 0, choices: [a, m, m + 1000000], picked: m };
 }

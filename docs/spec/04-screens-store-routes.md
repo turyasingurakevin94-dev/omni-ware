@@ -35,7 +35,6 @@ A route id belongs to one **area** (the canvas page: Today, Pack, Goods in, Shel
 | Id | Params | Kind | Boards |
 |---|---|---|---|
 | `today` | — | tab | TD01 (default), TD35 Done today short, TD09 scrolled, TD02 next job is a check-in, TD03 next job is a ride, TD04 calm (Close the yard), TD05 first day, TD06 offline, TD07 load failed, TD08 update ready, TD33 Next job pressed; on the colleague's phone TD15 (Musa passed you the yard), TD25 I've got it sending, TD32 the yard is yours |
-| `today/alerts` | — | pushed | TD10, TD29 empty |
 | `today/with-ruth` | — | pushed | TD11, TD30 empty |
 | `today/done` | — | pushed | TD34 (from Today's See all, TD35) |
 | `today/you` | — | pushed | TD12 |
@@ -125,7 +124,7 @@ One map (`shell/pushes.ts` in the new app, as Sales'), from the push's kind and 
 | `pick.settled` | `today/with-ruth` (answered) — no board draws its own screen | TD11 |
 | `credit.ask.decided` | a pickup: `out/gate { id }`; else `out/load` | OU13, OU01 |
 | `job.given` | on the road with this person: `out/door { id }`; else `out/load` | OU21 |
-| `order.moved` | `today/alerts` | TD10 |
+| `order.moved` | `pack/look { id }`, else `today` | the line-up, St-33 |
 | `return.coming` | `in` | IN01 |
 | `invoice.ask.decided` | `in/return { order }` | IN22 |
 | `stock.count.decided` | `shelf/item { key }` | SH16 |

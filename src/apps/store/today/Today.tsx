@@ -27,7 +27,7 @@ import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { nav } from '../shell/nav.ts';
 import { jobs as liveJobs } from '../shell/next-job.ts';
 import { books, discard, flush, kept, me, notDone, now, online, session, updateReady } from '../shell/store.ts';
-import { bellCount } from './alerts-model.ts';
+import { RuthRow } from './WithRuth.tsx';
 import { cardOf } from './cards.tsx';
 import { JobCard } from './JobCard.tsx';
 import { DoneCard } from './Done.tsx';
@@ -64,13 +64,11 @@ export function Today(): JSX.Element {
   const nd = notDone.value, someone = nd && nd.tone === 'someone' ? nd : null;
   const plain = !off && !k.length && !updateReady.value && !waitingPass && !gotPass && !someone;
   const go = (x: Job) => () => nav.push(x.route, x.params);
-  const bell = bellCount(b, n);
 
   const hero = (
     <Hero greeting={`${first ? 'Welcome' : greeting(n)}, ${name}`} line={first ? 'Your first day' : dayLabel(n)}
       status={off ? 'updating' : 'live'} savedAt={clock(b.at)}
-      me={{ initials: b.me.initials || initials(name), tint: 'me' }} onMe={() => nav.push('today/you')}
-      bell={{ count: bell, label: bell ? `Alerts, ${bell} new for you` : 'Alerts', on: () => nav.push('today/alerts') }}>
+      me={{ initials: b.me.initials || initials(name), tint: 'me' }} onMe={() => nav.push('today/you')}>
       <YardHead jobs={j} done={done.length} onSince={b.onSince} on={toNeeds} first={first} />
     </Hero>
   );
@@ -122,6 +120,7 @@ export function Today(): JSX.Element {
           <div class="ow-subhead"><span>{next && next.kind === 'close' ? 'Carries to tomorrow' : 'Waiting on others'}</span><span class="mono">{next && next.kind === 'close' ? String(carries(b, waiting.length)) : String(waiting.length)}</span></div>
           <div class="st-group10">{waiting.map((o) => <UnpaidRow key={o.id} o={o} b={b} now={n} on={() => nav.push('out/load')} />)}</div>
         </>}
+        {!waitingPass && <RuthRow b={b} n={n} />}
         {!waitingPass && done.length > 0 && <>
           <SectionHead title="Done today" meta={String(done.length)} after />
           <DoneCard done={done} b={b} />
