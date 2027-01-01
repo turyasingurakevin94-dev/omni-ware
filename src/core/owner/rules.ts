@@ -11,7 +11,7 @@ import { money } from '../money.ts';
 import { firstWord, orderNo, STAGE_WORD } from '../names.ts';
 import { onPace, pace } from '../pace.ts';
 import { stuckIn } from '../stuck.ts';
-import { addDays, at, clock, dayOf, daysApart, monthOf } from '../time.ts';
+import { addDays, at, clock, dayOf, daysApart, monthOf, weekday } from '../time.ts';
 import type { Day, Ms, Stage, UGX } from '../types.ts';
 import { GROUPS, kindGroup, loginRole, taskOf, TEAM_ORDER, type Group, type KindGroup } from './tasks.ts';
 import type { Act, Json, LogDay, OwnerBooks, OwnerOrder, Person } from './types.ts';
@@ -119,6 +119,9 @@ export const lookDay = (b: Pick<OwnerBooks, 'log' | 'numbers'>, now: Ms): Day =>
 export function decidedSays(b: Pick<OwnerBooks, 'log' | 'numbers'>, now: Ms): Verdict & { n: number; out: number } {
   const acts = freshActs(b, now), n = decided(acts).length, out = looks(acts).length;
   if (!n) return { word: 'None', sub: '0', tone: 'none', n, out };
+  // Last evening's that no summary told are in the count: the tile says where they are from, or it disagrees with the log's own day (LINEUP Ow-4).
+  const before = looks(acts).filter((a) => a.day < dayOf(now));
+  if (before.length) return { word: `${out} ${out === 1 ? 'stands' : 'stand'} out`, sub: before.length === out ? `from ${weekday(before[0].day)}` : `${before.length} from ${weekday(before[0].day)}`, tone: 'look', n, out };
   return out ? { word: `${out} ${out === 1 ? 'stands' : 'stand'} out`, sub: `of ${n}`, tone: 'look', n, out } : { word: 'All as usual', sub: n < 10 ? `${n} so far` : `${n} decided`, tone: 'good', n, out };
 }
 

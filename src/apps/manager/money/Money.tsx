@@ -98,7 +98,7 @@ export function Money(): JSX.Element | null {
             <Bands b={bands(b, today)} hold={hold} />
             {lead && (
               <div class="mg-mo-lead">
-                <button type="button" class="mg-mo-lead-top" aria-label={`${lead.c.name}, owes ${money(lead.c.owes)}`} onClick={() => nav.push('money/debtor', { customer: lead.c.id })}>
+                <button type="button" class="mg-mo-lead-top" aria-label={`${lead.c.name}, owes ${money(lead.c.owes)}`} onClick={() => nav.push('money/customer', { customer: lead.c.id })}>
                   <Tile c={lead.c} size={38} navy />
                   <span class="n"><b>{lead.c.name}</b><span class="mono">{`oldest ${oldestDay(lead.c)} · ${lead.days} d`}</span></span>
                   <b class="mono f">{money(lead.c.owes)}</b>
@@ -120,7 +120,7 @@ export function Money(): JSX.Element | null {
                 {rest.map((d) => {
                   const pr = openPromise(d.c, today);
                   return (
-                    <button type="button" key={d.c.id} class="mg-mo-row" aria-label={`${d.c.name}, owes ${money(d.c.owes)}`} onClick={() => nav.push('money/debtor', { customer: d.c.id })}>
+                    <button type="button" key={d.c.id} class="mg-mo-row" aria-label={`${d.c.name}, owes ${money(d.c.owes)}`} onClick={() => nav.push('money/customer', { customer: d.c.id })}>
                       <Tile c={d.c} size={36} />
                       <span class="n">
                         <b>{d.c.name}</b>

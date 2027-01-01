@@ -26,11 +26,10 @@ async function details(t, k) {
   await tab(k, 'money');
   await k.p.getByText('Kato Construction', { exact: true }).first().click();
   await k.p.waitForTimeout(800);
-  await tap(k, '.mg-mo-eye');
   await tap(k, '.mg-mo-det .mg-mo-pill');
   await k.p.locator('.mg-dt-box input.mono').first().fill('0701 266 914');
   await k.p.waitForTimeout(300);
-  await tap(k, '.mg-mo-dock .mg-mo-ans');
+  await tap(k, '.mg-mo-sheet .mg-mo-dock .mg-mo-ans');
   await k.p.waitForTimeout(K.SENT_MS);
   const ch = D.diff(before, D.snap());
   const c = ch.find((x) => x.table === 'customers');
@@ -149,7 +148,7 @@ async function opening(t, k) {
   await k.p.evaluate(() => sessionStorage.setItem('ow-manager-view', JSON.stringify([{ id: 'money', params: {} }, { id: 'money/customer', params: { customer: 'C003' } }])));
   await k.p.reload(); await k.p.waitForTimeout(3500);
   await tap(k, '.mg-mo-old .mg-mo-pill', 900);
-  const said = await K.slide(k, '.mg-mo-dock .ow-knob');
+  const said = await K.slide(k, '.mg-mo-sheet .mg-mo-dock .ow-knob');
   t.check(/Opening balance · 450,000/.test(said), 'Opening: the slide says "Opening balance · 450,000"', said);
   await k.p.waitForTimeout(2500);
   const ch = D.diff(before, D.snap());
