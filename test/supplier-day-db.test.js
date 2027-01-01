@@ -172,7 +172,8 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await say(answer(45, 24000), NAM, 'key-short');
   await pushed(['supplier.answered | Namanve Sheets · Short · 45 of 60 Iron sheet G28 → Denis'], 'Short reaches Denis with its number (D2), once for one key');
   same(await j("select json_agg(json_build_array(order_id, state, (select json_agg((c ->> 'have')::int) from jsonb_array_elements(changes) c)) order by order_id) from supplier_answers"), [[88550, 'confirmed', null], [88551, 'short', [5, 4]]], 'the oldest order is filled first (S6)');
-  same(await j("select payload -> 'supplierConfirms' -> 'S1' ->> 'state' from saved_quotes where id = 88550"), 'pending', 'an answer writes no order (S4)');
+  same(await j("select payload -> 'supplierConfirms' -> 'S1' ->> 'state' from saved_quotes where id = 88550"), 'confirmed', 'a plain yes goes on the order as it is said (S4, 0219)');
+  same(await j("select payload -> 'supplierConfirms' -> 'S1' ->> 'state' from saved_quotes where id = 88551"), 'pending', 'a short writes no order: the Buyer decides (S4)');
 
   /* ---- 09:17: answered again, all of it, one price new ---- */
   at('10-17', '09:17');

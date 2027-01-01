@@ -837,7 +837,9 @@ with m(no, migration, kind, name, col) as (values
   ('0215', '0215_internal_writers_are_not_public', 'none', '', ''),
   ('0216', '0216_internal_readers_are_not_public', 'none', '', ''),
   ('0217', '0217_the_agents_message_names_the_client', 'none', '', ''),
-  ('0218', '0218_sales_cancels_alone', 'function', 'ow_cancels_alone', '')
+  ('0218', '0218_sales_cancels_alone', 'function', 'ow_cancels_alone', ''),
+  ('0219', '0219_a_suppliers_yes_moves_the_order', 'function', 'supplier_answers_ow_yes', ''),
+  ('0219', '0219_a_suppliers_yes_moves_the_order', 'trigger', 'supplier_answers_ow_yes', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
