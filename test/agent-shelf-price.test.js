@@ -65,6 +65,8 @@ for (const [who, rel] of Object.entries(FILES)) {
   t.check(!r.fromShelf, `${who}: stock another open order already has is not taken twice`);
   r = at(book(3, [{ id: 9, items: [{ productId: 'P1', variantIdx: 0, qty: 2, unit: 'Roll', supplierId: 'S1' }] }]), 2);
   t.check(r.fromShelf, `${who}: an open order that is being bought in takes nothing from the shelf`);
+  r = at(book(3, [{ id: 9, items: [{ productId: 'P1', variantIdx: 0, qty: 2, unit: 'Roll', supplierId: 'S1', receivedQty: 2 }] }]), 2);
+  t.check(!r.fromShelf, `${who}: goods bought in for another order and received are not free to sell (they leave the books at the bill)`);
   r = at(null, 2);
   t.check(!r.fromShelf && r.priced.floorPrice === 45000, `${who}: the shelf could not be read: the supplier, as before`);
   r = at({ have: new Map(), lot: new Map(), spoken: new Map(), open: [] }, 2);
