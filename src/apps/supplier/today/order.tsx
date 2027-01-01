@@ -64,8 +64,8 @@ export function Track(p: { done: number; now: number | null; cash: boolean }): J
 export const many = (n: number, item: Item): string => `${n} ${unitsOf(n, item.unit)}`.trim();
 
 /** have of `of`, at `price`; was: the price asked, when theirs is different. */
-export interface GoodsRow { item: Item; have: number; of: number; price: number; was?: number; note?: string }
-export const rowTotal = (rows: GoodsRow[]): number => rows.reduce((t, r) => t + r.have * r.price, 0);
+export interface GoodsRow { item: Item; have: number; of: number; price: number; was?: number; note?: string; /** What was paid for it, when that is known: never worked out again from a rounded price. */ sum?: number }
+export const rowTotal = (rows: GoodsRow[]): number => rows.reduce((t, r) => t + (r.sum ?? r.have * r.price), 0);
 
 export function Goods(p: { rows: GoodsRow[]; words?: string; navy?: boolean }): JSX.Element {
   return (
@@ -76,7 +76,7 @@ export function Goods(p: { rows: GoodsRow[]; words?: string; navy?: boolean }): 
           <div key={r.item.id} class={cx('line', out && 'out')}>
             <Tile icon={itemIcon(r.item)} tone={p.navy ? undefined : out ? 'plain' : 'blue'} size={44} />
             <span class="w"><b>{r.item.name}</b><small class={cx('mono', (short || dearer) && 'warn')}>{out ? 'Not available' : `${short ? `${r.have} of ` : ''}${many(r.of, r.item)} × ${money(r.price)}`}</small>{r.note && <small class="warn">{r.note}</small>}</span>
-            <b class="mono">{money(r.have * r.price)}</b>
+            <b class="mono">{money(r.sum ?? r.have * r.price)}</b>
           </div>
         );
       })}

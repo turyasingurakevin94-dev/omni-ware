@@ -6,7 +6,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
-import { CASH_WHY, hm, needsReady, noneReady, readyDraft, readySay, readySlide } from '../../../core/supplier/rules.ts';
+import { CASH_WHY, hm, needsReady, noneReady, readyDraft, readySay, readySlide, pickupSums } from '../../../core/supplier/rules.ts';
 import type { Pickup, PickupLine, SupplierDay } from '../../../core/supplier/types.ts';
 import type { Params } from '../../../ui/stack.ts';
 import { LineBones } from '../parts/ask.tsx';
@@ -25,7 +25,7 @@ import { useTrying } from './tries.ts';
 /** How many of it, as far as it has gone; and where some went missing. */
 function rowOf(d: SupplierDay, k: Pickup, l: PickupLine): GoodsRow {
   const miss = hands(k, l, firstWord(d.me.name)).filter((h) => h.tone === 'warn').pop();
-  return { item: l.item, have: l.checkedIn ?? l.collected ?? l.ready ?? l.asked, of: l.asked, price: l.price, note: miss && miss.word !== 'Ready' ? `${miss.sub.replace('Short · ', '')} short when ${miss.word.toLowerCase()}` : undefined };
+  return { item: l.item, have: l.checkedIn ?? l.collected ?? l.ready ?? l.asked, of: l.asked, price: l.price, sum: k.paid ? pickupSums(k)[k.lines.indexOf(l)] : undefined, note: miss && miss.word !== 'Ready' ? `${miss.sub.replace('Short · ', '')} short when ${miss.word.toLowerCase()}` : undefined };
 }
 
 /** On the way: all of it is ready, or how many of each. */

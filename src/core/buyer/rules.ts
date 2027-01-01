@@ -17,6 +17,7 @@
  *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
  */
 import { LINE_WORD, lineWord } from '../lineword.ts';
+import { paidShares } from '../money.ts';
 import { phone9, unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
 import { priceJobs } from './said.ts';
@@ -253,23 +254,8 @@ export function tripCash(stops: Stop[]): UGX {
   return stops.filter((s) => !s.off).reduce((t, s) => t + s.planned, 0);
 }
 
-/**
- * A stop's payment shared over its lines in proportion to what came at cost (got × cost), in whole
- * shillings that add up to the payment exactly (the largest remainders take the odd shilling). Paid
- * 650,000 for 20 bags planned at 34,000: the line carries 650,000. With nothing to weigh by, evenly.
- * The books keep the same share as the line's price paid (supabase/trip.ts gotPrice).
- */
-export function paidShares(paid: UGX, came: number[]): UGX[] {
-  if (!came.length) return [];
-  const w = came.map((x) => (x > 0 ? x : 0)), sum = w.reduce((t, x) => t + x, 0);
-  const ws = sum > 0 ? w : came.map(() => 1), total = sum > 0 ? sum : came.length;
-  const whole = Math.round(paid);
-  const raw = ws.map((x) => (whole * x) / total), out = raw.map(Math.floor);
-  let left = whole - out.reduce((t, x) => t + x, 0);
-  raw.map((x, i) => ({ i, r: x - Math.floor(x) })).sort((a, c) => c.r - a.r || a.i - c.i)
-    .forEach(({ i }) => { if (left > 0) { out[i] += 1; left -= 1; } });
-  return out;
-}
+/** A stop's payment shared over its lines: the supplier's app reads the same rule (src/core/money.ts). */
+export { paidShares };
 
 /** One order on the trip: what its lines were planned at, and what was really paid for them. */
 export interface OrderPaid { order: BOrder; planned: UGX; came: UGX }

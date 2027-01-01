@@ -96,7 +96,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
 /* Ac-4: cash given with no stop paid from it is still with the Buyer, never "is back" */
 {
   const src = fs.readFileSync(path.join(ROOT, 'src/apps/accounts/today/Rows.tsx'), 'utf8');
-  t.check(/const unused = !t\.stops\.length;/.test(src) && /unused \? `With \$\{name\}` : `\$\{name\} is back`/.test(src) && /unused \? 'Take back' : 'Count'/.test(src), 'a trip not started reads "With Sam · Trip not started · Take back"');
+  t.check(/const unused = !t\.stops\.length;/.test(src) && /unused \? `With \$\{name\}` : `\$\{name\} is back`/.test(src) && /unused \? 'Take back' : x\.over \? 'Pay back' : 'Count'/.test(src), 'a trip not started reads "With Sam · Trip not started · Take back"');
 }
 
 /* Ow-1: the Owner app asks "Which shop?" when the sign-in opens more than one, with the one shared screen */
@@ -306,6 +306,13 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
 /* So-9: Sourcing stops hunting for a line whose order was cancelled */
 {
   t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
+}
+
+/* Su-9: the supplier reads what was really paid, on the row and on each line */
+{
+  const { pickupSums } = require(path.join(ROOT, 'src/core/supplier/rules.ts'));
+  t.check(pickupSums({ paid: { amount: 280000 }, lines: [{ asked: 6, collected: 6, price: 46667 }] })[0] === 280000, 'paid 280,000 for 6 rolls is 280,000, never 280,002');
+  t.check(pickupSums({ lines: [{ asked: 6, ready: 5, price: 45000 }] })[0] === 225000, 'not paid yet: how many at the price');
 }
 
 /* Ma-30: an order nobody has picked up is the job of whoever does its stage, in the Manager's Watch as in the Owner's app */
