@@ -33,8 +33,8 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
       <SentMoment title={`Sent to ${firstWord(denis.name)}`} who={denis} what={`${shortName(it.name)} · ${qty} ${unitsOf(Number(qty), unit)}`} end="Back to Today" onEnd={() => nav.home()} onClose={() => nav.home()}
         steps={[
           { icon: 'send', title: `Sent to ${firstWord(denis.name)}`, sub: `${clock(sentAt)} · ${when === 'out' ? 'we’re out' : 'running low'} · about ${qty} ${unitsOf(Number(qty), unit)}` },
-          { icon: 'cart', title: 'On the restock list · next trip', sub: 'now · the answer comes back', on: () => nav.replace('shelf/item', { key: it.key }) },
-          { icon: 'arrow-down', title: 'It comes in on a trip', sub: 'you check it in when it’s back at the yard' },
+          { icon: 'cart', title: `${firstWord(denis.name)} answers`, sub: 'next trip, or not now', on: () => nav.replace('shelf/item', { key: it.key }) },
+          { icon: 'arrow-down', title: 'Then it comes in on a trip', sub: 'you check it in when it’s back at the yard' },
         ]}
         hears={[[denis, 'gets a push', true], [ruth, 'sees the list', false]]} />
     );
@@ -44,7 +44,7 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
     <Over top={250} eyebrow={`${it.name} · aisle ${letterOf(b, it.category) || '?'}`} title="We need more" onClose={() => nav.back()}
       foot={
         <>
-          {s.phase === 'idle' && <div class="sh-ask-ans"><Avatar initials={denis.initials} tint={denis.tint} size={26} font={11} /><span>{`${firstWord(denis.name)} answers: “On the restock list · next trip”`}</span></div>}
+          {s.phase === 'idle' && <div class="sh-ask-ans"><Avatar initials={denis.initials} tint={denis.tint} size={26} font={11} /><span>{`${firstWord(denis.name)} answers: next trip, or not now`}</span></div>}
           {busy && <UndoPill />}
           {s.phase === 'kept' ? <KeptCard to={firstWord(denis.name)} onRemove={s.remove} />
             : s.phase === 'failed' ? <NotSaved sub={<>Kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
@@ -52,7 +52,7 @@ function AskSheet(p: { b: YardBooks; it: ShelfItem; at: number }): JSX.Element {
         </>
       }>
       <div class="sh-ask-shelf">
-        <div class="sh-ask-r"><ItemPic it={it} size={36} radius={10} /><span><span class="mono">{shelf}</span><span>{`${it.unit} on shelf`}</span></span>{when === 'low' && <span class="sh-chip low">Low</span>}</div>
+        <div class="sh-ask-r"><ItemPic it={it} size={36} radius={10} /><span><span class="mono">{shelf}</span><span>{`${unitsOf(shelf, it.unit)} on shelf`}</span></span>{when === 'low' && <span class="sh-chip low">Low</span>}</div>
         <span class="sh-ask-l"><span>on the shelf</span><span>you ask for <span class="mono">{qty}</span> more</span></span>
       </div>
       <div role="radiogroup" aria-label="How soon" class="sh-ask-when">
