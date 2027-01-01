@@ -10,3 +10,5 @@
 .kc-wa:active { background: #0B5536; }
 .kc-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: none; }
 .kc-two button { height: 48px; border-radius: 14px; border: none; background: #FFFFFF; box-shadow: var(--sh-line); font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.kc-two.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kc-two.three button { font-size: 13px; gap: 6px; }

@@ -38,6 +38,7 @@ export function settingsOf(presets: Row): ShopSettings {
     })),
     shopPhone: String(presets.shopPhone ?? presets.waPhone ?? ''),
     shopAddress: String(presets.shopAddress || ''),
+    paper: { name: String(presets.shopLegalName || ''), tin: String(presets.shopTin || ''), footer: String(presets.receiptFooter || '') },
   };
 }
 

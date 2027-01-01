@@ -408,6 +408,8 @@ export interface ShopSettings {
   services: { id: string; label: string; type: 'fixed' | 'percent'; value: number; per?: string; kind?: 'delivery'; area?: string; mins?: number }[];
   shopPhone: string;
   shopAddress: string;
+  /** What a printed receipt carries besides (the Owner's Shop set-up): the legal name, the TIN, the words at the foot. */
+  paper?: { name: string; tin: string; footer: string };
 }
 
 /** The phone's copy of the books: everything the Sales app reads, as of `at`. */

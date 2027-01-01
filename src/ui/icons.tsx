@@ -60,6 +60,7 @@ const S = {
   cash: "<rect x='2.5' y='6' width='19' height='12' rx='2'/><circle cx='12' cy='12' r='2.6' style='stroke:var(--ic-in,currentColor)'/><path d='M6 12h.01M18 12h.01' style='stroke:var(--ic-in,currentColor)'/>",
   mobile: "<rect x='6.5' y='2.5' width='11' height='19' rx='2.5'/><path d='M10.5 18.5h3M10 7h4'/>",
   bank: "<path d='M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18'/>",
+  print: "<path d='M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z'/>",
   receipt: "<path d='M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'/>",
   check: "<path d='m5 12.5 4.5 4.5L19 7'/>",
   checking: "<path d='M9 4h6v3H9zM7 5.5H5V21h14V5.5h-2M9 14l2 2 4-4'/>",
