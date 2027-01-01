@@ -15,7 +15,7 @@ import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
 import { droveLast, driverOf, driversOf, etaMins, packWords, runHeld, runOf, trackTimes, type Direction } from '../../../core/store/load.ts';
 import type { CarrierPick } from '../../../core/store/source.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
-import { destinationOf, moneyHeld } from '../../../core/store/yard.ts';
+import { destinationOf, moneyHeld, goWord } from '../../../core/store/yard.ts';
 import { clock } from '../../../core/time.ts';
 import { orderFace, whoIs, yardFace, shortName } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -125,7 +125,7 @@ export function Run(p: { params: Params }): JSX.Element {
     <>
       <SheetHead face={cust} name={o.client.name} sub={`${orderNo(o.id)}${o.bay != null ? ` · bay ${o.bay}` : ''}`} subMono phone={o.client.phone}
         callLabel={`Call ${o.client.name}`} onClose={() => nav.back()} style={{ padding: '10px 20px 18px', gap: '14px' }}>
-        <Track stage="packing" word="Packed" sub={[moneyHeld(o) ? 'Not paid yet' : o.paidAt != null ? `Paid ${clock(o.paidAt)}` : 'Paid', o.leavesAt != null ? `leaves ${clock(o.leavesAt)}` : ''].filter(Boolean).join(' · ')}
+        <Track stage="packing" word="Packed" sub={[moneyHeld(o) ? 'Not paid yet' : o.paidAt != null ? `Paid ${clock(o.paidAt)}` : goWord(o), o.leavesAt != null ? `leaves ${clock(o.leavesAt)}` : ''].filter(Boolean).join(' · ')}
           times={{ checking: t.checking != null ? clock(t.checking) : undefined, buying: t.buying != null ? clock(t.buying) : undefined, packing: t.packing != null ? clock(t.packing) : undefined }} />
       </SheetHead>
       {phase === 'kept' && <FlowBar kind="offline" onRetry={() => { void again(); }} />}
@@ -150,7 +150,7 @@ export function Run(p: { params: Params }): JSX.Element {
     <FullSheet onBack={() => nav.back()} backLabel="Back to To load" head={head} foot={foot} pad="12px 16px 14px" gap={8}>
       {(phase === 'ready' || phase === 'sending') && (moneyHeld(o)
         ? <div class="rn-paid held"><Icon name="clock" size={16} stroke={2.2} /><span>Not paid yet · it leaves when paid</span></div>
-        : <div class="rn-paid"><Icon name="check" size={16} stroke={2.6} /><span>Paid · it can leave</span>
+        : <div class="rn-paid"><Icon name="check" size={16} stroke={2.6} /><span>{goWord(o) === 'Can go' ? 'It can leave' : `${goWord(o)} · it can leave`}</span>
           {paidBy && <><Avatar initials={paidBy.initials} tint="me" size={24} font={11} style={{ letterSpacing: '-.02em' }} /><span class="rn-paid-w">{firstWord(paidBy.name)} {o.paidAt != null ? clock(o.paidAt) : ''}</span></>}</div>)}
       <DropPlace place={where} phone={o.deliverPhone || o.client.phone} from={from ? yardFace(b, from) : null} />
       {phase === 'ready' && (

@@ -95,6 +95,14 @@ export function moneyHeld(o: YardOrder): boolean {
   return o.moneyHold && (o.status === 'preparing' || o.status === 'pending_delivery') && !o.deliveredAt;
 }
 
+/**
+ * What the yard says of an order the money does not hold. It knows only held or not (no money reaches the Store),
+ * so "Paid" is said when the books said when, "On credit" when the Manager let it go, else that it can go: a
+ * customer with a limit leaves unpaid, and the gate called that "Paid" (the line-up, C5-2, 1 Jan 2027).
+ */
+export const goWord = (o: Pick<YardOrder, 'paidAt' | 'letGo'>): 'Paid' | 'On credit' | 'Can go' =>
+  (o.paidAt != null ? 'Paid' : o.letGo && o.letGo.decision !== 'cash' ? 'On credit' : 'Can go');
+
 /** One stage per order. The order of the tests matters: cancelled wins, then the status, then who holds it. */
 export function stageOf(o: YardOrder, b: Pick<YardBooks, 'customers' | 'agents'>, me: string | null, now: Ms): YardStage {
   if (!onBoard(o, now)) return 'gone';

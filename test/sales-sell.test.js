@@ -61,6 +61,11 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
   /* ---- Lubowa (SL04) ---- */
   const lw = I.oftenWith(b, LUBOWA, { itemId: 'iron-g28-3m', variantIdx: null }, new Set(['iron-g28-3m::']), GRACE);
   t.check(lw.mine && lw.rows.map((x) => `${x.it.name} ${x.had}/${lw.of}`).join(', ') === 'Ridge cap G28 2/2, Roofing nails 2.5" 2/2', `Often with Iron sheet G28 in Lubowa’s orders (core/often.ts): 2/2, 2/2 (got ${lw.rows.map((x) => `${x.it.name} ${x.had}/${lw.of}`).join(', ')})`);
+  {
+    const plain = { ...kato, id: 'c5', everyDays: null, owes: 0, creditLimit: null }, say = (c) => I.whoLine({ ...b, customers: [...b.customers, c], orders: b.orders.filter((o) => o.customerId !== 'c5') }, c, now).text;
+    t.check(say({ ...plain, creditLimit: 500000, owes: 42000 }) === 'credit 500k · owes 42k' && say({ ...plain, creditLimit: 500000 }) === 'credit 500k', 'C5-1: a customer with a limit says so, and what they owe', say({ ...plain, creditLimit: 500000, owes: 42000 }));
+    t.check(say({ ...plain, owes: 42000 }) === 'owes 42k' && say(plain) === 'cash so far', 'what they owe is said with no rhythm yet; a new cash customer is "cash so far"');
+  }
   t.check(I.whoLine(b, cust(LUBOWA), now).text === '1 day late · every 5 days', 'Lubowa: 1 day late · every 5 days');
 
   /* ---- who is it for (SL01) ---- */

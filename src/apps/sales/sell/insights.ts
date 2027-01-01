@@ -32,6 +32,9 @@ export function whoLine(b: Books, c: Customer, now: number): { text: string; dot
   if (late > 0) return { text: `${days(late)} late · ${owes || `every ${days(r.every || 0)}`}`, dot: '#95530C' };
   if (r.due) return { text: `Due today · ${owes || `every ${days(r.every || 0)}`}`, dot: '#0F6B43' };
   if (owes && r.every) return { text: `Every ${days(r.every)} · ${owes}`, dot: '#0F6B43' };
+  // A limit lets their goods leave unpaid (ow_money_hold), and what they owe is said whatever their rhythm (the line-up, C5-1).
+  if ((c.creditLimit || 0) > 0) return { text: `credit ${short(c.creditLimit || 0)}${owes ? ` · ${owes}` : ''}`, dot: '#0F6B43' };
+  if (owes) return { text: owes, dot: '#9AA1AE' };
   const credit = ordersOf(b, c.id).some((o) => o.credit);
   return { text: credit ? 'on credit before' : 'cash so far', dot: '#9AA1AE' };
 }
