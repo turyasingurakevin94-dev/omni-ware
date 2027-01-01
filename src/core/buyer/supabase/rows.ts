@@ -117,7 +117,8 @@ export function orderOf(q: Q, products: Row[], trips: Row[]): BOrder {
   Object.keys(q.supplierConfirms || {}).forEach((sid) => { const c = confirmOf(q, sid); if (c) confirms[sid] = c; });
   return {
     id: phoneOrderId(q.id) as number, client: String((q.client && q.client.name) || 'Unnamed client'), customerId: q.customerId ? String(q.customerId) : null,
-    sellerId: String(q.takenBy || q.user_id || ''), status: (q.cancelledAt ? 'cancelled' : q.status) as BStatus,
+    // An agent's order is the agent's: the Buyer reads "Nuwa sees", not "Sales sees" (LINEUP B1-1).
+    sellerId: q.originAgentId ? AGENT + String(q.originAgentId) : String(q.takenBy || q.user_id || ''), status: (q.cancelledAt ? 'cancelled' : q.status) as BStatus,
     placedAt: createdMs(q), lines, confirms,
   };
 }
@@ -308,10 +309,19 @@ export function shelfAsksOf(raw: Pick<Raw, 'storeAsks' | 'products'>, prices: Pr
   }).sort((x, y) => x.at - y.at);
 }
 
+/** The shop's agents as people an order can come from (id 'agent:<id>'): named, never a login. */
+const AGENT = 'agent:';
+function agentMembers(agents: Row[]): Member[] {
+  return (agents || []).filter((a) => a && a.id != null && a.name).map((a): Member => {
+    const name = String(a.name).trim(), w = name.split(/\s+/);
+    return { id: AGENT + String(a.id), name, initials: ((w[0] || '')[0] || '').toUpperCase() + ((w[1] || w[0] || '')[w[1] ? 0 : 1] || '').toUpperCase(), role: 'staff', tint: 't3' as Member['tint'], presence: null, presenceSince: null, inChat: null, typingIn: null };
+  });
+}
+
 /** The books, from the rows. */
 export function booksOf(raw: Raw): BuyerBooks {
   const s = raw.session, quotes = raw.quotes.map(quoteOf);
-  const team = membersOf(raw.members, raw.staff, [], s.userId);
+  const team = [...membersOf(raw.members, raw.staff, [], s.userId), ...agentMembers(raw.agents)];
   const me: Member = team.find((m) => m.id === s.userId) || { id: s.userId, name: s.name, initials: s.name.slice(0, 2).toUpperCase(), role: s.role, tint: 'me', presence: null, presenceSince: null, inChat: null, typingIn: null };
   const prices = raw.prices.map(priceRowOf);
   const runs = runsToGo(quotes.filter(buyable(raw.cancelAsked)), raw.trips, prices, raw.restock, raw.now, soldPerMonth(quotes, raw.now));

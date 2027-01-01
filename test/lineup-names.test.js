@@ -369,4 +369,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/went === 0 && !\(Number\(row\.amount_paid\) > 0\)/.test(wr) && /p_why: 'Nothing to pack'/.test(wr), 'settlePick cancels an order of which nothing went');
 }
 
+/* Su-2: an invite link wins over the supplier signed in */
+{
+  const po = fs.readFileSync(path.join(ROOT, 'src/core/supplier/portal.ts'), 'utf8');
+  t.check(/if \(code && get\(K\.token\)\) \{ put\(K\.token, ''\)/.test(po), 'an invite code signs the other supplier out on this phone');
+}
+
 process.exit(t.done() ? 1 : 0);

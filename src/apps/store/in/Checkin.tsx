@@ -46,7 +46,9 @@ function saveDraft(id: string, d: Draft | null): void {
 export function sellerOf(b: YardBooks, ids: (number | null)[]): string {
   const o = ids.map((id) => b.orders.find((x) => x.id === id)).find(Boolean);
   const p = o ? byLogin(b, o.takenBy) : null;
-  return firstWord(p ? p.name : 'Sales');
+  // An agent's order is the agent's (as the Packed screen already says): never "Sales sees" (LINEUP B1-2).
+  const agent = o && o.originAgentId ? b.agents.find((a) => a.id === o.originAgentId) : null;
+  return firstWord(agent ? agent.name : p ? p.name : 'Sales');
 }
 export const tellsOf = (b: YardBooks, l: CheckLine): string => {
   const o = b.orders.find((x) => x.id === l.orderId);

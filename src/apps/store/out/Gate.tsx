@@ -133,7 +133,7 @@ export function Gate(p: { params: Params }): JSX.Element {
       {busy ? <Slide label="" onCommit={() => undefined} state="sending" sendWord="Handing over…" />
         : kept ? <Slide label="Not sent yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Not sent yet' }} />
           : c.phase === 'failed' ? <Slide label="Not saved yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Not saved yet' }} />
-            : agentNow ? <Slide label="Code first" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Code first', onTap: () => nav.push('out/gate-code', { id: o.id }) }} />
+            : agentNow ? <Slide label="Tap to type their code" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Tap to type their code', onTap: () => nav.push('out/gate-code', { id: o.id }) }} />
               : <Slide label={`Slide to hand over ${orderNo(o.id)}`} onCommit={() => c.commit(`Handed over ${orderNo(o.id)}`, args())} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />}
     </SheetDock>
   ));
