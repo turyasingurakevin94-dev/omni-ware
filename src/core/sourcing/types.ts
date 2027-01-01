@@ -49,6 +49,7 @@ export interface Asker {
   removed?: boolean;
 }
 
+export interface Step { qty: number; price: UGX }
 /** One supplier on an ask (sourcing_leads.candidates[], not kind 'meta' / 'rival'). */
 export interface Quote {
   supplierId: string;
@@ -65,7 +66,9 @@ export interface Quote {
   /** They do not have it (candidates[].noStock). */
   no: boolean;
   /** Their price for each of the ask's sizes, by place (sizes.ts); null: none given. `price` is then the lowest. */
-  sizes?: ({ price: UGX; unit: string; packUnit: string; packQty: number } | null)[];
+  sizes?: ({ price: UGX; unit: string; packUnit: string; packQty: number; more?: Step[] } | null)[];
+  /** Cheaper for many (the tiers after the first): from `qty` units on, `price` a unit. Left out when there is none. */
+  more?: Step[];
 }
 
 /** A request to Sourcing: an **Ask** on screen (sourcing_leads, or an agent's stock ask not taken yet). */
@@ -216,7 +219,7 @@ export interface Said {
   /** The other steps Yes would change. */
   steps: { qty: number; price: UGX }[];
   /** An item they offer with all it says (0220): its photo, its sizes, their price for each. null: a name and one figure. */
-  offer?: { photo: string | null; sizes: string[]; quote: Quote; /** As they typed it: 45,000 a Roll. */ typed: { price: UGX; unit: string } | null } | null;
+  offer?: { photo: string | null; sizes: string[]; quote: Quote; /** As they typed it: 45,000 a Roll. */ typed: { price: UGX; unit: string; more?: { from: number; price: UGX }[] } | null } | null;
   /** The item comes in sizes: the server takes no one price for it. */
   sizes: boolean;
   at: Ms;

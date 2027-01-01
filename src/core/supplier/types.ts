@@ -48,7 +48,11 @@ export interface PriceAskLine { priceId: number; item: Item; price: number; age:
 export interface PriceAsk { ref: string; by: Who; at: string; overDays: number; lines: PriceAskLine[] }
 export interface ItemAsk { ref: string; by: Who; at: string; item: Item; qty: number; /** The sizes or colours it comes in, when the shop named them (0207): each takes its own price. */ sizes: string[] }
 /** A supplier's price for one size: for one `unit`, and the pack it was said for (core/sourcing/packing.ts). */
-export interface SizePrice { size: string; price: number; unit: string; packUnit: string; packQty: number; forPack: boolean }
+export interface SizePrice { size: string; price: number; unit: string; packUnit: string; packQty: number; forPack: boolean; more?: MorePrice[] }
+/** Cheaper for many (0223): from `qty` units on, `price` for one unit, as the price list keeps it. */
+export interface MorePrice { qty: number; price: number }
+/** The same as it was typed: from 10 cartons, 140,000 a carton. */
+export interface FromPrice { from: number; price: number }
 export interface PickupLine { item: Item; asked: number; ready?: number; collected?: number; checkedIn?: number; price: number }
 export interface Pickup {
   id: string;
@@ -61,7 +65,7 @@ export interface Pickup {
   paid?: { amount: number; how: How; at: string };
   question?: Question;
 }
-export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; /** The price holds from this many. */ from?: number; /** An offer's own photo, and how many sizes it comes in: `price` is then the lowest (0220). */ photo?: string; sizes?: number; at: string }
+export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; /** The price holds from this many. */ from?: number; /** An offer's own photo, and how many sizes it comes in: `price` is then the lowest (0220). */ photo?: string; sizes?: number; /** Its lower prices for many, as typed (0223). */ more?: FromPrice[]; at: string }
 export interface Price {
   priceId: number;
   item: Item;
@@ -130,7 +134,7 @@ export type Say =
   | { kind: 'ready'; pickupId: string; lines: { itemId: string; qty: number }[] }
   | { kind: 'question'; about: About; id: string; why: Why };
 /** An item they sell that the shop does not list (0220). `price` is for one unit, the lowest when it comes in sizes; `typed` is that one as they typed it. */
-export interface OfferSay { kind: 'offer'; name: string; price: number; photo?: string; unit?: string; packUnit?: string; packQty?: number; forPack?: boolean; sizeKind?: string; sizes?: SizePrice[]; typed?: { price: number; unit: string } }
+export interface OfferSay { kind: 'offer'; name: string; price: number; photo?: string; unit?: string; packUnit?: string; packQty?: number; forPack?: boolean; more?: MorePrice[]; sizeKind?: string; sizes?: SizePrice[]; typed?: { price: number; unit: string; more?: FromPrice[] } }
 /** With the key made on the phone (S9): sent twice, done once. */
 export type Said = Say & { key: string };
 

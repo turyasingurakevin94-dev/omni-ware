@@ -23,7 +23,7 @@ import { offerAsk } from '../../../core/sourcing/said.ts';
 import { clients, pricesIn } from '../../../core/sourcing/rules.ts';
 import { oneWord, sameUnit } from '../../../core/sourcing/packing.ts';
 import { sizeCosts } from '../../../core/sourcing/sizes.ts';
-import type { Ask } from '../../../core/sourcing/types.ts';
+import type { Ask, Step } from '../../../core/sourcing/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
@@ -164,6 +164,9 @@ function FieldRow(p: { icon: IconName; k: string; v: string; empty?: boolean; on
 /** The rival's price when it is for the same unit as the costs beside it: a kilo and a piece share no scale. */
 const rivalBar = (a: Ask): number | null => { const q = pricesIn(a)[0]; return a.rival != null && (!q || sameUnit(a.rivalUnit || '', q.unit)) ? a.rival : null; };
 
+/** Cheaper for many, under the cost it lowers: "from 10 · 140,000". */
+const Steps = (p: { of?: Step[] | null }): JSX.Element => <>{(p.of || []).map((m) => <span key={m.qty} class="mono many">{`from ${m.qty} · ${fig(m.price)}`}</span>)}</>;
+
 /** Each size with its lowest cost and who gives it: what each one will cost us once listed. */
 function SizeCosts(p: { a: Ask; b: NonNullable<typeof books.value> }): JSX.Element {
   return (
@@ -174,6 +177,7 @@ function SizeCosts(p: { a: Ask; b: NonNullable<typeof books.value> }): JSX.Eleme
           <div key={x.size} class="r">
             <span class="h"><b>{x.size}</b><span class="mono d">{x.best ? (sup ? sup.name : 'A supplier') : ''}</span>
               <span class="mono v">{x.best ? `${fig(x.best.price)} a ${oneWord(x.best.unit)}` : 'No price'}</span></span>
+            <Steps of={x.best && x.best.more} />
           </div>
         );
       })}
@@ -193,6 +197,7 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
           <span class="h"><span aria-hidden="true" class="s">{initialsOf(sup(q.supplierId))}</span><b>{sup(q.supplierId)}</b>
             {i === 0 && priced.length > 1 && <span class="best">Best</span>}
             <span class="mono d">{q.answeredAt ? dayShort(q.answeredAt, p.now) : ''}</span><span class="mono v">{fig(q.price as number)}</span></span>
+          <Steps of={q.more} />
         </div>
       ))}
       {waiting.map((q) => (

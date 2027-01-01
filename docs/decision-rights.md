@@ -680,6 +680,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0220 | What a supplier offers carries its photo, its sizes and what each price is for (Kevin, 1 Jan 2027; `0220_an_offer_has_a_photo_and_sizes.sql`): a new helper `ow_sup_offer`, called by `supplier_say`; `supplier_day` shows it back. Nothing is listed by it: Sourcing still lists or says no, and the Manager still prices. No right moved. |
 | 0221 | A counter sale is never the yard's (the line-up A5-1, 1 Jan 2027; `0221_a_counter_sale_is_never_packed.sql`): the Manager's yes to a counter price no longer tells the yard "New to pack", nor a cancelled one "put it back". No right moved. |
 | 0222 | A trip that spent exactly what it was given closes itself (Kevin, 1 Jan 2027; `0222_a_trip_spent_exactly_closes_itself.sql`): when the whole round is back and paid equals given, `trip_cash_count` runs in nobody's name and Accounts is not asked. Over, under, or on a closed day, Accounts counts as before. |
+| 0223 | A supplier's offer can be cheaper for more (Kevin, 1 Jan 2027; `0223_an_offer_is_cheaper_for_more.sql`): a new helper `ow_sup_more`; the quote keeps "from 10, this price" as further tiers, which List puts on the price list. Sourcing still lists or says no, and the Manager still prices. No right moved. |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

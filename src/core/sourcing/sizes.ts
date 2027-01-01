@@ -12,7 +12,7 @@
  */
 import type { UGX } from '../types.ts';
 import type { RivalPrice } from './packing.ts';
-import type { Ask, Quote } from './types.ts';
+import type { Ask, Quote, Step } from './types.ts';
 
 export interface SizeSeen { size: string; per: RivalPrice | null }
 
@@ -29,15 +29,16 @@ export const twice = (sizes: readonly string[]): string | null => sizes.find((s,
 export const withSizes = (had: readonly string[], more: readonly string[]): string[] => more.reduce<string[]>((l, s) => (sizeAt(l, s) < 0 ? [...l, cleanSize(s)] : l), [...had]);
 
 /** What a supplier asks for one size: their price for it, else their one price when they priced no size. */
-export function sizePrice(q: Quote, i: number): { price: UGX; unit: string; packUnit: string; packQty: number } | null {
+export function sizePrice(q: Quote, i: number): { price: UGX; unit: string; packUnit: string; packQty: number; more?: Step[] } | null {
   const own = (q.sizes || [])[i];
   if (own) return own;
   if ((q.sizes || []).some(Boolean) || q.price == null) return null;
-  return { price: q.price, unit: q.unit, packUnit: q.packUnit, packQty: q.packQty };
+  return { price: q.price, unit: q.unit, packUnit: q.packUnit, packQty: q.packQty, ...(q.more ? { more: q.more } : {}) };
 }
 /** Each size with its best price and who gave it. */
-export const sizeCosts = (a: Ask): { size: string; best: { supplierId: string; price: UGX; unit: string } | null }[] =>
+export const sizeCosts = (a: Ask): { size: string; best: { supplierId: string; price: UGX; unit: string; more?: Step[] } | null }[] =>
   (a.sizes || []).map((size, i) => {
     const all = a.quotes.filter((q) => !q.no).map((q) => ({ supplierId: q.supplierId, x: sizePrice(q, i) })).filter((r) => r.x).sort((r, s) => (r.x as { price: number }).price - (s.x as { price: number }).price);
-    return { size, best: all.length ? { supplierId: all[0].supplierId, price: (all[0].x as { price: number }).price, unit: (all[0].x as { unit: string }).unit } : null };
+    const x = all.length ? all[0].x : null;
+    return { size, best: x ? { supplierId: all[0].supplierId, price: x.price, unit: x.unit, ...(x.more ? { more: x.more } : {}) } : null };
   });

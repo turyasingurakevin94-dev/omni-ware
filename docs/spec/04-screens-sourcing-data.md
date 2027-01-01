@@ -221,7 +221,7 @@ Everything here is off until `suppliers_in_app` answers.
 | # | Write | How | Rule |
 |---|---|---|---|
 | W21 | Save · Keep old · No · All same | `decide_supplier_price(p_id, p_yes)` | held 10 s on the phone with Undo, then sent: **the server cannot take it back** (the supplier is told at once). Answered the other way on another phone: "Someone answered it already" |
-| W22 | List an offer (slide) | `products`, `prices`, `sourcing_leads` `SRC-O<proposal id>`, then `decide_supplier_price(…, true)` | the item of that name if we sell it, else a new one, with the offer's photo and a price for each size (0220). The supplier goes on the ask **after** it is Listed, or 0199 tells them twice. A second try finishes the first |
+| W22 | List an offer (slide; "from 10 · 140,000" shows under each cost and is listed as a further tier, 0223) | `products`, `prices`, `sourcing_leads` `SRC-O<proposal id>`, then `decide_supplier_price(…, true)` | the item of that name if we sell it, else a new one, with the offer's photo and a price for each size (0220). The supplier goes on the ask **after** it is Listed, or 0199 tells them twice. A second try finishes the first |
 | W23 | Ask for prices, one in the app | `prices.last_asked_at` for all their due rows in **one** update | 0199 sends one push per update; not again within 30 minutes. An ask for an item is W2 as before (`askedAt`), which 0199 also pushes |
 | W24 | Invite · New link | `invite_supplier` (not joined) · `new_supplier_pin` (joined) | never in the outbox; the code stays in the open card only, never stored or logged |
 

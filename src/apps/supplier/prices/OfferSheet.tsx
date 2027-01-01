@@ -4,8 +4,9 @@
  *
  *   the photo     one tap: the phone's own choice of camera or gallery. It may be left out.
  *   the name      on the phone's keyboard
- *   the price     one row, and what it is for once it is typed; "+ Sizes or colours" opens the rows an answer to
- *                 Sourcing has (src/ui/SizeRows.tsx), a price for each
+ *   the price     one row, and what it is for once it is typed; "+ Cheaper for more" adds "From 10 · 140,000" under it
+ *                 (0223); "+ Sizes or colours" opens the rows an answer to Sourcing has (src/ui/SizeRows.tsx), a
+ *                 price for each
  *
  * The photo goes as soon as it is chosen, so the offer itself is only words and is kept with no signal like any answer.
  * One that did not go says so on itself, with Try again; the offer can go without it.
@@ -60,7 +61,8 @@ export function OfferSheet(p: { params: Params }): JSX.Element {
   const pick = async (f: File) => { const b = await smallPhoto(f); void keep(b, URL.createObjectURL(b)); };
 
   const seen = sizesSeen(rows, UNITS).filter((x) => Number(x.price) > 0), price = priceSay(seen, []), low = seen.slice().sort((x, y) => (x.per ? x.per.price : 0) - (y.per ? y.per.price : 0))[0];
-  const s: OfferSay = { kind: 'offer', name: name.trim(), ...(price || { price: 0 }), ...(shot && shot.url ? { photo: shot.url } : {}), ...(price && low.per ? { typed: { price: low.per.said, unit: low.per.forPack ? low.per.packUnit : low.per.unit } } : {}) };
+  const many = seen.length === 1 ? (seen[0].more || []).filter((m) => m.from && m.price).map((m) => ({ from: Number(m.from), price: Number(m.price) })) : [];
+  const s: OfferSay = { kind: 'offer', name: name.trim(), ...(price || { price: 0 }), ...(shot && shot.url ? { photo: shot.url } : {}), ...(price && low.per ? { typed: { price: low.per.said, unit: low.per.forPack ? low.per.packUnit : low.per.unit, ...(many.length ? { more: many } : {}) } } : {}) };
   const ready = offerGo(name, seen.length, rowsNeed(seen), price ? saidAs(seen) : ''), go = ready.ok && shot && shot.state === 'going' ? { words: 'Saving the photo', ok: false } : ready;
   const no = asIs(was, s as Say);
   return (
@@ -70,7 +72,7 @@ export function OfferSheet(p: { params: Params }): JSX.Element {
         {no && <NotSent said={no} />}
         <Photo shot={shot} on={(f) => { void pick(f); }} again={() => { if (shot && shot.blob) void keep(shot.blob, shot.see); }} />
         <input class="ow-u-prices-name" type="text" value={name} maxLength={80} autoComplete="off" autoCapitalize="sentences" enterKeyHint="next" placeholder="What is it?" aria-label="What is it?" onInput={(e) => setName(e.currentTarget.value)} />
-        <SizeRows rows={rows} active={active} units={UNITS} worked plain={!sized} on={(r, i) => { setRows(r); setActive(i); }} />
+        <SizeRows rows={rows} active={active} units={UNITS} worked cheaper plain={!sized} on={(r, i) => { setRows(r); setActive(i); }} />
         {!sized && seen.length > 0 && <button type="button" class="ow-u-prices-more" onClick={() => setSized(true)}>+ Sizes or colours</button>}
       </div>
       <Foot dock go={go} who={hears(d, s)} said={no} onSend={() => { send(s, go.words, was); nav.back(); }} />

@@ -53,11 +53,16 @@ export function sizesOf(l: Row): string[] {
   return attrs.reduce((all: string[], vals: string[]) => (all.length ? all.flatMap((x) => vals.map((v) => `${x} / ${v}`)) : vals), []);
 }
 /** What a supplier charges for each size, by place. */
+/** The tiers after the first: cheaper from that many on. */
+const stepsOf = (tiers: unknown): { more?: { qty: number; price: number }[] } => {
+  const t = (Array.isArray(tiers) ? tiers : []).map((x: Row) => ({ qty: Number(x && x.minQty) || 1, price: Number(x && x.price) || 0 })).filter((x) => x.price > 0).slice(1);
+  return t.length ? { more: t } : {};
+};
 function sizeQuotes(c: Row, n: number): NonNullable<Quote['sizes']> {
   return Array.from({ length: n }, (_x, i) => {
     const t = Array.isArray(c.variantOverrides) && Array.isArray(c.variantOverrides[i]) ? c.variantOverrides[i].map((x: Row) => Number(x && x.price) || 0).filter((p: number) => p > 0) : [];
     const pk = (Array.isArray(c.packOverrides) && c.packOverrides[i]) || c;
-    return t.length ? { price: t[0], unit: String(pk.unit || c.unit || 'pc'), packUnit: String(pk.packUnit || ''), packQty: Number(pk.packQty) || 0 } : null;
+    return t.length ? { price: t[0], unit: String(pk.unit || c.unit || 'pc'), packUnit: String(pk.packUnit || ''), packQty: Number(pk.packQty) || 0, ...stepsOf(c.variantOverrides[i]) } : null;
   });
 }
 
@@ -115,7 +120,7 @@ export function quoteOf(c: Row, n: number): Quote | null {
   const sizes = n ? sizeQuotes(c, n) : [], low = sizes.filter((x): x is NonNullable<typeof x> => !!x).sort((x, y) => x.price - y.price)[0];
   return {
     supplierId: String(c.supplierId), askedAt: ms(c.askedAt) || null, price: low ? low.price : candPrice(c), unit: String((low || c).unit || 'pc'),
-    packUnit: String((low || c).packUnit || ''), packQty: Number((low || c).packQty) || 0, answeredAt: ms(c.quotedAt) || null, no: !!c.noStock, ...(low ? { sizes } : {}),
+    packUnit: String((low || c).packUnit || ''), packQty: Number((low || c).packQty) || 0, answeredAt: ms(c.quotedAt) || null, no: !!c.noStock, ...(low ? { sizes } : stepsOf(c.tiers)),
   };
 }
 
