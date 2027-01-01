@@ -152,7 +152,7 @@ New, in `src/core/owner/`:
 - **Money** says, in this order: `Not closed` (the last working day is not closed by 08:00) · `5,000 short` / `3,000 over` (the last close, any one account) · `All right`.
 - **Orders** says `1 stuck` when an order is past its stage limit, else `Moving`; with how many are open.
 - **Time in a stage** is hours to a day, then `1 day 16 h`, and from three days whole days. **Call** with no phone saved is `Add number`: that person's page, open at the phone.
-- **Decided** says `7 stand out`, else `All as usual`. It counts today, and what stands out from after the last working day's evening summary: no summary told of it. Its tap opens that day when today has nothing to look at.
+- **Decided** says `7 stand out`, else `All as usual`. Under it `of 86`, or `4 from Thu` when some are an earlier day's. It counts today, and what stands out from after the last working day's evening summary: no summary told of it. Its tap opens that day when today has nothing to look at.
 - **A number** opens on its usual values, None for the shop's markup, and Another value: 1 to 200 prices, 1 to 200%, 1 to 365 days. The hour is only picked.
 - **Pace** = the goal × days gone ÷ days in the month, counting today.
 - **Worth a look on Today**: an unclosed day and stuck orders first, then acts by `score`; three at most.
