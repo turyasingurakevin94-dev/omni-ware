@@ -727,3 +727,6 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **Closed 2 Jan, 01:45:** Bu-29 (Sam's Today offered "Trip · 1 stop, cash 197,000" for #0726, still in Checking with an item not found; the books put no such order on a trip. Only orders that can go are planned).
 - **A2, #0740, 01:13:** the supplier answered in 1 tap and 1 slide; Sam's, Scovia's and the trip's figures moved by themselves in under 30 s. Checking to Buying with no tap from the shop.
 - **Whole suite, 2 Jan, 01:30: all 614 pass.**
+- **Closed 2 Jan, 01:50:** Bu-30 (**trap**: while the cash ask waited, the one big red slide on Sam's screen took his own ask back; it is a quiet button now, and a card and a footer that repeated "Warren told" are gone; the route drawing shows from two stops) · a sample state `notfound` keeps the Not-found order in Checking.
+- **My mistake, 01:35:** #270 was merged while test/buyer-e2e was red (it looks for sample order #0553 in Checking; the app itself was right). Found six minutes later and fixed here. Walks are judged by their exit code from now on, not by searching the log.
+- **A2, #0740, 01:38:** Sam 1 slide, Warren 1 tap ("Give cash"); 335,300 to 220,800 cash, 114,500 "With Sam".

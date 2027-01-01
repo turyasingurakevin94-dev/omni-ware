@@ -10,6 +10,8 @@
 .ow-btn.k-white:active { background: #E6E3DD; }
 .ow-btn.k-ghost { background: #FFFFFF; box-shadow: var(--sh-line); color: var(--ink); font-size: 15px; }
 .ow-btn.k-ghost:active { background: var(--tile); }
+.ow-btn.k-glass { background: rgba(255,255,255,.08); color: #FFFFFF; font-size: 15px; }
+.ow-btn.k-glass:active { background: rgba(255,255,255,.14); }
 .ow-btn.k-green { background: var(--good); color: #FFFFFF; }
 .ow-btn.k-green:active { background: #0B5535; }
 .ow-btn:disabled { opacity: .45; box-shadow: none; }

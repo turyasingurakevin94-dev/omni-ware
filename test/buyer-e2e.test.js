@@ -136,7 +136,7 @@ const small = new Set();
     t.check((await at('today', 1, false, 'Back on Today')) && (await s.text()).includes('Good morning, Denis'), 'Back on Today stays in the app');
     t.check(!s.errors.length, `no page errors (history) ${s.errors.join('; ')}`);
     // Not found: the sheet's entry, Back closes only the sheet; Other item takes the sheet's entry; Client waits pops it.
-    s = await open(b, '?demo&state=midday');
+    s = await open(b, '?demo&state=notfound');
     await s.p.getByRole('button', { name: /^To ask/ }).click(); await s.p.waitForTimeout(500);
     await s.tap('Ggaba Stores, #0553: open');
     const nf = () => s.p.getByRole('button', { name: /^Y12 rebar 12 m: not found/ }).first().click().then(() => s.p.waitForTimeout(600));
@@ -202,7 +202,7 @@ const small = new Set();
     t.check(/Cement 50 kg 20 bags × 34,000.*Client waits/.test(await s.text()), 'Ask sheet Not found: the Not found sheet opens, as Replies "No" does');
 
     /* ---- Orders: the way in and the chip ---- */
-    s = await open(b, '?demo&state=midday');
+    s = await open(b, '?demo&state=notfound');
     await s.tap('To ask: none');
     txt = await s.text();
     t.check(/All 3 Asked/.test(txt) && !txt.includes('Nothing to ask'), 'nothing to ask: the tile opens Orders on All (no To ask chip)');
@@ -362,7 +362,7 @@ const small = new Set();
     await s.tap('To ask: none');
     txt = await s.text();
     const checkingN = Number((txt.match(/Checking (\d+)/) || [])[1]);
-    t.check(moving === 3 && checkingN === moving, `Today "On the move · ${moving} orders" = Orders "Checking ${checkingN}"`);
+    t.check(moving === 2 && checkingN === moving, `Today "On the move · ${moving} orders" = Orders "Checking ${checkingN}"`);
     s = await open(b, '?demo&state=midday');
     await s.tap('The trip, 3 stops to buy');
     t.check((await s.text()).includes('Sat 17 Oct · 3 stops'), 'the Plan\'s head: 3 stops, as the + says');
@@ -380,15 +380,15 @@ const small = new Set();
     s = await open(b, '?demo&state=cash');
     await s.tap('The trip, 3 stops to buy');
     txt = await s.text();
-    t.check(txt.includes('Waiting · Esther') && txt.includes("Esther is told") && await s.btn('Take back the ask').isVisible(), 'the ask waits: the slide is named Take back the ask');
-    await s.slide('Take back the ask');
+    t.check(txt.includes('Waiting · Esther') && /Esther told · 11:30/.test(txt) && await s.btn('Take back the ask').isVisible(), 'the ask waits: a quiet button, Take back the ask');
+    await s.tap('Take back the ask');
     txt = await s.text();
     t.check(/Ask taken back · Esther told 11:32/.test(txt) && await s.btn('Send cash ask to Esther').isVisible(), 'taken back: Esther told, the plan open again with Send cash ask');
     t.check(!s.errors.length, `no page errors (take back) ${s.errors.join('; ')}`);
     s = await open(b, '?demo&state=cash&offline=1');
     await s.tap('The trip, 3 stops to buy');
     txt = await s.text();
-    t.check(txt.includes('No signal · Esther may give meanwhile') && txt.includes('Take back needs signal') && !(await s.btn('Take back the ask').count()), 'no signal: Take back needs signal, never kept');
+    t.check(txt.includes('No signal · Esther may give meanwhile') && await s.btn('Take back the ask').isDisabled(), 'no signal: Take back is off, never kept');
   } finally { await b.close(); }
   if (small.size) console.log('\nUnder 44 px tall (recorded):\n  ' + [...small].join('\n  '));
   process.exit(t.done() ? 1 : 0);

@@ -10,6 +10,7 @@
  *   trip      11:45 · the cash given, on the trip, no stop done yet
  *   empty     nothing to buy
  *   in        15:06 · handed in at 14:40; Musa's check-in of Owino differs (PVC pipe 4 in: you 12, the yard 11) (R2Answers B-2)
+ *   notfound  11:15 · midday, and #0553 is still in Checking with its rebar not found
  *   carton    11:15 · midday, and #0553 takes 1 box of wall plugs from Owino, who sells only cartons of 200:
  *             the shelf part (199) is Ruth's to decide (R2Answers B-3). &carton=waiting|ok|no: asked at 11:20, Ruth's answer at 11:32
  *   cancelled 12:06 · midday; Brian asked to cancel #0554 and Ruth cancelled it at 12:05: stop buying (R2Answers B-5)
@@ -27,7 +28,7 @@ import { BRIAN, DENIS, ESTHER, FAITH, GRACE, MOSES, MUSA, RUTH, people } from '.
 import { cartonOf } from '../rules.ts';
 import type { BLine, BOrder, BuyerBooks, Confirm, ListPrice, Supplier } from '../types.ts';
 
-export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept' | 'noprice' | 'answers' | 'notright';
+export type BuyerDemoState = 'morning' | 'midday' | 'cash' | 'trip' | 'empty' | 'in' | 'taken' | 'carton' | 'cancelled' | 'kept' | 'noprice' | 'answers' | 'notright' | 'notfound';
 export type ShutDemo = 'counted' | 'money' | null;
 export type CartonDemo = 'waiting' | 'ok' | 'no' | null;
 
@@ -197,7 +198,8 @@ export function seed(state: BuyerDemoState | null, carton: CartonDemo = null, sh
   let now = tb('9:00');
   if (st === 'noprice') noPriceYet(books);
   const back = st === 'in' || st === 'taken' || st === 'notright';
-  if (st === 'answers' || st === 'midday' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
+  if (st === 'answers' || st === 'midday' || st === 'notfound' || st === 'cash' || st === 'trip' || back || st === 'carton') { midday(os); now = tb('11:15'); }
+  if (st === 'notfound') (os.find((x) => x.id === 553) as BOrder).status = 'draft';
   if (st === 'answers') { answers(books); now = tb('9:21'); }
   if (st === 'carton') now = wallPlugs(os, carton);
   if (st === 'cancelled' || st === 'kept') {

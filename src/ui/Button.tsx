@@ -6,6 +6,7 @@
  *   <Button icon="person-plus" onClick={…}>Add a customer</Button>
  *   <Button kind="red" icon="cash" state={sending ? 'sending' : 'idle'} onClick={…}>Take 420,000</Button>
  *   <Button kind="ghost" h={52}>Keep 38,000</Button>     the quiet second choice
+ *   <Button kind="glass">Take back the ask</Button>     the quiet choice on navy
  *   <Button kind="white">Back to Today</Button>          the one move on navy
  *   <Button kind="green" duo={phWhatsapp}>Send on WhatsApp</Button>
  *   <FinishBar label="Finish" chip="Paid 1,810,000" on={…} />
@@ -19,7 +20,7 @@ import { cx } from './util.tsx';
 import './button.css';
 
 export interface ButtonProps {
-  kind?: 'navy' | 'red' | 'white' | 'ghost' | 'green';
+  kind?: 'navy' | 'red' | 'white' | 'ghost' | 'glass' | 'green';
   icon?: IconName;
   /** The icon's stroke (2, or 2.4 for a +). */
   stroke?: number;
