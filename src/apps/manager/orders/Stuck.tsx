@@ -109,7 +109,7 @@ export function Stuck(p: { params: Params }): JSX.Element | null {
     <main class="mg-orders">
       <PageHead title="Stuck" count={list.length} onBack={() => nav.back()}>
         <StageCols cols={columns(b, waiting.value)} tint={seller} lit={list.map((x) => x.o.stage)}
-          on={(s) => (s === 'completed' ? nav.push('orders/bill', {}) : nav.replace('orders', {}))} />
+          on={(s) => (s === 'completed' ? nav.push('orders/bill', {}) : nav.replace('orders', { stage: s }))} />
       </PageHead>
       <div class="mg-orders-body">
         {!list.length && <Empty />}

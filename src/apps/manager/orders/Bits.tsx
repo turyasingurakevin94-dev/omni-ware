@@ -42,9 +42,9 @@ export function tintBg(p: Person | null | undefined): string {
   return (TINTS[p ? p.tint : 't4'] || TINTS.t4).bg;
 }
 
-export function H2(p: { title: string; count?: number; dot?: boolean; right?: string; id?: string }): JSX.Element {
+export function H2(p: { title: string; count?: number; dot?: boolean; right?: string }): JSX.Element {
   return (
-    <div class="mg-orders-h2" id={p.id}>
+    <div class="mg-orders-h2">
       {p.dot && <i class="dot" aria-hidden="true" />}
       <h2>{p.title}</h2>
       {p.count != null && <span class="mono">{p.count}</span>}

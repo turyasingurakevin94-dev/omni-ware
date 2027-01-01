@@ -65,7 +65,7 @@ A decision sheet has one shape (§3.2). Its **kind** chooses the evidence and th
 
 | Id | Params | Kind | Boards |
 |---|---|---|---|
-| `orders` | `{ filter?: 'all' \| 'stuck' \| 'ruth' }` | tab | Orders p1 (All 10 · Stuck 1 · Ruth decides 5); states: pressed, sending, success, error, offline |
+| `orders` | `{ filter?: 'all' \| 'stuck' \| 'ruth', stage? }` | tab | Orders p1; a stage tile on Today or a stage column here shows that stage alone (All 10 · Stuck 1 · Ruth decides 5); states: pressed, sending, success, error, offline |
 | `orders/order` | `{ id }` | pushed | Orders p2 (#0552: the track, Waits on Ruth with the answer in place, Lines); Added3 p3 (Move it on yourself, D-31: #0549 On the road → Delivered; off "Waits on Ndeeba's yes"; the gate's "Kept in Checking") |
 | `orders/stuck` | — | pushed | Orders p3 (Stuck 1: the stage tiles with Checking lit, #0554 with its clock, who holds it, Nudge Denis, Give it to Moses) |
 | `orders/bill` | — | pushed | Orders p4 (To bill 5: Can't bill itself · Taken twice? · Bills itself); states: the push, disabled, error, empty |

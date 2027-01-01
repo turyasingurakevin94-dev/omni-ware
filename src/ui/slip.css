@@ -18,6 +18,7 @@
 .ow-slip-tbl .mono.b { font-weight: 600; }
 .ow-slip-tbl .mono.soft { color: var(--ink-soft); }
 .ow-slip-tbl .n { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.ow-slip-tbl .n small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; color: var(--ink-soft); }
 .ow-slip-tbl.gone { color: var(--ink-faint); }
 .ow-slip-tbl.gone .nf { grid-column: span 2; text-align: right; font-size: 11px; font-weight: 600; }
 .ow-slip-t { display: flex; align-items: baseline; justify-content: space-between; padding-top: 10px; border-top: 2px solid var(--ink); }

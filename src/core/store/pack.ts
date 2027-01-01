@@ -6,7 +6,8 @@
  *   notPicked(o, l)      a line the yard never picks: dropped, the client waits, Ruth settled it to nothing
  *   packLines(o)         the lines to pack, in their order
  *   progress(o)          "1 of 2" packed (dropped lines left out)
- *   currentLine(o, want) the line on screen: the one asked for if it is open, else the next open one
+ *   byAisle(b, ls)       lines in the order the shelf is walked: aisle A first, no aisle last
+ *   currentLine(o, want, b, kept)  the line on screen: the one asked for if it is open, else the first open one by aisle
  *   lineMark(o, l, now)  done · short · now · open · dropped, for the strip under the head
  *   isLastOpen(o, idx)   answering it finishes the order (the pack is held 10 s with Undo)
  *   shortNow(o, l)       short until Ruth settles it
@@ -69,12 +70,20 @@ export function photoFit(w: number, h: number, box = 2 / 3): { w: number; h: num
   return { w: whole.w * k, h: whole.h * k };
 }
 
-/** The line on screen: the one asked for while it is open, else the cursor's, else the first open one; null when all are answered. */
-export function currentLine(o: YardOrder, want?: number | null): YardLine | null {
-  const open = packLines(o).filter((l) => !isAnswered(l));
-  if (!open.length) return null;
+/** Lines in the order the shelf is walked (Kevin, 1 Jan 2027): the shop's aisles A first, one aisle in one visit, no aisle last. */
+export function byAisle(b: Pick<YardBooks, 'items' | 'aisles'>, ls: YardLine[]): YardLine[] {
+  const at = (l: YardLine): number => { const a = aisleOf(b, l), i = a ? b.aisles.indexOf(a.name) : -1; return i < 0 ? b.aisles.length : i; };
+  return ls.map((l) => ({ l, n: at(l) })).sort((x, y) => x.n - y.n || x.l.idx - y.l.idx).map((x) => x.l);
+}
+
+/**
+ * The line on screen: the one asked for while it is open, else the first open one by aisle; null when all are answered.
+ * `kept`: packed on this phone and not sent yet, passed over while another line is still to pack.
+ */
+export function currentLine(o: YardOrder, want: number | null | undefined, b: Pick<YardBooks, 'items' | 'aisles'>, kept: number[] = []): YardLine | null {
+  const open = byAisle(b, packLines(o).filter((l) => !isAnswered(l)));
   if (want != null) { const w = open.find((l) => l.idx === want); if (w) return w; }
-  return open.find((l) => l.idx >= o.pickCursor) || open[0];
+  return open.find((l) => !kept.includes(l.idx)) || open[0] || null;
 }
 
 export type LineMark = 'done' | 'short' | 'now' | 'open' | 'dropped';
@@ -87,9 +96,9 @@ export function lineMark(o: YardOrder, l: YardLine, now: YardLine | null): LineM
   return now && now.idx === l.idx ? 'now' : 'open';
 }
 
-/** Answering this line answers the last open one: the order is packed. */
-export function isLastOpen(o: YardOrder, idx: number): boolean {
-  const open = packLines(o).filter((l) => !isAnswered(l));
+/** Answering this line answers the last open one: the order is packed. `kept` lines are answered on this phone already. */
+export function isLastOpen(o: YardOrder, idx: number, kept: number[] = []): boolean {
+  const open = packLines(o).filter((l) => !isAnswered(l) && (l.idx === idx || !kept.includes(l.idx)));
   return open.length === 1 && open[0].idx === idx;
 }
 

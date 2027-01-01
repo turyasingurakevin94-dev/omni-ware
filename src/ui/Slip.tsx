@@ -26,7 +26,7 @@ export function SlipHead(p: { eyebrow: string; title: string; onClose: () => voi
   );
 }
 
-export interface SlipLine { key: string | number; qty: string; unit: string; name: string; rate: string; amount: string; gone?: boolean }
+export interface SlipLine { key: string | number; qty: string; unit: string; name: string; rate: string; amount: string; gone?: boolean; /** Under the name: how it is packed ("3 bundles + 1 pc"). */ note?: string }
 export interface SlipProps {
   shop: string;
   /** "Order · #0552" or "Bill · #0537", and "· as it stands" when its prices are not final. */
@@ -54,7 +54,7 @@ export function Slip(p: SlipProps): JSX.Element {
           : (
             <div key={l.key} class="ow-slip-tbl">
               <span class="mono b">{`${l.qty} `}<span class="ow-word">{unitsOf(l.qty, l.unit)}</span></span>
-              <span class="n">{l.name}</span>
+              <span class="n">{l.name}{l.note && <small>{l.note}</small>}</span>
               <span class="mono soft">{l.rate}</span>
               <span class="mono b">{l.amount}</span>
             </div>

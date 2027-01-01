@@ -13,15 +13,15 @@ import { heroGoal, stageTiles, watchTiles } from '../../../core/manager/today.ts
 import type { ManagerBooks, Stage } from '../../../core/manager/types.ts';
 import { hm, STAGE } from '../../../core/manager/words.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
-import { Icon, STAGE_ICON } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
+import { StageTiles } from '../../../ui/StageTiles.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, kept, now, online, waiting } from '../shell/store.ts';
-import { Dot, Needs } from './Needs.tsx';
+import { Needs } from './Needs.tsx';
 import './today.css';
 
-const ICON: Record<Stage, keyof typeof STAGE_ICON> = {
-  draft: 'checking', awaiting_goods: 'buying', preparing: 'packing', pending_delivery: 'road', completed: 'delivered', cancelled: 'delivered',
-};
+/** The Manager's stages as the shared tiles name them. */
+const TILE: Partial<Record<Stage, 'checking' | 'buying' | 'packing' | 'road'>> = { draft: 'checking', awaiting_goods: 'buying', preparing: 'packing', pending_delivery: 'road' };
 
 function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
   const g = heroGoal(p.b, p.at), me = p.b.me;
@@ -55,25 +55,19 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
   );
 }
 
+/** The same tiles as Sales and the Store; one opens Orders on its stage. */
 function Tiles(p: { b: ManagerBooks }): JSX.Element {
-  const tiles = stageTiles(p.b, waiting.value);
   const who = (id: string) => p.b.team.find((x) => x.id === id) || null;
   return (
-    <div class="mg-today-tiles">
-      {tiles.map((t) => {
-        const ppl = t.holders.map(who).filter((x): x is NonNullable<typeof x> => !!x);
-        const names = ppl.map((x) => firstWord(x.name));
-        const label = `${STAGE[t.stage]}: ${t.count} ${t.count === 1 ? 'order' : 'orders'}${t.need ? `, ${t.need} ${t.need === 1 ? 'waits' : 'wait'} on you` : ''}${names.length ? `, ${names.join(' and ')} ${names.length === 1 ? 'holds' : 'hold'} them` : ''}`;
-        return (
-          <button type="button" key={t.stage} class="mg-today-tile" aria-label={label} onClick={() => nav.tab('orders')}>
-            <span class="n"><Icon name={STAGE_ICON[ICON[t.stage]]} size={15} stroke={1.9} /><b>{t.count}</b></span>
-            <span class="w">{STAGE[t.stage]}</span>
-            <span class="f">{ppl.slice(0, 4).map((x) => <Dot key={x.id} tint={x.tint} />)}</span>
-            {t.need > 0 && <span class="need" aria-hidden="true">{t.need}</span>}
-          </button>
-        );
-      })}
-    </div>
+    <StageTiles tiles={stageTiles(p.b, waiting.value).map((t) => {
+      const ppl = t.holders.map(who).filter((x): x is NonNullable<typeof x> => !!x), names = ppl.map((x) => firstWord(x.name));
+      return {
+        stage: TILE[t.stage] || 'checking', word: STAGE[t.stage], count: t.count, need: t.need || undefined,
+        faces: ppl.slice(0, 3).map((x) => ({ initials: x.initials, tint: x.tint === 'me' ? 'n' : x.tint })), more: ppl.length > 3 ? ppl.length - 3 : undefined,
+        label: `${STAGE[t.stage]}: ${t.count} ${t.count === 1 ? 'order' : 'orders'}${t.need ? `, ${t.need} ${t.need === 1 ? 'waits' : 'wait'} on you` : ''}${names.length ? `, ${names.join(' and ')} ${names.length === 1 ? 'holds' : 'hold'} them` : ''}`,
+        on: () => { nav.tab('orders'); nav.replace('orders', { stage: t.stage }); },
+      };
+    })} />
   );
 }
 

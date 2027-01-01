@@ -18,6 +18,7 @@
  *   failed-slide &fail=voidBill: a slide refused: the red card on the card, the dock "… decides", Try again puts the slide back
  *   clash        &clash=carton: "Someone else just did this · Refreshed", said once (no Not sent card)
  *   taps         the eight from Today: a safe answer 1 tap on its row, a slide Open + slide (day.md)
+ *   stages       a stage tile on Today, a stage column on Orders: that stage alone, then all again
  *   empty        &state=empty: the + is a tick and opens All decided
  *   details · markups · move-on · give-trip · opening
  *                the five kept jobs (Added3), each as it goes, with &fail=<write> and &offline (manager-jobs.cjs)
@@ -199,6 +200,23 @@ async function empty(open) {
   k.check(/All decided/.test(await k.all()), 'nothing waits: the + opens All decided');
 }
 
+/** A stage goes to that stage (Kevin, 1 Jan 2027): from Today's tile, from a column on Orders, and back to them all. */
+async function stages(open) {
+  const k = await open('');
+  const heads = () => k.p.locator('.mg-orders-h2 h2').allTextContents(), lit = () => k.p.locator('.mg-orders-col.lit .w').allTextContents();
+  const tall = await k.p.locator('.ow-stile').evaluateAll((a) => a.map((e) => e.offsetHeight));
+  k.check(tall.length === 4 && tall.every((h) => h === 92), 'four stage tiles, the size Sales and the Store have', tall);
+  await k.p.locator('.ow-stile', { hasText: 'Packing' }).tap();
+  await k.p.waitForTimeout(900);
+  k.check((await heads()).join() === 'Packing' && (await lit()).join() === 'Packing' && await k.p.locator('.mg-orders-card').count() === 2, 'Packing on Today opens Orders on Packing alone, both its orders', await heads());
+  await k.p.locator('.mg-orders-col', { hasText: 'Checking' }).tap();
+  await k.p.waitForTimeout(900);
+  k.check((await heads()).join() === 'Checking' && await k.p.locator('.mg-orders-card').count() === 3, 'the late one counts in its stage too: Checking 3', await heads());
+  await k.p.locator('.mg-orders-col', { hasText: 'Checking' }).tap();
+  await k.p.waitForTimeout(900);
+  k.check((await heads()).length > 2 && !(await lit()).length, 'the same stage again shows every stage', await heads());
+}
+
 /** A shop as untidy as the live one (28 Dec 2026): nothing offered at cost, nothing green with no goal, late in days, no words over each other. */
 async function messy(open) {
   const k = await open('&state=messy');
@@ -232,4 +250,4 @@ async function messy(open) {
   k.check(/Save · 1 markup/.test(await k.all()), 'an amount becomes a percent only on a tap, then Save');
 }
 
-R.main({ app: 'manager', flows: { messy, queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty, ...JOBS }, phone: PHONE });
+R.main({ app: 'manager', flows: { messy, stages, queue, 'per-decision': perDecision, undo, 'double-tap': doubleTap, offline, failed, 'failed-slide': failedSlide, clash, taps, empty, ...JOBS }, phone: PHONE });
