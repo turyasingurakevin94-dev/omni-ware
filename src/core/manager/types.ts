@@ -225,6 +225,11 @@ export interface Done {
   told: string[];
   /** The app did it by itself. */
   auto: boolean;
+  /** From the log (answers.ts): who or what it is about, its order, its figure, and the kind (core/decided.ts). `sub` is then the few words after the word. */
+  name?: string;
+  order?: number | null;
+  fig?: UGX | null;
+  kind?: number;
 }
 
 export interface Shop {

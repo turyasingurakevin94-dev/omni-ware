@@ -3,6 +3,7 @@
  * into acts as §4 says. The words of an older line are the agreed ones (handover.md §1); what stands out is the
  * database's to say, so before 0203 only what is always a policy change does.
  */
+import { actKey, kindOf, leadOf } from '../../decided.ts';
 import { looksHandle, orderNo } from '../../names.ts';
 import { whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
@@ -53,55 +54,20 @@ export const logOf = (r: Row): Log => ({ days: (r.days || []).map((d: Row) => ({
 
 /* ---- before 0203 ---- */
 
-/** task → kind and word. Where one task has several words, the line's own sentence says which. */
-function kindOf(l: Row): [number, string] {
-  const w = str(l.what), t: Row = l.ref || {};
-  switch (l.task) {
-    case 'price.approve': return [1, /not approved|kept/i.test(w) ? 'Price kept' : 'Price approved'];
-    case 'markup.set': return t.table === 'app_settings' ? [3, 'Shop’s markup'] : [2, 'Markup'];
-    case 'credit.set': return t.table === 'app_settings' ? [5, 'Hold credit after'] : [4, 'Limit'];
-    case 'team.limits': return [5, 'Stage limits'];
-    case 'credit.release': return [6, /cash first/i.test(w) ? 'Cash first' : 'On credit'];
-    case 'debt.open': return [7, 'Opening balance'];
-    case 'customer.edit': return [8, 'Edited']; case 'customer.merge': return [8, 'Merged'];
-    case 'invoice.void': return [9, 'Voided']; case 'order.cancel': return [10, /^kept/i.test(w) ? 'Kept' : 'Cancelled'];
-    case 'credit_note.raise': return [11, 'Credit note']; case 'pick.settle': return [12, 'Packed short']; case 'invoice.make': return [13, 'Billed'];
-    case 'agent.change': return [14, /declin|not yet/i.test(w) ? 'Not yet' : 'Agreed'];
-    case 'stock.writeoff': return [15, 'Written off']; case 'stock.correct': return [16, 'Count taken']; case 'trip.difference': return [17, 'Took the check-in'];
-    case 'restock.hold': return [18, /go ahead/i.test(w) ? 'Go ahead' : 'Not yet']; case 'goal.set': return [19, 'Goal'];
-    case 'order.move': return [20, 'Moved on']; case 'order.assign': return [20, 'Job given']; case 'team.nudge': return [20, 'Nudged'];
-    case 'chat.move': case 'chat.take': return [21, 'Chat moved'];
-    case 'day.close': case 'variance.book': return [22, 'Closed']; case 'day.open': return [23, 'Opened again'];
-    case 'payment.edit': return /refund/i.test(w) ? [25, 'Refund given'] : [24, 'Corrected'];
-    case 'bill.record': return [26, 'Bill recorded']; case 'bill.pay': case 'consign.settle': return [26, 'Bill paid'];
-    case 'cash.expense': return [27, 'Money out']; case 'cash.income': return [27, 'Money in']; case 'cash.transfer': return [27, 'Moved'];
-    case 'payroll.run': return [28, /rent/i.test(w) ? 'Rent paid' : 'Wages paid']; case 'agent.pay': return [28, 'Bonus paid'];
-    case 'loan.edit': return [29, 'Loan']; case 'asset.edit': return [29, 'Asset']; case 'trip.cash': return [30, /gave|given/i.test(w) ? 'Gave' : 'Counted'];
-    case 'price.list': return [31, 'New price']; case 'price.confirm': return t.table === 'app_settings' ? [32, 'Prices a day'] : [31, 'New price'];
-    case 'product.edit': case 'sourcing.lead': return [33, 'Listed']; case 'supplier.edit': return [34, /merg/i.test(w) ? 'Merged' : 'Edited'];
-    case 'counter.sell': return [36, 'Sold at the counter']; case 'promise.record': return [37, 'Promise recorded'];
-    default: return [0, w.split(/[:·]/)[0].slice(0, 24) || 'Decided'];
-  }
-}
 /** The names the old lines only point at. */
 export interface NameBook { customers: Map<string, string>; products: Map<string, string>; suppliers: Map<string, string>; orders: Map<string, { client: string; customer: string | null }>; login: Map<string, string> }
 /** What the old owner_step_in can do: a product's markup, and the shop's settings (0127). */
 const oldStep = (l: Row): boolean => (l.task === 'markup.set' && l.ref?.table === 'products' && !!obj(l.before) && Object.keys(l.before).length > 0)
   || (l.ref?.table === 'app_settings' && ['defaultMarkup', 'creditHold', 'orderStageLimits'].includes(l.ref.key) && !!obj(l.before && l.before[l.ref.key]));
 export const NEXT = 'This comes with the next update (0203)';
-/** Leads first: the money or the thing itself, not what followed from it. */
-const LEAD = ['invoice.void', 'order.cancel', 'credit.release', 'day.close', 'markup.set', 'price.approve'];
-
 export function groupLines(rows: Row[], names: NameBook): Act[] {
   const groups = new Map<string, Row[]>(), governed = (l: Row) => l.role === 'owner' || l.role === 'admin';
   rows.filter((l) => !governed(l)).forEach((l) => {
-    const r: Row = l.ref || {}, k = l.act_id ? 'act:' + l.act_id : [l.by || l.role, l.at, r.table === 'saved_quotes' ? r.id : r.order || ''].join('|');
-    groups.set(k, [...(groups.get(k) || []), l]);
+    groups.set(actKey(l), [...(groups.get(actKey(l)) || []), l]);
   });
   const answers = new Map(rows.filter((l) => l.steps_in).map((l) => [str(l.steps_in), l]));
   return [...groups.values()].map((ls): Act => {
-    const rank = (l: Row) => { const i = LEAD.indexOf(l.task); return i < 0 ? LEAD.length : i; };
-    const l = [...ls].sort((x, y) => rank(x) - rank(y))[0], [kind, word] = kindOf(l), at = ms(l.at) || 0, ref = refOf(l.ref || {});
+    const l = leadOf(ls), [kind, word] = kindOf(l), at = ms(l.at) || 0, ref = refOf(l.ref || {});
     const order = ref.order != null ? names.orders.get(String(ref.order)) : null, auto = l.role === 'auto' || !l.by;
     const title = (ref.customer && names.customers.get(ref.customer)) || (order && order.client) || (ref.product && names.products.get(ref.product)) || (ref.supplier && names.suppliers.get(ref.supplier)) || str(l.what);
     const before = shapeOf(kind, l.before), after = shapeOf(kind, l.after), shows = [2, 3, 4, 5, 32].includes(kind), now = shows && after ? valueWord(kind, after, before) : null;
