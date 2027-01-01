@@ -5,15 +5,14 @@
  * will not load) shows its aisle's letter on the aisle's colour. Short comes up over the photo: the count is typed.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
 import { customerFace, personFace, whoIs } from '../../../core/store/faces.ts';
 import { aisleOf, cameShort, dropped, linesLeft, photoFit, shortName, unitWord, whereOf } from '../../../core/store/pack.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { AISLE, Duo, Icon, aisleKey } from '../../../ui/icons.tsx';
-import { Tap, cx } from '../../../ui/util.tsx';
-import { nav } from '../shell/nav.ts';
+import { cx } from '../../../ui/util.tsx';
 import { notDone } from '../shell/store.ts';
 import type { Busy } from './Pack.tsx';
 import { TopNotice } from './parts.tsx';
@@ -42,22 +41,21 @@ function Photo(p: { b: YardBooks; l: YardLine }): JSX.Element {
   const it = p.b.items.find((x) => x.key === p.l.key), src = (it && it.image) || null, a = aisleOf(p.b, p.l), c = AISLE[aisleKey(a ? a.name : p.l.name)];
   const [bad, setBad] = useState(false), [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => { setBad(false); setSize(null); }, [src]);
-  const open = () => nav.push('shelf/item', { key: p.l.key });
   if (!src || bad) {
     return (
-      <Tap on={open} label={`${p.l.name}: open the item`} class="fl-pic none" style={{ background: c.soft, color: c.ink }}>
+      <div class="fl-pic none" style={{ background: c.soft, color: c.ink }}>
         {a ? <><b class="mono">{a.letter}</b><span>{`${a.name} aisle`}</span></> : <><Duo i={c.i} size={120} color={c.ink} /><span>No aisle yet</span></>}
         <small>no photo yet</small>
-      </Tap>
+      </div>
     );
   }
   const fit = size ? photoFit(size.w, size.h) : null;
   return (
-    <Tap on={open} label={`${p.l.name}: open the item`} class="fl-pic">
+    <div role="img" aria-label={p.l.name} class="fl-pic">
       <img class="back" src={src} alt="" aria-hidden="true" />
       <img class={cx('front', !fit && 'wait')} src={src} alt="" style={fit ? { width: `${fit.w}%`, height: `${fit.h}%`, left: `${(100 - fit.w) / 2}%`, top: `${(100 - fit.h) / 2}%` } : undefined}
         onLoad={(e) => { const i = e.currentTarget as HTMLImageElement; setSize({ w: i.naturalWidth, h: i.naturalHeight }); }} onError={() => setBad(true)} />
-    </Tap>
+    </div>
   );
 }
 
@@ -102,7 +100,22 @@ function PackedButton(p: FullLineProps): JSX.Element {
   );
 }
 
-export function FullLine(p: FullLineProps): JSX.Element {
+/** A tap this soon after the screen changed was meant for the one before it. */
+const SETTLE = 800;
+
+/**
+ * Packed, Short and Pack short sit where the last button was, so a second tap would answer a line nobody has seen:
+ * an act is taken only once its line (or its count) has been on screen for SETTLE ms.
+ */
+function useSeen(what: string): (act: () => void) => () => void {
+  const shown = useRef({ what: '', at: 0 });
+  if (shown.current.what !== what) shown.current = { what, at: Date.now() };
+  return (act) => () => { if (Date.now() - shown.current.at >= SETTLE) act(); };
+}
+
+export function FullLine(given: FullLineProps): JSX.Element {
+  const seen = useSeen(`${given.o.id}:${given.l.idx}:${given.short != null}`);
+  const p = { ...given, onPacked: seen(given.onPacked), onShort: seen(given.onShort), onSendShort: seen(given.onSendShort) };
   const { b, o, l } = p, a = aisleOf(b, l), came = cameShort(l), left = linesLeft(o, p.keptIdx), n = notDone.value, gone = dropped(o);
   const failed = p.busy === 'failed', hasPhoto = !!b.items.find((x) => x.key === l.key)?.image;
   return (

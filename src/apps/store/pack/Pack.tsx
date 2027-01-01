@@ -76,11 +76,11 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   if (stage === 'cancelled') { nav.replace('pack/put-back', { id: o.id }); return <></>; }
   if (stage === 'look' || (stage === 'packing' && !isMine(o, me.value))) return <Look id={o.id} />;
 
-  const cur = currentLine(order, mode.k === 'line' ? want : mode.idx);
   const pr = progress(order);
   const since = order.workerAcceptedAt != null && isMine(order, me.value) ? `since ${clock(order.workerAcceptedAt)}` : `waiting ${howLong(order.stageEnteredAt ?? order.createdAt ?? now.value, now.value)}`;
   const taker = whoIs(b, order.takenBy), tName = taker ? firstWord(taker.name) : 'Sales';
   const kp = keptPack(kept.value, order.id), keptIdx = kp.lines;
+  const cur = currentLine(order, mode.k === 'line' ? want : mode.idx, b, keptIdx);
   const marks: Record<number, LineMark> = {};
   keptIdx.forEach((i) => { marks[i] = 'now'; });
 
@@ -109,12 +109,12 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     setBusy('sending');
     setRetry(() => () => { notDone.value = null; void send(a, after); });
     if (!(await claimed())) return;
-    const last = isLastOpen(order, a.idx);
+    const last = isLastOpen(order, a.idx, keptIdx);
     try {
       const r = await act('pick', order.id, [a], a.idx + 1);
       setBusy(null);
       // Kept: the finish is kept behind the last line, so the outbox finishes the order when the signal is back.
-      if (r.kept) { if (last) void act('finishPack', ...finishArgs()).catch(() => undefined); else setWant(null); return; }
+      if (r.kept) { if (last) void act('finishPack', ...finishArgs()).catch(() => undefined); setWant(null); setMode({ k: 'line' }); return; }
       notDone.value = null;
       setWant(null);
       if (last) after(); else setMode({ k: 'line' });
@@ -127,10 +127,9 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   return renderLine();
 
   function renderLine(): JSX.Element {
-    const lineNow = cur && !keptIdx.includes(cur.idx) ? cur : cur;
     const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · ${managerName()} settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
     const tone = mode.k === 'sent' ? 'amber' : keptIdx.length ? 'amber' : busy === 'failed' ? 'glass' : 'mint';
-    const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={lineNow} marks={marks} onClose={toSheet} />;
+    const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={cur} marks={marks} onClose={toSheet} />;
     if (cur && mode.k !== 'sent') {
       const sh = mode.k === 'short' ? mode : null, clear = () => { setBusy(null); notDone.value = null; };
       return (
