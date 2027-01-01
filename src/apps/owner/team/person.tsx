@@ -38,7 +38,7 @@ const setTask = (p: Person, j: Job, on: boolean): Say => ({ do: 'setTask', role:
 
 /** Under the row of the job just switched: whose asks come to the owner now, Undo, and who hears. */
 function Note(p: { b: OwnerBooks; who: Person; j: Job }): JSX.Element | null {
-  const { b, j } = p, scope = `task:${loginRole(p.who.role)}:${j.task}`, x = saidOn(scope), went = wentOn(scope), me = meOf(b), ask = askers(b, j.task).slice(0, 5);
+  const { b, j } = p, scope = `task:${loginRole(p.who.role)}:${j.task}`, x = saidOn(scope), went = wentOn(scope), me = meOf(b), ask = askers(b, j.task).slice(0, 3);
   if (went) return <div class="note went"><Tell tells={tells(b, went.say)} done /></div>;
   if (!x) return null;
   if (x.state === 'refused') return <div class="note no"><Band tone="bad" title={`Not saved · ${j.word} still ${j.on ? 'on' : 'off'}`} sub={x.why}><Pill onClick={() => { void again(x.key); }}>Try again</Pill><button type="button" class="own-x" aria-label="Close" onClick={() => { void drop(x.key); }}><Mark name="close" size={18} /></button></Band></div>;

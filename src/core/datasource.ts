@@ -28,7 +28,15 @@ export interface DataError extends Error {
   code: string;
 }
 
+/**
+ * A job the owner switched off (shop_task_off): the database refuses with 42501 and names the job, "… (credit.set).". The apps
+ * do not hide its buttons, so the refusal must say why: src/ui/toast.tsx listens here, for every app at once (LINEUP X-8).
+ */
+export const jobOff: { tell: (() => void) | null } = { tell: null };
+export const isJobOff = (message: string, code: string): boolean => code === '42501' && /(^|[\s(])[a-z_]+\.[a-z_]+(?=[\s).,]|$)/.test(message) && !/permission denied/i.test(message);
+
 export function dataError(kind: DataErrorKind, message: string, code: string = ''): DataError {
+  if (jobOff.tell && isJobOff(message, code)) jobOff.tell();
   const e = new Error(message) as DataError;
   e.kind = kind;
   e.code = code;

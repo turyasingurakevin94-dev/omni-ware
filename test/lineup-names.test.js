@@ -308,6 +308,13 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
   t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
 }
 
+/* X-8: a job the owner switched off is told by its refusal, and no other refusal is taken for one */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'src/core/datasource.ts'), 'utf8'), re = new RegExp(/&& \/(\(\^.*?)\/\.test\(message\)/.exec(src)[1]);
+  t.check(['Setting a limit is not on for this login (credit.set)', 'Booking a short or over needs variance.book.', 'A credit note is the Manager\'s to raise (credit_note.raise).'].every((m) => re.test(m)), 'a switched-off job is known by its name in the refusal');
+  t.check(['Only the chat\'s salesperson hands it on; the Manager moves any chat.', 'Not a member of this shop.', 'That day is closed. Reopen it from Days first.'].every((m) => !re.test(m)), 'another refusal is not "Off for you"');
+}
+
 /* Ow-3, Ow-6: all of "As usual" opens the list, not only the arrow */
 {
   const day = fs.readFileSync(path.join(ROOT, 'src/apps/owner/log/day.tsx'), 'utf8'), card = day.slice(day.indexOf('ow-u-log-usual'), day.indexOf('</Card>'));
