@@ -14,7 +14,7 @@ import { TINTS } from '../../../core/names.ts';
 import { clock, dayOf } from '../../../core/time.ts';
 import type { Tint } from '../../../core/types.ts';
 import { nav } from '../shell/nav.ts';
-import { books, flush, now } from '../shell/store.ts';
+import { books, chats, flush, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { billNo, owingOf } from '../../../core/owing.ts';
 import { short } from './data.ts';
@@ -66,6 +66,8 @@ function PaidView(props: { p: Paid }): JSX.Element {
     if (!b) return;
     if (!(await sendReceipt(p.key, b.shop.name, now.value))) toast.show('Still not sent', { kind: 'warn' });
   };
+  // The chats are here and none is theirs: trying again cannot work, so it is not offered (the line-up, Sa-6).
+  const noChat = !!chats.value && p.receipt.chatId == null;
   const sms = () => {
     const text = b ? receiptText(p, b.shop.name) : '';
     window.location.href = `sms:${p.phone.replace(/\s/g, '')}?body=${encodeURIComponent(text)}`;
@@ -148,10 +150,10 @@ function PaidView(props: { p: Paid }): JSX.Element {
       {p.receipt.state === 'failed' ? (
         <div class="cu-rc failed">
           <span class="cu-rc-row"><span aria-hidden="true" class="cu-rc-ic warn"><Icon name="receipt" size={20} stroke={2} /></span>
-            <span class="cu-rc-t"><span>Receipt not sent yet</span><span>{`WhatsApp can’t reach ${name} now`}</span></span></span>
+            <span class="cu-rc-t"><span>Receipt not sent yet</span><span>{noChat ? `${name} has no WhatsApp chat with us` : `WhatsApp can’t reach ${name} now`}</span></span></span>
           <span class="cu-rc-acts">
             <button type="button" class="cu-rc-sms" onClick={sms}><Icon name="message" size={17} stroke={2.2} />Send by SMS</button>
-            <button type="button" class="cu-rc-again" onClick={() => { void sendAgain(); }}><Icon name="undo" size={15} stroke={2.2} />Try again on WhatsApp</button>
+            {!noChat && <button type="button" class="cu-rc-again" onClick={() => { void sendAgain(); }}><Icon name="undo" size={15} stroke={2.2} />Try again on WhatsApp</button>}
           </span>
         </div>
       ) : p.fromBooks && p.receipt.state === 'off' ? (p.customerId ? (
