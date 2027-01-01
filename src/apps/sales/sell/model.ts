@@ -208,12 +208,25 @@ export function restOf(x: Build, l: Line): number {
   return s != null && l.qty > s ? l.qty - s : 0;
 }
 
-/** The lines as they are written: a split line as its shelf part and the part ordered in. */
+/**
+ * How many of a shelf line the shelf does not hold, while the seller has made no choice ("Make it 3" / "Order in 9").
+ */
+export function shortOf(b: Books | null, l: Line, x: Build | null = cur.value): number {
+  if (!b || !x || l.from !== 'shelf' || (x.split && x.split[l.lineId] != null)) return 0;
+  const it = itemOf(b, l.itemId, l.variantIdx), shelf = it ? it.onShelf || 0 : 0;
+  return shelf > 0 && l.qty > shelf ? l.qty - shelf : 0;
+}
+
+/**
+ * The lines as they are written: a split line as its shelf part and the part ordered in. A line still short
+ * when the order is placed is what the customer asked for: the shelf's part comes from the shelf and the rest
+ * is ordered in, so the yard is never sent to pack goods the shelf does not hold (LINEUP A2-6).
+ */
 function written(x: Build): Line[] {
   const top = x.lines.reduce((m, l) => Math.max(m, l.lineId), 0);
   let n = top;
   return x.lines.flatMap((l) => {
-    const rest = restOf(x, l);
+    const rest = restOf(x, l) || shortOf(books.value, l, x);
     if (!rest) return [l];
     return [{ ...l, qty: l.qty - rest, from: 'shelf' as const, supplierId: '__stock__' }, { ...l, lineId: ++n, qty: rest, from: 'none' as const, supplierId: '' }];
   });

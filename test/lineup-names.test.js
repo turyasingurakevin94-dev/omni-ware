@@ -312,4 +312,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/class="word" aria-expanded=\{open\.value\} onClick=\{\(\) => \{ open\.value = !open\.value; \}\}><b>As usual<\/b>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/owner/log/day.tsx'), 'utf8')), 'the label is the control');
 }
 
+/* A2-6: a line asked for more than the shelf holds shows "9 short" when closed, and is placed as shelf part + order in */
+{
+  const m = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8'), l = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Lines.tsx'), 'utf8');
+  t.check(/const rest = restOf\(x, l\) \|\| shortOf\(books\.value, l, x\);/.test(m) && /shortOf\(p\.b, l\) > 0 \? <span class="sl-chip warn">/.test(l), 'short is shown and never placed as shelf');
+}
+
 process.exit(t.done() ? 1 : 0);
