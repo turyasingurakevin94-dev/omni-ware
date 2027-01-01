@@ -90,16 +90,16 @@ async function takePaymentOffline(open) {
   const after = await owedOn(ph, 'Kyaligonza & Sons');
   check(after.n === 420000, 'offline: Kyaligonza still owes 420,000 (a kept payment is not taken off)', after.s.slice(0, 160));
   // The signal comes back, and says so twice in a row, as phones do: the kept payment books once.
+  const allOwed = async () => { await ph.tab('customers'); const m = (await text()).match(/UGX\s*([\d,]+)\s*owed/); return m ? Number(m[1].replace(/,/g, '')) : null; };
+  const was = await allOwed();
   await ph.tab('today');
   await ph.p.evaluate(() => { window.dispatchEvent(new Event('online')); window.dispatchEvent(new Event('online')); });
   await ph.p.waitForTimeout(1500);
   s = await text();
   check(!/kept on this phone/.test(s), 'back online: nothing is left on the phone', s.slice(0, 600));
-  await ph.tab('customers'); console.log('DBG', (await text()).slice(0,900)); await ph.p.screenshot({path:'/tmp/rw/off.png'});
-  const back = await owedOn(ph, 'Kyaligonza & Sons');
-  check(back.n === 0 || !/420,000/.test(back.s.slice(0, 200)), 'back online: the 420,000 is off what Kyaligonza owes', back.s.slice(0, 200));
-  const booked = (back.s.match(/420,000/g) || []).length;
-  ph.note(`back online: figure ${back.n}, "420,000" on the page ${booked} time(s): ${back.s.replace(/\s+/g, ' ').slice(0, 260)}`);
+  const left = await allOwed();
+  check(was > 0 && was - left === 420000, 'back online: the kept 420,000 comes off what is owed once, not twice', `${was} -> ${left}`);
+  check(!/Kyaligonza/.test((await text()).slice(0, 700)), 'back online: Kyaligonza is off the list of who owes');
   return ph;
 }
 
