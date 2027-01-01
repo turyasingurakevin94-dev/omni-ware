@@ -6,19 +6,19 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { gapWord } from '../../../core/accounts/count.ts';
 import { owers } from '../../../core/accounts/owed.ts';
-import { ACCOUNTS, ACCOUNT_WORD, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
+import { ACCOUNTS, ACCOUNT_WORD, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
-import { Avatar, FaceStack } from '../../../ui/Avatar.tsx';
+import { FaceStack } from '../../../ui/Avatar.tsx';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { ACCOUNT_ICON, Mark, Tile, Told } from '../parts/glyph.tsx';
+import { CountTiles, StillOut } from '../parts/count.tsx';
+import { ACCOUNT_ICON, Mark, Told } from '../parts/glyph.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, online, retry, slideNow, waitingFor } from '../shell/store.ts';
@@ -58,11 +58,6 @@ function Sums(p: { b: AccountsBooks; c: ClosedDay }): JSX.Element {
       </table>
     </section>
   );
-}
-
-/** One account's count; the three are one size, by the longest (`most`). "Agrees" is said once, over them; only one that is apart says so here. */
-function Counted(p: { a: Account; v: number; gap: number; most: number }): JSX.Element {
-  return <div class={cx('ow-a-cash-tile', p.a, p.gap !== 0 && 'apart')}><i aria-hidden="true"><Mark name={ACCOUNT_ICON[p.a]} size={20} /></i><small>{ACCOUNT_WORD[p.a]}</small><b class={cx('mono', p.v === 0 && 'none', p.most > 9 ? 'xs' : p.most > 8 && 's')}>{fig(p.v)}</b>{p.gap !== 0 && <em>{gapWord(p.gap)}</em>}</div>;
 }
 
 type Nav2 = Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files?: File[]; text?: string; title?: string }) => Promise<void> };
@@ -122,8 +117,8 @@ function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boole
         {!p.just && (
           <div class="ow-a-cash-head"><small>Counted</small><span class={cx('ax-chip', c.apart > 0 ? 'warn' : 'good')}><Mark name={c.apart > 0 ? 'scale' : 'check'} size={13} />{closedWord(c)}</span><b class="mono"><i>UGX</i>{fig(c.total)}</b></div>
         )}
-        <div class="ow-a-cash-tiles">{ACCOUNTS.map((a) => <Counted key={a} a={a} v={c.counted[a]} gap={c.gap[a]} most={Math.max(...ACCOUNTS.map((x) => fig(c.counted[x]).length))} />)}</div>
-        {out.map((x) => <div key={x.word} class="ow-a-cash-out">{x.m ? <Avatar initials={x.m.initials} tint={x.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><b>{x.word}</b><small>not counted</small></span><b class="mono">{fig(x.given)}</b></div>)}
+        <CountTiles rows={ACCOUNTS.map((a) => ({ account: a, count: c.counted[a], gap: c.gap[a] }))} />
+        {out.map((x) => <StillOut key={x.word} word={x.word} given={x.given} m={x.m} />)}
         {/* Line-up G6-4, G6-3: the button always says what it does; a finished day's main action is Back, never the undo. */}
         <div class="ow-a-cash-card ow-a-cash-acts">
           <button type="button" onClick={() => { nav.tab('cash'); nav.replace('cash', { day: c.day }); }}><Mark name="book" size={22} />Cash book</button>
