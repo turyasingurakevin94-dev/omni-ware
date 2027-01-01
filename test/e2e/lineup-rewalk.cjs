@@ -31,7 +31,7 @@ const FLOWS = {
     await p.getByRole('button', { name: /^Fewer / }).first().click();
     await p.getByText(/^Buy 20/).click(); await p.waitForTimeout(1500);
     s = await text();
-    check(/Musa is told/.test(s) && /Trip · 1 stop/.test(s) && /480,000/.test(s) && !/Buy ›/.test(s), 'bought: Musa is told, the ask is gone, the next trip has the stop');
+    check(/Musa is told/.test(s) && /Trip · Namanve/.test(s) && /480,000/.test(s) && !/Buy ›/.test(s), 'bought: Musa is told, the ask is gone, the next trip has the stop');
     await p.getByText(/Trip ·/).first().click(); await p.waitForTimeout(1000);
     s = await text();
     check(/Namanve Sheets \| 1 line \| Shelf \| 480,000/.test(s), `the plan names the line "Shelf" where an order number is (${s.slice(60, 200)})`);
