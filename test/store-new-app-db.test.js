@@ -69,13 +69,15 @@ t.check(onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], shim).status === 0, 'the Supabas
 
 const migDir = path.join(__dirname, '..', 'supabase', 'migrations');
 const failed = [];
+let again = null;
 fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => {
   const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, f)]);
   if (r.status !== 0) failed.push(`${f}: ${(r.stderr || '').trim().split('\n')[0]}`);
+  // Its second run is here, in its own place: run after the later ones it would put back what they changed.
+  if (f === '0183_store_new_app.sql') again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, f)]);
 });
 t.check(failed.length === 0, `every migration applied, in order (${JSON.stringify(failed)})`);
-const again = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0183_store_new_app.sql')]);
-t.check(again.status === 0, `0183 runs a second time without error (${errs(again)[0] || 'ok'})`);
+t.check(again && again.status === 0, `0183 runs a second time without error (${errs(again)[0] || 'ok'})`);
 
 const r = onDb(['-qAt', '-F', '\t'], fs.readFileSync(path.join(__dirname, 'fixtures', 'store-new-app-scenario.sql'), 'utf8'));
 const rows = (r.stdout || '').split('\n').filter((l) => /^(PASS|FAIL)\t/.test(l));

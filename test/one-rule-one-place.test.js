@@ -51,7 +51,7 @@ const jobs = require(path.join(ROOT, 'src/core/store/load.ts'));
 t.check(typeof jobs === 'object' && /o\.carrier\.staffId === id/.test(read('src/core/store/load.ts')), 'the Store finds a driver\'s run by that id');
 
 /* ---- 3. why credit is held ---- */
-t.check(/const why = c\.a\.why \|\| creditWhy\(cu, o, today, c\.b\.shop\.holdDays\);/.test(read('src/apps/manager/decide/kinds/credit.tsx')), 'the sheet shows the ask\'s own reason, the one the row shows');
+t.check(/const why = c\.a\.why \|\| creditWhy\(cu, o, today, c\.b\.shop\.holdDays, out\);/.test(read('src/apps/manager/decide/kinds/credit.tsx')), 'the sheet shows the ask\'s own reason, the one the row shows');
 t.check(/why: over \? 'limit' : old \? 'age' : 'nolimit'/.test(read('src/core/manager/supabase/asks.ts')), 'which follows the server: over the limit, then an old bill, then no limit set');
 
 process.exit(t.done() ? 1 : 0);

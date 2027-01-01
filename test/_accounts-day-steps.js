@@ -162,10 +162,10 @@ module.exports = async (x) => {
   same([x.b.promises.map((q) => [q.customerId, q.on, q.amount]), x.b.limitAsks.map((q) => [q.amount, q.days, q.status]), x.b.billAsks.map((q) => [q.orderId, q.kind, q.status])], [[['C1', '2026-10-20', 100000]], [[500000, 14, 'sent']], [[520, 'credit', 'sent']]], 'all three are read back');
   await refused('A second limit ask while one waits', () => app.askLimit('C1', 1, 1, 'x'), /waits already/);
   const send = N.toSend(x.b, x.now);
-  same([send.filter((q) => q.kind === 'bill').map((q) => q.orderId).sort(), send.filter((q) => q.kind === 'statement').map((q) => q.id)], [[533, 541, 545, 547, 549], ['C1']], 'what is to send');
+  same([send.filter((q) => q.kind === 'bill').map((q) => q.orderId).sort(), send.filter((q) => q.kind === 'statement').map((q) => q.id)], [[], ['C1']], 'what is to send: every recent bill is paid by now, so only Kato’s statement (Ac-10)');
   await slide('A bill sent', 'billSent', ['bill', '547'], {}, { twice: true });
   await slide('A statement sent', 'billSent', ['statement', 'C1'], {}, { twice: true });
-  same([N.toSend(x.b, x.now).length, x.b.sent.filter((q) => q.by === ESTHER).length, N.doneToday(x.b, x.now).filter((q) => / sent$/.test(q.word)).map((q) => q.word).sort()], [4, 2, ['Bill sent', 'Statement sent']], 'both are off the list, and on what she did today');
+  same([N.toSend(x.b, x.now).length, x.b.sent.filter((q) => q.by === ESTHER).length, N.doneToday(x.b, x.now).filter((q) => / sent$/.test(q.word)).map((q) => q.word).sort()], [0, 2, ['Bill sent', 'Statement sent']], 'both are off the list, and on what she did today');
 
   /* ---- who may not ---- */
   const not = /needs|Not a member|is the|42501/;

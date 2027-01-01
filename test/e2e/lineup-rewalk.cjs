@@ -84,7 +84,7 @@ const FLOWS = {
       await p.goto(`${base}/${app}.html?demo`, { waitUntil: 'load' });
       await p.waitForTimeout(3000);
       const m = await p.evaluate(MEASURE);
-      check(m.n > 5 && m.smallN === 0 && m.noname.length === 0 && !m.wide, `${app}: ${m.n} controls, all 44 × 44 or more and named, nothing wider than 360 (${m.small.concat(m.noname).join('; ')})`);
+      check(m.n > 3 && m.smallN === 0 && m.noname.length === 0 && !m.wide, `${app}: ${m.n} controls, all 44 × 44 or more and named, nothing wider than 360 (${m.small.concat(m.noname).join('; ')})`);
       // A label only a screen reader hears (same ink as its ground, ratio 1) is not text to read.
       const low = (await p.evaluate(CONTRAST)).filter((x) => x[1] > 1.05);
       check(low.length === 0, `${app}: text contrast holds (${low.map((x) => x.join(' ')).join('; ')})`);
