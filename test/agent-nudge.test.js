@@ -243,7 +243,7 @@ t.check(/morning_hour between 6 and 10/.test(mig) && /tone in \('playful', 'stra
 // The phone apps.
 const manifest = read('apps/agent/android/app/src/main/AndroidManifest.xml');
 t.check(/POST_NOTIFICATIONS/.test(manifest) && /default_notification_icon" android:resource="@drawable\/ic_stat_ow"/.test(manifest)
-  && /default_notification_channel_id/.test(manifest) && /<vector/.test(read("apps/agent/android/app/src/main/res/drawable/ic_stat_ow.xml"))
+  && /default_notification_channel_id/.test(manifest) && require("fs").existsSync(require("path").join(__dirname, "..", "apps/agent/android/app/src/main/res/drawable-xxhdpi/ic_stat_ow.png"))
   && /icon: "ic_stat_ow"/.test(fnSrc),
   'Android: asks on 13+, and shows the app\'s own mark');
 t.check(/<string name="ow_notify_channel">ow_agent<\/string>/.test(read('apps/agent/android/app/src/main/res/values/notify.xml'))
