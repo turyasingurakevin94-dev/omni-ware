@@ -2,9 +2,9 @@
  * Trip · Plan (TripPlan.dc.html). The app proposes the round: every found
  * line, one stop per supplier, in route order (rules.tripPlan); held lines
  * dashed (Ruth decides · Asked). One slide sends the cash ask to Accounts;
- * while it waits, the card shows Esther told → Esther gives → Go, and the
- * dock's slide takes the ask back while she has not given it (R1You, BUY-14):
- * never with no signal, since she could give the cash meanwhile.
+ * while it waits the dock says who was told and when, and a quiet button takes
+ * the ask back (R1You, BUY-14; never a red slide, which a new person would
+ * slide, LINEUP Bu-30): never with no signal, since she could give meanwhile.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -21,7 +21,7 @@ import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, discard, kept, me, now, online, useWaits } from '../shell/store.ts';
-import { byRole, memberOf, planNow, sellersOf, supplierOf } from './model.ts';
+import { byRole, planNow, sellersOf, supplierOf } from './model.ts';
 import { LightHead, RouteStrip, Sees, type RouteNode } from './parts.tsx';
 import { HeldRow, PlanStop } from './PlanStop.tsx';
 import './plan.css';
@@ -90,10 +90,6 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
   const empty = plan.stops.length === 0 && !plan.asking;
   const t = tiles(b, now.value);
   const slide: SlideProps = empty ? { label: 'Nothing found yet', onCommit: () => undefined, state: 'empty' }
-    : plan.asking && !online.value
-    ? { label: SIGNAL, onCommit: () => undefined, lock: { icon: 'offline', label: SIGNAL } }
-    : plan.asking
-    ? { label: 'Take back the ask', onCommit: takeBack, onHint: hint }
     : keptAsk ? { label: 'Sends when back', onCommit: () => undefined, lock: { icon: 'offline', label: 'Sends when back' } }
     : on.length === 0 ? { label: 'Put a stop back to send', onCommit: () => undefined, lock: { icon: 'lock', label: 'Put a stop back to send' } }
     : { label: `Send cash ask to ${en}`, onCommit: send, onHint: hint };
@@ -110,7 +106,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
         <NoneYet toAsk={t.toask} asked={t.asked} />
       ) : (
         <>
-          <RouteStrip nodes={nodes} />
+          {nodes.length > 2 && <RouteStrip nodes={nodes} />}
           <div class="ow-b-trip-body">
             {back.at != null && !plan.asking && (
               <div class="ow-b-plan-taken" role="status"><Icon name="check" size={16} stroke={2.4} /><b>{`Ask taken back · ${en} told`}</b><span class="mono">{whenShort(back.at, now.value)}</span></div>
@@ -121,16 +117,13 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
                 onToggle={() => setOpen(open === s.supplierId ? null : s.supplierId)} onOff={(off) => { void setOff(s.supplierId, off); }} />
             ))}
             {[...heldElse.entries()].map(([sid, refs]) => <HeldRow key={sid} b={b} supplierId={sid} refs={refs} now={now.value} />)}
-            {plan.asking && b.trip && <CashAsk b={b} />}
           </div>
         </>
       )}
       {!empty && <Dock face={esther ? <Avatar initials={esther.initials} tint={esther.tint} size={36} /> : null} words={empty ? en : plan.asking ? `Waiting · ${en}` : `Cash from ${en}`} total={empty ? null : plan.cash} sub={sub}
         above={plan.asking ? <TakeBackBand en={en} offline={!online.value} err={back.err} retry={() => { void takeBack(); }} /> : undefined}>
-        <Slide {...slide} />
-        {plan.asking
-          ? <div class="ow-b-trip-sees navy"><b>{`${en} is told`}</b></div>
-          : <Sees who={sees} word="On the trip" then navy />}
+        {plan.asking ? <Button kind="glass" icon="undo" state={online.value ? 'idle' : 'disabled'} onClick={() => { void takeBack(); }}>Take back the ask</Button>
+          : <><Slide {...slide} /><Sees who={sees} word="On the trip" then navy /></>}
       </Dock>}
     </main>
   );
@@ -145,22 +138,6 @@ function TakeBackBand(p: { en: string; offline: boolean; err: string | null; ret
       <Icon name="warning" size={18} stroke={2} />
       {p.err === SIGNAL ? <span>{SIGNAL}</span> : <span>Not taken back<small>{p.err}</small></span>}
       <button type="button" onClick={p.retry}><Icon name="undo" size={14} stroke={2.4} />Try again</button>
-    </div>
-  );
-}
-
-/** The cash ask on its way: Esther told (a tick and when) → Esther gives → Go. */
-function CashAsk(p: { b: BuyerBooks }): JSX.Element {
-  const c = p.b.trip ? p.b.trip.cash : null, esther = byRole(p.b, 'accounts') || memberOf(p.b, c?.by || null);
-  const en = firstWord(esther?.name || 'Accounts');
-  return (
-    <div class="ow-b-plan-ask" role="status">
-      <div class="ow-b-plan-askh"><b>Cash ask</b><span class="ow-b-plan-wait"><Icon name="clock" size={14} stroke={2} />Waiting</span></div>
-      <div class="ow-b-plan-steps">
-        <div class="ow-b-plan-step done"><span><Icon name="bell" size={18} stroke={2} /></span><b>{`${en} told`}</b><span class="mono">{c?.askedAt ? whenShort(c.askedAt, now.value) : '—'}</span></div>
-        <div class="ow-b-plan-step"><span>{esther ? <Avatar initials={esther.initials} tint={esther.tint} size={30} /> : null}</span><b>{`${en} gives`}</b><span class="mono">—</span></div>
-        <div class="ow-b-plan-step"><span><Icon name="pin" size={18} stroke={2} /></span><b>Go</b><span class="mono">—</span></div>
-      </div>
     </div>
   );
 }
