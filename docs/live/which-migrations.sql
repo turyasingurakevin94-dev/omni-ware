@@ -841,7 +841,8 @@ with m(no, migration, kind, name, col) as (values
   ('0219', '0219_a_suppliers_yes_moves_the_order', 'function', 'supplier_answers_ow_yes', ''),
   ('0219', '0219_a_suppliers_yes_moves_the_order', 'trigger', 'supplier_answers_ow_yes', ''),
   ('0220', '0220_an_offer_has_a_photo_and_sizes', 'function', 'ow_sup_offer', ''),
-  ('0221', '0221_a_counter_sale_is_never_packed', 'none', '', '')
+  ('0221', '0221_a_counter_sale_is_never_packed', 'none', '', ''),
+  ('0222', '0222_a_trip_spent_exactly_closes_itself', 'function', 'collection_trips_ow_settle', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
