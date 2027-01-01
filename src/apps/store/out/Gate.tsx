@@ -2,7 +2,8 @@
  * The gate (out/gate { id? }; OU10 default at 10:47, OU08 handing over, OU12 handed over, OU13 not paid
  * yet, OU15 nobody to hand over, OU16 no signal). Ready to collect, the oldest first: its card (since
  * when, what to read out, who collects, prefilled from the order and editable), the rest "Next at the
- * gate" (an agent by their code, out/gate-code), and what was collected today. The slide hands over
+ * gate", and what was collected today. An agent collects like anyone: the order number is what his app shows, and it is
+ * on the card (the 4-digit code screen, OU11 and OU09, only asked Jeff to type it back; LINEUP St-39). The slide hands over
  * (W9): Delivered · collected, 10 s with Undo on the end screen. An order Not paid yet opens as its
  * own sheet (OU13): it stays; Grace takes the money, Ruth may let it go; the slide is locked.
  */
@@ -62,14 +63,14 @@ function Empty(p: { b: YardBooks; children?: ComponentChildren }): JSX.Element {
         <div class="gt-ghost-pic" />
         <GhostRow h={56} word="Hand over" />
       </Ghost>
-      <EmptyWords title="Nobody to hand over" sub="Packed pickups wait here for their name or code" />
+      <EmptyWords title="Nobody to hand over" sub="Packed pickups wait here" />
       {p.children}
       {coming.length > 0 && (
         <div class="ou-list">
           <span class="ou-list-k">Coming to the gate</span>
           <Card>{coming.map((o) => (
             <MiniOrder key={o.id} h={52} face={orderFace(o, b)} name={isAgent(o) ? `${o.client.name} · agent` : o.client.name} on={() => nav.replace('pack')}
-              sub={`${orderNo(o.id)} · ${isAgent(o) ? 'by their code' : 'they collect'}`}
+              sub={`${orderNo(o.id)} · they collect`}
               pill={o.pickingStatus === 'in_progress' ? <SoftPill tone="warn" icon={<Icon name="clock" size={12} stroke={2.4} />}>Coming</SoftPill> : <SoftPill tone="info" icon={<Icon name="orders" size={12} stroke={2.6} />}>To pack</SoftPill>} />
           ))}</Card>
         </div>
@@ -99,17 +100,17 @@ export function Gate(p: { params: Params }): JSX.Element {
   const who = name ?? (o ? collector(o) : '');
   const from = o ? seller(b, o) : null;
   const sees = from ? `${firstWord(from.name)} sees: Delivered · collected` : 'Delivered · collected';
-  const args = () => [o!.id, who.split(' · ')[0].trim() || o!.client.name, false];
+  const args = () => [o!.id, who.split(' · ')[0].trim() || o!.client.name, isAgent(o!)];
 
   if (o && c.phase === 'done') {
     const nextUp = list.filter((x) => x.id !== o.id)[0];
     return (
       <Done mark="hand-over" title="Handed over" chip={{ face: orderFace(o, b), name: o.client.name, sub: `${orderNo(o.id)}${o.client.phone ? ` · ${who.split(' · ')[1] || ''}` : ''}` }}
-        sees={from ? [{ face: yardFace(b, from), who: firstWord(from.name), what: 'Delivered · collected' }] : []}
+        sees={[...(from ? [{ face: yardFace(b, from), who: firstWord(from.name), what: 'Delivered · collected' }] : []), ...(isAgent(o) ? [{ face: orderFace(o, b), who: firstWord(o.client.name), what: 'Delivered · collected' }] : [])]}
         next={[
           { icon: 'delivered', title: 'Delivered · collected', sub: `${clock(n)} · off the shelf` },
           { icon: 'receipt', title: 'The bill', sub: 'goes by itself after 24 h' },
-          ...(nextUp ? [{ icon: 'store' as const, title: 'Next at the gate', sub: `${orderNo(nextUp.id)} · ${isAgent(nextUp) ? `${firstWord(nextUp.client.name)} brings the code` : nextUp.client.name}` }] : []),
+          ...(nextUp ? [{ icon: 'store' as const, title: 'Next at the gate', sub: `${orderNo(nextUp.id)} · ${nextUp.client.name}` }] : []),
         ]}
         undo={`Collected ${clock(n)} · ${who.split(' · ')[0]}`} />
     );
@@ -120,7 +121,6 @@ export function Gate(p: { params: Params }): JSX.Element {
   const sub = list.length && oldest != null ? `at the gate · oldest ${howLong(oldest, n)}` : `at the gate · ${clock(n)}`;
   const busy = c.phase === 'sending', kept = c.phase === 'kept', dim = c.phase !== 'ready';
   const done = collectedToday(b, n);
-  const agentNow = o ? isAgent(o) : false;
   const foot = o && (held ? (
     <SheetDock hint={{ icon: 'bell', text: 'Opens when paid', iconTone: 'mint' }}>
       <Slide label="Stays until paid" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Stays until paid', onTap: () => nav.push('out/gate', { id: o.id }) }} />
@@ -133,23 +133,22 @@ export function Gate(p: { params: Params }): JSX.Element {
       {busy ? <Slide label="" onCommit={() => undefined} state="sending" sendWord="Handing over…" />
         : kept ? <Slide label="Not sent yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Not sent yet' }} />
           : c.phase === 'failed' ? <Slide label="Not saved yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Not saved yet' }} />
-            : agentNow ? <Slide label="Tap to type their code" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Tap to type their code', onTap: () => nav.push('out/gate-code', { id: o.id }) }} />
-              : <Slide label={`Slide to hand over ${orderNo(o.id)}`} onCommit={() => c.commit(`Handed over ${orderNo(o.id)}`, args())} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />}
+            : <Slide label={`Slide to hand over ${orderNo(o.id)}`} onCommit={() => c.commit(`Handed over ${orderNo(o.id)}`, args())} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />}
     </SheetDock>
   ));
   const paidBy = o ? whoIs(b, o.paidBy) : null;
   const next = rest.length > 0 && (
     <>
-      <DotHead dot="#C9C4BA" title="Next at the gate" count={rest.length} right={rest.every(isAgent) && !dim ? <span class="gt-by">by their code</span> : null} />
+      <DotHead dot="#C9C4BA" title="Next at the gate" count={rest.length} />
       <Card>{rest.map((x) => (
         <div key={x.id} class="gt-next">
           <Avatar {...orderFace(x, b)} size={36} font={13} style={{ letterSpacing: '-.02em' }} />
           <span class="gt-next-t"><span>{isAgent(x) ? `${x.client.name} · agent` : x.client.name}</span>
             <span class="mono">{moneyHeld(x) ? orderNo(x.id) : `${orderNo(x.id)} · packed ${clock(x.pickingDoneAt ?? n)} · ${x.lines.filter((l) => !l.dropped).length} ${plural(x.lines.filter((l) => !l.dropped).length, 'line')}`}</span></span>
           {moneyHeld(x) && <NotPaid />}
-          {dim ? <span role="link" aria-disabled="true" class="gt-code dim"><span>{isAgent(x) ? 'Code' : 'Open'}</span></span>
-            : <Tap on={() => (isAgent(x) ? nav.push('out/gate-code', { id: x.id }) : nav.push('out/gate', { id: x.id }))} class="gt-code">
-              <span>{isAgent(x) ? 'Code' : 'Open'}</span>
+          {dim ? <span role="link" aria-disabled="true" class="gt-code dim"><span>Open</span></span>
+            : <Tap on={() => nav.push('out/gate', { id: x.id })} class="gt-code">
+              <span>Open</span>
             </Tap>}
         </div>
       ))}</Card>

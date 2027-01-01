@@ -25,7 +25,6 @@ import { clock, dayOf, isOldWork } from '../time.ts';
 import type { Ms } from '../types.ts';
 import { aislesDue } from './counts.ts';
 import { onShelf } from './shelf.ts';
-import { isAgent } from './gate.ts';
 import { roundsOf } from './keys.ts';
 import type { StoreReturn, Trip, YardBooks, YardOrder } from './types.ts';
 import { isCancelled, isPickup, moneyHeld, onATruck, ordersAt } from './yard.ts';
@@ -129,8 +128,7 @@ export function yardJobs(b: YardBooks, me: string | null, now: Ms): Job[] {
   const loadable = ordersAt(b, 'packed', me, now).filter((o) => !moneyHeld(o) && !isPickup(o, b.customers));
   if (loadable.length) jobs.push({ kind: 'load', key: 'load', ready: true, route: 'out/load', params: {}, at: loadable[0].pickingDoneAt, orderId: loadable[0].id });
   ordersAt(b, 'ready', me, now).filter((o) => !moneyHeld(o)).forEach((o) => jobs.push({ kind: 'gate', key: 'gate:' + o.id, ready: true,
-    // An agent collects by his code: the job opens on the code to type (OU11, FLOW.md §5 "card 1 · code 4 · slide 1").
-    route: isAgent(o) ? 'out/gate-code' : 'out/gate', params: { id: o.id }, at: o.pickingDoneAt, orderId: o.id }));
+    route: 'out/gate', params: { id: o.id }, at: o.pickingDoneAt, orderId: o.id }));
   if (!jobs.some((j) => j.ready) && minutes(clock(now)) >= minutes(CLOSE_FROM) && !closedToday(b, now)) {
     jobs.push({ kind: 'close', key: 'close', ready: true, route: 'today/close-yard', params: {}, at: null });
   }

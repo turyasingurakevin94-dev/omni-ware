@@ -103,7 +103,7 @@ async function packLoadDeliver(open) {
   e.check(o4.status === 'completed' && JSON.stringify(rets) === '[["sent","Not taken",1,1]]', 'they take less: delivered, and one return of 1 waits', JSON.stringify({ st: o4.status, rets }));
 }
 
-/** 2. #0556 they collect: pack 2 lines → Ready to collect (PK07) → the gate's slide (OU10 → OU12); the agent's code; Not paid yet held. */
+/** 2. #0556 they collect: pack 2 lines → Ready to collect (PK07) → the gate's slide (OU10 → OU12); an agent's the same way; Not paid yet held. */
 async function collect(open) {
   const a = await open('');
   await a.tap({ sel: "[aria-label*='to pack' i]" });
@@ -129,16 +129,11 @@ async function collect(open) {
   const o = await order(a, 556);
   a.check(o.status === 'completed' && o.carrier && o.carrier.kind === 'client' && o.deliveredTo === 'Nansana Hardware', 'collect: the demo has #0556 collected by Nansana Hardware', JSON.stringify({ st: o.status, c: o.carrier, to: o.deliveredTo }));
 
-  // The agent's code (OU11): #0554, Peter Sserwadda, code 0554.
+  // An agent collects the same way: #0554, Peter Sserwadda. No code to type (LINEUP St-39).
   const g = await open('&at=1047&state=agent');
   await g.tap({ label: 'Hand over #0554 at the gate' });
   s = await g.text();
-  g.check(/#0554 · agent pickup/i.test(s) && /Peter's code/.test(s) && /Code first/.test(await slideWords(g)), 'agent: #0554 opens on Peter\'s code, the slide waits (Code first, OU11)', s.slice(0, 600));
-  g.check(await g.p.evaluate(() => document.activeElement === document.querySelector('.gc-boxes input')) && await g.p.locator('.ow-lslide[disabled]').count() === 0, 'agent: the code is ready to type on arrival, and the locked slide is not a disabled button (OU11)');
-  await g.type('0554', { sel: '.gc-boxes input' });
-  s = await g.text();
-  g.check(/Matches #0554 · Peter Sserwadda/.test(s), 'agent: 0554 matches #0554 · Peter Sserwadda', s.slice(0, 500));
-  g.check(/^Slide to hand over to Peter/.test(await slideWords(g)), 'agent: the slide says Slide to hand over to Peter', await slideWords(g));
+  g.check(/#0554/.test(s) && /Peter Sserwadda/.test(s) && !/code/i.test(s) && /^Slide to hand over #0554/.test(await slideWords(g)), 'agent: #0554 opens at the gate with Peter\'s name, and one slide', s.slice(0, 600));
   await g.slide();
   await g.p.waitForTimeout(500);
   s = await g.all();

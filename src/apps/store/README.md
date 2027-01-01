@@ -10,7 +10,7 @@ Built to the approved canvas `docs/canvas/store-agent/` (boards at 360 × 800, `
 | Pack | `pack/` | `pack` (stage sheet), `pack/order`, `pack/look`, `pack/put-back` |
 | Goods in | `in/` | `in` (stage sheet), `in/checkin`, `in/delivery`, `in/return`, `in/ride` |
 | Shelf | `shelf/` | `shelf` (tab), `shelf/aisle`, `shelf/find`, `shelf/scan`, `shelf/item`, `shelf/count`, `shelf/report`, `shelf/ask` |
-| Out | `out/` | `out/load` and `out/road` (stage sheets), `out/run`, `out/gate`, `out/gate-code`, `out/door`, `out/cant-deliver` |
+| Out | `out/` | `out/load` and `out/road` (stage sheets), `out/run`, `out/gate`, `out/door`, `out/cant-deliver` |
 
 - Export the screen from your folder's `index.tsx`: `export const screens = { 'pack/order': { view: ({ params }) => <PackOrder id={Number(params.id)} /> } }`. Until you do, the shell draws a placeholder naming the route and its boards (`shell/Placeholder.tsx`).
 - A **stage sheet** draws inside `<StageSheet id="pack" title="To pack" count={1} sub="…" chips={…}>…</StageSheet>` (`shell/StageSheet.tsx`): the strip, the navy head, Close and the rail are done.

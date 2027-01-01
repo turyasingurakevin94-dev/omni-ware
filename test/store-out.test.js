@@ -2,7 +2,7 @@
 'use strict';
 /*
  * The Store's Out rules (src/core/store/load.ts, gate.ts, door.ts) on the sample day: To load by
- * direction (OU01), who drives (OU02), hired drivers (OU03), the gate and the agent's code (OU10, OU09,
+ * direction (OU01), who drives (OU02), hired drivers (OU03), the gate (OU10,
  * OU11), On the road and the door (OU20–OU28), and the demo's writes for load, hand over, deliver and
  * can't deliver (W8, W9, W10, W27).
  *
@@ -60,10 +60,9 @@ const o = (b, id) => b.orders.find((x) => x.id === id);
   t.check(refused, 'a money hold refuses the hand over');
   d = demo('?demo&at=1047&state=agent'); b = await d.snapshot(); now = d.now();
   const g = G.atTheGate(b, me, now);
-  t.check(g.map((x) => x.id).join() === '555,554', '10:47: #0555 then Peter\'s #0554 (agents by their code)');
+  t.check(g.map((x) => x.id).join() === '555,554', '10:47: #0555 then Peter\'s #0554 (the oldest first)');
   t.check(G.collector(o(b, 555)) === 'Walk-in · 0772 418 905', 'who collects, from the order');
-  t.check(G.isAgent(o(b, 554)) && G.codeOf(o(b, 554)) === '0554', 'an agent\'s code is his order number');
-  t.check(G.codeSays(o(b, 554), '055') === 'short' && G.codeSays(o(b, 554), '0554') === 'match' && G.codeSays(o(b, 554), '0553') === 'wrong', 'the code: short, match, wrong');
+  t.check(G.isAgent(o(b, 554)), 'an agent\'s pickup is known');
   t.check(G.collectedToday(b, now).map((x) => x.id).join() === '543', 'done today: #0543 collected');
   await d.handOver(555, 'Walk-in', false);
   b = await d.snapshot();
