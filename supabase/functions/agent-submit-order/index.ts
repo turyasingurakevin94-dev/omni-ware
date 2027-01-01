@@ -247,7 +247,7 @@ async function shelfBook(admin: any, shopId: string, keys: string[] | null, skip
   const [stockR, lotsR, openR] = await Promise.all([
     keys ? stockQ.in("key", keys) : stockQ,
     (keys ? lotsQ.in("key", keys) : lotsQ).order("id"),
-    admin.from("saved_quotes").select("id, items:payload->items").eq("shop_id", shopId).eq("invoiced", false).eq("voided", false),
+    admin.from("saved_quotes").select("id, items:payload->items").eq("shop_id", shopId).eq("invoiced", false).eq("voided", false).neq("status", "cancelled"),
   ]);
   if (stockR.error || lotsR.error || openR.error) return null;
   const have = new Map<string, number>((stockR.data || []).map((r: any) => [String(r.key), Number(r.qty) || 0]));
@@ -270,7 +270,10 @@ function pricedLine(book: any, product: any, rows: any[], best: any, qty: number
   if (!book.spoken.has(sk)) {
     let n = 0;
     for (const o of book.open) for (const x of (Array.isArray(o.items) ? o.items : [])) {
-      if (!x || x.supplierId !== "__stock__" || stockKeyOf(x.productId, x.variantIdx == null ? null : x.variantIdx) !== sk) continue;
+      if (!x || stockKeyOf(x.productId, x.variantIdx == null ? null : x.variantIdx) !== sk) continue;
+      // From the shelf, or bought in and received: those goods are on the books until the bill
+      // (decision-rights, "What is on the shelf to sell"; src/core/supabase/rows.ts heldOf).
+      if (x.supplierId !== "__stock__" && !(Number(x.receivedQty) > 0)) continue;
       const s = shelfQtyOf(rows, Number(x.qty) || 0, x.unit);
       n += s == null ? Number(x.qty) || 0 : s;
     }
