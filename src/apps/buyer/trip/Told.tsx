@@ -17,6 +17,8 @@ import './handin.css';
 export interface ToldProps {
   b: BuyerBooks;
   back: number;
+  /** What they paid over from their own pocket: Accounts pays it back. */
+  over: number;
   orders: number;
   shorts: { order: BOrder; line: BLine; got: number }[];
   live?: boolean;
@@ -37,6 +39,7 @@ export function toldRows(p: ToldProps): Row[] {
     out.push({ who: m, what: `Short · got ${s.got} of ${s.line.qty} · ${orderNo(s.order.id)}`, warn: true });
   });
   // Nothing to bring back: the trip closes itself (0222), so Accounts is not told of a 0.
+  if (esther && p.over > 0) out.push({ who: esther, what: `Pays you back ${fig(p.over)}` });
   if (esther && p.back > 0) out.push({ who: esther, what: `Cash back ${fig(p.back)}` });
   return out;
 }

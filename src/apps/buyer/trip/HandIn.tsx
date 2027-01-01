@@ -46,14 +46,14 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
     <main class="ow-b-trip">
       <NavyHero title="Hand in" at={3} text={`Back · ${clock(now.value)}`} onClose={() => nav.back()} closeOff={sending}
         pill={b.me && <Avatar initials={b.me.initials} tint="me" onNavy size={40} />}
-        eyebrow={`Cash back to ${firstWord(esther?.name || 'Accounts')}`} amount={h.back}
-        pct={t.cash.amount ? (h.paid / t.cash.amount) * 100 : 0} foot={`${fig(h.paid)} paid of ${fig(t.cash.amount)}`} />
+        eyebrow={h.over ? `${firstWord(esther?.name || 'Accounts')} owes you` : `Cash back to ${firstWord(esther?.name || 'Accounts')}`} amount={h.over || h.back}
+        pct={t.cash.amount ? Math.min(100, (h.paid / t.cash.amount) * 100) : 0} foot={`${fig(h.paid)} paid of ${fig(t.cash.amount)}`} />
       <div class="ow-b-trip-body">
         {!online.value && <Notice kind="offline">No signal · it saves on this phone</Notice>}
         {sending ? (
           <>
             <h2 class="ow-b-hi-h">Telling</h2>
-            <Told b={b} back={h.back} orders={came.length} shorts={h.shorts} live />
+            <Told b={b} back={h.back} over={h.over} orders={came.length} shorts={h.shorts} live />
           </>
         ) : came.map((o) => (
           <div key={o.order.id} class="ow-b-hi-card">

@@ -50,9 +50,11 @@ export function Hero(p: { b: SourcingBooks; now: number; offline: boolean; waiti
 
 /** "Today’s prices ▬▬ 2 of 6 ›"; at the day's share: a check, the bar green, "6 of 6 · Done". */
 export function PricesLine(p: { b: SourcingBooks; now: number }): JSX.Element {
-  const s = share(p.b, p.now), done = s.done >= s.perDay;
+  const s = share(p.b, p.now);
   // Suppliers' new prices to answer: this line is the one place that says so.
   const said = new Set(p.b.said.filter((x) => x.kind !== 'new').map((x) => (x.kind === 'still' ? 'still:' + x.supplierId : x.id))).size;
+  // A new price to answer: not done, whatever the day's share (LINEUP So-12).
+  const done = s.done >= s.perDay && !said;
   return (
     <button type="button" class={cx('ow-s-today-prices', done && 'done')} aria-label={s.perDay ? `${WORD.todaysPrices}: ${s.done} of ${s.perDay}${done ? ', done' : ''}${said ? `, ${said} new to answer` : ''}` : `${WORD.todaysPrices}: none due${said ? `, ${said} new to answer` : ''}`}
       onClick={() => nav.push('today/prices')}>

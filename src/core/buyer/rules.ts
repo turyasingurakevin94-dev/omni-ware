@@ -17,6 +17,7 @@
  *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
  */
 import { LINE_WORD, lineWord } from '../lineword.ts';
+import { paidShares } from '../money.ts';
 import { phone9, unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
 import { priceJobs } from './said.ts';
@@ -253,23 +254,8 @@ export function tripCash(stops: Stop[]): UGX {
   return stops.filter((s) => !s.off).reduce((t, s) => t + s.planned, 0);
 }
 
-/**
- * A stop's payment shared over its lines in proportion to what came at cost (got × cost), in whole
- * shillings that add up to the payment exactly (the largest remainders take the odd shilling). Paid
- * 650,000 for 20 bags planned at 34,000: the line carries 650,000. With nothing to weigh by, evenly.
- * The books keep the same share as the line's price paid (supabase/trip.ts gotPrice).
- */
-export function paidShares(paid: UGX, came: number[]): UGX[] {
-  if (!came.length) return [];
-  const w = came.map((x) => (x > 0 ? x : 0)), sum = w.reduce((t, x) => t + x, 0);
-  const ws = sum > 0 ? w : came.map(() => 1), total = sum > 0 ? sum : came.length;
-  const whole = Math.round(paid);
-  const raw = ws.map((x) => (whole * x) / total), out = raw.map(Math.floor);
-  let left = whole - out.reduce((t, x) => t + x, 0);
-  raw.map((x, i) => ({ i, r: x - Math.floor(x) })).sort((a, c) => c.r - a.r || a.i - c.i)
-    .forEach(({ i }) => { if (left > 0) { out[i] += 1; left -= 1; } });
-  return out;
-}
+/** A stop's payment shared over its lines: the supplier's app reads the same rule (src/core/money.ts). */
+export { paidShares };
 
 /** One order on the trip: what its lines were planned at, and what was really paid for them. */
 export interface OrderPaid { order: BOrder; planned: UGX; came: UGX }
@@ -277,6 +263,8 @@ export interface OrderPaid { order: BOrder; planned: UGX; came: UGX }
 export interface HandIn {
   paid: UGX;
   back: UGX;
+  /** Paid over the cash given, from the Buyer's own pocket: Accounts owes it (LINEUP Bu-21). */
+  over: UGX;
   shorts: { order: BOrder; line: BLine; got: number }[];
   orders: BOrder[];
   /** Per order, in the orders' order: planned and its share of what was paid. With `shelf` they add up to `paid`. */
@@ -309,15 +297,17 @@ export function handIn(trip: Trip, b: BuyerBooks): HandIn {
     const atCost = rows.map((r) => (r.line.got ?? 0) * r.line.cost);
     const weights = [...atCost, ...extra];
     const shares = s.done && s.paid != null ? paidShares(s.paid, weights) : weights;
+    // What the stop was planned at, shared out: a price that moved since the order was made is in the plan, not in the order's old cost (LINEUP Bu-22).
+    const plan = paidShares(s.planned, [...rows.map((r) => r.line.qty * r.line.cost), ...rows.map((r) => cartonAdds(r.line.carton))]);
     rows.forEach((r, i) => {
-      planned.set(r.order.id, (planned.get(r.order.id) || 0) + r.line.qty * r.line.cost);
+      planned.set(r.order.id, (planned.get(r.order.id) || 0) + plan[i]);
       came.set(r.order.id, (came.get(r.order.id) || 0) + shares[i]);
       const add = cartonAdds(r.line.carton);
       if (add > 0) shelf.push({ line: r.line, order: r.order, planned: add, came: shares[rows.length + i] });
     });
   });
   const byOrder = orders.map((order) => ({ order, planned: planned.get(order.id) || 0, came: came.get(order.id) || 0 }));
-  return { paid, back: Math.max(0, trip.cash.amount - paid), shorts, orders, byOrder, shelf };
+  return { paid, back: Math.max(0, trip.cash.amount - paid), over: Math.max(0, paid - trip.cash.amount), shorts, orders, byOrder, shelf };
 }
 
 /** A stop just done, as the books will hold it: what came on each line, what was paid, done. Pure: a new copy. */

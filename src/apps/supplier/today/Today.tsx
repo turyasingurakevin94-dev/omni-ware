@@ -8,7 +8,7 @@ import { useEffect } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import type { SaidNow } from '../../../core/supplier/hold.ts';
-import { answerTotal, CASH_WHY, hm, minsSince, needsReady, noneReady } from '../../../core/supplier/rules.ts';
+import { answerTotal, CASH_WHY, hm, minsSince, needsReady, noneReady, pickupSums } from '../../../core/supplier/rules.ts';
 import type { Ask, Pickup, SupplierDay, Who } from '../../../core/supplier/types.ts';
 import { greeting } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
@@ -58,7 +58,7 @@ function AskOnToday(p: { ask: Ask }): JSX.Element {
 
 /** They are on the way, or have the goods. */
 function PickupOnToday(p: { k: Pickup }): JSX.Element {
-  const { k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), st = k.steps, hot: boolean = needsReady(k), total = k.lines.reduce((t, l) => t + (l.collected ?? l.ready ?? l.asked) * l.price, 0);
+  const { k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), st = k.steps, hot: boolean = needsReady(k), total = pickupSums(k).reduce((t, x) => t + x, 0);
   useSeen(s);
   if (s && s.state === 'kept') return <Kept s={s} who={k.by} total={total} />;
   const none = noneReady(k), at = st.collected || st.ready || st.coming || st.yes;

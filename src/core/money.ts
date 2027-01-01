@@ -335,3 +335,21 @@ export function creditHold(
   const noLimit = !(limit > 0) && onCredit;
   return over || old || noLimit ? { over, old, noLimit, age } : null;
 }
+
+/**
+ * A stop's payment shared over its lines in proportion to what came at cost (got × cost), in whole
+ * shillings that add up to the payment exactly (the largest remainders take the odd shilling). Paid
+ * 650,000 for 20 bags planned at 34,000: the line carries 650,000. With nothing to weigh by, evenly.
+ * The books keep the same share as the line's price paid (supabase/trip.ts gotPrice).
+ */
+export function paidShares(paid: UGX, came: number[]): UGX[] {
+  if (!came.length) return [];
+  const w = came.map((x) => (x > 0 ? x : 0)), sum = w.reduce((t, x) => t + x, 0);
+  const ws = sum > 0 ? w : came.map(() => 1), total = sum > 0 ? sum : came.length;
+  const whole = Math.round(paid);
+  const raw = ws.map((x) => (whole * x) / total), out = raw.map(Math.floor);
+  let left = whole - out.reduce((t, x) => t + x, 0);
+  raw.map((x, i) => ({ i, r: x - Math.floor(x) })).sort((a, c) => c.r - a.r || a.i - c.i)
+    .forEach(({ i }) => { if (left > 0) { out[i] += 1; left -= 1; } });
+  return out;
+}

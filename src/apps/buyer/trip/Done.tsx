@@ -51,7 +51,7 @@ export function Done(p: { params: Params }): JSX.Element {
             </div>
           ))}
           <h2 class="ow-b-hi-h">Then told <Icon name="bell" size={16} stroke={2} /></h2>
-          <Told b={b} back={h.back} orders={came.length} shorts={h.shorts} kept />
+          <Told b={b} back={h.back} over={h.over} orders={came.length} shorts={h.shorts} kept />
           <button type="button" class="ow-b-hi-now" onClick={() => { void flush(); }}>Send now</button>
           {end}
         </div>
@@ -80,11 +80,11 @@ export function Done(p: { params: Params }): JSX.Element {
             </div>
           );
         })}
-        {esther && h.back > 0 && (
+        {esther && (h.back > 0 || h.over > 0) && (
           <div class="ow-b-hi-cash">
             <Avatar initials={esther.initials} tint={esther.tint} size={36} />
-            <span class="ow-b-hi-tt"><b>{firstWord(esther.name)}</b><span><Icon name="bell" size={12} stroke={2} />Cash back</span></span>
-            <span class="mono ow-b-hi-cashamt">{fig(h.back)}</span>
+            <span class="ow-b-hi-tt"><b>{firstWord(esther.name)}</b><span><Icon name="bell" size={12} stroke={2} />{h.over ? 'Pays you back' : 'Cash back'}</span></span>
+            <span class="mono ow-b-hi-cashamt">{fig(h.over || h.back)}</span>
           </div>
         )}
         {end}

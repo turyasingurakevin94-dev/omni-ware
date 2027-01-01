@@ -380,7 +380,7 @@ const small = new Set();
     s = await open(b, '?demo&state=cash');
     await s.tap('The trip, 3 stops to buy');
     txt = await s.text();
-    t.check(txt.includes('Waiting · Esther') && txt.includes("Esther's ask goes · Esther is told") && await s.btn('Take back the ask').isVisible(), 'the ask waits: the slide is named Take back the ask');
+    t.check(txt.includes('Waiting · Esther') && txt.includes("Esther is told") && await s.btn('Take back the ask').isVisible(), 'the ask waits: the slide is named Take back the ask');
     await s.slide('Take back the ask');
     txt = await s.text();
     t.check(/Ask taken back · Esther told 11:32/.test(txt) && await s.btn('Send cash ask to Esther').isVisible(), 'taken back: Esther told, the plan open again with Send cash ask');

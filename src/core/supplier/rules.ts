@@ -3,7 +3,7 @@
  * days to pay day. Screens never work a figure or a word out again. Words: docs/canvas/supplier-agent/tools/parts.py
  * says(), docs/audit/supplier/handover.md §2.
  */
-import { money } from '../money.ts';
+import { money, paidShares } from '../money.ts';
 import { unitsOf } from '../names.ts';
 import { clock, daysApart } from '../time.ts';
 import type { About, Ask, AskLine, Bill, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why } from './types.ts';
@@ -111,6 +111,8 @@ export function orderGo(ask: Ask, d: Drafts): Go {
   const with_ = `Yes, with ${x.have} ${unitsOf(x.have, l.item.unit)}`;
   return go(ws[i] === 'Out' ? 'Yes, without one' : with_.length > 28 ? 'Yes, with fewer' : with_);
 }
+/** Each line's sum: paid, its share of what was really paid (280,000 for 6 rolls is 280,000, never 6 × 46,667 = 280,002; LINEUP Su-9); else how many at the price. */
+export const pickupSums = (k: Pickup): number[] => (k.paid ? paidShares(k.paid.amount, k.lines.map((l) => (l.collected ?? l.asked) * l.price)) : k.lines.map((l) => (l.collected ?? l.ready ?? l.asked) * l.price));
 export const askTotal = (ask: Ask): number => ask.lines.reduce((t, l) => t + l.qty * l.price, 0);
 /** What the answer comes to: Out counts nothing, a new price counts at the new one. */
 export const answerTotal = (ask: Ask, d: Drafts): number => ask.lines.reduce((t, l) => {
