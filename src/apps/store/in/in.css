@@ -169,7 +169,6 @@
 @keyframes inSpin { to { transform: rotate(360deg) } }
 .in-stk { border: none; padding: 0; font-family: inherit; min-width: 0; height: 44px; border-radius: 12px; background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 1px #EFECE6; display: flex; align-items: center; justify-content: center; }
 .in-stk > .mono { font-size: 15px; font-weight: 600; }
-.in-stk.under { background: #DCE6F5; color: var(--navy); box-shadow: none; }
 .in-stk.on, .in-stk:active { background: var(--navy); color: #FFFFFF; transform: scale(.97); box-shadow: 0 6px 14px rgba(22,32,60,.25); }
 .in-loose { gap: 10px; }
 .in-loose .ow-stepper .mono { min-width: 64px; }

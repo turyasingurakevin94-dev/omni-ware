@@ -145,7 +145,7 @@ export function Today(): JSX.Element {
               {!off && kept_ > 0 && <NeedsRow kind="notsent" title={ns.title} sub={ns.sub} count={kept_} pill="Open" on={() => openNotSent(n)} />}
               {nd.take.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(take)} · oldest ${counted(nd.take[0].age, 'day')}`} count={nd.take.length} on={() => nav.push('today/to-collect')} />}
               {nd.gate.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(gateOwes)} · ${nd.gate.length === 1 ? firstWord((custOf(b, nd.gate[0].customerId) || { name: 'the customer' }).name) : 'they'} at the gate`} count={nd.gate.length}
-                on={() => (nd.gate.length === 1 ? go('orders/order', { id: nd.gate[0].id }) : go('orders', { stage: 'road' }))} />}
+                on={() => (nd.gate.length === 1 ? go('customers/pay', { customer: nd.gate[0].customerId || '', order: nd.gate[0].id }) : go('orders', { stage: 'road' }))} />}
               {!off && tellN > 0 && <NeedsRow kind="tell" title="Tell them" sub={tellSub} count={tellN} on={() => openTell(0)} />}
               {!off && nd.waiting.length > 0 && <NeedsRow kind="chats" title="Chats waiting" sub={`oldest ${howLong(nd.waiting[0].since, n)}${newChats ? ` · ${newChats} new` : ''}`} count={nd.waiting.length} on={() => nav.tab('chats')} />}
               {off && (

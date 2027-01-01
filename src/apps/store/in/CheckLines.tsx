@@ -105,7 +105,7 @@ export function OpenLine(p: {
         <ItemArt name={l.name} size={56} radius={14} />
         <div class="in-open-t">
           <span>{l.name}</span>
-          <span class="in-open-s"><Icon name="eye-off" size={14} stroke={2} />{t.kind === 'stack' && !isLoose(l.unit) ? `Tap the stacks of ${t.step} you see` : 'How many came off?'}</span>
+          <span class="in-open-s"><Icon name="eye-off" size={14} stroke={2} />{t.kind === 'stack' && !isLoose(l.unit) ? (t.step === 1 ? 'Tap how many you see' : `Tap the stacks of ${t.step} you see`) : 'How many came off?'}</span>
         </div>
         {p.of > 1 ? <span class="mono in-of">{`line ${p.nth} of ${p.of}`}</span> : p.aside}
       </div>
@@ -121,7 +121,7 @@ export function OpenLine(p: {
       ) : (
         <div class="in-tiles stack" role="group" aria-label={`${unitsOf(2, l.unit)} in stacks of ${t.step}`}>
           {t.values.map((v) => (
-            <button key={v} type="button" class={cx('in-stk', c != null && v < c && 'under', c === v && 'on')} aria-label={`${v} ${unitsOf(v, l.unit)}`} aria-pressed={c === v ? 'true' : undefined} onClick={() => p.onCount(v, false)}>
+            <button key={v} type="button" class={cx('in-stk', c === v && 'on')} aria-label={`${v} ${unitsOf(v, l.unit)}`} aria-pressed={c === v ? 'true' : undefined} onClick={() => p.onCount(v, false)}>
               <span class="mono">{v}</span>
             </button>
           ))}

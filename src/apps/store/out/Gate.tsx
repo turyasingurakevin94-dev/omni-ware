@@ -34,16 +34,6 @@ import './gate.css';
 export function GatePic(p: { since: number; held?: boolean }): JSX.Element {
   return (
     <div role="img" aria-label="At the gate" class="gt-pic">
-      <svg width="328" height="124" viewBox="0 0 328 124" aria-hidden="true" style={{ position: 'absolute', left: 0, top: '-40px' }}>
-        <path d="M0 110 H328" fill="none" stroke="#FFFFFF" stroke-width="16" />
-        <rect x="28" y="58" width="120" height="44" rx="4" fill="#E1E4DC" />
-        <rect x="24" y="56" width="128" height="8" rx="3" fill="#D3D7CD" />
-        <rect x="74" y="74" width="28" height="28" rx="3" fill="#D3D7CD" />
-        <rect x="40" y="72" width="22" height="16" rx="2" fill="#D3D7CD" /><rect x="114" y="72" width="22" height="16" rx="2" fill="#D3D7CD" />
-        <path d="M148 102 H300" fill="none" stroke="#D3D7CD" stroke-width="2" />
-        <rect x="186" y="44" width="8" height="58" rx="2" fill="#5F6980" /><rect x="290" y="44" width="8" height="58" rx="2" fill="#5F6980" />
-        <path d="M194 54 H222 M194 92 H222 M262 54 H290 M262 92 H290 M202 54 V92 M212 54 V92 M270 54 V92 M280 54 V92" fill="none" stroke="#9AA1AE" stroke-width="3" stroke-linecap="round" />
-      </svg>
       <span class="gt-since">Ready since <b class={cx('mono', p.held && 'held')}>{clock(p.since)}</b></span>
       <span aria-hidden="true" class={cx('gt-mark', p.held && 'held')}>{p.held ? <Icon name="lock" size={16} stroke={2.2} /> : <Icon name="orders" size={16} stroke={2.2} />}</span>
     </div>
