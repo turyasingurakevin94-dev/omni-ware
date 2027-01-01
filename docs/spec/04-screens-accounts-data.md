@@ -124,7 +124,7 @@ All in `src/core/accounts/`. "Old" is the accounts.html line; **Changed** says w
 
 **5.8 Wages** (`wages.ts`). A month is 30 days (:4434). Half pay takes half a day off the wage, no pay a whole one. Once a month's figure was set by hand, that figure holds.
 
-**5.9 Needs you** (`needs.ts`). In this order: a day not closed · cash asked · cash back · what a supplier says is not right · a refund · receipts with no bill · asks from Sales · an agent's cash · a bill to record · bills, then statements, to send. A bill not sent stays for 14 days; a statement is due when they owe and had none in 30 (:1780).
+**5.9 Needs you** (`needs.ts`). In this order: a day not closed · cash asked · cash back · what a supplier says is not right · a refund · receipts with no bill · asks from Sales · an agent's cash · a bill to record · bills, then statements, to send. A bill not sent stays for 14 days, **while it still owes**: a bill paid in full or emptied by a credit note is not a job (the line-up, Ac-10, 1 Jan 2027, Kevin: less bureaucracy); a statement is due when they owe and had none in 30 (:1780).
 
 **5.10 The + kinds** (`kinds.ts`). A tile books under the old app's category, so the owner's report still adds up: Fuel · Transport · Casual Labour · Airtime · Utilities (Power, water) · Other Expense · Equipment purchase · Capital Withdrawal · Loan Received · Asset Sale · Other Income · Owner Investment · Account Transfer.
 
