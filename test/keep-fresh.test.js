@@ -1,0 +1,20 @@
+/* An open app reads its books again by one rule (src/core/fresh.ts, LINEUP X-7). */
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const out = path.join(os.tmpdir(), 'ow-fresh.cjs');
+require('esbuild').buildSync({ entryPoints: [path.join(__dirname, '../src/core/fresh.ts')], bundle: true, platform: 'node', outfile: out });
+const on = {}, add = (k, f) => { (on[k] = on[k] || []).push(f); };
+global.document = { visibilityState: 'visible', addEventListener: add, removeEventListener() {} };
+global.window = { addEventListener: add, removeEventListener() {} };
+const { due, keepFresh } = require(out);
+assert(!due(44000, 45000, false) && due(45000, 45000, false), 'every so often');
+assert(!due(9000, 45000, true) && due(10000, 45000, true), 'every 10 seconds while the page waits on someone');
+let t = 1e12, n = 0, tick;
+const now = Date.now, si = global.setInterval;
+Date.now = () => t; global.setInterval = (f) => { tick = f; return 1; };
+const stop = keepFresh(() => { n += 1; }, 60000);
+t += 61000; tick(); assert.strictEqual(n, 1, 'on the screen: read when due');
+document.visibilityState = 'hidden'; t += 90000; tick(); on.visibilitychange.forEach((f) => f()); assert.strictEqual(n, 1, 'out of sight: never');
+document.visibilityState = 'visible'; on.visibilitychange.forEach((f) => f()); on.focus.forEach((f) => f()); assert.strictEqual(n, 2, 'back in the app: read at once, and once');
+stop(); Date.now = now; global.setInterval = si;
+['buyer', 'accounts', 'sourcing', 'sales'].forEach((a) => assert(/keepFresh\(refresh, \d+\)/.test(fs.readFileSync(path.join(__dirname, `../src/apps/${a}/shell/store.ts`), 'utf8')), `${a} uses the one rule`));
+console.log('keep-fresh: ok');

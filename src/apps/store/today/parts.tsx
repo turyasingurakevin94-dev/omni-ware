@@ -42,9 +42,9 @@ export function YardHead(p: { jobs: Job[]; done: number; onSince: number | null;
   const clear = left === 0 && !p.first;
   return (
     <>
-      <Tap on={p.on} label={p.first ? 'No jobs yet: the first one lands here' : `${left} jobs left, ${p.done} done. Open the day.`} class="st-yfig">
+      <Tap on={p.on} label={p.first ? 'No jobs yet: the first one lands here' : `${left} ${left === 1 ? 'job' : 'jobs'} left, ${p.done} done. Open the day.`} class="st-yfig">
         <span class="st-yeye">The yard · today<Icon name="chevron-right" size={14} stroke={2.4} style={{ opacity: 0.7 }} /></span>
-        <span class="st-ybig"><span class="mono n">{left}</span><span class="w">{p.first ? 'jobs yet' : 'jobs left'}</span>
+        <span class="st-ybig"><span class="mono n">{left}</span><span class="w">{p.first ? 'jobs yet' : left === 1 ? 'job left' : 'jobs left'}</span>
           {p.first ? <span class="m">the first one lands here</span> : clear ? <span class="m">· the yard is clear</span> : <span class="mono d">{`· ${p.done} done`}</span>}</span>
       </Tap>
       <Tap on={p.on} label={p.first ? 'Day 1' : `${p.done} done, ${r} ready now, ${l} later`} class="st-ybarwrap">
