@@ -7,8 +7,8 @@
  *
  * Where the books do not say what a screen needs, the default is named beside it.
  */
-import { billedTotal, money, orderTotal, promiseState, whole } from '../../money.ts';
-import { initials, invoiceNo, orderNo, personName, phone9, tintFor } from '../../names.ts';
+import { billedTotal, orderTotal, promiseState, whole } from '../../money.ts';
+import { initials, invoiceNo, personName, phone9, tintFor } from '../../names.ts';
 import { owingOf, type Owing } from '../../owing.ts';
 import type { Row } from '../../supabase/client.ts';
 import { customerOf, orderOf, paymentAskOf, priceBookOf, settingsOf, type PriceBook } from '../../supabase/rows.ts';
@@ -16,6 +16,7 @@ import { goalRow, soldSince } from '../../supabase/sold.ts';
 import { dayOf } from '../../time.ts';
 import type { Customer, Order, ShopSettings } from '../../types.ts';
 import type { Cust, Day, Done, ManagerBooks, MLine, MOrder, Ms, Person, Shop, Stage, TeamRole, UGX } from '../types.ts';
+import { answersOf } from '../answers.ts';
 import { asksOf, restockOf } from './asks.ts';
 import { itemsOfBooks, tripsOfBooks } from './jobrows.ts';
 import { atZero, heldCodeOf, inPlay, isLive, ms, quoteOf, type Q } from './lines.ts';
@@ -252,17 +253,10 @@ export function inTodayOf(x: Ctx): ManagerBooks['inToday'] {
   return out;
 }
 
-/**
- * Today's answers, from the owner's log (decision_log, today, newest first). The log keeps a sentence
- * ("Approved Cement at 46,000 for Kato"), not the app's answer word nor who was told: the default is the
- * sentence as the word, the order and amount as the line under it, nobody told; 'auto' when the run wrote it.
- */
+/** Today's answers, from the owner's log (decision_log, today): one a decision, newest first (answers.ts). It does not keep who was told. */
 export function doneOf(x: Ctx): Done[] {
-  return x.raw.log.map((r) => {
-    const ref: Row = r.ref || {}, amt = r.amount == null ? null : whole(r.amount);
-    const sub = [ref.table === 'saved_quotes' && ref.id != null ? orderNo(Number(ref.id)) : '', amt ? money(amt) : ''].filter(Boolean).join(' · ');
-    return { at: ms(r.at) || ms(r.created_at) || 0, word: String(r.what || ''), sub, told: [], auto: r.role === 'auto' || !r.by };
-  });
+  const name = (id: string): string => x.customers.get(id)?.name || '';
+  return answersOf(x.raw.log, { customer: name, order: (id) => { const o = x.o.get(id); return (o && o.client.name) || ''; } }, (r) => ms(r.at) || ms(r.created_at) || 0);
 }
 
 /** Everything, as last read. */
