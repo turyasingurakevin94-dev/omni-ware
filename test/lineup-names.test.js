@@ -123,7 +123,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 /* D5-1: money waiting at the gate is a job on Sales' Today */
 {
   const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
-  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !depositCovers\(b, o\)\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
+  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !depositCovers\(b, o\)/.test(d) && /&& !o\.shortWaits\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
   t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('customers\/pay', \{ customer: nd\.gate\[0\]\.customerId \|\| '', order: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
 }
 
@@ -361,6 +361,12 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 {
   const td = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
   t.check(/const soldNow = goal \? goal\.sold : soldThisMonth\(b, n\)/.test(td) && !/goal \? goal\.sold : 0/.test(td), 'the hero never reads 0 sold for want of a goal');
+}
+
+/* E-1-7: a short pick where nothing went ends the order */
+{
+  const wr = fs.readFileSync(path.join(ROOT, 'src/core/manager/supabase/write.ts'), 'utf8');
+  t.check(/went === 0 && !\(Number\(row\.amount_paid\) > 0\)/.test(wr) && /p_why: 'Nothing to pack'/.test(wr), 'settlePick cancels an order of which nothing went');
 }
 
 process.exit(t.done() ? 1 : 0);

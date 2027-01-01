@@ -191,6 +191,8 @@ export interface Order {
   payments: OrderPayment[];
   /** saved_quotes.amount_paid = the sum of payments. */
   paid: UGX;
+  /** Packed short and the Manager has not settled it (bill what went, or all): what the order owes is not known yet. */
+  shortWaits?: boolean;
   invoiced: boolean;
   invoicedAt: Ms | null;
   voided: boolean;

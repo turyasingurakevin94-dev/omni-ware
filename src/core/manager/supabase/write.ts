@@ -209,6 +209,16 @@ export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {
     },
     async settlePick(orderId: number, all: boolean) {
       let total = 0;
+      // Nothing of the order was packed and nothing is paid: "what went" is nothing, so the order ends, by the one
+      // cancel (0177; shelf lines only: goods bought in for it are the supplier's bill first). Settled to 0 lines it stood "Ready to collect · 0 lines" at the gate (LINEUP E-1-7).
+      if (!all) {
+        const row = await readOrderRow(sb, s, orderId), its: Row[] = row && row.payload && Array.isArray(row.payload.items) ? row.payload.items : [];
+        const went = its.reduce((n: number, it: Row) => n + (it.pickStatus === 'short' ? Math.max(0, Number(it.pickedQty) || 0) : it.pickStatus === 'done' ? Math.max(0, Number(it.qty) || 0) : 0), 0);
+        if (row && its.length > 0 && went === 0 && !(Number(row.amount_paid) > 0) && its.every((it) => (it.pickStatus === 'short' || it.pickStatus === 'done') && (!it.supplierId || it.supplierId === '__stock__'))) {
+          await call(sb, 'cancel_order', { p_shop_id: s.shopId, p_order: orderId, p_why: 'Nothing to pack', p_choice: null, p_account: 'cash' });
+          return;
+        }
+      }
       const q = await change(orderId, ['items', 'pickShortfallAckAt', 'pickSettle'], (o) => {
         const lines = shortLines(o);
         if (!shortWaits(o) || !lines.length) return false;
