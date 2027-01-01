@@ -61,7 +61,7 @@ async function main() {
 
   /* ---- 4. the newest build ---- */
   const sw = read('src/apps/sales/sw.ts');
-  t.check(/Promise\.all\(__OW_FILES__[\s\S]{0,200}\.then\(\(\) => sw\.skipWaiting\(\)\)/.test(sw), 'the worker takes over only after all its files are on the phone');
+  t.check(/Promise\.all\(__OW_FILES__\.map\(whole\)\)[\s\S]{0,200}await Promise\.all\(got[\s\S]{0,100}await sw\.skipWaiting\(\)/.test(sw), 'the worker takes over only after all its files are on the phone');
   const store = {}; let reloads = 0;
   global.window = { owSalesBuild: 'aaa' }; global.location = { pathname: '/sales.html', reload() { reloads += 1; } };
   global.sessionStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
