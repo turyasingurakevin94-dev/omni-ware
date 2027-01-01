@@ -16,13 +16,7 @@
 
 
 .ow-u-today-sec { display: flex; flex-direction: column; gap: 8px; } .ow-u-today-sec .su-sec span { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-.ow-u-today-wait { width: 100%; min-height: 72px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; display: flex; align-items: center; gap: 8px; } .ow-u-today-wait:active { opacity: .7; }
-.ow-u-today-wait .w { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .ow-u-today-wait .w > b { font-size: 15px; font-weight: 700; white-space: nowrap; } .ow-u-today-wait .w > span { display: flex; }
-.ow-u-today-wait .fig { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } .ow-u-today-wait .fig small { font-size: 13px; font-weight: 600; color: var(--ink-soft); } .ow-u-today-wait .fig > span { display: flex; align-items: baseline; gap: 5px; } .ow-u-today-wait .fig b { font-size: 17px; font-weight: 600; letter-spacing: -.02em; } .ow-u-today-wait .fig .su-struck { font-size: 12px; } .ow-u-today-wait .fig i { font-style: normal; font-size: 13px; font-weight: 600; color: var(--ink-soft); margin-left: -4px; }
 
-.ow-u-today-done { box-sizing: border-box; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; display: flex; align-items: center; gap: 10px; } button.ow-u-today-done:active { opacity: .7; }
-.ow-u-today-done > .w { flex: 1; min-width: 0; } .ow-u-today-done > .fig { flex: none; align-items: flex-end; } .ow-u-today-done > :is(.w, .fig) { display: flex; flex-direction: column; gap: 2px; }
-.ow-u-today-done b { font-size: 15px; font-weight: 700; line-height: 20px; } .ow-u-today-done .fig b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; } .ow-u-today-done small { font-size: 13px; font-weight: 600; color: var(--ink-soft); } .ow-u-today-done small.good { color: var(--good); } .ow-u-today-done small.short { color: var(--warn-ink); }
 
 .su-body.ow-u-today-ask { padding: 12px 16px 0; gap: 10px; } .ow-u-today-ask > .su-askhead { margin-bottom: 6px; }
 .ow-u-today-asks { width: 100%; min-height: 68px; box-sizing: border-box; color: var(--ink); text-align: left; font: inherit; display: flex; align-items: center; gap: 10px; } .ow-u-today-asks:active { background: var(--tile); }

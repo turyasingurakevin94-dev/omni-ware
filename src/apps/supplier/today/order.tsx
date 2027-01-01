@@ -131,10 +131,10 @@ export function Tiles(p: { who: Who; onChange: () => void }): JSX.Element {
 export const PaysCash = (p: { who: Who }): JSX.Element => <div class="ow-u-order-cash"><Tile icon="cash" tone="good" size={44} /><span><b>{`${p.who.name} pays cash`}</b><small>when collected</small></span></div>;
 
 /** An order on Today. `hot`: it waits for their answer, so it has the red line round it (Kevin: "so that suppliers can work on it in time"). */
-export function OrderRow(p: { who: Who; title: string; sub: string; amount: number | null; word: string; tone?: 'warn' | 'good'; hot?: boolean; onClick: () => void }): JSX.Element {
+export function OrderRow(p: { who: Who; title: string; sub: string; amount: number | null; word: string; tone?: 'warn' | 'good'; hot?: boolean; /** On the way: the truck, in place of the face. */ truck?: boolean; onClick: () => void }): JSX.Element {
   return (
     <button type="button" class={cx('ow-u-order-row', p.hot && 'hot')} onClick={p.onClick}>
-      <Face who={p.who} size={44} />
+      {p.truck ? <Tile icon="truck" tone="good" size={44} /> : <Face who={p.who} size={44} />}
       <span class="w"><b>{p.title}</b><small>{p.sub}</small></span>
       <span class="fig">{p.amount != null && <b class="mono">{money(p.amount)}</b>}<small class={p.tone}>{p.word}</small></span>
       <Mark name="chevron-right" size={17} stroke={2.2} class="ow-u-today-chev" />

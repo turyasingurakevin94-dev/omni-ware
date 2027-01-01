@@ -10,13 +10,14 @@ import { askSupplier, openWhatsApp, shopName } from '../shell/ask.ts';
 import { act, books } from '../shell/store.ts';
 import type { Alt } from './rules.ts';
 
-/** Null when the supplier has no WhatsApp and no app: the call sheet is open instead. */
-export async function askBest(b: BuyerBooks, orderId: number, l: BLine, alt: Alt): Promise<{ kept: boolean; to: Supplier } | null> {
-  const to = alt.supplier, price = alt.price ? alt.price.price : 0;
+export interface Pick { orderId: number; line: BLine; price: number }
+/** One ask for everything they are to sell us. Null when the supplier has no WhatsApp and no app: the call sheet is open instead. */
+export async function askAll(b: BuyerBooks, to: Supplier, picks: Pick[]): Promise<{ kept: boolean; to: Supplier } | null> {
   // The one Ask's rule (shell/ask.ts): WhatsApp opens inside the tap, before the writes; no WhatsApp: the call sheet after.
-  if (to.whatsapp && !to.inApp) openWhatsApp(to.phone, askMessage(to, [{ ...l, cost: price, unit: sizesOf(b, l).unit }], shopName()));
-  const r1 = await act('otherSupplier', orderId, l.key, to.id, price);
-  if (!to.whatsapp && !to.inApp && !r1.kept) { sheet.close(); await askSupplier(books.value || b, to.id); return null; }
-  const r = r1.kept ? r1 : await act('ask', to.id, to.inApp ? 'app' : 'whatsapp');
-  return { kept: r.kept, to };
+  if (to.whatsapp && !to.inApp) openWhatsApp(to.phone, askMessage(to, picks.map(({ line: l, price }) => ({ ...l, cost: price, unit: sizesOf(b, l).unit })), shopName()));
+  let waits = false;
+  for (const p of picks) waits = (await act('otherSupplier', p.orderId, p.line.key, to.id, p.price)).kept || waits;
+  if (!to.whatsapp && !to.inApp && !waits) { sheet.close(); await askSupplier(books.value || b, to.id); return null; }
+  return { kept: waits || (await act('ask', to.id, to.inApp ? 'app' : 'whatsapp')).kept, to };
 }
+export const askBest = (b: BuyerBooks, orderId: number, l: BLine, alt: Alt): Promise<{ kept: boolean; to: Supplier } | null> => askAll(b, alt.supplier, [{ orderId, line: l, price: alt.price ? alt.price.price : 0 }]);

@@ -4,7 +4,7 @@
  */
 import type { SaidNow } from '../../../core/supplier/hold.ts';
 import { ms, wordOf, type Draft, type Drafts, type ReadyDraft, type Word } from '../../../core/supplier/rules.ts';
-import type { Ask, AskLine, Notice, Pickup, PickupLine, SupplierDay, Who } from '../../../core/supplier/types.ts';
+import type { Ask, AskLine, Done, Item, Notice, Pickup, PickupLine, SupplierDay, Who } from '../../../core/supplier/types.ts';
 
 /** Not sent, or going again: its card shows the answer as it was sent, because Try again sends that one. */
 const stands = (s: SaidNow | null): s is SaidNow => !!s && !s.code && (s.state === 'refused' || s.state === 'sending');
@@ -55,3 +55,16 @@ export function notNeeded(d: SupplierDay): { inAsk: Notice[]; alone: Notice[] } 
 /** Put off: until that day comes, or they are on their way after all. */
 export const notToday = (d: SupplierDay): Notice[] => (d.pickup ? [] : d.notices.filter((n) => n.kind === 'not_today' && !!n.day && n.day > d.today));
 export const goesBack = (d: SupplierDay): Notice[] => d.notices.filter((n) => n.kind === 'goes_back');
+
+/** Sold today, one row per item however many sales: the dearest first, its sales newest first. Two things in one pickup are one sale. */
+export interface SoldItem { item: Item; qty: number; amount: number; sales: Done[] }
+export interface Sold { items: SoldItem[]; sales: number; total: number; later: number }
+export function soldToday(done: Done[]): Sold {
+  const by = new Map<string, SoldItem>();
+  done.forEach((x) => {
+    const key = `${x.item.id}|${x.item.unit}`, g = by.get(key) || { item: x.item, qty: 0, amount: 0, sales: [] };
+    g.qty += x.qty; g.amount += x.amount; g.sales.unshift(x); by.set(key, g);
+  });
+  const sum = (l: Done[]) => l.reduce((t, x) => t + x.amount, 0);
+  return { items: [...by.values()].sort((a, b) => b.amount - a.amount), sales: new Set(done.map((x) => x.pickupId)).size, total: sum(done), later: sum(done.filter((x) => x.how === 'Later')) };
+}

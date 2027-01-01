@@ -53,18 +53,9 @@
 .mg-orders-tl .mg-orders-told { flex: 1; min-width: 0; }
 .mg-orders-place { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: #F1EEE8; color: #1C2233; font-size: 11px; font-weight: 600; white-space: nowrap; flex: none; }
 
-/* the stage clock */
-.mg-orders-clock { display: flex; align-items: center; gap: 8px; }
-.mg-orders-clock .bar { flex: 1; position: relative; display: block; height: 4px; border-radius: 999px; background: #F1EEE8; }
-.mg-orders-clock.big .bar { height: 8px; background: #fff; }
-.mg-orders-clock .bar i { position: absolute; top: 0; bottom: 0; left: 0; }
-.mg-orders-clock .ok { border-radius: 999px; background: #0F6B43; }
-.mg-orders-clock .to { border-radius: 999px 0 0 999px; background: #5F6980; }
-.mg-orders-clock .past { border-radius: 0 999px 999px 0; background: #8E2A22; }
-.mg-orders-clock .tick { top: -3px !important; bottom: auto !important; width: 2px; height: 10px; border-radius: 2px; background: #1C2233; }
-.mg-orders-clock.big .tick { height: 14px; }
-.mg-orders-clock .t { font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
-.mg-orders-clock .t.over { color: #1C2233; }
+/* how long in the stage, against its limit: words only, red past it */
+.mg-orders-card .clk { font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
+.mg-orders-card .clk.over { color: #8E2A22; }
 
 /* answers on a row */
 .mg-orders-acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
