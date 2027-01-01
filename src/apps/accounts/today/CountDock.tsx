@@ -39,7 +39,8 @@ export function CountDock(p: CountDockProps): JSX.Element {
         ? <CountField label="Counted" value={v} hot><span class={cx('ow-a-today-gap', empty ? 'type' : gap === 0 && 'ok')}><Mark name={empty ? 'pen' : gap ? 'warning' : 'check'} size={17} stroke={2.4} />{empty ? 'Type it' : gapWord(gap)}</span></CountField>
         : <CountField label={p.label} value={v} square><Pill tone="ghost" icon="pen" on={() => p.onType('')}>Differs</Pill></CountField>}
       {typing && <Keys value={p.typed || ''} onChange={p.onType} />}
-      {!empty && !p.err && p.told}
+      {/* Its place is kept while nothing is typed: the keys do not move under the finger at the first digit (LINEUP Ac-11). */}
+      {!p.err && (empty ? <div aria-hidden="true" style={{ visibility: 'hidden' }}>{p.told}</div> : p.told)}
       <MoneySlide key={slide.state || 'ready'} {...slide} />
     </>
   );

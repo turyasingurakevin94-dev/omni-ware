@@ -36,8 +36,15 @@ const DAY_MS = 864e5;
 
 export const isCancelled = (o: YardOrder): boolean => o.voided || o.cancelledAt != null || o.status === 'cancelled';
 
-/** A called-off order once put back (W7, 0183 payload.putBack, any phone) asks the yard nothing more: it leaves the day. */
-export const putAway = (o: YardOrder): boolean => !!o.putBack && isCancelled(o);
+/** Goods of it were packed: something of it stands in the yard, off the shelf. */
+export const anyPicked = (o: YardOrder): boolean => o.lines.some((l) => !l.dropped && (l.pickStatus === 'done' ? l.pickedQty ?? l.qty : l.pickStatus === 'short' ? l.pickedQty || 0 : 0) > 0);
+
+/**
+ * A called-off order that asks the yard nothing more leaves the day: put back (W7, 0183 payload.putBack, any phone),
+ * or never picked, with nobody packing it. The yard was told "put it back" of eight orders it had never touched,
+ * for good (LINEUP St-29).
+ */
+export const putAway = (o: YardOrder): boolean => isCancelled(o) && (!!o.putBack || (!o.carrier && o.pickingStatus !== 'in_progress' && !anyPicked(o)));
 
 /** An invoiced order leaves the board 24 h after its invoice (store.html:1751 quoteAgedOffBoard). */
 export function onBoard(o: YardOrder, now: Ms): boolean {

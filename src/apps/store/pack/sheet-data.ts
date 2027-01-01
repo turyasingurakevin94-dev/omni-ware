@@ -50,6 +50,7 @@ export interface Row {
 /** "39m": how long, written tight for a pill. */
 export const tight = (from: number, to: number): string => {
   const h = howLong(from, to);
+  if (h === 'just now') return 'now';
   return /days?$/.test(h) ? h.replace(/ days?$/, 'd') : h.replace(/ /g, '');
 };
 
