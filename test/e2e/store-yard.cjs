@@ -34,7 +34,8 @@ async function packLoadDeliver(open) {
   await a.wait('Picked for you');
   s = await a.text();
   a.check(/^Packed$/m.test(s) && /Bay 1 · picked for you/i.test(s), 'pack: Packed · Bay 1 · picked for you (PK06)', s.slice(0, 500));
-  a.check(/Not paid yet · Grace takes the money/.test(s) && /To load → Ntinda/.test(s), 'pack: Packed says Not paid yet · Grace takes the money, To load → Ntinda', s.slice(0, 900));
+  // Packed with a line short: the Manager settles what it owes before anyone is told to take the money (LINEUP E-1-8).
+  a.check(/Ruth settles the short\s+then Grace takes the money/.test(s) && !/Not paid yet · Grace takes the money/.test(s) && /To load → Ntinda/.test(s), 'pack: Packed short says Ruth settles the short, then Grace takes the money, To load → Ntinda', s.slice(0, 900));
   await a.tap('Back to Today');
   await a.p.waitForTimeout(600);
   const o1 = await order(a, 552);
