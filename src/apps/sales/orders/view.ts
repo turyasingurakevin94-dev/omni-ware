@@ -4,7 +4,7 @@
  * stage of #0552's life comes out as its board draws it.
  */
 import { creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
-import { depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
+import { creditWaits, depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { counted, firstWord, orderNo, plural, STAGES, unitA } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
 import type { BillAsk, Books, Line, Ms, Order, Stage } from '../../../core/types.ts';
@@ -87,7 +87,7 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   let sub = '';
   // Called off before any bill (0177): "Cancelled", never "Checking · Not paid yet", a Bill or a Void (LINEUP E-6-5, E-6-6).
   if (o.cancelled) sub = `by ${vn}${vAt ? ' · ' + vAt : ''}`;
-  else if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : orderOwes(o) > 0 && !leavesUnpaid(b, o) ? 'Not paid yet' : `${dn} ${o.lines.some((l) => l.from === 'none') ? 'finds a supplier' : 'asks the suppliers'}`;
+  else if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : creditWaits(b, o, dayOf(now)) ? `${rn} decides the credit` : orderOwes(o) > 0 && !leavesUnpaid(b, o) ? 'Not paid yet' : `${dn} ${o.lines.some((l) => l.from === 'none') ? 'finds a supplier' : 'asks the suppliers'}`;
   else if (fresh) sub = `${rn} set ${(fresh.price as number).toLocaleString('en-US')} · ${clock((fresh.priceReview as { at: number }).at)}`;
   else if (o.voided) sub = `Voided by ${vn}`;
   else if (o.stage === 'delivered') {
@@ -124,7 +124,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   else if (paid >= total && total > 0) {
     const ms = [...new Set(o.payments.map((x) => ({ cash: 'cash', momo: 'mobile', bank: 'bank' })[x.method]))];
     right = { k: 'Paid', v: paid, tone: 'good', note: ms.join(' + ') };
-  } else if (onCredit(b, o)) right = { k: 'On credit', v: orderOwes(o), note: 'pays later' };
+  } else if (creditWaits(b, o, dayOf(now))) right = { k: 'On credit?', v: orderOwes(o), tone: 'warn', note: `${rn} decides` };
+  else if (onCredit(b, o)) right = { k: 'On credit', v: orderOwes(o), note: 'pays later' };
   else if (depositCovers(b, o)) right = { k: 'Deposit', v: orderOwes(o), tone: 'good', note: 'covers it' };
   else right = { k: 'Not paid yet', v: orderOwes(o), tone: 'warn', note: fresh ? undefined : o.stage === 'buying' ? 'before it leaves' : o.stage === 'checking' && waiting.length && !o.toldTotal ? undefined : 'leaves when paid' };
 

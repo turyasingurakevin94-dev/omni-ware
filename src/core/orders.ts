@@ -63,7 +63,7 @@ export function lineWaits(l: Line): boolean {
  */
 export function startStage(d: OrderDraft, items: Item[], customer: Customer | null, today: Day, holdDays: number, orderTotal: number): Stage {
   if (!d.lines.length) return 'checking';
-  if (d.credit && customer && creditHold(customer, orderTotal, true, today, holdDays)) return 'checking';
+  if (customer && creditHold(customer, orderTotal, !!d.credit, today, holdDays)) return 'checking';
   if (d.credit && !customer) return 'checking';
   const ok = d.lines.every((l) => {
     if (l.from !== 'shelf' || lineWaits(l)) return false;

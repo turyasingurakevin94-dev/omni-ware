@@ -35,7 +35,7 @@ export function OrderDock(p: { onPlace: () => unknown; sending: boolean; locked?
       sub = n === 1 && orderFig(x.lines, s.total) === PRICE_COMING ? null : <>{`${counted(s.coming, 'price')} coming`}</>;
     }
     else if (s.forRuth > 0) sub = <>{`${s.forRuth} for ${m.first}`}</>;
-    else if (x.credit && s.hold) sub = <>{`credit · ${m.first} decides`}</>;
+    else if (s.hold) sub = <>{`${s.hold.over ? 'over the limit' : s.hold.old ? 'old bill' : 'credit'} · ${m.first} decides`}</>;
     else if (s.allShelf) sub = <span class="sl-dock-mint">all on shelf</span>;
   }
   const state = empty ? 'empty' : !online.value ? 'offline' : p.sending ? 'sending' : 'ready';

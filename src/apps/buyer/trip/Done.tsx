@@ -80,7 +80,7 @@ export function Done(p: { params: Params }): JSX.Element {
             </div>
           );
         })}
-        {esther && (
+        {esther && h.back > 0 && (
           <div class="ow-b-hi-cash">
             <Avatar initials={esther.initials} tint={esther.tint} size={36} />
             <span class="ow-b-hi-tt"><b>{firstWord(esther.name)}</b><span><Icon name="bell" size={12} stroke={2} />Cash back</span></span>

@@ -11,7 +11,7 @@
  * more than the balance (money paid that named no bill) and Accounts checks the balance, the difference is
  * "apart" (Lubowa: the bills say 349,000, the balance 0).
  */
-import { HOLD_DAYS, holdDay, orderOwes } from './money.ts';
+import { creditHold, HOLD_DAYS, holdDay, orderOwes } from './money.ts';
 import { orderNo } from './names.ts';
 import { dayOf, daysApart } from './time.ts';
 import type { Books, Customer, Day, Ms, Order, UGX } from './types.ts';
@@ -180,8 +180,18 @@ export function depositCovers(b: Pick<Books, 'orders' | 'customers'>, o: Order):
  */
 export function onCredit(b: Pick<Books, 'customers'>, o: Order): boolean {
   if (!o.customerId || orderOwes(o) <= 0 || o.invoiced || o.voided || o.cancelled) return false;
+  if (o.creditSaid === 'cash') return false;
   const c = b.customers.find((x) => x.id === o.customerId);
   return !!c && (c.creditLimit || 0) > 0;
+}
+/**
+ * Waits in Checking for the Manager's word on its credit: over the limit with it, an old bill, or on credit with no
+ * limit (ow_gate_reason 0174, money.ts creditHold). Sales said "the goods can go" of an order he had yet to allow (LINEUP C6-1).
+ */
+export function creditWaits(b: Pick<Books, 'customers' | 'settings'>, o: Order, today: Day): boolean {
+  if (o.stage !== 'checking' || !o.customerId || orderOwes(o) <= 0 || o.voided || o.cancelled || o.creditSaid === 'release' || o.creditSaid === 'cash') return false;
+  const c = b.customers.find((x) => x.id === o.customerId);
+  return !!c && !!creditHold(c, orderOwes(o), !!o.credit, today, b.settings.holdDays);
 }
 /** Nothing to take before it leaves: a deposit covers it, or it goes on credit. */
 export const leavesUnpaid = (b: Pick<Books, 'orders' | 'customers'>, o: Order): boolean => onCredit(b, o) || depositCovers(b, o);

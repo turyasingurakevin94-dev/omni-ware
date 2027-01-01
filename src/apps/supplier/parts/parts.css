@@ -31,7 +31,7 @@
 .su-owes .aside { font-family: var(--font, inherit); font-size: 13px; font-weight: 700; letter-spacing: 0; }
 .su-owes button.aside { min-height: 44px; margin: -12px 0; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(255,255,255,.1); color: #F0A8A0; } .su-owes button.aside[aria-pressed='true'] { background: #FFFFFF; color: var(--oxide-pressed); }
 .su-hello { display: flex; align-items: center; gap: 8px; } .su-hello > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.su-hello h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .su-hello h1.small { font-size: 23px; }
+.su-hello h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
 .su-me { flex: none; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; } .su-me:active { transform: scale(.94); }
 .su-hello p { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--on-navy); }
 .su-owes { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .su-owes > span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--on-navy); }

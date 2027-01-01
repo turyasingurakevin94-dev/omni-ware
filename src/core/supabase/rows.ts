@@ -224,6 +224,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     voided: !!q.voided,
     voidedAt: ms(p.voidedBy && typeof p.voidedBy === 'object' ? p.voidedBy.at : p.voidedAt || p.cancelledAt),
     voidedBy: p.voidedBy && typeof p.voidedBy === 'object' ? (p.voidedBy.by ? String(p.voidedBy.by) : null) : p.voidedBy || p.cancelledBy ? String(p.voidedBy || p.cancelledBy) : null,
+    creditSaid: p.creditCheck && ['release', 'cash', 'hold'].includes(p.creditCheck.decision) ? p.creditCheck.decision : null,
     cancelled: q.status === 'cancelled' || !!p.cancelledAt,
     counter: !!(p.counter || p.counterSale),
     deliverTo: p.deliveryAddress ? String(p.deliveryAddress) : p.deliverTo ? String(p.deliverTo) : null,

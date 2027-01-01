@@ -6,7 +6,7 @@
  *   a row         who holds it and the one thing to say (Ruth decides, Not paid yet, 1 of 2 came …)
  *   an order      its customer, its lines' marks, what is still possible
  */
-import { leavesUnpaid, owingOf, takeWithHeld } from '../../../core/owing.ts';
+import { creditWaits, leavesUnpaid, owingOf, takeWithHeld } from '../../../core/owing.ts';
 import { daysInStage, LATE_DAYS, lineWaits, twinOf } from '../../../core/orders.ts';
 import { orderOwes, orderTotal, paidOver } from '../../../core/money.ts';
 import { counted, firstWord, initials, isGenericName, orderNo } from '../../../core/names.ts';
@@ -128,7 +128,7 @@ export function rowStatus(b: Books, o: Order, now: Ms): RowStatus {
   if (openAsk(b, o, 'cancel')) return { text: 'Cancel asked', face: rf, tone: 'info' };
   const days = daysInStage(o, now);
   if (o.stage === 'checking') {
-    if (o.lines.some(waitsRuth)) return { text: `${ruth ? firstWord(ruth.name) : 'Manager'} decides`, face: rf, tone: 'info' };
+    if (o.lines.some(waitsRuth) || creditWaits(b, o, dayOf(now))) return { text: `${ruth ? firstWord(ruth.name) : 'Manager'} decides`, face: rf, tone: 'info' };
     if (o.paid < orderTotal(o) && !leavesUnpaid(b, o)) return { text: 'Not paid yet', tone: 'warn', act: 'take' };
   }
   if (o.stage === 'buying') {

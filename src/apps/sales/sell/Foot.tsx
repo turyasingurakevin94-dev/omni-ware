@@ -126,7 +126,7 @@ export function Foot(p: { b: Books; c: Customer | null }): JSX.Element | null {
           </div>
         </div>
       )}
-      {c && x.credit && <Hold b={b} c={c} />}
+      {c && <Hold b={b} c={c} />}
       {c && x.chatId != null && (
         <div class="sl-foot-r">
           <span aria-hidden="true" class="sl-foot-ic good"><Duo i={phWhatsapp} size={20} color="#0F6B43" /></span>

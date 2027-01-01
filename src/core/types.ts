@@ -199,6 +199,8 @@ export interface Order {
   /** When and by whom (payload.voidedBy {by, at}, 0176; before it payload.voidedAt, voidedBy). */
   voidedAt: Ms | null;
   voidedBy: string | null;
+  /** The Manager's answer on its credit (creditCheck.decision): release, cash first, or hold. */
+  creditSaid?: 'release' | 'cash' | 'hold' | null;
   /** status 'cancelled' (0177), or a void before the invoice. */
   cancelled: boolean;
   /** A counter sale: invoiced and paid on the spot (counter_sale). */

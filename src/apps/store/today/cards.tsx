@@ -118,14 +118,13 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
   }
   // The rest as the Next job: the door, a return, a report, a count, a load, a hand-over (one face, one figure).
   const row = rowOf(j, b, now);
-  const ruth = b.people.find((p) => p.role === 'manager');
+  // Each thing once: the tag says what and which order, the name says whose, the button says what to do.
   return {
     compact,
     tag: { tone: 'blue', icon: row.icon, text: row.title },
-    from: ruth ? { face: personFace(ruth), text: `${firstWord(ruth.name)} sees it` } : undefined,
     ring: { tone: 'none', fill: 0, face: o ? orderFace(o, b) : personFace(b.me) },
-    name: row.title, big: row.fig || row.act, bigTone: 'mint', bigSub: row.sub,
-    tiles: [], foot: { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
+    name: o ? shortName(o) : row.title, big: row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
+    tiles: [], foot: j.kind === 'gate' ? { label: 'Waits', value: 'At the gate' } : { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
   };
 }
 
@@ -167,7 +166,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
       return { icon: 'truck', tone: 'good', title: `At the door · ${orderNo(j.orderId as number)}`, sub: [o ? shortName(o) : '', where].filter(Boolean).join(' · '), act: 'At the door',
         label: `At the door: deliver ${orderNo(j.orderId as number)}${o ? ' to ' + o.client.name : ''}` };
     }
-    case 'gate': return { icon: 'gate', tone: 'good', title: `Ready to collect · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Gate', label: `Hand over ${orderNo(j.orderId as number)} at the gate` };
+    case 'gate': return { icon: 'gate', tone: 'good', title: `Ready to collect · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Hand over', label: `Hand over ${orderNo(j.orderId as number)} at the gate` };
     case 'close': return { icon: 'moon', tone: 'neutral', title: 'Close the yard', sub: 'from 17:30', act: 'Close', label: 'Close the yard' };
     default: return { icon: 'orders', tone: 'info', title: `${j.kind === 'carry-on' ? 'Carry on' : 'Pack'} · ${o ? orderNo(o.id) : ''}`, sub: o ? `${shortName(o)} · ${counted(live(o).length, 'line')}` : '', act: j.kind === 'carry-on' ? 'Carry on' : 'Pack', label: `Pack ${o ? orderNo(o.id) : ''}` };
   }

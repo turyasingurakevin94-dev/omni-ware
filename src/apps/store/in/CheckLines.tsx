@@ -136,7 +136,7 @@ export function OpenLine(p: {
       )}
       {(t.kind === 'stack' || other) && (
         <div class="in-loose">
-          <span>{t.kind === 'stack' ? `Loose ${unitsOf(2, l.unit)} on top` : 'How many'}</span>
+          <span>{t.kind === 'stack' ? `${unitsOf(2, l.unit).replace(/^./, (x) => x.toUpperCase())} in all` : 'How many'}</span>
           <Stepper value={c ?? 0} unit={l.unit} what={`${unitsOf(2, l.unit)}`} onChange={(n) => p.onCount(n, false)} />
         </div>
       )}
