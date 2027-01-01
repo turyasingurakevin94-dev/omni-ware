@@ -29,6 +29,8 @@ export function ageWord(day: string, today: string): string {
 
 /** "Mukasa Hardware" → "Mukasa": who owes them, in one word. */
 export const shopShort = (name: string): string => name.trim().split(/\s+/)[0] || 'The shop';
+/** What the shop still has to pay them (Kevin, 1 Jan 2027: not "Telagon owes you"): "Telagon’s Balance". */
+export const balanceOf = (shop: string): string => { const n = shopShort(shop); return `${n}${/s$/i.test(n) ? '’' : '’s'} Balance`; };
 
 /** Their own number, as every screen shows it: "+256 7•• ••• •18". One already hidden stays as it is. */
 export function maskPhone(p: string): string {
@@ -131,8 +133,8 @@ export function priceGo(p: Price, price: number | null, from: number | null = nu
   return price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
 }
 /** The offer's slide: what is still missing, else "Offer · 45,000 a roll" or "Offer · 3 sizes". `need`: what the price rows lack. */
-export function offerGo(name: string, priced: number, need: string | null, words: string): Go {
-  return !name.trim() ? wait(priced ? 'What is it?' : 'Name and price') : !priced ? wait('Type the price') : need ? wait(need) : go(`Offer · ${words}`);
+export function offerGo(name: string, priced: number, need: string | null, words: string, change = false): Go {
+  return !name.trim() ? wait(priced ? 'What is it?' : 'Name and price') : !priced ? wait('Type the price') : need ? wait(need) : go(`${change ? 'Change' : 'Offer'} · ${words}`);
 }
 /** The list: saved today first, then Out, then the oldest price. What Sourcing is asking about is on the ask instead. */
 export function priceList(d: SupplierDay): Price[] {

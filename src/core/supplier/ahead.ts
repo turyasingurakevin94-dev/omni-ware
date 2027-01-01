@@ -54,7 +54,12 @@ export function ahead(day: SupplierDay, s: Say, now: number): SupplierDay {
       return d;
     }
     case 'stock': { const p = row(s.priceId); if (!p) return day; p.out = s.out; return d; }
-    case 'offer': wait({ kind: 'offer', with: src, item: { id: `offer:${s.name}`, name: s.name, unit: s.typed ? s.typed.unit : '' }, price: s.typed ? s.typed.price : s.price, ...(s.photo ? { photo: s.photo } : {}), ...(s.sizes && s.sizes.length ? { sizes: s.sizes.length } : {}), ...(s.typed && s.typed.more ? { more: s.typed.more } : {}), at }); return d;
+    case 'offer': {
+      // One they change or take back is that one, by its number (0224).
+      if (s.ref) d.waiting = d.waiting.filter((x) => !(x.kind === 'offer' && x.item && x.item.id === `offer:${s.ref}`));
+      if (!s.out) wait({ kind: 'offer', with: src, item: { id: `offer:${s.ref || s.name}`, name: s.name, unit: s.typed ? s.typed.unit : '' }, price: s.typed ? s.typed.price : s.price, ...(s.photo ? { photo: s.photo } : {}), ...(s.sizes && s.sizes.length ? { sizes: s.sizes.length } : {}), ...(s.typed && s.typed.more ? { more: s.typed.more } : {}), at });
+      return d;
+    }
     case 'ready': {
       const p = d.pickup;
       if (!p || p.id !== s.pickupId) return day;

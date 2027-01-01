@@ -19,7 +19,7 @@ export function scopeOf(s: Said | Say): string {
     case 'prices': return 'prices';
     case 'price': case 'stock': return `price:${s.priceId}`;
     case 'item': return `item:${s.ref}`;
-    case 'offer': return `offer:${s.name}`;
+    case 'offer': return `offer:${s.ref || s.name}`;
     case 'ready': return `pickup:${s.pickupId}`;
     case 'question': return `not:${s.about}:${s.id}`;
   }

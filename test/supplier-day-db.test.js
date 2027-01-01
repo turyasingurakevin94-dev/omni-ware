@@ -77,7 +77,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   // 0199 run again puts its own three functions back: 0207 writes them again, and is run again after it (it too runs twice).
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0207_a_suppliers_price_says_its_size.sql'), 'utf8'));
   // 0220 changes two of them in place: run again after, and once more, when it must change nothing.
-  for (let i = 0; i < 2; i++) for (const f of ['0220_an_offer_has_a_photo_and_sizes', '0223_an_offer_is_cheaper_for_more']) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', `${f}.sql`), 'utf8'));
+  for (let i = 0; i < 2; i++) for (const f of ['0220_an_offer_has_a_photo_and_sizes', '0223_an_offer_is_cheaper_for_more', '0224_an_offer_can_be_changed']) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', `${f}.sql`), 'utf8'));
   t.check(true, '0199 runs a second time, on a shop with books');
 
   let seen = 0, shapes = 0;
@@ -544,6 +544,20 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   got = await offered('Binding wire');
   same([got.quote.variantOverrides, 'more' in got.typed], [[[{ minQty: 1, price: 1500 }, { minQty: 50, price: 1400 }], [{ minQty: 1, price: 1700 }]], false], 'a size has its own');
   same(await j("select has_function_privilege('authenticated', 'ow_sup_more(jsonb,numeric,numeric)', 'execute')"), false, 'only the database calls ow_sup_more');
+  /* ---- 0224: changed or taken back while it waits (Kevin, 1 Jan 2027) ---- */
+  await say({ kind: 'offer', name: 'Chisel', price: 8000, unit: 'Pcs', typed: { price: 8000, unit: 'Pcs' }, photo: PIC });
+  got = await waits('Chisel'); const ref = Number(got.item.id.slice(6));
+  same([got.edit.tiers, got.edit.unit], [[{ minQty: 1, price: 8000 }], 'Pcs'], 'a waiting offer says what it was, to open it again');
+  await say({ kind: 'offer', ref, name: 'Wood chisel', price: 7500, unit: 'Pcs', typed: { price: 7500, unit: 'Pcs' } });
+  got = await offered('Wood chisel');
+  same([got.quote.tiers[0].price, got.photo, await offered('Chisel'), (await waits('Wood chisel')).item.id], [7500, PIC, null, `offer:${ref}`], 'changed: the same offer, its new name and price, the photo it had');
+  await root(`insert into suppliers (shop_id, id, name, phone) values ('${S}', 'S99', 'Ndeeba Tools', '0700 000 299')`);
+  await root(`insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', 'S99', '700000299')`);
+  same([(await say({ kind: 'offer', ref, name: 'Mine now', price: 1 }, 'S99')).code, (await offered('Wood chisel')).quote.tiers[0].price], ['gone', 7500], 'another supplier cannot change it');
+  await say({ kind: 'offer', ref, name: 'Wood chisel', price: 0, out: true });
+  same(await offered('Wood chisel'), null, 'taken back: it is gone');
+  got = await say({ kind: 'offer', ref, name: 'Wood chisel', price: 7000 });
+  same([got.code, /answered it already/.test(got.error), await offered('Wood chisel')], ['gone', true, null], 'one that is not waiting any more is not changed, nor offered again');
   for (const bad of ['https://elsewhere.example/a.jpg', PIC.replace(S, '22222222-2222-2222-2222-222222222222'), 'javascript:alert(1)']) {
     await say({ kind: 'offer', name: 'Trowel', price: 9000, photo: bad });
     same('photo' in (await offered('Trowel')), false, `a photo that is not the shop's own is dropped (${bad.slice(0, 30)})`);

@@ -25,7 +25,7 @@ export const ROUTES: Route[] = [
   r('prices/ask', 'prices', 'sheet', '{ priceId?, price? }', 'Prices 2 (09:22) · states 2'),
   r('prices/item', 'prices', 'sheet', '{ ref, price? }', 'Prices 3 (10:23) · states 3 · Out'),
   r('prices/price', 'prices', 'sheet', '{ priceId, from? }', 'Prices 4 · New price · From 20, cheaper'),
-  r('prices/offer', 'prices', 'sheet', '', 'Prices 4 · Offer an item'),
+  r('prices/offer', 'prices', 'sheet', '{ ref? }', 'Prices 4 · Offer an item'),
 
   r('money', 'money', 'tab', '', 'Money 1 (15:00) · 4 (Katwe) · Late, Taken off, Commission · states 2 empty'),
   r('money/bill', 'money', 'sheet', '{ id }', 'Money 2 (15:01) · states 2 · Esther answers'),

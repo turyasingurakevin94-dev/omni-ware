@@ -33,12 +33,14 @@ export async function listOffer(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, 
   const name = f.name.trim(), at = new Date(now).toISOString(), lead = offerAsk(b, x).id;
   if (!name) throw dataError('refused', 'Name it to list', 'noname');
   // What they said beside the name (0220): their prices in a candidate's shape, the sizes, the photo.
-  const pay: Row = raw.proposals.find((y) => String(y.id) === id)?.payload || {}, attrs: Row[] = Array.isArray(pay.attrs) ? pay.attrs : [], image = x.offer ? x.offer.photo : null;
+  const had: Row = raw.proposals.find((y) => String(y.id) === id) || {}, pay: Row = had.payload || {}, attrs: Row[] = Array.isArray(pay.attrs) ? pay.attrs : [], image = x.offer ? x.offer.photo : null;
   const cand: Row = { unit: x.unit, tiers: [{ minQty: 1, price: x.price }], ...(pay.quote || {}), id: 'C' + x.supplierId, at, role: 'supplier', supplierId: x.supplierId, supplierName: b.suppliers.find((y) => y.id === x.supplierId)?.name || '', quotedAt: new Date(x.at).toISOString() };
   const cur = await readLead(sb, s, lead);
   if (!cur || cur.status !== 'listed') {
-    const still = await ok<Row[]>(sb.from('supplier_proposals').select('id').eq('shop_id', s.shopId).eq('id', Number(id)).eq('status', 'pending'));
+    const still = await ok<Row[]>(sb.from('supplier_proposals').select('id,created_at').eq('shop_id', s.shopId).eq('id', Number(id)).eq('status', 'pending'));
     if (!still || !still.length) throw dataError('refused', 'Someone answered it already', 'done');
+    // The supplier changed it while this sheet was open (0224): never list the old figures.
+    if (Date.parse(still[0].created_at) !== Date.parse(had.created_at)) throw dataError('refused', 'They changed it. Look again', 'changed');
     const same = raw.products.find((p) => String(p.name || '').trim().toLowerCase() === name.toLowerCase());
     if (same && same.type === 'variable') throw dataError('refused', `${name} is on the list in sizes: add their price there.`, 'sizes');
     const pid = await putOnList(sb, s, raw, { pid: same ? String(same.id) : '', name, aisle: f.aisle, image, attrs }, [cand], now);

@@ -65,7 +65,11 @@ export interface Pickup {
   paid?: { amount: number; how: How; at: string };
   question?: Question;
 }
-export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; /** The price holds from this many. */ from?: number; /** An offer's own photo, and how many sizes it comes in: `price` is then the lowest (0220). */ photo?: string; sizes?: number; /** Its lower prices for many, as typed (0223). */ more?: FromPrice[]; at: string }
+export interface Waiting { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; /** The price holds from this many. */ from?: number; /** An offer's own photo, and how many sizes it comes in: `price` is then the lowest (0220). */ photo?: string; sizes?: number; /** Its lower prices for many, as typed (0223). */ more?: FromPrice[]; /** An offer not answered yet can be changed: what it said (0224). */ edit?: OfferEdit; at: string }
+export interface Tier { minQty: number; price: number }
+export interface Pack { unit?: string; packUnit?: string; packQty?: number; piecesPerUnit?: number | null }
+/** An offer's quote as the shop keeps it, each price for one unit; `sizeTiers` and `sizePacks` go by `sizes`. None of it: an offer from the old page. */
+export interface OfferEdit { tiers?: Tier[]; unit?: string; packUnit?: string; packQty?: number; sizes?: string[]; sizeTiers?: Tier[][]; sizePacks?: Pack[] }
 export interface Price {
   priceId: number;
   item: Item;
@@ -134,7 +138,7 @@ export type Say =
   | { kind: 'ready'; pickupId: string; lines: { itemId: string; qty: number }[] }
   | { kind: 'question'; about: About; id: string; why: Why };
 /** An item they sell that the shop does not list (0220). `price` is for one unit, the lowest when it comes in sizes; `typed` is that one as they typed it. */
-export interface OfferSay { kind: 'offer'; name: string; price: number; photo?: string; unit?: string; packUnit?: string; packQty?: number; forPack?: boolean; more?: MorePrice[]; sizeKind?: string; sizes?: SizePrice[]; typed?: { price: number; unit: string; more?: FromPrice[] } }
+export interface OfferSay { kind: 'offer'; /** The offer it changes (0224); `out`: taken back. */ ref?: number; out?: true; name: string; price: number; photo?: string; unit?: string; packUnit?: string; packQty?: number; forPack?: boolean; more?: MorePrice[]; sizeKind?: string; sizes?: SizePrice[]; typed?: { price: number; unit: string; more?: FromPrice[] } }
 /** With the key made on the phone (S9): sent twice, done once. */
 export type Said = Say & { key: string };
 
