@@ -357,4 +357,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/while \(w\.length && \/\\\/done\$\/\.test/.test(st), 'a reload drops a kept /done screen');
 }
 
+/* Sa-5: sold this month shows with no goal set */
+{
+  const td = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
+  t.check(/const soldNow = goal \? goal\.sold : soldThisMonth\(b, n\)/.test(td) && !/goal \? goal\.sold : 0/.test(td), 'the hero never reads 0 sold for want of a goal');
+}
+
 process.exit(t.done() ? 1 : 0);

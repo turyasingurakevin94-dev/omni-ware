@@ -41,6 +41,9 @@ export function greeting(hm: string): string {
   return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
 }
 
+/** What she has sold this month (her invoiced orders), goal or no goal. */
+export const soldThisMonth = (b: Books, nowMs: number): number => total(soldIn(b, monthOf(dayOf(nowMs))));
+
 /** The goal as the hero and the strip draw it. */
 export function goalOf(b: Books, nowMs: number) {
   // On the move: placed and not invoiced yet (an invoiced order is already in sold — never counted twice, SAL-6).
@@ -69,6 +72,8 @@ export function Today(): JSX.Element {
   const ns = notSentWords(kept.value);
   const toTop = () => window.scrollTo(0, 0);
 
+  // What she has sold this month shows with or without a goal: with none set it read 0 whatever was sold (LINEUP Sa-5).
+  const soldNow = goal ? goal.sold : soldThisMonth(b, n);
   const heroGoal: HeroGoal | undefined = !goal ? undefined : goal.hit
     ? { hit: true, target: goal.target, sold: goal.sold, over: '+' + short(goal.sold - goal.target), daysLeft: goal.daysLeft,
       label: `${monthName(today)} goal hit: ${money(goal.sold)} of ${money(goal.target)}, ${money(goal.sold - goal.target)} over` }
@@ -78,8 +83,8 @@ export function Today(): JSX.Element {
       status={off ? 'updating' : kept_ > 0 ? 'waiting' : 'live'} waiting={kept_} savedAt={clock(b.at)} me={{ initials: me.initials, tint: 'me' }}
       onMe={() => nav.push('today/you')} onFind={() => nav.push('today/find')}
       compact={busy ? <><b>{live.length}</b> on the move · <b class="w">{nd.total}</b> need you</> : undefined}
-      month={monthName(today)} sold={money(goal ? goal.sold : 0)} note={first ? 'your first sale starts it' : undefined}
-      soldLabel={`Sold in ${monthName(today)}: ${money(goal ? goal.sold : 0)}. Open your day.`} onSold={() => nav.push('today/day', { view: 'placed' })}
+      month={monthName(today)} sold={money(soldNow)} note={first ? 'your first sale starts it' : undefined}
+      soldLabel={`Sold in ${monthName(today)}: ${money(soldNow)}. Open your day.`} onSold={() => nav.push('today/day', { view: 'placed' })}
       goal={heroGoal} onGoal={() => nav.push('today/goal')}
       doors={first || off ? undefined : [
         { tone: 'mint', icon: 'trend', value: '+' + short(total(live)), label: 'on the move', on: () => go('orders') },

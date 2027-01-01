@@ -19,7 +19,7 @@ import { go, tel } from './go.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { isDataError } from '../../../core/datasource.ts';
 import { PUSH_WHY, push, setAlerts, setLocal, useLocal } from './local.ts';
-import { goalOf } from './Today.tsx';
+import { goalOf, soldThisMonth } from './Today.tsx';
 import './you.css';
 
 /** What a Sales sign-in opens (decision-rights: Sales takes orders and payments and talks to customers). */
@@ -66,8 +66,8 @@ export function You(): JSX.Element {
           <span class="td-you-x"><button type="button" class="ow-shead-x" aria-label="Close" onClick={close}><Icon name="close" size={16} stroke={2.2} /></button></span>
         </div>
         <div class="td-you-stats">
-          <Tap on={() => nav.replace('today/day', { view: 'placed' })}><span>{`Sold · ${month.slice(0, 3)}`}</span><span class="mono">{short(g ? g.sold : 0, 2)}</span>
-            <span aria-hidden="true" class="td-you-bar"><i style={{ width: barW(g ? g.pct : 0) }} /></span><span>{`${g ? g.pct : 0}% of ${short(g ? g.target : 0)}`}</span></Tap>
+          <Tap on={() => nav.replace('today/day', { view: 'placed' })}><span>{`Sold · ${month.slice(0, 3)}`}</span><span class="mono">{short(g ? g.sold : soldThisMonth(b, n), 2)}</span>
+            <span aria-hidden="true" class="td-you-bar"><i style={{ width: barW(g ? g.pct : 0) }} /></span><span>{g ? `${g.pct}% of ${short(g.target)}` : 'no goal set'}</span></Tap>
           <Tap on={() => go('orders')}><span>Orders</span><span class="mono">{live + done}</span>
             <span aria-hidden="true" class="td-you-split"><i style={{ flex: live, background: '#6FDCB0' }} /><i style={{ flex: done }} /></span><span><span class="m">{`${live} live`}</span>{` · ${done} done`}</span></Tap>
           <Tap on={() => go('customers')}><span>Customers</span><span class="mono">{all}</span>
