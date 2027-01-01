@@ -3,6 +3,7 @@
  * 1 Jan 2027; spec 04-screens-store §4.2): the photo from edge to edge, how many items are left at the top, then
  * how many, what, whose and the aisle big over navy, then Short and Packed. An item with no photo (or one that
  * will not load) shows its aisle's letter on the aisle's colour. Short comes up over the photo: the count is typed.
+ * The Back arrow looks at what is packed already: what was said of it, Change, Carry on.
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -33,6 +34,11 @@ export interface FullLineProps {
   onShort: () => void;
   onN: (n: number) => void;
   onSendShort: () => void;
+  /** Looking back at a packed line: how many were packed, and whether it can still change; null: the line being packed. */
+  was: { got: number; change: boolean } | null;
+  /** To the line packed before; null: there is none. */
+  onBack: (() => void) | null;
+  onCarry: () => void;
   retry: (() => void) | null;
   onClose: () => void;
 }
@@ -117,13 +123,17 @@ export function FullLine(given: FullLineProps): JSX.Element {
   const seen = useSeen(`${given.o.id}:${given.l.idx}:${given.short != null}`);
   const p = { ...given, onPacked: seen(given.onPacked), onShort: seen(given.onShort), onSendShort: seen(given.onSendShort) };
   const { b, o, l } = p, a = aisleOf(b, l), came = cameShort(l), left = linesLeft(o, p.keptIdx), n = notDone.value, gone = dropped(o);
+  const was = p.was, big = was ? was.got : l.qty, missing = was ? +(l.qty - was.got).toFixed(3) : 0;
   const failed = p.busy === 'failed', hasPhoto = !!b.items.find((x) => x.key === l.key)?.image;
   return (
     <main class="fl" data-route="pack/order">
       <Photo key={l.key} b={b} l={l} />
       <div aria-hidden="true" class="fl-fade" />
       <header class="fl-head">
-        <button type="button" class="fl-x" aria-label={p.short != null ? 'Back to the line' : 'Close'} onClick={p.onClose}><Icon name={p.short != null ? 'back' : 'close'} size={20} stroke={2.2} /></button>
+        <span class="fl-nav">
+          <button type="button" class="fl-x" aria-label={p.short != null ? 'Back to the line' : 'Close'} onClick={p.onClose}><Icon name={p.short != null ? 'back' : 'close'} size={20} stroke={2.2} /></button>
+          {p.short == null && p.onBack && <button type="button" class="fl-x" aria-label="Back to the item before" disabled={p.busy === 'sending'} onClick={p.onBack}><Icon name="back" size={20} stroke={2.4} /></button>}
+        </span>
         <span class="fl-left"><b class="mono">{left}</b>{left === 0 ? 'left' : 'left to pack'}</span>
       </header>
       <div class="fl-say">
@@ -133,16 +143,21 @@ export function FullLine(given: FullLineProps): JSX.Element {
       </div>
       {p.short != null ? <Short {...p} n={p.short} /> : (
         <div class="fl-foot">
+          {was && (missing > 0 ? <span role="status" class="fl-was short">Short · <span class="mono">{missing}</span> missing</span>
+            : <span role="status" class="fl-was"><Icon name="check" size={18} stroke={2.8} />Packed</span>)}
           <div class="fl-fig">
-            <span class="fl-q"><b class={cx('mono', String(l.qty).length > 3 && 'long')}>{l.qty}</b><span>{unitsOf(l.qty, l.unit)}</span></span>
+            <span class="fl-q"><b class={cx('mono', String(big).length > 3 && 'long')}>{big}</b><span>{missing > 0 ? <>of <span class="mono">{l.qty}</span></> : unitsOf(l.qty, l.unit)}</span></span>
             {hasPhoto && a && <span role="img" aria-label={`Aisle ${a.letter}, ${a.name}`} class="fl-aisle" style={{ background: AISLE[aisleKey(a.name)].soft, color: AISLE[aisleKey(a.name)].ink }}><b class="mono">{a.letter}</b><span>{a.name}</span></span>}
           </div>
           <h1>{l.name}</h1>
           <span class="fl-for">{`${customerFace(o, b).name} · `}<span class="mono">{orderNo(o.id)}</span>{whereOf(o, b).pickup ? ' · they collect' : ' · we deliver'}</span>
-          {came != null && <span class="fl-few"><Icon name="came-in" size={16} stroke={2.2} />{`${came} of ${l.qty} came`}</span>}
-          {gone.length > 0 && <span class="fl-gone">{gone.map((x) => shortName(x.name)).join(', ')} dropped · nothing to pack</span>}
+          {!was && came != null && <span class="fl-few"><Icon name="came-in" size={16} stroke={2.2} />{`${came} of ${l.qty} came`}</span>}
+          {!was && gone.length > 0 && <span class="fl-gone">{gone.map((x) => shortName(x.name)).join(', ')} dropped · nothing to pack</span>}
           <div class="fl-dock">
-            {p.kept ? <button type="button" class="fl-btn off" aria-disabled="true">Packed · finishes when signal is back</button>
+            {was ? <>
+              {was.change && <button type="button" class="fl-btn glass" onClick={p.onShort}>Change</button>}
+              <button type="button" class="fl-btn white" onClick={p.onCarry}>Carry on<Icon name="chevron-right" size={20} stroke={2.6} /></button>
+            </> : p.kept ? <button type="button" class="fl-btn off" aria-disabled="true">Packed · finishes when signal is back</button>
               : came != null && !failed ? <button type="button" class="fl-btn amber" onClick={p.onShort}><Icon name="minus" size={20} stroke={2.6} /><span>Pack short · <span class="mono">{came}</span> of <span class="mono">{l.qty}</span>{` ${unitsOf(l.qty, l.unit)}`}</span></button>
                 : <>
                   <button type="button" class="fl-btn glass" disabled={p.busy === 'sending'} onClick={p.onShort}>Short</button>
