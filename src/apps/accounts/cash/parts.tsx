@@ -16,7 +16,6 @@ import { Days } from '../parts/book.tsx';
 import { Mark, Tile, type MarkName, type TileTone } from '../parts/glyph.tsx';
 import { nav } from '../shell/nav.ts';
 import { now } from '../shell/store.ts';
-import { pad } from '../parts/when.ts';
 import { type ClosedDay } from './rules.ts';
 import './cash.css';
 
@@ -70,19 +69,6 @@ export function DayHero(p: { b: AccountsBooks; day: Day; chip: ComponentChildren
 export function SayCard(p: { icon: MarkName; tone?: TileTone; title: string; sub: string; on?: () => void; act?: ComponentChildren }): JSX.Element {
   const body = <><Tile what={p.icon} tone={p.tone || 'good'} size={44} /><span class="ow-a-cash-say"><b>{p.title}</b><small class="mono">{p.sub}</small></span>{p.act}{p.on && <Mark name="chevron-right" size={16} />}</>;
   return p.on ? <button type="button" class="ow-a-cash-card ow-a-cash-saycard" onClick={p.on}>{body}</button> : <div class="ow-a-cash-card ow-a-cash-saycard">{body}</div>;
-}
-
-/** A closed day on one row: locked, what was counted, how it agreed. */
-export function ClosedCard(p: { c: ClosedDay; on: () => void }): JSX.Element {
-  const { c } = p;
-  return (
-    <button type="button" class="ow-a-cash-card ow-a-cash-closedcard" onClick={p.on}>
-      <Tile what="lock" tone="good" />
-      <span class="ow-a-cash-say"><b>{dayLabel(c.day)}</b><small class="mono">Closed {pad(c.at)}</small></span>
-      <span class="ow-a-cash-sum"><b class="mono">{fig(c.total)}</b><small class={cx(c.apart > 0 && 'warn')}>{closedWord(c)}</small></span>
-      <Mark name="chevron-right" size={16} />
-    </button>
-  );
 }
 
 /** An action on a row (kit pill): navy, line-off, sending. */

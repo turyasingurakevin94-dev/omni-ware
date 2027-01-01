@@ -8,6 +8,7 @@
  *   named for the build, and answered from it. The page and its tabs always
  *   come from the same build: a tab file of another build would not fit the
  *   page that loads it.
+ *   A file of another build is never kept (whole).
  * - A new build is a new worker (its build id is in this file). Once all its
  *   files are on the phone it takes over at once (skipWaiting), so the next
  *   open or refresh is the new build, whole; its activate drops the old cache.
@@ -54,19 +55,28 @@ const CACHE = 'ow-sales-' + __OW_BUILD__;
 const urlOf = (f: string): string => new URL(f, sw.registration.scope).href;
 const MINE = new Set(__OW_FILES__.map((f) => new URL(f, sw.registration.scope).pathname));
 
+const ofThisBuild = async (r: Response): Promise<boolean> => (await r.clone().text()).includes(__OW_BUILD__);
+
 /**
  * A file for the phone. The Cloudflare copy answers sales.html with a redirect to /sales, and a browser refuses a kept
  * answer that was redirected for a page: the app then did not open at all. So it is kept as a plain answer.
+ * For a minute after a release the server can still hand out an old file beside a new one. A kept mix left Orders and
+ * Sell shut ("No signal") until the next release, so a file of another build is refused: every file carries its build.
  */
 async function whole(f: string): Promise<Response> {
   const r = await fetch(new Request(urlOf(f), { cache: 'no-cache' }));
   if (!r.ok) throw new Error(`${f}: ${r.status}`);
+  if (!(await ofThisBuild(r))) throw new Error(`${f} is from another build`);
   return r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r;
 }
 
 sw.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(__OW_FILES__.map(async (f) => c.put(urlOf(f), await whole(f)))))
-    .then(() => sw.skipWaiting()));
+  // All of them or none: a refused file leaves the phone on the build it has, whole, and the next open tries again.
+  e.waitUntil(Promise.all(__OW_FILES__.map(whole)).then(async (got) => {
+    const c = await caches.open(CACHE);
+    await Promise.all(got.map((r, i) => c.put(urlOf(__OW_FILES__[i]), r)));
+    await sw.skipWaiting();
+  }));
 });
 
 sw.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -86,7 +96,7 @@ async function mine(req: Request, path: string): Promise<Response> {
   const hit = await c.match(urlOf(path.split('/').pop() as string));
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok && req.method === 'GET' && !new URL(req.url).search) await c.put(req, res.clone());
+  if (res.ok && req.method === 'GET' && !new URL(req.url).search && !res.redirected && await ofThisBuild(res)) await c.put(req, res.clone());
   return res;
 }
 
