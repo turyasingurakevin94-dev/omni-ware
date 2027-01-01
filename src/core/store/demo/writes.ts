@@ -137,6 +137,8 @@ export function demoWrites(b: () => YardBooks, now: () => number) {
     notOnList(x: Extra) { asked('extra', x.tripId, { ...x, photo: x.photo ? 'demo/extra.jpg' : null }); },
     returnAsk(r: ReturnAsk) {
       order(r.orderId);
+      // The check takes the place of the Sales ask it answers (0227).
+      b().returns.filter((x) => x.orderId === r.orderId && x.status === 'sent' && x.by !== me().userId).forEach((x) => { x.status = 'withdrawn'; });
       b().returns.unshift({ id: id('ret'), orderId: r.orderId, lines: r.lines, reason: r.reason, note: r.note, by: me().userId, byName: me().name, status: 'sent', decidedAt: null, createdAt: now(), gateAt: r.gateAt ?? null });
     },
     withdrawReturn(rid: string) { const r = b().returns.find((x) => x.id === rid && x.by === me().userId); if (!r) throw dataError('refused', 'Not your return', 'P0001'); r.status = 'withdrawn'; },
