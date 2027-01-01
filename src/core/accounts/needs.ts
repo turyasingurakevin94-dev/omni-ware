@@ -25,13 +25,16 @@ export const STATEMENT_DAYS = 30;
 export const SEND_DAYS = 14;
 
 /**
- * Every bill not sent (D24), the newest first, then a statement to everyone who owes and had none in
+ * Every bill not sent that still owes (D24; Ac-10), the newest first, then a statement to everyone who owes and had none in
  * 30 days (accounts.html:1780). A counter sale's customer has their paper: nothing to send.
  */
 export function toSend(b: AccountsBooks, now: Ms): ToSend[] {
   const today = dayOf(now), from = addDays(today, -SEND_DAYS), sent = new Set(b.sent.map((s) => `${s.kind}:${s.id}`));
   const bills = b.orders
-    .filter((o) => o.invoiced && !o.voided && !o.counter && !o.qa && o.customerId && o.invoicedAt != null && dayOf(o.invoicedAt) >= from && !sent.has(`bill:${o.id}`))
+    .filter((o) => o.invoiced && !o.voided && !o.counter && !o.qa && o.customerId && o.invoicedAt != null && dayOf(o.invoicedAt) >= from && !sent.has(`bill:${o.id}`)
+      // A bill is sent to be paid: one already paid in full (its receipt went with the payment) or emptied by a
+      // credit note is nobody's job (Kevin, 1 Jan 2027: less bureaucracy; LINEUP Ac-10).
+      && orderTotal(o) - o.paid > 0)
     .sort((x, y) => (y.invoicedAt as number) - (x.invoicedAt as number))
     .map((o): ToSend => ({ kind: 'bill', id: String(o.id), customerId: o.customerId, orderId: o.id, amount: orderTotal(o), at: o.invoicedAt as number }));
   const since = addDays(today, -STATEMENT_DAYS);
