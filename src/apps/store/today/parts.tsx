@@ -1,17 +1,16 @@
 /*
  * Today's parts (TD01, TD06, TD09): the yard in the hero (jobs left, the bar of done · ready · later),
  * the compact head that stays when scrolled (TD09), On the move, a Needs you row, Waiting on others,
- * Done today with who sees it, and Waiting to send (TD06).
+ * and Waiting to send (TD06). Done today is Done.tsx.
  */
-import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo } from '../../../core/names.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { orderFace, personFace, shortName, whoIs } from '../../../core/store/faces.ts';
-import { readyJobs, laterJobs, type Done, type Job } from '../../../core/store/jobs.ts';
+import { readyJobs, laterJobs, type Job } from '../../../core/store/jobs.ts';
 import { keptLine } from '../../../core/store/outbox.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
-import { counts as yardCounts, isPickup, ordersAt, NOT_PAID } from '../../../core/store/yard.ts';
+import { counts as yardCounts, ordersAt, NOT_PAID } from '../../../core/store/yard.ts';
 import { clock, dayOf, daysApart, howLong } from '../../../core/time.ts';
 
 /** How long, by the calendar past a day ("2 days" for Thu 15:30 → Sat 10:41), else as the clock says ("41 m"). */
@@ -24,14 +23,18 @@ import { avatarStyle, FaceStack, type Face } from '../../../ui/Avatar.tsx';
 import { AisleIcon, Icon } from '../../../ui/icons.tsx';
 import { StageTiles } from '../../../ui/StageTiles.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
-import { itemWord, rowOf } from './cards.tsx';
+import { rowOf } from './cards.tsx';
 
-/** The bar's cells: one per job of the day, done white, ready mint, later empty. */
+/** Past this many jobs the bar is solid: one piece each would be a string of beads (canvas "Done today (Store app)"). */
+const PIECES = 12;
+/** The bar: done white, ready mint, later empty. One piece per job up to PIECES, then one solid stretch per state. */
 export function YardBar(p: { done: number; ready: number; later: number; thin?: boolean }): JSX.Element {
-  const cells = [...Array(p.done).fill('d'), ...Array(p.ready).fill('r'), ...Array(p.later).fill('l')];
+  const parts = ([['d', p.done], ['r', p.ready], ['l', p.later]] as const).filter(([, n]) => n > 0);
+  const solid = p.done + p.ready + p.later > PIECES;
+  const cells = solid ? parts : parts.flatMap(([c, n]) => Array.from({ length: n }, () => [c, 1] as const));
   return (
     <span aria-hidden="true" class={cx('st-ybar', p.thin && 'thin')}>
-      {(cells.length ? cells : ['l']).map((c, i) => <span key={i} class={c} />)}
+      {(cells.length ? cells : [['l', 1] as const]).map(([c, n], i) => <span key={i} class={c} style={n > 1 ? { flexGrow: n } : undefined} />)}
     </span>
   );
 }
@@ -72,7 +75,7 @@ export function CompactHead(p: { done: number; ready: number; later: number; on:
   );
 }
 
-const uniqFaces = (fs: Face[]): Face[] => fs.filter((f, i) => fs.findIndex((g) => g.initials === f.initials) === i);
+export const uniqFaces = (fs: Face[]): Face[] => fs.filter((f, i) => fs.findIndex((g) => g.initials === f.initials) === i);
 
 /** On the move: Coming in · To pack · To load · On the road, the faces in each (TD01). */
 export function OnTheMove(p: { b: YardBooks; me: string | null; now: number; jobs: Job[]; go: (id: string) => void; children?: JSX.Element | null }): JSX.Element {
@@ -121,31 +124,6 @@ export function NeedRow(p: { j: Job; b: YardBooks; now: number; on: () => void }
       {r.fig && <b class="mono st-need-fig">{r.fig}</b>}
       <span class="st-need-act">{r.act}</span>
     </Tap>
-  );
-}
-
-/** Done today: each with who sees it now (TD09). */
-export function DoneRow(p: { d: Done; b: YardBooks }): JSX.Element {
-  const { d, b } = p, o = d.orders[0];
-  const sellers = uniqFaces(d.orders.map((x) => whoIs(b, x.takenBy)).filter(Boolean).map((x) => personFace(x) as Face));
-  const ruth = b.people.find((x) => x.role === 'manager'), runner = d.trips ? whoIs(b, d.trips[0].runnerId) : null;
-  let title = '', sub = clock(d.at), faces: Face[] = [], word = '', icon: 'orders' | 'tray-in' | 'truck' | 'count' | 'gate' | 'warning' | 'return' = 'orders';
-  switch (d.kind) {
-    case 'packed': title = 'Packed'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = isPickup(o, b.customers) ? 'Ready to collect' : 'Packed'; break;
-    case 'checked-in': icon = 'tray-in'; title = d.trips && d.trips[0].runnerId === '__supplier__' ? `Checked in · ${d.trips[0].supplierName}` : 'Checked in · trip'; sub = `${clock(d.at)} · ${counted(d.lines || 0, 'line')}`; faces = runner ? [personFace(runner) as Face] : []; word = 'Checked in'; break;
-    case 'loaded': icon = 'truck'; title = d.name ? `Loaded · ${d.name}` : 'Loaded'; sub = sellers.length > 2 ? counted(d.orders.length, 'order') : `${clock(d.at)} · ${counted(d.orders.length, 'order')}`; faces = sellers; word = 'On the road'; break;
-    case 'handed-over': icon = 'gate'; title = 'Handed over'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
-    case 'delivered': icon = 'truck'; title = `Delivered · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;
-    case 'counted': icon = 'count'; title = `Counted · ${itemWord(d.name || '').replace(/ G\d+$/, '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} looks` : 'Accepted'; break;
-    case 'reported': icon = 'warning'; title = `Reported · ${itemWord(d.name || '')}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} looks` : `${managerName()} decided`; break;
-    case 'returned': icon = 'return'; title = `Return · ${o ? orderNo(o.id) : ''}`; faces = ruth ? [personFace(ruth) as Face] : []; word = d.status === 'sent' ? `${managerName()} decides` : `${managerName()} decided`; break;
-  }
-  return (
-    <div class="st-done">
-      <IconTile tone="good" icon={icon} size={38} iconSize={18} />
-      <span class="st-need-t"><span>{title}</span><span class="mono">{sub}</span></span>
-      <span class="st-sees">{faces.length > 0 && <FaceStack faces={faces} max={2} ground="#F1EEE8" />}{word}</span>
-    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 /*
  * The Store's routes: one id per board family of the approved canvas
- * (docs/spec/04-screens-store-routes.md §2, 33 ids for 148 boards: 142 approved, AD01–AD06 added while building). The table is
+ * (docs/spec/04-screens-store-routes.md §2, 34 ids for 151 boards: 142 approved, AD01–AD07, TD34 and TD35 added since). The table is
  * the one place an id, its area, its kind, its params and its boards are written:
  * the shell draws a placeholder for every id an area has not built yet, the push
  * map (pushes.ts) opens only ids that are here, and test/store-shell.test.js checks
@@ -32,9 +32,10 @@ export const ROUTES: Route[] = [
   r('shell/checking', 'shell', 'full', '', 'TD21'),
   r('shell/no-reach', 'shell', 'full', '', 'TD22'),
 
-  r('today', 'today', 'tab', '', 'TD01 TD09 TD02 TD03 TD04 TD05 TD06 TD07 TD08 TD33 TD15 TD25 TD32'),
+  r('today', 'today', 'tab', '', 'TD01 TD09 TD02 TD03 TD04 TD05 TD06 TD07 TD08 TD33 TD35 TD15 TD25 TD32'),
   r('today/alerts', 'today', 'pushed', '', 'TD10 TD29'),
   r('today/with-ruth', 'today', 'pushed', '', 'TD11 TD30'),
+  r('today/done', 'today', 'pushed', '', 'TD34'),
   r('today/you', 'today', 'pushed', '', 'TD12'),
   r('today/pass-yard', 'today', 'pushed', '{ to? }', 'TD13 TD18 TD14 TD24 TD26'),
   r('today/close-yard', 'today', 'pushed', '', 'TD16 TD19 TD17 TD27 TD28'),
