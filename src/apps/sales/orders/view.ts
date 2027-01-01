@@ -3,7 +3,7 @@
  * tiles, the check list's marks, the Tell tile's sub. Read from the order's state only, so each
  * stage of #0552's life comes out as its board draws it.
  */
-import { creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
+import { extraRows, creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
 import { creditWaits, depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { counted, firstWord, orderNo, plural, STAGES, unitA } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
@@ -15,6 +15,12 @@ import type { CheckHead as CHead, CheckLine as CLine, CheckMark as Mark } from '
 import { shown } from '../../../core/units.ts';
 
 const GREEN = '#0F6B43', AMBER = '#F5B26B';
+
+/** What the total holds besides the goods, so it is not a surprise: "incl. delivery 15,000". */
+function besides(o: Order): string {
+  const x = extraRows(o).filter((r) => r.amount > 0), n = x.reduce((a, r) => a + r.amount, 0);
+  return n ? `incl. ${x.length === 1 ? x[0].label.split(' · ')[0].toLowerCase() : 'charges'} ${n.toLocaleString('en-US')}` : '';
+}
 
 /** When a stage happened, as the rail says it: "9:14" today, "Fri" this week, "Aug" before. */
 export function railTime(at: Ms, now: Ms): string {
@@ -105,7 +111,7 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   if (o.stage === 'checking' && o.lines.some((l) => l.price == null && l.state !== 'dropped')) { left.k = 'Priced so far'; if (o.toldTotal) left.note = `told ${o.toldTotal.toLocaleString('en-US')}`; }
   else if (o.stage === 'buying' && goneLines.length) left.note = `${plural(2, shortItem(goneLines[0].name).split(' ').pop()?.toLowerCase() || '')} not in it`;
   else if (fresh) left.old = goodsTotal(o.lines.map((l) => (l === fresh ? { ...l, price: (fresh.priceReview as { was: number }).was } : l)));
-  else if (o.stage !== 'checking' && o.stage !== 'buying' && !ret) left.note = counted(kept(o).length, 'line');
+  else if (o.stage !== 'checking' && o.stage !== 'buying' && !ret) left.note = besides(o) || counted(kept(o).length, 'line');
   // What came in, not the bill: a return can be asked on a bill still owed.
   if (ret) { left.k = `${who} paid`; left.v = paid; if (paid < total) left.note = `of ${total.toLocaleString('en-US')}`; }
   const billOwes = o.invoiced && !ret && !o.voided && orderOwes(o) > 0;
