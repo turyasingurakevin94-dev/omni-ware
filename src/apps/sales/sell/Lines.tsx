@@ -8,6 +8,7 @@
  *   SL42  an item sold by its pack too: the unit switch (LineUnit.tsx); the count, the price and the amount in that unit
  * The count is taken when the line closes (tap its head, another line, or anything else).
  */
+import { shortOf } from './model.ts';
 import { computed, signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { lineTotal } from '../../../core/money.ts';
@@ -76,7 +77,9 @@ function Head(p: { l: Line; b: Books; chip?: JSX.Element }): JSX.Element {
     <>
       <ItemSquare aisle={it ? it.aisle : ''} size={40} />
       <span class="sl-line-t"><span class="sl-line-n">{l.name}</span><Sub l={l} it={it} /></span>
-      {p.chip || (l.price == null ? <span class="sl-chip warn">{PRICE_COMING}</span> : <span class="mono sl-chip">{fig(lineTotal(l))}</span>)}
+      {p.chip || (l.price == null ? <span class="sl-chip warn">{PRICE_COMING}</span>
+        /* More than the shelf holds and no choice made yet: the closed row says so too (LINEUP A2-6). */
+        : shortOf(p.b, l) > 0 ? <span class="sl-chip warn">{`${shortOf(p.b, l)} short`}</span> : <span class="mono sl-chip">{fig(lineTotal(l))}</span>)}
     </>
   );
 }
