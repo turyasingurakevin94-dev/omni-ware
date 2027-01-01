@@ -20,7 +20,7 @@ export function kindOf(l: Row): [number, string] {
     case 'customer.edit': return [8, 'Edited']; case 'customer.merge': return [8, 'Merged'];
     case 'invoice.void': return [9, 'Voided']; case 'order.cancel': return [10, /^kept/i.test(w) ? 'Kept' : 'Cancelled'];
     case 'credit_note.raise': return [11, 'Credit note']; case 'pick.settle': return [12, 'Packed short']; case 'invoice.make': return [13, 'Billed'];
-    case 'agent.change': return [14, /declin|not yet/i.test(w) ? 'Not yet' : 'Agreed'];
+    case 'agent.change': { const a: Row = l.after || {}; return a.cancel && a.cancel.agreed ? [10, 'Cancelled'] : [14, a.change && a.change.state === 'declined' ? 'Kept' : 'Agreed']; }
     case 'stock.writeoff': return [15, 'Written off']; case 'stock.correct': return [16, 'Count taken']; case 'trip.difference': return [17, 'Took the check-in'];
     case 'restock.hold': return [18, /go ahead/i.test(w) ? 'Go ahead' : 'Not yet']; case 'goal.set': return [19, 'Goal'];
     case 'order.move': return [20, 'Moved on']; case 'order.assign': return [20, 'Job given']; case 'team.nudge': return [20, 'Nudged'];

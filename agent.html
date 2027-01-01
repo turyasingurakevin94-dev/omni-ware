@@ -3011,56 +3011,7 @@
   .ax-pr-chip .icon{width:15px;height:15px;flex:none;}
   .ax-pr-chip span{flex:1;min-width:0;}
   @keyframes axPrJoin{0%{transform:translateY(-18px);opacity:0}100%{transform:none;opacity:1}}
-  /* ---- sorry ---- */
-  .ax-sorry .rain{position:absolute;left:0;right:0;top:0;height:380px;overflow:hidden;pointer-events:none;}
-  .ax-sorry .rain i{position:absolute;top:-20px;width:2px;border-radius:2px;background:rgba(157,184,242,.5);animation:axRain 4s linear infinite;}
-  .ax-sorry .hd{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
-  .ax-sorry .orb{width:92px;height:92px;border-radius:999px;background:rgba(157,184,242,.14);box-shadow:0 0 0 10px rgba(157,184,242,.06);color:#9DB8F2;display:flex;align-items:center;justify-content:center;animation:axSink 1s ease-out both;}
-  .ax-sorry .orb .icon{width:46px;height:46px;stroke-width:1.8;stroke-dasharray:3 2.4;}
-  .ax-sorry h2{margin:0;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;}
-  .ax-sorry .who{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 4px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px;font-weight:600;max-width:100%;box-sizing:border-box;}
-  .ax-sorry .who > span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ax-sorry .loss{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:22px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
-  .ax-sorry .ring{position:relative;width:84px;height:84px;flex:none;}
-  .ax-sorry .ring svg{width:84px;height:84px;display:block;}
-  .ax-sorry .ring circle{fill:none;stroke-width:9;}
-  .ax-sorry .ring .tr{stroke:rgba(255,255,255,.1);}
-  .ax-sorry .ring .gone{stroke:#E8877C;opacity:.45;}
-  .ax-sorry .ring .now{--from:213.6;stroke:#fff;stroke-linecap:round;animation:axShrink 1.4s ease-in-out .5s both;}
-  .ax-sorry .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;}
-  .ax-sorry .loss .b{display:flex;flex-direction:column;gap:4px;min-width:0;}
-  .ax-sorry .loss .b > b{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1;color:#E8877C;}
-  .ax-sorry .loss .b > span{font-size:13px;font-weight:600;color:#B3BCD2;}
-  .ax-sorry .loss .b small{font-size:12px;font-weight:600;color:var(--mint);}
-  .ax-sorry .cred{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:18px;background:rgba(111,220,176,.12);box-shadow:inset 0 0 0 1px rgba(111,220,176,.2);}
-  .ax-sorry .cred .ic{width:36px;height:36px;border-radius:12px;background:rgba(111,220,176,.18);color:var(--mint);display:flex;align-items:center;justify-content:center;flex:none;}
-  .ax-sorry .cred .ic .icon{width:18px;height:18px;}
-  .ax-sorry .cred .b{display:flex;flex-direction:column;gap:1px;}
-  .ax-sorry .cred b{font-size:18px;font-weight:600;color:var(--mint);}
-  .ax-sorry .cred span span,.ax-sorry .cred .b > span{font-size:12px;font-weight:600;color:#B3BCD2;}
-  .ax-sorry .why{display:flex;flex-direction:column;gap:8px;}
-  .ax-sorry .why .h{display:flex;align-items:baseline;justify-content:space-between;}
-  .ax-sorry .why .h b{font-size:14px;font-weight:700;}
-  .ax-sorry .why .h small{font-size:11px;font-weight:600;color:#8D99B5;}
-  .ax-sorry .chips{display:flex;flex-wrap:wrap;gap:6px;}
-  .ax-sorry .chips button{all:unset;cursor:pointer;height:34px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;}
-  .ax-sorry .chips button[aria-checked="true"]{background:#fff;color:var(--navy);}
-  .ax-sorry .ft{margin-top:auto;display:flex;flex-direction:column;gap:10px;}
-  .ax-sorry .hope{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#B3BCD2;}
-  .ax-sorry .hope .icon{width:16px;height:16px;color:#F5B26B;flex:none;}
-  .ax-sorry .win{all:unset;cursor:pointer;box-sizing:border-box;min-height:58px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;box-shadow:0 10px 26px rgba(201,58,48,.35);}
-  .ax-sorry .win > .icon{width:20px;height:20px;flex:none;}
-  .ax-sorry .win .b{display:flex;flex-direction:column;align-items:flex-start;gap:1px;}
-  .ax-sorry .win b{font-size:16px;font-weight:700;}
-  .ax-sorry .win small{font-size:12px;font-weight:600;color:#FFD9D3;}
-  .ax-sorry .two{display:flex;gap:10px;}
-  .ax-sorry .two button{all:unset;cursor:pointer;flex:1;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;}
-  .ax-sorry .two .tell{background:rgba(255,255,255,.08);color:var(--mint);}
-  .ax-sorry .two .tell .icon{width:17px;height:17px;}
-  .ax-sorry .two .home{color:#B3BCD2;}
-  @keyframes axRain{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(380px);opacity:0}}
   @keyframes axSink{0%{transform:translateY(-14px) scale(1.04);opacity:0}60%{transform:translateY(4px) scale(.98);opacity:1}100%{transform:none}}
-  @keyframes axShrink{from{stroke-dasharray:var(--from) 213.6}}
   .ax-edfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
   .ax-edfig > span{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:9px 11px;border-radius:12px;background:var(--bg);}
   .ax-edfig .k{font-size:11px;font-weight:700;color:var(--ink-soft);margin-bottom:auto;}
@@ -5763,7 +5714,6 @@ function mapOrderRow(q){
     /* An add-on rides with an earlier order (agent-submit-order's
        addonOf), and what the agent said happened after a cancel. */
     addonOf: payload.addonOf != null ? payload.addonOf : null,
-    agentCancelWhy: payload.agentCancelWhy || null,
   };
 }
 
@@ -7794,7 +7744,7 @@ function orderStage(o){
   const prepay = !!(myAgent && myAgent.paymentTerm === 'prepay');
   const owed = orderOwedAmount(o);
   const pickup = o.deliveryMode === 'agent_pickup';
-  if(o.agentCancel) return { key:'cancelled', title:'Cancelled', sub: o.voided ? 'You cancelled this order' : 'You cancelled it · the shop closes it', group:null, tone:'warn' };
+  if(o.agentCancel) return { key:'cancelled', title:'Cancelled', sub: o.agentCancel.agreed ? `The shop agreed${creditLeftOf(o) > 0 ? ` · ${fmtNum(creditLeftOf(o))} is your credit` : ''}` : 'You cancelled this order', group:null, tone:'warn' };
   if(o.voided) return { key:'cancelled', title:'Cancelled', sub:'The shop cancelled this order', group:null, tone:'warn' };
   if(o.status === 'draft'){
     if(!orderShopChecked(o)){
@@ -11969,11 +11919,10 @@ function openCancelSheet(orderId){
       await callAgentFn('agent-change-order', { orderId: o.id, action: 'cancel', reason });
       sheet.close();
       closeSheetsOfKind('track');
-      const lost = Math.max(0, orderEarnings(o).margin);
       await loadAgentHomeData();
       renderCurrentView();
       refreshOpenSheets();
-      openSorry(o.id, { free: true, reason, lost });
+      toast(`Cancelled · #${o.id}`);
     }catch(err){
       busy = false; paint();
       toast(`Could not cancel: ${err.message || err}`, 5000, { tone:'bad' });
@@ -16671,133 +16620,6 @@ function pairChipHTML(o){
   const other = o.addonOf != null ? `rides with #${esc(pr.first.id)}` : `add-on ${pr.adds.map(a=> `#${esc(a.id)}`).join(', ')} rides with this`;
   return `<button type="button" class="ax-pr-chip" data-pair="${esc(pr.first.id)}">${AX_ICON.link}<span>${other}</span>${AX_ICON.chevR}</button>`;
 }
-
-/* ================= SORRY =================
-   A cancelled order is a loss, and the screen says so plainly: what went
-   with it and where that leaves the month, any money coming back as
-   credit, what happened (for the shop, who learns from it), and the way
-   back -- the same client, a new order, credit first. Once for the
-   agent's own cancel, once for a cancel the shop agreed to. */
-const CLIENT_WHYS = ['Changed their mind', 'Found it cheaper', 'Took too long', 'Wrong items', 'Other'];
-const WHY_FROM_REASON = { 'Client changed their mind': 'Changed their mind', 'Wrong items or quantities': 'Wrong items', 'Taking too long': 'Took too long' };
-function sorrySeenKey(){ return agentLocalKey('agentSorrySeen'); }
-function sorrySeen(){
-  try{ return JSON.parse(localStorage.getItem(sorrySeenKey()) || '[]'); }catch(e){ return []; }
-}
-function markSorrySeen(id){
-  try{ const s = sorrySeen(); if(!s.includes(String(id))){ s.push(String(id)); localStorage.setItem(sorrySeenKey(), JSON.stringify(s.slice(-60))); } }catch(e){}
-}
-// Of this agent's cancelled orders, how many clients came back with a
-// later one -- the "most come back" is said only when the books say it.
-function clientsComeBack(){
-  const cancelled = myOrders.filter(o=> o.agentCancel || o.voided);
-  if(cancelled.length < 3) return null;
-  const back = cancelled.filter(o=> myOrders.some(x=> x !== o && !x.voided && !x.agentCancel
-    && String(x.agentClientId) === String(o.agentClientId) && String(orderDate(x) || '') > String(orderDate(o) || ''))).length;
-  return back / cancelled.length;
-}
-function sorryRingHTML(before, after){
-  const C = 2 * Math.PI * 34;
-  const b = Math.max(0, Math.min(1, before)), a = Math.max(0, Math.min(1, after));
-  return `<span class="ring"><svg viewBox="0 0 84 84" role="img" aria-label="Goal falls from ${Math.round(b * 100)}% to ${Math.round(a * 100)}%">
-      <circle cx="42" cy="42" r="34" class="tr"></circle>
-      <circle cx="42" cy="42" r="34" class="gone" stroke-dasharray="${((b - a) * C).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-a * C).toFixed(1)}" transform="rotate(-90 42 42)"></circle>
-      <circle cx="42" cy="42" r="34" class="now" stroke-dasharray="${(a * C).toFixed(1)} ${C.toFixed(1)}" style="--from:${(b * C).toFixed(1)};" transform="rotate(-90 42 42)"></circle>
-    </svg><b class="m">${Math.round(a * 100)}%</b></span>`;
-}
-function openSorry(orderId, opts){
-  opts = opts || {};
-  const o = myOrders.find(x=> String(x.id) === String(orderId));
-  if(!o) return null;
-  markSorrySeen(o.id);
-  const c = orderClient(o);
-  const agreed = !opts.free;
-  const lost = opts.lost != null ? opts.lost : Math.max(0, orderEarnings(o).margin);
-  const target = Number(myGoals && myGoals.monthly_target) || 0;
-  const g = goalFigures(new Date(), target);
-  // A cancelled order still counts in the month until the shop closes
-  // it, so the month as it stood is today's figure until then.
-  const before = o.voided ? g.earned + lost : g.earned;
-  const after = before - lost;
-  const credit = agreed ? creditLeftOf(o) : 0;
-  const others = myOrders.filter(x=> x !== o && !x.voided && !x.agentCancel && String(x.agentClientId) === String(o.agentClientId)).length;
-  const back = clientsComeBack();
-  const usual = clientUsuals(c).regs.length > 0;
-  let why = (o.agentCancelWhy && o.agentCancelWhy.why) || WHY_FROM_REASON[opts.reason || (o.agentCancel && o.agentCancel.reason)] || null;
-  const name = firstWord(c.name);
-  const me = myAgent && myAgent.name ? firstWord(myAgent.name) : '';
-  const drops = Array.from({ length: 18 }, (_, i)=> `<i style="left:${(i * 53 + 17) % 372 + 8}px;height:${10 + (i * 7) % 9}px;animation-duration:${(3.6 + (i % 4) * .6).toFixed(1)}s;animation-delay:${(i * .27).toFixed(2)}s;opacity:${[.6, .45, .75][i % 3]};"></i>`).join('');
-  const ov = goalOverlay('ax-sorry', 'Order cancelled', `
-    <div class="rain" aria-hidden="true">${drops}</div>
-    <div class="in">
-      <div class="top" style="justify-content:flex-end;"><button type="button" class="ax-iconbtn on-navy" data-gw-close aria-label="Close">${AX_ICON.x}</button></div>
-      <div class="hd">
-        <span class="orb" aria-hidden="true">${AX_ICON.box}</span>
-        <h2>Sorry${me ? `, ${esc(me)}` : ''}</h2>
-        <span class="who">${avHTML(c, 'sm')}<span title="${esc(name)}'s order #${esc(o.id)} · ${agreed ? 'the shop agreed to cancel' : 'you cancelled it'}">${esc(name)}'s order #${esc(o.id)} · ${agreed ? 'the shop agreed to cancel' : 'you cancelled it'}</span></span>
-      </div>
-      <div class="loss">
-        ${target > 0 ? sorryRingHTML(before / target, after / target) : ''}
-        <span class="b"><b class="m">−${fmtNum(lost)}</b>
-          <span>${target > 0 ? `went with it · ${Math.round(before / target * 100)}% → ${Math.round(after / target * 100)}% of goal` : `went with it · ${fmtNum(after)} earned this month`}</span>
-          ${g.days > 0 ? `<small>${g.days} day${g.days === 1 ? '' : 's'} left to win it back</small>` : ''}</span>
-      </div>
-      ${credit > 0 ? `<div class="cred"><span class="ic">${AX_ICON.again}</span><span class="b"><b class="m">${fmtNum(credit)} back</b><span>as credit · spent on your next order by itself</span></span></div>` : ''}
-      <div class="why"><span class="h"><b>What happened?</b><small>only the shop sees this</small></span>
-        <div class="chips" role="radiogroup" aria-label="Why ${esc(name)} cancelled">${CLIENT_WHYS.map(w=> `<button type="button" role="radio" aria-checked="${w === why}" data-why="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>
-      <div class="ft">
-        ${others ? `<span class="hope">${AX_ICON.flame}${esc(name)} has ordered ${others} time${others === 1 ? '' : 's'} before.${back != null && back > .5 ? ' Most come back.' : ''}</span>` : ''}
-        <button type="button" class="win" data-win data-gw-main>${AX_ICON.again}<span class="b"><b>Win ${esc(name)} back · new order</b><small>${credit > 0 ? `credit ${fmtNum(credit)} applied first` : usual ? 'their usual is one tap away' : 'start their next order'}</small></span></button>
-        <div class="two">
-          ${c.phone ? `<button type="button" class="tell" data-tell>${AX_ICON.whatsapp}Tell ${esc(name)}</button>` : ''}
-          <button type="button" class="home" data-gw-close>Back to Today</button>
-        </div>
-      </div>
-    </div>`);
-  ov.el.addEventListener('click', async (e)=>{
-    const w = e.target.closest('[data-why]');
-    if(w){
-      const prev = why;
-      why = w.dataset.why;
-      ov.el.querySelectorAll('[data-why]').forEach(b=> b.setAttribute('aria-checked', String(b.dataset.why === why)));
-      try{ await callAgentFn('agent-change-order', { orderId: o.id, action: 'why', why }); }
-      catch(err){
-        why = prev;
-        ov.el.querySelectorAll('[data-why]').forEach(b=> b.setAttribute('aria-checked', String(b.dataset.why === why)));
-        toast(`Could not save that: ${err.message || err}`, 4000, { tone:'bad' });
-      }
-      return;
-    }
-    if(e.target.closest('[data-tell]')){
-      const text = `Hi ${name}, your order #${o.id} is cancelled${credit > 0 ? ' and the money is kept for your next order' : ''}. Whenever you need anything, I am here.`;
-      window.open(`https://wa.me/${waNumber(c.phone)}?text=${encodeURIComponent(text)}`, '_blank');
-      return;
-    }
-    if(e.target.closest('[data-win]')){
-      ov.close();
-      closeSheetsOfKind('track'); closeSheetsOfKind('change');
-      const cl = agentClients.find(x=> String(x.id) === String(o.agentClientId));
-      if(cl) goToClientBasket(cl);
-      switchTab('order');
-    }
-  });
-  return ov;
-}
-// A cancel the shop agreed to, seen once, while it is recent.
-function maybeSorry(){
-  if(document.querySelector('.ax-goalwin, .ax-sent2, .ax-thanks')) return;
-  const seen = sorrySeen();
-  const week = Date.now() - 3 * 86400000;
-  const o = myOrders.find(x=> x.agentCancel && x.agentCancel.agreed && !seen.includes(String(x.id))
-    && Date.parse(x.agentCancel.at || '') > week);
-  if(o) openSorry(o.id, { free: false });
-}
-const sorryBaseLoad = loadAgentHomeData;
-loadAgentHomeData = async function(){
-  const r = await sorryBaseLoad.apply(this, arguments);
-  try{ maybeSorry(); }catch(err){ console.warn('sorry check failed', err); }
-  return r;
-};
 
 /* ================= HOW IT COMES =================
    A client deciding how much to buy wants to know how it is packed: how

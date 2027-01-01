@@ -46,17 +46,6 @@ const admin = read('index.html');
   t.check(/replaceOrderId != null && addonOf != null/.test(submit), 'an edit is never also an add-on');
 }
 
-/* ---------- 2. the server: what happened, after a cancel -------------- */
-{
-  t.check(/action === "why"/.test(change) && /Only a cancelled order takes a reason/.test(change),
-    'the reason is taken only on a cancelled order');
-  t.check(/CLIENT_WHYS\.includes\(body\.why\)/.test(change), 'and only one of the listed reasons');
-  const appWhys = (app.match(/const CLIENT_WHYS = (\[[^\]]*\])/) || [])[1];
-  const srvWhys = (change.match(/const CLIENT_WHYS = (\[[^\]]*\])/) || [])[1];
-  t.check(appWhys && srvWhys && JSON.stringify(JSON.parse(appWhys.replace(/'/g, '"'))) === JSON.stringify(JSON.parse(srvWhys)),
-    'the chips on the Sorry screen are the reasons the server accepts');
-}
-
 /* ---------- 3. the shop's board keeps both keys, and says it ---------- */
 {
   t.check(/\.\.\.\(q\.addonOf != null \? \{addonOf:q\.addonOf\} : \{\}\)/.test(admin),
@@ -127,31 +116,10 @@ const admin = read('index.html');
     'the receipt carries both orders\' lines, and the first order\'s fee as it was charged -- not re-figured on both');
 }
 
-/* ---------- 8. sorry, once ---------------------------------------------- */
-{
-  const store = {};
-  const S = compileScope([fn('sorrySeenKey'), fn('sorrySeen'), fn('markSorrySeen')], {
-    localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
-    agentLocalKey: (k) => k,
-  }, ['sorrySeen', 'markSorrySeen']);
-  S.markSorrySeen(1061); S.markSorrySeen(1061);
-  t.check(S.sorrySeen().join() === '1061', 'a Sorry screen is remembered once it has been shown');
-  const may = fn('maybeSorry');
-  t.check(/agentCancel\.agreed/.test(may) && /3 \* 86400000/.test(may), 'a cancel the shop agreed to shows once, while it is recent');
-  const sorry = fn('openSorry');
-  t.check(/action: 'why'/.test(sorry) && /only the shop sees this/.test(sorry), 'what happened goes to the shop, and says so');
-  t.check(/creditLeftOf\(o\)/.test(sorry) && /applied first/.test(sorry), 'money coming back is shown, and used first on the way back');
-  t.check(/goToClientBasket\(cl\)/.test(sorry), 'Win them back starts that client\'s next order');
-  t.check(/openSorry\(o\.id, \{ free: true/.test(fn('openCancelSheet')), 'cancelling before paying ends on the Sorry screen, not a toast');
-  const back = compileScope([fn('clientsComeBack')], {
-    orderDate: (o) => o.date,
-    myOrders: [
-      { agentClientId: 1, date: '2026-09-01', agentCancel: {} }, { agentClientId: 1, date: '2026-09-10' },
-      { agentClientId: 2, date: '2026-09-02', agentCancel: {} }, { agentClientId: 2, date: '2026-09-12' },
-      { agentClientId: 3, date: '2026-09-03', voided: true },
-    ],
-  }, ['clientsComeBack']);
-  t.check(Math.abs(back.clientsComeBack() - 2 / 3) < 1e-9, '"most come back" is counted from the agent\'s own books');
-}
+/* ---------- 8. a cancel ends quietly ------------------------------------ */
+// The Sorry screen covered whatever the agent was doing, a payment too, and asked a question nobody in the shop could
+// read (LINEUP Ag-10, 1 Jan 2027). The push and the order itself say it.
+t.check(!/openSorry|maybeSorry|ax-sorry/.test(app) && /toast\(`Cancelled · #\$\{o\.id\}`\)/.test(fn('openCancelSheet')), 'a cancel says so in a line; no screen opens over another');
+t.check(/is your credit/.test(fn('orderStage')), 'the cancelled order says what came back as credit');
 
 t.done();
