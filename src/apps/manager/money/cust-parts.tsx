@@ -46,7 +46,7 @@ export function Rec(p: { c: Cust; on: boolean; open: () => void }): JSX.Element 
     <button type="button" class="mg-mo-rec" aria-pressed={p.on} aria-label={`Keep ${p.c.name}`} onClick={p.open}>
       <span class="h"><span class={cx('mg-mo-tick', p.on && 'on')}>{p.on && <Icon name="check" size={12} stroke={3} />}</span><b>{p.c.name}</b></span>
       <span class="mono m">{p.c.phone}</span>
-      <span class="r"><span class="mono m">{p.c.orders === 1 ? '1 order' : `${p.c.orders} orders`}</span><b class="mono v">{money(Math.max(0, p.c.owes))}</b></span>
+      <span class="r"><span class="mono m">{p.c.orders === 1 ? '1 order' : `${p.c.orders} orders`}</span><b class="mono v">{p.c.owes < 0 ? `deposit ${money(-p.c.owes)}` : money(p.c.owes)}</b></span>
     </button>
   );
 }
