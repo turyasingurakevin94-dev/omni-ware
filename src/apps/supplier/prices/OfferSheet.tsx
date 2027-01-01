@@ -1,37 +1,79 @@
-/* Offer an item: what it is, on the phone's own keyboard, then its price on the pad. */
+/*
+ * Offer an item (Kevin, 1 Jan 2027: "a really intuitive page … variable pricing, a picture, name it. Just what's
+ * necessary"; canvas board OfferItem). Three things, in the order a trader thinks: show it, name it, price it.
+ *
+ *   the photo     one tap: the phone's own choice of camera or gallery. It may be left out.
+ *   the name      on the phone's keyboard
+ *   the price     one row, and what it is for once it is typed; "+ Sizes or colours" opens the rows an answer to
+ *                 Sourcing has (src/ui/SizeRows.tsx), a price for each
+ *
+ * The photo goes as soon as it is chosen, so the offer itself is only words and is kept with no signal like any answer.
+ * One that did not go says so on itself, with Try again; the offer can go without it.
+ */
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { money } from '../../../core/money.ts';
+import { useRef, useState } from 'preact/hooks';
 import { hears, offerGo } from '../../../core/supplier/rules.ts';
-import type { Say } from '../../../core/supplier/types.ts';
-import { Foot, Pad } from '../parts/foot.tsx';
+import type { OfferSay, Say } from '../../../core/supplier/types.ts';
+import { smallPhoto } from '../../../ui/camera.ts';
+import { Icon } from '../../../ui/icons.tsx';
+import { rowsNeed, SizeRows, sizesSeen, type SizeRow } from '../../../ui/SizeRows.tsx';
+import { Round } from '../parts/bits.tsx';
+import { Foot } from '../parts/foot.tsx';
 import { NotSent } from '../parts/say.tsx';
 import { nav, type Params } from '../shell/nav.ts';
-import { day } from '../shell/store.ts';
-import { Gone, Next, OfferFields, SheetHead } from './bits.tsx';
+import { day, sendPhoto } from '../shell/store.ts';
+import { Gone } from './bits.tsx';
+import { priceSay, rowsOf, saidAs, UNITS } from './priced.ts';
 import { asIs, lastSaid, send } from './said.ts';
-import { useTyping } from './typing.ts';
+
+/** see: what is drawn. url: its link, once the shop has it. */
+interface Shot { see: string; url: string; blob: Blob | null; state: 'going' | 'kept' | 'not' }
+
+function Photo(p: { shot: Shot | null; on: (f: File) => void; again: () => void }): JSX.Element {
+  const s = p.shot, input = (
+    <input type="file" accept="image/*" aria-label={s ? 'Change the photo' : 'Add a photo'} onChange={(e) => { const el = e.currentTarget, f = el.files && el.files[0]; if (f) p.on(f); el.value = ''; }} />
+  );
+  if (!s) return <label class="ow-u-prices-photo empty"><i><Icon name="camera" size={26} stroke={2} /></i>Add a photo{input}</label>;
+  return (
+    <div class="ow-u-prices-photo">
+      <img src={s.see} alt="The photo" />
+      {s.state === 'not'
+        ? <button type="button" class="chip bad" onClick={p.again}><Icon name="warning" size={18} stroke={2.2} />Not saved · Try again</button>
+        : <label class="chip" aria-busy={s.state === 'going'}><Icon name="camera" size={18} stroke={2} />{s.state === 'going' ? 'Saving…' : 'Change'}{input}</label>}
+    </div>
+  );
+}
 
 export function OfferSheet(p: { params: Params }): JSX.Element {
-  const d = day.value, t = useTyping(false), input = useRef<HTMLInputElement>(null), first = p.params.name == null ? '' : String(p.params.name);
+  const d = day.value, first = p.params.name == null ? '' : String(p.params.name), turn = useRef(0);
   const was = first ? lastSaid('offer', (x) => x.name === first) : null, before = was && was.state === 'refused' ? was.say : null;
-  const [name, setName] = useState(first), [price, setPrice] = useState<number | null>(before ? before.price : null);
-  const [focus, setFocus] = useState<'name' | 'price'>(before ? 'price' : 'name');
-  useLayoutEffect(() => { if (!before && input.current) input.current.focus(); }, []);
+  const [name, setName] = useState(first), [rows, setRows] = useState<SizeRow[]>(() => rowsOf(before, [], null)), [active, setActive] = useState(0);
+  const [sized, setSized] = useState(!!(before && before.sizes && before.sizes.length));
+  const [shot, setShot] = useState<Shot | null>(before && before.photo ? { see: before.photo, url: before.photo, blob: null, state: 'kept' } : null);
   if (!d) return <Gone />;
-  const s: Say = { kind: 'offer', name: name.trim(), price: price || 0 }, go = offerGo(name, price), no = asIs(was, s);
-  const at = (f: 'name' | 'price') => { t.fresh(); setFocus(f); if (f === 'price' && input.current) input.current.blur(); };
+
+  const keep = async (blob: Blob, see: string) => {
+    const mine = ++turn.current, set = (x: Partial<Shot>) => { if (mine === turn.current) setShot({ see, url: '', blob, state: 'going', ...x }); };
+    set({});
+    try { set({ url: await sendPhoto(blob), state: 'kept' }); } catch (_e) { set({ state: 'not' }); }
+  };
+  const pick = async (f: File) => { const b = await smallPhoto(f); void keep(b, URL.createObjectURL(b)); };
+
+  const seen = sizesSeen(rows, UNITS).filter((x) => Number(x.price) > 0), price = priceSay(seen, []), low = seen.slice().sort((x, y) => (x.per ? x.per.price : 0) - (y.per ? y.per.price : 0))[0];
+  const s: OfferSay = { kind: 'offer', name: name.trim(), ...(price || { price: 0 }), ...(shot && shot.url ? { photo: shot.url } : {}), ...(price && low.per ? { typed: { price: low.per.said, unit: low.per.forPack ? low.per.packUnit : low.per.unit } } : {}) };
+  const ready = offerGo(name, seen.length, rowsNeed(seen), price ? saidAs(seen) : ''), go = ready.ok && shot && shot.state === 'going' ? { words: 'Saving the photo', ok: false } : ready;
+  const no = asIs(was, s as Say);
   return (
     <main>
-      <div class="su-body ow-u-prices-sheet offer">
+      <header class="su-hero ow-u-prices-top"><div class="su-hello"><Round dark icon="close" label="Close" onClick={() => nav.back()} /><div><h1 class="small">Offer an item</h1></div></div></header>
+      <div class="su-body ow-u-prices-sheet sized offer">
         {no && <NotSent said={no} />}
-        <SheetHead title="Offer an item" />
-        <OfferFields name={name} price={price ? money(price) : ''} focus={focus} input={input} onName={setName} onFocus={at} />
-        <Next who={d.team.Sourcing} end="Listed" />
+        <Photo shot={shot} on={(f) => { void pick(f); }} again={() => { if (shot && shot.blob) void keep(shot.blob, shot.see); }} />
+        <input class="ow-u-prices-name" type="text" value={name} maxLength={80} autoComplete="off" autoCapitalize="sentences" enterKeyHint="next" placeholder="What is it?" aria-label="What is it?" onInput={(e) => setName(e.currentTarget.value)} />
+        <SizeRows rows={rows} active={active} units={UNITS} worked plain={!sized} on={(r, i) => { setRows(r); setActive(i); }} />
+        {!sized && seen.length > 0 && <button type="button" class="ow-u-prices-more" onClick={() => setSized(true)}>+ Sizes or colours</button>}
       </div>
-      <Foot dock go={go} who={hears(d, s)} said={no} onSend={() => { send(s, go.words, was); nav.back(); }}>
-        {focus === 'price' && <Pad onKey={(k) => setPrice(t.press(price, k))} />}
-      </Foot>
+      <Foot dock go={go} who={hears(d, s)} said={no} onSend={() => { send(s, go.words, was); nav.back(); }} />
     </main>
   );
 }

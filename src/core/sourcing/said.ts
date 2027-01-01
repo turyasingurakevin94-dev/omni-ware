@@ -36,9 +36,9 @@ export const offerLead = (id: string): string => 'SRC-O' + id;
 
 export function offerAsk(b: SourcingBooks, x: Said): Ask {
   return {
-    id: offerLead(x.id), name: x.item, qty: null, unit: x.unit, status: 'asked', createdAt: x.at, stageAt: x.at, listedAt: null, dropped: null, productId: null, image: null,
+    id: offerLead(x.id), name: x.item, qty: null, unit: x.unit, status: 'asked', createdAt: x.at, stageAt: x.at, listedAt: null, dropped: null, productId: null, image: x.offer ? x.offer.photo : null, ...(x.offer && x.offer.sizes.length ? { sizes: x.offer.sizes } : {}),
     askers: [{ kind: 'me', by: b.me.id, name: b.me.name, initials: b.me.initials, tint: b.me.tint, client: null, customerId: null, orderId: null, qty: null, at: x.at }],
-    quotes: x.price ? [{ supplierId: x.supplierId, askedAt: null, price: x.price, unit: x.unit, packUnit: '', packQty: 0, answeredAt: x.at, no: false }] : [],
+    quotes: x.offer ? [x.offer.quote] : x.price ? [{ supplierId: x.supplierId, askedAt: null, price: x.price, unit: x.unit, packUnit: '', packQty: 0, answeredAt: x.at, no: false }] : [],
     like: [], clientWaits: null, rival: null, seen: false, hold: 'stock', idea: null, aisle: null, agentAsk: null,
   };
 }

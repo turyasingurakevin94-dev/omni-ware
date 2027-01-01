@@ -72,3 +72,7 @@ button.ow-s-today-row-name::after { content: ''; position: absolute; inset: 0; b
 .ow-s-today-fold > span:first-child { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
 .ow-s-today-fold > b { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .ow-s-today-fold > .chev { color: var(--ink-soft); }
+/* An item a supplier offers in sizes: each with its price (0220). */
+.ow-s-today-sizes { display: flex; flex-direction: column; width: 100%; }
+.ow-s-today-sizes > span { min-height: 28px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); }
+.ow-s-today-sizes b { flex: 1; min-width: 0; font-weight: 600; } .ow-s-today-sizes .mono { font-weight: 600; }

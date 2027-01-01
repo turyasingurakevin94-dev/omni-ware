@@ -30,6 +30,8 @@ export interface SupplierSource {
   day(): Promise<SupplierDay>;
   /** Say it; the day as it stands after. */
   say(s: Said): Promise<SupplierDay>;
+  /** A photo of an item they offer, kept by the shop: its link. */
+  photo(b: Blob): Promise<string>;
   subscribe(t: PushTarget): Promise<void>;
   unsubscribe(t: PushTarget): Promise<void>;
 }

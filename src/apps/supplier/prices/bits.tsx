@@ -3,17 +3,17 @@
  *
  *   <Next who={MOSES} end="Listed" />            Send → With Moses → Listed; sent: the first is ticked, his ring is solid
  *   <Went list={waits} end="Price saved" />      what is with Sourcing now, each by name, over one track
- *   <SheetHead title="Offer an item" />          the cross, the tag, the title
+ *   <SheetHead title="New price" />              the cross, the tag, the title
  *   <Fig price unit />                           8,000/kg
- *   <OfferFields … />                            Item is typed on the phone's keyboard, Price on the pad
+ *   <Offered name price unit photo sizes />      an offer, as a row: its photo, its name, what it costs
  */
-import type { JSX, Ref } from 'preact';
+import type { JSX } from 'preact';
 import { money } from '../../../core/money.ts';
+import { oneWord } from '../../../core/sourcing/packing.ts';
 import type { Waiting, Who } from '../../../core/supplier/types.ts';
-import { cx } from '../../../ui/util.tsx';
 import { Round, WasNow } from '../parts/bits.tsx';
 import { Face, itemIcon, Tile } from '../parts/glyph.tsx';
-import { NothingWaits } from '../parts/say.tsx';
+import { NothingWaits, WithWho } from '../parts/say.tsx';
 import { Chain, Steps } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
 import { perUnit } from './rules.ts';
@@ -29,14 +29,14 @@ export function Went(p: { list: Waiting[]; end: End }): JSX.Element | null {
   return (
     <>
       <div class="su-card ow-u-prices-went">
-        {p.list.map((w) => (
+        {p.list.map((w) => (w.kind === 'offer' && w.item ? <div key={w.at}><Offered name={w.item.name} price={w.price || 0} unit={w.item.unit} photo={w.photo} sizes={w.sizes} /><WithWho who={[w.with]} /></div> : (
           <div key={`${w.at}${w.item ? w.item.id : ''}`}>
-            <Tile icon={w.kind === 'offer' ? 'tag' : itemIcon(w.item)} tone="blue" size={44} />
+            <Tile icon={itemIcon(w.item)} tone="blue" size={44} />
             <span><b>{w.item ? w.item.name : ''}</b>{w.price != null && (w.was != null ? <><WasNow was={w.was} now={w.price} />{w.from && <small> from {w.from}</small>}</> : <span class="mono"><Fig price={w.price} unit={w.kind === 'item' && w.item ? w.item.unit : ''} /></span>)}</span>
           </div>
-        ))}
+        )))}
       </div>
-      <Next who={p.list[0].with} end={p.end} sent />
+      {!p.list.every((w) => w.kind === 'offer') && <Next who={p.list[0].with} end={p.end} sent />}
     </>
   );
 }
@@ -49,23 +49,13 @@ export const Gone = (): JSX.Element => <main><div class="su-body ow-u-prices-she
 
 export const Fig = (p: { price: number; unit: string }): JSX.Element => <>{money(p.price)}{perUnit(p.unit) && <small class="ow-u-prices-unit">{perUnit(p.unit)}</small>}</>;
 
-export interface OfferFieldsProps {
-  name: string;
-  price: string;
-  focus: 'name' | 'price' | '';
-  input?: Ref<HTMLInputElement>;
-  onName?: (v: string) => void;
-  onFocus: (f: 'name' | 'price') => void;
-}
-/** With no onName they are only shown (Not sent, on the tab): a tap opens the offer again. */
-export function OfferFields(p: OfferFieldsProps): JSX.Element {
-  const typing = p.onName;
+/** An item they offer: its photo (else the tag), its name, and "45,000 a roll" or "3 sizes · from 25,000". */
+export function Offered(p: { name: string; price: number; unit: string; photo?: string; sizes?: number }): JSX.Element {
+  const many = (p.sizes || 0) > 1;
   return (
     <>
-      {typing
-        ? <label class={cx('ow-u-prices-field', p.focus === 'name' && 'on')}><span>Item</span><input ref={p.input} type="text" value={p.name} maxLength={80} autoComplete="off" enterKeyHint="next" onFocus={() => p.onFocus('name')} onInput={(e) => typing(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.currentTarget.blur(); p.onFocus('price'); } }} /></label>
-        : <button type="button" class="ow-u-prices-field" onClick={() => p.onFocus('name')}><span>Item</span><b>{p.name}</b></button>}
-      <button type="button" class={cx('ow-u-prices-field', p.focus === 'price' && 'on')} aria-label={`Price ${p.price || 'nothing typed'}`} onClick={() => p.onFocus('price')}><span>Price</span><b class="mono">{p.price}{p.focus === 'price' && <i aria-hidden="true" />}</b></button>
+      {p.photo ? <img class="ow-u-prices-thumb" src={p.photo} alt="" /> : <Tile icon="tag" tone="blue" size={44} />}
+      <span><b>{p.name}</b><span class="mono">{many && <small class="ow-u-prices-unit">{`${p.sizes} sizes · from `}</small>}{money(p.price)}{!many && p.unit && <small class="ow-u-prices-unit">{` a ${oneWord(p.unit)}`}</small>}</span></span>
     </>
   );
 }

@@ -63,6 +63,24 @@ const ROOT = path.join(__dirname, '..');
   check(/Paid · Cash/.test(await row.innerText()), 'the row says how it was paid');
   await p.close();
 
+  /* Offer an item: show it, name it, price it (Kevin, 1 Jan 2027; canvas OfferItem) */
+  p = await open('offer');
+  const dock = () => p.locator('.su-foot').last().innerText().then((x) => x.replace(/\s+/g, ' '));
+  check(/Name and price/.test(await dock()) && await p.getByLabel('Add a photo').count() === 1 && await p.locator('main').last().locator('input').count() === 3 && !/Sizes or colours/.test(await text(p)), 'it opens with three things: the photo, the name, the price');
+  await p.getByLabel('Add a photo').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') }); await p.waitForTimeout(700);
+  check(await p.getByAltText('The photo').count() === 1 && await p.getByLabel('Change the photo').count() === 1, 'the photo is shown, and can be changed');
+  await p.getByLabel('What is it?').fill('Garden hose'); await p.getByLabel('Price', { exact: true }).fill('45000'); await p.waitForTimeout(200);
+  check(/Price for 1 what\?/.test(await dock()), 'a price says what it is for before it goes', await dock());
+  await p.getByLabel('The price is for one').fill('roll'); await p.waitForTimeout(200);
+  check(/Offer · 45,000 a roll/.test(await dock()), 'one price is enough', await dock());
+  await p.getByText('+ Sizes or colours').click(); await p.getByLabel('Size or colour, optional').fill('30 m');
+  await p.getByRole('button', { name: '+ Another size' }).click(); await p.getByLabel('Size or colour, optional').fill('15 m'); await p.getByLabel('Their price, optional').fill('25000'); await p.waitForTimeout(200);
+  check(/Offer · 2 sizes/.test(await dock()) && await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'or a price for each size', await dock());
+  const knob = await p.locator('.su-foot .ow-knob').last().boundingBox();
+  await p.mouse.move(knob.x + 20, knob.y + 20); await p.mouse.down(); await p.mouse.move(345, knob.y + 20, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(700);
+  check(/Garden hose 2 sizes · from 25,000/.test(await text(p)) && await p.locator('.ow-u-prices-went img').count() === 1 && /With Moses/.test(await text(p)), 'sent, it waits on Prices with its photo', await text(p));
+  await p.close();
+
   /* an item asked for: its price says its size and what it is for (0207) */
   p = await open('item');
   const top = () => p.locator('main').last().innerText().then((x) => x.replace(/\s+/g, ' '));

@@ -32,16 +32,18 @@ export async function listOffer(sb: Sb, s: Session, raw: Raw, b: SourcingBooks, 
   if (!x || !x.price) throw dataError('refused', 'Someone answered it already', 'done');
   const name = f.name.trim(), at = new Date(now).toISOString(), lead = offerAsk(b, x).id;
   if (!name) throw dataError('refused', 'Name it to list', 'noname');
-  const cand = { id: 'C' + x.supplierId, at, role: 'supplier', supplierId: x.supplierId, supplierName: b.suppliers.find((y) => y.id === x.supplierId)?.name || '', unit: x.unit, tiers: [{ minQty: 1, price: x.price }], quotedAt: new Date(x.at).toISOString() };
+  // What they said beside the name (0220): their prices in a candidate's shape, the sizes, the photo.
+  const pay: Row = raw.proposals.find((y) => String(y.id) === id)?.payload || {}, attrs: Row[] = Array.isArray(pay.attrs) ? pay.attrs : [], image = x.offer ? x.offer.photo : null;
+  const cand: Row = { unit: x.unit, tiers: [{ minQty: 1, price: x.price }], ...(pay.quote || {}), id: 'C' + x.supplierId, at, role: 'supplier', supplierId: x.supplierId, supplierName: b.suppliers.find((y) => y.id === x.supplierId)?.name || '', quotedAt: new Date(x.at).toISOString() };
   const cur = await readLead(sb, s, lead);
   if (!cur || cur.status !== 'listed') {
     const still = await ok<Row[]>(sb.from('supplier_proposals').select('id').eq('shop_id', s.shopId).eq('id', Number(id)).eq('status', 'pending'));
     if (!still || !still.length) throw dataError('refused', 'Someone answered it already', 'done');
     const same = raw.products.find((p) => String(p.name || '').trim().toLowerCase() === name.toLowerCase());
     if (same && same.type === 'variable') throw dataError('refused', `${name} is on the list in sizes: add their price there.`, 'sizes');
-    const pid = await putOnList(sb, s, raw, { pid: same ? String(same.id) : '', name, aisle: f.aisle }, [cand], now);
+    const pid = await putOnList(sb, s, raw, { pid: same ? String(same.id) : '', name, aisle: f.aisle, image, attrs }, [cand], now);
     if (!cur) {
-      await ok(sb.from('sourcing_leads').insert({ id: lead, shop_id: s.shopId, name, notes: null, status: 'asked', created_at: at, stage_entered_at: now, candidates: [],
+      await ok(sb.from('sourcing_leads').insert({ id: lead, shop_id: s.shopId, name, notes: null, status: 'asked', created_at: at, stage_entered_at: now, candidates: [], ...(image ? { image } : {}), ...(attrs.length ? { variant_attrs: attrs } : {}),
         requests: [{ at, source: 'sourcing', customerId: null, customerName: '', qty: null, note: 'Offered by the supplier', by: s.userId }] }));
     }
     const listed = asListed({}, name, pid, f, s, now);

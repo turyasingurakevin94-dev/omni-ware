@@ -12,11 +12,13 @@
 import type { JSX } from 'preact';
 import { firstWord, initials } from '../../../core/names.ts';
 import { WORD } from '../../../core/sourcing/rules.ts';
+import { oneWord } from '../../../core/sourcing/packing.ts';
 import { sameToday } from '../../../core/sourcing/said.ts';
 import type { Said, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { whenShort } from '../../../core/time.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
+import { drawable, Thumb } from '../parts/Photo.tsx';
 import { nav } from '../shell/nav.ts';
 import { discard, kept, now, tap } from '../shell/store.ts';
 import { Lead, Mono, Row, type PillDef } from './Row.tsx';
@@ -71,10 +73,12 @@ export function StillRow(p: { b: SourcingBooks; sid: string; said: Said[]; k: st
 }
 
 export function OfferRow(p: { b: SourcingBooks; x: Said; k: string }): JSX.Element {
-  const { x } = p, st = sent(x.id), who = nameOf(p.b, x.supplierId);
+  const { x } = p, st = sent(x.id), who = nameOf(p.b, x.supplierId), o = x.offer;
   return (
-    <Row k={p.k} under lead={<Lead icon="tag" />} title={x.item} label={`${who} offers ${x.item} at ${fig(x.price || 0)}`}
-      sub={<span class="mono ow-s-today-fig"><b>{fig(x.price || 0)}</b></span>}
+    <Row k={p.k} under lead={o && drawable(o.photo) ? <Thumb src={o.photo} /> : <Lead icon="tag" />} title={x.item} label={`${who} offers ${x.item} at ${fig(x.price || 0)}`}
+      sub={o && o.sizes.length
+        ? <span class="ow-s-today-sizes">{o.sizes.map((size, i) => { const q = (o.quote.sizes || [])[i]; return <span key={size}><b>{size}</b>{q && <span class="mono">{`${fig(q.price)} a ${oneWord(q.unit)}`}</span>}</span>; })}</span>
+        : <span class="mono ow-s-today-fig"><b>{fig(o && o.typed ? o.typed.price : x.price || 0)}</b>{o && o.typed && o.typed.unit && <i>{`a ${oneWord(o.typed.unit)}`}</i>}</span>}
       lines={[<AppLine text={`${firstWord(who)} offers`} />, ...foot(st)].filter((l): l is JSX.Element => !!l)}
       pills={st.waits ? [] : [
         { word: WORD.listOne, off: st.other || st.going, label: `List ${x.item}: opens the List sheet`, on: () => { st.drop(); nav.push('decide/list', { offer: x.id }); } },
