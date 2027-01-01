@@ -1,0 +1,6 @@
+/* The Store's "We need more" sheet (ShelfSheet.tsx): how many, the cash, the two buttons. */
+.ow-b-shelf-qty { display: flex; align-items: center; gap: 12px; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--line, #EFECE6); }
+.ow-b-shelf-qty > span:first-child { flex: 1; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.ow-b-shelf-sum { display: flex; align-items: baseline; justify-content: space-between; padding-top: 12px; font-size: 13px; color: var(--ink-soft); }
+.ow-b-shelf-sum > b { font-size: 18px; color: var(--ink); }
+.ow-b-shelf-foot { display: flex; flex-direction: column; gap: 10px; padding: 16px; margin-top: auto; }

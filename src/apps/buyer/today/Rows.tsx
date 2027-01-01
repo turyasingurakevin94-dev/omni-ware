@@ -11,6 +11,8 @@
  * the refused reason and Try again). A write kept on the phone (no signal) is not an error:
  * the offline band says it waits to send.
  */
+import { askWords, openShelfAsk } from './ShelfSheet.tsx';
+import type { ShelfAsk } from '../../../core/buyer/types.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
@@ -180,6 +182,21 @@ export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element 
       </div>
       {seller && <div class="ow-b-today-sees"><Icon name="bell" size={14} stroke={2} />{`${firstName(seller)} sees: `}<b class="ow-b-today-nf-w">Needs a supplier</b></div>}
     </>
+  );
+}
+
+/** Needs you: the Store asks for more of an item (W21a). One tap opens the answer: Buy · next trip, or Not now. */
+export function ShelfAskRow(p: { a: ShelfAsk }): JSX.Element {
+  const a = p.a;
+  return (
+    <div class="ow-b-today-row nf">
+      <IconTile tone="warn" icon="rack" />
+      <div class="ow-b-today-row-t">
+        <span class="ow-b-today-row-name">{a.name}</span>
+        <span class="mono ow-b-today-row-at">{`${askWords(a)} · about ${a.qty} ${unitsOf(a.qty, a.unit)}`}</span>
+      </div>
+      <button type="button" class="ow-b-today-pill" aria-label={`${a.name}: the Store needs more. Answer`} onClick={() => openShelfAsk(a.id)}>Buy ›</button>
+    </div>
   );
 }
 

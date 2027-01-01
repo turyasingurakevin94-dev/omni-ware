@@ -9,6 +9,7 @@
  * score, restock: not designed). restock_buys is read for one rule only: a
  * carton waiting on the Manager's OK stays off the trip (buyer.html:1223).
  */
+import { shelfQuoteRow } from './shelf.ts';
 import { dataError } from '../../datasource.ts';
 import type { Session } from '../../types.ts';
 import { isNetwork, type Row, type Sb } from '../../supabase/client.ts';
@@ -34,11 +35,17 @@ function phonesOf(shopId: string): Record<string, string> {
   try { const v = JSON.parse(localStorage.getItem('ow-buyer-phones:' + shopId) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (_e) { return {}; }
 }
 
+/** The orders, and the shelf's own (shelf.ts) when something is to buy for it. */
+function withShelf(quotes: Row[], restock: Row[], products: Row[]): Row[] {
+  const q = shelfQuoteRow(restock, products);
+  return q ? [...quotes, q] : quotes;
+}
+
 /** buyer.html:807 loadAll, less what no designed page reads. */
 export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
   const id = s.shopId;
   try {
-    const [suppliers, products, prices, quotes, trips, staff, agents, handoffs, restock, membersR, cancelR, inApp, questions] = await Promise.all([
+    const [suppliers, products, prices, quotes, trips, staff, agents, handoffs, restock, membersR, cancelR, inApp, questions, storeAsks] = await Promise.all([
       selectAll(sb, id, 'suppliers'), selectAll(sb, id, 'products'), selectAll(sb, id, 'prices'), selectAll(sb, id, 'saved_quotes'),
       // buyer.html reads these as empty when the table is missing (.catch(() => [])).
       quiet(selectAll(sb, id, 'collection_trips')), quiet(selectAll(sb, id, 'staff')), quiet(selectAll(sb, id, 'agents')),
@@ -51,9 +58,11 @@ export async function readRaw(sb: Sb, s: Session, now: number): Promise<Raw> {
       // The supplier app (0199): who takes our asks there, and what they say is not right. None before it.
       Promise.resolve().then(() => sb.rpc('suppliers_in_app', { p_shop_id: id })).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data : []), () => []),
       Promise.resolve().then(() => sb.from('supplier_questions').select('id, supplier_id, about, ref, why, at').eq('shop_id', id).eq('task', 'supplier.confirm').eq('status', 'open').order('id')).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data : []), () => []),
+      // The Store's "We need more" still open (0157, W21a). None before it.
+      Promise.resolve().then(() => sb.from('store_asks').select('id, ref, payload, asked_by_name, status, created_at').eq('shop_id', id).eq('kind', 'restock').eq('status', 'sent').order('created_at')).then((r: Row) => (r && !r.error && Array.isArray(r.data) ? r.data : []), () => []),
     ]);
     const asks = cancelR as Row[];
-    return { session: s, cancelAsked: asks.filter((x) => x.status === 'sent').map((x) => Number(x.quote_id)), cancelAnswers: asks.filter((x) => x.status !== 'sent'), members: membersR, staff, agents, suppliers, products, prices, quotes, trips, handoffs, restock, inApp, questions, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
+    return { session: s, cancelAsked: asks.filter((x) => x.status === 'sent').map((x) => Number(x.quote_id)), cancelAnswers: asks.filter((x) => x.status !== 'sent'), members: membersR, staff, agents, suppliers, products, prices, quotes: withShelf(quotes, restock, products), trips, handoffs, restock, inApp, questions, storeAsks, phones: phonesOf(id), keep: loadKeep(s.userId, id), now };
   } catch (e) { return readFail(e); }
 }
 

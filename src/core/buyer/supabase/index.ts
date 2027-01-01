@@ -96,6 +96,8 @@ export function buyerSupabase(): BuyerSource {
     otherSupplier: (id, key, sid, cost) => write((c, s, r, now) => W.otherSupplier(c, s, r, id, key, sid, cost, now)),
     putBack: (id, key) => write((c, s, r, now) => W.putBack(c, s, r, id, key, now)),
     clientWaits: (id, key) => write((c, s, r, now) => W.clientWaits(c, s, r, id, key, now)),
+    shelfBuy: (id, qty) => write((c, s, r) => W.shelfBuy(c, s, r, id, qty)),
+    shelfNo: (id) => write((c, s) => W.shelfNo(c, s, id)),
     removeLine: (id, key, reason) => write((c, s, r, now) => W.removeLine(c, s, r, id, key, reason, now)),
     switchItem: (id, key, to) => write((c, s, r, now) => W.switchItem(c, s, r, id, key, to, now)),
 

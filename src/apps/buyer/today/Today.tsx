@@ -26,7 +26,7 @@ import { nav } from '../shell/nav.ts';
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { AllClear, NextTrip, WaitingOn, RunningTrip } from './Cards.tsx';
 import { Head } from './Head.tsx';
-import { AskRow, Chip, DiffersRow, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees } from './Rows.tsx';
+import { AskRow, Chip, DiffersRow, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees, ShelfAskRow } from './Rows.tsx';
 import { PriceRow, QuestionRow, ShortRow } from './Said.tsx';
 import { calm, sellersOf, tripReady, waitingOn, tripRunning } from './rules.ts';
 import { MoveTiles } from './Tiles.tsx';
@@ -109,6 +109,7 @@ export function Today(): JSX.Element {
                 {nf.map((r) => <NotFoundRow key={`${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {needs.map((r) => <NeedsSupplierRow key={`ns-${r.order.id}-${r.line.key}`} b={b} r={r} />)}
                 {asks.map((g) => <AskRow key={g.supplier.id} b={b} g={g} />)}
+                {(b.shelfAsks || []).map((a) => <ShelfAskRow key={`sh-${a.id}`} a={a} />)}
               </>
             ) : !ready && !tripRunning(b) && (
               <>

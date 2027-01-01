@@ -9,6 +9,7 @@
  * "Done here" and what was paid stay on the phone until the hand-in, as in
  * buyer.html (keep.ts); the hand-in writes them to collection_trips.pay (0151).
  */
+import { phoneOrderId, RESTOCK } from './shelf.ts';
 import { dataError } from '../../datasource.ts';
 import type { Session, UGX } from '../../types.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
@@ -90,6 +91,8 @@ async function dropStop(sb: Sb, s: Session, x: Row, note: string, keep: Row | nu
     await ok(sb.from('collection_trips').update({ cash_given: (Number(k.cash_given) || 0) + cash }).eq('shop_id', s.shopId).eq('id', k.id));
   }
   await ok(sb.from('collection_trips').update({ voided: true, note, ...(keep && cash != null ? { cash_given: 0 } : {}) }).eq('shop_id', s.shopId).eq('id', x.id));
+  // Its shelf buys wait for the next trip (W17a).
+  await ok(sb.from('restock_buys').update({ status: 'planned', trip_id: null }).eq('shop_id', s.shopId).eq('trip_id', x.id).eq('status', 'on_trip').is('for_line', null));
   setStopPay(s.userId, String(x.id), null);
 }
 
@@ -156,6 +159,10 @@ async function startRound(sb: Sb, s: Session, raw: Raw, now: number): Promise<Ro
       if (l.carton && l.carton.state === 'ok' && l.carton.askId) {
         await ok(sb.from('restock_buys').update({ status: 'on_trip', trip_id: rows[i].id }).eq('shop_id', s.shopId).eq('id', l.carton.askId).eq('status', 'planned'));
       }
+      // A shelf buy rides as its own line (shelf.ts): its row goes on this trip, as the books expect (W21).
+      if (l.q.id === RESTOCK) {
+        await ok(sb.from('restock_buys').update({ status: 'on_trip', trip_id: rows[i].id }).eq('shop_id', s.shopId).eq('id', l.it.lineId).eq('status', 'planned'));
+      }
     }
   }
   // The cash belongs to this round from now on (0151).
@@ -186,7 +193,7 @@ export async function stopDone(sb: Sb, s: Session, raw: Raw, sid: string, counts
   const row = await readRow(sb, s, 'collection_trips', x.id);
   if (!row || row.voided || row.status !== 'collecting') throw dataError('refused', 'That stop has already changed');
   const lines: Row[] = (Array.isArray(row.lines) ? row.lines : []).map((l: Row) => {
-    const c = counts.find((k) => String(k.orderId) === String(l.orderId) && String(k.key) === String(l.lineId));
+    const c = counts.find((k) => k.orderId === phoneOrderId(l.orderId) && String(k.key) === String(l.lineId));
     if (!c || !(Number(c.got) >= 0)) return { ...l };
     return { ...l, gotQty: Number(c.got), gotPrice: l.expectedPrice == null ? null : Number(l.expectedPrice) };
   });

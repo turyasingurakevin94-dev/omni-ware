@@ -34,6 +34,32 @@ const FLOWS = {
     await shot(p, 'E-8-1-count-can-be-sent');
     await s.ctx.close();
   },
+  /* F1-1: the Store's "We need more" is a row on the Buyer's Today; Buy puts it on the next trip as the shelf's line. */
+  async 'F1-1 shelf buy'(br, base, check) {
+    const ctx = await br.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.route((u) => !u.href.startsWith(base), (r) => r.fulfill({ status: 204, body: '' }));
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+    const text = async () => (await p.locator('body').innerText()).replace(/\n+/g, ' | ');
+    await p.goto(`${base}/buyer.html?demo&state=empty&shelf=1`, { waitUntil: 'load' }); await p.waitForTimeout(2200);
+    let s = await text();
+    check(/Needs you \| 1 job/.test(s) && /Ridge cap 3 m \| Musa: we’re out · about 20 pcs \| Buy ›/.test(s), `the ask is a row on Today, not "Nothing waits on you" (${s.slice(120, 330)})`);
+    await p.getByText('Buy ›').first().click(); await p.waitForTimeout(800);
+    s = await text();
+    check(/Namanve Sheets/.test(s) && /Cash on the trip \| 480,000/.test(s) && /Buy 20 · next trip/.test(s) && /Not now/.test(s), 'the sheet: the cheapest supplier, how many, the cash, Buy or Not now');
+    await shot(p, 'F1-1-the-ask-sheet');
+    await p.getByRole('button', { name: /^More / }).first().click(); await p.waitForTimeout(200);
+    check(/Buy 21 · next trip/.test(await text()) && /504,000/.test(await text()), 'one more: Buy 21, 504,000');
+    await p.getByRole('button', { name: /^Fewer / }).first().click();
+    await p.getByText(/^Buy 20/).click(); await p.waitForTimeout(1500);
+    s = await text();
+    check(/Musa is told/.test(s) && /Trip · 1 stop/.test(s) && /480,000/.test(s) && !/Buy ›/.test(s), 'bought: Musa is told, the ask is gone, the next trip has the stop');
+    await p.getByText(/Trip ·/).first().click(); await p.waitForTimeout(1000);
+    s = await text();
+    check(/Namanve Sheets \| 1 line \| Shelf \| 480,000/.test(s), `the plan names the line "Shelf" where an order number is (${s.slice(60, 200)})`);
+    check(errs.length === 0, `no page errors (${errs.slice(0, 2).join(' | ')})`);
+    await shot(p, 'F1-1-on-the-trip-plan');
+    await ctx.close();
+  },
   /* X-5: "UGX" comes before the big figure in Buyer and Manager, as in the Agent app and the other apps. */
   async 'X-5 UGX first'(br, base, check) {
     for (const [app, cls] of [['buyer', '.ow-b-today-fig'], ['manager', '.mg-today-fig']]) {

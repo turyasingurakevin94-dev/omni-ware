@@ -157,10 +157,10 @@ export function toExplain(b: BuyerBooks): NonNullable<BuyerBooks['differs']> {
   return t ? checkDiffers(t).filter((s) => checkStep(s.check) === 'differs').map((stop) => ({ stop, backAt: t.handedInAt })) : [];
 }
 
-/** Needs you: one job per row Today draws — each count to explain, each supplier to ask, each line with no supplier, each Not found line, each new price, each Not right. */
+/** Needs you: one job per row Today draws — each count to explain, each supplier to ask, each line with no supplier, each Not found line, each new price, each Not right, each ask from the Store for more. */
 export function jobs(b: BuyerBooks, now: Ms): number {
   const refs = lineRefs(b);
-  return toExplain(b).length + askGroups(b, now).length + priceJobs(b).length + (b.questions || []).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
+  return toExplain(b).length + askGroups(b, now).length + priceJobs(b).length + (b.questions || []).length + (b.shelfAsks || []).length + refs.filter((r) => r.state === 'nosupplier' || r.state === 'notfound').length;
 }
 
 /**

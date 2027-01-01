@@ -152,6 +152,15 @@ export interface ReadyItem { have: number; asked: number; lines: StopLine[] }
 /** One line of a pickup a supplier says is not right: what the Buyer typed, and the most it can be. */
 export interface TookLine { orderId: number; key: string; name: string; unit: string; got: number; qty: number }
 
+/**
+ * The Store asks for more of an item (W21a): how many they guess, how soon, and the cheapest supplier on the list
+ * for that many (none when nobody lists it: Sourcing's, the ask can only wait or be turned down).
+ */
+export interface ShelfAsk {
+  id: string; productId: string; variantIdx: number | null; name: string; qty: number; unit: string; out: boolean;
+  by: string; at: Ms; best: { supplierId: string; each: UGX } | null;
+}
+
 /** "Not right" from a supplier (supplier_questions, task supplier.confirm), waiting for the Buyer. */
 export interface Question {
   id: number;
@@ -233,6 +242,8 @@ export interface BuyerBooks {
   differs?: { stop: Stop & { check: StopCheck }; backAt: Ms | null }[];
   /** What suppliers say is not right, oldest first. */
   questions?: Question[];
+  /** The Store's "We need more" asks still open, oldest first (store_asks kind restock; shelf.ts). */
+  shelfAsks?: ShelfAsk[];
   /** When this copy was read. */
   savedAt: Ms;
 }

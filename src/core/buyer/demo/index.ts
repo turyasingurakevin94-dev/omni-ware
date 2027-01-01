@@ -13,7 +13,7 @@ import type { Session, UGX } from '../../types.ts';
 import { readyForBuying, tripPlan, withStopDone } from '../rules.ts';
 import type { BuyerSource, PriceAnswer, StopCount } from '../source.ts';
 import type { AskWay, BLine, BOrder, BuyerBooks, Confirm } from '../types.ts';
-import { seed, type BuyerDemoState, type CartonDemo, type ShutDemo } from './seed.ts';
+import { seed, SUP, type BuyerDemoState, type CartonDemo, type ShutDemo } from './seed.ts';
 
 const WRITE_MS = 250;
 const copy = <T>(x: T): T => structuredClone(x);
@@ -23,11 +23,11 @@ export interface BuyerDemo extends BuyerSource {
   readonly shop: BuyerBooks;
 }
 
-export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo; shut: ShutDemo; app: boolean } {
+export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo; shut: ShutDemo; app: boolean; shelf: boolean } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
   return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' || s === 'noprice' || s === 'answers' || s === 'notright' ? s : null,
-    shut: q.get('shut') === 'counted' || q.get('shut') === 'money' ? q.get('shut') as ShutDemo : null, offline: q.get('offline') === '1', app: q.get('app') === '1',
+    shut: q.get('shut') === 'counted' || q.get('shut') === 'money' ? q.get('shut') as ShutDemo : null, offline: q.get('offline') === '1', app: q.get('app') === '1', shelf: q.get('shelf') === '1',
     carton: q.get('carton') === 'waiting' || q.get('carton') === 'ok' || q.get('carton') === 'no' ? q.get('carton') as CartonDemo : null };
 }
 
@@ -35,6 +35,11 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
   const f = readState(search);
   const { books: b, now } = seed(f.state, f.carton, f.shut);
   if (f.app) b.suppliers.forEach((s) => { s.inApp = true; });
+  // &shelf=1: the Store asks for more Ridge caps (W21a), so the ask and its answer can be seen.
+  if (f.shelf) {
+    const musa = b.team.find((m) => m.role === 'store');
+    b.shelfAsks = [{ id: 'ask-ridge', productId: 'ridge', variantIdx: null, name: 'Ridge cap 3 m', qty: 20, unit: 'pcs', out: true, by: musa ? musa.name : 'Musa', at: now - 20 * 60000, best: { supplierId: SUP.namanve, each: 24000 } }];
+  }
   const session: Session = { userId: b.me.id, shopId: 'shop-mukasa', shopName: 'Mukasa Hardware', role: 'buyer', name: b.me.name };
   const clock = () => now;
   /** Lines given their size's first price (No price yet), for the Undo. */
@@ -120,6 +125,18 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
       l.clientWaits = { at: clock(), via: 'sourcing' }; l.supplierId = null;
     }),
     removeLine: (id, key, reason) => later(() => { lineOf(order(id), key).removed = { at: clock(), reason }; settle(); }),
+    // W21a: the shelf's own order (id 0, "Shelf") gains a line, found at the list's price; the ask is answered.
+    shelfBuy: (askId, qty) => later(() => {
+      const a = (b.shelfAsks || []).find((x) => x.id === askId);
+      if (!a || !a.best) throw dataError('refused', 'That ask has been answered');
+      let o = b.orders.find((x) => x.id === 0);
+      if (!o) { o = { id: 0, client: 'Shelf', customerId: null, sellerId: '', status: 'awaiting_goods', placedAt: clock(), lines: [], confirms: {} }; b.orders.push(o); }
+      o.lines.push({ idx: o.lines.length, key: 'shelf-' + askId, name: a.name, productId: a.productId, variantIdx: a.variantIdx, qty, unit: a.unit, cost: a.best.each, sell: 0,
+        supplierId: a.best.supplierId, priceWas: null, repricedAt: null, ruthDecides: false, clientWaits: null, removed: null, switchedFrom: null, got: null });
+      o.confirms[a.best.supplierId] = { state: 'found', askedAt: clock(), answeredAt: clock(), how: null };
+      b.shelfAsks = (b.shelfAsks || []).filter((x) => x.id !== askId);
+    }),
+    shelfNo: (askId) => later(() => { b.shelfAsks = (b.shelfAsks || []).filter((x) => x.id !== askId); }),
     switchItem: (id, key, to) => later(() => {
       const l = lineOf(order(id), key);
       l.switchedFrom = l.name; l.name = to.name; l.productId = to.productId; l.supplierId = to.supplierId; l.cost = to.cost;

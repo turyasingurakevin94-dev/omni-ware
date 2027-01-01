@@ -4,6 +4,7 @@
  * a second price of the same item on the trip is id@price (ow_sup_trip_lines); an item with no product is 'x' and a
  * hash of its name, matched here only when the stop has one such item.
  */
+import { phoneOrderId } from './shelf.ts';
 import type { Row } from '../../supabase/client.ts';
 import type { ReadyItem, Stop } from '../types.ts';
 
@@ -19,7 +20,7 @@ export function readyOf(t: Row): NonNullable<Stop['ready']> | null {
     const id = pid ? (vi === '' ? pid : `${pid}::${vi}`) : `x ${text(l.productName)}`;
     const k = `${id}@${ep}`, g = by.get(k) || { id, ep, item: { have: 0, asked: 0, lines: [] } };
     g.item.asked += Number(l.qty) || 0;
-    if (l.orderId !== 'restock' && isFinite(Number(l.orderId))) g.item.lines.push({ orderId: Number(l.orderId), key: text(l.lineId) });
+    if (phoneOrderId(l.orderId) != null) g.item.lines.push({ orderId: phoneOrderId(l.orderId) as number, key: text(l.lineId) });
     by.set(k, g);
   });
   const loose = said.filter((r) => /^x[0-9a-f]{10}(@\d+)?$/.test(text(r.itemId))), bare = [...by.values()].filter((g) => g.id.startsWith('x '));
