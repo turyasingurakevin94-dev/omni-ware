@@ -162,7 +162,7 @@ server also writes. Answered, the page says who is coming; "It is ready" can be 
 
 **Today is only what is happening now** (Kevin, 1 Jan 2027). "Needs you" (an order, a pickup to say ready, prices to check), then
 "On the way". Sold today is one line in the navy top; `today/sold` has a row per item (`soldToday`), each opening to its sales.
-Offers and new prices wait on Prices only, a question on its own page. "Asked again" means the same goods or fewer (0227); new
+Offers and new prices wait on Prices only, a question on its own page. "Asked again" means the same goods or fewer (0228); new
 items are a "New order".
 
 ## 6. On the phone
