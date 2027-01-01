@@ -4,6 +4,7 @@
  * Plain mutations of the day; index.ts wraps each in the wait, the offline and the
  * &fail=… rules. A refusal is the server's words and code, as the real books give it.
  */
+import { STAYED } from '../door.ts';
 import { dataError } from '../../datasource.ts';
 import type { CheckInLine, CloseYard, CountSend, DoorProof, Extra, Loss, PassYard, PickAnswer, Restock, ReturnAsk, CarrierPick } from '../source.ts';
 import type { Carrier, StoreAsk, YardBooks, YardOrder, YardPerson } from '../types.ts';
@@ -98,6 +99,7 @@ export function demoWrites(b: () => YardBooks, now: () => number) {
       if (!p.photo && p.kind === 'none') { o.deliveredPhotoKind = 'none'; o.deliveredNote = String(p.note || '').slice(0, 200); }
       o.comingBack = null;
       move(o, 'completed');
+      if (p.stays && p.stays.length) b().returns.unshift({ id: id('ret'), orderId: oid, lines: p.stays, reason: STAYED, note: '', by: me().userId, byName: me().name, status: 'sent', decidedAt: null, createdAt: now(), gateAt: null });
     },
     cantDeliver(oid: number, why: string) {
       const o = order(oid);

@@ -48,7 +48,7 @@ async function packLoadDeliver(open) {
   const b = await open('&at=1315');
   await b.tap({ sel: "[aria-label*='to load' i]" });
   s = await b.text();
-  b.check(/→ Ntinda/.test(s) && /Kato Construction/.test(s), 'load: To load has → Ntinda with Kato Construction', s.slice(-900));
+  b.check(/To Ntinda/.test(s) && /Kato Construction/.test(s), 'load: To load has To Ntinda with Kato Construction', s.slice(-900));
   b.check(await b.p.locator('button.ou-chip.on:has-text("Ssali")').count() === 1, 'load: our driver Ssali is chosen');
   await b.tap({ text: 'Kato Construction' });
   s = await b.text();
@@ -84,6 +84,23 @@ async function packLoadDeliver(open) {
   await c.p.waitForTimeout(700);
   const o3 = await order(c, 552);
   c.check(o3.status === 'completed' && o3.deliveredAt && o3.deliveredPhoto, 'deliver: the demo has #0552 delivered with its photo', JSON.stringify({ st: o3.status, at: o3.deliveredAt, ph: !!o3.deliveredPhoto }));
+
+  // They take less (OU29, LINEUP E-3): the line tapped opens its count; what stays is a return Ruth answers.
+  const e = await open('&at=1405');
+  await e.tap({ sel: "[aria-label*='on the road' i]" });
+  await e.tap({ label: 'Delivered: Kato Construction, #0552' });
+  await e.p.locator('.dr-line').first().click();
+  await e.p.locator('.dr-count button[aria-label^="Fewer"]').click();
+  s = await e.text();
+  e.check(/What comes off/i.test(s) && /1 \S+ stays on the truck/.test(s) && /Ruth takes it off the bill/.test(s), 'they take less: 1 stays on the truck · Ruth takes it off the bill (OU29)', s.slice(0, 600));
+  await e.tap({ label: 'Take the photo: marks #0552 delivered' });
+  await e.wait('WHAT HAPPENS NEXT');
+  s = await e.text();
+  e.check(/back on the truck\s*Ruth takes it off the bill/.test(s), 'they take less: the end screen says what comes back and who answers', s.slice(0, 700));
+  await e.tap('Back to Today');
+  await e.p.waitForTimeout(900);
+  const o4 = await order(e, 552), rets = await e.p.evaluate(() => window.__storeDemo.day.returns.filter((r) => r.orderId === 552).map((r) => [r.status, r.reason, r.lines.length, r.lines[0].qty]));
+  e.check(o4.status === 'completed' && JSON.stringify(rets) === '[["sent","Not taken",1,1]]', 'they take less: delivered, and one return of 1 waits', JSON.stringify({ st: o4.status, rets }));
 }
 
 /** 2. #0556 they collect: pack 2 lines → Ready to collect (PK07) → the gate's slide (OU10 → OU12); the agent's code; Not paid yet held. */

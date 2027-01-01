@@ -20,8 +20,6 @@ import { FaceBadge, PushCard, Section, TopNotice, savedLine } from './parts.tsx'
 import { ToPackEmpty } from './ToPackEmpty.tsx';
 import { CHIPS, chipPicked, moved, sheetOf, type Chip, type Row, type Sheet } from './sheet-data.ts';
 
-const MARK: Record<string, string> = { done: '#0F6B43', short: '#95530C', now: '#F5B26B', open: '#F5B26B', dropped: '#8E2A22' };
-
 const open = (o: YardOrder) => nav.push('pack/order', { id: o.id });
 
 function Sub(p: { r: Row }): JSX.Element {
@@ -60,8 +58,7 @@ export function PackRow(p: { r: Row; first?: boolean }): JSX.Element {
         <Sub r={r} />
         {r.kind === 'mine' && (
           <span class="pk-row-m">
-            <span aria-hidden="true" class="pk-mini">{r.marks.map((m, i) => <span key={i} style={{ background: MARK[m] }} />)}</span>
-            <span class="pk-row-ms"><b class="mono">{r.done}</b>{' packed · '}<Icon name={r.pickup ? 'store' : 'truck'} size={12} stroke={2.2} />{r.to}</span>
+            <span class="pk-row-ms"><b class="mono">{r.done}</b>{' packed'}</span>
           </span>
         )}
       </span>

@@ -21,6 +21,12 @@ export function nameAmong(name: string, all: string[]): string {
 }
 
 /** "Ruth Nakato" → "Ruth". */
+/** What to call someone among these people: the first name, or the whole name when two share it ("Kevin" and "Kevin", LINEUP St-38). */
+export function callName(name: string, among: { name: string }[]): string {
+  const w = firstWord(name);
+  return among.some((x) => x.name !== name && firstWord(x.name) === w) ? name : w;
+}
+
 export function firstWord(name: string): string {
   const n = String(name || '').trim();
   // A role standing in for a name ("The store", "The manager") is kept whole: never "The packs it" (SAL-6).

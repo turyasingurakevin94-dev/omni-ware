@@ -6,13 +6,13 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
+import { firstWord, orderNo } from '../../../core/names.ts';
 import { bayCount, bayMap, freeBays } from '../../../core/store/bays.ts';
 import { customerFace, personFace, whoIs } from '../../../core/store/faces.ts';
-import { aisleOf, canUnpack, dropped, packLines, progress, whereOf } from '../../../core/store/pack.ts';
+import { aisleOf, canUnpack, packLines, progress, whereOf } from '../../../core/store/pack.ts';
 import type { YardOrder } from '../../../core/store/types.ts';
 import { isMine, moneyHeld } from '../../../core/store/yard.ts';
-import { clock, howLong } from '../../../core/time.ts';
+import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { Track } from '../../../ui/Track.tsx';
@@ -66,7 +66,7 @@ interface Back { face?: JSX.Element; icon?: JSX.Element; tone: 'mint' | 'amber' 
 function GoesBack(p: { rows: Back[] }): JSX.Element {
   return (
     <div class="mo-card mo-back">
-      <span class="mo-eye">What goes back</span>
+      <span class="mo-eye">What happens next</span>
       {p.rows.map((r, i) => {
         const inner = (
           <>
@@ -85,7 +85,7 @@ function GoesBack(p: { rows: Back[] }): JSX.Element {
 export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onUndo: () => void; onBay: (n: number) => void }): JSX.Element {
   const b = books.value, left = useLeft();
   if (!b) return <></>;
-  const o = p.o, c = customerFace(o, b), w = whereOf(o, b), pickup = w.pickup, pr = progress(o);
+  const o = p.o, c = customerFace(o, b), w = whereOf(o, b), pickup = w.pickup;
   const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const agent = o.originAgentId ? b.agents.find((a) => a.id === o.originAgentId) : null;
   const at = clock(o.pickingDoneAt ?? now.value), notPaid = moneyHeld(o), driver = whoIs(b, o.runDriver);
@@ -105,13 +105,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
     rows.push({ icon: <Icon name="layers" size={18} stroke={2} />, tone: 'glass', title: `To load → ${w.to.split(/[ ,]/)[0]}${w.when ? ' · ' + w.when : ''}`,
       sub: `${driver ? firstWord(driver.name) + ' · ' : ''}${notPaid ? 'leaves when paid' : 'goes on the next run'}`, on: () => nav.replace('out/load') });
   }
-  const ls = packLines(o), one = ls.length === 1 ? ls[0] : null, drops = dropped(o).length;
-  const took = o.workerAcceptedAt != null && o.pickingDoneAt != null ? o.pickingDoneAt - o.workerAcceptedAt : o.workerAcceptedAt != null ? now.value - o.workerAcceptedAt : null;
-  const tiles: [string, string, string][] = [
-    one ? [String(one.pickedQty ?? one.qty), `${unitsOf(one.pickedQty ?? one.qty, one.unit)} packed`, ''] : [took != null ? howLong(0, took).replace(/^(\d+) (\S+)$/, '$1$2') : '—', 'to pack', ''],
-    [`${pr.done}/${pr.of}`, 'lines done', 'mint'],
-    drops ? [String(drops), 'dropped', 'rose'] : [String(pr.short), 'short', ''],
-  ];
+  const ls = packLines(o);
   // The next job ready now (core/store/jobs.ts, Today's list), not this order.
   const next = readyJobs(yardJobs(b, me.value, now.value)).find((j) => j.orderId !== o.id && j.kind !== 'close');
   const nextO = next && next.orderId != null ? b.orders.find((x) => x.id === next.orderId) : null;
@@ -138,7 +132,6 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
         </div>
         <Bays o={o} bay={p.bay} pickup={pickup} onBay={p.onBay} />
         <GoesBack rows={rows} />
-        <div class="mo-figs">{tiles.map(([v, k, tone]) => <span key={k}><b class={cx('mono', tone && 't-' + tone)}>{v}</b><span>{k}</span></span>)}</div>
         <div class="mo-end">
           {next && (
             <Tap on={() => { nav.home(); nav.push(next.route, next.params); }} class="mo-next">
@@ -158,7 +151,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
 export function Unpacked(p: { o: YardOrder; bay: number | null; onAgain: () => void }): JSX.Element {
   const b = books.value;
   if (!b) return <></>;
-  const o = p.o, t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ls = packLines(o), pr = progress(o);
+  const o = p.o, t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ls = packLines(o);
   const log = o.stageLog, when = (s: string) => { const x = log.find((e) => e.status === s); return x ? clock(x.at) : undefined; };
   const bought = o.lines.some((l) => l.supplierId && l.supplierId !== '__stock__');
   const times = { checking: clock(o.createdAt ?? o.savedAt ?? now.value), buying: when('awaiting_goods') };
@@ -177,7 +170,7 @@ export function Unpacked(p: { o: YardOrder; bay: number | null; onAgain: () => v
         <span class="pk-ft-b info"><Icon name="orders" size={18} stroke={2} /><span>For you · to pack</span></span>
       </div>
       <div class="pk-card pk-list">
-        <div class="pk-list-h"><span>Your ticks stay</span><span class="pk-list-p"><span aria-hidden="true">{ls.map((l) => <i key={l.idx} class={l.pickStatus ? 'on' : ''} />)}</span><b class="mono">{`${pr.done} of ${pr.of}`}</b></span></div>
+        <div class="pk-list-h"><span>Your ticks stay</span><span class="pk-list-p"><b class="mono">{`${progress(o).done} of ${progress(o).of}`}</b></span></div>
         {ls.map((l) => {
           const a = aisleOf(b, l), k = AISLE[aisleKey(a ? a.name : l.name)];
           return (

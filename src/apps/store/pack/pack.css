@@ -33,11 +33,9 @@
 .pk-row-t.gap { margin-left: 4px; }
 .pk-row-t > b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-row-t.soft > b { color: var(--ink-soft); }
-.pk-row-s { font-size: 11px; color: var(--ink-faint); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.pk-row-s { font-size: 11px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-notpaid { font-family: Figtree, sans-serif; font-weight: 700; color: var(--warn-ink); }
 .pk-row-m { display: flex; align-items: center; gap: 6px; }
-.pk-mini { display: flex; gap: 3px; }
-.pk-mini > span { width: 14px; height: 6px; border-radius: 999px; }
 .pk-row-ms { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 .pk-row-ms b { font-size: 11px; font-weight: 600; color: var(--good); }
 .pk-row-w { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 4px; }

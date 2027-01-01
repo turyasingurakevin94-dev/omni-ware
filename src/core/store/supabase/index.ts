@@ -8,6 +8,7 @@
  * it, and an order write sends what the phone saw of that order (p_expect).
  * W7 (put back) is stamped on the order (0183 payload.putBack), so every phone sees it.
  */
+import { STAYED } from '../door.ts';
 import { dataError, isDataError } from '../../datasource.ts';
 import { client, signOutHere, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
@@ -106,7 +107,11 @@ export function storeSupabase(): StoreSource {
     putBack: w((id: number) => O().putBack(id)),
     load: w((ids, c) => O().load(ids, c)),
     handOver: w((id, name, agent) => O().handOver(id, name, agent)),
-    deliver: w((id, proof) => O().deliver(id, proof)),
+    deliver: w(async (id, proof) => {
+      await O().deliver(id, proof);
+      // Sent again after a lost answer: delivered already, and the return is the one that waits (0230).
+      if (proof.stays && proof.stays.length) await Y().returnAsk({ orderId: id, lines: proof.stays, reason: STAYED, note: '', photo: null });
+    }),
     cantDeliver: w((id, why) => O().cantDeliver(id, why)),
     cameBack: w((id: number) => O().cameBack(id)),
     askLetGo: w((id, c) => O().askLetGo(id, c)),

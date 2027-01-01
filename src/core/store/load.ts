@@ -90,7 +90,7 @@ export function directions(b: YardBooks, side: YardSide | null, me: string | nul
     const drops = ds.slice().sort((x, y) => (y.km ?? 0) - (x.km ?? 0));
     const far = drops[0], key = far.place.toLowerCase(), named = names[key];
     const leaves = drops.map((d) => d.o.leavesAt ?? null).filter((x): x is Ms => x != null).sort((x, y) => x - y)[0] ?? null;
-    return { key, name: named ? `→ ${named}` : `→ ${far.place} way`, named: !!named, compass: far.sector != null ? COMPASS[far.sector] : null, sector: far.sector, drops, leavesAt: leaves };
+    return { key, name: `To ${named || far.place}`, named: !!named, compass: far.sector != null ? COMPASS[far.sector] : null, sector: far.sector, drops, leavesAt: leaves };
   }).sort((x, y) => (x.drops[0].km ?? 99) - (y.drops[0].km ?? 99));
 }
 

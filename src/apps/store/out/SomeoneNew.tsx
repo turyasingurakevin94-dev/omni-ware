@@ -55,7 +55,7 @@ function SomeoneNewSheet(p: { d: Direction; b: YardBooks; onBack: () => void; on
       <span aria-hidden="true" class="ow-grab" />
       <div class="ow-lsheet-h sn-h">
         <button type="button" class="ow-x-tile" aria-label="Back to the hired drivers" onClick={p.onBack}><Icon name="back" size={16} stroke={2.2} /></button>
-        <div class="ow-lsheet-ht sn-ht"><span class="ow-lsheet-eye">{`${p.d.name.replace(' way', '')} · ${p.d.drops.map((x) => orderNo(x.o.id)).join(' ')} · hired`}</span><h2>Someone new</h2></div>
+        <div class="ow-lsheet-ht sn-ht"><span class="ow-lsheet-eye">{`${p.d.name} · ${p.d.drops.map((x) => orderNo(x.o.id)).join(' ')} · hired`}</span><h2>Someone new</h2></div>
         <button type="button" class="ow-x-tile" aria-label="Close" onClick={sheet.close}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
       <div class="ow-lsheet-b sn-b">
