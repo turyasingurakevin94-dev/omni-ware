@@ -1,12 +1,14 @@
 /*
  * A closed day (Cash p3, p4's own): one page, however it is reached. Params: `just`, right after the close (the big
  * total and the X); `again`, she came to open it, so the slide is out already.
+ * The middle is canvas "Accounts app: a closed day, three looks", 2 · Three tiles (Kevin, 1 Jan 2027: "build two").
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { gapWord } from '../../../core/accounts/count.ts';
 import { owers } from '../../../core/accounts/owed.ts';
-import { ACCOUNTS, ACCOUNT_WORD, type AccountsBooks } from '../../../core/accounts/types.ts';
+import { ACCOUNTS, ACCOUNT_WORD, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
@@ -16,12 +18,11 @@ import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { GapChip } from '../parts/count.tsx';
 import { ACCOUNT_ICON, Mark, Tile, Told } from '../parts/glyph.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, online, retry, slideNow, waitingFor } from '../shell/store.ts';
-import { ClosedCard, DayHero, hint, ownerName, whyNot } from './parts.tsx';
+import { closedWord, DayHero, hint, ownerName, whyNot } from './parts.tsx';
 import { byMoney, oweLine, owePicture, oweText } from './picture.ts';
 import { Say } from '../parts/say.tsx';
 import { pad } from '../parts/when.ts';
@@ -44,20 +45,24 @@ function ToCount(p: { day: Day }): JSX.Element {
   return <Loading />;
 }
 
+/** What came in and went out of each account, down to what was counted. */
 function Sums(p: { b: AccountsBooks; c: ClosedDay }): JSX.Element {
-  const [open, setOpen] = useState(false), s = proof(p.b, p.c);
+  const s = proof(p.b, p.c), box = useRef<HTMLElement>(null);
+  useEffect(() => { if (box.current) box.current.scrollIntoView({ block: 'nearest' }); }, []);
   return (
-    <section class="ow-a-cash-card ow-a-cash-sums">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><b>The sums</b><span class="mono">{fig(s.opening)} → {fig(p.c.total)}</span><Mark name={open ? 'chevron-down' : 'chevron-right'} size={16} /></button>
-      {open && (
-        <table>
-          <thead><tr><td />{ACCOUNTS.map((a) => <th key={a} scope="col"><span><Mark name={ACCOUNT_ICON[a]} size={14} />{ACCOUNT_WORD[a]}</span></th>)}</tr></thead>
-          <tbody>{s.rows.map((r, i) => <tr key={r.word}><th scope="row">{r.word}</th>{ACCOUNTS.map((a) => <td key={a} class={cx('mono', r.v[a] === 0 ? 'none' : r.word === 'In' || r.word === 'Other in' ? 'in' : (r.word === 'Short' || r.word === 'Over') && 'gap')}>{r.v[a] === 0 ? '–' : fig(r.v[a], false, i > 0)}</td>)}</tr>)}</tbody>
-          <tfoot><tr><th scope="row">Counted</th>{ACCOUNTS.map((a) => <td key={a} class="mono">{fig(p.c.counted[a])}</td>)}</tr></tfoot>
-        </table>
-      )}
+    <section ref={box} class="ow-a-cash-card ow-a-cash-sums" aria-label="The sums">
+      <table>
+        <thead><tr><td />{ACCOUNTS.map((a) => <th key={a} scope="col"><span><Mark name={ACCOUNT_ICON[a]} size={14} />{ACCOUNT_WORD[a]}</span></th>)}</tr></thead>
+        <tbody>{s.rows.map((r, i) => <tr key={r.word}><th scope="row">{r.word}</th>{ACCOUNTS.map((a) => <td key={a} class={cx('mono', r.v[a] === 0 ? 'none' : r.word === 'In' || r.word === 'Other in' ? 'in' : (r.word === 'Short' || r.word === 'Over') && 'gap')}>{r.v[a] === 0 ? '–' : fig(r.v[a], false, i > 0)}</td>)}</tr>)}</tbody>
+        <tfoot><tr><th scope="row">Counted</th>{ACCOUNTS.map((a) => <td key={a} class="mono">{fig(p.c.counted[a])}</td>)}</tr></tfoot>
+      </table>
     </section>
   );
+}
+
+/** One account's count; the three are one size, by the longest (`most`). "Agrees" is said once, over them; only one that is apart says so here. */
+function Counted(p: { a: Account; v: number; gap: number; most: number }): JSX.Element {
+  return <div class={cx('ow-a-cash-tile', p.a, p.gap !== 0 && 'apart')}><i aria-hidden="true"><Mark name={ACCOUNT_ICON[p.a]} size={20} /></i><small>{ACCOUNT_WORD[p.a]}</small><b class={cx('mono', p.v === 0 && 'none', p.most > 9 ? 'xs' : p.most > 8 && 's')}>{fig(p.v)}</b>{p.gap !== 0 && <em>{gapWord(p.gap)}</em>}</div>;
 }
 
 type Nav2 = Navigator & { canShare?: (d: { files: File[] }) => boolean; share?: (d: { files?: File[]; text?: string; title?: string }) => Promise<void> };
@@ -95,7 +100,7 @@ const Today = (p: { b: AccountsBooks; c: ClosedDay; just: boolean; again: boolea
  * Today's sends who owes, and "Open again" puts the slide in the button's place; an earlier day has the slide alone.
  */
 function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boolean; again?: boolean }): JSX.Element {
-  const { b, c, pic } = p, foot = useRef<HTMLDivElement>(null), [asked, setAsked] = useState(!!p.again);
+  const { b, c, pic } = p, foot = useRef<HTMLDivElement>(null), [asked, setAsked] = useState(!!p.again), [sums, setSums] = useState(false);
   useDockHeight(foot, true);
   const kept = waitingFor('openDay', (a) => a[0] === c.day), opening = asked || !!kept;
   const sales = b.members.filter((m) => m.role === 'sales'), names = sales.slice(0, 3).map((m) => firstWord(m.name)).join(', ');
@@ -112,18 +117,20 @@ function Shut(p: { b: AccountsBooks; c: ClosedDay; pic: Pic | null; just?: boole
           <span class="ow-a-cash-total"><small>Counted</small><b class="mono"><i>UGX</i>{fig(c.total)}</b></span>
           <Told who={ownerName(b)} words="in the log" eye navy done />
         </header>
-      ) : <DayHero b={b} day={c.day} chip={<span class="ax-chip good"><Mark name="check" size={13} />Closed</span>} />}
+      ) : <DayHero b={b} day={c.day} chip={<span class="ax-chip good"><Mark name="check" size={13} />Closed <span class="mono">{pad(c.at)}</span></span>} />}
       <div class="ow-a-cash-body">
-        {!p.just && <ClosedCard c={c} on={() => { nav.tab('cash'); nav.replace('cash', { day: c.day }); }} />}
-        <section class="ow-a-cash-card ow-a-cash-accts">
-          {ACCOUNTS.map((a) => <div key={a}><Tile what={ACCOUNT_ICON[a]} /><span><small>{ACCOUNT_WORD[a]}</small><b class="mono">{fig(c.counted[a])}</b></span><GapChip gap={c.gap[a]} /></div>)}
-          {out.map((x) => <div key={x.word} class="out">{x.m ? <Avatar initials={x.m.initials} tint={x.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><small>{x.word}</small><b class="mono">{fig(x.given)}</b></span><small>Not in the count</small></div>)}
-        </section>
-        {/* Line-up G6-4, G6-3: the row always says what it does; a finished day's main action is Back, never the undo. */}
-        {!kept && (
-          <button type="button" class="ow-a-cash-card ow-a-cash-reopen" aria-expanded={asked} onClick={() => setAsked(!asked)}><Tile what="lock" size={32} /><b>{asked ? 'Keep it closed' : 'Open again'}</b><Mark name="chevron-right" size={16} /></button>
+        {!p.just && (
+          <div class="ow-a-cash-head"><small>Counted</small><span class={cx('ax-chip', c.apart > 0 ? 'warn' : 'good')}><Mark name={c.apart > 0 ? 'scale' : 'check'} size={13} />{closedWord(c)}</span><b class="mono"><i>UGX</i>{fig(c.total)}</b></div>
         )}
-        <Sums b={b} c={c} />
+        <div class="ow-a-cash-tiles">{ACCOUNTS.map((a) => <Counted key={a} a={a} v={c.counted[a]} gap={c.gap[a]} most={Math.max(...ACCOUNTS.map((x) => fig(c.counted[x]).length))} />)}</div>
+        {out.map((x) => <div key={x.word} class="ow-a-cash-out">{x.m ? <Avatar initials={x.m.initials} tint={x.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><b>{x.word}</b><small>not counted</small></span><b class="mono">{fig(x.given)}</b></div>)}
+        {/* Line-up G6-4, G6-3: the button always says what it does; a finished day's main action is Back, never the undo. */}
+        <div class="ow-a-cash-card ow-a-cash-acts">
+          <button type="button" onClick={() => { nav.tab('cash'); nav.replace('cash', { day: c.day }); }}><Mark name="book" size={22} />Cash book</button>
+          <button type="button" aria-expanded={sums} onClick={() => setSums(!sums)}><Mark name="sums" size={22} />The sums</button>
+          {!kept && <button type="button" aria-expanded={asked} onClick={() => setAsked(!asked)}><Mark name={asked ? 'lock' : 'unlock'} size={22} />{asked ? 'Keep closed' : 'Open again'}</button>}
+        </div>
+        {sums && <Sums b={b} c={c} />}
         {pic && (
           <section class="ow-a-cash-card ow-a-cash-pics">
             {sales.length > 0 && <FaceStack faces={sales} size={32} ground="#FFFFFF" />}

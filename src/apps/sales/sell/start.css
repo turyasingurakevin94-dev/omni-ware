@@ -32,12 +32,18 @@
 .sl-sec { display: flex; align-items: center; gap: 8px; padding: 4px 4px 0; }
 .sl-sec h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 700; }
 .sl-sec > span { font-size: 12px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.sl-most { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 8px 0 10px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); }
-.sl-most-sq { position: relative; display: flex; }
-.sl-rank { position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF; color: var(--ink); box-shadow: 0 0 0 2px #F7F5F2; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-.sl-rank.top { background: #C27A12; color: #FFFFFF; }
-.sl-most-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.sl-most-t > span:first-child { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-tiles + .sl-sec { margin-top: 6px; }
+.sl-sells { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 10px; }
+.sl-sells::-webkit-scrollbar { display: none; }
+.sl-sell { flex: none; width: 148px; box-sizing: border-box; border-radius: 20px; background: #FFFFFF; box-shadow: var(--sh-row); overflow: hidden; display: flex; flex-direction: column; }
+.sl-sell-pic { height: 88px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.sl-sell-pic img { width: 100%; height: 100%; object-fit: cover; }
+.sl-sell-n { margin: 10px 12px 6px; height: 33px; font-size: 13px; font-weight: 700; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.sl-sell-r { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px 8px 12px; }
+.sl-sell-p { min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.sl-sell-p b { font-size: 14px; font-weight: 600; }
+.sl-sell-p small { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.sl-sell-add { flex: none; width: 44px; height: 44px; border: none; border-radius: 999px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .sl-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sl-tile { position: relative; height: 92px; border-radius: 18px; background: #FFFFFF; box-shadow: var(--sh-row); padding: 11px 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; color: var(--ink); }
 .sl-tile:active { background: var(--ground); }

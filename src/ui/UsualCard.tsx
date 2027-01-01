@@ -14,7 +14,6 @@
 import type { JSX } from 'preact';
 import { AisleIcon, Duo, phAgain, phCheck, phCheckCircle, phPlus } from './icons.tsx';
 import { ItemSquare } from './ItemSquare.tsx';
-import { cx } from './util.tsx';
 import './usual.css';
 
 export interface UsualItem {
@@ -43,7 +42,6 @@ export function UsualCard(p: { title: string; items: UsualItem[]; onAll?: () => 
           <span aria-hidden="true" class="ow-usual-seg">{p.items.map((i, k) => <span key={k} class={i.in ? 'in' : undefined} />)}</span>
         </span>
         <span class="ow-usual-r">
-          <span class={cx('mono ow-usual-n', n > 0 && 'some')}>{`${n}/${p.items.length}`}</span>
           {p.onAll && (
             <button type="button" class="ow-usual-all" aria-label={`Add all ${p.items.length - n} of the usual`} onClick={p.onAll}>
               <span><span aria-hidden="true"><Duo i={phPlus} size={11} color="#16203C" /></span>{`Add all ${p.items.length - n}`}</span>

@@ -2,7 +2,8 @@
  * An order with nothing in it yet: what the books say to start with.
  *   SL03  a regular: their usual (P29), their last order with "Sell again", the aisles they buy from
  *   SL30  what they asked for is in now ("Add 6 · 1,110,000"), their order not paid yet ("Take 1.1M")
- *   SL31  a walk-in: what I sell most (the last 30 days), the aisles
+ *   SL31  a walk-in: the aisles, then what I sell most (the last 30 days) as the Agent app's picture cards
+ * The aisles are offered once: by these tiles while the order is empty, by the top bar's button after (Kevin, 1 Jan 2027).
  * At most two cards above the aisles: what they asked for, what waits on money, their usual, their last order.
  */
 import type { JSX } from 'preact';
@@ -13,7 +14,7 @@ import { heldFor } from '../../../core/orders.ts';
 import { owingOf, takeWithHeld } from '../../../core/owing.ts';
 import { clock, dayOf } from '../../../core/time.ts';
 import type { Books, Customer, Item } from '../../../core/types.ts';
-import { Duo, Icon, phAgain, phCoins, phFlame, phGrid, phSparkle } from '../../../ui/icons.tsx';
+import { AISLE, Duo, Icon, aisleKey, phAgain, phCoins, phFlame, phGrid, phSparkle } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { fig, isPriced, PRICE_COMING } from '../../../ui/Money.tsx';
 import { UsualCard } from '../../../ui/UsualCard.tsx';
@@ -95,26 +96,13 @@ export function Start(p: { b: Books; c: Customer | null; named?: boolean }): JSX
       cards.push(<LastOrder key="last" b={b} c={c} />);
     }
   }
-  const most = c || p.named ? [] : sellMost(b, mine, now.value);
+  const most = c || p.named ? [] : sellMost(b, mine, now.value, 6);
   const marks = aisleMarks(b, c), shown = tileAisles(b, mine);
   const all = aisles(b);
   return (
     <>
       {cards}
-      {most.length > 0 && (
-        <>
-          <div class="sl-sec"><Duo i={phFlame} size={18} color="#C93A30" /><h2>You sell most</h2><span>last 30 days</span></div>
-          {most.map(({ it }, i) => (
-            <div class="sl-most" key={it.id}>
-              <span class="sl-most-sq"><ItemSquare aisle={it.aisle} size={44} /><span aria-hidden="true" class={'mono sl-rank' + (i === 0 ? ' top' : '')}>{i + 1}</span></span>
-              <span class="sl-most-t"><span>{it.name}</span>{it.onShelf ? <span class="sl-shelf"><b class="mono">{it.onShelf}</b> on shelf</span> : null}</span>
-              {isPriced(it.price) ? <span class="ow-often-p"><b class="mono">{fig(it.price)}</b><small>per {unitA(it.unit)}</small></span> : <span class="ow-often-p"><small>{PRICE_COMING}</small></span>}
-              <button type="button" class="ow-often-add" aria-label={`Add ${sayItem(it.name)}`} onClick={() => add(it, 1)}><Icon name="plus" size={16} stroke={2.6} /></button>
-            </div>
-          ))}
-        </>
-      )}
-      <div class="sl-sec"><Duo i={phGrid} size={18} color="#5F6980" /><h2>Aisles</h2>{c && marks.size > 0 && <span>{`${first(c.name)} buys from ${marks.size}`}</span>}</div>
+      <div class="sl-sec"><Duo i={phGrid} size={18} color="#5F6980" /><h2>Aisles</h2></div>
       <div class="sl-tiles">
         {shown.map((a) => {
           const n = all.find((x) => x.name === a)?.count || 0, mk = marks.get(a);
@@ -126,20 +114,42 @@ export function Start(p: { b: Books; c: Customer | null; named?: boolean }): JSX
             </a>
           );
         })}
-        <a href="#" class="sl-tile all" onClick={(e) => { e.preventDefault(); openAisles(); }}>
+        {shown.length < all.length && <a href="#" class="sl-tile all" onClick={(e) => { e.preventDefault(); openAisles(); }}>
           <span aria-hidden="true" class="sl-tile-all"><Icon name="grid" size={20} /></span>
-          <span class="sl-tile-t"><b>All aisles</b><span class="mono">{`${all.length} · ${fig(all.reduce((s, a) => s + a.count, 0))}`}</span></span>
-        </a>
+          <span class="sl-tile-t"><b>All aisles</b><span class="mono">{`${fig(all.reduce((s, a) => s + a.count, 0))} items`}</span></span>
+        </a>}
       </div>
+      {most.length > 0 && (
+        <>
+          <div class="sl-sec"><Duo i={phFlame} size={18} color="#C93A30" /><h2>You sell most</h2></div>
+          <div class="sl-sells">
+            {most.map(({ it }) => <SellCard key={itemKey({ itemId: it.id, variantIdx: it.variantIdx })} it={it} />)}
+          </div>
+        </>
+      )}
     </>
   );
 }
 
-/** The five aisles worth a tile: the ones I sell from most, in the shop's order (agent.html topCategories). */
-/** The aisle tiles (SL03, SL31): the seller's five by the one rule (core/aisles.ts), in the shop's order. */
+/** The aisle tiles: every aisle when six tiles hold them all, else the seller's five by the one rule (core/aisles.ts), in the shop's order, and All aisles. */
 export function tileAisles(b: Books, mine: string): string[] {
-  const top = new Set(chipAisles(b.items, b.orders, null, mine));
-  return aisles(b).map((a) => a.name).filter((a) => top.has(a));
+  const all = aisles(b).map((a) => a.name), top = new Set(chipAisles(b.items, b.orders, null, mine));
+  return all.length <= 6 ? all : all.filter((a) => top.has(a));
+}
+
+/** One of what I sell most, as the Agent app's card (agent.html sellCardHTML), with only what picks it: the picture, the name, the price, a +. */
+function SellCard(p: { it: Item }): JSX.Element {
+  const it = p.it, a = AISLE[aisleKey(it.aisle)];
+  return (
+    <div class="sl-sell">
+      <span class="sl-sell-pic" style={{ background: `linear-gradient(150deg, ${a.soft} 0%, #FFFFFF 170%)` }}>{it.image ? <img src={it.image} alt="" loading="lazy" /> : <Duo i={a.i} size={44} color={a.ink} />}</span>
+      <span class="sl-sell-n">{it.name}</span>
+      <span class="sl-sell-r">
+        {isPriced(it.price) ? <span class="sl-sell-p"><b class="mono">{fig(it.price)}</b><small>per {unitA(it.unit)}</small></span> : <span class="sl-sell-p"><small>{PRICE_COMING}</small></span>}
+        <button type="button" class="sl-sell-add" aria-label={`Add ${sayItem(it.name)}`} onClick={() => add(it, 1)}><Icon name="plus" size={18} stroke={2.4} /></button>
+      </span>
+    </div>
+  );
 }
 
 /** Their last order, and Sell again (SL03; under the usual shelf, SL33). */
