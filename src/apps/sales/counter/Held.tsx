@@ -23,6 +23,8 @@ const LEFT = 'They left';
 async function theyLeft(o: Order, ruth: string): Promise<void> {
   try {
     const r = await act<BillAsk>('askCancel', o.id, LEFT);
+    // 0218: nothing paid: cancelled at once.
+    if (!r.kept && r.value.status === 'accepted') { toast.show(`${orderNo(o.id)} cancelled`); return; }
     const id = r.kept ? null : r.value.id;
     toast.show(`Asked ${ruth} to cancel ${orderNo(o.id)}`, { undo: id ? () => { void act('withdrawBillAsk', id); } : undefined });
   } catch (e) {

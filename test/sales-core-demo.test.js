@@ -101,6 +101,11 @@ const sum = (xs, f) => xs.reduce((s, x) => s + f(x), 0);
   t.check(noCust && noCust.code === 'P0002', 'a customer not in the books is refused (place_order 0180)');
 
   /* ---- asking Ruth to cancel (ask_cancel 0181) ---- */
+  // 0218: nothing paid, nothing bought: hers to cancel, at once. With money on it, the Manager is asked.
+  const free = await demo.placeOrder(draft([lineOf('cement-hima-50', 1)], { key: 'draft-alone' }));
+  const alone = await demo.askCancel(free.id, 'Entered twice');
+  t.check(alone.status === 'accepted' && (await demo.books()).orders.find((o) => o.id === free.id).cancelled && !(await demo.books()).billAsks.some((a) => a.orderId === free.id), 'nothing paid, nothing bought: Grace cancels it herself, nobody is asked');
+  demo.state.books.orders.find((o) => o.id === keyed.id).paid = 1000;
   const ask = await demo.askCancel(keyed.id, 'Entered twice');
   t.check(ask.kind === 'cancel' && ask.status === 'sent' && ask.orderId === keyed.id && ask.amount === M.orderTotal(keyed) && ask.reason === 'Entered twice', 'Grace asks to cancel her own order: a cancel ask, waiting, with what it came to');
   const askAgain = await demo.askCancel(keyed.id, 'Kato changed their mind');

@@ -81,12 +81,13 @@ function setupOf(raw: OwnerRaw): Setup {
 function salesOf(raw: OwnerRaw, people: Person[], orders: Map<number, AccountsOrder>): Sales {
   const today = dayOf(raw.base.now), month = today.slice(0, 8) + '01';
   const each = raw.base.quotes.map(quoteOf).map((q) => ({ q, sold: soldSince(q, () => { const o = orders.get(Number(q.id)); return o ? billedTotal(o) : 0; }, month) })), sum = (l: typeof each) => l.reduce((s, x) => s + x.sold, 0);
-  const counter = each.filter((x) => x.q.counter || x.q.counterSale), rest = each.filter((x) => !(x.q.counter || x.q.counterSale));
+  // A salesperson's counter sale is theirs, as in Sales and the Manager (Kevin, 1 Jan 2027, LINEUP Ma-15); "counter" is what no salesperson sold.
   const sellers = people.filter((p) => p.role === 'sales').map((p) => {
     const g = p.userId ? goalRow(raw.targets, p.userId, today) : null;
-    return { id: p.id, sold: p.userId ? sum(rest.filter((x) => str(x.q.takenBy) === p.userId)) : 0, goal: g ? Math.round(num(g.body.aim)) : null };
+    return { id: p.id, sold: p.userId ? sum(each.filter((x) => str(x.q.takenBy) === p.userId)) : 0, goal: g ? Math.round(num(g.body.aim)) : null };
   }).sort((x, y) => y.sold - x.sold);
-  return { sold: sum(each), sellers, counter: sum(counter) };
+  const sold = sum(each);
+  return { sold, sellers, counter: sold - sellers.reduce((s, x) => s + x.sold, 0) };
 }
 
 export function booksOf(raw: OwnerRaw): OwnerBooks {

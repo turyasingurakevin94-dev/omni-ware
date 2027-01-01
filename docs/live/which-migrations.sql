@@ -836,7 +836,8 @@ with m(no, migration, kind, name, col) as (values
   ('0214', '0214_the_agent_is_told', 'trigger', 'saved_quotes_ow_b_agent_push', ''),
   ('0215', '0215_internal_writers_are_not_public', 'none', '', ''),
   ('0216', '0216_internal_readers_are_not_public', 'none', '', ''),
-  ('0217', '0217_the_agents_message_names_the_client', 'none', '', '')
+  ('0217', '0217_the_agents_message_names_the_client', 'none', '', ''),
+  ('0218', '0218_sales_cancels_alone', 'function', 'ow_cancels_alone', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

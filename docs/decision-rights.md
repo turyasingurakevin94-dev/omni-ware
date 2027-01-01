@@ -99,6 +99,7 @@ row in the same commit. The test fails on any mismatch, in either direction.
 | **Settle a short pick: bill what went, or the full quantity** | `pick.settle` | Manager | Store | Sales | yes |
 | **Accept a customer return, raise a credit note** | `credit_note.raise` | Manager | Sales, Accounts, Store | Accounts, owner's log | yes |
 | **Void an invoice** | `invoice.void` | Manager | Sales, Accounts | Accounts, owner's log | yes |
+| **Cancel your own order while nothing is paid and nothing is bought** (Checking, Buying or Packing; past that, ask) | `cancel.ask` | Sales | the Manager | Store, the owner's log | yes |
 | **Cancel an order before it is invoiced** (the Store puts back what was packed) | `order.cancel` | Manager | Sales | Store, Sales | yes |
 | **Ask the Manager to cancel an order before it is invoiced** (your own order; take the ask back while it waits) | `cancel.ask` | Sales | — | Manager | yes |
 | Send an invoice | `invoice.send` | Accounts | — | — | yes |
@@ -216,7 +217,9 @@ row in the same commit. The test fails on any mismatch, in either direction.
   server's invoice cannot take it back.
 
 **Cancelling an order** that is not invoiced yet is the Manager's
-(`order.cancel`): the salesperson asks, the Manager decides, and the Store
+(`order.cancel`), except that the salesperson who took it cancels it alone while
+nothing is paid and nothing is bought (0218, Kevin, 1 Jan 2027). Past that the
+salesperson asks, the Manager decides, and the Store
 gets a push to stop and put back whatever was packed. Once invoiced, it is a
 void (`invoice.void`). The owner chose the Manager on 22 Oct 2026.
 The ask is built (0181, `cancel_asks`): Sales asks on its own order
@@ -672,6 +675,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0215 | Internal writers are not public (the line-up, 1 Jan 2027; `0215_internal_writers_are_not_public.sql`): `ow_accounts_cash`, `ow_accounts_log`, `ow_reserve_row_ids` and Sourcing's two `sourcing_take_…` functions wrote with the owner's rights, checked no right, and could be called with the site's public key. They are now for the database's own functions only, which check the right first. No right moved. |
 | 0216 | Internal readers are not public (the line-up, 1 Jan 2027; `0216_internal_readers_are_not_public.sql`): `ow_cash_rows` (any shop's cash lines), `ow_staff_name_of` (a login's name or email), `ow_staff_user`, `cash_day_is_closed` and `ow_held_gone` are for the database's own functions only. No right moved. A new helper must be revoked from `public`, `anon` **and** `authenticated`: the project grants all new functions to the last two by default. |
 | 0217 | The agent's messages name the agent's own client (the line-up, 1 Jan 2027; `0217_the_agents_message_names_the_client.sql`): `saved_quotes_ow_b_agent_push` (0214) read the shop's client, which on an agent's order is the agent. No right moved. |
+| 0218 | Sales cancels its own order alone while nothing is paid and nothing is bought (Kevin, 1 Jan 2027; `0218_sales_cancels_alone.sql`): `ask_cancel` cancels at once through `cancel_order` when `ow_cancels_alone` says so (hers; Checking, Buying or Packing; no money; no buying trip, nothing bought in), and asks the Manager otherwise. The yard is told to stop; the decision log has who and why. |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.
