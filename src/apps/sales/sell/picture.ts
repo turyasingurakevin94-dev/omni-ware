@@ -8,6 +8,7 @@
 import { signal } from '@preact/signals';
 import { extraRows, lineTotal, money, orderTotal } from '../../../core/money.ts';
 import { orderNo } from '../../../core/names.ts';
+import { mixSaid } from '../../../core/units.ts';
 import type { Order } from '../../../core/types.ts';
 import { act, books } from '../shell/store.ts';
 
@@ -36,13 +37,16 @@ export function drawOrder(o: Order, shop: string): Promise<Blob> {
   g.fillStyle = '#B3BCD2'; g.font = '600 22px Figtree, sans-serif'; g.fillText(`Order ${orderNo(o.id)} · ${o.client.name}`, 32, 88);
   let y = 150;
   g.textBaseline = 'middle';
-  const row = (left: string, sub: string, right: string, bold = false) => {
-    g.fillStyle = '#1C2233'; g.font = `${bold ? 700 : 600} 22px Figtree, sans-serif`; g.textAlign = 'left'; g.fillText(left, 32, y);
+  const row = (left: string, sub: string, right: string, bold = false, mix = '') => {
+    // How it is packed, under the name ("3 bundles + 1 pc").
+    const up = mix ? 10 : 0;
+    if (mix) { g.fillStyle = '#5F6980'; g.font = '600 16px Figtree, sans-serif'; g.textAlign = 'left'; g.fillText(mix, 32, y + 13); }
+    g.fillStyle = '#1C2233'; g.font = `${bold ? 700 : 600} 22px Figtree, sans-serif`; g.textAlign = 'left'; g.fillText(left, 32, y - up, sub ? 316 : 400);
     if (sub) { g.fillStyle = '#5F6980'; g.font = '400 18px "IBM Plex Mono", monospace'; g.fillText(sub, 360, y); }
     g.fillStyle = '#1C2233'; g.font = `600 22px "IBM Plex Mono", monospace`; g.textAlign = 'right'; g.fillText(right, 608, y);
     y += 46;
   };
-  rows.forEach((l) => row(l.name, `${l.qty} × ${l.price == null ? '…' : money(l.price)}`, l.price == null ? 'Price coming' : money(lineTotal(l))));
+  rows.forEach((l) => row(l.name, `${l.qty} × ${l.price == null ? '…' : money(l.price)}`, l.price == null ? 'Price coming' : money(lineTotal(l)), false, mixSaid(l)));
   extra.forEach((r) => row(r.label, '', money(r.amount)));
   g.fillStyle = '#E6E3DD'; g.fillRect(32, y - 18, 576, 2); y += 18;
   row('Total', '', money(orderTotal(o)), true);

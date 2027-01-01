@@ -12,6 +12,7 @@
  *   mixOf(l)               a count past a whole pack: 31 pcs of a bundle of 10 is 3 bdl + 1 pcs (agent.html packLineSubHTML)
  *   switchQty(q, per, to)  the count in the other unit, whole ones rounding up: 12 pcs → 2 bundles (20 pcs)
  */
+import { unitsOf } from './names.ts';
 import type { Item, Line } from './types.ts';
 
 /** A weight or a length says what is inside, not a pack it sells by (agent.html LOOSE_UNITS): "25kg ctn" nails. */
@@ -52,6 +53,19 @@ export function mixOf(l: Pick<Line, 'qty' | 'unit' | 'packUnit' | 'packQty'>): {
   const packs = Math.floor(l.qty / l.packQty + 1e-9), loose = Math.round((l.qty - packs * l.packQty) * 100) / 100;
   return packs > 0 && loose > 0 ? { packs, pack: SHORT[pu] || pu, loose, unit: l.unit, all: l.qty } : null;
 }
+
+type Counted = Pick<Line, 'qty' | 'unit' | 'packUnit' | 'packQty' | 'qtyIn' | 'price'>;
+
+/** The same, in whole words, for a customer's paper: "3 bundles + 1 pc". */
+export function mixSaid(l: Pick<Line, 'qty' | 'unit' | 'packUnit' | 'packQty'>): string {
+  const m = mixOf(l);
+  if (!m) return '';
+  const say = (n: number, u: string) => `${n.toLocaleString('en-US')} ${unitsOf(n, u.toLowerCase())}`;
+  return `${say(m.packs, oneOf(l.packUnit))} + ${say(m.loose, m.unit)}`;
+}
+
+/** How a paper counts a line: as it reads, but a count past a whole pack is in the item's own unit (31 pcs, never 3.1 bundles). */
+export const billed = (l: Counted): { n: number; unit: string; each: number | null } => (mixOf(l) ? { n: l.qty, unit: l.unit, each: l.price } : shown(l));
 
 /**
  * Switch a count to the other unit (Kevin, 10 Nov: "keep unit simple"): whole ones of it, rounding up, as many of
