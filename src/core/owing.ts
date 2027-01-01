@@ -172,3 +172,16 @@ export function depositCovers(b: Pick<Books, 'orders' | 'customers'>, o: Order):
     .reduce((t, x) => t + orderOwes(x), 0);
   return dep - others >= owed;
 }
+
+/**
+ * Unpaid, and theirs to take away: a customer with a credit limit (the database's own rule, ow_money_hold, 0159).
+ * Over the limit the Manager is asked before it leaves Checking, so what reaches the yard may go. Sales asked for
+ * the money at the gate of an order the yard was free to hand over (the line-up, C5-3).
+ */
+export function onCredit(b: Pick<Books, 'customers'>, o: Order): boolean {
+  if (!o.customerId || orderOwes(o) <= 0 || o.invoiced || o.voided || o.cancelled) return false;
+  const c = b.customers.find((x) => x.id === o.customerId);
+  return !!c && (c.creditLimit || 0) > 0;
+}
+/** Nothing to take before it leaves: a deposit covers it, or it goes on credit. */
+export const leavesUnpaid = (b: Pick<Books, 'orders' | 'customers'>, o: Order): boolean => onCredit(b, o) || depositCovers(b, o);

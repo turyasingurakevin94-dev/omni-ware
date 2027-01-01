@@ -123,7 +123,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 /* D5-1: money waiting at the gate is a job on Sales' Today */
 {
   const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
-  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !depositCovers\(b, o\)/.test(d) && /&& !o\.shortWaits\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
+  t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !leavesUnpaid\(b, o\)/.test(d) && /&& !o\.shortWaits\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
   t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('customers\/pay', \{ customer: nd\.gate\[0\]\.customerId \|\| '', order: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
 }
 
@@ -237,7 +237,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 
 /* A1-12: Placed does not leave by itself while its own "Take payment" waits */
 {
-  t.check(/const stay = !!b && !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\) && !depositCovers\(b, o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
+  t.check(/const stay = !!b && !!o && o\.stage === 'packing' && o\.paid < orderTotal\(o\) && !leavesUnpaid\(b, o\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')) && /if \(!here \|\| stay\) return undefined;/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the unpaid Placed screen stays');
 }
 
 /* A4-4: on the counter's Sold screen the + starts a new, empty sale: "New sale", since "Sell again" means an old order's items (GLOSSARY) */
