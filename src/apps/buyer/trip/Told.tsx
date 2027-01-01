@@ -36,7 +36,8 @@ export function toldRows(p: ToldProps): Row[] {
     seen.add(m.id);
     out.push({ who: m, what: `Short · got ${s.got} of ${s.line.qty} · ${orderNo(s.order.id)}`, warn: true });
   });
-  if (esther) out.push({ who: esther, what: `Cash back ${fig(p.back)}` });
+  // Nothing to bring back: the trip closes itself (0222), so Accounts is not told of a 0.
+  if (esther && p.back > 0) out.push({ who: esther, what: `Cash back ${fig(p.back)}` });
   return out;
 }
 

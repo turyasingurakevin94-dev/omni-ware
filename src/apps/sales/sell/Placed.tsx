@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { lineTotal, orderTotal } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
-import { depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
+import { creditWaits, depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { isGenericName, orderNo, phoneText } from '../../../core/names.ts';
 import type { Books, Order } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -18,7 +18,8 @@ import { PRICE_COMING, fig, isPriced, orderFig } from '../../../ui/Money.tsx';
 import { EndOfFlow } from '../../../ui/Moment.tsx';
 import { nav } from '../shell/nav.ts';
 import { wentAs } from '../shell/placing.ts';
-import { books, chats, drafts } from '../shell/store.ts';
+import { books, chats, drafts, now } from '../shell/store.ts';
+import { dayOf } from '../../../core/time.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { first } from './insights.ts';
 import { itemOf } from './model.ts';
@@ -53,7 +54,9 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   const coming = o.lines.some((l) => l.price == null), costly = o.lines.some((l) => l.price == null && !l.cost), under = o.lines.some((l) => l.price != null && lineWaits(l));
   const buy = o.lines.filter((l) => l.from !== 'shelf');
   const m = manager(b), d = buyer(b), st = store(b);
-  const later: Step = { icon: 'cash', title: 'On credit', sub: `${who ? `${who} pays` : 'They pay'} later · the goods can go` };
+  const waits = creditWaits(b, o, dayOf(now.value));
+  const later: Step = waits ? { icon: 'cash', title: 'On credit?', sub: `if ${m.first} says yes · else paid first` }
+    : { icon: 'cash', title: 'On credit', sub: `${who ? `${who} pays` : 'They pay'} later · the goods can go` };
   if (o.stage === 'packing') {
     return [
       { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
@@ -64,12 +67,12 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   }
   // Checking is the suppliers being asked (spec 01 §1); the Manager only when a price or credit waits (X-3).
   const none = buy.filter((l) => l.from === 'none'), asked = buy.filter((l) => l.from !== 'none');
-  const why = coming ? (costly ? `${d.first} finds the cost` : `${m.first} sets the price`) : under ? `${m.first} decides the price` : o.credit ? `${m.first} decides the credit`
+  const why = coming ? (costly ? `${d.first} finds the cost` : `${m.first} sets the price`) : under ? `${m.first} decides the price` : waits ? `${m.first} decides the credit`
     : none.length && !asked.length ? `${d.first} finds a supplier` : `${d.first} asks the suppliers`;
   const out: Step[] = [{ icon: 'checking', title: 'Checking', sub: `now · ${why}`, now: true }];
   if (buy.length) out.push({ icon: 'cart', title: 'Buying', sub: `${d.first} buys ${buy.length <= 2 ? buy.map(bought).join(' and ') : `${buy.length} items`}${none.length && asked.length ? ` · finds a supplier for ${none.length === 1 ? bought(none[0]) : `${none.length} items`}` : ''}` });
   out.push({ icon: 'orders', title: 'Packing', sub: `${st.first} packs it` });
-  if (onCredit(b, o)) out.push(later);
+  if (waits || onCredit(b, o)) out.push(later);
   return out;
 }
 

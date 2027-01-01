@@ -58,12 +58,20 @@ function reword(e: unknown): never {
   throw e;
 }
 
+/**
+ * What this phone's own last write left on each order. A second tap sent before the yard is read again still holds
+ * the copy from before the first one; an order that stands exactly as we left it was changed by nobody else (St-24).
+ */
+const own = new Map<string, Row>();
+
 /** store.html:2307 changeOrder. `fn` returns false: nothing is sent. */
 export async function changeOrder(sb: Sb, s: StoreSession, id: number, seen: Row | null, fn: (q: Q) => boolean | void): Promise<Row | null> {
   const row = await readOrderRow(sb, s, id);
   if (!row) throw dataError('refused', 'That order is no longer on the books', 'P0002');
   const q = quoteOf(row), was = quoteOf(row), before = q.status;
   if (q.voided) return null;
+  const key = `${s.shopId}:${id}`, mine = own.get(key);
+  if (seen && mine && !seenDiffers(mine, q)) seen = mine;
   if (seen && seenDiffers(seen, q)) throw dataError('clash', 'Someone else just did this');
   if (fn(q) === false) return null;
   if (q.status !== before && !(MOVES[before] || []).includes(q.status)) throw dataError('refused', 'That order has moved on', 'P0001');
@@ -73,7 +81,11 @@ export async function changeOrder(sb: Sb, s: StoreSession, id: number, seen: Row
   const items = (q.items || []).map((it: Row, idx: number) => ({ idx, lineId: it.lineId || null, pickStatus: it.pickStatus ?? null, pickedQty: it.pickedQty ?? null }));
   const args: Row = { p_shop: s.shopId, p_id: Number(id), p_patch: patch, p_status: q.status !== before ? q.status : null, p_items: items };
   if (seen) args.p_expect = seen;
-  try { return await ok<Row | null>(sb.rpc('store_patch_order', args)); } catch (e) { return reword(e); }
+  try {
+    const left = await ok<Row | null>(sb.rpc('store_patch_order', args)), now = seenOf(left);
+    if (now) own.set(key, now);
+    return left;
+  } catch (e) { return reword(e); }
 }
 
 /** Every order write of the Store, given the phone's last copy of the order (seen) and the books (for a pickup). */

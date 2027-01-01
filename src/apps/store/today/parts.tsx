@@ -131,7 +131,7 @@ export function DoneRow(p: { d: Done; b: YardBooks }): JSX.Element {
   const ruth = b.people.find((x) => x.role === 'manager'), runner = d.trips ? whoIs(b, d.trips[0].runnerId) : null;
   let title = '', sub = clock(d.at), faces: Face[] = [], word = '', icon: 'orders' | 'tray-in' | 'truck' | 'count' | 'gate' | 'warning' | 'return' = 'orders';
   switch (d.kind) {
-    case 'packed': title = `Packed · ${orderNo(o.id)}`; faces = sellers; word = isPickup(o, b.customers) ? 'Ready to collect' : 'Packed'; break;
+    case 'packed': title = 'Packed'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = isPickup(o, b.customers) ? 'Ready to collect' : 'Packed'; break;
     case 'checked-in': icon = 'tray-in'; title = d.trips && d.trips[0].runnerId === '__supplier__' ? `Checked in · ${d.trips[0].supplierName}` : 'Checked in · trip'; sub = `${clock(d.at)} · ${counted(d.lines || 0, 'line')}`; faces = runner ? [personFace(runner) as Face] : []; word = 'Checked in'; break;
     case 'loaded': icon = 'truck'; title = d.name ? `Loaded · ${d.name}` : 'Loaded'; sub = sellers.length > 2 ? counted(d.orders.length, 'order') : `${clock(d.at)} · ${counted(d.orders.length, 'order')}`; faces = sellers; word = 'On the road'; break;
     case 'handed-over': icon = 'gate'; title = 'Handed over'; sub = `${clock(d.at)} · ${orderNo(o.id)}`; faces = sellers; word = 'Delivered'; break;

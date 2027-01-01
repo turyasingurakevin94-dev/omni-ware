@@ -306,7 +306,8 @@ export const sums = computed(() => {
     cash: cashTotal(o), credit: creditCharge(o), total, coming: pricesComing(x.lines),
     /** Lines whose price the Manager decides (under the shop's price, until they answer). */
     forRuth: x.lines.filter((l) => l.price != null && lineWaits(l)).length,
-    hold: x.credit && c ? creditHold(c, total, true, dayOf(now.value), b.settings.holdDays) : null,
+    /** The Manager is asked whether or not a credit charge is on it: the limit and an old bill hold any unpaid order (0174, LINEUP C6-1). */
+    hold: c && total > 0 ? creditHold(c, total, !!x.credit, dayOf(now.value), b.settings.holdDays) : null,
     allShelf: x.lines.length > 0 && x.lines.every((l) => { const it = itemOf(b, l.itemId, l.variantIdx); return l.from === 'shelf' && !!it && (it.onShelf || 0) >= l.qty; }),
   };
 });
@@ -314,5 +315,5 @@ export const sums = computed(() => {
 /** The order is still being filled: picked up, cash, no charges (the foot waits below the fold). */
 export const plain = computed(() => {
   const x = cur.value;
-  return !!x && !x.credit && x.mode === 'pickup' && x.charges.length === 0;
+  return !!x && !x.credit && x.mode === 'pickup' && x.charges.length === 0 && !(sums.value && sums.value.hold);
 });
