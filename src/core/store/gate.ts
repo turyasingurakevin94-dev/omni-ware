@@ -2,7 +2,7 @@
  * The gate (docs/spec/04-screens-store.md §4.4; OU10–OU16, OU09, OU11): who collects, and what
  * waits there. Hand over is the gate's word only (WORD-02).
  *
- *   atTheGate(b, me, now)    ready to collect, oldest first (Not paid yet included: it stays, OU13)
+ *   atTheGate(b, me, now)    ready to collect, what can go first (Not paid yet after it: it stays, OU13)
  *   isAgent(o)               an agent's pickup
  *   collector(o)             the name and phone prefilled from the order ("Walk-in · 0772 418 905")
  *   collectedToday(b, now)   "#0543 · collected 8:50"
@@ -12,15 +12,16 @@ import { phoneText } from '../names.ts';
 import { dayOf } from '../time.ts';
 import type { Ms } from '../types.ts';
 import type { YardBooks, YardOrder } from './types.ts';
-import { isPickup, ordersAt, stageOf } from './yard.ts';
+import { isPickup, moneyHeld, ordersAt, stageOf } from './yard.ts';
 
 export function isAgent(o: YardOrder): boolean {
   return o.deliveryMode === 'agent_pickup' || o.assignedDeliveryId === '__agent__' || !!o.originAgentId;
 }
 
-/** Ready to collect at the gate, oldest first. */
+/** Ready to collect at the gate: what can go first, then what waits for its money; the oldest first in each. */
 export function atTheGate(b: YardBooks, me: string | null, now: Ms): YardOrder[] {
-  return ordersAt(b, 'ready', me, now);
+  const list = ordersAt(b, 'ready', me, now);
+  return [...list.filter((o) => !moneyHeld(o)), ...list.filter(moneyHeld)];
 }
 
 /** The name the gate hands it to, prefilled from the order (store.html:2416 handOver). */
