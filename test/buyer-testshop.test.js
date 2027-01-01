@@ -27,6 +27,8 @@ function seed() {
     [592, 'C005', 'Ggaba Stores', [line(1, 'P-NL4', 'Wire nails 4 in', 'kg', 25, 6000, 7500, 'S03', 'Kiseka Steel'), line(2, 'P-PVC', 'PVC pipe 4 in', 'pcs', 10, 28000, 35000, 'S04', 'Owino Plumbing')]],
   ].forEach(([id, c, name, items]) => D.sql(`insert into saved_quotes (id, shop_id, client_name, date, status, invoiced, amount_paid, voided, payload)
     select ${id}, shop_id, '${name}', date, 'draft', false, 0, false, payload || jsonb_build_object('customerId', '${c}', 'client', jsonb_build_object('name', '${name}', 'phone', ''), 'items', '${JSON.stringify(items)}'::jsonb) from saved_quotes where id = 572`));
+  // The shelf's own list rides on the trip now; this walk counts the three orders alone.
+  D.sql('delete from restock_buys');
   D.sql("insert into prices (id, shop_id, product_id, variant_idx, supplier_id, wholesale, date) select 99, shop_id, 'P-PAD', null, 'S03', 12500, current_date from prices where id = 9");
 }
 

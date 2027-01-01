@@ -21,7 +21,9 @@ export const kind: Kind<AgentAsk> = (c) => {
   const agreed = c.a.lines.filter((_, i) => picks[i][0]).map((l) => l.idx);
   const ch = agentChange(o, c.a.lines, agreed, c.a.cancel);
   const who = c.asker ? firstWord(c.asker.name) : '';
-  const holder = c.b.team.find((p) => p.id === o.holderId && p.role === 'buyer') || firstIn(c.b, 'buyer');
+  // The Buyer is told only when something is bought for it (0184 P-8).
+  const bought = o.lines.some((l) => l.supplierId && l.supplierId !== '__stock__');
+  const holder = bought ? c.b.team.find((p) => p.id === o.holderId && p.role === 'buyer') || firstIn(c.b, 'buyer') : null;
   const off = agentCancels(o, c.a);
   const label = off ? `${ANSWER.cancelled} · ${orderNo(o.id)}` : `${ANSWER.agreed} · −${money(ch.less)}`;
   const kept = () => c.tap(ANSWER.kept, 'agent', [o.id, [], false]);
