@@ -62,9 +62,11 @@ const yardLogin = (b: YardBooks, userId: string | null): boolean => !!userId && 
 const isToday = (at: Ms | null | undefined, now: Ms): boolean => at != null && dayOf(at) === dayOf(now);
 const minutes = (hm: string): number => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
 
+/** When the yard was closed today (a 'close' ask), or null. */
+export const closedAt = (b: YardBooks, now: Ms): Ms | null => b.asks.find((a) => a.kind === 'close' && isToday(a.createdAt, now))?.createdAt ?? null;
 /** The yard closed today already (a 'close' ask). */
 export function closedToday(b: YardBooks, now: Ms): boolean {
-  return b.asks.some((a) => a.kind === 'close' && isToday(a.createdAt, now));
+  return closedAt(b, now) != null;
 }
 
 function pack(kind: JobKind, o: YardOrder): Job {

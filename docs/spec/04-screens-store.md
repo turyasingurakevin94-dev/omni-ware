@@ -330,5 +330,6 @@ Rows that go with the old layout (the floating play button's room, the old compa
 
 | Rule | Where | Test |
 |---|---|---|
+| **An empty board is one calm card** (TD05, TD07, TD22, PK14, OU14, OU15, OU30, IN40, the Shelf): what is empty and what comes here, then the ways on. No drawn rows. Not loaded: the red card and Try again, nothing under it. **The yard closed today stays closed**: opening Close the yard again shows "The yard is closed", no second slide. | `ui/Calm.tsx`, `today/CloseYard.tsx` `closedAt` | LINEUP, 2 Jan 2027 |
 | **A count is due by the shelf figure, one reading everywhere** (St-2): the item, its aisle, the Shelf's "Needs a look", Today's count job and the rings all ask `dueNow` (the books less what has left for orders). An empty shelf asks for no count. An aisle never counted says "Never counted"; a counted one "due in 5 days". Decided without Kevin; his to overrule. | `core/store/shelf.ts` `dueNow`; `counts.ts` `aislesDue(b, now, shelf)` | `store-shelf` |
 | **Every item with a figure in it is counted, the open one too** (E-8-1), so the last item of an aisle (or its only one) lets the count be sent. | `shelf/Round.tsx` | `store-shelf`, `lineup-rewalk-e2e` |

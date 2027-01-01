@@ -12,6 +12,7 @@ import type { YardBooks } from '../../../core/store/types.ts';
 import { counted, orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { ItemArt } from '../../../ui/ItemArt.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -101,16 +102,7 @@ function Empty(p: { b: YardBooks; checked: number }): JSX.Element {
   const denis = byRole(p.b, 'buyer');
   return (
     <div class="ci-empty">
-      <div class="ci-ghost" aria-hidden="true">
-        <div class="ci-ghost-h"><span>Coming in</span><span>{`fills as ${firstWord(denis ? denis.name : 'the Buyer')} buys`}</span></div>
-        {[1, 0.7, 0.4].map((o) => (
-          <div key={o} class="ci-ghost-r" style={{ opacity: o }}><span class="c" /><span class="t"><i /><i /></span><span class="p" /></div>
-        ))}
-      </div>
-      <div class="ci-empty-m">
-        <span aria-hidden="true" class="ci-empty-ic"><Icon name="arrive" size={40} stroke={1.8} /></span>
-        <div><h2>Nothing coming in</h2><p>Trips, deliveries and returns land here</p></div>
-      </div>
+      <Calm title="Nothing coming in" sub="Trips, deliveries and returns come here" />
       <div class="ci-empty-end">
         <button type="button" class="ci-ask" onClick={() => nav.push('shelf', { show: 'out' })}><span><Icon name="plus" size={18} stroke={2.4} /></span>{`Ask ${firstWord(denis ? denis.name : 'the Buyer')} for more`}</button>
         {p.checked > 0 && (

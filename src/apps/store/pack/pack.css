@@ -97,18 +97,6 @@
 .pk-fail-go:active { background: var(--oxide-pressed); }
 
 /* PK14: the empty sheet. */
-.pk-ghost { position: relative; border-radius: 20px; padding: 0 12px; height: 190px; overflow: hidden; margin-top: 4px; }
-.pk-ghost > div { display: flex; align-items: center; gap: 10px; min-height: 56px; border-bottom: 1px solid var(--tile); }
-.pk-ghost > div > span:first-child { width: 32px; height: 32px; border-radius: 999px; background: #EFECE6; }
-.pk-ghost > div > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.pk-ghost i { display: block; width: 60%; height: 10px; border-radius: 6px; background: #EFECE6; }
-.pk-ghost i + i { width: 36%; height: 8px; background: var(--tile); }
-.pk-ghost > div > span:last-child { width: 58px; height: 30px; border-radius: 999px; background: #E9EEF7; }
-.pk-ghost-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 30%, #FFFFFF 100%); }
-.pk-ghost-box { position: absolute; left: 50%; top: 56px; margin-left: -38px; width: 76px; height: 76px; border-radius: 24px; background: var(--navy-tile-ground); box-shadow: 0 12px 26px rgba(22,32,60,.3); color: var(--mint); display: flex; align-items: center; justify-content: center; animation: owFloat 3s ease-in-out infinite; }
-.pk-empty-t { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 8px 8px; }
-.pk-empty-t b { font-size: 20px; font-weight: 700; }
-.pk-empty-t span { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
 .pk-navy-go { height: 56px; border-radius: 16px; background: var(--navy); color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--sh-navy-tile); }
 .pk-navy-go .mono { font-size: 15px; font-weight: 600; }
 .pk-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

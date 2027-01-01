@@ -1,20 +1,10 @@
 /*
- * P24 · The empty state, the agent's way (LANGUAGE.md §3 P24; as built:
- * OR04, CH06, CU06). Never a blank screen with a sentence: a ghost of what
- * is coming (GhostTiles, or any real card drawn dashed), a checklist of the
- * first moves (one done, the next one live), then one way in.
- *
- *   <EmptyState ghost={<GhostTiles title="On the move" meta="fills as you sell" />}
- *     title="Get going" steps={[
- *       { done: true, title: 'Add your customers', sub: '38 customers · done' },
- *       { icon: 'plus', title: 'Place an order', sub: 'with the red + · it shows here', on: … }, …]}
- *     way={{ label: 'New order', icon: 'plus', on: … }} />
+ * The first-day checklist (one done, the next ones live), and the nothing-found mark.
+ * An empty list is ui/Calm.tsx: one card that says so. No drawn rows of what is to come.
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { GroupCard } from './ActRow.tsx';
-import { Button } from './Button.tsx';
 import { Duo, Icon, phSearch, type IconName } from './icons.tsx';
-import { SectionHead } from './SectionHead.tsx';
 import { Tap, cx } from './util.tsx';
 import './empty.css';
 
@@ -47,25 +37,6 @@ export function Checklist(p: { steps: FirstMove[] }): JSX.Element {
           : <Tap key={i} on={s.on} class="ow-step">{inner}</Tap>;
       })}
     </GroupCard>
-  );
-}
-
-export interface EmptyStateProps {
-  ghost: ComponentChildren;
-  title?: string;
-  steps?: FirstMove[];
-  way: { label: string; icon?: IconName; on: () => void };
-}
-
-export function EmptyState(p: EmptyStateProps): JSX.Element {
-  const done = (p.steps || []).filter((s) => s.done).length;
-  return (
-    <div class="ow-empty">
-      {p.ghost}
-      {p.steps && p.steps.length > 0 && <SectionHead title={p.title || 'Get going'} meta={`${done} of ${p.steps.length}`} metaTone="good" after />}
-      {p.steps && p.steps.length > 0 && <Checklist steps={p.steps} />}
-      <Button icon={p.way.icon} stroke={2.4} onClick={p.way.on}>{p.way.label}</Button>
-    </div>
   );
 }
 

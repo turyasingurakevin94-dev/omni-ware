@@ -11,6 +11,7 @@ import type { YardBooks } from '../../../core/store/types.ts';
 import { NOT_PAID } from '../../../core/store/yard.ts';
 import { clock, when } from '../../../core/time.ts';
 import { IconTile, type TileTone } from '../../../ui/ActRow.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { avatarStyle, FaceStack, type Face } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
@@ -135,12 +136,7 @@ export function WithRuth(): JSX.Element {
         <span class="st-ruth-leg"><span><span aria-hidden="true" class="y" /><b class="mono">{yours.length}</b> for you first</span><span><span aria-hidden="true" class="w" /><b class="mono">{wr.length}</b> with {rn}</span><span><span aria-hidden="true" class="a" /><b class="mono">{ans.length}</b> answered</span></span>
       </PageHead>
       <main class="st-alerts">
-        {open === 0 && <>
-          <div aria-hidden="true" class="st-ghostcard"><span class="sq" /><span class="l1" /><span class="l2" />
-            <span class="st-ghostcard-t"><span><i />You send</span><span><i />{`${rn} decides`}</span><span><i />Back to you</span></span></div>
-          <div class="st-empty"><span aria-hidden="true" class="st-empty-ic"><Icon name="check" size={30} stroke={2.4} /></span>
-            <b>{`Nothing waiting on ${rn}`}</b><span>Counts, returns and short picks show here</span></div>
-        </>}
+        {open === 0 && <Calm title={`Nothing waiting on ${rn}`} sub="Counts, returns and short picks show here" />}
         {yours.length > 0 && <>
           <div class="st-al-h"><span aria-hidden="true" class="d warn" /><h2>{`Before ${rn} · yours`}</h2><span class="mono">{yours.length}</span></div>
           {yours.map((x, i) => <Card key={i} s={say(x, b, n)} yours />)}

@@ -7,7 +7,7 @@ import { ActBar } from '../ActTiles.tsx';
 import { GroupCard, MiniRow } from '../ActRow.tsx';
 import { Avatar } from '../Avatar.tsx';
 import { CustomerRow } from '../CustomerRow.tsx';
-import { EmptyState } from '../Empty.tsx';
+import { Calm } from '../Calm.tsx';
 import { Hero } from '../Hero.tsx';
 import { phWhatsapp } from '../icons.tsx';
 import { MoneyTiles } from '../MoneyTiles.tsx';
@@ -16,7 +16,7 @@ import { NextMove } from '../NextMove.tsx';
 import { ActionPill, DarkPill, StatusPill } from '../Pill.tsx';
 import { SectionHead } from '../SectionHead.tsx';
 import { LoadingHead, SkeletonRows } from '../Skeleton.tsx';
-import { GhostTiles, StageTiles } from '../StageTiles.tsx';
+import { StageTiles } from '../StageTiles.tsx';
 import { Col, Corner, Part, Swatch, TypeRow, nop } from './kit.tsx';
 
 const COLOURS: [string, string][] = [
@@ -122,12 +122,8 @@ export function Column2(): JSX.Element {
           <CustomerRow class="div" face={{ initials: 'KS', tint: 't1' }} tone="late" fill={1} name="Kyaligonza & Sons" label="Kyaligonza and Sons" sub="4 days late · every 14 days" subTone="late" fig="420k" word="owes" act="wa" on={nop} onAct={nop} />
         </GroupCard>
       </Part>
-      <Part k="P24 · Empty" meta="ghost · checklist · one way in · OR04">
-        <EmptyState ghost={<GhostTiles title="On the move" meta="fills as you sell" />} steps={[
-          { done: true, title: 'Add your customers', sub: '38 customers · done' },
-          { icon: 'plus', title: 'Place an order', sub: 'with the red + · it shows here', on: nop },
-          { icon: 'whatsapp', stroke: 2, title: 'Tell the customer', sub: 'one tap, from the order', on: nop },
-        ]} way={{ label: 'New order', icon: 'plus', on: nop }} />
+      <Part k="P24 · Empty" meta="one card that says so">
+        <Calm title="Nothing on the move" sub="New orders show here" />
       </Part>
     </Col>
   );

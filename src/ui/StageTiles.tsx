@@ -9,7 +9,6 @@
  *     { stage: 'packing', count: 4, faces: [...], more: 2, mark: 'late', on: … }, …]}>
  *     <MiniRow … />
  *   </StageTiles>
- *   <GhostTiles title="On the move" meta="fills as you sell" />    P24: the same card drawn as an outline
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { STAGE_WORD } from '../core/names.ts';
@@ -59,19 +58,6 @@ export function StageTiles(p: { tiles: StageTile[]; children?: ComponentChildren
         })}
       </div>
       {p.children}
-    </div>
-  );
-}
-
-/** P24 · the ghost of "On the move": the real card drawn dashed, its tiles as dashed outlines, nothing in them yet. */
-export function GhostTiles(p: { title: string; meta: string; stages?: Stage[] }): JSX.Element {
-  const st = p.stages || (['checking', 'buying', 'packing', 'road'] as Stage[]);
-  return (
-    <div class="ow-ghost">
-      <div class="ow-ghost-h"><span>{p.title}</span><span>{p.meta}</span></div>
-      <div aria-hidden="true" class="ow-ghost-grid">
-        {st.map((s) => <span key={s}><Icon name={STAGE_ICON[s]} size={16} />{STAGE_WORD[s]}</span>)}
-      </div>
     </div>
   );
 }

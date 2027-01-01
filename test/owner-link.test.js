@@ -57,7 +57,7 @@ function serve({ role = 'owner', staff, members = [], users = {}, raced = false 
 function page(hash, answer) {
   const html = read('staff-link.html'), js = /<script>([\s\S]*)<\/script>/.exec(html)[1];
   const el = () => ({ textContent: '', className: '', hidden: true, disabled: false, on: {}, addEventListener(k, f) { this.on[k] = f; } });
-  const els = { go: el(), say: el(), role: el() }, sent = [], went = [];
+  const els = { go: el(), say: el(), role: el(), yours: el() }, sent = [], went = [];
   const location = { hostname: 'omni-ware.vercel.app', hash, replace: (u) => went.push(u), reload: () => {} };
   const fetch = async (url, o) => { sent.push([url, o.method, JSON.parse(o.body)]); if (!answer) throw new Error('offline'); return { ok: answer.status === 200, status: answer.status, json: async () => answer.body }; };
   new Function('document', 'location', 'window', 'fetch', js)({ getElementById: (id) => els[id] }, location, { addEventListener() {} }, fetch);
@@ -123,7 +123,7 @@ function page(hash, answer) {
   same([p.say.textContent, p.go.disabled], ['No signal · try when you have signal', false], 'no signal: the button waits, the link is kept');
   for (const bad of [hash.replace('a=sales', 'a=https://evil.test'), hash.replace('a=sales', 'a=constructor'), hash.replace('k=invite', 'k=recovery'), hash.replace(TOKEN, 'x'), '']) {
     p = page(bad, inside); await p.tap();
-    same([p.say.textContent, p.go.disabled, p.sent, p.went], ['This link is not whole. Ask for a new one.', true, [], []], `it leads nowhere else: ${bad.slice(0, 40) || 'nothing after the #'}`);
+    same([p.say.textContent, p.go.hidden, p.sent, p.went], ['Part of this link is missing. Ask for a new one.', true, [], []], `it leads nowhere else: ${bad.slice(0, 40) || 'nothing after the #'}`);
   }
 
   process.exit(t.done() ? 1 : 0);

@@ -40,20 +40,6 @@
 .td-due-p.tile { background: var(--tile); color: var(--ink); }
 
 /* TD06: the first day. */
-.td-step { display: flex; align-items: center; gap: 12px; min-height: 52px; }
-.td-steps > * + * { border-top: 1px solid var(--tile); }
-.td-step-disc { width: 30px; height: 30px; flex: none; box-sizing: border-box; border-radius: 999px; border: 1.5px solid var(--dash); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; }
-.td-step-disc.done { border: none; background: var(--good); color: #FFFFFF; }
-.td-step-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.td-step-t > :first-child { font-size: 14px; font-weight: 700; }
-.td-step-t > s { color: var(--ink-faint); }
-.td-step-t > :nth-child(2) { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
-.td-ghost { border: 1.5px dashed var(--dash); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.td-ghost-h { display: flex; justify-content: space-between; padding: 2px 4px; }
-.td-ghost-h > span:first-child { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.td-ghost-h > span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.td-ghost-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.td-ghost-grid > span { height: 62px; border-radius: 12px; border: 1.5px dashed var(--dash-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--ink-soft); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .td-alerts { height: 56px; border-radius: 14px; background: var(--navy); color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
 .td-alerts:active { background: var(--navy-2); }
 .td-most { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 12px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); }

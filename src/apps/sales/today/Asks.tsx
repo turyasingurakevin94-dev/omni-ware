@@ -107,7 +107,6 @@ export function Asks(p: ScreenProps): JSX.Element {
           <>
             <div class="td-ghostask">
               <div class="td-ghostask-h"><span>Your first ask</span><span>moves step by step</span></div>
-              <div aria-hidden="true" class="td-ghostask-row"><span /><span><span /><span /></span></div>
               <div role="img" aria-label={`You ask, ${ml ? firstWord(ml.name) : 'Sourcing'} looks and finds it, ${rn ? firstWord(rn.name) : 'the Manager'} prices it, it is listed and you tell them`} class="td-steps5 ghost">
                 {ASK_STAGES.map((s) => {
                   const who = s === 'asked' ? b.me : s === 'priced' ? rn : s === 'listed' ? null : ml;

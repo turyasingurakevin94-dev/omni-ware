@@ -46,24 +46,6 @@
 .ou-bar.failed.ow-notice { box-shadow: none; }
 .ou-bar.failed .ow-notice-act > span { height: 32px; padding: 0 12px; background: #FFFFFF; color: var(--ink); }
 .ou-bar-bad.soft { font-weight: 600; }
-
-.ou-ghost-w { position: relative; }
-.ou-ghost { border: 1.5px dashed var(--dash); border-radius: 18px; padding: 8px 12px 6px; display: flex; flex-direction: column; }
-.ou-ghost-tile { position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); width: 68px; height: 68px; border-radius: 22px; background: var(--navy-tile-ground); box-shadow: var(--sh-navy-tile); color: var(--mint); display: flex; align-items: center; justify-content: center; }
-.ou-grow { display: flex; align-items: center; gap: 10px; min-height: 48px; }
-.ou-grow-face { width: 32px; height: 32px; flex: none; border-radius: 999px; border: 1.5px dashed var(--dash); box-sizing: border-box; }
-.ou-grow-bars { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.ou-grow-bars > span { display: block; height: 9px; width: 60%; border-radius: 6px; background: #E6E2DA; }
-.ou-grow-bars > span + span { height: 8px; width: 36%; background: #EDEAE4; }
-.ou-grow-pill { width: 64px; height: 24px; border-radius: 999px; border: 1.5px dashed var(--dash-soft); box-sizing: border-box; }
-.ou-grow-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 1.5px dashed var(--dash-soft); box-sizing: border-box; font-size: 12px; font-weight: 700; color: var(--ink-soft); display: flex; align-items: center; }
-.ou-ghost-head { display: flex; align-items: center; gap: 8px; min-height: 30px; }
-.ou-ghost-head > .ou-dot { border: 1.5px dashed var(--chev); box-sizing: border-box; }
-.ou-ghost-head > b { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.ou-ghost-head > i { font-style: normal; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.ou-empty-w { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 36px 0 2px; }
-.ou-empty-w h2 { margin: 4px 0 0; font-size: 20px; font-weight: 700; }
-.ou-empty-w span { font-size: 14px; font-weight: 500; color: var(--ink-soft); }
 .ou-list { display: flex; flex-direction: column; gap: 6px; }
 .ou-list-k { font-size: 13px; font-weight: 700; color: var(--ink-soft); padding: 0 4px; }
 
@@ -71,14 +53,6 @@
 .ou-way:hover { color: #FFFFFF; }
 .ou-way-ic { display: flex; color: var(--mint); }
 .ou-way .mono { font-weight: 600; color: var(--mint); }
-.ou-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ou-tile { min-height: 64px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-hair); padding: 10px 12px; display: flex; align-items: center; gap: 10px; color: var(--ink); }
-.ou-tile-ic { display: flex; color: var(--info); }
-.ou-tile-t { display: flex; flex-direction: column; gap: 2px; }
-.ou-tile-t > span:first-child { font-size: 13px; font-weight: 700; }
-.ou-tile-t > span + span { font-size: 11px; font-weight: 600; color: var(--ink-faint); }
-.ou-tile.good, .ou-tile.good:hover { background: #EAF8F0; box-shadow: inset 0 0 0 1px #BFE3CF; color: var(--good); }
-.ou-tile.good .ou-tile-ic, .ou-tile.good .ou-tile-t > span + span { color: var(--good); }
 
 .ou-mini { display: flex; align-items: center; gap: 10px; min-height: 56px; }
 .ou-mini + .ou-mini { box-shadow: inset 0 1px 0 #EFECE6; }

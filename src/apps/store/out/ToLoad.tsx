@@ -9,11 +9,12 @@ import { useState } from 'preact/hooks';
 import { clock, dayOf, daysApart } from '../../../core/time.ts';
 import { orderNo, plural, firstWord } from '../../../core/names.ts';
 import { directions, driverOf, driversOf, runHeld, type Direction } from '../../../core/store/load.ts';
-import { onTheRoad } from '../../../core/store/door.ts';
+
 import { counts, moneyHeld, ordersAt, destinationOf } from '../../../core/store/yard.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { Tap } from '../../../ui/util.tsx';
@@ -21,7 +22,7 @@ import { nav } from '../shell/nav.ts';
 import { StageSheet } from '../shell/StageSheet.tsx';
 import { books, me, now, side } from '../shell/store.ts';
 import { openNameDirection } from './NameSheet.tsx';
-import { Card, DotHead, DriverChips, DropPlace, EmptyWords, Ghost, GhostRow, MiniOrder, NotPaid, SheetDock, SideTiles, SoftPill, WayIn, seller, type DriverPick } from './parts.tsx';
+import { Card, DotHead, DriverChips, DropPlace, MiniOrder, NotPaid, SheetDock, SoftPill, WayIn, seller, type DriverPick } from './parts.tsx';
 import './load.css';
 
 /** One drop's row: the face, "#0552 · bay 1" (with how long on the bay once it is a day), Not paid yet. */
@@ -85,14 +86,9 @@ function Empty(p: { b: YardBooks }): JSX.Element {
   const b = p.b, n = now.value, c = counts(b, me.value, n);
   const packing = [...ordersAt(b, 'packing', me.value, n), ...ordersAt(b, 'for-you', me.value, n), ...ordersAt(b, 'to-pack', me.value, n)]
     .filter((o) => !!destinationOf(o, b.customers)).slice(0, 2);
-  const out = onTheRoad(b).reduce((s, r) => s + r.stops.length, 0), drivers = onTheRoad(b).map((r) => r.driver);
   return (
     <>
-      <Ghost tile={<Icon name="layers" size={34} stroke={1.8} />}>
-        <div class="ou-ghost-head"><span class="ou-dot" /><b>→ a direction</b><span class="ou-flex" /><i><Icon name="clock" size={13} stroke={2.2} />leaves</i></div>
-        <GhostRow /><GhostRow op={0.7} /><GhostRow op={0.4} />
-      </Ghost>
-      <EmptyWords title="Nothing to load" sub="Packed deliveries line up here by direction" />
+      <Calm title="Nothing to load" sub="Packed deliveries come here" />
       {packing.length > 0 && (
         <div class="ou-list">
           <span class="ou-list-k">Being packed · goes to load</span>
@@ -102,11 +98,7 @@ function Empty(p: { b: YardBooks }): JSX.Element {
           ))}</Card>
         </div>
       )}
-      <WayIn icon="orders" word="To pack" count={c.toPack} on={() => nav.replace('pack')} />
-      <SideTiles tiles={[
-        { label: 'Packed lands here by itself', icon: <Icon name="orders" size={20} stroke={1.9} />, title: 'Packed', sub: 'lands here by itself', on: () => nav.replace('pack') },
-        { label: `On the road ${out}`, good: true, icon: <Icon name="truck" size={20} stroke={1.9} />, title: <>On the road <span class="mono">{out}</span></>, sub: drivers.length ? `${drivers.join(' and ')} ${drivers.length === 1 ? 'is' : 'are'} out` : 'nobody out', on: () => nav.replace('out/road') },
-      ]} />
+      {c.toPack > 0 && <WayIn icon="orders" word="To pack" count={c.toPack} on={() => nav.replace('pack')} />}
     </>
   );
 }

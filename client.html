@@ -662,7 +662,9 @@ function show(id, at){
 }
 function fail(message, retry){
   document.getElementById('errorSay').textContent = message;
-  document.getElementById('errorRetry').onclick = retry || (()=>location.reload());
+  // No retry: trying again cannot mend it, so there is no button to press.
+  document.getElementById('errorRetry').hidden = !retry;
+  document.getElementById('errorRetry').onclick = retry;
   show('scError');
 }
 

@@ -1,6 +1,6 @@
 /*
  * Nothing in this list now: one white card, a soft tick, what that means in a few words, and the way on
- * when there is one. For a filter, a day or a tab with no rows; the first-day screens keep EmptyState.
+ * when there is one. For every list, filter, day or tab with no rows.
  *
  *   <Calm title="Nothing is being bought" sub="Denis has no order waiting" />
  */

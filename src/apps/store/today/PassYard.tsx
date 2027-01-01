@@ -89,7 +89,7 @@ export function PassYard(p: { to: string | null }): JSX.Element {
           end={<>
             <div class="st-after dark"><span aria-hidden="true" class="ow-av" style={avatarStyle({ ...yardFace(b, b.me), size: 24 })}>{b.me.initials}</span>
               <span>After the tap · <b>you see</b>{` “${tn} has it”`}</span></div>
-            <EndOfFlow on={() => nav.home()} ms={0} pct={Math.round(((HOLD_S - left) / HOLD_S) * 33)} />
+            <EndOfFlow on={() => nav.home()} />
           </>} />
       </div>
     );

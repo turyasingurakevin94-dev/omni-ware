@@ -10,10 +10,9 @@ import { jobsLeft, readyJobs, type Job } from '../../../core/store/jobs.ts';
 import type { StoreAsk, YardBooks } from '../../../core/store/types.ts';
 import { clock, dayLabel, greeting, howLong } from '../../../core/time.ts';
 import { avatarStyle, FaceStack, type Face } from '../../../ui/Avatar.tsx';
-import { Button } from '../../../ui/Button.tsx';
 import { Checklist } from '../../../ui/Empty.tsx';
 import { Hero } from '../../../ui/Hero.tsx';
-import { Icon, type IconName } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { Tap } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
@@ -21,31 +20,7 @@ import { act, notDone, refresh, registerPush, session } from '../shell/store.ts'
 import { JobCard } from './JobCard.tsx';
 import { rowOf } from './cards.tsx';
 
-const TILES: { word: string; icon: IconName; id: string }[] = [
-  { word: 'Coming in', icon: 'tray-in', id: 'in' }, { word: 'To pack', icon: 'orders', id: 'pack' },
-  { word: 'To load', icon: 'trolley', id: 'out/load' }, { word: 'On the road', icon: 'truck', id: 'out/road' },
-];
-
-/** The four stages drawn dashed: each a way in on the first day (TD05 "fills as jobs come"); not loaded, only a picture (TD07 "—"). */
-export function GhostMove(p: { meta?: string; dash?: boolean; label: string }): JSX.Element {
-  return (
-    <div class={'st-ghost' + (p.dash ? ' dash' : '')}>
-      {p.meta && <div class="st-ghost-h"><span>On the move</span><span>{p.meta}</span></div>}
-      <div class="st-ghost-g">
-        {TILES.map((t) => p.dash
-          // Not loaded (TD07): nothing to open yet, so the tiles are only pictures of the stages.
-          ? <span key={t.id} role="img" aria-label={`${t.word}: ${p.label}`} class="st-ghost-t"><span class="st-ghost-n" aria-hidden="true"><Icon name={t.icon} size={15} stroke={1.9} /><span class="mono">—</span></span><span class="st-ghost-w" aria-hidden="true">{t.word}</span><span aria-hidden="true" style={{ height: '24px' }} /></span>
-          : (
-            <Tap key={t.id} on={() => nav.push(t.id)} label={`${t.word}: ${p.label}`} class="st-ghost-t">
-              <Icon name={t.icon} size={16} stroke={1.9} /><span class="st-ghost-w">{t.word}</span>
-            </Tap>
-          ))}
-      </div>
-    </div>
-  );
-}
-
-/** TD05: Joy's first day. Get going, the ghost of On the move, Turn on alerts, who shows you the yard. */
+/** TD05: Joy's first day. Get going, who shows you the yard. */
 export function FirstDay(p: { b: YardBooks }): JSX.Element {
   const ruth = p.b.people.find((x) => x.role === 'manager');
   const lead = p.b.people.find((x) => x.role === 'store' && x.id !== p.b.me.id && !x.away && x.userId) || p.b.people.find((x) => x.role === 'store' && x.id !== p.b.me.id);
@@ -58,8 +33,6 @@ export function FirstDay(p: { b: YardBooks }): JSX.Element {
         { icon: 'bell', stroke: 2, title: 'Turn on alerts', sub: 'a buzz when a job comes in', on: alerts },
         { icon: 'shelf', stroke: 2, title: 'Walk the shelf', sub: `${p.b.aisles.length} aisles · A to ${String.fromCharCode(64 + Math.max(1, p.b.aisles.length))}`, on: () => nav.tab('shelf') },
       ]} />
-      <GhostMove meta="fills as jobs come" label="nothing yet" />
-      <Button kind="navy" icon="bell" stroke={2} onClick={alerts}>Turn on alerts</Button>
       {lead && (
         <div class="st-showyou">
           <FaceStack faces={[personFace(lead) as Face, ...(ruth ? [personFace(ruth) as Face] : [])]} size={32} ground="#FFFFFF" />
@@ -71,7 +44,7 @@ export function FirstDay(p: { b: YardBooks }): JSX.Element {
   );
 }
 
-/** TD07: the yard could not load. The hero says so, the red card has the code and Try again, the rest are ghosts. */
+/** TD07: the yard could not load. The hero says so, the red card has the code and Try again. */
 export function NotLoaded(p: { name: string; n: number }): JSX.Element {
   const nd = notDone.value, code = nd && nd.code ? nd.code : 'ST-104';
   const me = session.value;
@@ -93,13 +66,6 @@ export function NotLoaded(p: { name: string; n: number }): JSX.Element {
             <span class="mono">{`code ${code}`}</span>
             <button type="button" class="st-failed-b" onClick={() => { notDone.value = null; void refresh(true); }}><Icon name="retry" size={15} stroke={2.4} style={{ color: '#6FDCB0' }} />Try again</button>
           </div>
-        </div>
-        <SectionHead title="On the move" meta="—" after />
-        <GhostMove dash label="not loaded yet" />
-        <SectionHead title="Next job" meta="—" after />
-        <div class="st-ghostjob" aria-label="Next job: shows when the yard loads">
-          <span class="st-gj-pill" /><span class="st-gj-t">shows when the yard loads</span>
-          <span class="st-gj-ring" /><span class="st-gj-l1" /><span class="st-gj-l2" />
         </div>
       </main>
     </>

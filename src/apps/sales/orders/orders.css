@@ -13,12 +13,4 @@
 /* OR04 · nothing on the move. */
 .or-main.or-empty { padding-top: 10px; gap: 8px; }
 .or-empty .ow-step { min-height: 56px; }
-.or-empty-h { padding: 2px 4px 0; }
-.or-ghostrow { border: 1.5px dashed var(--dash); border-radius: 16px; padding: 4px 12px; }
-.or-ghostrow > div { display: flex; align-items: center; gap: 10px; min-height: 52px; }
-.or-ghostrow > div > span:first-child { width: 36px; height: 36px; border-radius: 999px; border: 1.5px dashed var(--dash-soft); box-sizing: border-box; }
-.or-ghostrow > div > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.or-ghostrow > div > span:nth-child(2) > span { display: block; height: 8px; width: 62%; border-radius: 4px; background: #ECE8E1; }
-.or-ghostrow > div > span:nth-child(2) > span + span { height: 6px; width: 40%; background: var(--tile); }
-.or-ghostrow > div > span:last-child { display: block; height: 8px; width: 52px; border-radius: 4px; background: #ECE8E1; }
 .or-main .ow-chiprow { padding-right: 32px; }
