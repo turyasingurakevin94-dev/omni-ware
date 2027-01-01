@@ -70,7 +70,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'stor
     'Android measures the bars into --safe-area-inset-* and draws edge to edge');
   const gradle = read('apps/store/android/app/build.gradle');
   t.check(/namespace = "com\.omniware\.store"/.test(gradle) && /applicationId "com\.omniware\.store"/.test(gradle), 'Android installs it beside the sales app, not over it');
-  t.check(/versionCode 3/.test(gradle), 'it installs over the old Store app (a higher version)');
+  t.check(Number((/versionCode (\d+)/.exec(gradle) || [])[1]) >= 3, 'it installs over the old Store app (a higher version)');
   t.check(/package com\.omniware\.store;/.test(read('apps/store/android/app/src/main/java/com/omniware/store/MainActivity.java')), 'its activity lives in its own package');
   t.check(/<string name="app_name">Omni-Ware Store<\/string>/.test(read('apps/store/android/app/src/main/res/values/strings.xml')), 'and is called Omni-Ware Store on the phone');
   const wf = read('.github/workflows/build-store-app.yml');
