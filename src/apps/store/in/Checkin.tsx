@@ -138,7 +138,7 @@ export function Checkin(p: { trip: string }): JSX.Element {
     ? <Updating at={clock(keptAt('checkIn', forStops(t.stops.map((s) => s.id))) ?? now.value)} />
     : phase === 'sending' && out.differs.length
       ? <Sees face={personFace(ruth)} who={ruthName} what={`${out.differs.length} differs`} />
-      : forShelf ? <Sees face={personFace(runner)} who="The shelf" what="gets it" />
+      : forShelf ? null
       : <Sees face={personFace(sellerP)} who={seller} what={phase === 'failed' || !moving.length ? 'Buying' : `${moving.join(' · ')} → Packing`} />;
   const left = lines.length - pr.done, isReady = ready(t, draft);
   const move = phase === 'sending' ? { kind: 'slide' as const, props: { label: 'Sending…', onCommit: () => undefined, state: 'sending' as const } }
