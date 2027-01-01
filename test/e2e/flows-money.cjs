@@ -89,9 +89,17 @@ async function takePaymentOffline(open) {
   check(/Not sent yet\s*kept on this phone\s*3/.test(s), 'offline: Today now has 3 not sent yet, kept on this phone', s.slice(0, 600));
   const after = await owedOn(ph, 'Kyaligonza & Sons');
   check(after.n === 420000, 'offline: Kyaligonza still owes 420,000 (a kept payment is not taken off)', after.s.slice(0, 160));
-  // Back online: the demo's signal is fixed for the page (src/core/demo/index.ts, flags.offline), so no tap
-  // and no flag brings it back mid-run; the kept payment's send is not covered here.
-  ph.note('back online not covered: the demo cannot regain signal mid-run (flags.offline is fixed per page load; src/core/demo/index.ts write())');
+  // The signal comes back, and says so twice in a row, as phones do: the kept payment books once.
+  const allOwed = async () => { await ph.tab('customers'); const m = (await text()).match(/Past 21 days\s*([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : null; };
+  const was = await allOwed();
+  await ph.tab('today');
+  await ph.p.evaluate(() => { window.dispatchEvent(new Event('online')); window.dispatchEvent(new Event('online')); });
+  await ph.p.waitForTimeout(1500);
+  s = await text();
+  check(!/kept on this phone/.test(s), 'back online: nothing is left on the phone', s.slice(0, 600));
+  const left = await allOwed();
+  check(was > 0 && was - left === 420000, 'back online: the kept 420,000 comes off what is owed once, not twice', `${was} -> ${left}`);
+  check(!/Kyaligonza/.test((await text()).slice(0, 700)), 'back online: Kyaligonza is off the list of who owes');
   return ph;
 }
 
