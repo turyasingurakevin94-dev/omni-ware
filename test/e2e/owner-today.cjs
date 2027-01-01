@@ -52,7 +52,7 @@ async function send(open) {
 
 async function offline(open) {
   const k = await open('&state=1905&offline=1');
-  k.check(/As of 18:40/.test(await page(k)) && /No signal/.test(await k.text()), 'No signal, As of 18:40');
+  k.check(/As of 18:40/.test(await page(k)) && /Offline/.test(await k.text()), 'Offline, As of 18:40');
   await k.tap(PUT);
   await k.wait('Not sent yet', 13000);
   const row = await k.p.locator('.own-look').first().innerText();

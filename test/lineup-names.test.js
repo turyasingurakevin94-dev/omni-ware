@@ -308,9 +308,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
   t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
 }
 
-/* Ow-3: the words "As usual" open the list, not only the arrow */
+/* Ow-3, Ow-6: all of "As usual" opens the list, not only the arrow */
 {
-  t.check(/class="word" aria-expanded=\{open\.value\} onClick=\{\(\) => \{ open\.value = !open\.value; \}\}><b>As usual<\/b>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/owner/log/day.tsx'), 'utf8')), 'the label is the control');
+  const day = fs.readFileSync(path.join(ROOT, 'src/apps/owner/log/day.tsx'), 'utf8'), card = day.slice(day.indexOf('ow-u-log-usual'), day.indexOf('</Card>'));
+  t.check((card.match(/<button/g) || []).length === 1 && /aria-expanded=\{open\.value\}[^\n]*<b>As usual<\/b>/.test(card), 'the label is the control, and the only one (Ow-6)');
 }
 
 /* A2-6: a line asked for more than the shelf holds shows "9 short" when closed, and is placed as shelf part + order in */

@@ -3,7 +3,6 @@ import type { JSX } from 'preact';
 import { asUsual, byPerson, decided, looks, looksWith, strip } from '../../../core/owner/rules.ts';
 import type { Act, LogDay } from '../../../core/owner/types.ts';
 import { addDays, dayLabel, dayOf } from '../../../core/time.ts';
-import type { Day } from '../../../core/types.ts';
 import { Card, More, Round, Rows, Sec } from '../parts/bits.tsx';
 import { Face, Mark } from '../parts/glyph.tsx';
 import { justNow, Looks, Thin } from '../parts/row.tsx';
@@ -16,18 +15,18 @@ import { weekStart } from './rules.ts';
 
 const LEAD = 5, USUAL = 8;
 
-/** What was routine, folded: a face and a count a person, each opening their page; the arrow unfolds the lines here. */
-function Usual(p: { acts: Act[]; day: Day; params: Params }): JSX.Element | null {
+/** What was routine, folded: a face and a count a person; a tap unfolds the lines here. */
+function Usual(p: { acts: Act[]; params: Params }): JSX.Element | null {
   const b = books.value, open = useKept(p.params, 'usual', false), all = useKept(p.params, 'usualAll', false);
   if (!b || !p.acts.length) return null;
   const shown = all.value ? p.acts : p.acts.slice(0, USUAL);
   return (
     <>
       <Card class="ow-u-log-usual">
-        {/* The words open the list too, not only the arrow (LINEUP Ow-3). */}
-        <button type="button" class="word" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}><b>As usual</b></button>
-        <div>{byPerson(b, decided(p.acts)).map((w) => <button type="button" key={w.id} aria-label={`${w.name}, ${w.n}`} onClick={() => nav.push('log/person', { who: w.id, day: p.day })}><Face who={w.id === '' ? null : w.person || { initials: w.name.slice(0, 2).toUpperCase(), tint: 'n' }} size={26} /><span class="mono">{w.n}</span></button>)}</div>
-        <button type="button" class="fold" aria-label="As usual, each one" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}><Mark name="chev" size={16} stroke={2.2} /></button>
+        {/* One button, all of it (LINEUP Ow-3, Ow-6): one person's are the tiles above. */}
+        <button type="button" aria-label="As usual, each one" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}><b>As usual</b>
+          <span>{byPerson(b, decided(p.acts)).map((w) => <span key={w.id} role="img" aria-label={`${w.name}, ${w.n}`}><Face who={w.id === '' ? null : w.person || { initials: w.name.slice(0, 2).toUpperCase(), tint: 'n' }} size={26} /><span class="mono">{w.n}</span></span>)}</span>
+          <Mark name="chev" size={16} stroke={2.2} /></button>
       </Card>
       {open.value && <Rows>{shown.map((a) => <Thin key={a.id} act={a} face />)}<More n={p.acts.length - shown.length} on={() => { all.value = true; }} /></Rows>}
     </>
@@ -55,7 +54,7 @@ export function Log(p: { params: Params }): JSX.Element | null {
         {out.length > 0 && <Sec title="Worth a look" right={looks(acts || []).length} />}
         <Looks acts={out} most={most} compact><More n={out.length - most} on={() => { more.value = true; }} /></Looks>
         {acts && !out.length && (acts.length ? <Empty icon="check" title="All as usual" sub="nothing to put back" /> : <Empty icon="log" title="Nothing decided" sub={online.value || day !== today ? dayLabel(day) : undefined} />)}
-        <Usual acts={asUsual(acts || []).filter((a) => !out.includes(a))} day={day} params={p.params} />
+        <Usual acts={asUsual(acts || []).filter((a) => !out.includes(a))} params={p.params} />
       </div>
     </main>
   );
