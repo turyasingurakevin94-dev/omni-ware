@@ -16,10 +16,6 @@ import type { YardBooks, YardLine, YardOrder } from './types.ts';
 
 /** One label for an unpaid order, everywhere (store.html:1498 NOT_PAID; WORD-03). Never a figure. */
 export const NOT_PAID = 'Not paid yet';
-/** The one reason, on the order only (store.html:1499 notPaidWhy). */
-export function notPaidWhy(seller: string, manager: string): string {
-  return `${seller} takes the money before it leaves, or ${manager} lets it go on credit.`;
-}
 
 /** The yard's stages, finer than the five shared ones (IB02's Store rows). */
 export type YardStage =

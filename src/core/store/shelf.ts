@@ -20,7 +20,6 @@ const DAY_MS = 864e5;
 
 /** An aisle's letter by its place in the shop's list ("Roofing" → A); null: no aisle yet (DATA-05). The rule is counts.ts aisleLetter. */
 export const letterOf = (b: Pick<YardBooks, 'aisles'>, category: string | null): string | null => aisleLetter(b, category) || null;
-export const aisleOfLetter = (b: Pick<YardBooks, 'aisles'>, letter: string): string | null => b.aisles[letter.toUpperCase().charCodeAt(0) - 65] || null;
 /**
  * The short code printed under a shelf label's bars, for a person to read: the aisle letter and four digits from the
  * item's key ("A-3533"). The labels already on the shelves carry it (store.html:5814 labelShort); spec §4.5.

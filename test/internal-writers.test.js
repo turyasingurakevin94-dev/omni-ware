@@ -19,6 +19,8 @@ for (const f of INSIDE) {
   const again = files.filter((x) => x > '0216_z' && new RegExp('(drop function[^;]*|grant execute on function )' + f + '\\b').test(read('supabase/migrations/' + x)));
   t.check(!again.length, `${f}: no later migration drops it or opens it again${again.length ? ' (' + again.join(', ') + ')' : ''}`);
 }
-for (const app of ['index.html', 'agent.html', 'client.html', 'sales.html', 'accounts.html', 'store.html', 'buyer.html', 'manager.html', 'sourcing.html', 'owner.html', 'supplier.html'])
-  t.check(!INSIDE.some((f) => read(app).includes(`'${f}'`) || read(app).includes(`"${f}"`)), `${app} calls none of them`);
+const walk = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]));
+const apps = [...walk('src').filter((f) => /\.tsx?$/.test(f)), 'index.html', 'agent.html', 'client.html'];
+const callers = apps.filter((f) => { const x = read(f); return INSIDE.some((n) => x.includes(`'${n}'`) || x.includes(`"${n}"`)); });
+t.check(!callers.length, `no app calls any of them${callers.length ? ' (' + callers.join(', ') + ')' : ''}`);
 process.exit(t.done() ? 1 : 0);

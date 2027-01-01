@@ -9,7 +9,6 @@
  *   give it to    Checking or Buying: the Sourcing person · Packing: another store hand · On the road: another driver
  */
 import { lineShopPrice } from './price.ts';
-import { askerOf } from './queue.ts';
 import type { Ask, ManagerBooks, MOrder, Ms, Person, Stage, TeamRole, UGX } from './types.ts';
 import { BILL_AFTER_MS, limitsOf, onTheMove, stageMins, stuck, toBillThemselves, twins } from './watch.ts';
 import { ANSWER, STAGES } from './words.ts';
@@ -123,11 +122,6 @@ export function safeWord(b: Pick<ManagerBooks, 'orders' | 'shop'>, a: Ask): stri
     case 'agent': return ANSWER.agreed;
     default: return '';
   }
-}
-
-/** Who is told on a row: the asker (or the order's salesperson when the app spotted it). */
-export function toldOn(b: Pick<ManagerBooks, 'team' | 'orders'>, a: Ask): Person | null {
-  return askerOf(b, a);
 }
 
 /** To bill (Orders p4): can't bill itself (asks on delivered orders), taken twice, bills itself; the sums. */

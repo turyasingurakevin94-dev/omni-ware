@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Books, Customer } from '../../../core/types.ts';
+import type { Customer } from '../../../core/types.ts';
 import { Duo, phAgain, phFlame, phGrid, phSearch, phSparkle } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -63,4 +63,3 @@ function Shelf(p: { tone: 'info' | 'good' | 'warn'; icon: JSX.Element; word: str
   );
 }
 
-export const shelfCount = (b: Books) => b.items.length;

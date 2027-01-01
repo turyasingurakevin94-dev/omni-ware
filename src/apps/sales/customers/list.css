@@ -14,21 +14,9 @@
 .cu-grp { display: flex; flex-direction: column; gap: 8px; }
 .cu-grp.after { padding-top: 4px; gap: 12px; }
 .cu-grp.lately { padding-top: 6px; gap: 10px; }
-.cu-gh { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 2px; }
-.cu-gh-dot { width: 10px; height: 10px; flex: none; border-radius: 999px; }
-.cu-gh-dot.hatch { background: var(--hatch); }
-.cu-gh-t { font-size: 14px; font-weight: 700; }
-.cu-gh-n { flex: 1; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.cu-gh-sum { font-size: 13px; font-weight: 600; }
-.cu-gh-sum b { font-weight: 600; }
-.cu-gh-sum > span { font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.cu-gh-r { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.cu-gh-r.rail { font-weight: 700; margin-right: 28px; }
 .cu-more { display: flex; flex-direction: column; gap: 16px; margin-top: 4px; }
 .cu-more.plain { margin-top: 0; }
 
-.cu-card { background: #FFFFFF; border-radius: 18px; box-shadow: var(--sh-row); padding: 0 12px; display: flex; flex-direction: column; }
-.cu-card > * + * { border-top: 1px solid var(--tile); }
 
 .cu-prom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cu-prom-t { box-sizing: content-box; border: none; text-align: left; min-height: 64px; padding: 10px 12px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); display: flex; align-items: center; gap: 10px; color: var(--ink); font-family: inherit; }

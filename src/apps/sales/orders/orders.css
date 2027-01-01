@@ -6,7 +6,6 @@
 .or-cust-t > span:first-child { font-size: 14px; font-weight: 700; }
 .or-cust-t > span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .or-cust-act { border: none; background: transparent; margin: 0; padding: 7px 0; display: flex; flex: none; font-family: inherit; }
-.or-ghead-dot { background: var(--navy) !important; }
 /* OR25 · Wrong.tsx draws its own line like the check list's rich sub (ui/CheckList.tsx). */
 .or-chk-s { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .or-chk-s .or-unit { margin-left: -3px; }

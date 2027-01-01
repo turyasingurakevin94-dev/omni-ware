@@ -109,12 +109,3 @@ export function NavyPill(p: { tone: 'mint' | 'amber' | 'glass' | 'blue'; icon?: 
   );
 }
 
-/** A positive amount on a line: mono on good soft, radius 8. */
-export function EarnChip(p: { children: ComponentChildren }): JSX.Element {
-  return <span class="ow-chip8 mono e">{p.children}</span>;
-}
-
-/** A pickup code: mint mono on navy, radius 8. */
-export function CodeChip(p: { children: ComponentChildren }): JSX.Element {
-  return <span class="ow-chip8 mono c">{p.children}</span>;
-}

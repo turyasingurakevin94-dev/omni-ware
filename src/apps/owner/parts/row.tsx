@@ -19,7 +19,7 @@ import { nav } from '../shell/nav.ts';
 import { again, books, now, said, saidOn, say, undo, useClaim, went, wentOn } from '../shell/store.ts';
 import { Bar, CallPill, Card, Chip, Pill, Rows, WasNow, Why } from './bits.tsx';
 import { Face, Mark } from './glyph.tsx';
-import { Band, SaidBar, Tell } from './say.tsx';
+import { SaidBar, Tell } from './say.tsx';
 import './row.css';
 
 /** Somebody who has left the team keeps their letters: the clock is only for what the shop did by itself. */
@@ -105,4 +105,3 @@ export function OpenDayCard(p: { look: Extract<Look, { kind: 'day' }> }): JSX.El
     </Card>
   );
 }
-export const CallFailed = (): JSX.Element => <Band tone="bad" title="Call didn’t start" />;

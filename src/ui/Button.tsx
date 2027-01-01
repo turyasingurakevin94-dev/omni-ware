@@ -51,13 +51,3 @@ export function Button(p: ButtonProps): JSX.Element {
   );
 }
 
-/** The Finish bar at the end of a done order: navy, a mint tick, the label, a mint glass chip. */
-export function FinishBar(p: { label: string; chip?: ComponentChildren; on: () => void }): JSX.Element {
-  return (
-    <button type="button" class="ow-finish" onClick={p.on}>
-      <span class="ow-finish-tick"><Icon name="check" size={22} stroke={2.6} /></span>
-      <span class="ow-finish-l">{p.label}</span>
-      {p.chip && <span class="ow-finish-chip mono">{p.chip}</span>}
-    </button>
-  );
-}

@@ -48,8 +48,6 @@
 .gt-acts { }
 
 /* The agent's code (OU11, OU09). */
-.gc-sheet .ow-lsheet-h { padding-top: 10px; }
-.gc-head { display: flex; align-items: center; gap: 12px; }
 .gc-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .gc-box { height: 56px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--ink); }
 .gc-box.ok { box-shadow: inset 0 0 0 2px var(--good); background: var(--good-soft); color: var(--good); }

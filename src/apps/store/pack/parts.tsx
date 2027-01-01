@@ -6,7 +6,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { Avatar } from '../../../ui/Avatar.tsx';
-import { Icon, type IconName } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
 import type { YardFace } from '../../../core/store/faces.ts';
@@ -112,11 +112,6 @@ export function TopNotice(p: { waitingWord?: 'not sent yet' | null }): JSX.Eleme
 export function savedLine(): string | null {
   const b = books.value;
   return status.value === 'updating' && !online.value && b ? `Updating · saved ${clock(b.at)}` : null;
-}
-
-/** A soft square with an icon (the where card's, the check-in link's). */
-export function IconSquare(p: { icon: IconName; tone: 'info' | 'good' | 'warn' | 'plain'; size?: number }): JSX.Element {
-  return <span aria-hidden="true" class={'pk-isq t-' + p.tone} style={p.size ? { width: `${p.size}px`, height: `${p.size}px` } : undefined}><Icon name={p.icon} size={20} stroke={1.9} /></span>;
 }
 
 /** Close to To pack, the boards' place (shell/nav.ts nav.to): down the stack when it is below, else in this screen's place. */

@@ -110,7 +110,6 @@ export function dayActs(day: Day): Act[] | null {
   const b = books.value;
   return b && (day > addDays(dayOf(b.at), -7) || older.value[day]) ? b.log.acts.filter((a) => a.day === day) : null;
 }
-export const dayCount = (day: Day): LogDay | null => older.value[day]?.day || books.value?.log.days.find((d) => d.day === day) || null;
 /** 31 days at most. Rejects with the reason; the page says it with Try again. */
 export async function loadDays(from: Day, to: Day): Promise<void> {
   const l = await src().log(from, to), next = { ...older.peek() };
