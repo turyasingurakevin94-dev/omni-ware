@@ -10,11 +10,10 @@
  *     <HeadStat amount={1910000} word="owed" pill="4 owe" bar={{ parts: […], legend: […], label: '…' }} />
  *   </PageHead>
  *
- * The pictures: HeadStat (P03a, with its owed bar), StageBar (P03b), WeekStrip (P03c).
+ * The pictures: HeadStat (P03a, with its owed bar), WeekStrip (P03c).
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { STAGES, TINTS } from '../core/names.ts';
-import type { Stage } from '../core/types.ts';
+import { TINTS } from '../core/names.ts';
 import type { Face } from './Avatar.tsx';
 import { SplitBar, type BarPart } from './Bar.tsx';
 import { Icon, type IconName } from './icons.tsx';
@@ -79,24 +78,6 @@ export function HeadStat(p: { amount: Fig; word?: string; label?: string; pill?:
           </span>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Each stage's bar colour on navy (S05; Delivered is the quiet white). */
-export const STAGE_BAR: Record<Stage, string> = { checking: '#F5B26B', buying: '#9DB7E0', packing: '#7FA2D6', road: '#6FDCB0', delivered: 'rgba(255,255,255,.22)' };
-const SHORT: Record<Stage, string> = { checking: 'checking', buying: 'buying', packing: 'packing', road: 'road', delivered: 'done' };
-const LONG: Record<Stage, string> = { checking: 'checking', buying: 'buying', packing: 'packing', road: 'on the road', delivered: 'delivered this week' };
-
-/** P03b · how many orders at each stage, as one segmented bar with its legend (widths are the counts). */
-export function StageBar(p: { counts: Record<Stage, number> }): JSX.Element {
-  const total = STAGES.reduce((a, s) => a + p.counts[s], 0);
-  return (
-    <div class="ow-stagebar" role="img" aria-label={`${total} orders: ${STAGES.map((s) => `${p.counts[s]} ${LONG[s]}`).join(', ')}`}>
-      <SplitBar parts={STAGES.map((s) => ({ value: p.counts[s], color: STAGE_BAR[s] }))} />
-      <span aria-hidden="true" class="ow-stagebar-l">
-        {STAGES.map((s) => <span key={s} class={s === 'checking' ? 'amber' : s === 'road' ? 'mint' : undefined}>{`${p.counts[s]} ${SHORT[s]}`}</span>)}
-      </span>
     </div>
   );
 }

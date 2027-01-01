@@ -56,7 +56,7 @@ export function doneThisWeek(b: Books, now: Ms): Order[] {
   return mine(b).filter((o) => o.stage === 'delivered' && !o.voided && !o.cancelled && o.deliveredAt != null && dayOf(o.deliveredAt) >= from);
 }
 
-/** The stages' counts as the head draws them (P03b: delivered is "done this week"). */
+/** The stages' counts as the chips say them (delivered is "done this week"). */
 export function stageCounts(b: Books, now: Ms): Record<Stage, number> {
   const live = liveOrders(b), c = { checking: 0, buying: 0, packing: 0, road: 0, delivered: doneThisWeek(b, now).length } as Record<Stage, number>;
   live.forEach((o) => { c[o.stage]++; });
