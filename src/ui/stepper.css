@@ -5,3 +5,9 @@
 .ow-stepper button:disabled { color: var(--chev); }
 .ow-stepper .mono { min-width: 54px; text-align: center; font-size: 16px; font-weight: 600; }
 .ow-stepper .ow-word { font-size: 12px; color: var(--ink-soft); margin-left: 3px; }
+/* The number is a field: a thin rule under it says it can be typed, a white box once it is. */
+.ow-stepper .n { width: auto; height: 44px; padding: 0 4px; border: none; font-family: 'IBM Plex Mono', monospace; line-height: 1; display: inline-flex; align-items: baseline; justify-content: center; }
+.ow-stepper button.n { align-items: center; background: linear-gradient(var(--chev), var(--chev)) center 33px / 26px 1.5px no-repeat; }
+.ow-stepper button.n:active { background-color: var(--tile); }
+.ow-stepper input.n { width: 72px; height: 38px; margin: 0 2px; border-radius: 9px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--navy); color: var(--ink); text-align: center; outline: none; }
+.ow-stepper input.n::placeholder { color: var(--ink-soft); opacity: 1; }

@@ -1,6 +1,6 @@
 /*
  * P12b · The stepper (LANGUAGE.md §3 P12b): a #F7F5F2 track, 44 tall;
- * fewer and more are 44 × 44 buttons; the number in mono with its unit.
+ * fewer and more are 44 × 44 buttons; the number in mono with its unit; tapped, it is typed.
  * It really counts: it calls onChange with the new number, never below min.
  *
  *   <Stepper value={qty} unit="pc" onChange={setQty} />
@@ -9,6 +9,7 @@
  */
 import { unitsOf } from '../core/names.ts';
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { Icon } from './icons.tsx';
 import './stepper.css';
 
@@ -29,12 +30,20 @@ export function Stepper(p: StepperProps): JSX.Element {
   const min = p.min ?? 0, max = p.max ?? Infinity, step = p.step || 1;
   const set = (n: number) => p.onChange(Math.max(min, Math.min(max, n)));
   const last = p.bin && p.value <= 1;
+  // A wholesale count is typed, not tapped 60 times: the number opens as a field; nothing typed leaves it as it was (LINEUP Sa-10).
+  const [typed, setTyped] = useState<string | null>(null);
   return (
     <div class="ow-stepper" role="group" aria-label={p.what ? `How many ${p.what}` : 'How many'}>
       <button type="button" aria-label={last ? 'Take it off' : p.what ? `Fewer ${p.what}` : 'Fewer'} disabled={!last && p.value <= min} onClick={() => (last ? p.onChange(0) : set(p.value - step))}>
         {last ? <Icon name="trash" size={18} stroke={2} /> : <Icon name="minus" size={18} stroke={2.2} />}
       </button>
-      <span class="mono" aria-live="polite">{p.value}<span class="ow-word">{unitsOf(p.value, p.unit || '')}</span></span>
+      {typed == null
+        ? <button type="button" class="mono n" aria-label={`${p.value}${p.unit ? ' ' + unitsOf(p.value, p.unit) : ''}. Tap to type how many`} onClick={() => setTyped('')}>{p.value}<span class="ow-word">{unitsOf(p.value, p.unit || '')}</span></button>
+        : <input class="mono n" type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" maxLength={5} placeholder={String(p.value)} aria-label={p.what ? `How many ${p.what}` : 'How many'}
+          value={typed} ref={(el) => { if (el && document.activeElement !== el && typed === '') el.focus(); }}
+          onInput={(e) => setTyped((e.target as HTMLInputElement).value.replace(/\D/g, ''))}
+          onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
+          onBlur={() => { const n = Number(typed); setTyped(null); if (n > 0) set(n); }} />}
       <button type="button" aria-label={p.what ? `More ${p.what}` : 'More'} disabled={p.value >= max} onClick={() => set(p.value + step)}><Icon name="plus" size={18} stroke={2.2} /></button>
     </div>
   );
