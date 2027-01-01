@@ -74,10 +74,10 @@ export function OrderCard(p: { o: MOrder; b: ManagerBooks; q: Ask[]; now: number
   const sub = spot.st === 'held' && nudged ? `${firstWord(nudged.name)} is told · 10 s to undo`
     : ask ? askWord(ask.kind, ask.kind === 'price' ? ask.mode : ask.kind === 'credit' ? ask.why : undefined) : whatItIs(o);
   return (
-    <div class={'mg-orders-card' + (p.stuck ? ' stuck' : '')} role="button" tabIndex={0} aria-label={`${orderNo(o.id)} ${o.customerName}`}
-      onClick={() => nav.push(p.stuck ? 'orders/stuck' : 'orders/order', { id: o.id })}
-      onKeyDown={(e) => { if (e.key === 'Enter') nav.push('orders/order', { id: o.id }); }}>
-      <div class="top">
+    <div class={'mg-orders-card' + (p.stuck ? ' stuck' : '')}
+      onClick={() => nav.push(p.stuck ? 'orders/stuck' : 'orders/order', { id: o.id })}>
+      {/* The head is the button: the card holds buttons of its own, and a button inside a button is read by no screen reader. */}
+      <div class="top" role="button" tabIndex={0} aria-label={`${orderNo(o.id)} ${o.customerName}`} onKeyDown={(e) => { if (e.key === 'Enter') nav.push('orders/order', { id: o.id }); }}>
         {seller && <Avatar initials={seller.initials} tint={seller.tint} size={36} font={13} />}
         <div class="mid">
           <div class="nm"><span class="no mono">{orderNo(o.id)}</span><span class="cu">{o.customerName}</span></div>
