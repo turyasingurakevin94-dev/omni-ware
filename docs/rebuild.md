@@ -456,3 +456,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2027-01-01** — Sales, Take payment redesigned (Kevin: "the worst page so far"): 49,131 stood on it seven times. One big figure on the navy head, three ways to pay, then only what that way needs; the dock is the slide alone. The money rules and the write are unchanged. New: a walk-in's cash shows the change to give.
 - **2027-01-01** — Sales, Take payment: "They gave" is gone (Kevin). More typed than is owed still says what to give back. Fixed: a walk-in's order took the whole typed figure instead of what it came to.
 - **2027-01-01** — The app icons redrawn as one family (Kevin chose look 3, Paper): warm paper, one navy object, one red part, like the apps. `tools/app-icons.cjs` holds the rule and the nine drawings.
+- **2027-01-01** — Sales: Take payment and the order's Receipt are as tall as what is in them, over the page they came from (Kevin: the empty space).
