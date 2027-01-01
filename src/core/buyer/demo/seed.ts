@@ -115,6 +115,8 @@ function midday(os: BOrder[]): void {
   o553.confirms[SUP.kiseka] = answer(asked('9:20'), 'notfound', '9:35');
   o553.confirms[SUP.owino] = answer(asked('9:20'), 'found', '9:50');
   o554.confirms[SUP.ndeeba] = asked('10:40');
+  // Its pipes go on the trip, so it is past Checking, as the books ask (LINEUP Bu-29).
+  o553.status = 'awaiting_goods';
 }
 
 /** Every stop done as planned and handed in at 14:40; Musa checked Owino in at 15:05 with one PVC pipe fewer. */

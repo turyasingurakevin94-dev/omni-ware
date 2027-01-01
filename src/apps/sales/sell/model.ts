@@ -116,12 +116,21 @@ function shelfNow(l: Line): Line {
   return l;
 }
 
+/**
+ * A line written as two (`written`: the shelf's part, then the rest to buy) is one line again to the seller,
+ * as after a place the books refused. What the shelf lacks is asked again, from the shelf as it is now.
+ */
+function joined(lines: Line[]): Line[] {
+  const rest = (a: Line, l: Line) => a !== l && a.supplierId === '__stock__' && !l.supplierId && l.from === 'none' && !a.state && !l.state && a.itemId === l.itemId && a.variantIdx === l.variantIdx && a.price === l.price;
+  return lines.filter((l) => !lines.some((a) => rest(a, l))).map((a) => { const l = lines.find((x) => rest(a, x)); return l ? { ...a, qty: a.qty + l.qty } : a; });
+}
+
 /** Resume an order kept for later ("Still open"). */
 export function resume(key: string): Build | null {
   const d = drafts.value.find((x) => x.key === key);
   if (!d) return null;
   const x = fromDraft(d);
-  cur.value = { ...x, lines: x.lines.map(shelfNow) }; openId.value = null; query.value = '';
+  cur.value = { ...x, lines: joined(x.lines).map(shelfNow) }; openId.value = null; query.value = '';
   return cur.value;
 }
 
@@ -136,11 +145,11 @@ export function toDraft(x: Build): Draft {
   };
 }
 
-/** Keep it under "Still open" (or drop it when it holds nothing). */
+/** Keep it under "Still open", its lines as the seller wrote them (or drop it when it holds nothing). */
 export function keep(x: Build | null = cur.value): void {
   if (!x) return;
   const rest = drafts.value.filter((d) => d.key !== x.key);
-  saveDrafts(x.lines.length ? [...rest, toDraft(x)] : rest);
+  saveDrafts(x.lines.length ? [...rest, { ...toDraft(x), lines: x.lines }] : rest);
 }
 
 export function forget(key: string): void {

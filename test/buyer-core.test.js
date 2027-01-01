@@ -116,7 +116,7 @@ const T = require(path.join(ROOT, 'src/core/time.ts'));
   d = buyerDemo('?demo&state=midday', { instant: true });
   b = await d.books(); now = d.now();
   const P = require(path.join(ROOT, 'src/apps/buyer/trip/model.ts'));
-  t.check(R.checking(b).map((o) => o.id).join() === '552,553,554', `Checking counts orders: #0552 #0553 #0554 (got ${R.checking(b).map((o) => o.id).join()})`);
+  t.check(R.checking(b).map((o) => o.id).join() === '552,554', `Checking counts orders: #0552 #0554 (got ${R.checking(b).map((o) => o.id).join()})`);
   t.check(R.jobs(b, now) === 1, `Needs you counts jobs: Kiseka's Not found line, nothing to ask (got ${R.jobs(b, now)})`);
   const tn = R.tiles(b, now);
   t.check(tn.toask === 0 && tn.asked === 1 && tn.found === 3 && tn.ontrip === 0, 'tiles count suppliers: 0 to ask, 1 asked, 3 found, 0 on the trip');

@@ -45,7 +45,7 @@ export function RunningTrip(p: { b: BuyerBooks }): JSX.Element | null {
 
 export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
   const { b } = p, plan = tripPlan(b);
-  const sup = (id: string) => b.suppliers.find((s) => s.id === id);
+  const where = (id: string) => { const s = b.suppliers.find((x) => x.id === id); return s ? s.place || s.name : ''; };
   const ruth = b.team.find((m) => m.role === 'manager');
   const found = lineRefs(b).filter((r) => r.state === 'found').map((r) => r.order);
   const who = sellersOf(b, [...new Set(found)]);
@@ -60,19 +60,20 @@ export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
     <div class="ow-b-today-next" role="group" aria-label={`Next move: trip, ${n} stop${n === 1 ? '' : 's'}, cash ${fig(cash)}`} onClick={() => nav.push('trip')}>
       <button type="button" class="ow-b-today-next-h" aria-label="Plan the trip">
         <span aria-hidden="true" class="ow-b-today-next-ic"><Icon name="truck" size={22} stroke={2} /></span>
-        <div class="ow-b-today-next-t"><span>NEXT MOVE</span><span>{`Trip · ${n} stop${n === 1 ? '' : 's'}`}</span></div>
+        <div class="ow-b-today-next-t"><span>NEXT MOVE</span><span>{`Trip · ${n === 1 ? where(stops[0].supplierId) || '1 stop' : `${n} stops`}`}</span></div>
         <div class="ow-b-today-next-cash"><span>Cash</span><span class="mono">{fig(cash)}</span></div>
         <Icon name="chevron-right" size={18} stroke={2} />
       </button>
-      <div class="ow-b-today-next-stops">
-        {stops.map((s, i) => (
-          <div key={s.supplierId} class="ow-b-today-next-stop">
-            <span aria-hidden="true" />
-            <span><b class="mono">{i + 1}</b>{` ${sup(s.supplierId)?.place || ''}`}</span>
-            <span class="mono">{fig(s.planned)}</span>
-          </div>
-        ))}
-      </div>
+      {n > 1 && (
+        <div class="ow-b-today-next-stops">
+          {stops.map((s, i) => (
+            <div key={s.supplierId} class="ow-b-today-next-stop">
+              <span><b class="mono">{i + 1}</b>{` ${where(s.supplierId)}`}</span>
+              <span class="mono">{fig(s.planned)}</span>
+            </div>
+          ))}
+        </div>
+      )}
       {held.length > 0 && (
         <div class="ow-b-today-next-held">
           <span>Held</span>

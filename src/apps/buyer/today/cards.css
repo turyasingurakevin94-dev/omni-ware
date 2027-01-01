@@ -12,8 +12,7 @@
 .ow-b-today-next-cash > span:last-child { font-size: 16px; font-weight: 600; color: var(--good); }
 .ow-b-today-next-stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; }
 .ow-b-today-next-stop { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ow-b-today-next-stop > span:first-child { height: 6px; border-radius: 999px; background: var(--good); }
-.ow-b-today-next-stop > span:nth-child(2) { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ow-b-today-next-stop > span:first-child { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ow-b-today-next-stop b { font-weight: 600; color: var(--ink-soft); }
 .ow-b-today-next-stop > span:last-child { font-size: 11px; color: var(--ink-faint); }
 .ow-b-today-next-held { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
