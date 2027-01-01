@@ -88,7 +88,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
       {fixes.length > 0 && v.bill && <PaidBar b={b} o={o} />}
       <div class="or-foot">
         <ActBar acts={acts} />
-        {owes > 0 && !depositCovers(b, o) && !v.returnAsk && !pending && !o.voided && !cx
+        {owes > 0 && !depositCovers(b, o) && !o.shortWaits && !v.returnAsk && !pending && !o.voided && !cx
           ? <Button kind="red" icon="cash" class="or-take" onClick={() => payFor(b, o)}>Take payment · <span class="mono">{owes.toLocaleString('en-US')}</span></Button>
           : null}
         {delivered && !v.returnAsk && !v.bill && !o.voided && <button type="button" class="ow-btn k-ghost h52" onClick={() => go('sell/order', { customer: o.customerId, from: 'again', items: againItems(o) })}><Icon name="undo" size={18} stroke={2} />Sell again</button>}

@@ -182,7 +182,9 @@ export function needs(b: Books, cb: ChatBooks | null, now: Ms, told: string[]): 
   const take = owing(b, now).filter((w) => w.take > 0).sort((x, y) => y.age - x.age);
   const tellPrice = priceTells(b).filter((o) => !told.includes('price:' + o.id)), tellAsk = askTells(b, told);
   const waiting = cb ? waitingChats(cb, b.me.id, now) : [];
-  const gate = mine(b).filter((o) => readyToCollect(o) && !o.invoiced && !o.cancelled && !o.voided && !o.qa && orderOwes(o) > 0 && !depositCovers(b, o));
+  const gate = mine(b).filter((o) => readyToCollect(o) && !o.invoiced && !o.cancelled && !o.voided && !o.qa && orderOwes(o) > 0 && !depositCovers(b, o)
+    // Packed short, not settled: the Manager says what it owes first; "take 47,700" for goods that did not go was wrong (LINEUP E-1-6).
+    && !o.shortWaits);
   const lateN = mine(b).filter((o) => packingLate(o, now));
   const late = lateN.length > 1 ? lateN : [];
   return { take, gate, tellPrice, tellAsk, waiting, late, total: take.length + gate.length + tellPrice.length + tellAsk.length + waiting.length + late.length };

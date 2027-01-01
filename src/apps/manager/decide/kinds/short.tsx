@@ -18,6 +18,8 @@ export const kind: Kind<ShortAsk> = (c) => {
   const went = wentTotal(o);
   const all = o.total;
   const packer = c.asker ? c.asker.id : 'musa';
+  // Nothing went and nothing is paid: the answer ends the order (write.ts settlePick; LINEUP E-1-7).
+  const none = o.lines.length > 0 && o.lines.every((l) => (l.packed ?? l.qty) <= 0) && !(o.paid > 0);
   return {
     evidence: (
       <>
@@ -34,8 +36,9 @@ export const kind: Kind<ShortAsk> = (c) => {
     ),
     dock: {
       told: [packer, o.sellerId || ''],
-      word: ANSWER.billWent,
-      primary: { tap: { label: `${ANSWER.billWent} · ${money(went)}`, on: () => c.tap(`${ANSWER.billWent} · ${money(went)}`, 'settlePick', [o.id, false]) } },
+      word: none ? 'Cancelled' : ANSWER.billWent,
+      primary: { tap: none ? { label: 'Nothing went · cancel it', on: () => c.tap('Cancelled · nothing went', 'settlePick', [o.id, false]) }
+        : { label: `${ANSWER.billWent} · ${money(went)}`, on: () => c.tap(`${ANSWER.billWent} · ${money(went)}`, 'settlePick', [o.id, false]) } },
       secondary: { label: `${ANSWER.billAll} · ${money(all)}`, on: () => c.tap(`${ANSWER.billAll} · ${money(all)}`, 'settlePick', [o.id, true]) },
     },
   };

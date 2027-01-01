@@ -219,6 +219,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     discount: whole(p.discount),
     credited: (Array.isArray(p.creditNotes) ? p.creditNotes : []).reduce((s: number, n: Row) => s + (n && typeof n === 'object' && n.voided !== true && n.voided !== 'true' ? whole(n.amount) : 0), 0),
     payments, paid: whole(q.amount_paid),
+    shortWaits: p.pickingStatus === 'done' && !p.pickSettle && !p.pickShortfallAckAt && (Array.isArray(p.items) ? p.items : []).some((it: Row) => it && it.pickStatus === 'short'),
     invoiced: !!q.invoiced, invoicedAt: ms(q.invoiced_ts) || ms(q.invoiced_at),
     voided: !!q.voided,
     voidedAt: ms(p.voidedBy && typeof p.voidedBy === 'object' ? p.voidedBy.at : p.voidedAt),
