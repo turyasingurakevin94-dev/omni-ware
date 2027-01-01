@@ -21,6 +21,7 @@ export const ROUTES: Route[] = [
   r('today/ask', 'today', 'sheet', '', 'Order page 1 · After yes'),
   r('today/change', 'today', 'sheet', '{ item?, price?, have? }', 'Order page · Change or remove'),
   r('today/pickup', 'today', 'sheet', '{ ready?, typing? }', 'Order page · After yes · Paid · Fewer, None ready, Corrected, Kept as it was'),
+  r('today/sold', 'today', 'sheet', '', 'Today-sold · one row per item'),
 
   r('prices', 'prices', 'tab', '', 'Prices 1 (09:21) · 4 (09:40) · states 1, 4 (Out) · One is Out'),
   r('prices/ask', 'prices', 'sheet', '{ priceId?, price? }', 'Prices 2 (09:22) · states 2'),

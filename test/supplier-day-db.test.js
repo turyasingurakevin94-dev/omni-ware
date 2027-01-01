@@ -76,6 +76,7 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0199_supplier_app.sql'), 'utf8'));
   // 0199 run again puts its own three functions back: 0207 writes them again, and is run again after it (it too runs twice).
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0207_a_suppliers_price_says_its_size.sql'), 'utf8'));
+  await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0227_new_items_are_a_new_order.sql'), 'utf8')); await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0227_new_items_are_a_new_order.sql'), 'utf8'));
   // 0220 changes two of them in place: run again after, and once more, when it must change nothing.
   for (let i = 0; i < 2; i++) for (const f of ['0220_an_offer_has_a_photo_and_sizes', '0223_an_offer_is_cheaper_for_more', '0224_an_offer_can_be_changed']) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', `${f}.sql`), 'utf8'));
   t.check(true, '0199 runs a second time, on a shop with books');
@@ -564,6 +565,22 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   }
   same([(await say({ kind: 'offer', name: '', price: 1 })).error, (await say({ kind: 'offer', name: 'Trowel', sizes: [] })).error], ['Item and price', 'Item and price'], 'a name and a price are still needed');
   same(await j("select json_build_array(has_function_privilege('anon', 'ow_sup_offer(uuid,text,jsonb,numeric)', 'execute'), has_function_privilege('authenticated', 'ow_sup_offer(uuid,text,jsonb,numeric)', 'execute'))"), [false, false], 'only the database calls ow_sup_offer');
+
+  /* ---- 0227: new items are a new order (Kevin, 1 Jan 2027) ---- */
+  const item = (id, n, name, qty) => ({ lineId: n, productId: id, variantIdx: null, productName: name, unit: 'pc', qty, price: 1000, sellPrice: 11119, supplierId: 'S99' });
+  const put = (id, items) => root(`insert into saved_quotes (id, shop_id, client_name, client_phone, date, status, payload) overriding system value values (${id}, '${S}', 'Lubowa Builders', '0700 555 303', '2026-10-17', 'draft', ${lit(JSON.stringify({ customerId: 'C3', items }))}::jsonb) on conflict (id) do update set payload = saved_quotes.payload || excluded.payload`);
+  const askS = async (ids) => { clock += 60000; for (const o of ids) await sql(DENIS, `update saved_quotes set payload = jsonb_set(jsonb_set(payload, '{supplierConfirms}', coalesce(payload -> 'supplierConfirms', '{}')), '{supplierConfirms,S99}', '{"state": "pending", "askedAt": ${clock}, "askedHow": "app"}') where id = ${o}`); const x = await j(`supplier_day('${S}', 'S99')`); return [x.ask.again, x.ask.lines.length]; };
+  const told = () => j("select title || ' ' || body from push_outbox where to_supplier = 'S99' and kind = 'supplier.ask' order by id desc limit 1");
+  await put(88571, [item('P2', 1, 'Ridge cap 3 m', 6)]);
+  same(await askS([88571]), [false, 1], 'asked once: new');
+  await put(88572, [item('P4', 1, 'Roofing nails 3 in', 3)]);
+  same([await askS([88571, 88572]), /asks again/.test(await told())], [[false, 2], false], 'another order joins the one not answered: still a new order, and the push says so');
+  await put(88572, [item('P4', 1, 'Roofing nails 3 in', 3), item('P2', 2, 'Ridge cap 3 m', 1)]);
+  same([await askS([88571, 88572]), /asks again/.test(await told())], [[false, 2], false], 'an item added to an order already asked: new');
+  same([await askS([88571, 88572]), /asks again/.test(await told())], [[true, 2], true], 'nothing new: asked again');
+  await put(88572, [item('P4', 1, 'Roofing nails 3 in', 2)]);
+  same(await askS([88571, 88572]), [true, 2], 'fewer than before is not new');
+  same(await j("select has_function_privilege('authenticated', 'ow_sup_grew(uuid,jsonb,text,jsonb)', 'execute')"), false, 'only the database calls ow_sup_grew');
 
   db.end(); D.drop(conn, DB);
   process.exit(t.done() ? 1 : 0);
