@@ -122,51 +122,12 @@ export function FlowBar(p: { kind: 'offline' | 'failed'; code?: string; onRetry:
 
 /* ---- the empty boards (OU14, OU15, OU30) ---- */
 
-/** The ghost of what is coming, with its navy tile (P24). */
-export function Ghost(p: { tile: ComponentChildren; children: ComponentChildren }): JSX.Element {
-  return (
-    <div class="ou-ghost-w">
-      <div aria-hidden="true" class="ou-ghost">{p.children}</div>
-      <span aria-hidden="true" class="ou-ghost-tile">{p.tile}</span>
-    </div>
-  );
-}
-
-/** One ghost row: a dashed face, two bars, a dashed pill (or a dashed button with its word). */
-export function GhostRow(p: { op?: number; word?: string; h?: number }): JSX.Element {
-  return (
-    <div class="ou-grow" style={{ opacity: p.op ?? 1, minHeight: p.h ? `${p.h}px` : undefined }}>
-      <span class="ou-grow-face" />
-      <span class="ou-grow-bars"><span /><span /></span>
-      {p.word ? <span class="ou-grow-btn">{p.word}</span> : <span class="ou-grow-pill" />}
-    </div>
-  );
-}
-
-export function EmptyWords(p: { title: string; sub: string }): JSX.Element {
-  return <div class="ou-empty-w"><h2>{p.title}</h2><span>{p.sub}</span></div>;
-}
-
 /** The navy way in under an empty board ("To load 2", "To pack 1"). */
-export function WayIn(p: { icon: 'layers' | 'orders'; word: string; count: number; on: () => void }): JSX.Element {
+export function WayIn(p: { icon: 'layers' | 'orders' | 'store'; word: string; count: number; on: () => void }): JSX.Element {
   return (
     <Tap on={p.on} class="ou-way">
-      <span class="ou-way-ic"><Icon name={p.icon} size={18} stroke={2} /></span>{p.word}{p.count > 0 && <> <span class="mono">{p.count}</span></>}
+      <span class="ou-way-ic"><Icon name={p.icon} size={18} stroke={2} /></span>{p.word} <span class="mono">{p.count}</span>
     </Tap>
-  );
-}
-
-/** The two tiles under an empty board: where else to look. */
-/** A tile with no on is a figure, not a link (OU14, OU15: Delivered today is Today's, Q22). */
-export function SideTiles(p: { tiles: { icon: ComponentChildren; title: ComponentChildren; sub: string; good?: boolean; on?: () => void; label: string }[] }): JSX.Element {
-  return (
-    <div class="ou-tiles">
-      {p.tiles.map((t) => {
-        const body = <><span class="ou-tile-ic">{t.icon}</span><span class="ou-tile-t"><span>{t.title}</span><span>{t.sub}</span></span></>;
-        return t.on ? <Tap key={t.label} on={t.on} label={t.label} class={cx('ou-tile', t.good && 'good')}>{body}</Tap>
-          : <div key={t.label} role="group" aria-label={t.label} class={cx('ou-tile', t.good && 'good')}>{body}</div>;
-      })}
-    </div>
   );
 }
 

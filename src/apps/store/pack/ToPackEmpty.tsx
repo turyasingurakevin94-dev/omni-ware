@@ -1,6 +1,5 @@
 /*
- * To pack with nothing to pack (store-agent PK14, P24): a ghost of the rows to come with the
- * box floating over it, one line of words, then what the yard can do instead: check in the trip
+ * To pack with nothing to pack (store-agent PK14, P24): said once, then what the yard can do instead: check in the trip
  * on its way, To load, At the gate, and the next order to pack once its goods are in.
  */
 import type { JSX } from 'preact';
@@ -9,6 +8,7 @@ import { roundsOf } from '../../../core/store/keys.ts';
 import { destinationOf, ordersAt } from '../../../core/store/yard.ts';
 import { clock } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { StatusPill } from '../../../ui/Pill.tsx';
 import { Tap } from '../../../ui/util.tsx';
@@ -27,12 +27,7 @@ export function ToPackEmpty(p: { s: Sheet }): JSX.Element {
   const firstTo = packed[0] ? destinationOf(packed[0], b.customers) : null;
   return (
     <>
-      <div aria-hidden="true" class="pk-card pk-ghost">
-        {[1, 0.7, 0.4].map((op) => <div key={op} style={{ opacity: op }}><span /><span><i /><i /></span><span /></div>)}
-        <span class="pk-ghost-fade" />
-        <span class="pk-ghost-box"><Icon name="orders" size={38} stroke={1.8} /></span>
-      </div>
-      <div class="pk-empty-t"><b>Nothing to pack</b><span>New orders from Sales land here, with a push</span></div>
+      <Calm title="Nothing to pack" sub="New orders from Sales come here" />
       {round && runner && (
         <Tap on={() => nav.push('in/checkin', { trip: round[0].id })} class="pk-navy-go">
           <Icon name="came-in" size={18} stroke={2} style={{ color: '#6FDCB0' }} />{`Check in ${firstWord(runner.name)}’s trip${due != null ? ' · ' : ''}`}{due != null && <span class="mono">{`~${clock(due)}`}</span>}

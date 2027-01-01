@@ -167,14 +167,11 @@ export function QuietBody(p: { d: ListData; a: Acts; onHello: () => void; sendin
   );
 }
 
-/** Nobody owes (CU06): a ghost of the list with a tick, then who is due. */
+/** Nobody owes (CU06): said once, then who is due. */
 export function NobodyBody(p: { d: ListData; a: Acts }): JSX.Element {
   return (
     <>
-      <div class="cu-ghost">
-        <div aria-hidden="true" class="cu-ghost-row"><span /><span><span /><span /></span><span /></div>
-        <div class="cu-ghost-ok"><span aria-hidden="true"><Icon name="check" size={22} stroke={2.8} /></span><span><span>Nobody owes</span><span>Every bill is paid</span></span></div>
-      </div>
+      <Calm title="Nobody owes" sub="Every bill is paid" />
       {p.d.due.length > 0 && <div class="cu-grp after"><Group dot="#95530C" title="Who’s due" count={p.d.due.length} />
         <Card>{p.d.due.map((w) => <CustomerRow key={w.c.id} {...face(w)} name={w.c.name} sub={dueSub(w, true)} subTone={w.r.tone === 'late' ? 'late' : 'due'} act="wa" on={() => p.a.open(w.c)} onAct={() => p.a.wa(w.c)} />)}</Card></div>}
     </>

@@ -124,34 +124,10 @@
 
 /* CH06 and CH07. */
 .ch-main.pad { padding: 14px 16px 100px; }
-.ch-ghost { border: 1.5px dashed var(--dash); border-radius: 18px; padding: 6px 14px; display: flex; flex-direction: column; position: relative; }
-.ch-ghost > div:first-child { display: flex; justify-content: space-between; padding: 8px 0 2px; }
-.ch-ghost > div:first-child > span:first-child { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.ch-ghost > div:first-child > span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.ch-ghost-r { display: flex; align-items: center; gap: 11px; min-height: 54px; }
-.ch-ghost-r + .ch-ghost-r { border-top: 1.5px dashed #E1DCD2; }
-.ch-ghost-r > span { box-sizing: border-box; border-radius: 999px; border: 1.5px dashed var(--dash-soft); }
-.ch-ghost-r > span:first-child { width: 40px; height: 40px; flex: none; border-color: var(--dash); }
-.ch-ghost-r > span:nth-child(2) { flex: 1; border: none; display: flex; flex-direction: column; gap: 7px; }
-.ch-ghost-r > span:nth-child(2) > span { display: block; border-radius: 6px; border: 1.5px dashed var(--dash-soft); box-sizing: border-box; }
-.ch-ghost-r > span:last-child { width: 22px; height: 22px; }
-.ch-ghost-mark { position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); width: 60px; height: 60px; border-radius: 18px; background: var(--navy-tile-ground); box-shadow: var(--sh-navy-tile); color: var(--mint); display: flex; align-items: center; justify-content: center; }
 .ch-sk { display: flex; align-items: center; gap: 11px; min-height: 66px; }
 .ch-sk > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 8px; }
 .ch-sk > span:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .ch-reading { height: 30px; padding: 0 10px 0 8px; border-radius: 999px; background: #FFFFFF; box-shadow: var(--sh-line); font-size: 12px; font-weight: 600; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
-.ch-gg { display: flex; align-items: baseline; justify-content: space-between; padding: 2px 4px 0; }
-.ch-gg h2 { margin: 0; font-size: 17px; font-weight: 700; }
-.ch-gg .mono { font-size: 13px; font-weight: 600; color: var(--good); }
-.ch-steps { background: #FFFFFF; border-radius: 18px; box-shadow: var(--sh-row); padding: 0 14px; }
-.ch-step { display: flex; align-items: center; gap: 12px; min-height: 56px; }
-.ch-step + .ch-step { border-top: 1px solid var(--tile); }
-.ch-step > span:first-child { width: 30px; height: 30px; flex: none; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--dash); color: var(--ink-soft); display: flex; align-items: center; justify-content: center; }
-.ch-step.done > span:first-child { box-shadow: none; background: var(--good); color: #FFFFFF; }
-.ch-step > span:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ch-step > span:last-child > span:first-child { font-size: 14px; font-weight: 700; }
-.ch-step.done > span:last-child > span:first-child { text-decoration: line-through; color: var(--ink-faint); }
-.ch-step > span:last-child > span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
 .ch-reading > span { width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--dash); border-top-color: transparent; }
 /* CH08 · searching: the clear, the marked word, and the way out ("Not here?"). */
 .ch-q { position: relative; }

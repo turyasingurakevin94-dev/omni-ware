@@ -145,3 +145,8 @@ the clock.
 2. Use the sample shop in `docs/canvas-cast.md` for names and data.
 3. Then build to the board, and compare a screenshot of the app with the board
    side by side before calling it done.
+
+## An empty list says so (2 Jan 2027)
+
+One white card (`src/ui/Calm.tsx`): what is empty, and in a few words what comes here. Then at most one button, for the one thing to do.
+Never dashed or faded rows of what is to come: they look like a page still loading, and tell a new person nothing. Shimmer is only for a page that is really loading.

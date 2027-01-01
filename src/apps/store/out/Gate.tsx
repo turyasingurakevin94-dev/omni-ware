@@ -17,6 +17,7 @@ import { counts, moneyHeld, goWord } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
 import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
@@ -28,7 +29,7 @@ import { books, me, now } from '../shell/store.ts';
 import { useCommit } from './commit.ts';
 import { Done } from './Done.tsx';
 import { Calls, NotPaidGate, Told } from './GateHeld.tsx';
-import { Card, DotHead, EmptyWords, FlowBar, Ghost, GhostRow, MiniOrder, NotPaid, SheetDock, SideTiles, SoftPill, WayIn, seller } from './parts.tsx';
+import { Card, DotHead, FlowBar, MiniOrder, NotPaid, SheetDock, SoftPill, WayIn, seller } from './parts.tsx';
 import './gate.css';
 
 /** The gate's picture: the yard's front, the gate open in mint (or locked in amber), since when. */
@@ -55,15 +56,11 @@ export function GateLine(p: { b: YardBooks; o: YardOrder; i: number; tail: strin
 }
 
 function Empty(p: { b: YardBooks; children?: ComponentChildren }): JSX.Element {
-  const b = p.b, n = now.value, c = counts(b, me.value, n), done = collectedToday(b, n);
+  const b = p.b, n = now.value, c = counts(b, me.value, n);
   const coming = comingToTheGate(b, me.value, n).slice(0, 3);
   return (
     <>
-      <Ghost tile={<Icon name="store" size={34} stroke={1.8} />}>
-        <div class="gt-ghost-pic" />
-        <GhostRow h={56} word="Hand over" />
-      </Ghost>
-      <EmptyWords title="Nobody to hand over" sub="Packed pickups wait here" />
+      <Calm title="Nobody to hand over to" sub="Packed pickups wait here" />
       {p.children}
       {coming.length > 0 && (
         <div class="ou-list">
@@ -75,11 +72,7 @@ function Empty(p: { b: YardBooks; children?: ComponentChildren }): JSX.Element {
           ))}</Card>
         </div>
       )}
-      <WayIn icon="orders" word="To pack" count={c.toPack} on={() => nav.replace('pack')} />
-      <SideTiles tiles={[
-        { label: 'To load, the trucks’ list', icon: <Icon name="layers" size={20} stroke={1.9} />, title: 'To load', sub: 'the trucks’ list', on: () => nav.replace('out/load') },
-        { label: `Delivered ${c.deliveredToday}`, good: true, icon: <Icon name="delivered" size={20} stroke={1.9} />, title: <>Delivered <span class="mono">{c.deliveredToday}</span></>, sub: done[0] ? `collected ${clock(done[0].deliveredAt as number)}` : 'today' },
-      ]} />
+      {c.toPack > 0 && <WayIn icon="orders" word="To pack" count={c.toPack} on={() => nav.replace('pack')} />}
     </>
   );
 }

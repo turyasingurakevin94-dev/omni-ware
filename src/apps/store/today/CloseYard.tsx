@@ -8,6 +8,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { personFace, shortName, whoIs } from '../../../core/store/faces.ts';
+import { closedAt } from '../../../core/store/jobs.ts';
 import { baysTonight, canClose, checksDone, closeChecks, closeFigures, closePayload, YARD_OPENS, type CloseCheck } from '../../../core/store/shift.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { NOT_PAID } from '../../../core/store/yard.ts';
@@ -47,8 +48,10 @@ function Check(p: { c: CloseCheck; b: YardBooks; n: number }): JSX.Element {
 
 export function CloseYard(): JSX.Element {
   const b = books.value, n = now.value;
-  const [done, setDone] = useState<number | null>(null);
+  const [just, setDone] = useState<number | null>(null);
   if (!b) return <main class="st-ph" />;
+  // Opened again after the slide: it is closed, and there is nothing to slide.
+  const done = just ?? closedAt(b, n);
   const ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
   const checks = closeChecks(b, me.value, n), ok = canClose(checks), k = checksDone(checks), f = closeFigures(b, me.value, n);
   const bays = baysTonight(b, me.value, n), stays = bays.find((x) => x.order && x.bay != null);

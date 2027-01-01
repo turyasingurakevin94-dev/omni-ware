@@ -59,7 +59,6 @@ export function NoReach(): JSX.Element {
         <Head status={<span class="ow-hero-live off" style={{ fontSize: '12px', fontWeight: 600 }}><span aria-hidden="true" />Could not reach the shop</span>} />
       </header>
       <main class="st-noreach">
-        <div aria-hidden="true" class="st-noreach-ghost"><div><i /><b /></div><div><i /><b /></div><div><i /><b /></div></div>
         <div class="st-empty">
           <span aria-hidden="true" class="st-empty-ic" style={{ color: '#F5B26B' }}><Icon name="offline" size={30} stroke={2} /></span>
           <b>Could not reach the shop</b><span>The shop is fine · this phone couldn't ask</span>

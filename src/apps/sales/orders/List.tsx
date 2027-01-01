@@ -14,14 +14,12 @@ import { dayOf, daysApart, dayLabel, weekday, clock } from '../../../core/time.t
 import type { Books, Order, Stage } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { GroupCard } from '../../../ui/ActRow.tsx';
-import { Checklist } from '../../../ui/Empty.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { phWhatsapp, STAGE_ICON } from '../../../ui/icons.tsx';
 import { PageHead } from '../../../ui/PageHead.tsx';
 import { ActionPill, ChipRow, FilterChip } from '../../../ui/Pill.tsx';
 import { GroupHead } from '../../../ui/SectionHead.tsx';
 import { CustOrderRow, OrderRow, STAGE_DOT, ShowMore } from '../../../ui/StageGroup.tsx';
-import { GhostTiles } from '../../../ui/StageTiles.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
@@ -63,7 +61,7 @@ export function OrdersList(p: ScreenProps): JSX.Element {
   // replace remounts the screen, which would drop the field's focus on every letter.
   const leave: Leave = (go1) => () => { if ((typeof p.params.q === 'string' ? p.params.q : '') !== q) nav.replace('orders', { ...p.params, q }); go1(); };
   if (q.trim()) return <>{head}<Found b={b} q={q} t={t} leave={leave} /></>;
-  if (!total) return <>{head}<Empty b={b} /></>;
+  if (!total) return <>{head}<Empty /></>;
   const stages = filter === 'all' ? STAGES : [filter];
   return (
     <>
@@ -183,20 +181,11 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
   );
 }
 
-/** OR04 · nothing on the move: the ghost of the stages and of a row, then the first steps and New order. */
-function Empty(p: { b: Books }): JSX.Element {
-  const n = p.b.customers.filter((c) => !c.qa).length;
-  const steps = [
-    { done: n > 0, title: 'Add your customers', sub: `${counted(n, 'customer')} · done`, on: () => go('customers/new', {}) },
-    { icon: 'plus' as const, title: 'Place an order', sub: 'with the red + · it shows here', on: () => go('sell', {}) },
-    { icon: 'whatsapp' as const, stroke: 2, title: 'Tell the customer', sub: 'one tap, from the order', on: () => nav.tab('chats') },
-  ];
+/** OR04 · nothing on the move: said once, and New order. */
+function Empty(): JSX.Element {
   return (
     <main class="or-main or-empty">
-      <GhostTiles title="On the move" meta="fills as you sell" />
-      <div aria-hidden="true" class="or-ghostrow"><div><span /><span><span /><span /></span><span /></div></div>
-      <div class="ow-sec or-empty-h"><h2>Get going</h2><span class="mono ow-sec-meta good">{`${steps.filter((s) => s.done).length} of ${steps.length}`}</span></div>
-      <Checklist steps={steps} />
+      <Calm title="Nothing on the move" sub="New orders show here" />
       <Button icon="plus" stroke={2.4} onClick={() => go('sell', {})}>New order</Button>
     </main>
   );

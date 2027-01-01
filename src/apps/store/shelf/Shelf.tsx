@@ -16,6 +16,7 @@ import { recountAsked, recountOf, ROUND } from '../../../core/store/counts.ts';
 import { aisleItems, letterOf, noAisle, runningOut, weekOuts } from '../../../core/store/shelf.ts';
 import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
+import { Calm } from '../../../ui/Calm.tsx';
 import { AISLE, aisleKey, Duo, Icon, phFlame, phGrid, phSearch } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { cx, Tap } from '../../../ui/util.tsx';
@@ -23,7 +24,6 @@ import { nav, top, type Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { managerName } from '../shell/who.ts';
 import { draftOf, groups } from './counting.ts';
-import { Glyph } from './glyphs.tsx';
 import { NoSignal, whenSaid } from './parts.tsx';
 import { Found } from './Search.tsx';
 import { Letter, Need, openItem, Row, Tile, Wall } from './tiles.tsx';
@@ -98,15 +98,14 @@ function OneAisle(p: Ctx & { aisle: string }): JSX.Element {
 function RunningOut(p: Ctx): JSX.Element {
   const { b, at } = p, r = useMemo(() => runningOut(b, at), [b, at]);
   const need = (it: ShelfItem) => <Need key={it.key} b={b} it={it} at={at} on={() => openItem(it.key)} onMore={() => openItem(it.key, 'more')} />;
-  if (!r.out.length && !r.low.length) return <Calm title="Nothing is running out" sub="What gets low shows here by itself." />;
+  if (!r.out.length && !r.low.length) return <Calm title="Nothing is running out" sub="What gets low shows here" />;
   return <>{r.out.length > 0 && <><Sec title="Out" n={r.out.length} />{r.out.map(need)}</>}{r.low.length > 0 && <><Sec title="Low" n={r.low.length} />{r.low.map(need)}</>}</>;
 }
 
-const Calm = (p: { title: string; sub: string }): JSX.Element => <div class="sw-calm"><span aria-hidden="true"><Icon name="check" size={34} stroke={2.6} /></span><h2>{p.title}</h2><p>{p.sub}</p></div>;
 
 function ToCount(p: Ctx): JSX.Element {
   const { b, at } = p, g = groups(b, at), first = g[0], ruth = b.people.find((x) => x.role === 'manager');
-  if (!first) return <Calm title="Everything is counted" sub="An item is due again 21 days after its count." />;
+  if (!first) return <Calm title="Everything is counted" sub="An item is due again 21 days after its count" />;
   const again = g.flatMap((x) => x.items).filter((it) => recountAsked(it, b.counts)), n = Math.min(ROUND, first.items.length), d = draftOf(first.aisle);
   const done = d ? Object.keys(d.got).length : 0, name = first.aisle || 'No aisle yet';
   return (
@@ -144,11 +143,9 @@ function Loading(): JSX.Element {
   return <><div class="sw-skh"><span class="sw-sk" /><span role="status">Getting the shelf</span></div><Wall>{c}{c}{c}{c}</Wall></>;
 }
 
-const ghost = (g: string): JSX.Element => <span class="sw-ghost"><span><Glyph g={g} size={56} stroke={1.3} /></span><span /><span /></span>;
 const Empty = (): JSX.Element => (
   <>
-    <div aria-hidden="true" class="sw-wall">{ghost('sheet')}{ghost('tin')}</div>
-    <div class="sw-none"><h2>The shelf is empty</h2><p>Goods you check in show here by themselves.</p></div>
+    <Calm icon="shelf" title="The shelf is empty" sub="Goods you check in show here" />
     <button type="button" class="sw-in-b" onClick={() => nav.push('in')}><Icon name="came-in" size={20} stroke={2} />Check in goods</button>
   </>
 );

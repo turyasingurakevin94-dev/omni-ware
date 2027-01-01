@@ -155,23 +155,6 @@
 .st-yours-f { box-sizing: border-box; border: 2px solid var(--good-soft); border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 
 /* The ghosts (TD05, TD07). */
-.st-ghost { border: 1.5px dashed var(--dash); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.st-ghost.dash { gap: 6px; }
-.st-ghost-h { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 0; }
-.st-ghost-h > span:first-child { font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.st-ghost-h > span:last-child { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.st-ghost-g { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.st-ghost-t { height: 72px; border-radius: 12px; border: 1.5px dashed var(--dash-soft); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--ink-soft); }
-.st-ghost.dash .st-ghost-t { height: 92px; gap: 4px; border-color: var(--dash); }
-.st-ghost-n { display: flex; align-items: center; gap: 5px; }
-.st-ghost-n .mono { font-size: 18px; font-weight: 600; }
-.st-ghost-w { font-size: 11px; font-weight: 600; white-space: nowrap; }
-.st-ghostjob { position: relative; height: 150px; border: 1.5px dashed var(--dash); border-radius: 22px; }
-.st-gj-pill { position: absolute; left: 16px; top: 14px; width: 120px; height: 26px; border-radius: 999px; border: 1.5px dashed var(--dash); box-sizing: border-box; }
-.st-gj-t { position: absolute; right: 16px; top: 18px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.st-gj-ring { position: absolute; left: 16px; top: 56px; width: 84px; height: 84px; border-radius: 999px; border: 1.5px dashed var(--dash); box-sizing: border-box; }
-.st-gj-l1 { position: absolute; left: 114px; top: 78px; width: 140px; height: 12px; border-radius: 6px; background: var(--ring-track); }
-.st-gj-l2 { position: absolute; left: 114px; top: 98px; width: 90px; height: 12px; border-radius: 6px; background: var(--ring-track); }
 
 /* Could not load the yard (TD07). */
 .st-failed { background: #FFFFFF; border-radius: 20px; border: 1.5px solid var(--bad-line); box-shadow: 0 10px 28px rgba(142,42,34,.16); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
