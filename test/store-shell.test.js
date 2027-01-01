@@ -129,7 +129,8 @@ t.check(specKinds.every((k) => PUSH_KINDS.includes(k)), `every push kind of rout
   const retired = fs.readFileSync(path.join(ROOT, 'store-sw.js'), 'utf8');
   t.check(/self\.registration\.unregister\(\)/.test(retired) && !/addEventListener\('fetch'/.test(retired) && /c\.delete\('\/store\.html'\)/.test(retired),
     'the old worker on /store.html answers nothing, drops the old page it kept and takes itself off');
-  t.check(!/serviceWorker/.test(html), 'the new page registers no worker (so no old copy is served beside area files of a newer build)');
+  // 1 Jan 2027 (LINEUP X-13): the page is kept on the phone by app-sw.js, the network first; an area file of another build is refused and the page reloads.
+  t.check(/app-sw\.js/.test(html) && !/store-sw\.js/.test(html) && /is from another build/.test(fs.readFileSync(path.join(ROOT, 'src/core/chunks.ts'), 'utf8')), 'the page registers the shared worker, and never runs area files of another build');
   let esb = null;
   try { esb = require.resolve('esbuild', { paths: [ROOT] }); } catch (_e) { esb = null; }
   if (!esb) console.log('  (skipped the build: esbuild is not installed here; build-check.yml runs it)');

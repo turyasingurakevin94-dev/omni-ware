@@ -10,6 +10,7 @@ import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { BUYER_AUTH_KEY } from '../../core/buyer/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
+import { keepPage } from '../../ui/keep-page.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';
 import './shell/screens.ts';
@@ -24,5 +25,6 @@ mountFirstPassword(BUYER_AUTH_KEY, 'Buyer');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
+keepPage();
 void start();
 demoPush();

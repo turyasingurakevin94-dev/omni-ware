@@ -23,7 +23,7 @@ import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, waiting } from '../shell/store.ts';
 import { Strip } from './Strip.tsx';
-import { Empty, Spinner, StageCols, tintBg, Told } from './Bits.tsx';
+import { Empty, Spinner, StageCols, Told } from './Bits.tsx';
 import { nudgeWords, whatItIs } from './OrderCard.tsx';
 import { useInPlace } from './useAnswer.ts';
 import './orders.css';
@@ -63,7 +63,7 @@ function StuckCard(p: { o: MOrder; b: ManagerBooks; t: number; lit: boolean }): 
         {l && (
           <div class="ln">
             <IconTile tone="warn" icon="clock" size={38} iconSize={18} />
-            <div class="mid"><span class="t">{o.lines.length === 1 ? `${l.name} · ${l.qty} ${unitsOf(l.qty, l.unit)}` : whatItIs(o)}</span><span class="mono s">{`${whatItIs(o).split(' · ').slice(1).join(' · ') || l.supplierName} · ${whenShort(o.stageAt, t)}`}</span></div>
+            <div class="mid"><span class="t">{o.lines.length === 1 ? `${l.name} · ${l.qty} ${unitsOf(l.qty, l.unit)}` : whatItIs(o)}</span><span class="mono s">{[whatItIs(o).split(' · ').slice(1).join(' · ') || l.supplierName, whenShort(o.stageAt, t)].filter(Boolean).join(' · ')}</span></div>
           </div>
         )}
         <i class="hr" />
@@ -104,11 +104,10 @@ export function Stuck(p: { params: Params }): JSX.Element | null {
   const b = books.value;
   if (!b) return null;
   const t = now.value, list = stuckOf(b, t);
-  const seller = (o: MOrder) => tintBg(b.team.find((x) => x.id === o.sellerId));
   return (
     <main class="mg-orders">
       <PageHead title="Stuck" count={list.length} onBack={() => nav.back()}>
-        <StageCols cols={columns(b, waiting.value)} tint={seller} lit={list.map((x) => x.o.stage)}
+        <StageCols cols={columns(b, waiting.value)} lit={list.map((x) => x.o.stage)}
           on={(s) => (s === 'completed' ? nav.push('orders/bill', {}) : nav.replace('orders', { stage: s }))} />
       </PageHead>
       <div class="mg-orders-body">

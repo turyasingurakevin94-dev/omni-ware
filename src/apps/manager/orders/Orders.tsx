@@ -20,7 +20,7 @@ import { ChipRow, FilterChip } from '../../../ui/Pill.tsx';
 import type { Params } from '../../../ui/stack.ts';
 import { nav } from '../shell/nav.ts';
 import { books, now, waiting } from '../shell/store.ts';
-import { Empty, H2, StageCols, tintBg } from './Bits.tsx';
+import { Empty, H2, StageCols } from './Bits.tsx';
 import { OrderCard } from './OrderCard.tsx';
 import './orders.css';
 
@@ -38,7 +38,6 @@ export function Orders(p: { params: Params }): JSX.Element | null {
   const plan = restockPlan(b.restock), by = buyer(b), lines = b.restock.length;
   const top = shown.filter((o) => st.includes(o));
   const rest = shown.filter((o) => !st.includes(o));
-  const seller = (o: MOrder) => tintBg(b.team.find((x) => x.id === o.sellerId));
   const go = (s: Stage) => {
     if (s === 'completed') { nav.push('orders/bill', {}); return; }
     nav.replace('orders', s === only ? {} : { stage: s });
@@ -47,7 +46,7 @@ export function Orders(p: { params: Params }): JSX.Element | null {
   return (
     <main class="mg-orders">
       <PageHead title="Orders" count={line.count}>
-        <StageCols cols={columns(b, q)} tint={seller} lit={only ? [only] : undefined} on={go} />
+        <StageCols cols={columns(b, q)} lit={only ? [only] : undefined} on={go} />
         <div class="mg-orders-line">
           <button type="button" class="w" disabled={!line.stuck} onClick={() => nav.push('orders/stuck', {})}>{`${line.stuck} stuck`}</button>
           <span>{`${line.waits} wait on you`}</span>
