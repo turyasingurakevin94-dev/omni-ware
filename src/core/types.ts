@@ -207,6 +207,8 @@ export interface Order {
   counter: boolean;
   /** Where it goes; null = they collect it. */
   deliverTo: string | null;
+  /** Who receives it there, as Sales wrote it. */
+  deliverWho?: string | null;
   /** payload.comingBack (0183, 0225): could not be delivered; home: when it was back in the yard. */
   back?: { why: string; at: Ms; home: Ms | null } | null;
   deliveredAt: Ms | null;

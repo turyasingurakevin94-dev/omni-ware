@@ -9,7 +9,7 @@
  * Manager is src/core/orders.ts. Placing is act('placeOrder') (place_order,
  * 0180), with the draft's own key so a retry is the same order.
  */
-import { DELIVER_SEP } from '../../../core/deliver.ts';
+import { DELIVER_SEP, writeDeliver } from '../../../core/deliver.ts';
 import { computed, signal } from '@preact/signals';
 import { cashTotal, creditCharge, creditHold, orderTotal, pricesComing } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
@@ -24,7 +24,7 @@ export type Mode = 'pickup' | 'delivery';
 export type When = 'today-pm' | 'tomorrow-am' | 'tomorrow-pm';
 export const WHEN_WORD: Record<When, string> = { 'today-pm': 'today afternoon', 'tomorrow-am': 'tomorrow morning', 'tomorrow-pm': 'tomorrow afternoon' };
 
-export interface Delivery { where: string; phone: string; when: When }
+export interface Delivery { where: string; /** Who receives it; '' when not said. */ who: string; phone: string; when: When }
 
 export interface Build {
   key: string;
@@ -98,7 +98,7 @@ function fromDraft(d: Draft): Build {
   return {
     key: d.key, at: d.at, customerId: d.customerId, client: d.client, chatId: d.chatId ?? chatOf(d.customerId), lines: d.lines.slice(),
     kept: d.lines.reduce((m, l) => Math.max(m, l.lineId), 0), charges: d.charges.slice(),
-    credit: !!d.credit, mode: d.deliverTo ? 'delivery' : 'pickup', delivery: d.deliverTo ? { where: parts[0], phone: parts[2] || '', when } : null, pic: true,
+    credit: !!d.credit, mode: d.deliverTo ? 'delivery' : 'pickup', delivery: d.deliverTo ? { where: parts[0], who: parts[3] || '', phone: parts[2] || '', when } : null, pic: true,
   };
 }
 
@@ -131,7 +131,7 @@ export function toDraft(x: Build): Draft {
   return {
     key: x.key, at: x.at, customerId: x.customerId, client: x.client, lines: written(x), charges: x.charges,
     credit: x.credit ? { pct: b.settings.creditPct, days: b.settings.chaseAfterDays } : null,
-    deliverTo: x.mode === 'delivery' && x.delivery ? [x.delivery.where, WHEN_WORD[x.delivery.when], x.delivery.phone].join(DELIVER_SEP) : null,
+    deliverTo: x.mode === 'delivery' && x.delivery ? writeDeliver(x.delivery.where, WHEN_WORD[x.delivery.when], x.delivery.phone, x.delivery.who) : null,
     chatId: x.chatId,
   };
 }
@@ -278,7 +278,7 @@ export function setMode(m: Mode): void {
 export function setDelivery(d: Delivery, fee: number, area: string): void {
   edit((x) => ({
     ...x, mode: 'delivery', delivery: d,
-    charges: [...x.charges.filter((c) => !/^Delivery/.test(c.label)), ...(fee > 0 ? [{ id: 1, label: `Delivery · ${area}`, type: 'fixed' as const, value: fee }] : [])],
+    charges: [...x.charges.filter((c) => !/^Delivery/.test(c.label)), ...(fee > 0 ? [{ id: 1, label: area ? `Delivery · ${area}` : 'Delivery', type: 'fixed' as const, value: fee }] : [])],
   }));
 }
 export function setCredit(on: boolean): void {
