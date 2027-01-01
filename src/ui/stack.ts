@@ -75,7 +75,11 @@ export function createStack(cfg: StackConfig): Stack {
       const k = JSON.parse(sessionStorage.getItem(cfg.key) || 'null');
       // A bare list (a deep link planted by a test or a push) has no age and opens as it is.
       const v = Array.isArray(k) ? k : k && Date.now() - Number(k.at) < RESUME_MS ? k.stack : null;
-      if (Array.isArray(v) && v.length && v.every((e) => e && cfg.kindOf(String(e.id)) && cfg.kindOf(String(e.id)) !== 'full')) return v.map((e) => entry(String(e.id), e.params || {}));
+      // An end-of-flow screen ("All decided", a route ending /done) is not a job in hand: reopened, it read
+      // "0 waiting" over a decision that had just come in (LINEUP Ma-13). The screens under it are kept.
+      const w: unknown[] | null = Array.isArray(v) ? [...v] : null;
+      if (w && !Array.isArray(k)) while (w.length && /\/done$/.test(String((w[w.length - 1] as Entry | null)?.id))) w.pop();
+      if (w && w.length && (w as Entry[]).every((e) => e && cfg.kindOf(String(e.id)) && cfg.kindOf(String(e.id)) !== 'full')) return (w as Entry[]).map((e) => entry(String(e.id), e.params || {}));
     } catch (_e) { /* no storage */ }
     return [entry(cfg.home)];
   };
