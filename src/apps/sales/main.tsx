@@ -3,6 +3,7 @@
  * into sales.html. ?demo opens the sample shop (src/core/demo/README.md);
  * ?demo&parts=main|main2 the parts gallery (src/ui/README.md).
  */
+import '../../ui/autofocus.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { AUTH_KEY } from '../../core/env.ts';

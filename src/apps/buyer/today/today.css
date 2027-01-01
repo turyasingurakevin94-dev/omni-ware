@@ -20,6 +20,8 @@
 .ow-b-today-row.reply { min-height: 76px; padding: 8px 8px 8px 10px; }
 .ow-b-today-row.error { box-shadow: inset 0 0 0 1.5px var(--bad); }
 .ow-b-today-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+button.ow-b-today-row-open { border: 0; padding: 0; margin: 0; background: none; font: inherit; color: inherit; text-align: left; min-height: 44px; } button.ow-b-today-row-open:active { opacity: .7; }
+.ow-b-today-row-best { font-size: 13px; font-weight: 700; color: var(--good); }
 .ow-b-today-row-name { font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
 .ow-b-today-row-sub { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
 .ow-b-today-row-sub > .mono { font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
