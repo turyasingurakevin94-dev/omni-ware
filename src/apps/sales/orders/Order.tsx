@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { orderOwes, orderTotal, paidOver } from '../../../core/money.ts';
-import { depositCovers } from '../../../core/owing.ts';
+import { depositCovers, onCredit } from '../../../core/owing.ts';
 import { firstWord, orderNo, phone9 } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf } from '../../../core/time.ts';
 import type { Books, Order } from '../../../core/types.ts';
@@ -89,7 +89,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
       <div class="or-foot">
         <ActBar acts={acts} />
         {owes > 0 && !depositCovers(b, o) && !o.shortWaits && !v.returnAsk && !pending && !o.voided && !cx
-          ? <Button kind="red" icon="cash" class="or-take" onClick={() => payFor(b, o)}>Take payment · <span class="mono">{owes.toLocaleString('en-US')}</span></Button>
+          ? <Button kind={onCredit(b, o) ? 'ghost' : 'red'} icon="cash" class="or-take" onClick={() => payFor(b, o)}>Take payment · <span class="mono">{owes.toLocaleString('en-US')}</span></Button>
           : null}
         {delivered && !v.returnAsk && !v.bill && !o.voided && <button type="button" class="ow-btn k-ghost h52" onClick={() => go('sell/order', { customer: o.customerId, from: 'again', items: againItems(o) })}><Icon name="undo" size={18} stroke={2} />Sell again</button>}
       </div>
