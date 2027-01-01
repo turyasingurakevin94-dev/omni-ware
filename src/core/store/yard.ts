@@ -106,6 +106,8 @@ export const goWord = (o: Pick<YardOrder, 'paidAt' | 'letGo'>): 'Paid' | 'On cre
 /** One stage per order. The order of the tests matters: cancelled wins, then the status, then who holds it. */
 export function stageOf(o: YardOrder, b: Pick<YardBooks, 'customers' | 'agents'>, me: string | null, now: Ms): YardStage {
   if (!onBoard(o, now)) return 'gone';
+  // The customer holds the goods at the counter: nothing to pack, hand over or put back (LINEUP A5-1).
+  if (o.counter && o.status !== 'completed') return 'gone';
   if (isCancelled(o)) return o.status === 'completed' ? 'gone' : 'cancelled';
   if (o.copyOf != null) return 'look';
   switch (o.status) {

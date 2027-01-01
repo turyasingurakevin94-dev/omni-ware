@@ -64,6 +64,8 @@ export function startNative(): void {
   if (!C || isDemo) return;
   const P = C.Plugins && C.Plugins.PushNotifications;
   if (!P) return;
+  // A message that lands while the app is open: what it is about shows at once, not at the next look (LINEUP X-7).
+  P.addListener('pushNotificationReceived', () => { void refresh(); });
   P.addListener('pushNotificationActionPerformed', (a: Tap) => openPush((a && a.notification && a.notification.data) || {}));
   // Signed in (now or later): this phone gets the pushes.
   const stop = phase.subscribe((ph) => { if (ph === 'ready') { queueMicrotask(() => stop()); void registerPush(); } });
