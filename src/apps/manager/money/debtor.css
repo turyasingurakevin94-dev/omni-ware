@@ -2,9 +2,6 @@
 .mg-mo-page { min-height: 100dvh; padding-bottom: calc(150px + var(--app-bottom)); background: #F7F5F2; color: #1C2233; }
 .mg-mo-page .mg-mo-body { padding-top: 14px; gap: 9px; }
 .mg-mo-dhead { display: flex; flex-direction: column; gap: 7px; }
-.mg-mo-dtrack { display: flex; align-items: center; gap: 8px; }
-.mg-mo-dtrack .mg-mo-track { flex: 1; min-width: 0; }
-.mg-mo-dtrack b { font-size: 12px; font-weight: 600; }
 .mg-mo-bill { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .mg-mo-bill .i { width: 36px; height: 36px; flex: none; border-radius: 12px; background: #F1EEE8; display: flex; align-items: center; justify-content: center; }
 .mg-mo-bill .n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -16,13 +13,8 @@
 .mg-mo-sec2 > span { display: flex; gap: 6px; }
 .mg-mo-dots { padding: 10px 12px 6px; gap: 0; }
 .mg-mo-dots svg { display: block; }
-.mg-mo-chase { flex-direction: row; padding: 10px 12px; }
-.mg-mo-tilebtn { flex: 1; height: 48px; border-radius: 14px; border: none; background: #F1EEE8; color: #1C2233; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0; font: 700 13px var(--font, Figtree, sans-serif); text-decoration: none; cursor: pointer; }
-.mg-mo-tilebtn:active { background: #E6E3DD; transform: scale(.97); }
 
 /* p4 the customer */
-.mg-mo-cfig { font: 600 30px 'IBM Plex Mono', monospace; letter-spacing: -.03em; line-height: 1; }
-.mg-mo-cfig small { font-size: 15px; color: #B3BCD2; letter-spacing: 0; }
 .mg-mo-cbar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
 .mg-mo-cbar i { display: block; height: 100%; background: #fff; border-radius: 999px; }
 .mg-mo-ask { background: #fff; border: 1.5px solid #16203C; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
@@ -64,3 +56,5 @@
 /* The bills say more than the balance (SAL-011): said, never hidden. */
 .mg-mo-gap { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #FDEEE1; color: #7A4A02; font-size: 13px; font-weight: 600; line-height: 1.35; }
 .mg-mo-gap svg { flex: none; }
+.mg-mo-callr { width: 44px; height: 44px; flex: none; border-radius: 999px; border: 1.5px solid #E6E3DD; display: flex; align-items: center; justify-content: center; color: #16203C; }
+.mg-mo-callr:active { background: #F1EEE8; }
