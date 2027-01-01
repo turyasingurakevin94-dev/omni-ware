@@ -1,174 +1,194 @@
 /*
- * shelf (the tab) · SH01, SH41 no signal, SH06 nothing needs a look.
+ * shelf { q?, show?, aisle? } · the wall (canvas "The Shelf, rethought", rows 1 and 4; Kevin, 1 Jan 2027).
  *
- *   the head      "Shelf 1,153", Scan, how long since each aisle was counted (a bar per aisle, the dashed
- *                 line at 21 days, over it red), Find
- *   Needs a look  Running low (Ask) · Count due (Count) · Found damaged (Report) · With Ruth (Open), each
- *                 with how many; nothing: "The shelf is in order", the next aisle to count, spot-check
- *   Aisles        A–L with their names; a badge for what to look at, a dot for a count due
+ *   All           what goes out most, then each aisle's first four; an aisle opens over it (aisle)
+ *   Running out   out, then low, each with Need more (show: out)
+ *   To count      ten to count, what the Manager asked again, the next in line (show: count)
+ *   the field     finds in place: items, then orders (q)
  *
- * No signal: the head says "saved 7:52", the bars dim, and a strip says what waits to send (Try again).
+ * What is typed and how far it was scrolled stay in the route's params, so Back from an item lands where it was.
  */
-import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
-import { counted, plural, unitsOf } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
-import { aislesOf, dueNow, lookOf, onShelf, openReports, type Aisle } from '../../../core/store/shelf.ts';
-import { COUNT_DUE_DAYS, recountOf } from '../../../core/store/counts.ts';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { counted, firstWord } from '../../../core/names.ts';
+import { dayLabel } from '../../../core/time.ts';
+import { recountAsked, recountOf, ROUND } from '../../../core/store/counts.ts';
+import { aisleItems, letterOf, noAisle, runningOut, weekOuts } from '../../../core/store/shelf.ts';
 import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
-import { Duo, Icon, phBox, phClock, phHourglass } from '../../../ui/icons.tsx';
-import { ItemSquare } from '../../../ui/ItemSquare.tsx';
+import { Avatar } from '../../../ui/Avatar.tsx';
+import { AISLE, aisleKey, Duo, Icon, phFlame, phGrid, phSearch } from '../../../ui/icons.tsx';
+import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { cx, Tap } from '../../../ui/util.tsx';
-import { nav } from '../shell/nav.ts';
-import { books, flush, kept, now, online } from '../shell/store.ts';
-import { foundOpen } from './found.ts';
-import { shortName } from './parts.tsx';
+import { nav, top, type Params } from '../shell/nav.ts';
+import { books, now } from '../shell/store.ts';
+import { managerName } from '../shell/who.ts';
+import { draftOf, groups } from './counting.ts';
+import { Glyph } from './glyphs.tsx';
+import { NoSignal, whenSaid } from './parts.tsx';
+import { Found } from './Search.tsx';
+import { Letter, Need, openItem, Row, Tile, Wall } from './tiles.tsx';
 import './shelf.css';
 
-interface Look { kind: 'low' | 'due' | 'found' | 'ruth'; title: string; sub: string; n: number; act: string; go: () => void }
+type Show = 'all' | 'out' | 'count';
 
-/** What needs a look, in the board's order: running low · count due · found damaged · with Ruth. */
-export function needsLook(b: YardBooks, at: number): Look[] {
-  const out: Look[] = [];
-  const low = b.items.map((it) => ({ it, w: lookOf(b, it, at) })).filter((x) => x.w === 'low' || x.w === 'out' || x.w === 'short');
-  if (low.length) {
-    const it = low[0].it, n = onShelf(b, it.key);
-    out.push({ kind: 'low', title: low.some((x) => x.w !== 'low') ? 'Out' : 'Running low', sub: `${shortName(it.name)} · ${n} ${unitsOf(n, it.unit)}`, n: low.length, act: 'Ask', go: () => nav.push('shelf/ask', { key: it.key }) });
-  }
-  const asked = b.items.filter((it) => recountOf(b, it.key));
-  const dueAisles = aislesOf(b, at).filter((a) => a.items.some((it) => dueNow(b, it, at) && !recountOf(b, it.key)));
-  if (asked.length || dueAisles.length) {
-    const first = asked[0];
-    out.push({
-      kind: 'due', title: 'Count due', n: asked.length + dueAisles.length, act: 'Count',
-      sub: first ? `${shortName(first.name)} · ${managerName()} asked` : `aisle ${dueAisles[0].letter} · ${dueAisles[0].days == null ? 'never counted' : counted(dueAisles[0].days, 'day')}`,
-      go: () => (first ? nav.push('shelf/count', { key: first.key }) : nav.push('shelf/count', { aisle: dueAisles[0].name })),
-    });
-  }
-  const found = foundOpen.value;
-  if (found.length) {
-    const it = b.items.find((x) => x.key === found[0].key);
-    if (it) out.push({ kind: 'found', title: 'Found damaged', sub: `${shortName(it.name)} · ${found[0].qty} ${unitsOf(found[0].qty, it.unit)}`, n: found.length, act: 'Report', go: () => nav.push('shelf/report', { key: it.key }) });
-  }
-  const ruth = [...b.counts.filter((c) => c.status === 'sent'), ...b.reports.filter((r) => r.status === 'sent')];
-  if (ruth.length) {
-    const c = ruth[0], name = 'lines' in c ? (c.lines[0] ? c.lines[0].name : c.aisle) : c.name;
-    out.push({ kind: 'ruth', title: `With ${managerName()}`, sub: `${shortName(name)} · ${clock(c.createdAt)}`, n: ruth.length, act: 'Open', go: () => nav.push('today/with-ruth') });
-  }
-  return out;
-}
+const Sec = (p: { title: string; n?: number; lead?: JSX.Element; end?: JSX.Element }): JSX.Element => (
+  <div class="sw-sec">{p.lead}<h2>{p.title}</h2>{p.end || (p.n != null && <span class="mono">{p.n.toLocaleString('en-US')}</span>)}</div>
+);
 
-const LOOK: Record<Look['kind'], [string, string, string, () => JSX.Element]> = {
-  low: ['#FDEEE1', '#95530C', '#7A4A02', () => <Duo i={phBox} size={20} />],
-  due: ['#FBE5E2', '#8E2A22', '#8E2A22', () => <Duo i={phClock} size={20} />],
-  found: ['#FDEEE1', '#95530C', '#7A4A02', () => <Icon name="warning" size={19} stroke={2} />],
-  ruth: ['#E3EEFB', '#1A5A8A', '#1A5A8A', () => <Duo i={phHourglass} size={20} />],
-};
-
-/** How fresh each aisle's count is: one bar a day, the dashed line at 14, red over it. */
-function Bars(p: { aisles: Aisle[]; dim: boolean; onTap: () => void }): JSX.Element {
-  const label = `Days since each aisle was counted: ${p.aisles.map((a) => `${a.letter} ${a.days ?? 'never'}`).join(', ')}. Due every ${COUNT_DUE_DAYS} days.${p.aisles.filter((a) => a.due).map((a) => ` Aisle ${a.letter} is over.`).join('')}`;
+function Aisles(p: { b: YardBooks; here: string | null }): JSX.Element {
+  const b = p.b, none = noAisle(b).length;
+  const go = (aisle: string) => { sheet.close(); if (p.here === null) nav.push('shelf', { aisle }); else nav.replace('shelf', { aisle }); };
   return (
-    <Tap on={p.onTap} label={label} class="sh-bars-a">
-      {/* One column an aisle, however many the shop has: the sample shop's 12 was fixed in the CSS, so a shop with 18 broke the row in two (LINEUP St-1). */}
-      <span aria-hidden="true" class={cx('sh-bars', p.dim && 'dim')} style={{ gridTemplateColumns: `repeat(${Math.max(1, p.aisles.length)}, minmax(0, 1fr)) 24px`, gap: p.aisles.length > 14 ? '3px' : undefined }}>
-        <span class="sh-bars-line" />
-        {p.aisles.map((a) => {
-          const d = a.days ?? 0, tone = a.due ? 'over' : d >= 10 ? 'soon' : '';
-          return <span key={a.letter} class={cx('sh-bar', tone)}><span style={{ height: `${Math.min(34, d + 1)}px` }} /><b class="mono">{a.letter}</b></span>;
+    <LightSheet title="Aisles" onClose={sheet.close} ground>
+      <div class="sw-aisles">
+        {[...b.aisles, ...(none ? [''] : [])].map((a) => {
+          const c = AISLE[aisleKey(a)], n = a ? b.items.filter((x) => x.category === a).length : none;
+          return (
+            <Tap key={a} on={() => go(a)} class="sw-aisle" label={`${a ? `Aisle ${letterOf(b, a)}, ${a}` : 'No aisle yet'}, ${counted(n, 'item')}`}>
+              <span><Letter aisle={a} letter={letterOf(b, a)} size={32} /><Duo i={c.i} size={24} color={c.ink} /></span>
+              <span><span>{a || 'No aisle yet'}</span><span class="mono">{n}</span></span>
+            </Tap>
+          );
         })}
-        <span />
-        <span class="sh-bars-due">due</span>
-      </span>
-    </Tap>
+      </div>
+    </LightSheet>
   );
 }
 
-function aisleNote(b: YardBooks, a: Aisle, at: number, found: string[]): { badge: number; dot: boolean; label: string } {
-  const low = a.items.filter((it) => { const w = lookOf(b, it, at); return w === 'low' || w === 'out' || w === 'short'; }).length;
-  const rep = a.items.filter((it) => found.includes(it.key) || openReports(b, it.key).length).length;
-  const due = a.items.some((it: ShelfItem) => dueNow(b, it, at));
-  const bits = [rep ? `${rep} to report` : '', low ? `${low} running low` : '', due ? 'count due' : ''].filter(Boolean);
-  return { badge: low + rep, dot: due && !(low + rep), label: `Aisle ${a.letter}, ${a.name.replace('&', 'and')}, ${counted(a.items.length, 'item')}${bits.length ? ', ' + bits.join(', ') : ''}` };
-}
+const More = (p: { word: string; on: () => void; down?: boolean }): JSX.Element => <button type="button" class="sw-more" onClick={p.on}>{p.word}<Icon name={p.down ? 'chevron-down' : 'chevron-right'} size={16} stroke={2.3} /></button>;
+type Ctx = { b: YardBooks; at: number; out: Map<string, number> };
 
-export function Shelf(): JSX.Element {
-  const b = books.value, at = now.value;
-  if (!b) return <main class="sh-wait" aria-busy="true" />;
-  const aisles = aislesOf(b, at), total = aisles.reduce((n, a) => n + a.items.length, 0);
-  const looks = needsLook(b, at), off = !online.value, waiting = kept.value.filter((k) => k.state !== 'refused');
-  const found = foundOpen.value.map((f) => f.key);
-  const worst = [...aisles].filter((a) => a.days != null).sort((x, y) => (y.days as number) - (x.days as number))[0];
-  const next = [...aisles].filter((a) => !a.due && a.days != null).sort((x, y) => (y.days as number) - (x.days as number))[0];
-  const kinds = waiting.map((k) => (k.kind === 'reportLoss' ? 'report' : k.kind === 'restock' ? 'ask' : /count/i.test(k.kind) ? 'count' : 'change'));
-  const what = kinds.length && kinds.every((k) => k === kinds[0]) ? plural(kinds.length, kinds[0]) : plural(kinds.length, 'change');
+/** Whole rows of two: a tile alone in its row looks like something is missing. */
+const pairs = (l: ShelfItem[]): ShelfItem[] => (l.length > 1 && l.length % 2 ? l.slice(0, -1) : l);
+
+function All(p: Ctx): JSX.Element {
+  const { b, at, out } = p, tile = (it: ShelfItem) => <Tile key={it.key} b={b} it={it} at={at} on={() => openItem(it.key)} />;
+  const most = useMemo(() => pairs(b.items.filter((x) => (out.get(x.key) || 0) > 0).sort((x, y) => (out.get(y.key) || 0) - (out.get(x.key) || 0)).slice(0, 4)), [b, out]);
+  const aisles = useMemo(() => [...b.aisles, ''].map((a) => ({ a, items: aisleItems(b, a || null, out) })).filter((x) => x.items.length), [b, out]);
   return (
     <>
-      <header class="sh-phead">
-        <div class="sh-phead-top">
-          <div class="sh-phead-t">
-            <h1>Shelf<span class="mono">{total.toLocaleString('en-US')}</span></h1>
-            {off && <span class="sh-phead-off"><span aria-hidden="true" />No signal · saved <span class="mono">{clock(b.at)}</span></span>}
-          </div>
-          <button type="button" class="sh-scan-b" aria-label="Scan a shelf label" onClick={() => nav.push('shelf/scan')}><Icon name="scan" size={20} stroke={2} /></button>
+      {most.length > 0 && <><Sec title="Goes out most" end={<span class="sw-flame"><Duo i={phFlame} size={18} /></span>} /><Wall>{most.map(tile)}</Wall></>}
+      {aisles.map(({ a, items }) => (
+        <section key={a} class="sw-in">
+          <Sec title={a || 'No aisle yet'} n={items.length} lead={<Letter aisle={a} letter={letterOf(b, a)} />} />
+          <Wall>{items.slice(0, 4).map(tile)}</Wall>
+          {items.length > 4 && <More word={`All ${items.length} in ${a || 'no aisle yet'}`} on={() => { top.peek().params.y = Math.round(window.scrollY); nav.push('shelf', { aisle: a }); }} />}
+        </section>
+      ))}
+    </>
+  );
+}
+
+function OneAisle(p: Ctx & { aisle: string }): JSX.Element {
+  const { b, aisle } = p, items = useMemo(() => aisleItems(b, aisle || null, p.out), [b, aisle, p.out]), [page, setPage] = useState(Number(top.peek().params.page) || 1);
+  const moses = b.people.find((x) => x.role === 'sourcing');
+  return (
+    <>
+      <div class="sw-ahead">
+        <Letter aisle={aisle} letter={letterOf(b, aisle)} size={44} />
+        <span><h2>{aisle || 'No aisle yet'}</h2><span>{counted(items.length, 'item')} · {aisle ? 'goes out most first' : `${moses ? firstWord(moses.name) : 'Sourcing'} gives each an aisle`}</span></span>
+        <button type="button" aria-label="Back to every aisle" onClick={() => nav.back()}><Icon name="close" size={16} stroke={2.3} /></button>
+      </div>
+      <Wall>{items.slice(0, 30 * page).map((it) => <Tile key={it.key} b={b} it={it} at={p.at} on={() => openItem(it.key)} />)}</Wall>
+      {items.length > 30 * page && <More down word={`Show ${Math.min(30, items.length - 30 * page)} more`} on={() => { setPage(page + 1); top.peek().params.page = page + 1; }} />}
+    </>
+  );
+}
+
+function RunningOut(p: Ctx): JSX.Element {
+  const { b, at } = p, r = useMemo(() => runningOut(b, at), [b, at]);
+  const need = (it: ShelfItem) => <Need key={it.key} b={b} it={it} at={at} on={() => openItem(it.key)} onMore={() => openItem(it.key, 'more')} />;
+  if (!r.out.length && !r.low.length) return <Calm title="Nothing is running out" sub="What gets low shows here by itself." />;
+  return <>{r.out.length > 0 && <><Sec title="Out" n={r.out.length} />{r.out.map(need)}</>}{r.low.length > 0 && <><Sec title="Low" n={r.low.length} />{r.low.map(need)}</>}</>;
+}
+
+const Calm = (p: { title: string; sub: string }): JSX.Element => <div class="sw-calm"><span aria-hidden="true"><Icon name="check" size={34} stroke={2.6} /></span><h2>{p.title}</h2><p>{p.sub}</p></div>;
+
+function ToCount(p: Ctx): JSX.Element {
+  const { b, at } = p, g = groups(b, at), first = g[0], ruth = b.people.find((x) => x.role === 'manager');
+  if (!first) return <Calm title="Everything is counted" sub="An item is due again 21 days after its count." />;
+  const again = g.flatMap((x) => x.items).filter((it) => recountAsked(it, b.counts)), n = Math.min(ROUND, first.items.length), d = draftOf(first.aisle);
+  const done = d ? Object.keys(d.got).length : 0, name = first.aisle || 'No aisle yet';
+  return (
+    <>
+      <section class="sw-go">
+        <div><Letter aisle={first.aisle} letter={first.letter || null} size={56} /><span><h2>{`Count ${done ? d!.keys.length : n} in ${name}`}</h2><span>{done ? `${done} done · kept on this phone` : first.since == null ? 'never counted' : `not counted since ${dayLabel(first.since)}`}</span></span></div>
+        <button type="button" onClick={() => nav.push('shelf/count', { aisle: first.aisle || '' })}>{done ? 'Carry on counting' : 'Start counting'}<Icon name="chevron-right" size={18} stroke={2.4} /></button>
+      </section>
+      {again.length > 0 && (
+        <>
+          <Sec title={`${managerName()} asked again`} n={again.length} lead={ruth && <Avatar initials={ruth.initials} tint={ruth.tint} size={28} font={11} />} />
+          {again.map((it) => { const c = recountOf(b, it.key); return <Row key={it.key} b={b} it={it} at={at} on={() => openItem(it.key, 'count')} sub={c ? `counted ${whenSaid(c.createdAt, at)}` : undefined} end={<span class="sw-count">Count</span>} />; })}
+        </>
+      )}
+      <Sec title="Next in line" n={first.items.length} lead={<Letter aisle={first.aisle} letter={first.letter || null} />} />
+      <Wall>{first.items.filter((it) => !again.includes(it)).slice(0, ROUND).map((it) => <Tile key={it.key} b={b} it={it} at={at} on={() => openItem(it.key)} />)}</Wall>
+      {g.length > 1 && (
+        <>
+          <Sec title="Other aisles" n={g.length - 1} />
+          {g.slice(1).map((x) => (
+            <Tap key={x.aisle || '-'} on={() => nav.push('shelf/count', { aisle: x.aisle || '' })} class="sw-row" label={`Count in ${x.aisle || 'No aisle yet'}`}>
+              <Letter aisle={x.aisle} letter={x.letter || null} size={44} />
+              <span class="sw-row-t"><span class="sw-name">{x.aisle || 'No aisle yet'}</span><span class="sw-sub">{`${x.items.length} to count · ${x.since == null ? 'never counted' : `since ${dayLabel(x.since)}`}`}</span></span>
+              <span class="sw-count">Count</span>
+            </Tap>
+          ))}
+        </>
+      )}
+    </>
+  );
+}
+
+function Loading(): JSX.Element {
+  const c = <div class="sw-skc"><span class="sw-sk" /><span><span class="sw-sk a" /><span class="sw-sk b" /><span class="sw-sk c" /></span></div>;
+  return <><div class="sw-skh"><span class="sw-sk" /><span role="status">Getting the shelf</span></div><Wall>{c}{c}{c}{c}</Wall></>;
+}
+
+const ghost = (g: string): JSX.Element => <span class="sw-ghost"><span><Glyph g={g} size={56} stroke={1.3} /></span><span /><span /></span>;
+const Empty = (): JSX.Element => (
+  <>
+    <div aria-hidden="true" class="sw-wall">{ghost('sheet')}{ghost('tin')}</div>
+    <div class="sw-none"><h2>The shelf is empty</h2><p>Goods you check in show here by themselves.</p></div>
+    <button type="button" class="sw-in-b" onClick={() => nav.push('in')}><Icon name="came-in" size={20} stroke={2} />Check in goods</button>
+  </>
+);
+
+export function Shelf(p: { params: Params }): JSX.Element {
+  const b = books.value, at = now.value, aisle = p.params.aisle != null ? String(p.params.aisle) : null;
+  const [q, setQ] = useState(String(p.params.q || '')), [show, setShow] = useState<Show>(p.params.show === 'out' || p.params.show === 'count' ? p.params.show : 'all');
+  const field = useRef<HTMLInputElement>(null), out = useMemo(() => (b ? weekOuts(b, at) : new Map<string, number>()), [b]);
+  // Back from an item: as far down as it was.
+  useLayoutEffect(() => { const y = Number(p.params.y) || 0; if (y && b) requestAnimationFrame(() => window.scrollTo(0, y)); }, [!!b]);
+  const type = (v: string) => { setQ(v); top.peek().params.q = v; };
+  const pick = (s: Show) => { setShow(s); const t = top.peek().params; t.show = s === 'all' ? undefined : s; t.y = 0; window.scrollTo(0, 0); };
+  const low = useMemo(() => { if (!b) return 0; const r = runningOut(b, at); return r.out.length + r.low.length; }, [b]);
+  const due = b ? groups(b, at).reduce((n, g) => n + g.items.length, 0) : 0, typed = q.trim().length > 0, ctx = b ? { b, at, out } : null;
+  return (
+    <>
+      <header class="sw-head">
+        <div>
+          <h1>Shelf<span class="mono">{b ? b.items.length.toLocaleString('en-US') : '…'}</span></h1>
+          {(!b || b.items.length > 0) && <button type="button" class="sw-grid" aria-label="Pick an aisle" disabled={!b} onClick={() => b && sheet.open(() => <Aisles b={b} here={aisle} />, { label: 'Aisles' })}><Duo i={phGrid} size={22} /></button>}
         </div>
-        <Bars aisles={aisles} dim={off} onTap={() => worst && nav.push('shelf/count', { aisle: worst.name })} />
-        <Tap on={() => nav.push('shelf/find')} class="sh-findlink" label="Find an item, aisle or order"><Icon name="search" size={19} stroke={2} /><span>Item, aisle or order #</span></Tap>
+        <label class={cx('sw-find', typed && 'on')}>
+          <Duo i={phSearch} size={19} />
+          <input ref={field} type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellcheck={false} value={q} placeholder="What are you looking for?" aria-label="Find an item or an order"
+            onInput={(e) => type((e.target as HTMLInputElement).value)} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+          {q && <button type="button" aria-label="Clear" onClick={() => { type(''); if (field.current) field.current.focus(); }}><Icon name="close" size={16} stroke={2.4} /></button>}
+        </label>
       </header>
-      <main class="sh-main" data-route="shelf">
-        {waiting.length > 0 && (
-          <div role="status" class="sh-nosig">
-            <span aria-hidden="true"><Icon name="offline" size={18} stroke={2} /></span>
-            <span>No signal · <b class="mono">{waiting.length}</b> {what} not sent yet</span>
-            <button type="button" onClick={() => { void flush(); }}><span>Try again</span></button>
-          </div>
+      <main class="sw-main" data-route="shelf" aria-busy={!b}>
+        <NoSignal />
+        {!ctx ? <Loading /> : !ctx.b.items.length ? <Empty /> : typed ? <Found {...ctx} q={q} onQ={type} /> : aisle != null ? <OneAisle key={aisle} {...ctx} aisle={aisle} /> : (
+          <>
+            <div role="group" aria-label="Show" class="sw-chips">
+              {([['all', 'All', 0], ['out', 'Running out', low], ['count', 'To count', due]] as [Show, string, number][]).map(([k, w, n]) => (
+                <button key={k} type="button" aria-pressed={show === k} class={cx(k, show === k && 'on')} onClick={() => pick(k)}>{w}{n > 0 && <b class="mono">{n.toLocaleString('en-US')}</b>}</button>
+              ))}
+            </div>
+            {show === 'out' ? <RunningOut {...ctx} /> : show === 'count' ? <ToCount {...ctx} /> : <All {...ctx} />}
+          </>
         )}
-        <div class="sh-sec">
-          {looks.length > 0 && <span aria-hidden="true" class="sh-sec-dot" />}
-          <h2>Needs a look</h2><span class="mono">{looks.reduce((n, l) => n + l.n, 0)}</span>
-        </div>
-        {looks.length ? looks.map((l) => {
-          const [bg, ink, num, I] = LOOK[l.kind];
-          return (
-            <Tap key={l.kind} on={l.go} class="sh-look" label={`${l.title}: ${l.sub}. ${l.act}`}>
-              <span aria-hidden="true" class="sh-look-i" style={{ background: bg, color: ink }}><I /></span>
-              <span class="sh-look-t"><span>{l.title}</span><span>{l.sub}</span></span>
-              <b class="mono" style={{ color: num }}>{l.n}</b>
-              <span class="sh-look-b">{l.act}</span>
-            </Tap>
-          );
-        }) : (
-          <div class="sh-calm">
-            <div class="sh-calm-r"><span aria-hidden="true" class="sh-calm-ok"><Icon name="check" size={20} stroke={2.4} /></span><span class="sh-calm-t"><span>The shelf is in order</span><span>{`nothing low · nothing with ${managerName()}`}</span></span></div>
-            {next && (
-              <Tap on={() => nav.push('shelf/aisle', { aisle: next.name })} class="sh-calm-r">
-                <span aria-hidden="true" class="sh-calm-g"><Icon name="tally" size={18} stroke={2} /></span>
-                <span class="sh-calm-t"><span>{`Next count: aisle ${next.letter}`}</span><span>due in <span class="mono">{Math.max(1, COUNT_DUE_DAYS - (next.days as number))}</span> {plural(Math.max(1, COUNT_DUE_DAYS - (next.days as number)), 'day')} · {next.name}</span></span>
-                <span class="sh-look-b">Count</span>
-              </Tap>
-            )}
-            <Tap on={() => nav.push('shelf/scan')} class="sh-calm-r">
-              <span aria-hidden="true" class="sh-calm-g"><Icon name="scan" size={18} stroke={2} /></span>
-              <span class="sh-calm-t"><span>Spot-check any item</span><span>scan a label · Count is on every item</span></span>
-              <span aria-hidden="true" class="sh-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
-            </Tap>
-          </div>
-        )}
-        <div class="sh-gap" />
-        <div class="sh-sec"><h2>Aisles</h2><span class="mono">{`${aisles.length} · ${total.toLocaleString('en-US')} ${plural(total, 'item')}`}</span></div>
-        <div class="sh-aisles">
-          {aisles.map((a) => {
-            const n = aisleNote(b, a, at, found);
-            return (
-              <Tap key={a.letter} on={() => nav.push('shelf/aisle', { aisle: a.name })} label={n.label} class="sh-aisle">
-                {n.badge > 0 && <span aria-hidden="true" class="sh-aisle-n mono">{n.badge}</span>}
-                {n.dot && <span aria-hidden="true" class="sh-aisle-dot" />}
-                <span class="sh-aisle-h"><ItemSquare aisle={a.name} size={24} radius={8} icon={16} /><b class="mono">{a.letter}</b></span>
-                <span class="sh-aisle-w">{a.name}</span>
-              </Tap>
-            );
-          })}
-        </div>
       </main>
     </>
   );

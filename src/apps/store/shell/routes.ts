@@ -1,6 +1,6 @@
 /*
  * The Store's routes: one id per board family of the approved canvas
- * (docs/spec/04-screens-store-routes.md §2, 34 ids for 151 boards: 142 approved, AD01–AD07, TD34 and TD35 added since). The table is
+ * (docs/spec/04-screens-store-routes.md §2, 29 ids for 151 boards: 142 approved, AD01–AD07, TD34 and TD35 added since). The table is
  * the one place an id, its area, its kind, its params and its boards are written:
  * the shell draws a placeholder for every id an area has not built yet, the push
  * map (pushes.ts) opens only ids that are here, and test/store-shell.test.js checks
@@ -50,14 +50,11 @@ export const ROUTES: Route[] = [
   r('in/return', 'in', 'pushed', '{ order }', 'IN20 IN23 IN21 IN22 IN24 IN25'),
   r('in/ride', 'in', 'pushed', '{ trip? }', 'IN30 IN31 IN34 IN32 IN33 IN35'),
 
-  r('shelf', 'shelf', 'tab', '', 'SH01 SH41 SH06'),
-  r('shelf/aisle', 'shelf', 'pushed', '{ aisle }', 'SH04 SH05'),
-  r('shelf/find', 'shelf', 'pushed', '{ q? }', 'SH02 SH42'),
-  r('shelf/scan', 'shelf', 'pushed', "{ then?: 'item' | 'count' | 'report' | 'checkin' }", 'SH40'),
-  r('shelf/item', 'shelf', 'pushed', '{ key }', 'SH03 SH16 SH22 SH24 SH32'),
-  r('shelf/count', 'shelf', 'pushed', '{ key } or { aisle }', 'SH10 SH19 SH11 SH12 SH13 SH15 SH17 SH18 SH25 SH14'),
-  r('shelf/report', 'shelf', 'pushed', "{ key, why?: 'damaged' | 'lost' | 'stolen' }", 'SH20 SH21 SH23 SH26 SH27'),
-  r('shelf/ask', 'shelf', 'pushed', '{ key }', 'SH30 SH31'),
+  // The Shelf, rethought (canvas "The Shelf, rethought", Kevin 1 Jan 2027): the wall, one item, ten to count. The SH boards named are the old ones each took over.
+  r('shelf', 'shelf', 'tab', "{ q?, show?: 'out' | 'count', aisle? }", 'SH01 SH41 SH06 SH02 SH42 SH04 SH05'),
+  r('shelf/item', 'shelf', 'pushed', "{ key, act?: 'count' | 'report' | 'more' | 'moved' }", 'SH03 SH16 SH22 SH24 SH32 SH10 SH19 SH11 SH12 SH13 SH15 SH17 SH18 SH25 SH20 SH21 SH23 SH26 SH27 SH30 SH31'),
+  r('shelf/count', 'shelf', 'pushed', '{ aisle? }', 'SH14'),
+  r('shelf/scan', 'shelf', 'pushed', "{ then?: 'checkin' }", 'SH40'),
 
   r('out/load', 'out', 'stage', '', 'OU01 OU30'),
   r('out/run', 'out', 'pushed', '{ dir }', 'OU02 OU03 OU17 OU04 OU05 OU06 OU07 AD01 AD03 AD04'),

@@ -208,15 +208,16 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/<button type="button" class="sl-step2 pay" onClick=\{\(\) => nav\.replace\('customers\/pay', \{ customer: o\.customerId \|\| '', order: o\.id \}\)\}>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'the row that says Take payment takes it');
 }
 
-/* E-8-2: a sent aisle count is not kept on the phone, so the next count starts blind */
+/* E-8-2: a count sent is not kept on the phone, so the next ten starts blind */
 {
-  t.check(/if \(s\.phase === 'sent'\) localStorage\.removeItem\(KEEP\(p\.aisle\)\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'the kept count goes when it is sent');
-  t.check(/k\.day === new Date\(\)\.toDateString\(\) && k\.got \? k\.got : \{\}/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'a count kept on another day is not carried over');
+  const r = fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/Round.tsx'), 'utf8'), c = fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/counting.ts'), 'utf8');
+  t.check(/keepDraft\(aisle, s\.phase === 'sent' \|\| s\.phase === 'kept' \? null : d\)/.test(r), 'the kept count goes when it is sent');
+  t.check(/k\.day === new Date\(\)\.toDateString\(\)/.test(c), 'a count kept on another day is not carried over');
 }
 
 /* E-8-3: the Store shelf says "6 rolls": a unit outside its own table goes through the one unit rule */
 {
-  t.check(/: unitsOf\(n, u\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/parts.tsx'), 'utf8')) && /unitsOf\(p\.value \?\? 2, p\.unit\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/AisleCount.tsx'), 'utf8')), 'plural units on the count');
+  t.check(/: unitsOf\(n, u\)\);/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/parts.tsx'), 'utf8')) && /unit=\{unitWord\(l\.unit, 2\)\}/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/shelf/panels.tsx'), 'utf8')), 'plural units on the count');
 }
 
 /* A1-11: a kept order reads the shelf again when it is resumed */

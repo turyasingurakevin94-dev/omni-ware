@@ -2,11 +2,11 @@
  * Find on the Shelf (docs/spec/04-screens-store.md §4.5; store.html:5647–5700; NAV-03, NAV-05–07, STO-SPD-02).
  *
  *   findShelf(b, q, rank)   items whose name has every word typed, the best match first; orders by number,
- *                           customer or a line's item; "Did you mean" chips that narrow it ("wire nails")
+ *                           customer or a line's item
  *   nearWord(b, q)          nothing found: the word on our shelf one or two letters off ("emalshon" → emulsion)
  *   closestTo(b, word, ...) the items nearest that word: those named by it, then the rest of its aisle worth a look
  *
- * A size like 1 1/4" is one word. Chips only with a query; a chip's count is its rows. 30 rows at a time.
+ * A size like 1 1/4" is one word. 30 rows at a time.
  */
 import type { ShelfItem, YardBooks, YardOrder } from './types.ts';
 
@@ -29,8 +29,6 @@ function lev(a: string, b: string): number {
 export interface Found {
   items: ShelfItem[];
   orders: YardOrder[];
-  /** Narrower searches from what matched ("wire nails", "roofing nails"). */
-  narrower: string[];
 }
 
 /** Every word typed is in the name. */
@@ -42,7 +40,7 @@ const hasAll = (name: string, words: string[]): boolean => { const n = norm(name
  */
 export function findShelf(b: YardBooks, q: string, rank: (it: ShelfItem) => number = () => 0): Found {
   const words = wordsOf(q);
-  if (!words.length) return { items: [], orders: [], narrower: [] };
+  if (!words.length) return { items: [], orders: [] };
   const at = (it: ShelfItem) => norm(it.name).indexOf(words[0]);
   const items = b.items.filter((it) => hasAll(it.name, words)).map((it, i) => ({ it, i, a: at(it), r: rank(it) }))
     .sort((x, y) => x.a - y.a || x.r - y.r || x.i - y.i).map((x) => x.it);
@@ -51,14 +49,7 @@ export function findShelf(b: YardBooks, q: string, rank: (it: ShelfItem) => numb
   const orders = b.orders.filter((o) => (digits.length >= 2 && /^#?\s*\d+$/.test(q.trim()) && String(o.id).includes(digits.replace(/^0+/, '')))
     || hasAll(o.client.name, words) || o.lines.some((l) => !l.dropped && keys.has(l.key)))
     .sort((x, y) => x.id - y.id);
-  // "nails" → "wire nails", "roofing nails", "concrete nails": the word before what was typed, once each.
-  const narrower: string[] = [];
-  if (words.length === 1) items.forEach((it) => {
-    const ws = norm(it.name).split(' '), i = ws.findIndex((w) => w.startsWith(words[0]));
-    const p = i > 0 ? `${ws[i - 1]} ${ws[i]}` : '';
-    if (p && /^[a-z]/.test(p) && !narrower.includes(p)) narrower.push(p);
-  });
-  return { items, orders, narrower: narrower.length > 1 ? narrower : [] };
+  return { items, orders };
 }
 
 /** The word on our shelf nearest what was typed (1–3 letters off, never the same word), or null. */

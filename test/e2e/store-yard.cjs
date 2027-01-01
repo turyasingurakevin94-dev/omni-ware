@@ -223,4 +223,47 @@ async function returnAtGate(open) {
   ph.check(mine && mine.lines.some((l) => l.qty === 2 && l.condition === 'damaged'), 'return: the demo has Musa\'s return of #0548, 2 bag damaged, sent to Ruth', JSON.stringify(r));
 }
 
-module.exports = { packLoadDeliver, collect, checkin, checkinTo, returnAtGate, NEXT };
+/** The Shelf (canvas "The Shelf, rethought"): find an item, count it with Undo, ask for more, and count ten. */
+async function shelf(open) {
+  const a = await open('');
+  await a.tap('Shelf');
+  let s = await a.text();
+  a.check(/Running out\s*1/.test(s) && /To count\s*130/.test(s) && /Goes out most/.test(s), 'shelf: the wall, 1 running out, 130 to count', s.slice(0, 400));
+  await a.p.fill('.sw-find input', 'nails');
+  await a.p.waitForTimeout(300);
+  s = await a.text();
+  a.check(/4 found/.test(s) && /Count it/.test(s) && /Orders/.test(s), 'shelf: "nails" finds four, blind where a count is due, and the orders with them', s.slice(0, 500));
+  await a.p.fill('.sw-find input', 'iron sheet g28');
+  await a.tap({ sel: '.sw-big' });
+  await a.tap('Count');
+  const n = a.p.locator('.si-n input');
+  await n.nth(0).fill('20'); await n.nth(1).fill('9');
+  s = await a.text();
+  a.check(/409 pc/.test(s) && !/412/.test(s), 'shelf: 20 bundles and 9 is 409, and the count never shows the 412 the books say', s);
+  await a.tap('Send to Ruth');
+  s = await a.text();
+  a.check(/Count sent to Ruth/.test(s) && /Undo/.test(s) && /Ruth is checking your count/.test(s), 'shelf: sent, with Undo, on the same page', s);
+  await a.tap({ sel: '.sh-undo' });
+  a.check(await n.nth(0).inputValue() === '20', 'shelf: Undo brings the count back as it was typed');
+
+  const b = await open('');
+  await b.tap('Shelf');
+  await b.tap({ sel: '.sw-chips .count' });
+  await b.tap('Start counting');
+  for (let i = 0; i < 10; i++) {
+    await b.p.waitForTimeout(850);
+    if (i === 1) { await b.tap('Can’t find'); await b.p.waitForTimeout(850); await b.tap('Not found'); continue; }
+    await b.p.locator('.si-n input').first().fill(String(i + 1));
+    await b.tap({ sel: '.rd-dock .fl-btn.red' });
+  }
+  await b.p.waitForTimeout(850);
+  s = await b.text();
+  b.check(/9 counted, 1 not found/.test(s) && /Not found/.test(s), 'shelf: ten done, looked over in one list', s.slice(0, 500));
+  await b.tap('Send to Ruth');
+  await b.tap('Count 10 more');
+  await b.p.waitForTimeout(600);
+  s = await b.text();
+  b.check(/10\s*left to count/.test(s) && !/Wire nails 3/.test(s), 'shelf: the next ten are ten others', s);
+}
+
+module.exports = { shelf, packLoadDeliver, collect, checkin, checkinTo, returnAtGate, NEXT };

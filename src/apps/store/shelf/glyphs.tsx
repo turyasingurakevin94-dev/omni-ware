@@ -61,3 +61,9 @@ export function ItemPic(p: ItemPicProps): JSX.Element {
     </span>
   );
 }
+
+/** The item's drawing with no square, where a photo would be: the thing itself, else its aisle's picture. */
+export function Drawn(p: { it: { name: string; category: string | null }; size: number }): JSX.Element {
+  const g = glyphOf(p.it.name);
+  return g ? <Glyph g={g} size={p.size} stroke={p.size > 100 ? 1.1 : 1.4} /> : <Duo i={AISLE[aisleKey(p.it.category || '')].i} size={Math.round(p.size * 0.86)} />;
+}

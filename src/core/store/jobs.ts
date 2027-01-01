@@ -124,7 +124,7 @@ export function yardJobs(b: YardBooks, me: string | null, now: Ms): Job[] {
   // Could not be delivered: it waits for somebody to say it is back in the yard (LINEUP E-2).
   ordersAt(b, 'coming-back', me, now).forEach((o) => jobs.push({ kind: 'back', key: 'back:' + o.id, ready: true, route: 'out/road', params: {}, at: o.comingBack?.at ?? null, orderId: o.id }));
   returnsAtGate(b).forEach((r) => jobs.push({ kind: 'return', key: 'return:' + r.id, ready: true, route: 'in/return', params: { order: r.orderId }, at: r.dueAt ?? r.createdAt, orderId: r.orderId, ret: r }));
-  foundOpen(b).forEach((f) => jobs.push({ kind: 'report', key: 'report:' + f.key, ready: true, route: 'shelf/item', params: { key: f.key }, at: f.at, itemKey: f.key }));
+  foundOpen(b).forEach((f) => jobs.push({ kind: 'report', key: 'report:' + f.key, ready: true, route: 'shelf/item', params: { key: f.key, act: 'report' }, at: f.at, itemKey: f.key }));
   aislesDue(b, now, (k) => onShelf(b, k)).forEach((a) => jobs.push({ kind: 'count', key: 'count:' + a.aisle, ready: true, route: 'shelf/count', params: { aisle: a.aisle }, at: null, aisle: a.aisle }));
   const loadable = ordersAt(b, 'packed', me, now).filter((o) => !moneyHeld(o) && !isPickup(o, b.customers));
   if (loadable.length) jobs.push({ kind: 'load', key: 'load', ready: true, route: 'out/load', params: {}, at: loadable[0].pickingDoneAt, orderId: loadable[0].id });

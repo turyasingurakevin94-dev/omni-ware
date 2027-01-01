@@ -158,11 +158,10 @@ export function Delivery(p: { trip: string }): JSX.Element {
         {photo ? <span role="img" aria-label="Photo taken" class="in-mark ok"><Icon name="check" size={12} stroke={3.2} /></span> : <span class="nl-cam"><Icon name="camera" size={18} stroke={2} /></span>}
       </button>
       {counting ? (
-        <button type="button" class="in-aisle-row" onClick={() => nav.push('shelf/aisle', { aisle: aisle || '' })}>
+        <div class="in-aisle-row">
           <span aria-hidden="true" class="in-letter">{letter}</span>
           <span class="in-line-t"><span>{`Stack it in aisle ${letter} · ${aisle || 'No aisle yet'}`}</span><span>{tornN ? `${good} good · ${tornN} torn set aside` : `beside the ${l ? l.unit : ''}s already there`}</span></span>
-          <span aria-hidden="true" class="ci-chev"><Icon name="chevron-right" size={14} stroke={2.2} /></span>
-        </button>
+        </div>
       ) : item && l && (
         <div class="in-card in-card16 in-shelfbar" role="img" aria-label={`Aisle ${letter}, ${(aisle || '').toLowerCase()}: the shelf goes from ${was} to ${was + good} ${unitsOf(was + good, l.unit)}`}>
           <div class="in-shelfbar-h">

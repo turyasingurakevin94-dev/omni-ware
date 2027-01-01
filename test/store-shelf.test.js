@@ -37,7 +37,7 @@ const item = (b, k) => b.items.find((x) => x.key === k);
   t.check(A.map((a) => a.days).join() === '2,6,30,9,4,12,8,11,5,13,7,10', 'days since counted: A 2 … C 30 … L 10 (SH01)');
   t.check(A.filter((a) => a.due).map((a) => a.letter).join() === 'C', 'only aisle C is over 14 days');
   t.check(S.letterOf(b, 'Fasteners') === 'C' && S.letterOf(b, null) === null, 'an aisle\'s letter by its place; no category, no letter (DATA-05)');
-  t.check(S.aisleItems(b, 'Roofing').slice(0, 4).map((x) => x.key).join() === 'p-is28,p-rc28,p-is26,p-is30', 'aisle A: the fullest first, what is only on order after (SH04)');
+  t.check(S.aisleItems(b, 'Roofing', S.weekOuts(b, now)).slice(0, 4).map((x) => x.key).join() === 'p-is28,p-rc28,p-is26,p-is30', 'aisle A: what goes out most first, then the fullest, what is only on order after');
 
   /* ---- what needs a look ---- */
   t.check(S.lookOf(b, item(b, 'p-gp'), now) === 'low', 'Gloss paint · 2 tin is running low (under a week\'s sales)');
@@ -69,7 +69,6 @@ const item = (b, k) => b.items.find((x) => x.key === k);
   /* ---- find ---- */
   const f = F.findShelf(b, 'nails');
   t.check(f.items.slice(0, 4).map((x) => x.key).sort().join() === 'p-cn2,p-rn,p-wn3,p-wn4' && f.items.length === 4, 'Find "nails": the four nails');
-  t.check(f.narrower.join() === 'wire nails,roofing nails,concrete nails', 'Did you mean: wire nails, roofing nails, concrete nails');
   t.check(f.orders.some((o) => o.id === 530) && f.orders.some((o) => o.id === 549), 'Find "nails" lists the orders with nails (#0530, #0549 …)');
   t.check(F.nearWord(b, 'emalshon') === 'emulsion', '"emalshon": did you mean emulsion');
   t.check(F.closestTo(b, 'emulsion', () => 0)[0].key === 'p-em', 'the closest on our shelf starts with Emulsion · cream 20L');
@@ -98,12 +97,32 @@ const item = (b, k) => b.items.find((x) => x.key === k);
   b = await demo('?demo&state=shelf-calm').snapshot();
   t.check(S.aislesOf(b, now).every((a) => !a.due) && b.items.every((it) => !['low', 'reported', 'due'].includes(S.lookOf(b, it, now))), 'shelf-calm: nothing needs a look (SH06)');
 
-  /* LINEUP E-8-1: the last (or only) item of an aisle count is counted while its card is still open, so Send opens */
+  /* ---- ten at a time (Kevin, 1 Jan 2027) ---- */
   {
-    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/AisleCount.tsx'), 'utf8');
-    t.check(/const counted = done\.filter\(\(it\) => touched\(it\.key\)\);/.test(src), 'an item with a figure in it is counted, the open one too');
-    t.check(/const above = counted\.filter\(\(it\) => it !== current\);/.test(src) && /\[\.\.\.above, \.\.\.missing\]/.test(src), 'the open item is drawn once: on its own card, not in the list above it');
-    t.check(/const ready = n\.left === 0 && counted\.length > 0;/.test(src), 'Send opens when nothing is left to go');
+    d = demo(); b = await d.snapshot(); now = d.now();
+    const shelf = (k) => S.onShelf(b, k), ten = C.toCountIn(b, now, 'Fasteners', shelf).slice(0, C.ROUND);
+    t.check(ten.length === 10 && !ten.some((x) => x.key === 'p-wn4'), 'ten items of aisle C; the one waiting with the Manager is not among them');
+    t.check(C.toCountIn(b, now, 'Roofing', shelf).length === 0, 'an aisle counted 2 days ago has none');
+    const two = { ...b, items: [{ key: 'new', category: 'X', books: 5, countedAt: now - 30 * 864e5 }, { key: 'never', category: 'X', books: 5, countedAt: null }, { key: 'old', category: 'X', books: 5, countedAt: now - 60 * 864e5 }], aisles: ['X'], counts: [] };
+    t.check(C.toCountIn(two, now, 'X', () => 5).map((x) => x.key).join() === 'never,old,new', 'never counted first, then the longest not counted');
+    const line = (k) => C.countLine(b.items.find((x) => x.key === k), 1, shelf(k)), count = (items) => ({ aisle: C.tenName('C', 'Fasteners', items[0]), lines: items.map((x) => line(x.key)), missing: [] });
+    await d.sendCount(count(ten)); b = await d.snapshot();
+    const next = C.toCountIn(b, now, 'Fasteners', shelf).slice(0, C.ROUND);
+    t.check(next.length === 10 && !next.some((x) => ten.includes(x) || ten.some((y) => y.key === x.key)), 'sent: the next ten are ten others');
+    t.check(C.aislesDue(b, now, shelf).every((a) => a.aisle !== 'Fasteners'), 'Today does not ask for the aisle again while ten of it wait with the Manager');
+    const { countPlace } = require(path.join(ROOT, 'src/core/store/keys.ts'));
+    t.check(countPlace(count(ten).aisle) !== countPlace(count(next).aisle), 'each ten waits under its own name: the second never replaces the first (0161)');
+    t.check(ten.every((x) => !S.dueNow(b, item(b, x.key), now)) && !!C.waitingWith(b, ten[0].key), 'an item counted and waiting is not due: two waiting counts would move the shelf twice (0143)');
+  }
+
+  /* ---- the wall ---- */
+  {
+    const r = S.runningOut(b, now), w = S.weekOuts(b, now);
+    t.check(r.low.map((x) => x.key).includes('p-gp') && r.out.every((x) => S.lookOf(b, x, now) !== 'low'), 'Running out: Gloss paint is low');
+    t.check(Math.abs(w.get('p-gp') - S.weekOut(b, 'p-gp', now)) < 1e-9, 'weekOuts is weekOut for every item');
+    const fs = require('fs'), P = require('path'), dir = P.join(__dirname, '..', 'src/apps/store/shelf'), all = fs.readdirSync(dir).filter((f) => /tsx?$/.test(f)).map((f) => fs.readFileSync(P.join(dir, f), 'utf8')).join('\n');
+    t.check(!/sh-bar|sh-al-dash|COUNT_DUE_DAYS \}, \(_/.test(all), 'no bars and no dots for days or goods');
+    t.check(/if \(dueNow\(b, it, at\)\) return \{ n: null/.test(all), 'a due item shows no figure on any Shelf screen: one rule, faceOf');
   }
 
   /* LINEUP St-2: "count due" is one reading, the shelf figure, for the item, its aisle, the Shelf list and Today's job */
@@ -114,14 +133,7 @@ const item = (b, k) => b.items.find((x) => x.key === k);
     t.check(S.onShelf(gone, 'k1') === 0 && S.dueNow(gone, it, now) === false, 'the books hold 2, both packed and gone: the shelf is empty, so no count is due');
     t.check(S.dueNow({ ...gone, orders: [] }, it, now) === true, 'the same item on the shelf and never counted: due');
     t.check(C.aislesDue(gone, now, (k) => S.onShelf(gone, k)).length === 0 && C.aislesDue({ ...gone, orders: [] }, now, () => 2).length === 1, 'Today\'s count job reads the same figure');
-    t.check(['src/apps/store/shelf/Aisle.tsx', 'src/apps/store/shelf/Shelf.tsx', 'src/apps/store/shelf/rows.tsx', 'src/apps/store/shelf/Item.tsx'].every((f) => !/countDue\(/.test(rd(f))), 'no Shelf screen asks countDue by the books\' figure');
-    t.check(/never \? '' : <>due in/.test(rd('src/apps/store/shelf/Aisle.tsx')), 'an aisle never counted says "Never counted", with no "due in 21"');
-  }
-
-  /* LINEUP St-1: the Shelf head's strip has one column an aisle, not the sample shop's twelve */
-  {
-    const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src/apps/store/shelf/Shelf.tsx'), 'utf8');
-    t.check(/gridTemplateColumns: `repeat\(\$\{Math\.max\(1, p\.aisles\.length\)\}, minmax\(0, 1fr\)\) 24px`/.test(src), 'the strip takes its columns from the shop\'s aisles');
+    t.check(['src/apps/store/shelf/say.ts', 'src/apps/store/shelf/Shelf.tsx', 'src/apps/store/shelf/rows.tsx', 'src/apps/store/shelf/Item.tsx'].every((f) => !/countDue\(/.test(rd(f))), 'no Shelf screen asks countDue by the books\' figure');
   }
 
   process.exit(t.done() ? 1 : 0);

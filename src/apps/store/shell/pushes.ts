@@ -41,7 +41,7 @@ export function pushRoute(kind: string, data: Data, b: YardBooks | null, me: str
     case 'stock.count.decided': case 'stock.report.decided': return key ? { id: 'shelf/item', params: { key } } : { id: 'shelf', params: {} };
     case 'stock.recount': {
       const aisle = str(data.aisle);
-      return key ? { id: 'shelf/count', params: { key } } : aisle ? { id: 'shelf/count', params: { aisle } } : { id: 'shelf', params: {} };
+      return key ? { id: 'shelf/item', params: { key, act: 'count' } } : aisle ? { id: 'shelf/count', params: { aisle } } : { id: 'shelf', params: { show: 'count' } };
     }
     default: return { id: 'today', params: {} };
   }

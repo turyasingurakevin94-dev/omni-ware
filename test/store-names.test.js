@@ -40,7 +40,7 @@ t.check(typed.length === 0, `no sample name is typed into a Store screen${typed.
 const who = read('src/apps/store/shell/who.ts');
 t.check(/b\.people\.find\(\(p\) => p\.role === 'manager'\)/.test(who) && /firstWord\(m\.name\)/.test(who) && /NO_MANAGER = 'Manager'/.test(who), 'the Manager is read from the team, by first name; "Manager" when the books name none');
 t.check(/p\.role === 'buyer'/.test(who) && /'the Buyer'/.test(who), 'the Buyer too');
-t.check(/title: `With \$\{managerName\(\)\}`/.test(read('src/apps/store/shelf/Shelf.tsx')) && /`Sent to \$\{managerName\(\)\} · \$\{tName\} told`/.test(read('src/apps/store/pack/Pack.tsx')), '"With …" and "Sent to …" name the shop\'s own Manager');
+t.check(/text: `With \$\{managerName\(\)\}`/.test(read('src/apps/store/shelf/say.ts')) && /`Sent to \$\{managerName\(\)\} · \$\{tName\} told`/.test(read('src/apps/store/pack/Pack.tsx')), '"With …" and "Sent to …" name the shop\'s own Manager');
 const Y = require(path.join(ROOT, 'src/core/store/yard.ts'));
 t.check(Y.stageWord({}, 'for-you', null, 'Sarah') === 'For you · Sarah’s pick' && Y.stageWord({}, 'for-you', null) === 'For you · Manager’s pick', 'the stage word takes the Manager\'s name');
 
