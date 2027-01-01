@@ -160,6 +160,11 @@ open `today/change`. The slide reads `orderGo`: "Yes, I have all, same price" ·
 server also writes. Answered, the page says who is coming; "It is ready" can be said only once the Buyer has set off, because
 `ready` is said on a pickup. Paid at the stall fills the screen.
 
+**Today is only what is happening now** (Kevin, 1 Jan 2027). "Needs you" (an order, a pickup to say ready, prices to check), then
+"On the way". Sold today is one line in the navy top; `today/sold` has a row per item (`soldToday`), each opening to its sales.
+Offers and new prices wait on Prices only, a question on its own page. "Asked again" means the same goods or fewer (0228); new
+items are a "New order".
+
 ## 6. On the phone
 
 - The day is kept on the phone and shown at once, then read again: on opening, on coming back, and after a push.

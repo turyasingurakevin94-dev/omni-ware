@@ -3,6 +3,7 @@
  *
  *   <AskRow g={…} />      Needs you: the navy Ask pill. WhatsApp: one tap writes the message, opens
  *                         WhatsApp and marks every line Asked. No WhatsApp: the Ask sheet (call, then the answer).
+ *   <NeedsGroupRow l={…} />  several items nobody sells yet, one best supplier: one Ask for all
  *   <ReplyRow g={…} />    Replies due: "Yes · same" (they have it all at the same price); late (30 min) → "Ask again".
  *   <FromChip …/>         where the work came from in Sales: the seller's dot and #0550
  *   <Sees …/>             what Sales gets back: "Grace sees  Found · 09:25"
@@ -17,7 +18,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import type { LineRef, SupplierGroup } from '../../../core/buyer/rules.ts';
-import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
+import type { BOrder, BuyerBooks, Supplier } from '../../../core/buyer/types.ts';
 import { orderNo, unitsOf } from '../../../core/names.ts';
 import { TINTS } from '../../../core/names.ts';
 import type { Member } from '../../../core/types.ts';
@@ -28,7 +29,7 @@ import { cx } from '../../../ui/util.tsx';
 import { act, now } from '../shell/store.ts';
 import { whenShort } from '../../../core/time.ts';
 import { openNotFound } from '../orders/NotFound.tsx';
-import { askBest } from '../orders/ask-best.ts';
+import { askAll } from '../orders/ask-best.ts';
 import { nextSupplier, overSell } from '../orders/rules.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { openYardNote } from '../trip/YardNote.tsx';
@@ -169,6 +170,38 @@ export function ReplyRow(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
 }
 
 /** Needs you (board Additions2, phone I): a line a supplier said no to; the pill opens the Not found sheet. */
+/** The cheapest on our list for a line, when one tap may ask them: they have a price, and it is not over what the client pays. */
+export function bestFor(b: BuyerBooks, l: LineRef['line'], at: number): { supplier: Supplier; price: number } | null {
+  const alt = nextSupplier(b, l, at);
+  return alt && alt.price && !overSell(l, alt.price.price) ? { supplier: alt.supplier, price: alt.price.price } : null;
+}
+/** Lines with one best supplier are one row and one Ask (Kevin, 1 Jan 2027: five items, five taps); any other line stands alone. */
+export function needsRows(b: BuyerBooks, l: LineRef[], at: number): LineRef[][] {
+  const by = new Map<string, LineRef[]>();
+  l.forEach((r) => { const best = bestFor(b, r.line, at), key = best ? best.supplier.id : `${r.order.id}|${r.line.key}`; by.set(key, [...(by.get(key) || []), r]); });
+  return [...by.values()];
+}
+/** Several items, one supplier: Ask asks for all of them. The words open them; each opens its other ways. */
+export function NeedsGroupRow(p: { b: BuyerBooks; l: LineRef[] }): JSX.Element {
+  const { b, l } = p, at = now.value, to = (bestFor(b, l[0].line, at) as { supplier: Supplier }).supplier, [st, why, go] = useWrite(), [open, setOpen] = useState(false);
+  const orders = [...new Map(l.map((r) => [r.order.id, r.order])).values()], price = (r: LineRef) => (bestFor(b, r.line, at) || { price: 0 }).price;
+  const ask = () => go(() => askAll(b, to, l.map((r) => ({ orderId: r.order.id, line: r.line, price: price(r) }))), `Asked ${to.name}`, `${l.length} items`);
+  return (
+    <>
+      <div class={cx('ow-b-today-row nf', st === 'error' && 'error')}>
+        <IconTile tone="warn" icon="search" />
+        <button type="button" class="ow-b-today-row-t ow-b-today-row-open" aria-expanded={open} aria-label={`${to.name}, ${l.length} items: see them`} onClick={() => setOpen(!open)}>
+          <span class="ow-b-today-row-name">{to.name}</span>
+          <span class="mono ow-b-today-row-at">{`${l.length} items · ${orders.length === 1 ? `${orderNo(orders[0].id)} · ${orders[0].client}` : `${orders.length} orders`}`}</span>
+          {st === 'error' ? <span class="mono ow-b-today-row-why">{`Not saved · ${why}`}</span> : <span class="ow-b-today-row-best"><span class="mono">{fig(l.reduce((t, r) => t + r.line.qty * price(r), 0))}</span> in all <Icon name={open ? 'chevron-up' : 'chevron-down'} size={13} stroke={2.6} /></span>}
+        </button>
+        <Pill st={st} word="Ask" sending={to.whatsapp && !to.inApp ? 'WhatsApp' : undefined} on={ask} label={`Ask ${to.name}, ${l.length} lines`} />
+      </div>
+      {open && <div class="ow-b-today-several">{l.map((r) => <button type="button" key={`${r.order.id}-${r.line.key}`} aria-label={`${r.line.name} for order ${orderNo(r.order.id).slice(1)}: other ways`} onClick={() => openNotFound(r.order.id, r.line.key)}><span>{r.line.name}</span><span class="mono">{`${r.line.qty} × ${fig(price(r))}`}</span><Icon name="chevron-right" size={15} stroke={2.2} /></button>)}</div>}
+      <Sees who={sellersOf(b, orders)}><b class="ow-b-today-nf-w">Needs a supplier</b></Sees>
+    </>
+  );
+}
 /**
  * X-2 (board NeedsSupplier): a line with nothing on the shelf and no supplier. The cheapest on our list is named
  * with their price and one tap asks them (LINEUP Bu-9); the words open the sheet with the other ways. No supplier,
@@ -176,9 +209,9 @@ export function ReplyRow(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
  */
 export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element {
   const { order, line } = p.r, seller = p.b.team.find((m) => m.id === order.sellerId);
-  const alt = nextSupplier(p.b, line, now.value), best = alt && alt.price && !overSell(line, alt.price.price) ? alt : null;
+  const best = bestFor(p.b, line, now.value);
   const [st, why, go] = useWrite(), open = () => openNotFound(order.id, line.key);
-  const ask = () => { if (best) go(() => askBest(p.b, order.id, line, best), `Asked ${best.supplier.name}`); };
+  const ask = () => { if (best) go(() => askAll(p.b, best.supplier, [{ orderId: order.id, line, price: best.price }]), `Asked ${best.supplier.name}`); };
   const name = `${line.name} for order ${orderNo(order.id).slice(1)}`;
   return (
     <>
@@ -188,7 +221,7 @@ export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element 
           <span class="ow-b-today-row-name">{line.name}</span>
           <span class="mono ow-b-today-row-at">{`${line.qty} ${unitsOf(line.qty, line.unit)} · ${orderNo(order.id)} · ${order.client}`}</span>
           {st === 'error' ? <span class="mono ow-b-today-row-why">{`Not saved · ${why}`}</span>
-            : best && best.price && <span class="ow-b-today-row-best">{best.supplier.name} <span class="mono">{fig(best.price.price)}</span></span>}
+            : best && <span class="ow-b-today-row-best">{best.supplier.name} <span class="mono">{fig(best.price)}</span></span>}
         </button>
         {best ? <Pill st={st} word="Ask" sending={best.supplier.whatsapp && !best.supplier.inApp ? 'WhatsApp' : undefined} on={ask} label={`Ask ${best.supplier.name}, ${name}`} />
           : <button type="button" class="ow-b-today-pill" aria-label={`${name} needs a supplier: pick one`} onClick={open}>Pick ›</button>}
