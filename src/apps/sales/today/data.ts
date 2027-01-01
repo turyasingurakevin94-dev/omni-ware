@@ -224,6 +224,16 @@ export function moves(b: Books, cb: ChatBooks | null, now: Ms, told: string[], d
   return [...best.values()].sort((x, y) => y.value - x.value || rank[x.kind] - rank[y.kind]);
 }
 
+/**
+ * What to tell that Next move does not already name: a job is on Today once (Kevin, 1 Jan 2027). Next move shows one
+ * row per customer, so a second tell of the same customer, or a line nobody had, still waits in Needs you.
+ */
+export function tellsLeft(nd: Pick<Needs, 'tellPrice' | 'tellGone' | 'tellAsk'>, ms: Move[]): Pick<Needs, 'tellPrice' | 'tellGone' | 'tellAsk'> & { n: number } {
+  const orders = new Set(ms.map((m) => (m.kind === 'price' ? m.order.id : null))), asks = new Set(ms.map((m) => (m.kind === 'ask' ? m.ask.id : null)));
+  const tellPrice = nd.tellPrice.filter((o) => !orders.has(o.id)), tellAsk = nd.tellAsk.filter((a) => !asks.has(a.id));
+  return { tellPrice, tellGone: nd.tellGone, tellAsk, n: tellPrice.length + nd.tellGone.length + tellAsk.length };
+}
+
 /* ---------------- your day ---------------- */
 
 /** Placed today by Grace; an order entered twice counts once (the later copy is left out). */
