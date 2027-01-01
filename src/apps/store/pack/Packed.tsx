@@ -98,7 +98,9 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   else if (notPaid) rows.push({ icon: <Icon name="clock" size={18} stroke={2} />, tone: 'amber', title: `Not paid yet · ${tn} takes the money`, sub: `push to ${tn} · ${rn} may let it go on credit, when asked` });
   if (pickup) {
     rows.push({ icon: <Icon name="store" size={18} stroke={2} />, tone: 'glass', title: agent ? `At the gate · code ${String(o.id).padStart(4, '0')}` : 'At the gate · they collect',
-      sub: agent ? `${firstWord(agent.name)} shows it · Hand over · one slide` : `${notPaid ? 'leaves when paid · ' : ''}Hand over · one slide`, on: () => nav.push('out/gate', { id: o.id }) });
+      sub: agent ? `${firstWord(agent.name)} shows it · Hand over · one slide` : `${notPaid ? 'leaves when paid · ' : ''}Hand over · one slide`,
+      // An agent's pickup opens on the code itself: the gate page only said "Code first" over a locked slide (LINEUP B1-3).
+      on: () => nav.push(agent && !notPaid ? 'out/gate-code' : 'out/gate', { id: o.id }) });
   } else {
     rows.push({ icon: <Icon name="layers" size={18} stroke={2} />, tone: 'glass', title: `To load → ${w.to.split(/[ ,]/)[0]}${w.when ? ' · ' + w.when : ''}`,
       sub: `${driver ? firstWord(driver.name) + ' · ' : ''}${notPaid ? 'leaves when paid' : 'goes on the next run'}`, on: () => nav.replace('out/load') });

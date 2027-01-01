@@ -20,7 +20,11 @@ const valid = (b: Pick<YardBooks, 'bays'>, n: number | null): n is number => n !
 /** Still in the yard: in Packing, or cancelled before it left (its goods wait to go back). */
 function inYard(o: YardOrder): boolean {
   if (o.carrier || o.deliveredAt) return false;
-  return o.status === 'preparing' || (isCancelled(o) && o.status !== 'completed' && o.status !== 'pending_delivery');
+  if (o.status === 'preparing') return true;
+  // A cancelled order holds its bay only while goods of it sit there: something was packed and it is not put
+  // back yet. One cancelled with nothing packed held a bay for good (LINEUP St-16).
+  const packed = o.lines.some((l) => (l.pickStatus === 'done' ? l.qty : l.pickStatus === 'short' ? l.pickedQty || 0 : 0) > 0);
+  return isCancelled(o) && o.status !== 'completed' && o.status !== 'pending_delivery' && packed && !o.putBack;
 }
 
 export function bayMap(b: Pick<YardBooks, 'bays' | 'orders'>): Map<number, YardOrder> {

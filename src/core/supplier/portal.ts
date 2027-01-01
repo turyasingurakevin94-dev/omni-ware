@@ -52,6 +52,9 @@ export function supplierPortal(): SupplierSource {
   // A link from another shop never uses this shop's login.
   if (q && q !== get(K.shop)) { put(K.token, ''); put(K.name, ''); put(K.day, ''); put(K.shop, q); }
   const code = inviteCode(location.hash);
+  // An invite link wins over whoever is signed in on this phone: it is opened to come in as the supplier it names.
+  // Kept signed in, the app stayed on another supplier without a word (LINEUP Su-2).
+  if (code && get(K.token)) { put(K.token, ''); put(K.name, ''); put(K.day, ''); }
   // Read once: the code does not stay in the address bar.
   if (code) history.replaceState(history.state, '', location.pathname + location.search);
   let up = true;
