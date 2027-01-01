@@ -4,9 +4,6 @@
 .ow-usual-mark { width: 32px; height: 32px; flex: none; border-radius: 10px; background: var(--tile); display: flex; align-items: center; justify-content: center; }
 .ow-usual-ht { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ow-usual-ht > span:first-child { font-size: 14px; font-weight: 700; }
-.ow-usual-seg { display: flex; gap: 3px; }
-.ow-usual-seg > span { flex: 1; height: 4px; border-radius: 999px; background: var(--line); }
-.ow-usual-seg > span.in { background: var(--good); }
 .ow-usual-r { display: flex; align-items: center; gap: 8px; }
 .ow-usual-all { border: none; background: transparent; padding: 4px 0; display: flex; flex: none; font-family: inherit; }
 .ow-usual-all > span { height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; }
