@@ -22,7 +22,7 @@ export function Later(): JSX.Element | null {
   return (
     <RouteSheet title={`Later · ${items.length}`} sub={fig(items.reduce((s, x) => s + x.amount, 0))} foot={open.length > 0 && <PayDock b={b} items={open} inSheet onPaid={() => nav.back()} />}>
       <KeptPay shown={open.length < items.length} />
-      {!items.length && <Clear icon="check" title="Nothing later this month" />}
+      {!items.length && <Clear icon="check" title="Nothing later" />}
       {items.length > 0 && <div class="ow-a-bills-card">{[...days].map(([d, xs]) => <section key={d}><h3 class="ow-a-bills-day">{d}</h3>{xs.map((x) => <PayRow key={x.key} item={x} />)}</section>)}</div>}
     </RouteSheet>
   );

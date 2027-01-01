@@ -80,7 +80,7 @@ export interface ToPay {
   dueTotal: UGX;
   /** The part of it that is late. */
   late: UGX;
-  /** After today, without wages: the Later fold. */
+  /** After today, without wages: the Later fold. Next month's too, or a loan just taken could not be found or paid early (LINEUP Ac-14); the month's total does not count them. */
   later: PayItem[];
   wages: PayItem | null;
   /** The next day something falls due after today. */
@@ -90,13 +90,13 @@ const sum = (xs: PayItem[]): UGX => xs.reduce((s, x) => s + x.amount, 0);
 
 export function toPay(b: AccountsBooks, today: Day): ToPay {
   const until = addDays(today, daysLeftInMonth(today));
-  const items = payAll(b, today).filter((x) => x.due == null || x.due <= until);
+  const all = payAll(b, today), items = all.filter((x) => x.due == null || x.due <= until);
   const due = items.filter((x) => x.days != null && x.days <= 0), rest = items.filter((x) => !due.includes(x));
   const total = sum(items), inHand = handOn(b, today).total, first = rest.find((x) => x.due != null);
   const nextItems = first ? rest.filter((x) => x.due === first.due) : [];
   return {
     until, items, total, inHand, short: Math.max(0, total - inHand), due, dueTotal: sum(due), late: sum(due.filter((x) => (x.days as number) < 0)),
-    later: rest.filter((x) => x.kind !== 'wages'), wages: rest.find((x) => x.kind === 'wages') || null,
+    later: all.filter((x) => !due.includes(x) && x.kind !== 'wages'), wages: rest.find((x) => x.kind === 'wages') || null,
     next: first ? { day: first.due as Day, items: nextItems, total: sum(nextItems) } : null,
   };
 }

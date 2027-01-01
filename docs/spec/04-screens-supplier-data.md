@@ -153,6 +153,13 @@ only from a build that can (`appBuild` 3 on `subscribe`, as the Manager's); befo
 "Not needed" may be partial: `Not needed · 4 of 10 Ridge cap 3 m`, when other orders still want the rest.
 A supplier with no subscription gets nothing from the server; the shop's Ask button falls back to WhatsApp (Buyer 2, Sourcing 4).
 
+**An order's page** (Kevin, 1 Jan 2027, in place of the card answered on Today). Today shows an order that waits as one
+red-lined row under "Needs you"; its page (`today/ask`) has the goods, You get, and one slide. Change price and Remove item
+open `today/change`. The slide reads `orderGo`: "Yes, I have all, same price" · "Yes, with 6 rolls" · "Yes, at a new price" ·
+"Yes, without one" · "Yes, with changes" · "I have none". A notification's button keeps the short words (`askGo`), which the
+server also writes. Answered, the page says who is coming; "It is ready" can be said only once the Buyer has set off, because
+`ready` is said on a pickup. Paid at the stall fills the screen.
+
 ## 6. On the phone
 
 - The day is kept on the phone and shown at once, then read again: on opening, on coming back, and after a push.

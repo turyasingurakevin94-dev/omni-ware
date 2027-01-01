@@ -26,7 +26,7 @@ export function Call(p: { phone: string; name: string; plain?: boolean }): JSX.E
 export function Chip(p: { tone?: 'good' | 'warn' | 'blue' | 'out'; icon?: MarkName; children: ComponentChildren }): JSX.Element {
   return <span class={cx('su-chip', p.tone)}>{p.icon && <Mark name={p.icon} size={13} />}{p.children}</span>;
 }
-export function Sec(p: { title: string; children?: ComponentChildren }): JSX.Element {
+export function Sec(p: { title: ComponentChildren; children?: ComponentChildren }): JSX.Element {
   return <div class="su-sec"><h2>{p.title}</h2>{p.children}</div>;
 }
 export const Struck = (p: { v: number }): JSX.Element => <s class="su-struck mono"><span class="su-sr">was </span>{money(p.v)}</s>;

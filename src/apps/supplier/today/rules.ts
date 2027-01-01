@@ -18,12 +18,6 @@ export function shownDrafts(ask: Ask, s: SaidNow | null, d: Drafts): Drafts {
 }
 export const shownReady = (s: SaidNow | null, d: ReadyDraft): ReadyDraft => (stands(s) && s.say.kind === 'ready' ? Object.fromEntries(s.say.lines.map((l) => [l.itemId, l.qty])) : d);
 
-/** A count typed: never more than was asked. '' is rubbed out; a typed 0 stays. */
-export function typeCount(value: string, key: string, most: number): string {
-  if (key === 'del') return value.slice(0, -1);
-  const t = (value + key).replace(/^0+(?=\d)/, '').slice(0, 7);
-  return Number(t) > most ? String(most) : t;
-}
 
 /** What was said on each line, once it is in: Yes, Out, 40 of 60, or a new price. */
 export interface Answered { line: AskLine; word: Word; have: number; price: number }
@@ -51,8 +45,6 @@ export function hands(p: Pickup, l: PickupLine, me: string): Hand[] {
   return out;
 }
 
-export type Stage = 'coming' | 'ready' | 'collected' | 'checkedIn';
-export const stageOf = (p: Pickup): Stage => (p.steps.checkedIn ? 'checkedIn' : p.steps.collected ? 'collected' : p.steps.ready ? 'ready' : 'coming');
 
 /** A line they dropped: on the ask while it waits; else on its own for a day. */
 export function notNeeded(d: SupplierDay): { inAsk: Notice[]; alone: Notice[] } {

@@ -35,6 +35,8 @@ export function NotSent(p: { said?: SaidNow | null }): JSX.Element {
   return <Band tone="bad" icon="warning" title="Not sent" sub={p.said && p.said.code ? p.said.why : 'Your answer is kept'} />;
 }
 
+/** No signal, on the page of the thing itself: the band alone, its Undo beside it. */
+export const Waits = (p: { said: SaidNow | null }): JSX.Element | null => (p.said && p.said.state === 'kept' ? <Band tone="warn" icon="offline" title="Not sent yet" sub="Sends itself when signal is back"><Pill icon="revert" line onClick={() => { undo((p.said as SaidNow).key); }}>Undo</Pill></Band> : null);
 /** No signal: the band, then what they said (its own lead and line), with Undo until it goes. */
 export function NotSentYet(p: { said: SaidNow; lead: ComponentChildren; title?: string; sub?: ComponentChildren }): JSX.Element {
   return (
