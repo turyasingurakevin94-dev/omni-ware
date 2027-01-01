@@ -43,7 +43,7 @@ function go(d: PushData): void {
 }
 
 interface Tap { notification?: { data?: PushData } }
-interface PushPlugin { addListener(e: 'pushNotificationActionPerformed', fn: (a: Tap) => void): unknown }
+interface PushPlugin { addListener(e: 'pushNotificationActionPerformed' | 'pushNotificationReceived', fn: (a: Tap) => void): unknown }
 
 function nativePushes(): PushPlugin | null {
   const C = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean; Plugins?: { PushNotifications?: PushPlugin } } }).Capacitor;
@@ -53,6 +53,8 @@ function nativePushes(): PushPlugin | null {
 /** At start: listen for taps, and open the push the page was opened for (#push=…, or the demo's ?push=…). */
 export function listenForPushes(): void {
   const P = nativePushes();
+  // A message that lands while the app is open shows what it is about at once (LINEUP X-7).
+  if (P) P.addListener('pushNotificationReceived', () => { void refresh(); });
   if (P) P.addListener('pushNotificationActionPerformed', (a) => openPush((a && a.notification && a.notification.data) || {}));
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (e: MessageEvent) => {

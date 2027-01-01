@@ -102,6 +102,7 @@ export function startNative(): void {
     void sendPushLeft();
     if (P && !saidOff()) void nativePush(P);
   });
+  if (P) P.addListener('pushNotificationReceived', () => { void refresh(); });
   if (P) P.addListener('pushNotificationActionPerformed', (a: Tap) => { const d = pushData((a.notification || {}).data); void openPush({ ...d, answer: a.actionId && a.actionId !== 'tap' ? a.actionId : undefined }); });
   if (C || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('supplier-sw.js', { scope: location.pathname }).catch(() => undefined);
