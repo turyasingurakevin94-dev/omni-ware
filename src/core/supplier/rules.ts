@@ -131,8 +131,8 @@ export function priceGo(p: Price, price: number | null, from: number | null = nu
   return price < p.price ? go(`New price · ${money(price)} from ${from}`) : wait('Nothing changed');
 }
 /** The offer's slide: what is still missing, else "Offer · 45,000 a roll" or "Offer · 3 sizes". `need`: what the price rows lack. */
-export function offerGo(name: string, priced: number, need: string | null, words: string): Go {
-  return !name.trim() ? wait(priced ? 'What is it?' : 'Name and price') : !priced ? wait('Type the price') : need ? wait(need) : go(`Offer · ${words}`);
+export function offerGo(name: string, priced: number, need: string | null, words: string, change = false): Go {
+  return !name.trim() ? wait(priced ? 'What is it?' : 'Name and price') : !priced ? wait('Type the price') : need ? wait(need) : go(`${change ? 'Change' : 'Offer'} · ${words}`);
 }
 /** The list: saved today first, then Out, then the oldest price. What Sourcing is asking about is on the ask instead. */
 export function priceList(d: SupplierDay): Price[] {
