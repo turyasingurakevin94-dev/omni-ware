@@ -43,8 +43,8 @@ async function offline(open) {
 }
 
 /**
- * 5b. &offline at 10:41: #0552's last line packed with no signal (PK11 "Packed · not sent", "Back online to
- * finish"); back online the line goes, and the order must still finish (Packed, PK06).
+ * 5b. &offline at 10:41: #0552's last line packed with no signal (PK11 "Packed · finishes
+ * when signal is back"); back online the line goes, and the order must still finish (Packed, PK06).
  */
 async function offlinePack(open) {
   const ph = await open('&offline');
@@ -52,7 +52,7 @@ async function offlinePack(open) {
   await ph.tap('Packed · 2 pc');
   await ph.p.waitForTimeout(700);
   let s = await ph.text();
-  ph.check(/Packed · not sent/i.test(s) && /not sent yet/.test(s) && /Back online to finish/.test(s), 'offline-pack: Packed · not sent, No signal · 1 not sent yet, Back online to finish (PK11)', s.slice(0, 900));
+  ph.check(/not sent yet/.test(s) && /Packed · finishes when signal is back/.test(s) && /\b0\s*left/.test(s), 'offline-pack: No signal · 1 not sent yet, 0 left, Packed · finishes when signal is back (PK11)', s.slice(0, 900));
   const tone = await barTone(ph, /^No signal/);
   ph.check(tone === 'amber', 'offline-pack: the No signal bar is amber', tone);
   const picked = async () => (await order(ph, 552)).lines[1].pickedQty === 2;
