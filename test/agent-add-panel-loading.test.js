@@ -42,7 +42,7 @@ const env = {
 let api = null, err = null;
 try {
   api = compileScope(['const addingKeys = new Set();', 'function busy(k){ return addingKeys.has(k); }',
-    extractFunction(src, 'tierForQty', 'agent.html'), extractFunction(src, 'addCatalogLine', 'agent.html')],
+    extractFunction(src, 'tierForQty', 'agent.html'), extractFunction(src, 'startPrice', 'agent.html'), extractFunction(src, 'addCatalogLine', 'agent.html')],
     env, ['addCatalogLine', 'busy']);
 } catch (e) { err = e; }
 t.check(!!api, `addCatalogLine compiles${err ? ` (${err.message})` : ''}`);

@@ -44,7 +44,7 @@ export function GateCode(p: { params: Params }): JSX.Element {
   }
   const lines = o.lines.filter((l) => !l.dropped);
   const hint = says === 'wrong' || says === 'short' ? { icon: 'lock' as const, text: 'Their code = the order number' }
-    : { icon: 'bell' as const, text: `${[from ? firstWord(from.name) : null, name].filter(Boolean).join(' and ')} see: Delivered · collected`, iconTone: 'mint' as const };
+    : { icon: 'bell' as const, text: `${[from ? firstWord(from.name) : null, name].filter(Boolean).join(' and ')} ${from ? 'see' : 'sees'}: Delivered · collected`, iconTone: 'mint' as const };
   // Under the scrim, the gate it was opened from (OU11 draws Ready to collect dimmed under the code), inert; after
   // the code in the page so the code is read first, under it by .gc's z-index.
   const below = stack.value[stack.value.length - 2];
