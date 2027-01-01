@@ -31,7 +31,7 @@ function Sub(p: { r: Row }): JSX.Element {
   if (r.kind === 'packed' || r.kind === 'cancelled') {
     return <span class="mono pk-row-s">{`${no}${o.bay != null ? ` · bay ${o.bay}` : ''}${r.notPaid && r.kind === 'packed' ? ' · ' : ''}`}{r.notPaid && r.kind === 'packed' && <b class="pk-notpaid">Not paid yet</b>}</span>;
   }
-  if (r.pickup && r.kind === 'pack') return <span class="mono pk-row-s">{`${no} · `}<Icon name="store" size={12} stroke={2.2} />they collect</span>;
+  if (r.pickup && r.kind === 'pack') return <span class="mono pk-row-s">{`${no} · `}<Icon name="store" size={12} stroke={2.2} />collect</span>;
   return <span class="mono pk-row-s">{`${no} · ${o.deliverWhen || r.to}`}</span>;
 }
 
@@ -45,7 +45,7 @@ export function PackRow(p: { r: Row; first?: boolean }): JSX.Element {
         <span class={cx('pk-row-t', r.kind === 'copy' && 'soft', r.kind === 'theirs' && 'gap')}><b>{r.name}</b><Sub r={r} /></span>
         {r.kind === 'copy' && <StatusPill tone="bad" icon="lock" style={{ height: '26px' }}>Don’t pack</StatusPill>}
         {r.kind === 'theirs' && <StatusPill tone="info" style={{ height: '26px' }}><Icon name="eye" size={14} stroke={2.4} />{r.whose}</StatusPill>}
-        {r.kind === 'cancelled' && <StatusPill tone="bad" style={{ height: '26px' }}>Cancelled · put it back</StatusPill>}
+        {r.kind === 'cancelled' && <StatusPill tone="bad" style={{ height: '26px' }}>Put back</StatusPill>}
         <span class="pk-chev"><Icon name="chevron-right" size={14} stroke={2.4} /></span>
       </Tap>
     );

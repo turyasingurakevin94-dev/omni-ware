@@ -4,6 +4,8 @@
  * 2026-12-28, docs/rebuild.md; the old page is old/manager.html); ?demo opens the sample day
  * (src/core/manager/demo).
  */
+import '../../ui/autofocus.ts';
+import '../../ui/doubletap.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { MANAGER_AUTH_KEY } from '../../core/manager/supabase/index.ts';

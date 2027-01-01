@@ -4,6 +4,7 @@
  * sourcing.html at the root (switched 2026-12-28; the old page is old/sourcing.html). ?demo opens the
  * sample day (src/core/sourcing/demo, &state=0930|1310|1730 …); &push=<kind>&id=… taps a push.
  */
+import '../../ui/doubletap.ts';
 import '../../ui/autofocus.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
