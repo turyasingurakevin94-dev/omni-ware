@@ -551,10 +551,9 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await say({ kind: 'offer', ref, name: 'Wood chisel', price: 7500, unit: 'Pcs', typed: { price: 7500, unit: 'Pcs' } });
   got = await offered('Wood chisel');
   same([got.quote.tiers[0].price, got.photo, await offered('Chisel'), (await waits('Wood chisel')).item.id], [7500, PIC, null, `offer:${ref}`], 'changed: the same offer, its new name and price, the photo it had');
-  // Kiseka has no app by now: one for this say, so it is the offer that stops them and not the sign-in.
-  await root(`delete from supplier_accounts where supplier_id = '${KIS}'`);
-  await root(`insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', '${KIS}', '700000299')`);
-  same([(await say({ kind: 'offer', ref, name: 'Mine now', price: 1 }, KIS)).code, (await offered('Wood chisel')).quote.tiers[0].price], ['gone', 7500], 'another supplier cannot change it');
+  await root(`insert into suppliers (shop_id, id, name, phone) values ('${S}', 'S99', 'Ndeeba Tools', '0700 000 299')`);
+  await root(`insert into supplier_accounts (shop_id, supplier_id, phone) values ('${S}', 'S99', '700000299')`);
+  same([(await say({ kind: 'offer', ref, name: 'Mine now', price: 1 }, 'S99')).code, (await offered('Wood chisel')).quote.tiers[0].price], ['gone', 7500], 'another supplier cannot change it');
   await say({ kind: 'offer', ref, name: 'Wood chisel', price: 0, out: true });
   same(await offered('Wood chisel'), null, 'taken back: it is gone');
   got = await say({ kind: 'offer', ref, name: 'Wood chisel', price: 7000 });
