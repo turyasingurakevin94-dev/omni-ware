@@ -25,15 +25,6 @@
 
 .mg-today-body { padding: 12px 12px 0; display: flex; flex-direction: column; gap: 6px; }
 
-/* On the move: four 48 px tiles in one white card; the navy badge counts what waits on Ruth. */
-.mg-today-tiles { background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; padding: 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.mg-today-tile { position: relative; height: 48px; border-radius: 12px; background: #F7F5F2; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #1C2233; }
-.mg-today-tile:active { background: #EFECE6; transform: scale(.97); }
-.mg-today-tile .n { display: flex; align-items: center; gap: 5px; }
-.mg-today-tile .n b { font-family: var(--mono); font-size: 18px; font-weight: 600; line-height: 1; }
-.mg-today-tile .w { font-size: 11px; font-weight: 600; color: #5F6980; white-space: nowrap; }
-.mg-today-tile .f { display: flex; gap: 2px; height: 10px; }
-.mg-today-tile .need { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: #16203C; color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
 .mg-today-dot { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 999px; }
 
 /* Section heads: Orders stopped (the red dot) and Watch (the eye). */

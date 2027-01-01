@@ -25,7 +25,7 @@ export const ROUTES: Route[] = [
   r('decide', 'decide', 'sheet', '{ id?, asker? }', 'Today p2–p3 · DecidePrice · DecideOrders · DecideStock · MoneyCredit'),
   r('decide/done', 'decide', 'sheet', '', 'Today p4'),
 
-  r('orders', 'orders', 'tab', '{ filter? }', 'Orders p1'),
+  r('orders', 'orders', 'tab', '{ filter? · stage? }', 'Orders p1'),
   r('orders/order', 'orders', 'pushed', '{ id }', 'Orders p2'),
   r('orders/stuck', 'orders', 'pushed', '', 'Orders p3'),
   r('orders/bill', 'orders', 'pushed', '', 'Orders p4'),

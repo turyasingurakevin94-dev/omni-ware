@@ -45,6 +45,7 @@
 .mg-orders .nm .no { font-size: 12px; font-weight: 600; color: #5F6980; flex: none; }
 .mg-orders .cu { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.25; }
 .mg-orders-card .sub, .mg-orders .s { font-size: 11px; font-weight: 500; color: #6B7480; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-orders-card .sub { white-space: normal; } /* never cut: the time beside it can be long */
 .mg-orders-card .sub.warn { color: #7A4A02; }
 .mg-orders-card .end { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex: none; }
 .mg-orders .tot { font-size: 14px; font-weight: 600; color: #1C2233; }
@@ -211,3 +212,5 @@
 /* The twin's slide sits in a card: its words start after the knob and use the room on the right ("Cancel #0545 · keep #0544" whole at 360). */
 .mg-orders-twinslide .ow-slide-l { padding: 0 14px 0 62px; font-size: 15px; }
 .mg-orders-nophone { flex: none; font-size: 12px; font-weight: 600; color: #5F6980; }
+/* a stage with nothing in it */
+.mg-orders-nostage { min-height: 56px; border: 1.5px dashed #C9C4BA; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #5F6980; font-size: 14px; font-weight: 600; }
