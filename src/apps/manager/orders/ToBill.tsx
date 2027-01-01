@@ -149,7 +149,7 @@ function ItselfRow(p: { o: MOrder; t: number }): JSX.Element {
       <Ring left={left / BILL_AFTER_MS} />
       <span class="mid">
         <span class="nm"><span class="no mono">{orderNo(o.id)}</span><span class="cu">{o.customerName}</span></span>
-        <span class="mono s">{[o.deliveredAt != null ? `${day} ${hm(o.deliveredAt)}` : '', o.driver || ''].filter(Boolean).join(' · ')}</span>
+        <span class="mono s">{[o.deliveredAt != null ? `${day} ${hm(o.deliveredAt)}` : '', o.driver && !o.customerName.startsWith(o.driver) && o.driver !== o.customerName ? o.driver : ''].filter(Boolean).join(' · ')}</span>
       </span>
       <span class="end"><span class="mono tot">{money(o.total)}</span><span class="mono in">{inWords(left)}</span></span>
     </button>

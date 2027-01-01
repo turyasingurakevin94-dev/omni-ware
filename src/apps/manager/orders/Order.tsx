@@ -25,7 +25,7 @@ import { BillNow } from './BillNow.tsx';
 import { Strip } from './Strip.tsx';
 import { useInPlace, useKept } from './useAnswer.ts';
 import { H2, Spinner, Told } from './Bits.tsx';
-import { CheckingRows, MoveOn } from './MoveOn.tsx';
+import { MoveOn } from './MoveOn.tsx';
 import './orders.css';
 
 function Head(p: { o: MOrder; b: ManagerBooks }): JSX.Element {
@@ -184,7 +184,6 @@ export function Order(p: { params: Params }): JSX.Element | null {
         {/* A delivered order with nothing to decide says what happens next, here too, not only on To bill (LINEUP Ma-2). */}
         <H2 title="Lines" count={o.lines.length} right={toBillThemselves(b).some((x) => x.id === o.id) ? `bills itself ${inWords(billsIn(o, now.value))}` : undefined} />
         {o.lines.map((l) => <LineRow key={l.idx} l={l} bought={STAGES.indexOf(o.stage) > 1} a={asks.find((a) => a.kind === 'price' && a.idx === l.idx) || null} />)}
-        <CheckingRows o={o} b={b} />
         {toBillThemselves(b).some((x) => x.id === o.id) && <BillNow id={o.id} amount={billAmount(o, b.shop.defaultMarkup)} />}
       </div>
     </main>
