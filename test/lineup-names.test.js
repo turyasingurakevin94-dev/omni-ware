@@ -375,6 +375,13 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/if \(code && get\(K\.token\)\) \{ put\(K\.token, ''\)/.test(po), 'an invite code signs the other supplier out on this phone');
 }
 
+/* Sa-7, C5-4: who checks an order, and no red "Take payment" on credit */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8'), o = fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/Order.tsx'), 'utf8');
+  t.check(!/· checking`/.test(v) && /\$\{dn\} \$\{o\.lines\.some\(\(l\) => l\.from === 'none'\) \? 'finds a supplier' : 'asks the suppliers'\}/.test(v), 'an order in Checking names the Buyer, who finds or asks, never the Manager');
+  t.check(/kind=\{onCredit\(b, o\) \? 'ghost' : 'red'\} icon="cash" class="or-take"/.test(o), 'on credit, Take payment is the quiet choice');
+}
+
 /* Sa-6: no button that cannot work */
 {
   const paid = fs.readFileSync(path.join(ROOT, 'src/apps/sales/customers/Paid.tsx'), 'utf8');

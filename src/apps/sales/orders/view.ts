@@ -87,7 +87,7 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   let sub = '';
   // Called off before any bill (0177): "Cancelled", never "Checking · Not paid yet", a Bill or a Void (LINEUP E-6-5, E-6-6).
   if (o.cancelled) sub = `by ${vn}${vAt ? ' · ' + vAt : ''}`;
-  else if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : orderOwes(o) > 0 && !leavesUnpaid(b, o) ? 'Not paid yet' : `${rn} · checking`;
+  else if (o.stage === 'checking') sub = waiting.length ? `${rn} decides ${counted(waiting.length, 'price')}` : orderOwes(o) > 0 && !leavesUnpaid(b, o) ? 'Not paid yet' : `${dn} ${o.lines.some((l) => l.from === 'none') ? 'finds a supplier' : 'asks the suppliers'}`;
   else if (fresh) sub = `${rn} set ${(fresh.price as number).toLocaleString('en-US')} · ${clock((fresh.priceReview as { at: number }).at)}`;
   else if (o.voided) sub = `Voided by ${vn}`;
   else if (o.stage === 'delivered') {
