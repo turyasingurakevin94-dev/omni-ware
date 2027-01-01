@@ -12,6 +12,7 @@ import { readAside } from './aside.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
 import { destinationOf, isPickup, moneyHeld, NOT_PAID } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
+import { byAisle } from '../../../core/store/pack.ts';
 import type { TileTone } from '../../../ui/ActRow.tsx';
 import type { IconName } from '../../../ui/icons.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -32,7 +33,7 @@ const tripName = (b: YardBooks, j: Job): string => {
 };
 
 function lineTiles(b: YardBooks, o: YardOrder, withLetter: boolean): JobTile[] {
-  return o.lines.map((l) => {
+  return byAisle(b, o.lines).map((l) => {
     const aisle = aisleOf(b, l.key), mark = l.dropped ? 'drop' : l.pickStatus === 'done' ? 'done' : o.pickingStatus === 'in_progress' ? 'wait' : undefined;
     const letter = withLetter ? aisleLetter(b, aisle) : '';
     return { aisle: aisle || 'other', text: `${l.qty} ${unitsOf(l.qty, l.unit)}`, sub: letter ? `${itemWord(l.name).split(' ')[0]} · ${letter}` : itemWord(l.name), mark, strike: l.dropped } as JobTile;

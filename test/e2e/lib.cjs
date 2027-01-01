@@ -185,6 +185,8 @@ function toolkit(p, rec) {
       const el = await kit.find(target);
       await el.waitFor({ state: 'visible', timeout: 6000 });
       await el.scrollIntoViewIfNeeded();
+      // The pack screen takes a tap only once its line has been on screen 0.8 s (spec 04-store §4.2): wait as a person would.
+      if (await el.evaluate((x) => !!x.closest('.fl-dock, .fl-short'))) await p.waitForTimeout(850);
       await el.tap(o.force ? { force: true } : undefined);
       await p.waitForTimeout(settle);
       await kit.look('after tap ' + JSON.stringify(target).slice(0, 80));

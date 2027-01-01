@@ -6,7 +6,7 @@
 import { signal } from '@preact/signals';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { customerFace, personFace, whoIs, type YardFace, yardFace } from '../../../core/store/faces.ts';
-import { lineMark, packLines, progress, whereOf, type LineMark } from '../../../core/store/pack.ts';
+import { currentLine, lineMark, progress, whereOf, type LineMark } from '../../../core/store/pack.ts';
 import { counts, moneyHeld, onATruck, ordersAt, waitingSince, isMine, NOT_PAID } from '../../../core/store/yard.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
 import { clock, dayLabel, dayOf, daysApart, howLong } from '../../../core/time.ts';
@@ -57,7 +57,7 @@ export const tight = (from: number, to: number): string => {
 export function rowFor(kind: Row['kind'], o: YardOrder, b: YardBooks, me: string | null, now: number): Row {
   const c = customerFace(o, b), w = whereOf(o, b), packer = whoIs(b, o.assignedWorkerId);
   const giver = kind === 'pack' && o.assignedWorkerId && isMine(o, me) ? b.people.find((p) => p.role === 'manager') || null : null;
-  const p = progress(o), cur = packLines(o).find((l) => l.pickStatus !== 'done' && l.pickStatus !== 'short') || null;
+  const p = progress(o), cur = currentLine(o, null, b);
   const days = o.pickingDoneAt != null ? daysApart(dayOf(o.pickingDoneAt), dayOf(now)) : 0;
   const mate = b.people.find((x) => x.role === 'store' && x.id !== me && !x.away);
   return {
