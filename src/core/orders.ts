@@ -171,3 +171,14 @@ export function goneSaid(o: Order): string {
   const part = goneItems(o).filter((x) => x.coming > 0).map((x) => `${x.coming} of the ${x.coming + x.gone} ${short(x.name)} you asked for`), none = goneItems(o).filter((x) => !x.coming).map((x) => `the ${short(x.name)}`);
   return [part.length ? `we found ${part.join(' and ')}` : '', none.length ? `we could not find ${none.join(' or ')}` : ''].filter(Boolean).join(', and ');
 }
+
+/**
+ * Sales cancels this order herself: hers, nothing paid, nothing bought in, still Checking, Buying or Packing
+ * (0218 ow_cancels_alone; Kevin, 1 Jan 2027). The database decides; this only names the button. It alone sees
+ * the buying trips, so an order already on one is asked of the Manager all the same.
+ */
+export function cancelsAlone(o: Order, me: string): boolean {
+  return o.placedBy === me && !o.paid && !o.invoiced && !o.voided && !o.cancelled
+    && (o.stage === 'checking' || o.stage === 'buying' || o.stage === 'packing')
+    && !o.lines.some((l) => l.from === 'supplier' && l.state !== 'dropped' && (l.came || l.state === 'came' || l.state === 'packed'));
+}

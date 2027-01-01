@@ -9,7 +9,7 @@
 import { dataError, type CounterPay, type CounterResult, type OrderDraft, type PayArgs, type PayResult } from '../datasource.ts';
 import { cashTotal, orderOwes, orderTotal, payPlan, splitPayment } from '../money.ts';
 import { initials, invoiceNo, isGenericName, tintFor } from '../names.ts';
-import { startStage } from '../orders.ts';
+import { cancelsAlone, startStage } from '../orders.ts';
 import { dayOf } from '../time.ts';
 import type { BillAsk, Customer, Line, Order, OrderPayment, Payment } from '../types.ts';
 import type { DemoState } from './seed/index.ts';
@@ -72,6 +72,12 @@ export function askCancel(s: DemoState, orderId: number, why: string, note?: str
   if (o.invoiced) throw dataError('refused', `${no} is invoiced: ask for a void instead`, '22023');
   if (o.stage === 'delivered') throw dataError('refused', `${no} was delivered: ask for a void once it is invoiced`, '22023');
   const open = b.billAsks.find((a) => a.kind === 'cancel' && a.orderId === o.id && a.status === 'sent');
+  // 0218: nothing paid, nothing bought: cancelled now, nobody is asked.
+  if (cancelsAlone(o, b.me.id)) {
+    o.cancelled = true; o.voided = true; o.voidedAt = s.now; o.voidedBy = b.me.id;
+    if (open) open.status = 'accepted';
+    return { id: 'done:' + o.id, orderId: o.id, customerId: o.customerId, kind: 'cancel', amount: 0, reason: why.trim(), status: 'accepted', by: b.me.id, at: s.now };
+  }
   if (open) return open;
   const ask: BillAsk = { id: 'ba' + (b.billAsks.length + 1), orderId: o.id, customerId: o.customerId, kind: 'cancel', amount: orderTotal(o), reason: why.trim(), status: 'sent', by: b.me.id, at: s.now };
   b.billAsks.push(ask);
