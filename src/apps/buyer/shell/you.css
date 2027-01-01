@@ -26,5 +26,4 @@ button.ow-b-today-me { cursor: pointer; transition: transform .08s; }
 button.ow-b-today-me:active { background: var(--navy-3); box-shadow: inset 0 0 0 2px rgba(255,255,255,.7); transform: scale(.94); }
 
 /* The start: "Opening…" is grey, the kept copy's figures dimmed until the fresh read lands. */
-.ow-b-today-live.wait > i { background: var(--on-navy); box-shadow: none; }
 .ow-b-opening-dim { opacity: .45; }

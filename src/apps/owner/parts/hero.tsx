@@ -6,29 +6,25 @@
  *   <PersonTop who={ruth}>…</PersonTop>                                           a person's page: face 56, Call, cross
  *   <Strip title="Ruth · 17" sub="Sat 17 Oct" lead={<Face …/>} right={…} back />   the head of a page on paper
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { ComponentChildren, JSX } from 'preact';
 import { money } from '../../../core/money.ts';
 import { meOf, ring, type Tone } from '../../../core/owner/rules.ts';
 import { ROLE_WORD } from '../../../core/owner/tasks.ts';
 import type { Person } from '../../../core/owner/types.ts';
 import { dayLabel, dayOf, monthName, monthOf } from '../../../core/time.ts';
-import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, now, online, reading } from '../shell/store.ts';
 import { CallRound, EvenPace, Round } from './bits.tsx';
 import { Face, Mark, type MarkName } from './glyph.tsx';
 import './hero.css';
 
-export function Live(): JSX.Element {
-  const on = online.value;
-  return <span class={cx('own-live', !on && 'no')}><i />{on ? 'Live' : 'No signal'}</span>;
-}
 export function Hero(p: { title: string; children?: ComponentChildren }): JSX.Element {
   const b = books.value, me = b && meOf(b);
   return (
     <header class="own-hero">
       <div class="own-hello">
-        <div><h1>{p.title}</h1><p>{dayLabel(now.value)}<Live /></p></div>
+        <div><h1>{p.title}</h1><DayLine day={dayLabel(now.value)} say={online.value ? null : 'Offline'} tone="off" /></div>
         <button type="button" aria-label="You" onClick={() => nav.push('today/you')}><Face who={me || { initials: '', tint: 'me' }} size={44} ring="navy" /></button>
       </div>
       {p.children}

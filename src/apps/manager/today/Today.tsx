@@ -4,6 +4,7 @@
  * "On the move" tiles, what waits on the Manager (Needs.tsx) and Watch. The shell draws the bar, the red + and
  * the amber "No signal" bar.
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { JSX } from 'preact';
 import { money, short } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
@@ -30,14 +31,14 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
   return (
     <header class="mg-today-hero">
       <div class="mg-today-hi">
-        <h1>{`${greeting(p.at)}, ${firstWord(me.name)}`}</h1>
-        {waits > 0 ? <span class="mg-today-live warn"><i />{`${waits} waiting to send`}</span>
-          : online.value ? <span class="mg-today-live"><i />Live</span>
-            : <span class="mg-today-live warn"><i />{`Saved ${hm(p.b.at)}`}</span>}
+        <div>
+          <h1>{`${greeting(p.at)}, ${firstWord(me.name)}`}</h1>
+          <DayLine day={dayLabel(p.at)} say={waits > 0 ? `${waits} waiting to send` : online.value ? null : `Saved ${hm(p.b.at)}`} />
+        </div>
         <button type="button" class="mg-today-me" aria-label={`${firstWord(me.name)}, your page`} onClick={() => nav.push('shell/you', {})}>{me.initials}</button>
       </div>
       <button type="button" class="mg-today-sold" aria-label={`Sales invoiced in ${monthName(p.at)}: ${money(g.sold)} UGX. Open the team`} onClick={() => nav.tab('team')}>
-        <span class="mg-today-over"><span>{`SALES INVOICED · ${monthName(p.at).toUpperCase()} ›`}</span><span class="d">{dayLabel(p.at)}</span></span>
+        <span class="mg-today-over"><span>{`SALES INVOICED · ${monthName(p.at).toUpperCase()} ›`}</span></span>
         <span class="mg-today-fig"><small>UGX</small> {money(g.sold)}</span>
       </button>
       <button type="button" class="mg-today-goal" onClick={() => nav.push('team/goals', {})}

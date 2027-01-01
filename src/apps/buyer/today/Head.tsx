@@ -7,6 +7,7 @@
  * The shared Hero (src/ui/Hero.tsx) draws Sales's month and goal; the Buyer's hero draws
  * one figure and one bar, so it is drawn here, on the same tokens.
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { JSX } from 'preact';
 import { handIn, tiles, toBuy } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
@@ -34,13 +35,7 @@ export function Head(p: { b: BuyerBooks; now: number; offline: boolean; waiting?
       <div class="ow-b-today-hero-top">
         <div class="ow-b-today-hero-hi">
           <span class="ow-b-today-hero-greet">{`${greeting(now)}, ${firstName(b.me)}`}</span>
-          <span class="ow-b-today-hero-date">{dayLabel(now)}
-            {p.offline
-              ? <span class="ow-b-today-live off"><i aria-hidden="true" />Offline</span>
-              : p.waiting
-                ? <span class="ow-b-today-live off"><i aria-hidden="true" />{`${p.waiting} waiting to send`}</span>
-                : <span class="ow-b-today-live"><i aria-hidden="true" />Live</span>}
-          </span>
+          <DayLine day={dayLabel(now)} say={p.offline ? 'Offline' : p.waiting ? `${p.waiting} waiting to send` : null} tone={p.offline ? 'off' : 'upd'} />
         </div>
         <button type="button" class="ow-b-today-me" aria-label={`${firstName(b.me)}, you`} onClick={() => openYou(b.me)}>{b.me.initials}</button>
       </div>

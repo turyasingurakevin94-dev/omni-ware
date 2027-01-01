@@ -1,0 +1,11 @@
+/* The line under the greeting (src/ui/DayLine.tsx). */
+.ow-hero-date { display: flex; white-space: nowrap; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--on-navy); }
+.ow-hero-sep { width: 3px; height: 3px; border-radius: 999px; background: var(--on-navy-off); }
+.ow-hero-live { display: flex; align-items: center; gap: 5px; color: var(--mint); }
+.ow-hero-live > span { width: 7px; height: 7px; border-radius: 999px; background: var(--mint); animation: owPulse 2s infinite; }
+.ow-hero-live.upd { color: var(--amber-on-navy); }
+.ow-hero-live.upd > span { background: var(--amber-on-navy); animation: none; }
+.ow-hero-live.off { color: var(--rose-on-navy); }
+.ow-hero-live.off > span { background: var(--rose-on-navy); animation: none; }
+.ow-hero-live.chk { color: var(--amber-on-navy); }
+.ow-hero-live.chk > span { width: 10px; height: 10px; box-sizing: border-box; background: none; border: 2px solid var(--amber-on-navy); border-top-color: transparent; animation: owSpin 1s linear infinite; }

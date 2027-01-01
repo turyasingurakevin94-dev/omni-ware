@@ -6,6 +6,7 @@
  *   <Figure label="On your list" v={31} />                  the same line for a count: every tab's top holds one figure
  *   <SheetTop>…</SheetTop>                                  a sheet whose top is navy: the page under it, the grabber, then this
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { ComponentChildren, JSX } from 'preact';
 import { money } from '../../../core/money.ts';
 import { shopShort } from '../../../core/supplier/rules.ts';
@@ -21,7 +22,7 @@ export function Hero(p: { title: string; small?: boolean; class?: string; childr
   return (
     <header class={cx('su-hero', p.class)}>
       <div class="su-hello">
-        <div><h1 class={p.small ? 'small' : undefined}>{p.title}</h1><p>{dayLabel(now.value)}<span class={on ? 'live' : 'live no'}><i />{on ? 'Live' : 'No signal'}</span></p></div>
+        <div><h1 class={p.small ? 'small' : undefined}>{p.title}</h1><DayLine day={dayLabel(now.value)} say={on ? null : 'Offline'} tone="off" /></div>
         {d && <button type="button" class="su-me" aria-label="You" onClick={() => nav.push('you')}><Me name={d.me.name} onNavy /></button>}
       </div>
       {p.children}
