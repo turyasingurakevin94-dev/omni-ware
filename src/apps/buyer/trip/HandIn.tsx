@@ -67,7 +67,6 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
               return (
                 <div key={r.line.key} class="ow-b-hi-line">
                   <span>{r.line.name}</span>
-                  <span class="ow-b-hi-bar" aria-hidden="true"><i class={cx(short && 'short')} style={{ width: `${r.line.qty ? (g / r.line.qty) * 100 : 0}%` }} /></span>
                   <span class={cx('mono', short && 'short')} aria-label={`got ${g} of ${r.line.qty}`}>{`${g}/${r.line.qty}`}</span>
                 </div>
               );

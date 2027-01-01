@@ -11,9 +11,6 @@
 .ow-b-hi-line > span:first-child { width: 112px; font-size: 13px; font-weight: 600; }
 .ow-b-hi-line > .mono { width: 52px; text-align: right; font-size: 13px; font-weight: 600; color: var(--good); }
 .ow-b-hi-line > .mono.short { color: var(--warn); }
-.ow-b-hi-bar { flex: 1; height: 6px; border-radius: 9px; background: var(--tile); }
-.ow-b-hi-bar i { display: block; height: 6px; border-radius: 9px; background: var(--good); }
-.ow-b-hi-bar i.short { background: var(--warn); }
 .ow-b-hi-sees { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--warn-ink); }
 .ow-b-hi-then { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-navy); }
 

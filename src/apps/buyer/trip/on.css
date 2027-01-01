@@ -25,9 +25,6 @@
 .ow-b-on-lt > span:first-child { font-size: 14px; font-weight: 600; }
 .ow-b-on-qty { font-size: 16px; font-weight: 600; }
 .ow-b-on-qty small { font-size: 11px; color: var(--ink-faint); }
-.ow-b-on-lbar { display: block; height: 6px; border-radius: 9px; background: var(--tile); }
-.ow-b-on-lbar i { display: block; height: 6px; border-radius: 9px; background: var(--good); }
-.ow-b-on-lbar i.short { background: var(--warn); }
 .ow-b-on-payrow { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0; border: none; background: transparent; color: var(--ink); font-family: inherit; }
 .ow-b-on-payrow > span:first-child { font-size: 13px; font-weight: 700; }
 .ow-b-on-payrow > span:last-child { display: flex; align-items: baseline; gap: 8px; }

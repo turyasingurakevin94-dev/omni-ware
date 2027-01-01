@@ -59,13 +59,12 @@ function Sub(p: { l: Line; it?: Item }): JSX.Element {
   return <span class="mono sl-line-s">{`${fig(s.n)} `}<span class="ow-word">{unitsOf(s.n, s.unit)}</span>{` × ${fig(s.each)}${rest > 0 ? ' ' : ''}`}{rest > 0 && <span class="ow-word">{`· ${rest} order in`}</span>}</span>;
 }
 
-/** SL40 · part from our shelf, the rest ordered in: a split bar and who buys it. */
+/** SL40 · part from our shelf, the rest ordered in: the two counts and who buys it (no bar: CLAUDE.md, no quantity drawn as shapes). */
 function SplitPanel(p: { b: Books; shelf: number; rest: number }): JSX.Element {
-  const d = buyer(p.b), all = p.shelf + p.rest;
+  const d = buyer(p.b);
   return (
     <div class="sl-split">
       <div class="sl-split-h"><span><Icon name="cart" size={16} stroke={2.2} /><b class="mono">{p.rest}</b> order in</span><span>{`${d.first} buys them`}</span></div>
-      <div role="img" aria-label={`${p.shelf} of ${all} from our shelf, ${p.rest} ordered in`} class="sl-split-bar"><span style={{ width: `${(100 * p.shelf) / all}%` }} /><span /></div>
       <div class="sl-split-k"><span><i class="s" /><b class="mono">{p.shelf}</b> from our shelf</span><span><i class="o" /><b class="mono">{p.rest}</b> order in</span></div>
     </div>
   );
@@ -199,7 +198,6 @@ export function OpenLine(p: { l: Line; b: Books; me: string; customerId: string 
         {stepRow}
         <div class="sl-short">
           <div class="sl-short-h"><span><Icon name="warning" size={16} stroke={2.2} /><b class="mono">{shortNow}</b> short</span><span><b class="mono">{raw}</b> asked · <b class="mono">{shelf}</b> on shelf</span></div>
-          <div role="img" aria-label={`${shelf} of ${raw} on shelf, ${shortNow} short`} class="sl-short-bar"><span style={{ width: `${(100 * shelf) / raw}%` }} /><span /></div>
           <div class="sl-short-g">
             <button type="button" onClick={() => { editQty.value = null; setQty(l.lineId, shelf); }}>Make it <span class="mono">{shelf}</span></button>
             <button type="button" onClick={() => { if (editQty.value != null) setQty(l.lineId, raw); editQty.value = null; orderInRest(l.lineId, shelf); }}>Order in <span class="mono">{shortNow}</span></button>
