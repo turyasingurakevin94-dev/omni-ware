@@ -22,7 +22,6 @@ import { pillSay, pillWord, rowEvidence, rowTitle, safeAnswer, type SafeAnswer }
 import type { Ask, ManagerBooks, Person, Tint } from '../../../core/manager/types.ts';
 import { hm, waited } from '../../../core/manager/words.ts';
 import { TINTS } from '../../../core/names.ts';
-import { Calm } from '../../../ui/Calm.tsx';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { COOL_MS } from '../decide/Decide.tsx';
@@ -166,7 +165,7 @@ function Done(p: { m: Mine; until: number | null }): JSX.Element {
 /** How many stopped orders show before "Show more"; one more than that shows whole (never "Show 1 more"). */
 const FIRST = 5;
 /** Opened by hand, kept while the app is open: coming back from a decision finds the lists as they were left. */
-const more = signal(false), waitOpen = signal(false);
+const more = signal(false), waitOpen = signal<boolean | null>(null);
 
 /** One group's rows: its asks in order, and the rows answered here in the place they had. */
 function rowsOf(asks: Ask[], b: ManagerBooks, at: number, stopped: boolean): JSX.Element[] {
@@ -200,7 +199,8 @@ export function Needs(p: { b: ManagerBooks; at: number }): JSX.Element {
   // A row that needs a second look (not sent, someone else did it) is never folded away.
   const shown = all ? stop : stop.filter((a, i) => i < FIRST || my[a.key]);
   const stopRows = rowsOf(shown, p.b, p.at, true), waitRows = rowsOf(wait, p.b, p.at, false);
-  const open = waitOpen.value || Object.values(my).some((m) => !stopsOrder(m.a));
+  // With no order stopped, what can wait is the work: it is open, not folded behind a card that says nothing is stopped (LINEUP Ma-17).
+  const open = (waitOpen.value ?? !stop.length) || Object.values(my).some((m) => !stopsOrder(m.a));
   const kinds = (['Bills', 'Stock', 'Money'] as WaitGroup[]).map((k) => ({ k, n: wait.filter((a) => waitGroup(a) === k).length })).filter((x) => x.n);
   if (!stopRows.length && !waitRows.length) return <div class="mg-today-empty"><Icon name="check" size={18} stroke={2.4} />Nothing waits on you</div>;
   return (
@@ -221,7 +221,7 @@ export function Needs(p: { b: ManagerBooks; at: number }): JSX.Element {
             )}
           </div>
         </>
-      ) : <Calm title="No order is stopped" />}
+      ) : null}
       {waitRows.length > 0 && (
         <div class="mg-today-needs mg-today-wait">
           <button type="button" class="mg-today-fold" aria-expanded={open} aria-label={`Can wait: ${wait.length}. ${kinds.map((x) => `${x.k} ${x.n}`).join(', ')}`} onClick={() => { waitOpen.value = !open; }}>

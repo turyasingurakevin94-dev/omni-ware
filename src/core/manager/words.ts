@@ -248,3 +248,6 @@ export const JOB = {
   anotherAmount: 'Another amount',
   anotherDay: 'Another day',
 } as const;
+
+/** No to a credit ask changes nothing: the limit they have stays, and "Cash only" is said only of a customer with none (LINEUP Ma-19). */
+export const keepsWord = (limit: number | null | undefined): string => (limit ? `Keep ${Math.round(limit).toLocaleString('en-US')}` : ANSWER.cashOnly);

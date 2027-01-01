@@ -119,7 +119,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
       foot={(
         <div class="ow-a-owed-two">
           {owes && <Button kind="white" icon="tray-in" onClick={() => nav.push('owed/take', { customer: id, bill: open })}>Take payment</Button>}
-          <button type="button" class={cx('ow-a-owed-ghost', !owes && 'wide')} onClick={() => nav.push('owed/limit', { customer: id })}>{asked ? 'Credit asked' : `Ask ${manager}`}</button>
+          <button type="button" class={cx('ow-a-owed-ghost', !owes && 'wide')} onClick={() => nav.push('owed/limit', { customer: id })}>{asked ? 'Credit asked' : 'Raise limit'}</button>
         </div>
       )}>
       <KeptCards b={b} customerId={id} />
