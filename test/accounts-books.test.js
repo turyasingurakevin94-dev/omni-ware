@@ -74,6 +74,11 @@ const raw = {
   same(b.trips.map((x) => [x.id, x.asked, x.given, x.tripIds.length, x.handedInAt != null]), [['h1', 1400000, 1500000, 2, true], ['h2', 200000, 0, 0, false]], 'one cash a round, an open ask, and none twice for cash given on the road');
   same(N.tripBack(b.trips[0]), { paid: 1190000, back: 310000, over: 0 }, 'what should come back');
   same(b.trips[0].who, 'DO', 'whose trip it is');
+  // LINEUP Ac-24: read between the trip's start and the round written on its hand-off, one 47,000 showed as two.
+  const mid = (by, amount, at) => booksOf({ ...raw, trips: [{ id: 'TRIP-N-0', supplier_id: 's1', status: 'collecting', assigned_worker_id: 'W2', created_at: at, cash_given: 47000, lines: [] }],
+    handoffs: [{ id: 'h9', kind: 'trip_cash', status: 'done', created_by: by, created_at: iso('14:00'), done_at: iso('14:01'), payload: { amount: 47000, asked: 47000, v: 2 } }] }, moveWord).trips.map((x) => [x.id, x.given, x.tripIds.length]);
+  same(mid('DO', 47000, iso('14:02')), [['h9', 47000, 1]], 'cash just given and the trip it started are one sum');
+  same(mid('DO', 47000, iso('13:59')).length, 2, 'a trip from before the cash was given is another sum');
 
   /* ---- what we pay ---- */
   same([b.bills[0].total, b.bills[0].paid, P.dueDay(b, b.bills[0])], [685000, 90000, '2026-10-24'], 'a bill: its lines, transport and credits; due by the supplier’s days');

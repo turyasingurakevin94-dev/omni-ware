@@ -59,8 +59,19 @@ export function tripsOf(raw: Raw): TripCash[] {
   };
 
   const out: TripCash[] = [], seen = new Set<string>();
+  const named = new Set(raw.handoffs.map((h) => (h.payload && h.payload.round ? str(h.payload.round) : '')));
+  /**
+   * Cash just given, read between the trip's start and the round written on its hand-off: the trip that carries it,
+   * by the same Buyer, started after, for the same sum. Without this one 47,000 showed as two (LINEUP Ac-24).
+   */
+  const justStarted = (h: Row): string => {
+    const p: Row = h.payload || {}, at = ms(h.done_at) || 0;
+    if (h.status !== 'done' || !at || p.roundOf) return '';
+    return [...rounds.entries()].find(([k, ts]) => !named.has(k) && !seen.has(k) && ts.every((t) => !isOwn(t) && (ms(t.created_at) || 0) >= at && userOfStaff.get(str(t.assigned_worker_id)) === str(h.created_by))
+      && ts.reduce((n, t) => n + num(t.cash_given), 0) === num(p.amount))?.[0] || '';
+  };
   raw.handoffs.filter((h) => h.kind === 'trip_cash').forEach((h) => {
-    const p: Row = h.payload || {}, round = p.round ? str(p.round) : '';
+    const p: Row = h.payload || {}, round = p.round ? str(p.round) : justStarted(h);
     const ts = (round && rounds.get(round) ? (rounds.get(round) as Row[]) : []).filter((t) => !isOwn(t) && t.cash_given != null);
     if (round) seen.add(round);
     // Asked for on the road, and given: its trip carries it (0197 give_trip_cash). A round that is gone took its cash with it.
