@@ -4424,17 +4424,6 @@
   .ax-fs-tell .go .icon{width:16px;height:16px;}
   .ax-fs-tell .none{font-size:12px;color:var(--ink-soft);}
 
-  .ax-fs-fab{position:fixed;right:16px;bottom:calc(98px + var(--safe-b));z-index:35;display:flex;align-items:center;gap:10px;}
-  .ax-fs-fab[hidden]{display:none;}
-  .ax-fs-fab.tight .lbl{display:none;}
-  .ax-fs-fab .lbl{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding:8px 12px;border-radius:14px;background:var(--navy);color:#fff;box-shadow:0 10px 24px rgba(22,32,60,.3);}
-  .ax-fs-fab .lbl b{font-size:13px;font-weight:800;}
-  .ax-fs-fab .lbl small{font-size:12px;font-weight:600;color:#6FDCB0;}
-  .ax-fs-fab .orb{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:66px;height:66px;flex:none;border-radius:999px;animation:axFsRing 2.2s ease-out infinite;}
-  .ax-fs-fab .spin{position:absolute;inset:0;border-radius:999px;background:conic-gradient(#6FDCB0,#7FB2F0,#E9B8DC,#F5B26B,#6FDCB0);animation:axFsSpin 6s linear infinite;}
-  .ax-fs-fab .core{position:absolute;inset:4px;border-radius:999px;background:radial-gradient(circle at 30% 25%,#2B3866 0%,#16203C 70%);border:2px solid var(--bg);box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#fff;}
-  .ax-fs-fab .core .icon{width:26px;height:26px;}
-  .ax-fs-fab .orb em{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#E5483D;color:#fff;font-style:normal;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg);}
   .ax-fs-play{all:unset;box-sizing:border-box;cursor:pointer;position:relative;height:36px;padding:0 12px 0 7px;border-radius:999px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;}
   .ax-fs-play::after{content:'';position:absolute;inset:-4px -2px;}
   .ax-fs-play .pi{width:22px;height:22px;border-radius:999px;background:#6FDCB0;color:#16203C;display:flex;align-items:center;justify-content:center;}
@@ -4460,9 +4449,7 @@
   @keyframes axFsGlow{0%,100%{box-shadow:0 0 0 0 rgba(111,220,176,0)}50%{box-shadow:0 0 0 8px rgba(111,220,176,.22)}}
   @keyframes axFsPop{0%{transform:scale(.9)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
   @keyframes axFsAway{0%{transform:none;opacity:1}100%{transform:translate(-12px,-8px) rotate(-8deg);opacity:.92}}
-  @keyframes axFsSpin{to{transform:rotate(360deg)}}
-  @keyframes axFsRing{0%{box-shadow:0 0 0 0 rgba(111,220,176,.45)}70%{box-shadow:0 0 0 14px rgba(111,220,176,0)}100%{box-shadow:0 0 0 0 rgba(111,220,176,0)}}
-  @media (prefers-reduced-motion: reduce){.ax-fs *,.ax-fs-fab *{animation:none !important;}}
+  @media (prefers-reduced-motion: reduce){.ax-fs *{animation:none !important;}}
 
 
 </style>
@@ -15807,10 +15794,10 @@ function openMoneySheet(month){
    a client's rhythm, a bonus poster, the conversation itself -- with the
    one thing to do at the bottom and the other moves down the right edge.
 
-   There is no tab for it. A floating button on Today says how many plays
-   are waiting and goes away once you are caught up; Next move carries
-   "Play all" (then "Replay feed"), and its top card opens the feed at
-   that play.
+   There is no tab for it. Next move on Today carries "Play all" with how
+   many wait (then "Replay feed"), and its top card opens the feed at that
+   play. A floating button did the same over the top of the card's own
+   actions; it was removed (the line-up, Ag-1, 1 Jan 2027).
 
    "Not for me" teaches it: hide an item, see fewer of an aisle, or put a
    play off to another day. What it learns is the same preferences the
@@ -16421,30 +16408,6 @@ function feedTell(card){
 }
 
 /* ---- the doors on Today ---- */
-function feedFabRender(){
-  let fab = document.getElementById('ag_feedFab');
-  const view = document.getElementById('ag_todayView');
-  if(!view) return;
-  if(!fab){
-    fab = document.createElement('div');
-    fab.id = 'ag_feedFab';
-    fab.className = 'ax-fs-fab';
-    view.appendChild(fab);
-    fab.addEventListener('click', (e)=>{ if(e.target.closest('[data-fab]')) openFeed(); });
-    // The label says what is waiting while you are at the top; once you
-    // scroll into the page it folds away and only the round button stays.
-    window.addEventListener('scroll', ()=> fab.classList.toggle('tight', window.scrollY > 60), { passive: true });
-  }
-  const deck = feedDeck(), plays = feedPlays(deck);
-  const s = feedRun();
-  const left = plays.filter(c=> !s.out[c.key]);
-  const hide = !left.length || feedCaughtUp(deck);
-  fab.hidden = hide;
-  if(hide){ fab.innerHTML = ''; return; }
-  const reach = left.reduce((a, c)=> a + feedPlayEarn(c), 0);
-  fab.innerHTML = `<button type="button" class="lbl" data-fab><b>${left.length} play${left.length === 1 ? '' : 's'} for you</b>${reach > 0 ? `<small class="m">+${fmtNum(reach)} in reach</small>` : ''}</button>
-    <button type="button" class="orb" data-fab aria-label="Open your plays, ${left.length} waiting"><span class="spin"></span><span class="core">${PH.sparkle}</span><em class="m">${left.length}</em></button>`;
-}
 function feedDecorateNext(){
   const deck = feedDeck(), plays = feedPlays(deck);
   const dots = document.getElementById('ag_nextDots');
@@ -16475,7 +16438,7 @@ function feedDecorateNext(){
   }
 }
 const feedBaseRenderNext = renderNext;
-renderNext = function(){ feedBaseRenderNext(); try{ feedDecorateNext(); feedFabRender(); }catch(err){ console.warn('Feed doors:', err); } };
+renderNext = function(){ feedBaseRenderNext(); try{ feedDecorateNext(); }catch(err){ console.warn('Feed doors:', err); } };
 document.getElementById('ag_nextHead').addEventListener('click', (e)=>{ if(e.target.closest('[data-feed-open]')) openFeed(); });
 document.getElementById('ag_next').addEventListener('click', (e)=>{
   if(e.target.closest('[data-feed-end]')){ openFeed(null, { end: true }); return; }
