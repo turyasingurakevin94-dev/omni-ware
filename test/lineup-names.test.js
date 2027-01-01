@@ -273,4 +273,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/depositCovers\(b, o\)\) right = \{ k: 'Deposit'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/view.ts'), 'utf8')) && /owes > 0 && !depositCovers\(b, o\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/Order.tsx'), 'utf8')) && /title: 'Deposit covers it'/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Placed.tsx'), 'utf8')), 'Sales shows the deposit and does not ask for the money again');
 }
 
+/* Ac-10: Accounts sends a bill only while it still owes */
+{
+  t.check(/&& orderTotal\(o\) - o\.paid > 0\)/.test(fs.readFileSync(path.join(ROOT, 'src/core/accounts/needs.ts'), 'utf8')), 'a paid or emptied bill is not a job');
+}
+
 process.exit(t.done() ? 1 : 0);
