@@ -1,0 +1,4 @@
+# Cloudflare only (wrangler.jsonc). The Sourcing phone app reads this page before it sends a supplier their link
+# (src/core/sourcing/supabase/app.ts linksOpen); a phone app is another address, and Vercel allowed it by itself.
+/supplier.html
+  Access-Control-Allow-Origin: *

@@ -6,7 +6,7 @@
  *   - Signed in inside the phone app, the phone is signed up for the yard's pushes (src/core/supabase/push.ts).
  *   - A tapped push opens what it is about, by the one map (shell/pushes.ts pushRoute, routes §5).
  */
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
 import { sheet } from '../../../ui/sheet.tsx';
 import { areaOf, loadArea } from './areas.ts';
@@ -19,7 +19,7 @@ export { inPhoneApp };
 /** The old store.html's own page and key, so a phone its layer updated settles here. */
 export const STORE_APP: NativeApp = {
   role: 'store',
-  source: 'https://omni-ware.vercel.app/store.html',
+  source: LIVE + 'store.html',
   key: 'ow-store-bundle',
   build: 'owStoreBuild',
 };

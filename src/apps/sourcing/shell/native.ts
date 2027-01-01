@@ -4,7 +4,7 @@
  * browser and in the demo.
  */
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { sheet } from '../../../ui/sheet.tsx';
 import { nav, stack } from './nav.ts';
 import { pushRoute, type PushData } from './pushes.ts';
@@ -13,7 +13,7 @@ import { books, isDemo, phase, refresh, registerPush } from './store.ts';
 /** The old sourcing.html's page and key, so a phone its layer updated settles here. */
 export const SOURCING_APP: NativeApp = {
   role: 'sourcing',
-  source: 'https://omni-ware.vercel.app/sourcing.html',
+  source: LIVE + 'sourcing.html',
   key: 'ow-sourcing-bundle',
   build: 'owSourcingBuild',
 };

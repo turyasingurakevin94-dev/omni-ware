@@ -3,7 +3,7 @@
  * stack, plus its pushes. Inert in a browser and in the demo.
  */
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { sheet } from '../../../ui/sheet.tsx';
 import { nav, stack } from './nav.ts';
 import { pushRoute, type PushData } from './pushes.ts';
@@ -13,7 +13,7 @@ import { books, isDemo, phase, refresh, registerPush } from './store.ts';
 /** The old accounts.html's page and key, so a phone its layer updated settles here. */
 export const ACCOUNTS_APP: NativeApp = {
   role: 'accounts',
-  source: 'https://omni-ware.vercel.app/accounts.html',
+  source: LIVE + 'accounts.html',
   key: 'ow-accounts-bundle',
   build: 'owAccountsBuild',
 };

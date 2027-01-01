@@ -115,7 +115,7 @@
 
   /* ---- 4. staying current ---- */
   if(legacy || !(WebView && Http && FS && App && window.crypto && crypto.subtle)) return;
-  var SOURCE = 'https://omni-ware.vercel.app/agent.html';
+  var SOURCE = 'https://omni-ware-preview.turyasingurakevin94.workers.dev/agent.html';
   var KEY = 'ow-app-bundle';
   var EVERY = 30 * 60 * 1000;
   function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(_e){ return {}; } }

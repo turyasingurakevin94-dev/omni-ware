@@ -19,10 +19,16 @@
  * app that ships the new page never turns itself back into the old one by fetching an old live page.
  */
 
+/**
+ * Where every phone app gets its new pages (Kevin, 1 Jan 2027: "use cloudflare"): Cloudflare's own publish of main
+ * (wrangler.jsonc). Vercel stops after 100 publishes in a day; a phone that asked there waited for the next one.
+ */
+export const LIVE = 'https://omni-ware-preview.turyasingurakevin94.workers.dev/';
+
 /** One app's update: its live page, the key its state is kept under, and the build id its page carries. */
 export interface NativeApp {
   role: string;
-  /** The live page, e.g. https://omni-ware.vercel.app/sales.html. */
+  /** The live page, LIVE + 'sales.html'. */
   source: string;
   /** Kept under the same key as the old native layer, so a phone it updated settles here. */
   key: string;
