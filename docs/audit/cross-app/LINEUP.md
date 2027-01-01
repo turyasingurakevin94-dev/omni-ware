@@ -91,7 +91,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | D5 | Payment taken before the bill exists (on the order) | Sa | Sa 4 | walked once, finding open | | | | | Walk 1 on #0636: 300,000 cash taken on a packed, unbilled order; books once. D5-1. |
 | D6 | A payment corrected or moved to the right bill | Sa or Ma asks → Ac | | walked once live, 1 Jan (amount corrected 50,000 → 40,000; books exact) | | | | | | | |
 | D7 | Promise to pay recorded; debtor chased; statement sent | Sa, Ma, Ac | | walked once, online | | | | | | | Statement goes to a client: walk to the last screen before send only. |
-| D8 | Auto-invoice 24 hours after delivery; a held one goes to the Manager | (job) → Ma → Ac, Sa | | untested | | | | | | | Cannot wait 24 h in a walk: check on an order delivered more than a day ago. |
+| D8 | Auto-invoice 24 hours after delivery; a held one goes to the Manager | (job) → Ma → Ac, Sa | | walked once, live: #0634 billed itself at 18:07, five minutes after its 24 hours | | | | | | | Cannot wait 24 h in a walk: check on an order delivered more than a day ago. |
 
 ### E. When something goes wrong
 
@@ -114,7 +114,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | F1 | Restock: Store says "We need more", Buyer adds it to a trip, Manager may hold it | St → Bu → (Ma) → St | St 6 | walked twice end to end, 1 Jan | | | | | decision-rights said the Buyer's screen for these asks was still to come. Check. Walk 1: the Store's ask is clear and its done screen is good; `store.restock` pushed. It lands nowhere: F1-1. |
-| F2 | Supplier's bill recorded and paid | St (counted) → Ac | | untested | | | | | | | |
+| F2 | Supplier's bill recorded and paid | St (counted) → Ac | | walked in part: recorded (1 Jan, 18:19, made-up supplier, 45,000, 9 taps); to walk: paid, and from a counted delivery | | | | | | | |
 | F3 | Buyer pays a trip from their own pocket; Accounts pays back | Bu → Ac | | untested | | | | | | | rebuild.md: the new Buyer passed on no `own_money`. Check. |
 | F4 | Trip cash: asked, given, counted back, short or over | Bu → Ac → Bu, Ma | Bu 2 · Ac 1 + 1 | walked twice (exact; 2,000 short) | | | | | Walk 1: 235,000 asked, given, spent in full, counted back 0. The guard holds ("Only 30,000 in Cash", button off). Short and over not walked. Bu-2, Ac-2. |
 | F5 | Sourcing confirms the day's prices; a supplier proposes a price in the Supplier app | So ⇄ Su | | untested | | | | | | | |
@@ -675,3 +675,6 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **E-3 walked through, live (1 Jan, 17:55, #0734):** sale on credit 8 taps + slide · pack 3 taps · load 1 + slide · door 3 taps + reason + slide with 1 of 2 rolls staying · Manager 1 + slide. Billed 98,262, credit note 49,131, owes 49,131 on the phone and in the books; the debt line says "credit note" (0229); Sales told once.
 - **Ma-27, closed 1 Jan: a return on a delivery not billed yet said "Deposit held 49,131"** when the same yes bills it first and 49,131 is *owed*. The page counts the bill it is about to make.
 - **X-10, open:** when a yes bills and credits in one go, Sales and Accounts are told the full bill (98,262) and then the credit. One message with what is left would do.
+- **D8, the bill by itself, walked (1 Jan, 18:07, #0634):** delivered 31 Dec 18:02, billed by the hourly run (minute 7). Sales and the Manager both read 884,431 = 475,300 + 49,131 (#0734) + 360,000. Nobody tapped anything.
+- **X-11, closed (0231): a bill already paid in full pushed "Bill to send"** to Accounts and "Your order is invoiced" to Sales. Nobody has anything to do, so nobody is told.
+- **Closed 1 Jan, 18:25:** Ac-19 (New bill: as a name was typed the sheet shrank and the search box jumped from the top of the phone to the bottom, so the next tap fell outside and closed it; the sheet keeps its height) · Ac-20 (a bill from a supplier who owes us said "We owe 0 → 0"; it says "They owe us … → …").

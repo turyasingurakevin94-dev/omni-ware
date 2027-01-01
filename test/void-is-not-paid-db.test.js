@@ -54,5 +54,13 @@ ask(971, 'credit', 'store', 'e'); decide(971, 'accepted'); eq(told(971), 'e', 'a
 ask(972, 'credit', 'store', 'e'); decide(972, 'declined'); eq(told(972), 'd,e', 'kept as sold: both');
 ask(973, 'void', 'accounts', 'f'); decide(973, 'accepted'); eq(told(973), 'nobody', 'a void Accounts asked, accepted: they hear invoice.voided');
 ask(974, 'void', 'accounts', 'f'); decide(974, 'declined'); eq(told(974), 'f', 'kept as billed: told');
+// 0231: a bill already paid tells nobody; one that owes tells Accounts and Sales.
+sys('alter table saved_quotes enable trigger user; alter table saved_quotes disable trigger saved_quotes_zz_sync_debt');
+const bill = (id, paid) => { order(id); sys(`set session_replication_role = replica; update saved_quotes set invoiced = false, amount_paid = ${paid}, payload = payload || '{"debtCharged":${92000 - paid}}' where id = ${id}`);
+  const fns = sees("select string_agg(tgname, ',') from pg_trigger where tgrelid = 'saved_quotes'::regclass and not tgisinternal and tgfoid <> 'saved_quotes_ow_push4'::regproc").split(',');
+  sys(fns.map((x) => `alter table saved_quotes disable trigger "${x}";`).join(' ') + ` update saved_quotes set invoiced = true where id = ${id}`);
+  return sees(`select count(*) from push_outbox where kind = 'order.invoiced' and ref ->> 'id' = '${id}'`); };
+eq(bill(981, 92000), '0', 'billed and paid in full: nobody is pushed');
+t.check(Number(bill(982, 0)) >= 2, 'billed and owed: Accounts and Sales are');
 psql(['-qAt', '-c', `drop database if exists ${db}`]);
 process.exit(t.done() ? 1 : 0);
