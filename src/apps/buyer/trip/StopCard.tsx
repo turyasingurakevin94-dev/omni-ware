@@ -73,7 +73,7 @@ export function StopCard(p: StopCardProps): JSX.Element {
     <div class="ow-b-on-card">
       <div class="ow-b-on-head">
         <span class="mono ow-b-on-n now">{p.n}</span>
-        <span class="ow-b-on-t"><b>{name}</b><span class="mono">{mode === 'paid' ? what : `${sup ? sup.place : ''} · now`}</span></span>
+        <span class="ow-b-on-t"><b>{name}</b><span class="mono">{mode === 'paid' ? what : [sup && sup.place, 'now'].filter(Boolean).join(' · ')}</span></span>
         {mode === 'short' ? <span class="ow-b-on-short">Short</span>
           : mode === 'plain' && (
             <button type="button" class="mono ow-b-on-pay" onClick={() => setMode('paid')} aria-label={`Pay ${fig(p.stop.planned)}. Tap if you paid a different amount`}>
@@ -142,7 +142,8 @@ function PaidFacts(p: { planned: number; paid: number | null; inHand: number; pe
       {p.paid != null && (
         <div class="ow-b-on-tiles">
           {p.perUnit && p.perUnit.qty > 0 && <span><b class="mono">{fig(Math.round(p.paid / p.perUnit.qty))}</b><small>{`per ${unitA(p.perUnit.unit)}`}</small></span>}
-          <span><b class="mono">{fig(p.inHand - p.paid)}</b><small>left in hand</small></span>
+          {/* "−10,000 left in hand" was a riddle (LINEUP Bu-20). */}
+          <span><b class="mono">{fig(Math.abs(p.inHand - p.paid))}</b><small>{p.paid > p.inHand ? 'from your pocket' : 'left in hand'}</small></span>
         </div>
       )}
     </>

@@ -154,7 +154,7 @@ export function NeedRow(p: RowProps): JSX.Element | null {
       return (
         <AskRow lead={<Face who={who} />} title={x.over ? `${name} paid over` : unused ? `With ${name}` : `${name} is back`} sub={x.paid ? `${fig(t.given)} − ${fig(x.paid)}` : unused ? 'Trip not started' : 'Not used'} amount={x.over || x.back} kept={kept}
           picture={<Split2 a={Math.min(x.paid, t.given)} b={x.over || x.back} />} told={<Told who={name} words={x.over ? `Paid back ${fig(x.over)}` : 'Counted'} />}
-          act={<Pill on={() => nav.push('today/trip', { trip: t.id })}>{unused ? 'Take back' : 'Count'}</Pill>} />
+          act={<Pill on={() => nav.push('today/trip', { trip: t.id })}>{unused ? 'Take back' : x.over ? 'Pay back' : 'Count'}</Pill>} />
       );
     }
     case 'refund': {

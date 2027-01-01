@@ -31,6 +31,9 @@ export function buyersOf(raw: Raw): Map<string, string> {
   return new Map(raw.trips.flatMap((t): [string, string][] => { const u = user.get(str(t.assigned_worker_id)); return u ? [[stem(str(t.id)), u]] : []; }));
 }
 
+/** Cash given and no trip on it for this long: it is asked back. */
+const UNUSED_AFTER = 3600e3;
+
 export function tripsOf(raw: Raw): TripCash[] {
   const names = new Map(raw.suppliers.map((s) => [str(s.id), str(s.name)]));
   const userOfStaff = new Map(raw.staff.map((s) => [str(s.id), s.user_id ? str(s.user_id) : 'staff:' + s.id]));
@@ -64,7 +67,8 @@ export function tripsOf(raw: Raw): TripCash[] {
     if (h.status === 'done' && (p.roundOf || (round && !ts.some((t) => num(t.cash_given) > 0)))) return;
     const t = cash(str(h.id), str(h.created_by), h, ts);
     // Given, and no round used it (from the hand-off's second version on): it comes back as it went.
-    if (!round && h.status === 'done' && num(p.v) >= 2) t.handedInAt = t.givenAt;
+    // Not in the first hour: the trip starts when the Buyer's phone hears of the cash, and "Take back" stood there while he was buying (LINEUP Ac-23).
+    if (!round && h.status === 'done' && num(p.v) >= 2) { if (t.givenAt != null && raw.now - t.givenAt > UNUSED_AFTER) t.handedInAt = t.givenAt; }
     // Older cash with no round named was settled on its trips: not out any more.
     else if (!round && h.status === 'done') return;
     out.push(t);

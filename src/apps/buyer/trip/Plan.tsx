@@ -129,7 +129,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
         above={plan.asking ? <TakeBackBand en={en} offline={!online.value} err={back.err} retry={() => { void takeBack(); }} /> : undefined}>
         <Slide {...slide} />
         {plan.asking
-          ? <div class="ow-b-trip-sees navy">{`${en}'s ask goes · `}<b>{`${en} is told`}</b></div>
+          ? <div class="ow-b-trip-sees navy"><b>{`${en} is told`}</b></div>
           : <Sees who={sees} word="On the trip" then navy />}
       </Dock>}
     </main>

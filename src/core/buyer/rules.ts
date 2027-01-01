@@ -277,6 +277,8 @@ export interface OrderPaid { order: BOrder; planned: UGX; came: UGX }
 export interface HandIn {
   paid: UGX;
   back: UGX;
+  /** Paid over the cash given, from the Buyer's own pocket: Accounts owes it (LINEUP Bu-21). */
+  over: UGX;
   shorts: { order: BOrder; line: BLine; got: number }[];
   orders: BOrder[];
   /** Per order, in the orders' order: planned and its share of what was paid. With `shelf` they add up to `paid`. */
@@ -309,15 +311,17 @@ export function handIn(trip: Trip, b: BuyerBooks): HandIn {
     const atCost = rows.map((r) => (r.line.got ?? 0) * r.line.cost);
     const weights = [...atCost, ...extra];
     const shares = s.done && s.paid != null ? paidShares(s.paid, weights) : weights;
+    // What the stop was planned at, shared out: a price that moved since the order was made is in the plan, not in the order's old cost (LINEUP Bu-22).
+    const plan = paidShares(s.planned, [...rows.map((r) => r.line.qty * r.line.cost), ...rows.map((r) => cartonAdds(r.line.carton))]);
     rows.forEach((r, i) => {
-      planned.set(r.order.id, (planned.get(r.order.id) || 0) + r.line.qty * r.line.cost);
+      planned.set(r.order.id, (planned.get(r.order.id) || 0) + plan[i]);
       came.set(r.order.id, (came.get(r.order.id) || 0) + shares[i]);
       const add = cartonAdds(r.line.carton);
       if (add > 0) shelf.push({ line: r.line, order: r.order, planned: add, came: shares[rows.length + i] });
     });
   });
   const byOrder = orders.map((order) => ({ order, planned: planned.get(order.id) || 0, came: came.get(order.id) || 0 }));
-  return { paid, back: Math.max(0, trip.cash.amount - paid), shorts, orders, byOrder, shelf };
+  return { paid, back: Math.max(0, trip.cash.amount - paid), over: Math.max(0, paid - trip.cash.amount), shorts, orders, byOrder, shelf };
 }
 
 /** A stop just done, as the books will hold it: what came on each line, what was paid, done. Pure: a new copy. */
