@@ -7,7 +7,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { money, orderTotal } from '../../../core/money.ts';
 import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
-import { newPricesSaid, priceUntold } from '../../../core/orders.ts';
+import { goneItems, goneSaid, newPricesSaid, priceUntold } from '../../../core/orders.ts';
 import { clock, replyWindow } from '../../../core/time.ts';
 import type { Books, ChatBooks, Order } from '../../../core/types.ts';
 import { Avatar, PLAIN } from '../../../ui/Avatar.tsx';
@@ -19,13 +19,17 @@ import { toast } from '../../../ui/toast.tsx';
 import { Tap } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, books, chats, now } from '../shell/store.ts';
-import { askTells, priceTells } from './data.ts';
+import { askTells, goneTells, priceTells } from './data.ts';
 import { markTold, useLocal } from './local.ts';
+import { markGoneTold } from '../shell/told.ts';
 import './tell.css';
 
-/** "Hello Kato, Iron sheet G28 went up from 37,000 to 38,000 a sheet. Your order #0552 is now 1,810,000. Shall we go on?" */
-export function priceMessage(b: Books, o: Order): string {
-  const c = b.customers.find((x) => x.id === o.customerId), said = newPricesSaid(o);
+/**
+ * "Hello Kato, Iron sheet G28 went up from 37,000 to 38,000 a sheet. Your order #0552 is now 1,810,000. Shall we go on?"
+ * A line nobody had is said first ("we found 1 of the 2 Garden hose you asked for"): one message holds both (LINEUP Sa-8).
+ */
+export function tellMessage(b: Books, o: Order): string {
+  const c = b.customers.find((x) => x.id === o.customerId), said = [goneSaid(o), newPricesSaid(o)].filter(Boolean).join('. ');
   if (!said) return '';
   return `Hello ${firstWord(c ? c.name : o.client.name)}, ${said}. Your order ${orderNo(o.id)} is now ${money(orderTotal(o))}. Shall we go on?`;
 }
@@ -67,11 +71,17 @@ export function sentToast(sent: Sent, who: string, photo: boolean): boolean {
   return true;
 }
 
-/** Open the i-th tell: a price in this sheet; an item that came in on its own screen. */
+/** Orders this sheet tells, each once: a new price, then a line nobody had. */
+const ordersToTell = (b: Books, told: string[]): Order[] => {
+  const prices = priceTells(b).filter((o) => !told.includes('price:' + o.id));
+  return [...prices, ...goneTells(b).filter((o) => !prices.includes(o))];
+};
+
+/** Open the i-th tell: a price or a line not found in this sheet; an item that came in on its own screen. */
 export function openTell(i: number): void {
   const b = books.value;
   if (!b) return;
-  const told = useLocal().told, prices = priceTells(b).filter((o) => !told.includes('price:' + o.id)), asks = askTells(b, told);
+  const told = useLocal().told, prices = ordersToTell(b, told), asks = askTells(b, told);
   if (i < prices.length) sheet.open(() => <TellSheet i={i} />, { label: 'Tell them', top: 118 });
   else if (asks[i - prices.length]) { sheet.close(); nav.push('today/asks', { id: asks[i - prices.length].id }); }
   else sheet.close();
@@ -79,28 +89,36 @@ export function openTell(i: number): void {
 
 function TellSheet(p: { i: number }): JSX.Element {
   const b = books.value as Books, L = useLocal();
-  const prices = priceTells(b).filter((o) => !L.told.includes('price:' + o.id)), asks = askTells(b, L.told), all = prices.length + asks.length;
+  const prices = ordersToTell(b, L.told), asks = askTells(b, L.told), all = prices.length + asks.length;
   const o = prices[p.i];
   if (!o) return <div class="ow-lsheet ground" />;
   const c = b.customers.find((x) => x.id === o.customerId), who = firstWord(c ? c.name : o.client.name);
   const changed = o.lines.filter(priceUntold), l = changed[0], r = l && l.priceReview;
+  const gone = goneItems(o), text = tellMessage(b, o);
   const by = r ? b.members.find((m) => m.id === r.by) : null;
   const next = prices[p.i + 1] || null, nextAsk = next ? null : asks[0] || null;
   const nextCust = next ? b.customers.find((x) => x.id === next.customerId) : nextAsk ? b.customers.find((x) => x.id === nextAsk.requests[0].customerId) : null;
   const goNext = () => openTell(next ? p.i + 1 : prices.length);
   const done = () => {
-    markTold('price:' + o.id);
-    void act('markPriceTold', o.id).catch(() => { /* kept on this phone; it goes when there is signal */ });
+    markGoneTold(o);
+    if (changed.length) markTold('price:' + o.id);
+    if (changed.length) void act('markPriceTold', o.id).catch(() => { /* kept on this phone; it goes when there is signal */ });
     if (next || nextAsk) openTell(next ? p.i : prices.length - 1); else sheet.close();
   };
   const send = async () => {
     try {
-      if (sentToast(await sendTo(chats.value, o.customerId, priceMessage(b, o), now.value), who, false)) done();
+      if (sentToast(await sendTo(chats.value, o.customerId, text, now.value), who, false)) done();
     } catch (e) { toast.show('Not sent', { kind: 'error', sub: (e as Error).message, retry: () => { void send(); } }); }
   };
   return (
     <LightSheet ground titleSize={21} pad="12px 16px 16px" eyebrow={`Order ${orderNo(o.id)} · ${p.i + 1} of ${all}`} title={`Tell ${who}`} onClose={() => sheet.close()}
       extra={<span aria-hidden="true" class="td-dots">{Array.from({ length: all }, (_x, k) => <span key={k} class={k === p.i ? 'on' : undefined} />)}</span>}>
+        {gone.map((x) => (
+          <div key={x.name} class="td-tell-line">
+            <ItemSquare aisle={(b.items.find((y) => y.name === x.name) || { aisle: '' }).aisle} size={40} />
+            <span class="td-tell-lt"><span>{x.name}</span><span class="mono">{x.coming ? <><s>{x.coming + x.gone}</s>{' → '}<b>{x.coming}</b>{' '}<span class="ow-word">{unitsOf(x.coming, x.unit)}</span></> : <b>Not found</b>}</span></span>
+          </div>
+        ))}
         {changed.map((l) => { const r = l.priceReview as NonNullable<typeof l.priceReview>, it = b.items.find((x) => x.id === l.itemId); return (
           <div key={l.lineId} class="td-tell-line">
             <ItemSquare aisle={it ? it.aisle : ''} size={40} />
@@ -110,7 +128,7 @@ function TellSheet(p: { i: number }): JSX.Element {
           </div>
         ); })}
         <div class="td-tell-tiles">
-          <div class="td-tell-was"><span>They were told</span>{o.toldTotal ? <s class="mono">{money(o.toldTotal)}</s> : <b>Price coming</b>}</div>
+          <div class="td-tell-was"><span>They were told</span>{gone.length ? <s class="mono">{money(orderTotal(o) + o.lines.filter((x) => x.state === 'dropped').reduce((n, x) => n + x.qty * (x.price || 0), 0))}</s> : o.toldTotal ? <s class="mono">{money(o.toldTotal)}</s> : <b>Price coming</b>}</div>
           <div class="td-tell-now"><span>{`${who} pays now`}</span><span class="mono">{money(orderTotal(o))}</span></div>
         </div>
         {by && r && changed.length === 1 && (
@@ -120,12 +138,12 @@ function TellSheet(p: { i: number }): JSX.Element {
             <span class="mono">{clock(r.at)}</span>
           </div>
         )}
-        <Preview chip={`What ${who} gets`} who={firstWord(b.me.name)}>{priceMessage(b, o)}</Preview>
+        <Preview chip={`What ${who} gets`} who={firstWord(b.me.name)}>{text}</Preview>
         {nextCust && (
           <Tap on={goNext} class="td-tell-next">
             <span>Next</span>
             <Avatar initials={nextCust.initials} tint={nextCust.tint} size={28} font={11} />
-            <span>{next ? `${firstWord(nextCust.name)} · a new price` : `${firstWord(nextCust.name)} · ${(nextAsk ? nextAsk.name : '').split(' · ')[0].toLowerCase()} is in`}</span>
+            <span>{next ? `${firstWord(nextCust.name)} · ${next.lines.some(priceUntold) ? 'a new price' : 'not found'}` : `${firstWord(nextCust.name)} · ${(nextAsk ? nextAsk.name : '').split(' · ')[0].toLowerCase()} is in`}</span>
             <span aria-hidden="true" class="ow-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
           </Tap>
         )}

@@ -11,6 +11,7 @@ import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { act, books, chats, now } from '../shell/store.ts';
+import { markGoneTold } from '../shell/told.ts';
 import { custOf, nameOf, orderOf, shortName } from './data.ts';
 import { chatFor, tellsPrice, tellText } from './msg.ts';
 import { MonoText } from './OrderParts.tsx';
@@ -43,6 +44,7 @@ function TellSheet(p: { id: number }): JSX.Element | null {
       const r = pic && !shut ? await act('sendImage', c.id, await orderPicture(b, o, now.value), text) : await act('send', c.id, text);
       // The message told them the new price (sent, or kept to go with signal), so it is told: Today stops asking.
       if (price) await act('markPriceTold', o.id);
+      markGoneTold(o);
       sheet.close();
       toast.show(r.kept ? 'Kept on this phone' : `Sent to ${who}`, { kind: r.kept ? 'warn' : 'ok', sub: r.kept ? 'It goes when there is signal' : undefined });
     } catch (e) { toast.show((e as Error).message, { kind: 'error', retry: send }); } finally { setBusy(false); }

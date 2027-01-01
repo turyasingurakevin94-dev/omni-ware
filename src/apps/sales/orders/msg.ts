@@ -8,7 +8,7 @@ import { firstWord, orderNo, phone9 } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
 import { oneOf } from '../../../core/units.ts';
 import type { Books, Chat, ChatBooks, Line, Order } from '../../../core/types.ts';
-import { newPricesSaid, priceUntold, twinOf } from '../../../core/orders.ts';
+import { goneItems, goneSaid, newPricesSaid, priceUntold, twinOf } from '../../../core/orders.ts';
 import { backLines, byRole, custOf, dropped, member, openAsk, shortItem, shortName } from './data.ts';
 
 export const sayMoney = (n: number): string => Math.round(n).toLocaleString('en-US');
@@ -62,7 +62,7 @@ export function tellText(b: Books, o: Order): string {
   else if (o.stage === 'road') out.push(`it is on the way with ${(member(b, o.holderId)?.name || 'our driver').split(' ')[0]}.`);
   else out.push(`it was delivered at ${clock(o.deliveredAt || o.stageAt)}.`);
   const gone = dropped(o);
-  if (gone.length) out.push(`We could not find the ${gone.map((l) => plural(l.name)).join(' or the ')}, so they are not in the total.`);
+  if (gone.length) out.push(goneItems(o).some((x) => x.coming > 0) ? `${goneSaid(o)}.` : `We could not find the ${gone.map((l) => plural(l.name)).join(' or the ')}, so they are not in the total.`);
   const paid = o.paid >= total ? 'paid in full' : o.paid > 0 ? `${sayMoney(o.paid)} paid, ${sayMoney(total - o.paid)} to pay` : 'nothing paid yet';
   out.push(ch ? `${cap(paid)}.` : `Total ${sayMoney(total)}, ${paid}.`);
   return `Hello ${who}, about order ${orderNo(o.id)}: ` + out.map((s, i) => (i ? cap(s) : s)).join(' ');

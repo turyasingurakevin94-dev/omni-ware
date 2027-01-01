@@ -9,6 +9,7 @@
  *   needs(…)         Needs you, by kind (P08)
  *   moves(…)         Next move: one per customer, the best value first (P09)
  */
+import { goneKey, goneTold } from '../shell/told.ts';
 import { soldByAisle } from '../../../core/aisles.ts';
 import { waitingChats } from '../../../core/chats.ts';
 import { dueCustomers } from '../../../core/customers.ts';
@@ -144,6 +145,11 @@ export function priceTells(b: Books): Order[] {
   return mine(b).filter((o) => o.lines.some(priceUntold));
 }
 
+/** Orders of hers a line came off (nobody had it), the customer not told yet. */
+export function goneTells(b: Books): Order[] {
+  return mine(b).filter((o) => o.customerId && !o.cancelled && !o.voided && !o.invoiced && !o.qa && !o.counter && o.stage !== 'delivered' && o.lines.some((l) => l.state === 'dropped') && o.lines.some((l) => l.state !== 'dropped') && !goneTold.value.includes(goneKey(o)));
+}
+
 /** Asks of Grace's that Moses listed, not told yet (told: kept on this phone, `told`). */
 export function askTells(b: Books, told: string[]): SourcingAsk[] {
   return b.asks.filter((a) => a.status === 'listed' && a.requests.some((r) => r.by === b.me.id && r.customerId) && !told.includes('ask:' + a.id));
@@ -172,6 +178,8 @@ export interface Needs {
   /** Line-up D5-1: packed and waiting at the gate with money still to take; the Store cannot hand it over until it is paid. */
   gate: Order[];
   tellPrice: Order[];
+  /** A line came off and they do not know (LINEUP Sa-8). */
+  tellGone: Order[];
   tellAsk: SourcingAsk[];
   waiting: ReturnType<typeof waitingChats>;
   late: Order[];
@@ -180,14 +188,14 @@ export interface Needs {
 
 export function needs(b: Books, cb: ChatBooks | null, now: Ms, told: string[]): Needs {
   const take = owing(b, now).filter((w) => w.take > 0).sort((x, y) => y.age - x.age);
-  const tellPrice = priceTells(b).filter((o) => !told.includes('price:' + o.id)), tellAsk = askTells(b, told);
+  const tellPrice = priceTells(b).filter((o) => !told.includes('price:' + o.id)), tellGone = goneTells(b).filter((o) => !tellPrice.includes(o)), tellAsk = askTells(b, told);
   const waiting = cb ? waitingChats(cb, b.me.id, now) : [];
   const gate = mine(b).filter((o) => readyToCollect(o) && !o.invoiced && !o.cancelled && !o.voided && !o.qa && orderOwes(o) > 0 && !leavesUnpaid(b, o)
     // Packed short, not settled: the Manager says what it owes first; "take 47,700" for goods that did not go was wrong (LINEUP E-1-6).
     && !o.shortWaits);
   const lateN = mine(b).filter((o) => packingLate(o, now));
   const late = lateN.length > 1 ? lateN : [];
-  return { take, gate, tellPrice, tellAsk, waiting, late, total: take.length + gate.length + tellPrice.length + tellAsk.length + waiting.length + late.length };
+  return { take, gate, tellPrice, tellGone, tellAsk, waiting, late, total: take.length + gate.length + tellPrice.length + tellGone.length + tellAsk.length + waiting.length + late.length };
 }
 
 /* ---------------- next move ---------------- */
