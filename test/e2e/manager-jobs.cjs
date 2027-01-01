@@ -16,7 +16,6 @@ const clipped = (k, sel) => k.p.locator(sel).first().evaluate((el) => [el, ...el
 async function ggaba(k) {
   await k.tab('money');
   await k.tap({ text: 'Ggaba Stores' }, 600);
-  await k.tap({ sel: '.mg-mo-eye' }, 600);
 }
 
 async function openDetails(k) {
