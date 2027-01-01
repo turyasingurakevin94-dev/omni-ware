@@ -28,7 +28,7 @@ export function Told(p: { b: YardBooks; o: YardOrder }): JSX.Element {
   // Line-up C8-3: the gate says where the ask stands (asked and waiting, or the Manager's answer), not only that he was told.
   const ask = o.letGoAsk, ans = ask && ask.answer;
   const said = ans ? <> said: {ans.decision === 'cash' ? 'money first' : 'let it go'} · <i>{clock(ans.at ?? now.value)}</i></>
-    : ask ? <> asked · <i>{clock(ask.at)} · waiting</i></> : <> may let it go · <i>told {told}</i></>;
+    : ask ? <> asked · <i>{clock(ask.at)} · waiting</i></> : <> may let it go · <i>ask him</i></>;
   return (
     <div class="gt-told">
       {g && <div><Avatar initials={g.initials} tint="me" size={28} font={11} style={{ letterSpacing: '-.02em' }} /><span><b>{firstWord(g.name)}</b> takes the money · <i>told {told}</i></span></div>}

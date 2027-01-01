@@ -828,7 +828,8 @@ with m(no, migration, kind, name, col) as (values
   ('0207', '0207_a_suppliers_price_says_its_size', 'function', 'ow_sup_item_quote', ''),
   ('0208', '0208_the_gate_lets_the_ask_through', 'none', '', ''),
   ('0209', '0209_the_log_counts_plainly', 'none', '', ''),
-  ('0210', '0210_a_deposit_counts_at_the_gate', 'none', '', '')
+  ('0210', '0210_a_deposit_counts_at_the_gate', 'none', '', ''),
+  ('0211', '0211_credit_push_when_the_store_asks', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind
