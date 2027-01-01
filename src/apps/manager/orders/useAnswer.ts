@@ -38,9 +38,10 @@ export function useInPlace(quiet = true): InPlace {
   useEffect(() => () => { alive.current = false; }, []);
   const set = (s: Spot) => { if (alive.current) setSt(s); };
 
-  // The held write left (its 10 s ran out, or the screen moved on) and was not undone: it is sending.
+  // The held write left (its 10 s ran out, or the screen moved on) and was not undone: it is sending. Only from held: with no
+  // signal the answer is back before this runs, and "Waits" turned into a spinner that never ended (LINEUP Ma-26).
   const h = held.value;
-  useEffect(() => { if (st === 'held' && !h) set('sending'); }, [h, st]);
+  useEffect(() => { if (st === 'held' && !h && alive.current) setSt((s) => (s === 'held' ? 'sending' : s)); }, [h, st]);
 
   const go = (label: string, kind: WriteName, args: unknown[], key: string | null = null) => {
     last.current = { label, kind, args, key };

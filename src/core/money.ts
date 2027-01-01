@@ -246,6 +246,9 @@ export function notesFor(amount: UGX): UGX[] {
 
 /* ---------------- promises to pay ---------------- */
 
+/** Money the customer paid: a bill voided or a credit note takes the debt down too, and is not (0229). */
+export const isPaid = (e: Pick<Customer['debtLog'][number], 'type'> & { off?: string | null }): boolean => e.type === 'payment' && !e.off;
+
 /**
  * A promise to pay, worked out from the debt log every time (spec 02 §5.6, decided Q10; sales.html:7162
  * custPromiseState): kept when they owe nothing (0.5 or less), or when what they paid from the day it was made to
@@ -253,7 +256,7 @@ export function notesFor(amount: UGX): UGX[] {
  */
 export function promiseState(p: Pick<PayPromise, 'on' | 'madeOn' | 'amount'>, c: Pick<Customer, 'owes' | 'debtLog'>, today: Day): 'kept' | 'broken' | 'open' {
   if (!(c.owes > 0.5)) return 'kept';
-  const paid = c.debtLog.filter((e) => e.type === 'payment' && e.day >= p.madeOn && e.day <= p.on).reduce((s, e) => s + Math.abs(e.amount), 0);
+  const paid = c.debtLog.filter((e) => isPaid(e) && e.day >= p.madeOn && e.day <= p.on).reduce((s, e) => s + Math.abs(e.amount), 0);
   if (p.amount != null && p.amount > 0 && paid >= p.amount - 0.5) return 'kept';
   return p.on < today ? 'broken' : 'open';
 }

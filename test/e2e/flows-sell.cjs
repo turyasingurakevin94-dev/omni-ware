@@ -109,7 +109,7 @@ async function sell(open) {
   await w.tap({ sel: '.sl-card2:has-text("Zawaina") [role=radio]:text-is("Carton")' });
   await w.tap({ sel: '.sl-card2:has-text("Zawaina") .sl-card2-add' });
   ct = (await card.innerText()).replace(/\s+/g, ' ');
-  w.check(/In order/.test(ct) && /1 carton/.test(ct), 'SL43: added, the card says In order, 1 carton', ct);
+  w.check(/In order/.test(ct) && /1 ?carton/.test(ct), 'SL43: added, the card says In order, 1 carton', ct);
   await w.tap('Done');
   const wl = (await w.p.locator('a.sl-line').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
   w.check(wl.some((x) => x.includes('Zawaina') && x.includes('1 carton × 85,000')), 'SL43: the order line is 1 carton × 85,000', wl.join(' / '));

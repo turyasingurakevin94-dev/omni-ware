@@ -10,7 +10,7 @@ import { AFTER_WORDS } from '../../../../core/manager/words.ts';
 import type { MOrder, VoidAsk } from '../../../../core/manager/types.ts';
 import { twins } from '../../../../core/manager/watch.ts';
 import { ANSWER } from '../../../../core/manager/words.ts';
-import { orderNo } from '../../../../core/names.ts';
+import { counted, orderNo } from '../../../../core/names.ts';
 import { dayLabel } from '../../../../core/time.ts';
 import type { JSX } from 'preact';
 import type { Kind } from '../kit.ts';
@@ -46,7 +46,12 @@ export const kind: Kind<VoidAsk> = (c) => {
             <div class="mg-af-twins"><Twin o={stays} drop={false} /><span class="mg-af-eq" aria-hidden="true">=</span><Twin o={o} drop /></div>
           </div>
         )}
-        {!stays && c.a.note && <div class="mg-quote">{c.a.note}</div>}
+        {!stays && (c.a.reason || c.a.note) && <div class="mg-quote">{[c.a.reason, c.a.note].filter(Boolean).join(' · ')}</div>}
+        {/* What the bill is for, and that a yes puts it back on the shelf: a customer who has the goods still owes them (LINEUP Ma-25). */}
+        <div class="mg-card">
+          {o.lines.map((l) => <div key={l.idx} class="mg-card-h"><b class="mg-af-name">{l.name}</b><span class="mg-mono mg-soft">{counted(l.qty, l.unit)}</span></div>)}
+          <div class="mg-af-row"><span>{o.deliveredAt != null ? `Delivered ${dayLabel(o.deliveredAt).slice(4)}` : 'Not delivered'}</span><b>{AFTER_WORDS.backOnShelf}</b></div>
+        </div>
         {cust && (
           <OwesBar who={`${cust.name} owes`} was={cust.owes} now={owesAfterVoid(cust, o, paid ? shown : 'refund')}
             head={paid ? <div class="mg-af-row"><span>{`Paid on ${orderNo(o.id)}`}</span><b class="mg-mono">{money(o.paid)}</b></div> : undefined}

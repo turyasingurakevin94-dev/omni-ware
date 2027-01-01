@@ -237,7 +237,7 @@ select _try('musa: the return of #0546 at the gate, 2 bag damaged', 'ok', $q$sel
 select _try('check: "Musa · Return asked · #0546" to Ruth, once (the yard''s words, not 0131''s)', 'ok', $q$select _is($c$_to('invoice.ask', 'Musa · Return asked · #0546') = '0b' and (select count(*) from push_outbox where kind = 'invoice.ask' and ref->>'quote' = '546') = 1$c$)$q$);
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select _try('ruth: takes it back', 'ok', $q$select decide_invoice_ask((select id from invoice_asks where quote_id = 546),'accepted')$q$);
-select _try('check: "Credit note raised · #0546" to Musa and Grace', 'ok', $q$select _is($c$_to('invoice.ask.decided', 'Credit note raised · #0546') = '0d,0e'$c$)$q$);
+select _try('check: "Credit note raised · #0546" to Musa; Grace hears it as credit_note.raised (0229)', 'ok', $q$select _is($c$_to('invoice.ask.decided', 'Credit note raised · #0546') = '0e'$c$)$q$);
 select _try('check: takenBack carries restocked', 'ok', $q$select _is($c$(store_order('11111111-1111-1111-1111-111111111111',548) -> 'payload' -> 'takenBack' -> 0 ->> 'restocked') = 'true' and (store_order('11111111-1111-1111-1111-111111111111',548) -> 'payload' -> 'takenBack' -> 0 -> 'lines' -> 0 ->> 'restocked') = 'true' and not (store_order('11111111-1111-1111-1111-111111111111',548)::text like '%35000%')$c$)$q$);
 select _try('check: the counter sale''s flag reaches the yard, and it pushes nobody', 'ok', $q$select _is($c$(store_order('11111111-1111-1111-1111-111111111111',560) -> 'payload' ->> 'counter') = 'true' and not exists(select 1 from push_outbox where ref->>'id' = '560')$c$)$q$);
 

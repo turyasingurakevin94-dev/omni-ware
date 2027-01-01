@@ -114,7 +114,7 @@
 .mg-orders-ohead .segs i { flex: 1; height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); }
 .mg-orders-ohead .segs i.done { background: #6FDCB0; }
 .mg-orders-ohead .segs i.now { background: #fff; }
-.mg-orders-ohead .names span { flex: 1; min-width: 0; font-size: 11px; font-weight: 700; color: #8D99B5; white-space: nowrap; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.mg-orders-ohead .names span { flex: 1 1 auto; min-width: 0; font-size: 11px; letter-spacing: -.02em; font-weight: 700; color: #8D99B5; white-space: nowrap; text-align: center; overflow: hidden; text-overflow: ellipsis; }
 .mg-orders-ohead .names .done { color: #6FDCB0; }
 .mg-orders-ohead .names .now { color: #fff; }
 .mg-orders-wait { background: #fff; border: 1.5px solid #16203C; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }

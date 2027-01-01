@@ -36,16 +36,15 @@ export function BillCard(p: { b: AccountsBooks; bill: OpenBill; hold: number; ma
     </>
   );
   if (!o) return <div class="ow-a-owed-bill"><div class="ow-a-owed-bill-h">{face}</div></div>;
-  const why = (w: string, go: () => void) => <button key={w} type="button" class="ow-a-owed-soft" disabled={!!kind} onClick={go}>{w}</button>;
+  const why = (w: string, go: () => void) => <button key={w} type="button" class="ow-a-owed-soft" onClick={go}>{w}</button>;
   return (
     <div ref={box} class={cx('ow-a-owed-bill', p.open && 'open')}>
       <button type="button" class="ow-a-owed-bill-h" aria-expanded={p.open} onClick={p.onOpen}>{face}<Icon name={p.open ? 'chevron-up' : 'chevron-down'} size={18} /></button>
       {p.open && (
         <>
-          <Told who={p.manager} words="Void asked" done={kind === 'void'} />
-          <div class="ow-a-owed-why">{why(VOID_WHY, () => send(voidAsk(o), 'Void asked'))}</div>
-          <Told who={p.manager} words="Return asked" done={kind === 'credit'} />
-          <div class="ow-a-owed-why">{RETURN_WHY.map((w) => why(w, () => send(returnAsk(o, w), 'Return asked')))}</div>
+          {/* One question, its four answers; asked, only who has it now (LINEUP Ac-17). */}
+          <Told who={p.manager} words={kind ? word : 'What is wrong?'} done={!!kind} />
+          {!kind && <div class="ow-a-owed-why two">{why(VOID_WHY, () => send(voidAsk(o), 'Void asked'))}{RETURN_WHY.map((w) => why(w, () => send(returnAsk(o, w), 'Return asked')))}</div>}
         </>
       )}
     </div>
