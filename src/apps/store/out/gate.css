@@ -1,10 +1,10 @@
 /* The gate (OU08–OU16), value for value. */
 .gt-card { background: #FFFFFF; border-radius: 18px; box-shadow: var(--sh-hair); display: flex; flex-direction: column; overflow: hidden; flex: none; }
-.gt-pic { position: relative; height: 72px; overflow: hidden; background: #ECEEE8; flex: none; }
+.gt-pic { position: relative; height: 50px; overflow: hidden; background: #ECEEE8; flex: none; }
 .gt-since { position: absolute; left: 12px; top: 10px; height: 30px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(22,32,60,.12); display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .gt-since b { font-size: 14px; font-weight: 600; color: var(--good); }
 .gt-since b.held { color: var(--warn); }
-.gt-mark { position: absolute; left: 224px; top: 14px; width: 36px; height: 36px; border-radius: 999px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px #6FDCB040; }
+.gt-mark { position: absolute; right: 14px; top: 7px; width: 36px; height: 36px; border-radius: 999px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 6px #6FDCB040; }
 .gt-mark.held { background: var(--amber-on-navy); box-shadow: 0 0 0 6px #F5B26B40; }
 .gt-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
 .gt-body.held { padding: 4px 12px 6px; gap: 0; }

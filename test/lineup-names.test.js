@@ -124,7 +124,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 {
   const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
   t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !depositCovers\(b, o\)\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
-  t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('orders\/order', \{ id: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
+  t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('customers\/pay', \{ customer: nd\.gate\[0\]\.customerId \|\| '', order: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
 }
 
 /* E-9-1: the pack card packs only what came; C8-5: let go on credit is not "Paid" */
@@ -316,6 +316,17 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 {
   const m = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8'), l = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Lines.tsx'), 'utf8');
   t.check(/const rest = restOf\(x, l\) \|\| shortOf\(books\.value, l, x\);/.test(m) && /shortOf\(p\.b, l\) > 0 \? <span class="sl-chip warn">/.test(l), 'short is shown and never placed as shelf');
+}
+
+/* The check-in's number tiles: only the number tapped is lit (no tile per unit drawn), and a step of 1 reads "Tap how many you see" */
+{
+  const v = fs.readFileSync(path.join(ROOT, 'src/apps/store/in/CheckLines.tsx'), 'utf8');
+  t.check(!/'under'/.test(v) && /Tap how many you see/.test(v), 'the count tiles are numbers, not a picture of the count');
+}
+
+/* Sa-3: no drawing of a shop and gate on the ready-to-collect pages (it said nothing and hid Take payment) */
+{
+  t.check(!/<svg width="328" height="124"/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/OrderParts.tsx'), 'utf8').split('export function MapCard')[0].split('export function GateCard')[1] || '') && !/<svg width="328"/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/out/Gate.tsx'), 'utf8')), 'the gate card is a line, not a picture');
 }
 
 process.exit(t.done() ? 1 : 0);
