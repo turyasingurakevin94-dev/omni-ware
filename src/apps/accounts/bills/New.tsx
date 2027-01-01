@@ -29,7 +29,7 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
     const q = find.trim().toLowerCase(), list = b.suppliers.filter((x) => !q || x.name.toLowerCase().includes(q)).sort((x, y) => x.name.localeCompare(y.name));
     const moses = b.members.find((m) => m.role === 'sourcing');
     return (
-      <RouteSheet title={title}>
+      <RouteSheet title={title} tall>
         {b.suppliers.length > 7 && <label class="ow-a-bills-num"><span>Supplier</span><input value={find} placeholder="Type their name" autoComplete="off" onInput={(e) => setFind((e.target as HTMLInputElement).value)} /></label>}
         {!b.suppliers.length ? <Clear icon="customers" title="No supplier yet" sub={moses ? `${firstWord(moses.name)} adds them` : undefined} />
           : <Rows>{list.map((x) => <Line key={x.id} letters={x.initials} title={x.name} sub={x.sells || undefined} on={() => setId(x.id)} right={<Mark name="chevron-right" size={18} />} />)}</Rows>}
@@ -38,6 +38,8 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
   }
   const v = supplierView(b, s.id, today), amount = Number(typed || 0), n = days ?? s.termsDays, dup = !owesUs && numberIn(b, s.id, number);
   const was = owesUs ? v.owesUs : v.weOwe, next = owesUs ? was + amount : was + Math.max(0, amount - v.owesUs);
+  // A bill from someone who owes us takes that down first: say that, never "We owe 0 → 0" (LINEUP Ac-20).
+  const theirs = !owesUs && v.owesUs > 0 && amount <= v.owesUs, side = owesUs || theirs ? 'They owe us' : 'We owe', from = theirs ? v.owesUs : was, to = theirs ? v.owesUs - amount : next;
   const choices = [...new Set([...DAYS, ...(s.termsDays != null ? [s.termsDays] : [])])].sort((x, y) => x - y);
   const record = () => {
     if (!(amount > 0) || dup) return;
@@ -47,7 +49,7 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
   return (
     <RouteSheet title={title} foot={(
       <Foot inSheet>
-        <DockTotal name="Amount" sub={amount > 0 ? <span class="ow-a-bills-to">{owesUs ? 'They owe us' : 'We owe'} <span class="mono">{fig(was)}</span> <Mark name="arrow-right" size={12} /> <b class="mono">{fig(next)}</b></span> : undefined} value={amount} />
+        <DockTotal name="Amount" sub={amount > 0 ? <span class="ow-a-bills-to">{side} <span class="mono">{fig(from)}</span> <Mark name="arrow-right" size={12} /> <b class="mono">{fig(to)}</b></span> : undefined} value={amount} />
         <Keys value={typed} onChange={setTyped} />
         <Button kind="white" icon={amount > 0 ? 'check' : undefined} state={amount > 0 && !dup ? 'idle' : 'disabled'} onClick={record}>{amount > 0 ? 'Record' : 'Type the amount'}</Button>
       </Foot>

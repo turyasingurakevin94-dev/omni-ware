@@ -22,13 +22,15 @@ export function Foot(p: { inSheet?: boolean; bar?: boolean; children: ComponentC
   return <div ref={ref} class={cx('ow-dock ow-a-bills-dock', p.inSheet && 'inline', p.bar && 'bar')}>{p.children}</div>;
 }
 
-export function RouteSheet(p: { title: string; sub?: string; foot?: ComponentChildren; children: ComponentChildren }): JSX.Element {
+export function RouteSheet(p: { title: string; sub?: string; foot?: ComponentChildren; children: ComponentChildren;
+  /** A list that is searched keeps its height: the box never jumps from under the finger as the list shortens (LINEUP Ac-19). */
+  tall?: boolean }): JSX.Element {
   const box = useRef<HTMLDivElement>(null), scrim = useRef<HTMLDivElement>(null), close = () => nav.back();
   useDragClose(box, close, scrim);
   return (
     <div class="ow-sheet-layer ow-a-bills-layer">
       <div ref={scrim} class="ow-scrim" aria-hidden="true" onClick={close} />
-      <div ref={box} class="ow-sheet ow-a-bills-sheet" role="dialog" aria-modal="true" aria-label={p.title}>
+      <div ref={box} class={cx('ow-sheet ow-a-bills-sheet', p.tall && 'tall')} role="dialog" aria-modal="true" aria-label={p.title}>
         <LightSheet ground title={p.title} titleSize={20} sub={p.sub ? <span class="mono ow-a-bills-sub">{p.sub}</span> : undefined} onClose={close} pad="8px 16px 20px" gap={12}>{p.children}</LightSheet>
         {p.foot}
       </div>

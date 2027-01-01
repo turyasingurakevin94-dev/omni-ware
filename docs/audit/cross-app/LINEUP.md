@@ -114,7 +114,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | Id | Scenario | Roles it crosses | Taps | Status | E1 | E2 | E3 | E4 | E5 | E6 | Findings |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | F1 | Restock: Store says "We need more", Buyer adds it to a trip, Manager may hold it | St → Bu → (Ma) → St | St 6 | walked twice end to end, 1 Jan | | | | | decision-rights said the Buyer's screen for these asks was still to come. Check. Walk 1: the Store's ask is clear and its done screen is good; `store.restock` pushed. It lands nowhere: F1-1. |
-| F2 | Supplier's bill recorded and paid | St (counted) → Ac | | untested | | | | | | | |
+| F2 | Supplier's bill recorded and paid | St (counted) → Ac | | walked in part: recorded (1 Jan, 18:19, made-up supplier, 45,000, 9 taps); to walk: paid, and from a counted delivery | | | | | | | |
 | F3 | Buyer pays a trip from their own pocket; Accounts pays back | Bu → Ac | | untested | | | | | | | rebuild.md: the new Buyer passed on no `own_money`. Check. |
 | F4 | Trip cash: asked, given, counted back, short or over | Bu → Ac → Bu, Ma | Bu 2 · Ac 1 + 1 | walked twice (exact; 2,000 short) | | | | | Walk 1: 235,000 asked, given, spent in full, counted back 0. The guard holds ("Only 30,000 in Cash", button off). Short and over not walked. Bu-2, Ac-2. |
 | F5 | Sourcing confirms the day's prices; a supplier proposes a price in the Supplier app | So ⇄ Su | | untested | | | | | | | |
@@ -677,3 +677,4 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **X-10, open:** when a yes bills and credits in one go, Sales and Accounts are told the full bill (98,262) and then the credit. One message with what is left would do.
 - **D8, the bill by itself, walked (1 Jan, 18:07, #0634):** delivered 31 Dec 18:02, billed by the hourly run (minute 7). Sales and the Manager both read 884,431 = 475,300 + 49,131 (#0734) + 360,000. Nobody tapped anything.
 - **X-11, closed (0231): a bill already paid in full pushed "Bill to send"** to Accounts and "Your order is invoiced" to Sales. Nobody has anything to do, so nobody is told.
+- **Closed 1 Jan, 18:25:** Ac-19 (New bill: as a name was typed the sheet shrank and the search box jumped from the top of the phone to the bottom, so the next tap fell outside and closed it; the sheet keeps its height) · Ac-20 (a bill from a supplier who owes us said "We owe 0 → 0"; it says "They owe us … → …").
