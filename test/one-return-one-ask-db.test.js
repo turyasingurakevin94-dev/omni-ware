@@ -19,6 +19,7 @@ eq(rm(22000, 46000, 92000, 70000, true), '[24000,24000,22000,0]', 'paid 70,000 o
 eq(rm(22000, 46000, 92000, 70000, false), '[24000,0,46000,-24000]', 'or 24,000 kept as a deposit');
 eq(rm(92000, 46000, 92000, 0, true), '[0,0,46000,46000]', 'nothing paid: no cash, it comes off the bill');
 eq(rm(0, 46000, 92000, 92000, true), '[46000,46000,0,0]', 'all paid: all of it');
+t.check(/owes \+ \(o\.invoiced \? 0 : Math\.max\(0, o\.total - o\.paid\)\)/.test(read('src/apps/manager/decide/kinds/return.tsx')), 'a delivery not billed yet: the bill the yes makes is counted in what they owe (Ma-27)');
 const conn = process.env.OW_PG;
 if (!conn) { console.log('skip   - OW_PG is not set'); process.exit(t.done() ? 1 : 0); }
 const db = 'ow_one_return_test', S = "'11111111-1111-1111-1111-111111111111'";

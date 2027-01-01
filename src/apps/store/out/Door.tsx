@@ -116,7 +116,7 @@ export function Door(p: { id: number }): JSX.Element {
           { icon: 'delivered', title: 'Delivered', sub: `at the door ${clock(at)}${shot && shot.why ? '' : ' · photo kept'}` },
           ...(stay ? [{ icon: 'return' as const, title: `${stay} back on the truck`, sub: `${r ? firstWord(r.name) : 'The manager'} takes it off the bill` }] : []),
           { icon: 'receipt', title: 'The bill', sub: `goes by itself after 24 h${bill ? ` · ${weekday(bill)} ${clock(bill)}` : ''}` },
-          ...(o.carrier ? [{ icon: 'truck' as const, title: o.carrier.name, sub: 'next: back to the yard' }] : []),
+          ...(o.carrier && !stay ? [{ icon: 'truck' as const, title: o.carrier.name, sub: 'next: back to the yard' }] : []),
         ]}
         undo="Wrong order? Undo it" />
     );

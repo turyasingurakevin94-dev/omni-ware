@@ -110,7 +110,7 @@ export function storeSupabase(): StoreSource {
     deliver: w(async (id, proof) => {
       await O().deliver(id, proof);
       // Sent again after a lost answer: delivered already, and the return is the one that waits (0230).
-      if (proof.stays && proof.stays.length) await Y().returnAsk({ orderId: id, lines: proof.stays, reason: STAYED, note: '', photo: null });
+      if (proof.stays && proof.stays.length) await Y().returnAsk({ orderId: id, lines: proof.stays, reason: STAYED, note: 'stayed on the truck', photo: null });
     }),
     cantDeliver: w((id, why) => O().cantDeliver(id, why)),
     cameBack: w((id: number) => O().cameBack(id)),
