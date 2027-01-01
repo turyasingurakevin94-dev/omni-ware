@@ -9,7 +9,7 @@ import { counted, firstWord, orderNo, plural, STAGES, unitA } from '../../../cor
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
 import type { BillAsk, Books, Line, Ms, Order, Stage } from '../../../core/types.ts';
 import type { MoneyTile as Tile } from '../../../ui/MoneyTiles.tsx';
-import { priceUntold, readyToCollect, twinOf } from '../../../core/orders.ts';
+import { isPickup, priceUntold, readyToCollect, twinOf } from '../../../core/orders.ts';
 import { backLines, byRole, dropped, faceOfMember, kept, member, openAsk, shortItem, shortName, waitsRuth } from './data.ts';
 import type { CheckHead as CHead, CheckLine as CLine, CheckMark as Mark } from '../../../ui/CheckList.tsx';
 import { shown } from '../../../core/units.ts';
@@ -77,9 +77,9 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   // Skipped: an order that started past Checking (all on our shelf), or a live one that went past a stage the log lacks
   // (OR31: Checking → Packing, Buying skipped). A delivered order's missing stage takes the next one's time.
   const missing = STAGES.slice(0, STAGES.indexOf(o.stage)).filter((s) => logAt(s) == null);
-  const skipped = o.stage === 'checking' || (logAt('checking') != null && o.stage === 'delivered') ? [] : missing;
+  const skipped = o.counter ? STAGES.slice(0, -1) : o.stage === 'checking' || (logAt('checking') != null && o.stage === 'delivered') ? [] : missing;
   const times: Partial<Record<Stage, string>> = {};
-  STAGES.forEach((s) => { const a = logAt(s); if (a != null) times[s] = railTime(a, now); });
+  STAGES.forEach((s) => { const a = logAt(s); if (a != null && !skipped.includes(s)) times[s] = railTime(a, now); });
   if (o.stage === 'delivered' && o.deliveredAt) times.delivered = railTime(o.deliveredAt, now);
   STAGES.slice(0, STAGES.indexOf(o.stage)).reverse().forEach((s, i, l) => { if (!times[s] && !skipped.includes(s)) times[s] = i ? times[l[i - 1]] : times[o.stage]; });
 
@@ -92,7 +92,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   else if (o.voided) sub = `Voided by ${vn}`;
   else if (o.stage === 'delivered') {
     const at = o.deliveredAt || o.stageAt;
-    sub = daysApart(dayOf(at), dayOf(now)) < 7 ? `At the door ${dayOf(at) === dayOf(now) ? clock(at) : `${weekday(at)} ${clock(at)}`}` : `Billed ${dayLabel(o.invoicedAt || at)}`;
+    // Sold over the counter, or collected at the gate: neither went to a door (LINEUP A5-2).
+    sub = daysApart(dayOf(at), dayOf(now)) < 7 ? `${o.counter ? 'At the counter' : isPickup(o) ? 'Collected' : 'At the door'} ${dayOf(at) === dayOf(now) ? clock(at) : `${weekday(at)} ${clock(at)}`}` : `Billed ${dayLabel(o.invoicedAt || at)}`;
   } else if (ready) sub = 'at the gate';
   else if (o.stage === 'road') sub = `${hn} · left ${clock(o.stageAt)}`;
   else sub = skipped.length ? `${hn} · all on our shelf` : `${hn} · since ${clock(o.stageAt)}`;
