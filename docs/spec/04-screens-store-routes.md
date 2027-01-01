@@ -20,7 +20,7 @@ A route id belongs to one **area** (the canvas page: Today, Pack, Goods in, Shel
 
 ## 2. The routes
 
-33 ids for the 149 screen boards (142 approved, 7 added while building: AD01–AD07). The default board is first; the rest are its states.
+34 ids for the 151 screen boards (142 approved, 9 added since: AD01–AD07, TD34, TD35). The default board is first; the rest are its states.
 
 ### Shell (sign-in and boot, owned by `shell`)
 
@@ -34,9 +34,10 @@ A route id belongs to one **area** (the canvas page: Today, Pack, Goods in, Shel
 
 | Id | Params | Kind | Boards |
 |---|---|---|---|
-| `today` | — | tab | TD01 (default), TD09 scrolled, TD02 next job is a check-in, TD03 next job is a ride, TD04 calm (Close the yard), TD05 first day, TD06 offline, TD07 load failed, TD08 update ready, TD33 Next job pressed; on the colleague's phone TD15 (Musa passed you the yard), TD25 I've got it sending, TD32 the yard is yours |
+| `today` | — | tab | TD01 (default), TD35 Done today short, TD09 scrolled, TD02 next job is a check-in, TD03 next job is a ride, TD04 calm (Close the yard), TD05 first day, TD06 offline, TD07 load failed, TD08 update ready, TD33 Next job pressed; on the colleague's phone TD15 (Musa passed you the yard), TD25 I've got it sending, TD32 the yard is yours |
 | `today/alerts` | — | pushed | TD10, TD29 empty |
 | `today/with-ruth` | — | pushed | TD11, TD30 empty |
+| `today/done` | — | pushed | TD34 (from Today's See all, TD35) |
 | `today/you` | — | pushed | TD12 |
 | `today/pass-yard` | `{ to? }` (a staff id; Okello prefilled) | pushed | TD13, TD18 sending, TD14 sent, TD24 nobody else, TD26 failed |
 | `today/close-yard` | — | pushed | TD16, TD19 sending, TD17 closed, TD27 offline, TD28 disabled (3 of 4) |

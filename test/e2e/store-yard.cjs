@@ -135,7 +135,7 @@ async function collect(open) {
   // Not paid yet held at the gate (OU13): #0555 at 10:41, before Grace takes the money.
   const n = await open('');
   await n.tap({ sel: "[aria-label*='on the road' i]" });
-  await n.tap({ text: 'Walk-in' });
+  await n.tap({ sel: '.rd-ready' }); // by its row: Today's Done today names a Walk-in too
   s = await n.text();
   n.check(/Not paid yet · leaves when paid/.test(s) && /Grace takes the money/.test(s) && /Ask Ruth/.test(s), 'not paid: #0555 says Not paid yet · leaves when paid, Grace takes the money, Ask Ruth (OU13)', s.slice(0, 700));
   n.check(await slideWords(n) === 'Stays until paid' && await n.p.locator('.ow-knob').count() === 0, 'not paid: the slide is locked, Stays until paid', await slideWords(n));
