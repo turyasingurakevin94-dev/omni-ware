@@ -80,7 +80,7 @@ export function askOf(r: ReturnAt, d: ReturnDraft, photo: Blob | null, gateAt?: 
     return { idx: l.line.idx, name: l.line.name, unit: l.line.unit, qty, shown: `${qty} ${unitsOf(qty, l.line.unit)}`, condition };
   });
   const damaged = lines.some((l) => l.condition === 'damaged');
-  return { orderId: r.order.id, lines, reason: damaged ? 'Damaged' : 'Good', note: r.asked ? r.asked.note : '', photo, ...(gateAt != null ? { gateAt } : {}) };
+  return { orderId: r.order.id, lines, reason: damaged ? 'Damaged' : (r.asked && r.asked.reason) || 'Good', note: r.asked ? r.asked.note : '', photo, ...(gateAt != null ? { gateAt } : {}) };
 }
 
 /** Something came back damaged: the Manager sees it in a photo. Good goods go back on the shelf and need none (LINEUP St-35). */
