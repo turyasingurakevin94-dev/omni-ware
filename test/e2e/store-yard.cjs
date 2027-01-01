@@ -26,11 +26,7 @@ async function packLoadDeliver(open) {
   a.check(/the order asks 2 pc/.test(s) && /\b1 short/.test(s) && /Ruth decides · Grace is told/.test(s), 'pack: Short asks how many (2 asked, 1 short), Ruth decides, Grace is told', s.slice(0, 700));
   a.check(await a.p.getByLabel('How many are here').inputValue() === '1', 'pack: Short opens on 1 (one short), nothing to type');
   await a.tap('Pack short · 1 of 2 pc');
-  await a.wait('Sent to Ruth');
-  s = await a.text();
-  a.check(/1 SHORT/i.test(s) && /Grace told/.test(s) && /1 short · Ruth settles/.test(s), 'pack: Pack short says Sent to Ruth · Grace told, 1 short · Ruth settles', s.slice(0, 700));
-  // The finish waits its 10 s ("Every line done · finishing #0552"); its tap goes now.
-  await a.tap({ sel: 'button.pk-finishing' });
+  // Packed at once: the end screen says who settles the short, with its own Undo (the screen between is gone, LINEUP St-45).
   await a.wait('Picked for you');
   s = await a.text();
   a.check(/^Packed$/m.test(s) && /Bay 1 · picked for you/i.test(s), 'pack: Packed · Bay 1 · picked for you (PK06)', s.slice(0, 500));

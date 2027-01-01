@@ -10,7 +10,7 @@ import type { JSX } from 'preact';
 import { noPrice } from '../../../core/buyer/noprice.ts';
 import type { SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
-import { clock } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { counted, orderNo } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -55,7 +55,7 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
       <div class="ow-b-replies-row">
         <div class="ow-b-replies-top">
           <Box tone="warn" n="1" word="Waiting" />
-          <span class="ow-b-replies-who"><b>{name}</b><span class="mono">{`${p.waiting.word} · ${clock(p.waiting.at)}`}</span></span>
+          <span class="ow-b-replies-who"><b>{name}</b><span class="mono">{`${p.waiting.word} · ${hm(p.waiting.at)}`}</span></span>
         </div>
       </div>
     );
@@ -84,7 +84,7 @@ export function ReplyRow(p: ReplyRowProps): JSX.Element {
           <b>{name}</b>
           {p.error
             ? <span class="mono bad">{`Not saved · ${p.error}`}</span>
-            : none ? <span class="ow-b-noprice">No price yet</span> : <span class="mono">{`Asked · ${g.askedAt ? clock(g.askedAt) : '—'} · ${lines}`}</span>}
+            : none ? <span class="ow-b-noprice">No price yet</span> : <span class="mono">{`Asked · ${g.askedAt ? hm(g.askedAt) : '—'} · ${lines}`}</span>}
         </span>
         {!g.late && !p.error && sellers.slice(0, 2).map((m) => <Avatar key={m.id} initials={m.initials} tint={m.tint} size={26} />)}
       </div>

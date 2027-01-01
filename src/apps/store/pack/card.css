@@ -8,8 +8,6 @@
 .pk-line-e > span:first-child { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
 .pk-line-e > b { font-size: 16px; font-weight: 700; }
 .pk-came { font-size: 12px; font-weight: 600; color: var(--good); display: flex; align-items: center; gap: 5px; }
-.pk-stamp { position: absolute; right: 22px; top: 76px; transform: rotate(-8deg); padding: 6px 12px; border-radius: 10px; border: 2.5px dashed var(--warn); color: var(--warn-ink); font-size: 14px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.92); display: flex; align-items: center; gap: 6px; }
-.pk-stamp.warn { border-style: solid; font-size: 15px; letter-spacing: .08em; }
 .pk-line-f { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
 .pk-line-n { font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.2; }
 .pk-line-q { display: flex; align-items: baseline; gap: 4px; flex: none; }
@@ -41,27 +39,8 @@
 .pk-btn.navy { background: var(--navy); color: #FFFFFF; width: 100%; }
 .pk-btn.navy svg { color: var(--mint); }
 .pk-btn.grey { background: #E7E3DB; color: var(--ink-soft); width: 100%; }
-.pk-spin { width: 16px; height: 16px; flex: none; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); border-top-color: #FFFFFF; box-sizing: border-box; animation: owSpin .8s linear infinite; }
-.pk-spin.mint { border-color: rgba(255,255,255,.25); border-top-color: var(--mint); }
 
 .pk-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--tile); color: var(--ink-soft); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .pk-tag.info { background: var(--info-soft); color: var(--info); }
 
 /* The short sent (PK05). */
-.pk-sent-f { display: flex; align-items: baseline; justify-content: space-between; }
-.pk-sent-f > span:first-child { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-.pk-sent-f > span:last-child { display: flex; align-items: baseline; gap: 4px; font-size: 14px; font-weight: 700; color: var(--ink-soft); }
-.pk-sent-f .mono { font-size: 30px; font-weight: 600; line-height: 1; color: var(--ink); }
-.pk-line > .pk-stamp.warn { top: 76px; right: 22px; }
-.pk-steps { border-radius: 16px; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
-.pk-steps > div { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; }
-.pk-steps > div > span:last-child { display: flex; flex-direction: column; gap: 1px; }
-.pk-steps b { font-size: 14px; font-weight: 700; }
-.pk-steps > div > span:last-child > span { font-size: 12px; font-weight: 600; color: var(--ink-faint); }
-.pk-step-i { width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; }
-.pk-step-i.done { background: var(--good); color: #FFFFFF; }
-.pk-step-i.wait { background: var(--warn-soft); box-shadow: inset 0 0 0 2px var(--warn); color: var(--warn); }
-.pk-step-l { position: absolute; left: 15px; top: 40px; width: 2px; height: 14px; background: var(--line); }
-.pk-finishing { margin-top: auto; border: none; border-radius: 18px; background: var(--navy); color: #FFFFFF; padding: 12px 14px; display: flex; align-items: center; gap: 10px; font: inherit; text-align: left; min-height: 52px; }
-.pk-finishing > span:nth-child(2) { flex: 1; font-size: 14px; font-weight: 700; }
-.pk-finishing-t { width: 28px; height: 28px; border-radius: 999px; background: var(--mint); color: var(--navy); display: flex; align-items: center; justify-content: center; }

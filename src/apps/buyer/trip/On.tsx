@@ -13,7 +13,8 @@ import type { StopCount } from '../../../core/buyer/source.ts';
 import { handIn, readySum, shortWord } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks, Stop } from '../../../core/buyer/types.ts';
 import { counted, orderNo } from '../../../core/names.ts';
-import { clock, whenShort } from '../../../core/time.ts';
+import { whenShort } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { Dock } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -69,7 +70,7 @@ export function On(p: { b: BuyerBooks }): JSX.Element {
   return (
     <main class="ow-b-trip">
       {all
-        ? <NavyHero title="On the trip" at={2} text={`Back · ${clock(now.value)}`} onClose={() => nav.back()}
+        ? <NavyHero title="On the trip" at={2} text={`Back · ${hm(now.value)}`} onClose={() => nav.back()}
             pill={b.me && <Avatar initials={b.me.initials} tint="me" onNavy size={40} />}
             eyebrow={h.over ? `${en} owes you` : `Cash back to ${en}`} amount={h.over || h.back} pct={100} mint foot={`${done.length} of ${counted(stops.length, 'stop')} · ${fig(paid)} paid`} />
         : <NavyHero title="On the trip" at={2} text={`Out · ${t.cash.givenAt ? whenShort(t.cash.givenAt, now.value) : '—'}`} onClose={() => nav.back()}

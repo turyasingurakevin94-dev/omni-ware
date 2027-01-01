@@ -7,7 +7,7 @@
 import type { JSX } from 'preact';
 import { checkDiffers, handedInTrip, handIn } from '../../../core/buyer/rules.ts';
 import { counted, firstWord } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -39,7 +39,7 @@ export function Done(p: { params: Params }): JSX.Element {
         <header class="ow-b-trip-head">
           <button type="button" class="ow-b-trip-x" aria-label="Close" onClick={() => nav.home()}><Icon name="close" size={20} stroke={2} /></button>
           <div class="ow-b-trip-ht"><h1>Hand in</h1></div>
-          <span class="mono ow-b-hi-time">{clock(now.value)}</span>
+          <span class="mono ow-b-hi-time">{hm(now.value)}</span>
         </header>
         <div class="ow-b-trip-body">
           <Notice kind="offline"><b>Saved on this phone</b> · Sends when online</Notice>
@@ -65,7 +65,7 @@ export function Done(p: { params: Params }): JSX.Element {
         <span class="ow-b-hi-tick"><Icon name="check" size={30} stroke={2.6} /></span>
         <h1>Handed in</h1>
         {musa && !checked && <span class="ow-b-hi-who"><Avatar initials={musa.initials} tint={musa.tint} size={28} /><Icon name="bell" size={14} stroke={2} />{`${mn} counts it in`}</span>}
-        <span class="mono ow-b-hi-meta">{[clock(t.handedInAt ?? now.value), counted(liveStops(t).length, 'stop'), counted(came.length, 'order')].join(' · ')}</span>
+        <span class="mono ow-b-hi-meta">{[hm(t.handedInAt ?? now.value), counted(liveStops(t).length, 'stop'), counted(came.length, 'order')].join(' · ')}</span>
       </div>
       <div class="ow-b-trip-body">
         {checks.map((s) => <CheckCard key={s.supplierId} b={b} stop={s} now={now.value} onWhy={() => openYardNote(b, s, t.handedInAt)} />)}

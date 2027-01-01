@@ -12,14 +12,13 @@
  * The screen keeps where it is in `mode`; the books say the rest. An order with nothing to pack
  * here opens as its own look: waiting on goods (Waits), someone else's (Look), packed (Packed).
  */
-import { managerName } from '../shell/who.ts';
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { firstWord, orderNo } from '../../../core/names.ts';
 import { bayFor } from '../../../core/store/bays.ts';
 import { whoIs } from '../../../core/store/faces.ts';
 import { keptPack } from '../../../core/store/outbox.ts';
-import { currentLine, isAnswered, isLastOpen, progress, type LineMark, cameShort, lineBefore } from '../../../core/store/pack.ts';
+import { currentLine, isAnswered, isLastOpen, progress, cameShort, lineBefore } from '../../../core/store/pack.ts';
 import type { PickAnswer } from '../../../core/store/source.ts';
 import { isMine, isPickup, stageOf } from '../../../core/store/yard.ts';
 import type { YardBooks, YardLine } from '../../../core/store/types.ts';
@@ -31,7 +30,7 @@ import { act, books, hold, held, kept, me, notDone, now, undoHeld } from '../she
 import { PackHead } from './head.tsx';
 import { toSheet } from './parts.tsx';
 import { FullLine } from './FullLine.tsx';
-import { FinishView, SentView } from './LineCard.tsx';
+import { FinishView } from './LineCard.tsx';
 import { Look } from './Look.tsx';
 import { Packed, Unpacked } from './Packed.tsx';
 import { Unpack } from './Unpack.tsx';
@@ -42,7 +41,6 @@ import './card.css';
 type Mode =
   | { k: 'line' }
   | { k: 'short'; idx: number; n: number }
-  | { k: 'sent'; idx: number; n: number; at: number }
   | { k: 'done'; bay: number | null; args: [number, number | null] | null }
   | { k: 'unpacked'; bay: number | null };
 
@@ -56,13 +54,6 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   const [want, setWant] = useState<number | null>(p.line);
   /** The packed line the Back arrow went to; null: the line being packed. */
   const [look, setLook] = useState<number | null>(null);
-
-  // A short sent on the last line: its Undo runs 10 s, then the order finishes (PK05 → PK06).
-  useEffect(() => {
-    if (mode.k !== 'sent') return undefined;
-    const t = setTimeout(() => finish(), Math.max(0, mode.at + 10000 - Date.now()));
-    return () => clearTimeout(t);
-  }, [mode]);
 
   if (!b || !o) return <FullSheet onBack={() => nav.back()} backLabel={backTo.value} head={<div class="ow-shead" />} />;
   // From another order's bay tile (AD02): the order on its bay with the Unpack sheet, until the screen is left.
@@ -85,8 +76,6 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   const kp = keptPack(kept.value, order.id), keptIdx = kp.lines;
   const seen = look != null && (order.lines[look] && (isAnswered(order.lines[look]) || keptIdx.includes(look))) ? order.lines[look] : null;
   const cur = currentLine(order, mode.k === 'line' ? want : mode.idx, b, keptIdx);
-  const marks: Record<number, LineMark> = {};
-  keptIdx.forEach((i) => { marks[i] = 'now'; });
 
   /** The first Packed claims the order (W1); someone else first: back to To pack, refreshed. */
   async function claimed(): Promise<boolean> {
@@ -159,13 +148,13 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     );
   }
 
-  return seen && cur && mode.k !== 'sent' && !kp.finish ? renderSeen(seen) : renderLine();
+  return seen && cur && !kp.finish ? renderSeen(seen) : renderLine();
 
   function renderLine(): JSX.Element {
-    const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · ${managerName()} settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
-    const tone = mode.k === 'sent' ? 'amber' : keptIdx.length ? 'amber' : busy === 'failed' ? 'glass' : 'mint';
-    const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={cur} marks={marks} onClose={toSheet} />;
-    if (cur && mode.k !== 'sent') {
+    const sees = `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
+    const tone = keptIdx.length ? 'amber' : busy === 'failed' ? 'glass' : 'mint';
+    const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} onClose={toSheet} />;
+    if (cur) {
       const sh = mode.k === 'short' ? mode : null, clear = () => { setBusy(null); notDone.value = null; };
       const before = kp.finish ? null : lineBefore(books_, order, null, keptIdx);
       return (
@@ -174,16 +163,8 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
           onPacked={() => send({ idx: cur.idx, status: 'done', qty: cur.qty }, () => finish())}
           onShort={() => { clear(); setMode({ k: 'short', idx: cur.idx, n: cameShort(cur) ?? Math.max(0, cur.qty - 1) }); }}
           onN={(n) => { if (busy === 'failed') clear(); setMode({ k: 'short', idx: cur.idx, n }); }}
-          onSendShort={() => sh && send({ idx: cur.idx, status: 'short', qty: sh.n }, () => { shortSent(cur.idx, sh.n); })}
+          onSendShort={() => sh && send({ idx: cur.idx, status: 'short', qty: sh.n }, () => finish())}
           onClose={() => { if (sh) { clear(); setMode({ k: 'line' }); } else { clear(); toSheet(); } }} />
-      );
-    }
-    if (mode.k === 'sent') {
-      const l = order.lines[mode.idx];
-      return (
-        <FullSheet onBack={() => nav.back()} backLabel={backTo.value} head={head} pad="14px 16px 16px">
-          <SentView b={books_} o={order} l={l} n={mode.n} at={mode.at} taker={tName} onFinish={() => finish()} />
-        </FullSheet>
       );
     }
     return (
@@ -191,12 +172,6 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
         <FinishView b={books_} o={order} kept={kp.finish} taker={tName} onFinish={() => finish()} />
       </FullSheet>
     );
-  }
-
-  /** After a short on the last line: "Sent to Ruth · Grace told" with Undo (back to the count), then it finishes. */
-  function shortSent(idx: number, n: number): void {
-    setMode({ k: 'sent', idx, n, at: Date.now() });
-    toast.show(`Sent to ${managerName()} · ${tName} told`, { undo: () => setMode({ k: 'short', idx, n }) });
   }
 
   /** The order is packed onto its bay: held 10 s with Undo (W3, W3' for a pickup). */

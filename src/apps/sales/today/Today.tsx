@@ -150,9 +150,9 @@ export function Today(): JSX.Element {
             {(off || needN > 0) && <div class="td-needs">
               {off && kept_ > 0 && <NeedsRow kind="notsent" title="Not sent yet" sub="kept on this phone" count={kept_} on={() => { void flush(); }} />}
               {!off && kept_ > 0 && <NeedsRow kind="notsent" title={ns.title} sub={ns.sub} count={kept_} pill="Open" on={() => openNotSent(n)} />}
-              {nd.take.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(take)} · oldest ${counted(nd.take[0].age, 'day')}`} count={nd.take.length} on={() => nav.push('today/to-collect')} />}
-              {nd.gate.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(gateOwes)} · ${nd.gate.length === 1 ? firstWord((custOf(b, nd.gate[0].customerId) || { name: 'the customer' }).name) + ' ' : ''}at the gate`} count={nd.gate.length}
-                on={() => (nd.gate.length === 1 ? go('customers/pay', { customer: nd.gate[0].customerId || '', order: nd.gate[0].id }) : go('orders', { stage: 'road' }))} />}
+              {nd.take.length + nd.gate.length > 0 && <NeedsRow kind="take" title="Take payment" count={nd.take.length + nd.gate.length}
+                sub={`${short(take + gateOwes)} · ${nd.gate.length ? `${nd.gate.length === 1 ? firstWord((custOf(b, nd.gate[0].customerId) || { name: 'the customer' }).name) : nd.gate.length} at the gate` : `oldest ${counted(nd.take[0].age, 'day')}`}`}
+                on={() => (nd.gate.length === 1 && !nd.take.length ? go('customers/pay', { customer: nd.gate[0].customerId || '', order: nd.gate[0].id }) : nav.push('today/to-collect'))} />}
               {!off && tl.n > 0 && <NeedsRow kind="tell" title="Tell them" sub={tellSub} count={tl.n} on={() => openTellOf([...tl.tellPrice, ...tl.tellGone, ...tl.tellAsk][0])} />}
               {!off && nd.waiting.length > 0 && <NeedsRow kind="chats" title="Chats waiting" sub={`oldest ${howLong(nd.waiting[0].since, n)}${newChats ? ` · ${newChats} new` : ''}`} count={nd.waiting.length} on={() => nav.tab('chats')} />}
               {off && (

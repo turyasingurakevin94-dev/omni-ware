@@ -10,7 +10,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { tiles } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { counted, orderNo } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { SplitBar } from '../../../ui/Bar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -89,7 +89,7 @@ export function DoneCard(p: { b: BuyerBooks; d: Done; now: number }): JSX.Elemen
           {up
             ? <span class="ow-b-replies-box t-late"><span class="mono">{d.priceUp}</span><span>Price up</span></span>
             : <span class="ow-b-replies-box t-good"><span class="mono">{d.lines}</span><span>Found</span></span>}
-          <span class="ow-b-replies-who"><b>{d.supplier}</b><span class="mono">{`${up ? 'Price up' : 'Found'} · ${clock(d.at)} · ${fig(d.total)}`}</span></span>
+          <span class="ow-b-replies-who"><b>{d.supplier}</b><span class="mono">{`${up ? 'Price up' : 'Found'} · ${hm(d.at)} · ${fig(d.total)}`}</span></span>
         </div>
         <Sees b={b} ids={d.orderIds} sid={d.supplierId} />
       </div>
@@ -110,7 +110,7 @@ export function DoneCard(p: { b: BuyerBooks; d: Done; now: number }): JSX.Elemen
         <span class="ow-b-replies-tick"><Icon name="check" size={26} stroke={2.6} /></span>
         <span class="ow-b-replies-dwho">
           <span><b class="mono">{orderNo(o.id)}</b><span class="ow-b-replies-buying"><span />Buying</span></span>
-          <span class="mono">{`${o.client} · Found · ${clock(d.at)}`}</span>
+          <span class="mono">{`${o.client} · Found · ${hm(d.at)}`}</span>
         </span>
       </div>
       <div class="ow-b-replies-dbar">

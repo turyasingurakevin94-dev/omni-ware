@@ -9,7 +9,7 @@ import { useState } from 'preact/hooks';
 import { handIn } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { counted, firstWord } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Dock } from '../../../ui/Dock.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -44,7 +44,7 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
 
   return (
     <main class="ow-b-trip">
-      <NavyHero title="Hand in" at={3} text={`Back · ${clock(now.value)}`} onClose={() => nav.back()} closeOff={sending}
+      <NavyHero title="Hand in" at={3} text={`Back · ${hm(now.value)}`} onClose={() => nav.back()} closeOff={sending}
         pill={b.me && <Avatar initials={b.me.initials} tint="me" onNavy size={40} />}
         eyebrow={h.over ? `${firstWord(esther?.name || 'Accounts')} owes you` : `Cash back to ${firstWord(esther?.name || 'Accounts')}`} amount={h.over || h.back}
         pct={t.cash.amount ? Math.min(100, (h.paid / t.cash.amount) * 100) : 0} foot={`${fig(h.paid)} paid of ${fig(t.cash.amount)}`} />

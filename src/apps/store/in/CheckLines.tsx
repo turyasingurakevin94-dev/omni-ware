@@ -35,7 +35,7 @@ export function LineRow(p: { l: CheckLine; count?: number; sub?: string; who?: F
     ? <Mark kind="todo" label="Not counted yet" />
     : p.who
       ? <span class="in-line-r f"><Avatar {...p.who} size={24} /><Mark kind="ok" label={p.label || 'Checked in'} /></span>
-      : <span class="in-line-r"><span class="in-qty">{c}<span>{p.l.unit}</span></span><Mark kind={d ? 'diff' : 'ok'} label={d ? `Differs, ${managerName()} decides` : 'Counted'} /></span>;
+      : <span class="in-line-r"><span class="in-qty">{c}<span>{unitsOf(c, p.l.unit)}</span></span><Mark kind={d ? 'diff' : 'ok'} label={d ? `Differs, ${managerName()} decides` : 'Counted'} /></span>;
   return (
     <button type="button" class="in-line" aria-label={c == null ? `${p.l.name.split(' · ')[0]}, not counted yet` : undefined} onClick={p.on}>
       <ItemArt name={p.l.name} size={40} />

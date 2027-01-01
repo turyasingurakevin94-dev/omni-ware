@@ -68,7 +68,9 @@ export type NodeKind = 'home' | 'homeNow' | 'todo' | 'now' | 'done' | 'held';
 export interface RouteNode { kind: NodeKind; n?: number; label: string }
 
 /** The route: the shop, then each stop's market, the line green up to the stops done. */
-export function RouteStrip(p: { nodes: RouteNode[]; donePct?: number }): JSX.Element {
+export function RouteStrip(p: { nodes: RouteNode[]; donePct?: number }): JSX.Element | null {
+  // One stop is no route.
+  if (p.nodes.length < 3) return null;
   return (
     <div class="ow-b-trip-route" role="list" aria-label="The route">
       <div class="ow-b-trip-rail" aria-hidden="true" />
