@@ -14,6 +14,7 @@ import { isHeld, openPromise } from './money.ts';
 import { lineShopPrice, shopPriceOf } from './price.ts';
 import type { LimitPick, WriteName } from './source.ts';
 import type { Ask, AskKind, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
+import { handOf } from '../stuck.ts';
 import { behind, debtors, onPace, onTheMove, pace, stuck } from './watch.ts';
 import { ANSWER, askWord, doWord, inStage } from './words.ts';
 
@@ -197,6 +198,8 @@ export interface WatchTile {
   sub: string;
 }
 
+const STAGE_HAND: Partial<Record<Stage, string[]>> = { draft: ['buyer'], awaiting_goods: ['buyer'], preparing: ['store'], pending_delivery: ['driver'] };
+
 export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'customers'>, now: Ms): WatchTile[] {
   const out: WatchTile[] = [];
   const who = (id: string | null | undefined) => (id ? b.team.find((p) => p.id === id) || null : null);
@@ -204,7 +207,9 @@ export function watchTiles(b: Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'c
   const s = stuck(b, now)[0];
   // Someone a nudge can reach: the holder, or the salesperson when the holder has no phone in the app.
   const reach = (id: string | null | undefined) => { const p = who(id); return p && p.userId ? p : null; };
-  const sp = s ? reach(s.o.holderId) || reach(s.o.sellerId) || who(s.o.holderId || s.o.sellerId) : null;
+  // Nobody has picked it up: it is the job of whoever does that stage, not the salesperson's, who cannot move it (LINEUP Ma-30).
+  const hand = s ? handOf(s.o.holderId, STAGE_HAND[s.o.stage] || [], b.team) : null;
+  const sp = s ? reach(hand && hand.id) || reach(s.o.sellerId) || who(s.o.holderId || s.o.sellerId) : null;
   if (s && sp) out.push({ key: 'stuck', staff: sp, order: s.o.id, sub: `${inStage(s.over)} over its limit · ${first(sp.name)}`, what: `${orderNo(s.o.id)} ${s.o.customerName}`, label: `Nudge ${first(sp.name)}: ${orderNo(s.o.id)} ${s.o.customerName}, ${inStage(s.over)} over` });
   const w = behind(b.team, now)[0];
   if (w && w.ahead < 0) out.push({ key: 'behind', staff: w.p, order: null, sub: `${short(Math.abs(w.ahead), 2)} under the pace`, what: `${first(w.p.name)} behind`, label: `Nudge ${first(w.p.name)}: behind pace by ${money(Math.abs(w.ahead))}` });

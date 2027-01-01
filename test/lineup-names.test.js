@@ -308,6 +308,15 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
   t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
 }
 
+/* Ma-30: an order nobody has picked up is the job of whoever does its stage, in the Manager's Watch as in the Owner's app */
+{
+  const { handOf } = require(path.join(ROOT, 'src/core/stuck.ts')), { watchTiles } = require(path.join(ROOT, 'src/core/manager/today.ts'));
+  const team = [{ id: 'G', userId: 'g', role: 'sales', name: 'Grace', off: false }, { id: 'J', userId: 'j', role: 'store', name: 'Joy', off: true }, { id: 'M', userId: 'm', role: 'store', name: 'Musa', off: false }];
+  t.check(handOf(null, ['store'], team).id === 'M' && handOf('j', ['store'], team).id === 'J' && handOf(null, ['buyer'], team) === null, 'the one named, else the one at work in that role');
+  const o = { id: 642, stage: 'preparing', stageAt: 0, holderId: null, sellerId: 'G', customerName: 'Kato' };
+  t.check(watchTiles({ orders: [o], shop: { stageLimits: {}, holdDays: 21 }, team, customers: [] }, 864e5)[0].staff.id === 'M', 'the packer is nudged about an order to pack, not the salesperson');
+}
+
 /* X-8: a job the owner switched off is told by its refusal, and no other refusal is taken for one */
 {
   const src = fs.readFileSync(path.join(ROOT, 'src/core/datasource.ts'), 'utf8'), re = new RegExp(/&& \/(\(\^.*?)\/\.test\(message\)/.exec(src)[1]);

@@ -8,7 +8,7 @@ import type { AccountsOrder } from '../../accounts/types.ts';
 import { quoteOf } from '../../manager/supabase/lines.ts';
 import { billedTotal } from '../../money.ts';
 import { firstWord, initials, looksHandle, personName, stageOf, tintFor } from '../../names.ts';
-import { SUGGESTED_LIMITS, limitsOf } from '../../stuck.ts';
+import { SUGGESTED_LIMITS, limitsOf, handOf } from '../../stuck.ts';
 import type { Row } from '../../supabase/client.ts';
 import { itemsOf, priceBookOf, roleName } from '../../supabase/rows.ts';
 import { goalRow, soldSince } from '../../supabase/sold.ts';
@@ -47,10 +47,8 @@ export function peopleOf(raw: OwnerRaw): Person[] {
 /** The role whose job a stage is, when nobody is named on the order. */
 const STAGE_ROLE: Partial<Record<Stage, PersonRole[]>> = { checking: ['buyer'], buying: ['buyer'], packing: ['store', 'worker'], road: ['delivery'] };
 export function holderOf(stage: Stage, named: string | null, people: Person[]): string | null {
-  const p = named ? people.find((x) => x.id === named || x.userId === named) : null;
-  if (p) return p.id;
-  const roles = STAGE_ROLE[stage] || [], first = people.filter((x) => roles.includes(x.role));
-  return (first.find((x) => !x.off) || first[0] || { id: null }).id;
+  const p = handOf(named, STAGE_ROLE[stage] || [], people);
+  return p ? p.id : null;
 }
 
 export function numbersOf(raw: OwnerRaw, people: Person[]): Numbers {

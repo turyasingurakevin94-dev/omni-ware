@@ -10,6 +10,7 @@ import { money, short } from '../../../core/money.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, greeting, monthName } from '../../../core/time.ts';
 import { heroGoal, stageTiles, watchTiles } from '../../../core/manager/today.ts';
+import { stuck } from '../../../core/manager/watch.ts';
 import type { ManagerBooks, Stage } from '../../../core/manager/types.ts';
 import { hm, STAGE } from '../../../core/manager/words.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -72,14 +73,15 @@ function Tiles(p: { b: ManagerBooks }): JSX.Element {
 }
 
 function Watch(p: { b: ManagerBooks; at: number }): JSX.Element | null {
-  const tiles = watchTiles(p.b, p.at);
+  const tiles = watchTiles(p.b, p.at), late = stuck(p.b, p.at).length;
   if (!tiles.length) return null;
   return (
     <>
       <div class="mg-today-sec">
         <Icon name="eye" size={18} stroke={2} />
         <span class="t">Watch</span>
-        <b>{tiles.length}</b>
+        {/* How many are stuck, not how many rows are here: five were, and "1" stood there (LINEUP Ma-29). */}
+        {late > 1 && <button type="button" class="mg-today-late" onClick={() => nav.push('orders/stuck', {})}>{`${late} stuck ›`}</button>}
       </div>
       <div class="mg-today-needs">
         {tiles.map((t) => (
