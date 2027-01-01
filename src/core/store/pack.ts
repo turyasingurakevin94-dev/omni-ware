@@ -8,6 +8,7 @@
  *   progress(o)          "1 of 2" packed (dropped lines left out)
  *   byAisle(b, ls)       lines in the order the shelf is walked: aisle A first, no aisle last
  *   currentLine(o, want, b, kept)  the line on screen: the one asked for if it is open, else the first open one by aisle
+ *   lineBefore(b, o, at, kept)  the packed line before this one, for the Back arrow; null on the first
  *   lineMark(o, l, now)  done · short · now · open · dropped, for the strip under the head
  *   isLastOpen(o, idx)   answering it finishes the order (the pack is held 10 s with Undo)
  *   shortNow(o, l)       short until Ruth settles it
@@ -84,6 +85,16 @@ export function currentLine(o: YardOrder, want: number | null | undefined, b: Pi
   const open = byAisle(b, packLines(o).filter((l) => !isAnswered(l)));
   if (want != null) { const w = open.find((l) => l.idx === want); if (w) return w; }
   return open.find((l) => !kept.includes(l.idx)) || open[0] || null;
+}
+
+/**
+ * The Back arrow (Kevin, 1 Jan 2027): the line answered before this one, by aisle. `at`: the packed line being looked
+ * at; null: the line being packed, so the last one answered. `kept`: answered on this phone and not sent yet.
+ */
+export function lineBefore(b: Pick<YardBooks, 'items' | 'aisles'>, o: YardOrder, at: number | null, kept: number[] = []): YardLine | null {
+  const ls = byAisle(b, packLines(o).filter((l) => isAnswered(l) || kept.includes(l.idx)));
+  const i = at == null ? ls.length : ls.findIndex((l) => l.idx === at);
+  return i > 0 ? ls[i - 1] : null;
 }
 
 export type LineMark = 'done' | 'short' | 'now' | 'open' | 'dropped';
