@@ -157,6 +157,9 @@ async function checkinTo(ph) {
   ph.check(/#0549 Ggaba Stores\s*4 boxes · 1 tin/.test(s), 'check-in: #0549 reads 4 boxes · 1 tin', s.slice(0, 600));
   await ph.tap('18 pcs');
   s = await ph.text();
+  ph.check(!/differ · why\?/.test(s) && !/\b20 pcs\b/.test(s) && /That is all · 18 pcs/.test(s), 'check-in: a stack count is not judged, and Denis\'s figure not shown, until the counter says That is all (LINEUP St-12)', s.slice(0, 900));
+  await ph.tap('That is all · 18 pcs');
+  s = await ph.text();
   ph.check(/2 pcs differ · why\?/.test(s) && /Ruth decides the difference/.test(s), 'check-in: 18 of 20 asks why on that line only: 2 pcs differ · why? (IN03)', s.slice(0, 900));
   ph.check(await ph.p.locator('button.in-chip').count() === 4, 'check-in: four why chips, on the one line', await ph.p.locator('button.in-chip').count());
   ph.check(/Say why first/.test(s) && await ph.p.locator('.ow-knob').count() === 0, 'check-in: the slide waits: Say why first', s.slice(-300));
