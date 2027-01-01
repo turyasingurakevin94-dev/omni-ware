@@ -1,10 +1,8 @@
 /*
- * local part · a shelf card in an aisle (SL12): the picture that tells one
- * from another on the shelf (a nail drawn to its length, "4 in"; else the
- * aisle's icon), the name, the price a unit, the shelf, and the + in the
- * unit chosen (kg | ctn), or, for an item sold by its pack too, the agent
- * app's Pcs | Bundle (SL43: the bundle first, priced as 10 pcs); once in the
- * order, a green outline, "In order" and its count on a navy stepper. To move into src/ui with the Sell boards.
+ * local part · a shelf card in an aisle, as the Agent app's (agent.html findTileHTML; Kevin, 1 Jan 2027): its photo,
+ * else the nail at its length or the aisle's icon, with what the shelf has; the name; the price a unit; then the unit
+ * on the left and the round + on the right, the same place on every card. An item sold by its pack too is Pcs | Bundle
+ * (SL43: the bundle first, priced as 10 pcs). In the order: a dark outline, "In order" and its count on a navy stepper.
  */
 import { unitsOf } from '../../../core/names.ts';
 import type { JSX } from 'preact';
@@ -31,7 +29,7 @@ function Nail(p: { inches: number; ink: string }): JSX.Element {
 
 const big = (u: string) => /^(ctn|box|carton|bag)$/.test(u) ? 1 : 0;
 
-export function ShelfCard(p: { card: Card; kind: string; line: Line | null; usual?: { qty: number; who: string }; onAdd: (it: Item, n: number, by: 'unit' | 'pack') => void; onQty: (lineId: number, n: number) => void }): JSX.Element {
+export function ShelfCard(p: { card: Card; line: Line | null; usual?: { qty: number; who: string }; onAdd: (it: Item, n: number, by: 'unit' | 'pack') => void; onQty: (lineId: number, n: number) => void }): JSX.Element {
   const cd = p.card, units = cd.items.slice().sort((x, y) => big(x.unit) - big(y.unit) || x.unit.localeCompare(y.unit));
   const [pick, setPick] = useState(cd.items[0].id);
   const it = p.line ? cd.items.find((i) => i.id === p.line?.itemId) || cd.items[0] : cd.items.find((i) => i.id === pick) || cd.items[0];
@@ -42,42 +40,35 @@ export function ShelfCard(p: { card: Card; kind: string; line: Line | null; usua
   const packs = units.length === 1 && sellsByPack(it), [by, setBy] = useState<'unit' | 'pack'>(p.usual ? 'unit' : 'pack');
   const inPacks = packs && by === 'pack', word = inPacks ? it.packUnit : it.unit, n = p.usual && !inPacks ? p.usual.qty : 1;
   const ln = p.line, per = ln ? perShown(ln) : 1, sh = ln ? shown(ln) : null;
+  const one = units.length === 1 && !packs, price = it.price == null ? null : inPacks ? it.price * it.packQty : it.price;
+  // What the + adds: a customer's usual count says itself ("+24"), one is a plain +.
+  const addLabel = `Add ${n} ${inPacks ? word : unitsOf(n, it.unit)} of ${cd.name}${p.usual && !inPacks ? `, ${p.usual.who} usual` : ''}`;
   return (
-    <div class={'sl-card2' + (p.line ? ' in' : '')}>
-      <div class="sl-card2-pic" style={{ background: `linear-gradient(145deg, ${a.soft} 0%, #FFFFFF 150%)` }}>
-        {nail ? <><Nail inches={Number(inches)} ink={a.ink} /><span class="mono" style={{ color: a.ink }}>{`${inches} in`}</span></> : <Duo i={a.i} size={30} color={a.ink} />}
+    <div class={'sl-card2' + (ln ? ' in' : '')}>
+      <div class="sl-card2-pic" style={{ background: `linear-gradient(150deg, ${a.soft} 0%, #FFFFFF 170%)` }}>
+        {it.image ? <img src={it.image} alt="" loading="lazy" /> : nail ? <><Nail inches={Number(inches)} ink={a.ink} /><span class="mono" style={{ color: a.ink }}>{`${inches} in`}</span></> : <Duo i={a.i} size={40} color={a.ink} />}
+        {ln && <span class="sl-card2-in"><Icon name="check" size={12} stroke={2.4} />In order</span>}
+        {shelf > 0 ? <span class="sl-card2-s"><b class="mono">{fig(shelf)}</b> left</span>
+          : it.orderIn ? <span class="sl-card2-s order">Order in</span> : <span class="sl-card2-s bad">Out</span>}
       </div>
-      {p.line && <span class="sl-card2-in"><Icon name="check" size={11} stroke={3.2} />In order</span>}
       <div class="sl-card2-b">
-        <span class="sl-card2-n">{cd.name}</span>
-        {p.usual && <span class="sl-card2-usual"><Icon name="return" size={12} stroke={2.4} />usually <b class="mono">{p.usual.qty}</b>{` ${it.unit}`}</span>}
-        {it.price == null ? <span class="sl-card2-o coming">{PRICE_COMING}</span> : <span class="sl-card2-p"><span class="mono">{fig(inPacks ? it.price * it.packQty : it.price)}</span><span>{`/${word}`}</span></span>}
-        {shelf > 0 ? <span class="sl-card2-s"><b class="mono">{fig(shelf)}</b> on shelf</span>
-          : it.orderIn ? <span class="sl-card2-o">Order in</span> : <span class="sl-card2-o bad">Out</span>}
-        {p.line ? (
+        <span class="sl-card2-n" title={cd.name}>{cd.name}</span>
+        {price == null ? <span class="sl-card2-o coming">{PRICE_COMING}</span> : <span class="sl-card2-p"><span class="mono">{fig(price)}</span><span>{`/${word}`}</span></span>}
+        {ln ? (
           <div class="sl-card2-step">
-            <button type="button" aria-label="Fewer" onClick={() => p.onQty((p.line as Line).lineId, Math.max(per, (p.line as Line).qty - per))}><Icon name="minus" size={16} stroke={2.4} /></button>
-            <span class="mono">{`${sh ? sh.n : p.line.qty} `}<span class="ow-word">{sh ? sh.unit : p.line.unit}</span></span>
-            <button type="button" aria-label="More" onClick={() => p.onQty((p.line as Line).lineId, (p.line as Line).qty + per)}><Icon name="plus" size={16} stroke={2.4} /></button>
-          </div>
-        ) : packs ? (
-          <div class="sl-card2-r col">
-            <div role="radiogroup" aria-label={`Sell ${cd.name} by`} class="sl-card2-u">
-              {(['unit', 'pack'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={by === k} class={by === k ? 'on' : ''} onClick={() => setBy(k)}>{capWord(k === 'pack' ? it.packUnit : it.unit)}</button>)}
-            </div>
-            <button type="button" class="sl-card2-add wide" aria-label={`Add ${n} ${word} of ${cd.name}${p.usual && !inPacks ? `, ${p.usual.who} usual` : ''}`} onClick={() => p.onAdd(it, n, by)}><Icon name="plus" size={14} stroke={2.6} /><span class="mono">{n}</span><span class="ow-word">{capWord(word)}</span></button>
+            <button type="button" aria-label="Fewer" onClick={() => p.onQty(ln.lineId, Math.max(per, ln.qty - per))}><Icon name="minus" size={16} stroke={2.4} /></button>
+            <span class="mono">{sh ? sh.n : ln.qty}<span class="ow-word">{sh ? sh.unit : ln.unit}</span></span>
+            <button type="button" aria-label="More" data-more={cd.name} onClick={() => p.onQty(ln.lineId, ln.qty + per)}><Icon name="plus" size={16} stroke={2.4} /></button>
           </div>
         ) : (
           <div class="sl-card2-r">
-            {units.length > 1 && (
-              <div role="radiogroup" aria-label="Sold by" class="sl-card2-u">
-                {units.map((u) => <button key={u.id} type="button" role="radio" aria-checked={u.id === it.id} class={u.id === it.id ? 'on' : ''} onClick={() => setPick(u.id)}>{u.unit}</button>)}
+            {one ? <span class="sl-card2-per">{`per ${it.unit}`}</span> : (
+              <div role="radiogroup" aria-label={`Sell ${cd.name} by`} class="sl-card2-u">
+                {packs ? (['unit', 'pack'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={by === k} class={by === k ? 'on' : ''} onClick={() => setBy(k)}>{capWord(k === 'pack' ? it.packUnit : it.unit)}</button>)
+                  : units.map((u) => <button key={u.id} type="button" role="radio" aria-checked={u.id === it.id} class={u.id === it.id ? 'on' : ''} onClick={() => setPick(u.id)}>{u.unit}</button>)}
               </div>
             )}
-            {/* One unit: no choice to make, so the + takes the width and says what it adds (SL33). */}
-            {units.length > 1
-              ? <button type="button" class="sl-card2-add" aria-label={p.usual ? `Add ${p.usual.qty} ${unitsOf(p.usual.qty, it.unit)}, ${p.usual.who} usual` : 'Add'} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={16} stroke={2.6} /></button>
-              : <button type="button" class="sl-card2-add wide" aria-label={`Add ${p.usual ? p.usual.qty : 1} ${unitsOf(p.usual ? p.usual.qty : 1, it.unit)}${p.usual ? `, ${p.usual.who} usual` : ''}`} onClick={() => p.onAdd(it, p.usual ? p.usual.qty : 1, 'unit')}><Icon name="plus" size={14} stroke={2.6} /><span class="mono">{p.usual ? p.usual.qty : 1}</span><span class="ow-word">{it.unit}</span></button>}
+            <button type="button" class="sl-card2-add" data-more={cd.name} aria-label={addLabel} onClick={() => p.onAdd(it, n, packs ? by : 'unit')}><Icon name="plus" size={18} stroke={2.4} />{n > 1 && <span class="mono">{n}</span>}</button>
           </div>
         )}
       </div>
