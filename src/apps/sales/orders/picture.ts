@@ -4,7 +4,7 @@
  * the shop's letterhead, ORDER #0552, each line with its state (not found struck, a new price with
  * the old one struck, a price coming), then what is to pay. Never an invoice: Sales cannot raise one.
  */
-import { lineTotal, orderTotal } from '../../../core/money.ts';
+import { extraRows, lineTotal, orderTotal } from '../../../core/money.ts';
 import { STAGE_WORD, orderNo, unitsOf } from '../../../core/names.ts';
 import { dayLabel } from '../../../core/time.ts';
 import type { Books, Order } from '../../../core/types.ts';
@@ -16,7 +16,7 @@ const SANS = 'Figtree, system-ui, sans-serif', MONO = '"IBM Plex Mono", ui-monos
 const INK = '#1C2233', MUTE = '#5F6980', RED = '#C93A30', f = (n: number) => Math.round(n).toLocaleString('en-US');
 
 export function orderPicture(b: Books, o: Order, now: number): Promise<Blob> {
-  const rows = o.lines.filter((l) => l.qty > 0), w = 640, rowH = 46, top = 132, h = top + rows.length * rowH + 150;
+  const rows = o.lines.filter((l) => l.qty > 0), w = 640, extra = extraRows(o), rowH = 46, top = 132, h = top + (rows.length + extra.length) * rowH + 150;
   const cv = document.createElement('canvas');
   cv.width = w * 2; cv.height = h * 2;
   const c = cv.getContext('2d') as CanvasRenderingContext2D;
@@ -48,7 +48,13 @@ export function orderPicture(b: Books, o: Order, now: number): Promise<Blob> {
       text(f(lineTotal(l)), w - 32, base, `600 14px ${MONO}`, INK, 'right');
       if (was != null) { const aw = c.measureText(f(lineTotal(l))).width; text(f(was), w - 44 - aw, base, `500 12px ${MONO}`, '#8A93A3', 'right'); }
     }
-    if (i < rows.length - 1) line(y + rowH - 8, '#E2DED6', 1, [4, 3]);
+    if (i < rows.length + extra.length - 1) line(y + rowH - 8, '#E2DED6', 1, [4, 3]);
+    y += rowH;
+  });
+  // A delivery fee, a discount: the picture adds up to what is to pay.
+  extra.forEach((r, i) => {
+    text(r.label, 120, y + 18, `700 14px ${SANS}`, INK); text(f(r.amount), w - 32, y + 18, `600 14px ${MONO}`, INK, 'right');
+    if (i < extra.length - 1) line(y + rowH - 8, '#E2DED6', 1, [4, 3]);
     y += rowH;
   });
   y += 4; line(y, INK, 1.5); y += 32;
