@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { lineTotal, orderTotal } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
-import { depositCovers } from '../../../core/owing.ts';
+import { depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { isGenericName, orderNo, phoneText } from '../../../core/names.ts';
 import type { Books, Order } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -53,11 +53,12 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   const coming = o.lines.some((l) => l.price == null), costly = o.lines.some((l) => l.price == null && !l.cost), under = o.lines.some((l) => l.price != null && lineWaits(l));
   const buy = o.lines.filter((l) => l.from !== 'shelf');
   const m = manager(b), d = buyer(b), st = store(b);
+  const later: Step = { icon: 'cash', title: 'On credit', sub: `${who ? `${who} pays` : 'They pay'} later · the goods can go` };
   if (o.stage === 'packing') {
     return [
       { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
       { icon: 'orders', title: 'Packing', sub: `now · ${st.first} packs it`, now: true },
-      ...(o.paid >= orderTotal(o) ? [] : depositCovers(b, o) ? [{ icon: 'cash' as IconName, title: 'Deposit covers it', sub: 'nothing to take' }]
+      ...(o.paid >= orderTotal(o) ? [] : onCredit(b, o) ? [later] : depositCovers(b, o) ? [{ icon: 'cash' as IconName, title: 'Deposit covers it', sub: 'nothing to take' }]
         : [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment`, pay: true }]),
     ];
   }
@@ -68,6 +69,7 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
   const out: Step[] = [{ icon: 'checking', title: 'Checking', sub: `now · ${why}`, now: true }];
   if (buy.length) out.push({ icon: 'cart', title: 'Buying', sub: `${d.first} buys ${buy.length <= 2 ? buy.map(bought).join(' and ') : `${buy.length} items`}${none.length && asked.length ? ` · finds a supplier for ${none.length === 1 ? bought(none[0]) : `${none.length} items`}` : ''}` });
   out.push({ icon: 'orders', title: 'Packing', sub: `${st.first} packs it` });
+  if (onCredit(b, o)) out.push(later);
   return out;
 }
 
@@ -109,7 +111,7 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
   const o = (b && b.orders.find((x) => x.id === id)) || (lastPlaced.value && lastPlaced.value.id === id ? lastPlaced.value : null);
   const [pct, setPct] = useState(0), here = !!(b && o);
   // An order with money still to take keeps the screen: "Take payment" is the seller's next move and must not be taken away (LINEUP A1-12).
-  const stay = !!b && !!o && o.stage === 'packing' && o.paid < orderTotal(o) && !depositCovers(b, o);
+  const stay = !!b && !!o && o.stage === 'packing' && o.paid < orderTotal(o) && !leavesUnpaid(b, o);
   useEffect(() => {
     // The bar runs once the order is on screen: it never takes the phone home before "Placed" was seen.
     if (!here || stay) return undefined;
@@ -155,7 +157,7 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
           <span aria-hidden="true" class="ow-moment-sq">
             {items.slice().reverse().slice(0, 3).map((l, i) => { const a = (itemOf(b, l.itemId, l.variantIdx) || { aisle: '' }).aisle; return i ? <span key={i} class="ow-moment-sq-r"><ItemSquare aisle={a} size={32} radius={10} icon={20} /></span> : <ItemSquare key={i} aisle={a} size={32} radius={10} icon={20} />; })}
           </span>
-          <span class="ow-moment-items-t"><span>{`${n} items · ${mode}`}</span>{unpaid && <span>Not paid yet</span>}</span>
+          <span class="ow-moment-items-t"><span>{`${n} items · ${mode}`}</span>{unpaid && <span>{onCredit(b, o) ? 'On credit' : 'Not paid yet'}</span>}</span>
           <span class="mono ow-moment-items-a">{fig(orderFig(o.lines, orderTotal(o)))}</span>
         </div>
       )}
