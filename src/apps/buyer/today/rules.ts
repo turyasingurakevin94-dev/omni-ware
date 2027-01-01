@@ -13,7 +13,7 @@
  */
 import { clock } from '../../../core/time.ts';
 import type { Member, Ms } from '../../../core/types.ts';
-import { askGroups, lineRefs, replyRows, tiles, toExplain } from '../../../core/buyer/rules.ts';
+import { askGroups, lineRefs, planStops, replyRows, tiles, toExplain } from '../../../core/buyer/rules.ts';
 import type { BOrder, BuyerBooks } from '../../../core/buyer/types.ts';
 
 export function hm(ms: Ms): string {
@@ -77,7 +77,8 @@ export function tripRunning(b: BuyerBooks): boolean {
  */
 export function tripReady(b: BuyerBooks, now: Ms): boolean {
   const t = tiles(b, now);
-  return t.found > 0 && t.toask === 0 && !tripRunning(b);
+  // Found, but its order still in Checking: no stop to make yet, so no trip to offer (LINEUP Bu-32).
+  return t.found > 0 && t.toask === 0 && !tripRunning(b) && planStops(b).length > 0;
 }
 
 /** Nothing waits on Denis: nothing to ask, no late reply, nothing found to buy, no trip running. */

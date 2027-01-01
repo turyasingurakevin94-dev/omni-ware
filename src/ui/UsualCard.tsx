@@ -1,7 +1,7 @@
 /*
  * P29 · The usual card: a regular customer's usual, on the order
  * (LANGUAGE.md §3 P29; as built: SL03). The header (the again mark, "Kato's
- * usual" over a bar with one segment per item, how many are in, "Add all");
+ * usual", "Add all 3"; the tiles say what is in);
  * then up to four tiles: in (white, a green outline and tick) or to add
  * (the navy tile, a mint +). All in: one green bar. A usual of one item is
  * one navy row (UsualOne).
@@ -39,7 +39,6 @@ export function UsualCard(p: { title: string; items: UsualItem[]; onAll?: () => 
         <span aria-hidden="true" class="ow-usual-mark"><Duo i={phAgain} size={18} color="#1C2233" /></span>
         <span class="ow-usual-ht">
           <span>{p.title}</span>
-          <span aria-hidden="true" class="ow-usual-seg">{p.items.map((i, k) => <span key={k} class={i.in ? 'in' : undefined} />)}</span>
         </span>
         <span class="ow-usual-r">
           {p.onAll && (
