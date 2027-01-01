@@ -98,7 +98,7 @@ async function sell(open) {
   await w.tap({ sel: 'a.ow-plus' });
   await w.type('Kato', 'Customer name, phone or place');
   await w.tap('New order for Kato');
-  await w.tap('Browse the aisles');
+  await w.tap({ sel: '.sl-tile.all' });
   await w.tap({ text: 'Doors & locks' });
   const card = w.p.locator('.sl-card2:has-text("Zawaina")');
   let ct = (await card.innerText()).replace(/\s+/g, ' ');

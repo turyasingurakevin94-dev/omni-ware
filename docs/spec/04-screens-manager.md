@@ -122,7 +122,7 @@ Drawn on Today p2 and on every Decide board. The parts, top to bottom:
 | NEXT | A dashed row naming the next decision ("NEXT · Brian · Return asked · #0547 · 3 h") | Today p2 |
 | Dock (navy) | "{who} see(s) {the answer word}" with the bell when a push goes · the total and the gain where money moves · **one primary answer** · one secondary in outline. A reversible answer is a white pill (a tap, Undo 10 s); an irreversible one is the red-knob slide (§3.3) | BRIEF "Dock rule" |
 
-After an answer: a navy strip "{answer} · {#order} · {who} see it" with **Undo 10** counting down; at 0 the write goes; the next card slides in by itself (Today p3). The last answer opens `decide/done`: "All decided · 0 waiting", the eight answers coloured by asker, **Today's answers** (what the Manager decided and what the app did by itself: "08:30 Billed itself · #0546 · 24 h after delivery"), and **Back to Today**, the same end button on every flow (Today p4).
+After an answer: a navy strip "{answer} · {#order} · {who} see it" with **Undo 10** counting down; at 0 the write goes; the next card slides in by itself (Today p3). The last answer opens `decide/done`: "All decided · 7 answers today · last 16:02" and, one row a decision (`core/manager/answers.ts`; board `Decided`, Kevin 1 Jan 2027), **Today's answers** (what the Manager decided and what the app did by itself: "08:30 Billed itself · #0546 · 24 h after delivery"), and **Back to Today**, the same end button on every flow (Today p4).
 
 ### 3.3 Tap or slide
 
