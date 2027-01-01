@@ -18,6 +18,7 @@ import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
+import { print80 } from '../shell/print80.ts';
 import { act, books, chats, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { byRole, custOf, faceOf, faceOfMember, member, nameOf, orderOf, shortName } from './data.ts';
@@ -117,6 +118,8 @@ function PaperBody(p: { b: Books; o: Order }): JSX.Element {
     if (!cs) { (document.querySelector('.or-pp-phone input') as HTMLInputElement | null)?.focus(); return; }
     try { const r = await cs.select(['tel']); if (r[0] && r[0].tel && r[0].tel[0]) setPhone(phoneText(r[0].tel[0])); } catch (_e) { /* none picked */ }
   };
+  const print = () => { void print80(paper, b.settings).catch(() => toast.show('Not printed', { kind: 'error', retry: print })); };
+  const printer = <button type="button" class="or-pp-print" onClick={print}><Icon name="print" size={20} stroke={1.9} />Print</button>;
   const face = faceOf(b, o), ruth = byRole(b, 'manager');
   return (
     <FullSheet onBack={nav.back} backLabel="Back to the order" ground="#FFFFFF" pad="16px" gap={12} shadow
@@ -145,13 +148,13 @@ function PaperBody(p: { b: Books; o: Order }): JSX.Element {
         </div>
       )}
       {chat && win && !win.open ? (
-        <div class="or-pp-two">
+        <div class="or-pp-two three">{printer}
           <button type="button" class="or-pp-share" onClick={() => void share()}><Icon name="share" size={18} stroke={1.9} />Share</button>
           <button type="button" class="or-pp-save" onClick={() => { void picture().then(save); }}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Save image</button>
         </div>
       ) : (
-        <button type="button" class="or-pp-wa" disabled={busy || (!chat && phone9(phone).length !== 9)} onClick={() => void (chat ? send() : typed())}>
-          <Duo i={phWhatsapp} size={20} color="#FFFFFF" />{busy ? 'Sending…' : 'Send on WhatsApp'}</button>
+        <div class="or-pp-go">{printer}<button type="button" class="or-pp-wa" disabled={busy || (!chat && phone9(phone).length !== 9)} onClick={() => void (chat ? send() : typed())}>
+          <Duo i={phWhatsapp} size={20} color="#FFFFFF" />{busy ? 'Sending…' : 'Send on WhatsApp'}</button></div>
       )}
     </FullSheet>
   );

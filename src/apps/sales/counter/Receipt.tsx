@@ -6,14 +6,15 @@ import { mixSaid } from '../../../core/units.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
-import { Slip, SlipHead } from '../../../ui/Slip.tsx';
+import { Slip, SlipHead, type SlipProps } from '../../../ui/Slip.tsx';
 import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { PRICE_COMING, fig, isPriced } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
-import { lineTotal, orderTotal } from '../../../core/money.ts';
+import { extraRows, lineTotal, orderTotal } from '../../../core/money.ts';
 import { orderNo, phone9, phoneText, unitsOf } from '../../../core/names.ts';
 import { clock, dayOf } from '../../../core/time.ts';
 import { nav } from '../shell/nav.ts';
+import { print80 } from '../shell/print80.ts';
 import { act, books } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { saleOf } from './Sold.tsx';
@@ -52,16 +53,21 @@ export function Receipt(p: ScreenProps): JSX.Element {
     if (!c) { (document.querySelector('.kc-phone input') as HTMLInputElement | null)?.focus(); return; }
     try { const r = await c.select(['tel']); if (r[0] && r[0].tel && r[0].tel[0]) setPhone(phoneText(r[0].tel[0])); } catch (_e) { /* none picked */ }
   };
+  const paper: SlipProps = {
+    shop: b.shop.name, word: 'Counter sale', no: orderNo(id), day: longDay(at), at: clock(at), forName: name,
+    lines: o.lines.map((l) => ({ key: l.lineId, qty: fig(l.qty), unit: l.unit, name: l.name, note: mixSaid(l) || undefined, rate: isPriced(l.price) ? fig(l.price) : '…', amount: isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING })),
+    extras: extraRows(o).map((r): [string, string] => [r.label, fig(r.amount)]),
+    total: fig(total), rows: s.method === 'cash' && s.given > 0 ? [['Cash given', fig(s.given)], ['Change', fig(change)]] : s.method !== 'cash' && s.ref ? [['Transaction ID', s.ref]] : [],
+    pill: { text: `Paid · ${METHOD[s.method]}`, tone: 'good', tick: true }, foot: seller ? `Sold by ${seller.name}` : undefined,
+  };
+  const print = () => { void print80(paper, b.settings).catch(() => toast.show('Not printed', { kind: 'error', retry: print })); };
   return (
     <FullSheet shadow onBack={() => nav.back()} backLabel={null} ground="#FFFFFF" pad="16px" gap={12}
       head={(
         <SlipHead eyebrow={`Counter sale · ${orderNo(id)}`} title="Receipt" onClose={() => nav.back()} />
       )}>
       <div class="kc-paperbox">
-        <Slip shop={b.shop.name} word="Counter sale" no={orderNo(id)} day={longDay(at)} at={clock(at)} forName={name}
-          lines={o.lines.map((l) => ({ key: l.lineId, qty: fig(l.qty), unit: l.unit, name: l.name, note: mixSaid(l) || undefined, rate: isPriced(l.price) ? fig(l.price) : '…', amount: isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING }))}
-          total={fig(total)} rows={s.method === 'cash' && s.given > 0 ? [['Cash given', fig(s.given)], ['Change', fig(change)]] : s.method !== 'cash' && s.ref ? [['Transaction ID', s.ref]] : []}
-          pill={{ text: `Paid · ${METHOD[s.method]}`, tone: 'good', tick: true }} foot={seller ? `Sold by ${seller.name}` : undefined} />
+        <Slip {...paper} />
       </div>
       <div class="kc-phone-r">
         <label class="kc-phone">
@@ -71,7 +77,8 @@ export function Receipt(p: ScreenProps): JSX.Element {
         <button type="button" class="kc-contacts" onClick={() => void contacts()}><Icon name="person" size={18} stroke={1.9} />Contacts</button>
       </div>
       <button type="button" class="kc-wa" onClick={() => void send()}><Duo i={phWhatsapp} size={20} color="#FFFFFF" />Send on WhatsApp</button>
-      <div class="kc-two">
+      <div class="kc-two three">
+        <button type="button" onClick={print}><Icon name="print" size={18} stroke={1.9} />Print</button>
         <button type="button" onClick={() => void share()}><Icon name="share" size={18} stroke={1.9} />Share</button>
         <button type="button" onClick={() => saveImage(text, id)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Save image</button>
       </div>

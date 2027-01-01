@@ -1,0 +1,19 @@
+/* The 80 mm receipt (print80.ts), value for value from index.html .receipt. Off the screen; alone on the paper. */
+#ow-paper { position: absolute; left: -9999px; top: 0; width: 80mm; }
+.p80 { width: 72mm; box-sizing: border-box; padding: 2mm 2mm 0; background: #FFF; color: #000; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; font-weight: 500; line-height: 1.45; text-align: left; }
+.p80-shop { text-align: center; font-size: 15px; font-weight: 700; }
+.p80-mid { text-align: center; font-size: 10.5px; margin-top: 2px; }
+.p80-rule { border-top: 1px solid #000; margin: 7px 0 5px; }
+.p80-dash { border-top: 1px dashed #000; margin: 5px 0; }
+.p80-row, .p80-sum, .p80-total { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+.p80-row > span:last-child, .p80-sum > span:last-child, .p80-total > span:last-child { white-space: nowrap; }
+.p80 .b { font-weight: 700; }
+.p80-name { font-weight: 700; margin-top: 4px; }
+.p80-note { font-size: 10.5px; }
+.p80-sum { padding-left: 9px; }
+.p80-total { font-size: 16px; font-weight: 700; margin-top: 3px; }
+@media print {
+  html.ow-printing, html.ow-printing body { height: auto !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #FFF !important; }
+  html.ow-printing body > *:not(#ow-paper) { display: none !important; }
+  html.ow-printing #ow-paper { position: static; }
+}

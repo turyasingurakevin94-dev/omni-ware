@@ -94,7 +94,7 @@ const m184 = read('supabase/migrations/0184_manager_pushes.sql');
   t.check(/implementation "androidx\.security:security-crypto:\$androidxSecurityCryptoVersion"/.test(g) && /androidxSecurityCryptoVersion = '/.test(v), 'gradle: androidx.security:security-crypto');
   t.check(/implementation "com\.google\.firebase:firebase-messaging:\$firebaseMessagingVersion"/.test(g) && /firebaseMessagingVersion = '23\.3\.1'/.test(v),
     'gradle: firebase-messaging for RemoteMessage, at the version the push plugin builds with');
-  t.check(/versionCode 3\b/.test(g), 'versionCode 3: the build that draws the buttons');
+  t.check(Number((/versionCode (\d+)/.exec(g) || [])[1]) >= 3, 'versionCode 3 or later: the builds that draw the buttons');
   const wf = read('.github/workflows/build-manager-app.yml');
   t.check(/- 'apps\/manager\/\*\*'/.test(wf) && /\.\/gradlew assembleDebug/.test(wf), 'the APK workflow builds every change under apps/manager (N-8)');
 }
