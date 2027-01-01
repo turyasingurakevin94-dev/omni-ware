@@ -59,6 +59,7 @@ const HOLD = 30;
     eq([R.priceGo(p, 17500, 1), R.priceGo(p, 17500, 0).words, R.priceGo(p, 17500, 2).ok], [{ words: 'Type how many', ok: false }, 'Type how many', true], 'cheaper from two up, never from 1');
     const ls = await of('list'), row = ls.prices.find((x) => x.item.name === 'Flashing 2.4 m'), up = ahead(ls, { kind: 'price', priceId: row.priceId, price: 19000 }, 0), w = R.waitingPrice(up, row);
     eq([R.waitingPrice(ls, row), w.price, R.priceGo(row, 19000, null, w).words, R.priceGo(row, 20000, null, w).ok, R.priceGo(row, 17500, 20, w).ok], [null, 19000, 'Nothing changed', true, true], 'a price already with Moses is not sent twice');
+    eq([R.balanceOf('Telagon Holdings'), R.balanceOf('James Hardware')], ['Telagon’s Balance', 'James’ Balance'], 'what the shop has to pay them, in Kevin’s words');
     eq([R.offerGo('', 0, null, '').words, R.offerGo('', 1, null, '').words, R.offerGo('Flashing 3 m', 0, null, '').words, R.offerGo('Flashing 3 m', 1, 'Price for 1 what?', '').words, R.offerGo('Flashing 3 m', 1, null, '21,000 a pc').words, R.itemGo({ price: null, out: false }).words, R.itemGo({ price: 28000, out: false }).words], ['Name and price', 'What is it?', 'Type the price', 'Price for 1 what?', 'Offer · 21,000 a pc', 'Price or Out?', 'New price · 28,000'], 'an offer, an item');
     const l = await of('list'), rows = R.priceList(l);
     eq([R.priceCounts(l), rows[0].item.name, rows[1].item.name, rows[2].item.name], [{ all: 32, have: 31, out: 1 }, 'Valley gutter 2.4 m', 'Gutter 4 in', 'Flashing 2.4 m'], 'saved, then Out, then the oldest');

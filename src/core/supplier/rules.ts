@@ -29,6 +29,8 @@ export function ageWord(day: string, today: string): string {
 
 /** "Mukasa Hardware" → "Mukasa": who owes them, in one word. */
 export const shopShort = (name: string): string => name.trim().split(/\s+/)[0] || 'The shop';
+/** What the shop still has to pay them (Kevin, 1 Jan 2027: not "Telagon owes you"): "Telagon’s Balance". */
+export const balanceOf = (shop: string): string => { const n = shopShort(shop); return `${n}${/s$/i.test(n) ? '’' : '’s'} Balance`; };
 
 /** Their own number, as every screen shows it: "+256 7•• ••• •18". One already hidden stays as it is. */
 export function maskPhone(p: string): string {

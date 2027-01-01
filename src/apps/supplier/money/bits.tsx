@@ -10,7 +10,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { money, signed } from '../../../core/money.ts';
-import { dueIn, shopShort, shortDay } from '../../../core/supplier/rules.ts';
+import { dueIn, balanceOf, shortDay } from '../../../core/supplier/rules.ts';
 import type { Bill, How, Payment, Question, Who } from '../../../core/supplier/types.ts';
 import { dayLabel } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
@@ -25,7 +25,7 @@ import { askedAt, billWhat, changed, dayCells, ledgerOf } from './rules.ts';
 import './money.css';
 
 export const HOW: Record<How, MarkName> = { Cash: 'cash', Mobile: 'mobile', Bank: 'bank' };
-export const owesYou = (): string => `${shopShort(day.value ? day.value.shop.name : '')} owes you`;
+export const owesYou = (): string => balanceOf(day.value ? day.value.shop.name : '');
 export const today = (): string => (day.value ? day.value.today : '');
 export const isOpen = (q?: Question): q is Question => !!q && !q.answer;
 
