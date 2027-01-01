@@ -214,3 +214,4 @@
 .mg-orders-nophone { flex: none; font-size: 12px; font-weight: 600; color: #5F6980; }
 /* a stage with nothing in it */
 .mg-orders-nostage { min-height: 56px; border: 1.5px dashed #C9C4BA; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #5F6980; font-size: 14px; font-weight: 600; }
+.mg-orders-ohead .nm.go { display: flex; align-items: center; gap: 2px; min-height: 44px; margin: -10px 0; padding: 0; border: none; background: none; color: inherit; font-family: inherit; text-align: left; max-width: 100%; cursor: pointer; } .mg-orders-ohead .nm.go > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .mg-orders-ohead .nm.go svg { flex: none; }

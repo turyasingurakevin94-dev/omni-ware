@@ -10,14 +10,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { isDataError } from '../../../core/datasource.ts';
-import { initials, phone9 } from '../../../core/names.ts';
+import { phone9 } from '../../../core/names.ts';
 import { dayOf } from '../../../core/time.ts';
 import type { Customer, CustomerKind } from '../../../core/types.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books, chats, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
-import { role } from './Customer.tsx';
-import { first } from './cust-head.tsx';
 import { nine, short, spaced, theirChat } from './data.ts';
 import { ListScreen } from './List.tsx';
 import { NewForm, type Dup } from './new-form.tsx';
@@ -96,7 +94,6 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
       phoneWarn={warn}
       onPhoneBlur={() => setPhoneOut(true)} onPhoneFocus={() => setPhoneOut(false)}
       place={place} onPlace={setPlace} kind={k} onKind={(x) => { setKind(x); setPicked(true); }}
-      ruth={b ? first(role(b, 'manager').name) : 'the Manager'} face={initials(name || '?')}
       chat={dup ? null : chat ? { at: chat.lastInAt || 0, phone: chat.phone, name: chat.profileName, filled: !!fromChat || (phone === nine(chat.phone) && name === chat.profileName), on: () => {
         if (!fromChat && !(phone === nine(chat.phone) && name === chat.profileName)) { setName(chat.profileName); setPhone(nine(chat.phone)); setTimeout(() => phoneEl.current && phoneEl.current.focus(), 0); return; }
         leave(); nav.replace('chats/chat', { id: chat.id });

@@ -2,14 +2,6 @@
 .cu-nf { background: #FFFFFF; }
 .cu-nf-b { padding: 12px 16px 20px; gap: 12px; }
 .cu-nf input::placeholder { font-family: var(--font); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--ink-faint); }
-.cu-nf-who { display: flex; align-items: center; gap: 16px; padding: 4px 4px 2px; }
-.cu-nf-face { width: 64px; height: 64px; flex: none; border-radius: 999px; background: var(--t4-bg); color: var(--t4-fg); font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5.5px #C9C4BA; }
-.cu-nf-face.done { box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 6px #0F6B43; }
-.cu-nf-ticks { display: flex; flex-direction: column; gap: 6px; }
-.cu-nf-ticks > span { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
-.cu-nf-ticks > span > span { width: 18px; height: 18px; box-sizing: border-box; border-radius: 999px; border: 2px dashed var(--dash); display: flex; align-items: center; justify-content: center; }
-.cu-nf-ticks > span.ok { color: var(--good); }
-.cu-nf-ticks > span.ok > span { border: none; background: var(--good); color: #FFFFFF; }
 .cu-nf-chat { width: 100%; border: none; text-align: left; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 14px; background: var(--ground); color: var(--ink); font-family: inherit; flex: none; }
 .cu-nf-chat > span:first-child { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--good-soft); color: var(--good); display: flex; align-items: center; justify-content: center; }
 .cu-nf-chat > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
@@ -31,7 +23,6 @@
 .cu-nf-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #FFFFFF; box-shadow: var(--sh-line); }
 .cu-nf-kinds button { height: 48px; border: none; border-radius: 10px; background: transparent; color: var(--ink-soft); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; }
 .cu-nf-kinds button.on { background: var(--navy); color: #FFFFFF; }
-.cu-nf-lock { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .cu-nf-acts { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
 .cu-nf-ghost, .cu-nf-go { height: 56px; border: none; border-radius: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; }
 .cu-nf-ghost { background: #FFFFFF; box-shadow: var(--sh-line); color: var(--ink); font-size: 15px; }
