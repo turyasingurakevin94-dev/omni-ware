@@ -22,6 +22,7 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { jobOff } from '../core/datasource.ts';
 import { Icon } from './icons.tsx';
 import { Keep, cx } from './util.tsx';
 import './toast.css';
@@ -194,6 +195,9 @@ export interface ToastHostProps {
   /** True for a toast that is not drawn (it would repeat what the screen says). */
   hide?: (t: { text: string; kind: Kind }) => boolean;
 }
+
+/** A job the owner switched off says so, over whatever the screen itself says (it only knows "Not saved"). */
+jobOff.tell = () => { setTimeout(() => toast.show('Off for you', { kind: 'error', sub: 'Ask the owner to switch it on' }), 80); };
 
 export function ToastHost(p: ToastHostProps): JSX.Element | null {
   const t = current.value;
