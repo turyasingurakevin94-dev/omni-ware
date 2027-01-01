@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { aisleItems, timesSold } from '../../../core/aisles.ts';
 import type { Books, Item } from '../../../core/types.ts';
-import { counted, plural } from '../../../core/names.ts';
+import { counted } from '../../../core/names.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
 import { AisleIcon, Duo, Icon, phAgain, phFlame, phSearch, phSparkle } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
