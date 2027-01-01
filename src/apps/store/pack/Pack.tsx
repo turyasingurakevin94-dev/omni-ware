@@ -6,6 +6,7 @@
  * No signal: the line is kept on this phone and so is the finish, behind it ("Back online to finish"):
  * the outbox sends both in order when the signal is back, and the order is packed. Every line answered
  * and the order not finished (a finish undone, refused or lost): Finish is the screen's one action.
+ * The Back arrow goes to the line packed before, one at a time; Change answers it again, Carry on returns.
  * Someone else took it first: back to To pack, "Someone else just did this · Refreshed".
  *
  * The screen keeps where it is in `mode`; the books say the rest. An order with nothing to pack
@@ -18,10 +19,10 @@ import { firstWord, orderNo } from '../../../core/names.ts';
 import { bayFor } from '../../../core/store/bays.ts';
 import { whoIs } from '../../../core/store/faces.ts';
 import { keptPack } from '../../../core/store/outbox.ts';
-import { currentLine, isLastOpen, progress, type LineMark, cameShort } from '../../../core/store/pack.ts';
+import { currentLine, isAnswered, isLastOpen, progress, type LineMark, cameShort, lineBefore } from '../../../core/store/pack.ts';
 import type { PickAnswer } from '../../../core/store/source.ts';
 import { isMine, isPickup, stageOf } from '../../../core/store/yard.ts';
-import type { YardBooks } from '../../../core/store/types.ts';
+import type { YardBooks, YardLine } from '../../../core/store/types.ts';
 import { clock, howLong } from '../../../core/time.ts';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -53,6 +54,8 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   const [busy, setBusy] = useState<Busy>(null);
   const [retry, setRetry] = useState<(() => void) | null>(null);
   const [want, setWant] = useState<number | null>(p.line);
+  /** The packed line the Back arrow went to; null: the line being packed. */
+  const [look, setLook] = useState<number | null>(null);
 
   // A short sent on the last line: its Undo runs 10 s, then the order finishes (PK05 → PK06).
   useEffect(() => {
@@ -80,6 +83,7 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
   const since = order.workerAcceptedAt != null && isMine(order, me.value) ? `since ${clock(order.workerAcceptedAt)}` : `waiting ${howLong(order.stageEnteredAt ?? order.createdAt ?? now.value, now.value)}`;
   const taker = whoIs(b, order.takenBy), tName = taker ? firstWord(taker.name) : 'Sales';
   const kp = keptPack(kept.value, order.id), keptIdx = kp.lines;
+  const seen = look != null && (order.lines[look] && (isAnswered(order.lines[look]) || keptIdx.includes(look))) ? order.lines[look] : null;
   const cur = currentLine(order, mode.k === 'line' ? want : mode.idx, b, keptIdx);
   const marks: Record<number, LineMark> = {};
   keptIdx.forEach((i) => { marks[i] = 'now'; });
@@ -124,7 +128,38 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     }
   }
 
-  return renderLine();
+  /** A packed line answered again (the Back arrow's Change): the line says it, nothing finishes and nothing moves on. */
+  async function again(a: PickAnswer): Promise<void> {
+    setBusy('sending');
+    setRetry(() => () => { notDone.value = null; void again(a); });
+    try {
+      const r = await act('pick', order.id, [a], order.pickCursor);
+      if (!r.kept) notDone.value = null;
+      setBusy(null);
+      setMode({ k: 'line' });
+    } catch (_e) {
+      const n = notDone.value;
+      setBusy(n && n.tone === 'failed' ? 'failed' : null);
+    }
+  }
+
+  /** Looking back at a packed line: what was said of it, Change, and Carry on to the line being packed. */
+  function renderSeen(l: YardLine): JSX.Element {
+    const said = kp.said[l.idx] || { status: String(l.pickStatus), qty: l.pickedQty ?? 0 }, got = said.status === 'done' ? l.qty : said.qty;
+    const sh = mode.k === 'short' ? mode : null, clear = () => { setBusy(null); notDone.value = null; }, close = () => { clear(); setMode({ k: 'line' }); };
+    const before = lineBefore(books_, order, l.idx, keptIdx);
+    // The same count again is not a change: nothing is sent.
+    const say = (status: 'done' | 'short', qty: number) => { if (qty === got) close(); else void again({ idx: l.idx, status, qty }); };
+    return (
+      <FullLine b={books_} o={order} l={l} keptIdx={keptIdx} busy={busy} kept={false} short={sh ? sh.n : null} retry={retry}
+        was={{ got, change: !order.pickSettle }} onBack={before && (() => { clear(); setLook(before.idx); })} onCarry={() => { clear(); setLook(null); }}
+        onPacked={() => say('done', l.qty)} onShort={() => { clear(); setMode({ k: 'short', idx: l.idx, n: got }); }}
+        onN={(n) => { if (busy === 'failed') clear(); setMode({ k: 'short', idx: l.idx, n }); }}
+        onSendShort={() => sh && say('short', sh.n)} onClose={() => { if (sh) close(); else { clear(); toSheet(); } }} />
+    );
+  }
+
+  return seen && cur && mode.k !== 'sent' && !kp.finish ? renderSeen(seen) : renderLine();
 
   function renderLine(): JSX.Element {
     const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · ${managerName()} settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
@@ -132,8 +167,10 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={cur} marks={marks} onClose={toSheet} />;
     if (cur && mode.k !== 'sent') {
       const sh = mode.k === 'short' ? mode : null, clear = () => { setBusy(null); notDone.value = null; };
+      const before = kp.finish ? null : lineBefore(books_, order, null, keptIdx);
       return (
         <FullLine b={books_} o={order} l={cur} keptIdx={keptIdx} busy={busy} kept={keptIdx.includes(cur.idx)} short={sh ? sh.n : null} retry={retry}
+          was={null} onBack={before && (() => { clear(); setLook(before.idx); })} onCarry={() => undefined}
           onPacked={() => send({ idx: cur.idx, status: 'done', qty: cur.qty }, () => finish())}
           onShort={() => { clear(); setMode({ k: 'short', idx: cur.idx, n: cameShort(cur) ?? Math.max(0, cur.qty - 1) }); }}
           onN={(n) => { if (busy === 'failed') clear(); setMode({ k: 'short', idx: cur.idx, n }); }}
