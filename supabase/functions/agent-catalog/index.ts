@@ -296,9 +296,16 @@ function pricedLine(book: any, product: any, rows: any[], best: any, qty: number
   }
   const need = shelfQtyOf(rows, qty, best.unit);
   const free = book.have.get(sk) - book.spoken.get(sk);
-  if (!(need != null && need > 0 && free >= need)) return { priced: supplier(), fromShelf: false, need, lot: null };
+  if (!(need != null && need > 0)) return { priced: supplier(), fromShelf: false, need, lot: null };
   const lot = book.lot.get(sk) ?? null;
   const shelfCost = lot != null ? Math.round(lot * need / qty * 100) / 100 : 0;
+  if (!(free >= need)) {
+    // Bought in, but an item we hold has one price, whoever carries it in: the shop's shelf price,
+    // as Sales shows it (src/core/supabase/rows.ts itemsOf), and never below what this line costs to buy.
+    const bought = supplier();
+    const held = bought && book.have.get(sk) > 0 ? shelfFloorPrice(product, best, qty, shelfCost, discountWholesalePct, discountRetailPct, dflt) : null;
+    return { priced: held ? { ...held, cost: bought.cost, floorPrice: Math.max(held.floorPrice, bought.cost) } : bought, fromShelf: false, need, lot: null };
+  }
   return { priced: shelfFloorPrice(product, best, qty, shelfCost, discountWholesalePct, discountRetailPct, dflt) || supplier(), fromShelf: true, need, lot, free };
 }
 

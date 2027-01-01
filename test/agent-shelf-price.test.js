@@ -60,7 +60,9 @@ for (const [who, rel] of Object.entries(FILES)) {
   r = at(book(10), 2, 150, 150);
   t.check(r.priced.floorPrice === 45000, `${who}: never below cost, whatever share is on file`);
   r = at(book(1), 2);
-  t.check(!r.fromShelf && r.priced.floorPrice === 45000, `${who}: the shelf cannot cover it all: bought in, at the supplier's price`);
+  t.check(!r.fromShelf && r.priced.floorPrice === 47700 && r.priced.cost === 45000, `${who}: the shelf cannot cover it all: bought in, at the shop's price for an item it holds (got ${r.priced.floorPrice})`);
+  r = f.pricedLine(book(1, [], 40000), hose, [row], row, 2, 0, 0, shop);
+  t.check(!r.fromShelf && r.priced.floorPrice === 45000, `${who}: and never below what that line costs to buy (old stock at 40,000, the supplier now 45,000)`);
   r = at(book(3, [{ id: 9, items: [{ productId: 'P1', variantIdx: 0, qty: 2, unit: 'Roll', supplierId: '__stock__' }] }]), 2);
   t.check(!r.fromShelf, `${who}: stock another open order already has is not taken twice`);
   r = at(book(3, [{ id: 9, items: [{ productId: 'P1', variantIdx: 0, qty: 2, unit: 'Roll', supplierId: 'S1' }] }]), 2);
@@ -82,8 +84,8 @@ for (const [who, rel] of Object.entries(FILES)) {
 
   if (f.buildFloorPriceLadder) {
     const l = f.buildFloorPriceLadder(hose, row, 0, 0, shop, book(5), [row]);
-    t.check(l.length === 2 && l[0].minQty === 1 && l[0].unitPrice === 47700 && l[1].minQty === 6 && l[1].unitPrice === 45000,
-      `${who}: the price ladder turns where the shelf runs out (got ${JSON.stringify(l)})`);
+    t.check(l.length === 2 && l[0].minQty === 1 && l[0].unitPrice === 47700 && l[1].minQty === 6 && l[1].unitPrice === 47700,
+      `${who}: the price ladder has a rung where the shelf runs out, at the same shop's price (got ${JSON.stringify(l)})`);
     const l0 = f.buildFloorPriceLadder(hose, row, 0, 0, shop);
     t.check(l0.length === 1 && l0[0].unitPrice === 45000, `${who}: with no shelf the ladder is the supplier's, as before`);
   }
