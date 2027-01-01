@@ -29,7 +29,8 @@ import { backTo, nav } from '../shell/nav.ts';
 import { act, books, hold, held, kept, me, notDone, now, undoHeld } from '../shell/store.ts';
 import { PackHead } from './head.tsx';
 import { toSheet } from './parts.tsx';
-import { LineView, ShortView, SentView } from './LineCard.tsx';
+import { FullLine } from './FullLine.tsx';
+import { FinishView, SentView } from './LineCard.tsx';
 import { Look } from './Look.tsx';
 import { Packed, Unpacked } from './Packed.tsx';
 import { Unpack } from './Unpack.tsx';
@@ -130,13 +131,15 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     const sees = mode.k === 'sent' ? `${tName} sees: ${pr.short || 1} short · ${managerName()} settles` : `${tName} sees: Packing · ${pr.done} of ${pr.of}`;
     const tone = mode.k === 'sent' ? 'amber' : keptIdx.length ? 'amber' : busy === 'failed' ? 'glass' : 'mint';
     const head = <PackHead b={books_} o={order} since={since} sees={sees} tone={tone} now={lineNow} marks={marks} onClose={toSheet} />;
-    if (mode.k === 'short' && cur) {
+    if (cur && mode.k !== 'sent') {
+      const sh = mode.k === 'short' ? mode : null, clear = () => { setBusy(null); notDone.value = null; };
       return (
-        <FullSheet onBack={() => setMode({ k: 'line' })} backLabel="Back to the line" head={head} pad="14px 16px 16px">
-          <ShortView b={books_} o={order} l={cur} n={mode.n} busy={busy} onN={(n) => setMode({ k: 'short', idx: cur.idx, n })}
-            onSend={() => send({ idx: cur.idx, status: 'short', qty: mode.n }, () => { shortSent(cur.idx, mode.n); })}
-            retry={retry} onClose={() => { setBusy(null); notDone.value = null; }} />
-        </FullSheet>
+        <FullLine b={books_} o={order} l={cur} keptIdx={keptIdx} busy={busy} kept={keptIdx.includes(cur.idx)} short={sh ? sh.n : null} retry={retry}
+          onPacked={() => send({ idx: cur.idx, status: 'done', qty: cur.qty }, () => finish())}
+          onShort={() => { clear(); setMode({ k: 'short', idx: cur.idx, n: cameShort(cur) ?? Math.max(0, cur.qty - 1) }); }}
+          onN={(n) => { if (busy === 'failed') clear(); setMode({ k: 'short', idx: cur.idx, n }); }}
+          onSendShort={() => sh && send({ idx: cur.idx, status: 'short', qty: sh.n }, () => { shortSent(cur.idx, sh.n); })}
+          onClose={() => { if (sh) { clear(); setMode({ k: 'line' }); } else { clear(); toSheet(); } }} />
       );
     }
     if (mode.k === 'sent') {
@@ -149,10 +152,7 @@ export function Pack(p: { id: number; line: number | null; unpack?: boolean }): 
     }
     return (
       <FullSheet onBack={() => nav.back()} backLabel={backTo.value} head={head} pad="14px 16px 16px">
-        <LineView b={books_} o={order} l={cur} busy={busy} kept={cur ? keptIdx.includes(cur.idx) : kp.finish} taker={tName} onFinish={() => finish()}
-          onPacked={() => cur && send({ idx: cur.idx, status: 'done', qty: cur.qty }, () => finish())}
-          onShort={() => cur && setMode({ k: 'short', idx: cur.idx, n: cameShort(cur) ?? Math.max(0, cur.qty - 1) })}
-          retry={retry} onClose={() => { setBusy(null); notDone.value = null; }} />
+        <FinishView b={books_} o={order} kept={kp.finish} taker={tName} onFinish={() => finish()} />
       </FullSheet>
     );
   }

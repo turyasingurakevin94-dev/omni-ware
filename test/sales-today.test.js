@@ -67,6 +67,12 @@ const by = (ws, id) => ws.find((w) => w.c.id === id);
     t.check(m.chat === wait.id, 'a chat move carries its chat (Reply opens that conversation)');
   } else t.check(false, 'a waiting chat with a draft makes a chat move');
 
+  // A job is on Today once: what Next move names is not counted again in Needs you (Kevin, 1 Jan 2027).
+  const left = D.tellsLeft(n, mv), named = mv.filter((m) => m.kind === 'ask' || m.kind === 'price').length;
+  t.check(left.n === n.tellPrice.length + n.tellGone.length + n.tellAsk.length - named && D.tellsLeft(n, []).n === left.n + named, 'Needs you leaves out every tell Next move names, and keeps the rest');
+  const two2 = { tellPrice: [], tellGone: [], tellAsk: [{ id: 'A' }, { id: 'B' }] };
+  t.check(D.tellsLeft(two2, [{ kind: 'ask', ask: { id: 'A' } }, { kind: 'ask', ask: { id: 'B' } }]).n === 0 && D.tellsLeft(two2, [{ kind: 'ask', ask: { id: 'A' } }]).tellAsk[0].id === 'B', 'both named: no row; the second of one customer still waits');
+
   /* ---- placed today (FACTS §5) ---- */
   const placed = D.placedToday(b, now);
   t.check(placed.length === 8 && sum(placed, M.orderTotal) === 2440500, `placed today: 8 · 2,440,500 (got ${placed.length} · ${sum(placed, M.orderTotal)})`);

@@ -16,7 +16,7 @@ import { drafts } from '../shell/store.ts';
 import { askValue, due, moves, usualValue, type Move } from './data.ts';
 import { resumeOrder } from '../shell/nav.ts';
 import { go, tel } from './go.ts';
-import { openTell } from './Tell.tsx';
+import { openTellOf } from './Tell.tsx';
 import { howLong } from '../../../core/time.ts';
 
 /** "60 sheets", "6 tins": a count in the item's own word. */
@@ -84,7 +84,7 @@ function MoveRow(p: { b: Books; m: Move; now: Ms }): JSX.Element {
   if (m.kind === 'price') {
     return <ActRow lead={<IconTile icon="tag" tone="info" size={42} />} title={`${firstWord(m.c.name)} · a new price`}
       sub={`${orderNo(m.order.id)} · ${m.order.toldTotal ? money(m.order.toldTotal) : 'Price coming'} → ${money(orderTotal(m.order))}`}
-      act={{ icon: 'chevron-right', label: `Tell ${who} the new price`, on: () => openTell(0) }} />;
+      act={{ icon: 'chevron-right', label: `Tell ${who} the new price`, on: () => openTellOf(m.order) }} />;
   }
   return <ActRow lead={<RingAvatar face={{ initials: m.c.initials, tint: m.c.tint }} tone="late" fill={1} />} title={m.c.name} sub={`${counted(m.d.late, 'day')} late`} chip={chip}
     act={{ icon: 'chevron-right', label: `Order ${who}'s usual`, on: () => go('sell/order', { customer: m.c.id, from: 'usual' }) }} />;

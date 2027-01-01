@@ -17,7 +17,7 @@ import { GroupCard } from '../../../ui/ActRow.tsx';
 import { Checklist } from '../../../ui/Empty.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { phWhatsapp, STAGE_ICON } from '../../../ui/icons.tsx';
-import { PageHead, StageBar } from '../../../ui/PageHead.tsx';
+import { PageHead } from '../../../ui/PageHead.tsx';
 import { ActionPill, ChipRow, FilterChip } from '../../../ui/Pill.tsx';
 import { GroupHead } from '../../../ui/SectionHead.tsx';
 import { CustOrderRow, OrderRow, STAGE_DOT, ShowMore } from '../../../ui/StageGroup.tsx';
@@ -55,7 +55,6 @@ export function OrdersList(p: ScreenProps): JSX.Element {
   const head = (
     <PageHead title="Orders" count={total}
       actions={[{ icon: 'sort', label: oldest ? 'Sort: newest first' : 'Sort: oldest first', on: () => setOldest(!oldest) }]}>
-      {total ? <StageBar counts={counts} /> : <EmptyBar />}
       <FindField value={q} onInput={setQ} />
     </PageHead>
   );
@@ -111,16 +110,6 @@ function Row(p: { b: Books; o: Order; t: number; leave: Leave }): JSX.Element {
     : st.act === 'tell' ? { word: 'Tell', duo: phWhatsapp, tone: 'good' as const, label: `Tell ${name} what was found`, on: () => openTell(o.id) } : undefined;
   return <OrderRow face={faceOf(b, o)} name={name} no={orderNo(o.id)} status={st} amount={orderTotal(o)}
     time={o.stage === 'delivered' && o.deliveredAt ? doneWhen(o.deliveredAt, t) : placedWhen(o, t)} act={act} on={p.leave(() => openOrder(o.id))} />;
-}
-
-/** The head's bar when nothing moves: one quiet track, every count 0. */
-function EmptyBar(): JSX.Element {
-  return (
-    <div class="ow-stagebar" role="img" aria-label="No orders on the move">
-      <span aria-hidden="true" class="ow-split" style={{ height: '8px' }}><span style={{ flex: 1, background: 'rgba(255,255,255,.12)' }} /></span>
-      <span aria-hidden="true" class="ow-stagebar-l">{STAGES.map((s) => <span key={s}>{`0 ${s === 'delivered' ? 'done' : s === 'road' ? 'road' : s}`}</span>)}</span>
-    </div>
-  );
 }
 
 /** The navy find field; once typed, its ring is white and a Clear button takes the words away (OR03). */

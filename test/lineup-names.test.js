@@ -131,8 +131,8 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 {
   const P = require(path.join(ROOT, 'src/core/store/pack.ts'));
   t.check(P.cameShort({ supplierId: 'S1', receivedAt: 1, receivedQty: 1, qty: 2 }) === 1 && P.cameShort({ supplierId: 'S1', receivedAt: 1, receivedQty: 2, qty: 2 }) === null && P.cameShort({ supplierId: '__stock__', receivedAt: null, receivedQty: null, qty: 2 }) === null, 'cameShort: 1 of 2 came → 1; all came or a shelf line → null');
-  const c = fs.readFileSync(path.join(ROOT, 'src/apps/store/pack/LineCard.tsx'), 'utf8');
-  t.check(/cameShort\(l\) != null \? <button type="button" class="pk-btn amber"/.test(c) && /of \$\{l\.qty\} came/.test(c), 'fewer came: no red "Packed · 2", an amber "Pack short · 1 of 2" and "1 of 2 came"');
+  const c = fs.readFileSync(path.join(ROOT, 'src/apps/store/pack/FullLine.tsx'), 'utf8');
+  t.check(/came != null && !failed \? <button type="button" class="fl-btn amber"/.test(c) && /of \$\{l\.qty\} came/.test(c), 'fewer came: no red "Packed · 2", an amber "Pack short · 1 of 2" and "1 of 2 came"');
   t.check(/goWord\(o\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/out/Gate.tsx'), 'utf8')), 'the gate says "On credit" for an order let go unpaid');
 }
 

@@ -77,6 +77,12 @@ const ordersToTell = (b: Books, told: string[]): Order[] => {
   return [...prices, ...goneTells(b).filter((o) => !prices.includes(o))];
 };
 
+/** Open the tell of this order or ask (Needs you opens the first it counts, not one Next move already names). */
+export function openTellOf(x: { id: number | string }): void {
+  const b = books.value, told = useLocal().told;
+  if (b) openTell(Math.max(0, [...ordersToTell(b, told), ...askTells(b, told)].findIndex((y) => y.id === x.id)));
+}
+
 /** Open the i-th tell: a price or a line not found in this sheet; an item that came in on its own screen. */
 export function openTell(i: number): void {
   const b = books.value;

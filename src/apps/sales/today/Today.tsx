@@ -24,15 +24,15 @@ import { StageTiles } from '../../../ui/StageTiles.tsx';
 import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { Tap, barW } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { books, chats, flush, kept, now, online } from '../shell/store.ts';
+import { books, chats, drafts, flush, kept, now, online } from '../shell/store.ts';
 import { notSentWords, openNotSent } from './NotSent.tsx';
-import { custOf, doneWeek, faceOf, mine, needs, owing, readyToCollect, soldIn, takeHeld, takeOf, tiles, total } from './data.ts';
+import { custOf, doneWeek, faceOf, mine, moves, needs, owing, readyToCollect, soldIn, takeHeld, takeOf, tellsLeft, tiles, total } from './data.ts';
 import { First } from './First.tsx';
 import { go } from './go.ts';
 import { useLocal } from './local.ts';
 import { GoalStrip, Hero, type HeroGoal } from '../../../ui/Hero.tsx';
 import { NextMoves, WhoDue, scrollToNext } from "./NextMoves.tsx";
-import { openTell } from './Tell.tsx';
+import { openTellOf } from './Tell.tsx';
 import { FirstLoad } from '../shell/Loading.tsx';
 import './today.css';
 
@@ -98,11 +98,12 @@ export function Today(): JSX.Element {
   const heldOwing = held && owe.find((w) => w.c.id === held.customerId);
   const paid = calm ? b.payments.filter((p) => p.by === me.id && p.day === today && p.at <= n && Number(clock(p.at).split(':')[0]) >= 12) : [];
   const gateOwes = nd.gate.reduce((s, o) => s + orderOwes(o), 0);
-  const take = nd.take.reduce((s, w) => s + w.take, 0), tellN = nd.tellPrice.length + nd.tellGone.length + nd.tellAsk.length;
-  const words = nd.tellPrice.length > 1 || nd.tellGone.length > 1 || nd.tellAsk.length > 1;
-  const tellSub = [nd.tellPrice.length ? (words ? `${nd.tellPrice.length} new prices` : 'a new price') : '',
-    nd.tellGone.length ? `${nd.tellGone.length} not found` : '',
-    nd.tellAsk.length ? (words ? `${nd.tellAsk.length} item${nd.tellAsk.length > 1 ? 's are' : ' is'} in` : 'an item is in') : ''].filter(Boolean).join(' · ');
+  const take = nd.take.reduce((s, w) => s + w.take, 0), tl = tellsLeft(nd, moves(b, cb, n, L.told, drafts.value));
+  const words = tl.tellPrice.length > 1 || tl.tellGone.length > 1 || tl.tellAsk.length > 1;
+  const tellSub = [tl.tellPrice.length ? (words ? `${tl.tellPrice.length} new prices` : 'a new price') : '',
+    tl.tellGone.length ? `${tl.tellGone.length} not found` : '',
+    tl.tellAsk.length ? (words ? `${tl.tellAsk.length} item${tl.tellAsk.length > 1 ? 's are' : ' is'} in` : 'an item is in') : ''].filter(Boolean).join(' · ');
+  const needN = off ? kept_ + nd.take.length + nd.gate.length : nd.total - nd.tellPrice.length - nd.tellGone.length - nd.tellAsk.length + tl.n + (kept_ ? 1 : 0);
   const newChats = nd.waiting.filter((w) => !w.chat.customerId && !w.chat.ownerId).length;
   const passed = goal && goal.hit ? passedOn(b, n, goal.target) : null;
 
@@ -145,14 +146,14 @@ export function Today(): JSX.Element {
           </StageTiles>
         {calm ? <WhoDue b={b} cb={cb} now={n} /> : (
           <>
-            <SectionHead title="Needs you" dot count={off ? kept_ + nd.take.length : nd.total + (kept_ ? 1 : 0)} after />
-            <div class="td-needs">
+            {(off || needN > 0) && <SectionHead title="Needs you" dot count={needN} after />}
+            {(off || needN > 0) && <div class="td-needs">
               {off && kept_ > 0 && <NeedsRow kind="notsent" title="Not sent yet" sub="kept on this phone" count={kept_} on={() => { void flush(); }} />}
               {!off && kept_ > 0 && <NeedsRow kind="notsent" title={ns.title} sub={ns.sub} count={kept_} pill="Open" on={() => openNotSent(n)} />}
               {nd.take.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(take)} · oldest ${counted(nd.take[0].age, 'day')}`} count={nd.take.length} on={() => nav.push('today/to-collect')} />}
               {nd.gate.length > 0 && <NeedsRow kind="take" title="Take payment" sub={`${short(gateOwes)} · ${nd.gate.length === 1 ? firstWord((custOf(b, nd.gate[0].customerId) || { name: 'the customer' }).name) : 'they'} at the gate`} count={nd.gate.length}
                 on={() => (nd.gate.length === 1 ? go('customers/pay', { customer: nd.gate[0].customerId || '', order: nd.gate[0].id }) : go('orders', { stage: 'road' }))} />}
-              {!off && tellN > 0 && <NeedsRow kind="tell" title="Tell them" sub={tellSub} count={tellN} on={() => openTell(0)} />}
+              {!off && tl.n > 0 && <NeedsRow kind="tell" title="Tell them" sub={tellSub} count={tl.n} on={() => openTellOf([...tl.tellPrice, ...tl.tellGone, ...tl.tellAsk][0])} />}
               {!off && nd.waiting.length > 0 && <NeedsRow kind="chats" title="Chats waiting" sub={`oldest ${howLong(nd.waiting[0].since, n)}${newChats ? ` · ${newChats} new` : ''}`} count={nd.waiting.length} on={() => nav.tab('chats')} />}
               {off && (
                 <div class="td-needs-wait" aria-busy="true" aria-label="Chats come back when the phone is online">
@@ -162,7 +163,7 @@ export function Today(): JSX.Element {
                 </div>
               )}
               {!off && nd.late.length > 0 && <NeedsRow kind="packing" title="Packing 2+ days" sub={`ask ${lateHolder(b, nd.late)} in one message`} count={nd.late.length} on={() => go('orders', { stage: 'packing' })} />}
-            </div>
+            </div>}
             {!off && <NextMoves b={b} cb={cb} now={n} told={L.told} />}
           </>
         )}
