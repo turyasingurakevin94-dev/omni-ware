@@ -79,6 +79,7 @@ const ROOT = path.join(__dirname, '..');
   const knob = await p.locator('.su-foot .ow-knob').last().boundingBox();
   await p.mouse.move(knob.x + 20, knob.y + 20); await p.mouse.down(); await p.mouse.move(345, knob.y + 20, { steps: 12 }); await p.mouse.up(); await p.waitForTimeout(700);
   check(/Garden hose 2 sizes · from 25,000/.test(await text(p)) && await p.locator('.ow-u-prices-went img').count() === 1 && /With Moses/.test(await text(p)), 'sent, it waits on Prices with its photo', await text(p));
+  check(await p.locator('.ow-u-prices-went .tag').evaluate((e) => e.offsetHeight <= 32), 'who has it is a tag on one line');
   await p.close();
 
   /* an item asked for: its price says its size and what it is for (0207) */
