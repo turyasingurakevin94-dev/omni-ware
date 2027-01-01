@@ -35,7 +35,7 @@ export function pushRoute(kind: string, data: Data, b: YardBooks | null, me: str
     case 'store.handover': return { id: 'today', params: {} };
     case 'credit.ask.decided': return o && b && isPickup(o, b.customers) ? { id: 'out/gate', params: { id } } : { id: 'out/load', params: {} };
     case 'job.given': return o && o.status === 'pending_delivery' && o.carrier && o.carrier.staffId === me ? { id: 'out/door', params: { id } } : { id: 'out/load', params: {} };
-    case 'order.moved': return { id: 'today/alerts', params: {} };
+    case 'order.moved': return o ? { id: 'pack/look', params: { id } } : { id: 'today', params: {} };
     case 'return.coming': return { id: 'in', params: {} };
     case 'invoice.ask.decided': return id != null ? { id: 'in/return', params: { order: id } } : { id: 'today/with-ruth', params: {} };
     case 'stock.count.decided': case 'stock.report.decided': return key ? { id: 'shelf/item', params: { key } } : { id: 'shelf', params: {} };

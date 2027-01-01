@@ -88,7 +88,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   // The quick amounts: all of it, one bill (the picked one, else the oldest), or typed.
   const chipBill = picks && picks.length === 1 ? open.find((x) => x.id === picks[0]) : open[0];
   const opts = [{ word: 'All', amount: take }, ...(c && open.length > 1 && chipBill ? [{ word: billNo(chipBill.id), amount: chipBill.left }] : [])];
-  const chosen = other ? null : !picks && amount === take ? 0 : picks && picks.length === 1 && opts.length > 1 && amount === opts[1].amount ? 1 : null;
+  const chosen = other ? null : amount === take ? 0 : picks && picks.length === 1 && opts.length > 1 && amount === opts[1].amount ? 1 : null;
 
   // What it pays: over the ticked bills (or all, oldest first).
   const payable = picks ? sumOf(picks) : take;

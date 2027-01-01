@@ -78,8 +78,7 @@ export function NotLoaded(p: { name: string; n: number }): JSX.Element {
   return (
     <>
       <Hero greeting={`${greeting(p.n)}, ${p.name}`} line={dayLabel(p.n)} status="off" statusText="Not loaded"
-        me={{ initials: me ? me.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : '?', tint: 'me' }} onMe={() => nav.push('today/you')}
-        bell={{ count: 0, label: 'Alerts', on: () => nav.push('today/alerts') }}>
+        me={{ initials: me ? me.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : '?', tint: 'me' }} onMe={() => nav.push('today/you')}>
         <span class="st-yfig off" aria-label="Jobs: not loaded"><span class="st-yeye">The yard · today<Icon name="chevron-right" size={14} stroke={2.4} style={{ opacity: 0.7 }} /></span>
           <span class="st-ybig"><span class="mono n">—</span><span class="w">jobs left</span></span></span>
         <span class="st-ybarwrap off" aria-label="Not loaded"><span aria-hidden="true" class="st-ybar off" /><span class="st-yleg"><span>Not loaded yet</span><span class="mono">—</span></span></span>

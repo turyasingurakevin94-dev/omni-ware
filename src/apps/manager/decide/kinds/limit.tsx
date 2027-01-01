@@ -4,6 +4,7 @@
  * over or left and whether the order goes; the oldest bill; the terms; the asker's words.
  * Limit 3,000,000 · 14 days · Cash only. Writes `limitAsk`.
  */
+import { outNotBilled } from '../../../../core/manager/credit.ts';
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
 import { dayOf } from '../../../../core/time.ts';
@@ -22,8 +23,9 @@ export const kind: Kind<LimitAsk> = (c) => {
   const cu = c.b.customers.find((x) => x.id === a.customerId);
   if (!cu) return { evidence: <div class="mg-card">This customer is gone</div>, dock: { told: [], word: '', primary: { tap: { label: '', disabled: 'This customer is gone', on: () => undefined } } } };
   const o = a.orderId != null ? c.b.orders.find((x) => x.id === a.orderId) || null : null;
-  const left = o ? orderLeft(o) : 0, owes = Math.max(0, cu.owes), need = owes + left;
+  const left = o ? orderLeft(o) : 0, owes = Math.max(0, cu.owes), out = outNotBilled(cu, c.b.orders, o ? o.id : undefined), need = owes + out + left;
   const parts: Part[] = [{ v: owes, k: `Owes · ${cu.orders} orders` }];
+  if (out) parts.push({ v: out, k: 'Out, not billed' });
   if (o) parts.push({ v: left, k: `${orderNo(o.id)} ${STAGE[o.stage]}`, hatch: true });
   const marks: GMark[] = [];
   if (cu.limit) marks.push({ v: cu.limit, label: `now ${M(cu.limit)}`, tone: 'ink' });

@@ -4,6 +4,7 @@
  * what a write needs to know (the highest order number as a floor, the
  * customer list a chat is matched against).
  */
+import { outOwed } from '../owing.ts';
 import { dataError, type DataSource } from '../datasource.ts';
 import { orderTotal } from '../money.ts';
 import { invoiceNo } from '../names.ts';
@@ -87,7 +88,7 @@ export function supabaseSource(): DataSource {
       const b = await books(), now = Date.now();
       const cust = d.customerId ? b.customers.find((c) => c.id === d.customerId) || null : null;
       const total = orderTotal({ lines: d.lines, charges: d.charges, discount: 0, credit: d.credit });
-      const stage = startStage(d, b.items, cust, dayOf(now), b.settings.holdDays, total);
+      const stage = startStage(d, b.items, cust, dayOf(now), b.settings.holdDays, total, cust ? outOwed(b.orders, cust.id) : 0);
       const id = await W.placeOrder(sb(), me(), d, stage, now);
       return placed(id);
     },

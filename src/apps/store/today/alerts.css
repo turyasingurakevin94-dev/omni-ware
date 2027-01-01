@@ -1,25 +1,11 @@
-/* Alerts and With Ruth (store-agent TD10, TD11, TD29, TD30), value for value. */
+/* With Ruth (store-agent TD11, TD30), value for value. */
 .ow-phead.back h1 .mono { font-size: inherit; font-weight: 600; }
 .st-alerts { padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 10px; }
-.st-al-line { position: relative; height: 58px; margin: 0 4px; }
-.st-al-track { position: absolute; left: 0; right: 0; top: 14px; height: 2px; border-radius: 999px; background: rgba(255,255,255,.14); }
-.st-al-dot { position: absolute; top: 2px; box-sizing: border-box; border: 2px solid var(--navy); border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-.st-al-dot.you { border-color: var(--rose-on-navy); }
-.st-al-nowdot { position: absolute; right: -4px; top: 9px; width: 12px; height: 12px; border-radius: 999px; background: var(--mint); animation: owPulse 2s infinite; }
-.st-al-tick { position: absolute; bottom: 0; font-size: 11px; color: var(--on-navy); }
-.st-al-tick.mid { transform: translateX(-50%); }
-.st-al-tick.now { right: -4px; color: var(--mint); }
-.st-al-legend { display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: var(--on-navy); padding: 0 4px; }
-.st-al-legend > span { display: flex; align-items: center; gap: 6px; }
-.st-al-legend > span > span { width: 12px; height: 12px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--on-navy-off); }
-.st-al-legend > span > span.you { border-color: var(--rose-on-navy); }
-.st-al-legend b { color: #FFFFFF; font-weight: 600; }
 .st-ruthrow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 12px; border-radius: 18px; background: #FFFFFF; box-shadow: var(--sh-row); color: var(--ink); }
 .st-al-f { position: relative; display: flex; flex: none; }
 .st-al-f .ow-av { border-radius: 999px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .st-on { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 999px; background: var(--good); box-shadow: 0 0 0 2px #FFFFFF; }
 .st-on.navy { background: var(--mint); box-shadow: 0 0 0 2px var(--navy); }
-.st-al-new { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 999px; background: var(--bad); box-shadow: 0 0 0 2px #FFFFFF; }
 .st-al-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .st-al-t > span:first-child { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-al-t > span:first-child.big { font-size: 15px; }
@@ -49,13 +35,10 @@
 .st-al-now { flex: none; display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 9px; border-radius: 999px; background: var(--tile); color: var(--ink-soft); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .st-al-now.info { background: var(--info-soft); color: var(--info); }
 .st-al-now.good { background: var(--good-soft); color: var(--good); }
-.st-al-old { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-.st-al-old.quiet { background: transparent; box-shadow: none; border: 1.5px dashed var(--dash-soft); min-height: 44px; }
 .st-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0; }
 .st-empty-ic { width: 64px; height: 64px; border-radius: 18px; background: var(--navy-tile-ground); color: var(--mint); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 10px 24px rgba(22,32,60,.2); }
 .st-empty b { font-size: 19px; font-weight: 700; }
 .st-empty > span:not(.st-empty-ic) { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
-.st-empty-on { display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--good-soft); color: var(--good) !important; font-size: 12px !important; font-weight: 700 !important; margin-top: 4px; }
 .st-ghostrows.wide b::before { width: 100px; }
 
 /* With Ruth's head: her, the bar of asks, the legend. */

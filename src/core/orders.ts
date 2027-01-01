@@ -61,9 +61,9 @@ export function lineWaits(l: Line): boolean {
  * Where a new order starts. Packing when every line is from our shelf, the shelf covers it, no price
  * waits and credit does not hold it; otherwise Checking (sales.html:8758 nwShelfOnly).
  */
-export function startStage(d: OrderDraft, items: Item[], customer: Customer | null, today: Day, holdDays: number, orderTotal: number): Stage {
+export function startStage(d: OrderDraft, items: Item[], customer: Customer | null, today: Day, holdDays: number, orderTotal: number, out = 0): Stage {
   if (!d.lines.length) return 'checking';
-  if (customer && creditHold(customer, orderTotal, !!d.credit, today, holdDays)) return 'checking';
+  if (customer && creditHold(customer, orderTotal, !!d.credit, today, holdDays, out)) return 'checking';
   if (d.credit && !customer) return 'checking';
   const ok = d.lines.every((l) => {
     if (l.from !== 'shelf' || lineWaits(l)) return false;

@@ -8,7 +8,7 @@ import type { JSX } from 'preact';
 import { money } from '../../../../core/money.ts';
 import { orderNo } from '../../../../core/names.ts';
 import { dayLabel, dayOf, daysApart } from '../../../../core/time.ts';
-import { creditWhy, limitChip, limitChoices, noDate, oldestDays, oldestSay, limitNeed, wouldOwe } from '../../../../core/manager/credit.ts';
+import { creditWhy, limitChip, limitChoices, noDate, oldestDays, oldestSay, limitNeed, outNotBilled, wouldOwe } from '../../../../core/manager/credit.ts';
 import { gaugeMax, holdTrack, orderLeft, promiseCounts } from '../../../../core/manager/decide-money.ts';
 import type { CreditAsk, Cust, MOrder } from '../../../../core/manager/types.ts';
 import { ANSWER, creditChip } from '../../../../core/manager/words.ts';
@@ -68,12 +68,13 @@ export const kind: Kind<CreditAsk> = (c) => {
   if (!o || !cu) return gone;
   const today = dayOf(c.now);
   // The ask's own reason first, so the row on Today and this sheet say the same thing (asks.ts follows the server's order: over the limit, an old bill, no limit set).
-  const why = c.a.why || creditWhy(cu, o, today, c.b.shop.holdDays);
-  const need = wouldOwe(cu, o), left = orderLeft(o), no = orderNo(o.id);
+  const out = outNotBilled(cu, c.b.orders, o.id);
+  const why = c.a.why || creditWhy(cu, o, today, c.b.shop.holdDays, out);
+  const need = wouldOwe(cu, o) + out, left = orderLeft(o), no = orderNo(o.id);
   const told = [c.a.askerId || o.sellerId || ''];
   const chip = { text: creditChip(why, oldestDays(cu, today)), tone: 'amber' as const };
   const yes = `${ANSWER.onCredit} · ${money(left)}`;
-  const parts = [{ v: Math.max(0, cu.owes), k: 'Owes' }, { v: left, k: no, hatch: true }];
+  const parts = [{ v: Math.max(0, cu.owes), k: 'Owes' }, ...(out ? [{ v: out, k: 'Out, not billed' }] : []), { v: left, k: no, hatch: true }];
 
   if (why === 'nolimit') {
     // D-6: pick a limit, then On credit.

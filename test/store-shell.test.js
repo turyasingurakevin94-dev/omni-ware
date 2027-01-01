@@ -27,7 +27,7 @@ const spec = fs.readFileSync(path.join(ROOT, 'docs/spec/04-screens-store-routes.
 const section2 = spec.slice(spec.indexOf('## 2. The routes'), spec.indexOf('## 3.'));
 const specIds = [...section2.matchAll(/^\| `([a-z/-]+)` \|/gm)].map((m) => m[1]);
 const ids = ROUTES.map((r) => r.id);
-t.check(specIds.length === 34 && ids.length === 34, `34 route ids in the spec and in routes.ts (spec ${specIds.length}, table ${ids.length})`);
+t.check(specIds.length === 33 && ids.length === 33, `33 route ids in the spec and in routes.ts (spec ${specIds.length}, table ${ids.length})`);
 t.check(specIds.every((id) => ids.includes(id)), `every spec id is in routes.ts${specIds.filter((id) => !ids.includes(id)).map((x) => ' · missing ' + x).join('')}`);
 t.check(new Set(ids).size === ids.length, 'one row per id');
 const boards = new Set(fs.readdirSync(path.join(ROOT, 'docs/canvas/store-agent/boards')).map((f) => (f.match(/^([A-Z]{2}\d{2})/) || [])[1]).filter(Boolean));
@@ -35,7 +35,8 @@ const drawn = ROUTES.flatMap((r) => r.boards);
 t.check(drawn.every((b) => boards.has(b)), `every board a route names is on the canvas${drawn.filter((b) => !boards.has(b)).map((x) => ' · ' + x).join('')}`);
 // OU31 (name a direction) is a sheet inside out/load, not a route (routes §4).
 const screens = [...boards].filter((b) => !/^(IB|FL)/.test(b) && b !== 'OU31');
-t.check(screens.every((b) => drawn.includes(b)), `every screen board has a route (${screens.length} boards)${screens.filter((b) => !drawn.includes(b)).map((x) => ' · ' + x).join('')}`);
+const gone = ['TD10', 'TD29']; // the Alerts page, deleted 1 Jan 2027: the real shop never filled it (LINEUP St-33)
+t.check(screens.every((b) => drawn.includes(b) || gone.includes(b)), `every screen board has a route (${screens.length} boards)${screens.filter((b) => !drawn.includes(b)).map((x) => ' · ' + x).join('')}`);
 t.check(ROUTES.filter((r) => r.kind === 'stage').map((r) => r.id).join() === 'pack,in,out/load,out/road', 'the stage sheets: pack, in, out/load, out/road');
 t.check(ROUTES.filter((r) => r.kind === 'tab').map((r) => r.id).join() === 'today,shelf', 'the tabs: today and shelf');
 t.check(RAIL.map((r) => r.word).join(' · ') === 'Coming in · To pack · To load · On the road · Delivered', 'the rail: Coming in · To pack · To load · On the road · Delivered');

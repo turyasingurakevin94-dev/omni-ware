@@ -12,6 +12,7 @@
  * "apart" (Lubowa: the bills say 349,000, the balance 0).
  */
 import { creditHold, HOLD_DAYS, holdDay, orderOwes } from './money.ts';
+import { isPickup } from './orders.ts';
 import { orderNo } from './names.ts';
 import { dayOf, daysApart } from './time.ts';
 import type { Books, Customer, Day, Ms, Order, UGX } from './types.ts';
@@ -185,13 +186,22 @@ export function onCredit(b: Pick<Books, 'customers'>, o: Order): boolean {
   return !!c && (c.creditLimit || 0) > 0;
 }
 /**
+ * What a customer's goods that left the yard still owe before their bill is made (Kevin, 1 Jan 2027: they count to the
+ * limit; the database's own rule, ow_out_on_credit, 0226). A pickup waiting at the gate has not left. `except`: the
+ * order being weighed.
+ */
+export function outOwed(orders: Order[], customerId: string, except?: number): UGX {
+  return orders.filter((x) => x.customerId === customerId && x.id !== except && (x.stage === 'delivered' || (x.stage === 'road' && !isPickup(x))) && !x.invoiced && !x.voided && !x.cancelled)
+    .reduce((t, x) => t + orderOwes(x), 0);
+}
+/**
  * Waits in Checking for the Manager's word on its credit: over the limit with it, an old bill, or on credit with no
  * limit (ow_gate_reason 0174, money.ts creditHold). Sales said "the goods can go" of an order he had yet to allow (LINEUP C6-1).
  */
-export function creditWaits(b: Pick<Books, 'customers' | 'settings'>, o: Order, today: Day): boolean {
+export function creditWaits(b: Pick<Books, 'orders' | 'customers' | 'settings'>, o: Order, today: Day): boolean {
   if (o.stage !== 'checking' || !o.customerId || orderOwes(o) <= 0 || o.voided || o.cancelled || o.creditSaid === 'release' || o.creditSaid === 'cash') return false;
   const c = b.customers.find((x) => x.id === o.customerId);
-  return !!c && !!creditHold(c, orderOwes(o), !!o.credit, today, b.settings.holdDays);
+  return !!c && !!creditHold(c, orderOwes(o), !!o.credit, today, b.settings.holdDays, outOwed(b.orders, c.id, o.id));
 }
 /** Nothing to take before it leaves: a deposit covers it, or it goes on credit. */
 export const leavesUnpaid = (b: Pick<Books, 'orders' | 'customers'>, o: Order): boolean => onCredit(b, o) || depositCovers(b, o);

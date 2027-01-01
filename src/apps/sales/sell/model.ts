@@ -13,6 +13,7 @@ import { DELIVER_SEP } from '../../../core/deliver.ts';
 import { computed, signal } from '@preact/signals';
 import { cashTotal, creditCharge, creditHold, orderTotal, pricesComing } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
+import { outOwed } from '../../../core/owing.ts';
 import { followCount } from '../../../core/services.ts';
 import { inPack, packEach, sellsByPack, switchQty } from '../../../core/units.ts';
 import { dayOf } from '../../../core/time.ts';
@@ -301,13 +302,15 @@ export const sums = computed(() => {
   const x = cur.value, b = books.value;
   if (!x || !b) return null;
   const o = { lines: x.lines, charges: x.charges, discount: 0, credit: x.credit ? { pct: b.settings.creditPct, days: b.settings.chaseAfterDays } : null };
-  const c = customerOf(b, x.customerId), total = orderTotal(o);
+  const c = customerOf(b, x.customerId), total = orderTotal(o), out = c ? outOwed(b.orders, c.id) : 0;
   return {
     cash: cashTotal(o), credit: creditCharge(o), total, coming: pricesComing(x.lines),
     /** Lines whose price the Manager decides (under the shop's price, until they answer). */
     forRuth: x.lines.filter((l) => l.price != null && lineWaits(l)).length,
     /** The Manager is asked whether or not a credit charge is on it: the limit and an old bill hold any unpaid order (0174, LINEUP C6-1). */
-    hold: c && total > 0 ? creditHold(c, total, !!x.credit, dayOf(now.value), b.settings.holdDays) : null,
+    hold: c && total > 0 ? creditHold(c, total, !!x.credit, dayOf(now.value), b.settings.holdDays, out) : null,
+    /** Goods of theirs that left and are not billed yet: they count to the limit (0226). */
+    out,
     allShelf: x.lines.length > 0 && x.lines.every((l) => { const it = itemOf(b, l.itemId, l.variantIdx); return l.from === 'shelf' && !!it && (it.onShelf || 0) >= l.qty; }),
   };
 });

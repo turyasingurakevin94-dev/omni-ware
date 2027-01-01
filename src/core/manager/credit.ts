@@ -22,6 +22,11 @@ export function limitNeed(c: Pick<Cust, 'owes' | 'id'>, o: Pick<MOrder, 'id' | '
   return wouldOwe(c, o) + others;
 }
 
+/** Goods that left and are not billed yet: they count to the limit (Kevin, 1 Jan 2027; ow_out_on_credit, 0226). A pickup at the gate has no driver: it has not left. */
+export function outNotBilled(c: Pick<Cust, 'id'>, orders: Pick<MOrder, 'id' | 'customerId' | 'invoiced' | 'stage' | 'total' | 'paid' | 'driver'>[], except?: number): UGX {
+  return orders.filter((x) => x.customerId === c.id && x.id !== except && !x.invoiced && (x.stage === 'completed' || (x.stage === 'pending_delivery' && !!x.driver))).reduce((s, x) => s + Math.max(0, x.total - x.paid), 0);
+}
+
 /** Days since their oldest unpaid bill (0 when they owe nothing). */
 export function oldestDays(c: Pick<Cust, 'bills'>, today: Day): number {
   const open = c.bills.filter((b) => b.left > 0);
@@ -35,9 +40,9 @@ export const noDate = (c: Pick<Cust, 'bills'>): boolean => { const o = c.bills.f
 export const oldestSay = (c: Pick<Cust, 'bills'>, today: Day): string => (noDate(c) ? 'no date' : `${oldestDays(c, today)} d`);
 
 /** Why an order on credit is held (0119/0174 ow_gate_reason; 0167): no limit, over it, or an old bill. */
-export function creditWhy(c: Pick<Cust, 'owes' | 'limit' | 'bills'>, o: Pick<MOrder, 'total' | 'paid'> | null, today: Day, holdDays: number): 'nolimit' | 'limit' | 'age' | null {
+export function creditWhy(c: Pick<Cust, 'owes' | 'limit' | 'bills'>, o: Pick<MOrder, 'total' | 'paid'> | null, today: Day, holdDays: number, out: UGX = 0): 'nolimit' | 'limit' | 'age' | null {
   if (!c.limit) return 'nolimit';
-  if (wouldOwe(c, o) > c.limit) return 'limit';
+  if (wouldOwe(c, o) + out > c.limit) return 'limit';
   if (oldestDays(c, today) > holdDays) return 'age';
   return null;
 }
