@@ -7,7 +7,7 @@
  *   <Fig price unit />                           8,000/kg
  *   <Offered name price unit photo sizes />      an offer, as a row: its photo, its name, what it costs
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { money } from '../../../core/money.ts';
 import { oneWord } from '../../../core/sourcing/packing.ts';
 import type { Waiting, Who } from '../../../core/supplier/types.ts';
@@ -29,7 +29,7 @@ export function Went(p: { list: Waiting[]; end: End }): JSX.Element | null {
   return (
     <>
       <div class="su-card ow-u-prices-went">
-        {p.list.map((w) => (w.kind === 'offer' && w.item ? <div key={w.at}><Offered name={w.item.name} price={w.price || 0} unit={w.item.unit} photo={w.photo} sizes={w.sizes} /><WithWho who={[w.with]} /></div> : (
+        {p.list.map((w) => (w.kind === 'offer' && w.item ? <div key={w.at}><Offered name={w.item.name} price={w.price || 0} unit={w.item.unit} photo={w.photo} sizes={w.sizes}><WithWho who={[w.with]} /></Offered></div> : (
           <div key={`${w.at}${w.item ? w.item.id : ''}`}>
             <Tile icon={itemIcon(w.item)} tone="blue" size={44} />
             <span><b>{w.item ? w.item.name : ''}</b>{w.price != null && (w.was != null ? <><WasNow was={w.was} now={w.price} />{w.from && <small> from {w.from}</small>}</> : <span class="mono"><Fig price={w.price} unit={w.kind === 'item' && w.item ? w.item.unit : ''} /></span>)}</span>
@@ -50,12 +50,12 @@ export const Gone = (): JSX.Element => <main><div class="su-body ow-u-prices-she
 export const Fig = (p: { price: number; unit: string }): JSX.Element => <>{money(p.price)}{perUnit(p.unit) && <small class="ow-u-prices-unit">{perUnit(p.unit)}</small>}</>;
 
 /** An item they offer: its photo (else the tag), its name, and "45,000 a roll" or "3 sizes · from 25,000". */
-export function Offered(p: { name: string; price: number; unit: string; photo?: string; sizes?: number }): JSX.Element {
+export function Offered(p: { name: string; price: number; unit: string; photo?: string; sizes?: number; children?: ComponentChildren }): JSX.Element {
   const many = (p.sizes || 0) > 1;
   return (
     <>
       {p.photo ? <img class="ow-u-prices-thumb" src={p.photo} alt="" /> : <Tile icon="tag" tone="blue" size={44} />}
-      <span><b>{p.name}</b><span class="mono">{many && <small class="ow-u-prices-unit">{`${p.sizes} sizes · from `}</small>}{money(p.price)}{!many && p.unit && <small class="ow-u-prices-unit">{` a ${oneWord(p.unit)}`}</small>}</span></span>
+      <span><b>{p.name}</b><span class="mono">{many && <small class="ow-u-prices-unit">{`${p.sizes} sizes · from `}</small>}{money(p.price)}{!many && p.unit && <small class="ow-u-prices-unit">{` a ${oneWord(p.unit)}`}</small>}</span>{p.children && <span class="tag">{p.children}</span>}</span>
     </>
   );
 }
