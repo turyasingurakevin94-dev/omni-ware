@@ -56,15 +56,6 @@ export function loadArea(a: LazyArea): Promise<void> {
   return pending[a] as Promise<void>;
 }
 
-/** A function another area exports from its index.tsx (routes §4), its file loaded first. */
-export function callArea(a: LazyArea, name: string, ...args: unknown[]): Promise<unknown> {
-  return loadArea(a).then(() => {
-    const fn = (exportsOf[a] || {})[name];
-    if (typeof fn !== 'function') throw new Error(`The ${a} area exports no ${name}`);
-    return (fn as (...x: unknown[]) => unknown)(...args);
-  });
-}
-
 /** After the first paint: every area, one at a time. Marks <html data-tabs> (the parity tool waits on it). */
 export function preloadAreas(): Promise<void> {
   return LAZY.reduce<Promise<void>>((p, a) => p.then(() => loadArea(a).then(() => undefined, () => undefined)), Promise.resolve())

@@ -265,8 +265,6 @@
 .in-torn-w b { font-weight: 600; }
 .in-torn-w .r { color: var(--bad); }
 .in-torn-row { display: flex; align-items: center; gap: 10px; }
-.in-torn-bags { display: flex; align-items: center; }
-.in-torn-bags > * + * { margin-left: -8px; }
 .in-torn-l { font-size: 13px; font-weight: 700; }
 .in-torn-row .ow-stepper .mono { color: var(--bad); }
 .in-anytorn { align-self: flex-start; min-height: 44px; border: none; background: transparent; padding: 0 4px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--warn-ink); display: flex; align-items: center; gap: 6px; }

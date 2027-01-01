@@ -13,7 +13,6 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { Duo, Icon, type IconName } from './icons.tsx';
-import { cx } from './util.tsx';
 import './acttiles.css';
 
 /** The disc's tint by act: call indigo, tell green, receipt blue, fix sand, wrong red, change grey (an ask to Ruth). */
@@ -61,16 +60,3 @@ export function ActBar(p: { acts: Act[]; icon?: 20 }): JSX.Element {
   );
 }
 
-/** Separate tiles: 56 tall, white hairline, the icon over the word; 3 or 4 in a row. */
-export function ActGrid(p: { acts: Act[] }): JSX.Element {
-  return (
-    <div class={cx('ow-actgrid', p.acts.length === 4 && 'four')}>
-      {p.acts.map((a, i) => (
-        <Act key={i} a={a} class="ow-acttile">
-          <span aria-hidden="true" style={{ display: 'flex', color: TONE[a.tone][1] }}>{a.duo ? <Duo i={a.duo} size={20} /> : a.icon && <Icon name={a.icon} size={20} />}</span>
-          <span>{a.word}</span>
-        </Act>
-      ))}
-    </div>
-  );
-}

@@ -5,9 +5,7 @@
  */
 import { money } from '../money.ts';
 import { clock, daysApart } from '../time.ts';
-import type {
-  About, Ask, AskLine, Bill, ItemAsk, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why,
-} from './types.ts';
+import type { About, Ask, AskLine, Bill, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why } from './types.ts';
 
 /* ---- time ---- */
 export const ms = (iso: string): number => Date.parse(iso);
@@ -122,7 +120,6 @@ export function pricesSay(a: PriceAsk, d: Drafts): Say {
 export function itemGo(d: { price: number | null; out: boolean }): Go {
   return d.out ? go('Out') : d.price ? go(`New price · ${money(d.price)}`) : wait('Price or Out?');
 }
-export const itemSay = (a: ItemAsk, d: { price: number | null; out: boolean }): Say => (d.out ? { kind: 'item', ref: a.ref, out: true } : { kind: 'item', ref: a.ref, price: d.price || 0 });
 /** Their new price on this item that Sourcing has not answered yet: the sheet opens at it, and it is not sent twice. */
 export const waitingPrice = (d: SupplierDay, p: Price): Waiting | null => d.waiting.find((w) => w.kind === 'price' && w.with.job === 'Sourcing' && !!w.item && w.item.id === p.item.id) || null;
 /** A price they change themselves; `from` when it is cheaper for many, so from two up. `sent`: what waits with Sourcing. */

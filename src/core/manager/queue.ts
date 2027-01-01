@@ -62,13 +62,6 @@ export function placeOf(q: Ask[], key: string): { n: number; of: number } | null
   return i < 0 ? null : { n: i + 1, of: q.length };
 }
 
-/** The next decision after this one (the NEXT row; the sheet moves to it after an answer). */
-export function nextAfter(q: Ask[], key: string): Ask | null {
-  const i = q.findIndex((a) => a.key === key);
-  if (i < 0) return q[0] || null;
-  return q[i + 1] || null;
-}
-
 /** Who asked: the person, or the order's salesperson when the app spotted it (D-9, D-10, D-21). */
 export function askerOf(b: Pick<ManagerBooks, 'team' | 'orders'>, a: Ask): Person | null {
   const id = a.askerId || (a.orderId != null ? (b.orders.find((o) => o.id === a.orderId) || { sellerId: null }).sellerId : null);
@@ -96,13 +89,6 @@ export function byAsker(b: Pick<ManagerBooks, 'team' | 'orders' | 'asks'>, q: As
     out.set(g, x);
   }
   return [...out.values()].sort((x, y) => y.count - x.count || x.oldest - y.oldest);
-}
-
-/** The queue filtered to one asker group (decide { asker }). */
-export function ofGroup(b: Pick<ManagerBooks, 'team' | 'orders' | 'asks'>, g: AskerGroup | null): Ask[] {
-  const q = queue(b);
-  if (!g) return q;
-  return q.filter((a) => { const p = askerOf(b, a); return groupOf(p ? p.role : null) === g; });
 }
 
 /** Decisions that are slides (money or books that can't be undone; spec §3.3). Their row pill is Open. */

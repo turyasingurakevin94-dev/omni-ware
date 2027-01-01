@@ -49,8 +49,5 @@ export const foundOpen = computed<Found[]>(() => {
 
 export const foundFor = (key: string): Found | null => foundOpen.value.find((f) => f.key === key) || null;
 
-/** Pack (or the scanner) noted damage on the shelf. */
-export function noteFound(f: Found): void { save([...all().filter((x) => x.key !== f.key), f]); }
-
 /** The report went (or was kept to send): the note is done. */
 export function foundDone(key: string): void { save(all().filter((x) => x.key !== key)); }

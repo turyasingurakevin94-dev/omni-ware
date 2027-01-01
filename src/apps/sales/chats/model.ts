@@ -11,7 +11,7 @@
 import type { Face } from '../../../ui/Avatar.tsx';
 import { waitingChats, type Waiting } from '../../../core/chats.ts';
 import { rhythm } from '../../../core/customers.ts';
-import { firstWord, initials, phoneText, tintFor } from '../../../core/names.ts';
+import { firstWord, initials, tintFor } from '../../../core/names.ts';
 import { dayLabel, dayOf, daysApart, replyWindow, weekday, clock } from '../../../core/time.ts';
 import type { Books, Chat, ChatBooks, Customer, Member, Message, Ms } from '../../../core/types.ts';
 import type { Draft } from '../shell/store.ts';
@@ -194,11 +194,6 @@ export function whose(m: Member | null): string {
 /** A face for any member. */
 export function faceOf(m: { name: string; initials: string; tint: Face["tint"] }): Face {
   return { initials: m.initials || initials(m.name), tint: m.tint || tintFor(m.name) };
-}
-
-/** "0701 552 904" for a number with no customer. */
-export function phoneOf(c: Chat): string {
-  return c.phone || phoneText(c.waId);
 }
 
 /** The wait ring's ink: amber, crimson once late. */

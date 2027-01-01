@@ -46,13 +46,10 @@
 .sl-stock-h > span:last-child > span:first-child { font-size: 15px; font-weight: 700; }
 .sl-stock-h > span:last-child > span:last-child { font-size: 12px; font-weight: 600; color: var(--on-navy); }
 .sl-stock-r { display: flex; gap: 8px; }
-.sl-stock-n { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.08); font-size: 15px; box-sizing: border-box; }
-.sl-stock-n .ow-word { font-size: 12px; color: var(--on-navy); }
 .sl-stock-go { height: 50px; border: none; border-radius: 14px; background: #FFFFFF; color: var(--navy); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .sl-nothing { display: flex; flex-direction: column; gap: 12px; }
 /* The ask as Sourcing holds it (SL09, SL37): its stages, who asked, sent. */
 .sl-stock-r { align-items: center; }
-.sl-stock-r .sl-stock-n { height: 50px; }
 .sl-stock-r .sl-stock-go { flex: 1; }
 .sl-ask-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .sl-ask-track, .sl-ask-done { position: absolute; left: 10%; top: 10px; height: 2px; }

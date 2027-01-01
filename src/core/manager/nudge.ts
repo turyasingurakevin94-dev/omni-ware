@@ -9,10 +9,10 @@
  *   aboutDebt(cust, days)                  "Kyaligonza & Sons owes 2,310,000, the oldest bill 38 days. Can you chase it today?"
  *   CALL_ME                                "Call me when you can."
  */
-import { money, short } from '../money.ts';
+import { short } from '../money.ts';
 import { firstWord, orderNo } from '../names.ts';
 import { inM } from './team.ts';
-import type { Cust, MOrder, Ms, Person, Stage } from './types.ts';
+import type { MOrder, Ms, Person, Stage } from './types.ts';
 import { onPace } from './watch.ts';
 import { inStage, STAGE } from './words.ts';
 
@@ -43,7 +43,3 @@ export function aboutPace(p: Pick<Person, 'sold' | 'goal'>, now: Ms, month: stri
   return `You are ${inM(-x.ahead)} behind pace for ${month}. ${inM(x.perDay)} a day gets you to ${short(p.goal || 0)}.`;
 }
 
-/** A customer to chase (Money's Nudge Grace). */
-export function aboutDebt(c: Pick<Cust, 'name' | 'owes'>, oldestDays: number): string {
-  return `${c.name} owes ${money(c.owes)}, the oldest bill ${oldestDays} days. Can you chase it today?`;
-}

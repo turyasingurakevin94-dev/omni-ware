@@ -16,7 +16,6 @@ import { AisleIcon, Duo, phAgain, phCheck, phCheckCircle, phPlus } from './icons
 import { ItemSquare } from './ItemSquare.tsx';
 import { cx } from './util.tsx';
 import './usual.css';
-import { sayItem } from '../core/names.ts';
 
 export interface UsualItem {
   aisle: string;
@@ -73,13 +72,3 @@ export function UsualCard(p: { title: string; items: UsualItem[]; onAll?: () => 
   );
 }
 
-/** A usual of one item: one 76 px navy row, the 52 px square, the name, the qty and amount in mint, a 44 px mint +. */
-export function UsualOne(p: { aisle: string; name: string; sub: string; onAdd: () => void }): JSX.Element {
-  return (
-    <div class="ow-usual-one">
-      <span aria-hidden="true" class="ow-usual-one-sq"><AisleIcon aisle={p.aisle} size={30} color="#FFFFFF" /></span>
-      <span class="ow-usual-one-t"><span>{p.name}</span><span class="mono">{p.sub}</span></span>
-      <button type="button" aria-label={`Add ${sayItem(p.name)}`} onClick={p.onAdd}><Duo i={phPlus} size={16} color="#16203C" /></button>
-    </div>
-  );
-}

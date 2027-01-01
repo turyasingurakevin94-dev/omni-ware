@@ -6,7 +6,7 @@
 import { orderOwes, promiseState, splitPayment, HOLD_DAYS } from '../money.ts';
 import { orderNo } from '../names.ts';
 import { DEBT, owingOf, type OpenBill, type Owing } from '../owing.ts';
-import { dayLabel, dayOf, daysApart } from '../time.ts';
+import { dayLabel, dayOf } from '../time.ts';
 import type { Customer, Day, Ms, PayPromise, UGX } from '../types.ts';
 import type { Account, AccountsBooks, BookLine } from './types.ts';
 
@@ -144,7 +144,6 @@ export function limitPlan(b: OwedBooks, c: Customer, now: Ms): LimitPlan {
 /** Days a customer has been past the hold ("17 days late"); 0 when not. */
 export const daysLate = (w: Pick<Owing, 'age'>, hold: number = HOLD_DAYS): number => Math.max(0, w.age - hold);
 export const isDebt = (id: number): boolean => id === DEBT;
-export const sinceDay = (day: Day, now: Ms): number => daysApart(day, dayOf(now));
 
 /** More than a customer's bills: a deposit when they owe nothing, else Esther says which (Owed's Take and the + alike). */
 export function overOf(owes: UGX, over: UGX, picked: 'change' | 'deposit' | null): { ask: boolean; how: 'change' | 'deposit' | null } {

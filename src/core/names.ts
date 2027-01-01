@@ -127,15 +127,6 @@ export const STAGE_WORD: Record<Stage, string> = {
 
 export const STAGES: Stage[] = ['checking', 'buying', 'packing', 'road', 'delivered'];
 
-/** saved_quotes.status ↔ stage (spec 01 §1a). */
-export const STATUS_OF: Record<Stage, string> = {
-  checking: 'draft',
-  buying: 'awaiting_goods',
-  packing: 'preparing',
-  road: 'pending_delivery',
-  delivered: 'completed',
-};
-
 export function stageOf(status: string): Stage {
   switch (status) {
     case 'awaiting_goods': return 'buying';

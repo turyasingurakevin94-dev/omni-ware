@@ -65,7 +65,6 @@ export function dayCells(from: string, due: string, today: string): { cells: Day
   return { cells, late: Math.ceil(late / each), at: cells.includes('today') ? (now + 0.5) / n : null };
 }
 
-export const MOST_CELLS = 100;
 /** The size a figure can have and stay whole on its line: `room` px, mono, with UGX before it. */
 export const fits = (words: string, size: number, room: number): number => Math.min(size, Math.floor((room - 8) / (words.length * 0.58 + 0.76)));
 

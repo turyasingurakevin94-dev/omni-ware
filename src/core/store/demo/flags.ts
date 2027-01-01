@@ -94,9 +94,6 @@ export function readStoreFlags(search: string): StoreDemoFlags {
   };
 }
 
-/** "10:47" from 1047. */
-export const hhmm = (n: number): string => `${Math.floor(n / 100)}:${String(n % 100).padStart(2, '0')}`;
-
 /** The board codes the red bar shows for a failed write (the boards' samples; the rest are <area>-502). */
 export const FAIL_CODE: Record<string, string> = {
   snapshot: 'ST-104', passYard: 'ST-301', checkIn: 'CI-502', returnAsk: 'RT-417', rideHandIn: 'TR-233', sendCount: 'SC-502', replaceCount: 'SC-502', reportLoss: 'SR-502', load: 'LD-412',

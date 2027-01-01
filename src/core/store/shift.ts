@@ -75,11 +75,6 @@ export function handoverFor(b: YardBooks, me: YardPerson, now: Ms): StoreAsk | n
   return b.asks.find((a) => a.kind === 'handover' && dayOf(a.createdAt) === dayOf(now) && (a.ref === me.userId || a.payload.toStaffId === me.id)) || null;
 }
 
-/** The yard this person passed today, and whether the colleague has it ("Okello has it"). */
-export function handoverFrom(b: YardBooks, me: YardPerson, now: Ms): StoreAsk | null {
-  return b.asks.find((a) => a.kind === 'handover' && dayOf(a.createdAt) === dayOf(now) && a.by === me.userId) || null;
-}
-
 export type CheckTone = 'ok' | 'todo' | 'stays' | 'carries';
 export interface CloseCheck { kind: 'half' | 'return' | 'bay' | 'ruth'; tone: CheckTone; orders: YardOrder[]; ret?: StoreReturn; at?: Ms | null; what?: string; n?: number }
 

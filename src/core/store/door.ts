@@ -16,7 +16,7 @@ import { aisleLetter as letterOfAisle } from './counts.ts';
 import { firstWord } from '../names.ts';
 import type { Ms } from '../types.ts';
 import type { YardBooks, YardLine, YardOrder } from './types.ts';
-import { destinationOf, isCancelled, onATruck } from './yard.ts';
+import { isCancelled, onATruck } from './yard.ts';
 
 export const DAY_MS = 864e5;
 
@@ -64,5 +64,3 @@ export function onTheRoad(b: YardBooks): Run[] {
 /** A stop that will not be delivered: cancelled on the truck, or coming back. */
 export const bringBack = (o: YardOrder): boolean => isCancelled(o) || !!o.comingBack;
 
-/** "Ntinda", "Ggaba": the drop's first words. */
-export const placeWord = (o: YardOrder, b: YardBooks): string => (destinationOf(o, b.customers) || '').split(',')[0].trim();
