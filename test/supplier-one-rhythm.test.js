@@ -73,6 +73,13 @@ const ROOT = path.join(__dirname, '..');
   check(/Price for 1 what\?/.test(await dock()), 'a price says what it is for before it goes', await dock());
   await p.getByLabel('The price is for one').fill('roll'); await p.waitForTimeout(200);
   check(/Offer · 45,000 a roll/.test(await dock()), 'one price is enough', await dock());
+  // Cheaper for more (Kevin, 1 Jan 2027): one row under the price, for the same one.
+  await p.getByRole('button', { name: '+ Cheaper for more' }).click(); await p.keyboard.type('10'); await p.waitForTimeout(150);
+  check(/Price from 10\?/.test(await dock()), 'from how many, typed at once; then its price', await dock());
+  await p.getByLabel('Price from 10', { exact: true }).fill('46000'); await p.waitForTimeout(150);
+  check(/From 10 must be cheaper/.test(await dock()), 'it must cost less', await dock());
+  await p.getByLabel('Price from 10', { exact: true }).fill('42000'); await p.waitForTimeout(150);
+  check(/Offer · 45,000 a roll/.test(await dock()) && await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'then the offer can go', await dock());
   await p.getByText('+ Sizes or colours').click(); await p.getByLabel('Size or colour, optional').fill('30 m');
   await p.getByRole('button', { name: '+ Another size' }).click(); await p.getByLabel('Size or colour, optional').fill('15 m'); await p.getByLabel('Their price, optional').fill('25000'); await p.waitForTimeout(200);
   check(/Offer · 2 sizes/.test(await dock()) && await p.evaluate(() => document.documentElement.scrollWidth <= 360), 'or a price for each size', await dock());

@@ -12,6 +12,8 @@
  * In the Price sheet (a supplier's answer) the sizes the ask came with are listed, their names not typed again
  * (`fixed`); one left with no price is a size they do not have. `worked`: a pack price also says what one unit costs.
  * `plain` (Offer an item): one kind, so the row says Price and asks for no size; the page opens the sizes itself.
+ * `cheaper` (Offer an item; Kevin, 1 Jan 2027: "a cheaper price for buying more"): "+ Cheaper for more" adds a row under a
+ * price, [From 10 Ctn | 140,000 UGX], for the same one the price is for. Three at most; one left empty is nothing.
  */
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
@@ -22,13 +24,36 @@ import { NO_PACKING, PriceFor, type Packing } from './PriceFor.tsx';
 import { Icon } from './icons.tsx';
 import './sizerows.css';
 
-export interface SizeRow { size: string; price: string; packing: Packing; /** A size the ask came with: listed, its name not typed. */ fixed?: boolean }
+/** From this many on, this price: both as typed, for what the row's own price is for. */
+export interface More { from: string; price: string }
+export const MOST_MORE = 3;
+export interface SizeRow { size: string; price: string; packing: Packing; more?: More[]; /** A size the ask came with: listed, its name not typed. */ fixed?: boolean }
 export const ONE_ROW: SizeRow[] = [{ size: '', price: '', packing: NO_PACKING }];
 
 export interface Seen extends SizeRow { per: RivalPrice | null }
 /** The rows with something in them, each price worked out for one unit. */
 export const sizesSeen = (rows: SizeRow[], units: readonly string[]): Seen[] => rows.filter((r) => r.size.trim() || Number(r.price) > 0)
   .map((r) => ({ ...r, size: cleanSize(r.size), per: perOf(Number(r.price), unitWord(r.packing.what, units), Number(r.packing.count), unitWord(r.packing.inside, units)) }));
+/** A row's lower prices for many, as the price list keeps them: counted in its unit, each for one unit. */
+export const moreOf = (x: Seen): { qty: number; price: number }[] => {
+  const in1 = x.per && x.per.forPack ? x.per.packQty : 1;
+  return (x.more || []).filter((m) => Number(m.from) > 0 && Number(m.price) > 0).map((m) => ({ qty: Number(m.from) * in1, price: Math.max(1, Math.round(Number(m.price) / in1)) }));
+};
+/** Each step is for more than the one before it, and costs less. */
+function moreNeed(x: Seen): string | null {
+  let n = 1, price = x.per ? x.per.price : 0;
+  for (const m of x.more || []) {
+    const from = Number(m.from), said = Number(m.price);
+    if (!from && !said) continue;
+    if (!from) return `${fig(said)} from how many?`;
+    if (from <= n) return `From more than ${n}?`;
+    if (!said) return `Price from ${from}?`;
+    const each = Math.round(said / (x.per && x.per.forPack ? x.per.packQty : 1));
+    if (each >= price) return `From ${from} must be cheaper`;
+    n = from; price = each;
+  }
+  return null;
+}
 /** What is still missing, as the button asks it; null: nothing. */
 export function rowsNeed(seen: Seen[]): string | null {
   const many = seen.length > 1, dup = twice(seen.map((x) => x.size).filter(Boolean));
@@ -38,6 +63,8 @@ export function rowsNeed(seen: Seen[]): string | null {
     if (many && !x.size) return `Which size is ${fig(Number(x.price))}?`;
     if (many && !(Number(x.price) > 0)) return `Price for ${x.size}?`;
     if (Number(x.price) > 0 && !x.per) return of + (x.packing.what.trim() ? `1 ${oneWord(x.packing.what)} of what?` : 'Price for 1 what?');
+    const need = moreNeed(x);
+    if (need) return of + need;
   }
   return null;
 }
@@ -45,7 +72,7 @@ export function rowsNeed(seen: Seen[]): string | null {
 const val = (e: Event): string => (e.target as HTMLInputElement).value;
 const packText = (p: Packing): string => (p.what ? (Number(p.count) ? `${p.what} of ${p.count} ${p.inside || 'Pcs'}` : p.what) : '');
 
-export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly string[]; worked?: boolean; plain?: boolean; on: (rows: SizeRow[], active: number) => void }): JSX.Element {
+export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly string[]; worked?: boolean; plain?: boolean; cheaper?: boolean; on: (rows: SizeRow[], active: number) => void }): JSX.Element {
   // A listed size tapped for its price: the price box takes the typing at once (one tap, not two).
   const want = useRef(-1);
   const done = (r: SizeRow) => !!r.size.trim() && Number(r.price) > 0 && !!r.packing.what.trim();
@@ -61,7 +88,7 @@ export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly s
         <button key={i} type="button" class="pair" aria-label={`${r.size}: type their price`} onClick={() => { want.current = i; open(i); }}><b>{r.size}</b><span class="p">Price</span><span class="mono">UGX</span></button>
       ) : i !== p.active ? (
         <button key={i} type="button" class="fold" aria-label={`${r.size}, ${fig(Number(r.price))}: change it`} onClick={() => open(i)}>
-          <b>{r.size || 'One size'}</b><span class="mono">{packText(r.packing)}</span><b class="mono">{fig(Number(r.price))}</b>
+          <b>{r.size || 'One size'}</b><span class="mono">{packText(r.packing) + (r.more && r.more[0] && r.more[0].from ? ` · from ${r.more[0].from}` : '')}</span><b class="mono">{fig(Number(r.price))}</b>
         </button>
       ) : (
         <div key={i} class="open">
@@ -72,12 +99,34 @@ export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly s
           </div>
           {Number(r.price) > 0 && <PriceFor units={p.units} value={r.packing} on={(packing) => set(i, { packing })} />}
           {p.worked && <Worked row={r} units={p.units} />}
+          {p.cheaper && Number(r.price) > 0 && <Cheaper row={r} on={(more) => set(i, { more })} />}
         </div>
       )))}
       {!p.plain && lastDone && p.rows.every((r) => r.size.trim() && (r.fixed || done(r))) && (
         <button type="button" class="more" onClick={() => p.on([...p.rows, { size: '', price: '', packing: lastDone.packing }], p.rows.length)}>+ Another size</button>
       )}
     </div>
+  );
+}
+
+/** The lower prices for many, under the price they lower. */
+function Cheaper(p: { row: SizeRow; on: (more: More[]) => void }): JSX.Element {
+  const more = p.row.more || [], digits = (e: Event, n: number) => val(e).replace(/\D/g, '').replace(/^0+/, '').slice(0, n);
+  const put = (i: number, x: Partial<More>) => p.on(more.map((m, k) => (k === i ? { ...m, ...x } : m)));
+  const fresh = useRef(false);
+  return (
+    <>
+      {more.map((m, i) => (
+        <div key={i} class="pair from">
+          <span>From</span>
+          <input class="n mono" ref={(el) => { if (el && fresh.current && i === more.length - 1) { fresh.current = false; el.focus(); } }} inputMode="numeric" placeholder="10" aria-label="From how many" value={m.from} onInput={(e) => put(i, { from: digits(e, 5) })} />
+          <span class="u">{p.row.packing.what.trim()}</span>
+          <input class="p mono" inputMode="numeric" placeholder="Price" aria-label={m.from ? `Price from ${m.from}` : 'Price for that many'} value={m.price ? fig(Number(m.price)) : ''} onInput={(e) => put(i, { price: digits(e, 10) })} />
+          <span class="mono">UGX</span>
+        </div>
+      ))}
+      {more.length < MOST_MORE && more.every((m) => m.from && m.price) && <button type="button" class="more" onClick={() => { fresh.current = true; p.on([...more, { from: '', price: '' }]); }}>+ Cheaper for more</button>}
+    </>
   );
 }
 

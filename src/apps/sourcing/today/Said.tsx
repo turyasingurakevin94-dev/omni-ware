@@ -77,8 +77,8 @@ export function OfferRow(p: { b: SourcingBooks; x: Said; k: string }): JSX.Eleme
   return (
     <Row k={p.k} under lead={o && drawable(o.photo) ? <Thumb src={o.photo} /> : <Lead icon="tag" />} title={x.item} label={`${who} offers ${x.item} at ${fig(x.price || 0)}`}
       sub={o && o.sizes.length
-        ? <span class="ow-s-today-sizes">{o.sizes.map((size, i) => { const q = (o.quote.sizes || [])[i]; return <span key={size}><b>{size}</b>{q && <span class="mono">{`${fig(q.price)} a ${oneWord(q.unit)}`}</span>}</span>; })}</span>
-        : <span class="mono ow-s-today-fig"><b>{fig(o && o.typed ? o.typed.price : x.price || 0)}</b>{o && o.typed && o.typed.unit && <i>{`a ${oneWord(o.typed.unit)}`}</i>}</span>}
+        ? <span class="ow-s-today-sizes">{o.sizes.map((size, i) => { const q = (o.quote.sizes || [])[i]; return <span key={size}><b>{size}</b>{q && <span class="mono">{`${fig(q.price)} a ${oneWord(q.unit)}`}</span>}{q && (q.more || []).map((m) => <i key={m.qty} class="mono">{`from ${m.qty} · ${fig(m.price)}`}</i>)}</span>; })}</span>
+        : <span class="mono ow-s-today-fig"><b>{fig(o && o.typed ? o.typed.price : x.price || 0)}</b>{o && o.typed && o.typed.unit && <i>{`a ${oneWord(o.typed.unit)}`}</i>}{o && o.typed && (o.typed.more || []).map((m) => <i key={m.from} class="many">{`from ${m.from} · ${fig(m.price)}`}</i>)}</span>}
       lines={[<AppLine text={`${firstWord(who)} offers`} />, ...foot(st)].filter((l): l is JSX.Element => !!l)}
       pills={st.waits ? [] : [
         { word: WORD.listOne, off: st.other || st.going, label: `List ${x.item}: opens the List sheet`, on: () => { st.drop(); nav.push('decide/list', { offer: x.id }); } },

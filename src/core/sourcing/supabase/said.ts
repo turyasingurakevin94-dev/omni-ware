@@ -22,7 +22,8 @@ function offerOf(pay: Row, sid: string, at: number): Said['offer'] {
   const photo = pay.photo ? String(pay.photo) : null, sizes = sizesOf({ variant_attrs: pay.attrs });
   const quote = pay.quote ? quoteOf({ ...pay.quote, supplierId: sid }, sizes.length) : null, typed = pay.typed ? fig(pay.typed.price) : null;
   if (!quote) return null;
-  return { photo, sizes, quote: { ...quote, answeredAt: at }, typed: typed ? { price: typed, unit: String(pay.typed.unit || '') } : null };
+  const more = (pay.typed && Array.isArray(pay.typed.more) ? pay.typed.more : []).map((m: Row) => ({ from: Number(m.from) || 0, price: fig(m.price) || 0 })).filter((m: { from: number; price: number }) => m.from > 1 && m.price > 0);
+  return { photo, sizes, quote: { ...quote, answeredAt: at }, typed: typed ? { price: typed, unit: String(pay.typed.unit || ''), ...(more.length ? { more } : {}) } : null };
 }
 
 export function saidOf(raw: Raw, items: Item[]): Said[] {

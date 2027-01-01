@@ -26,3 +26,7 @@
 .ow-s-capture-sizes .per { display: flex; align-items: center; gap: 6px; padding: 0 4px; font-size: 12px; font-weight: 600; color: #5F6980; }
 .ow-s-capture-sizes .per > span { flex: 1; }
 .ow-s-capture-sizes .per > .mono { color: #1C2233; }
+/* Cheaper for more: [From 10 Ctn | 140,000 UGX], under the price it lowers. */
+.ow-s-capture-sizes .from > span:not(.mono) { flex: none; font-size: 16px; font-weight: 600; color: #5F6980; }
+.ow-s-capture-sizes .from > .n { flex: none; width: 52px; height: 36px; text-align: center; border-radius: 10px; background: #F1EEE8; }
+.ow-s-capture-sizes .from > .u { flex: 1 1 0 !important; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

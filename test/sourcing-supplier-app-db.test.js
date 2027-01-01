@@ -101,6 +101,16 @@ const eq = (got, want, msg) => { const a = JSON.stringify(got), b = JSON.stringi
     const hose = raw.products.find((p) => p.name === 'Garden hose');
     eq([hose.type, hose.image === PIC, hose.variants.map((v) => v.combo.Size), raw.prices.filter((r) => r.product_id === hose.id).map((r) => [String(r.variant_idx), Number(r.retail), r.unit]).sort(), b.said.length], ['variable', true, ['15 m', '30 m'], [['0', 25000, 'Roll'], ['1', 45000, 'Roll']], 0], 'listed: the photo, both sizes, each with its price');
 
+    // Cheaper for more (0222): read beside the price, and on the list as a further tier.
+    await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '${JSON.stringify({ name: 'Binding wire', lines: [{ label: '', qty: 1, price: 1500 }], typed: { price: 45000, unit: 'Roll', more: [{ from: 10, price: 42000 }] },
+      quote: { unit: 'Kg', packUnit: 'Roll', packQty: 30, via: 'supplier', tiers: [{ minQty: 30, price: 1500 }, { minQty: 300, price: 1400 }] } })}')`);
+    ({ raw, b } = await read());
+    eq([b.said[0].offer.quote.more, b.said[0].offer.typed.more], [[{ qty: 300, price: 1400 }], [{ from: 10, price: 42000 }]], 'an offer says what it costs for more');
+    await A.listOffer(sb, s, raw, b, b.said[0].id, { ...form, name: 'Binding wire' }, clock);
+    ({ raw, b } = await read());
+    const wire = raw.prices.find((r) => r.product_id === raw.products.find((p) => p.name === 'Binding wire').id);
+    eq([Number(wire.wholesale), wire.retail, Number(wire.pack_qty), wire.tiers.map((x) => [x.minQty, x.price])], [1500, null, 30, [[30, 1500], [300, 1400]]], 'listed: the price, and the cheaper one from that many on');
+
     // One they said no to on another phone is not listed.
     await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '{"name": "Spirit level", "lines": [{"label": "", "qty": 1, "price": 30000}]}')`);
     ({ raw, b } = await read());
