@@ -90,7 +90,7 @@ async function takePaymentOffline(open) {
   const after = await owedOn(ph, 'Kyaligonza & Sons');
   check(after.n === 420000, 'offline: Kyaligonza still owes 420,000 (a kept payment is not taken off)', after.s.slice(0, 160));
   // The signal comes back, and says so twice in a row, as phones do: the kept payment books once.
-  const allOwed = async () => { await ph.tab('customers'); const m = (await text()).match(/UGX\s*([\d,]+)\s*owed/); return m ? Number(m[1].replace(/,/g, '')) : null; };
+  const allOwed = async () => { await ph.tab('customers'); const m = (await text()).match(/Past 21 days\s*([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : null; };
   const was = await allOwed();
   await ph.tab('today');
   await ph.p.evaluate(() => { window.dispatchEvent(new Event('online')); window.dispatchEvent(new Event('online')); });
