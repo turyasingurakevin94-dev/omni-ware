@@ -22,6 +22,8 @@ import { OrderChip } from './parts.tsx';
 import { Told } from './Told.tsx';
 import './handin.css';
 
+const shelf = (o: { id: number }): boolean => o.id === 0;
+
 export function Done(p: { params: Params }): JSX.Element {
   const kept = !!p.params.kept;
   // Handed in: this trip, or (once a plan of what is left is up) today's round before it, with its check-in.
@@ -70,9 +72,10 @@ export function Done(p: { params: Params }): JSX.Element {
         {came.map((o) => {
           const short = h.shorts.find((s) => s.order.id === o.order.id), seller = memberOf(b, o.order.sellerId);
           return (
-            <div key={o.order.id} class="ow-b-hi-card" aria-label={`${o.order.client}: Packing, once ${mn} counts it in`}>
-              <div class="ow-b-hi-top"><OrderChip who={seller} id={o.order.id} /><b>{o.order.client}</b><span class="ow-b-hi-next">Packing</span></div>
-              <span class="ow-b-hi-stage" aria-hidden="true"><i class="on" /><i class="on" /><i class="next" /><i /><i /></span>
+            <div key={o.order.id} class="ow-b-hi-card" aria-label={shelf(o.order) ? `For the shelf, once ${mn} counts it in` : `${o.order.client}: Packing, once ${mn} counts it in`}>
+              {/* Goods for the shelf (order 0) go on the shelf: no customer, no Packing, no stage (LINEUP F1-2). */}
+              <div class="ow-b-hi-top"><OrderChip who={seller} id={o.order.id} /><b>{shelf(o.order) ? o.rows.map((r) => r.line.name).join(', ') : o.order.client}</b><span class="ow-b-hi-next">{shelf(o.order) ? 'On the shelf' : 'Packing'}</span></div>
+              {!shelf(o.order) && <span class="ow-b-hi-stage" aria-hidden="true"><i class="on" /><i class="on" /><i class="next" /><i /><i /></span>}
               {short && <span class="ow-b-hi-short">{seller && <Avatar initials={seller.initials} tint={seller.tint} size={28} />}<Icon name="bell" size={14} stroke={2} />{`Short · got ${short.got} of ${short.line.qty}`}</span>}
             </div>
           );

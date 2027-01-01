@@ -59,7 +59,7 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
           <div key={o.order.id} class="ow-b-hi-card">
             <div class="ow-b-hi-top">
               <OrderChip who={memberOf(b, o.order.sellerId)} id={o.order.id} />
-              <b>{o.order.client}</b>
+              <b>{o.order.id === 0 ? 'to the shelf' : o.order.client}</b>
               <span class="ow-b-hi-amt"><span class="mono">{fig(o.came)}</span><small class="mono">{o.came === o.planned ? 'as planned' : `of ${fig(o.planned)}`}</small></span>
             </div>
             {o.rows.map((r) => {
