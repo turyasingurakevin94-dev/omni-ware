@@ -18,7 +18,8 @@ import { MoneyChips, moneyOf, type How } from './after.tsx';
 export const kind: Kind<CancelAsk> = (c) => {
   const o = c.b.orders.find((x) => x.id === c.a.orderId)!;
   const stops = whoStops(o, c.b.team);
-  const [how, setHow] = c.pick<How>('how', null);
+  const walkIn = !c.b.customers.some((x) => x.id === o.customerId);
+  const [picked, setHow] = c.pick<How>('how', null), how: How = walkIn ? 'refund' : picked;
   const label = `${ANSWER.cancelled} · ${orderNo(o.id)}`;
   const asker = c.asker ? c.asker.id : o.sellerId || '';
   const told = [asker, ...stops.map((s) => s.id)].filter((v, i, all) => v && all.indexOf(v) === i);
@@ -57,7 +58,7 @@ export const kind: Kind<CancelAsk> = (c) => {
     dock: o.paid > 0
       ? {
         told, word: ANSWER.cancelled,
-        above: <MoneyChips paid={o.paid} how={how} onPick={setHow} />,
+        above: <MoneyChips paid={o.paid} how={how} walkIn={walkIn} onPick={setHow} />,
         primary: { slide: { label, disabled: how ? undefined : AFTER_WORDS.pickMoney, on: () => c.slide(label, 'cancel', [c.a.askId, o.id, moneyOf(how, o.paidBy)]) } },
         secondary: keep,
       }

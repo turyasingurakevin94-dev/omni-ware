@@ -32,7 +32,7 @@ export const kind: Kind<VoidAsk> = (c) => {
   const pair = twins(c.b).find((t) => t.drop.id === o.id || t.keep.id === o.id) || null;
   const stays = pair ? (pair.drop.id === o.id ? pair.keep : pair.drop) : null;
   const sameDay = stays ? dayLabel(stays.createdAt) === dayLabel(o.createdAt) : false;
-  const [how, setHow] = c.pick<How>('how', null);
+  const [picked, setHow] = c.pick<How>('how', null), how: How = cust ? picked : 'refund';
   const shown: 'refund' | 'deposit' = how || 'deposit';
   const other: 'refund' | 'deposit' = shown === 'deposit' ? 'refund' : 'deposit';
   const label = `${ANSWER.voided} · ${money(o.total)}`;
@@ -57,7 +57,7 @@ export const kind: Kind<VoidAsk> = (c) => {
     dock: {
       told: [c.asker ? c.asker.id : '', o.sellerId || ''],
       word: ANSWER.voided,
-      above: paid ? <MoneyChips paid={o.paid} how={how} onPick={setHow} /> : null,
+      above: paid ? <MoneyChips paid={o.paid} how={how} walkIn={!cust} onPick={setHow} /> : null,
       primary: { slide: { label, disabled: paid && !how ? AFTER_WORDS.pickMoney : undefined, on: () => c.slide(label, 'voidBill', [c.a.askId, o.id, c.a.reason, paid ? moneyOf(how, o.paidBy) : null]) } },
       secondary: { label: ANSWER.keptBilled, on: () => c.tap(ANSWER.keptBilled, 'keepBilled', [c.a.askId]) },
     },

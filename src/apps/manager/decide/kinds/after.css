@@ -18,10 +18,10 @@
 .mg-af-step { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
 .mg-af-credit { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .mg-af-credit b { font: 600 22px 'IBM Plex Mono', monospace; color: #0F6B43; }
-.mg-af-how { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #F7F5F2; border-radius: 12px; padding: 4px 4px 4px 12px; }
-.mg-af-how span { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; color: #1C2233; }
-.mg-af-how span i { font-style: normal; font-weight: 600; color: #5F6980; }
-.mg-af-link { min-height: 44px; padding: 0 10px; border: none; background: none; font: 700 13px var(--sans, Figtree, sans-serif); color: #16203C; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* The navy pair (decide.css .mg-segs) on a white card: a return's goods and its money. */
+.mg-card .mg-segs { background: #F1EEE7; }
+.mg-card .mg-segs button { color: #16203C; font: 700 13px 'Figtree', sans-serif; padding: 0 6px; }
+.mg-card .mg-segs button[aria-checked='true'] { background: #16203C; color: #fff; }
 /* D-19 the twins */
 .mg-af-twins { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
 .mg-af-twin { border: 1px solid #E6E3DD; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }

@@ -58,7 +58,8 @@ function WrongSheet(p: { id: number }): JSX.Element | null {
     <LightSheet class="or-sheet" ground eyebrow={eyebrow(b, o)} title="Something wrong" onClose={sheet.close} pad="12px 16px 22px" gap={8}>
       <div class="or-dots"><StageDots stage={o.stage} all={o.stage === 'delivered'} /></div>
       <Reason tone="info" icon="return" title="Items coming back" off={!!ret} sub={<>{rf}{ret ? `Asked ${when(ret.at, t)} · ${rn} checks it` : `${rn} gives the credit note`}</>} on={() => openReturn(o.id)} />
-      <Reason tone="bad" icon="void" title="Cancel the bill" sub={<><Icon name="lock" size={13} stroke={2.2} />{o.stage === 'delivered' ? 'Delivered · use a return' : `${rn} decides`}</>} off={o.stage === 'delivered'} on={() => openTwice(o.id)} />
+      {/* A delivered sale is a return, never a cancelled bill: a row nobody could tap is not drawn (LINEUP E-5-1). */}
+      {o.stage !== 'delivered' && <Reason tone="bad" icon="void" title="Cancel the bill" sub={`${rn} decides`} on={() => openTwice(o.id)} />}
       <Reason tone="warn" icon="cash" title="Payment recorded wrong" off={!pays.length}
         sub={<>{acc && <Avatar {...faceOfMember(acc)} size={18} />}{one ? `${METHOD[one.method].word} ${one.amount.toLocaleString('en-US')} · ${asked ? 'asked' : when(one.at, t).split(' ')[0] === 'today' ? clock(one.at) : weekday(one.at)} · ${an} corrects it` : pays.length ? `${counted(pays.length, 'payment')} · ${an} corrects it` : 'Nothing paid yet'}</>}
         on={() => (one && !asked ? openPayWrong(o.id, one.id, 'wrong') : openPayWhich(o.id))} />
@@ -150,7 +151,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
         </span>
         <span class="or-credit-who">{ruth && <Avatar {...faceOfMember(ruth)} size={20} />}{o.invoiced ? `${rn} gives it` : `${rn} gives it once the bill is out`}</span>
       </div>
-      <SendBtn busy={busy} on={send}>{`Ask ${rn} for the credit note`}</SendBtn>
+      <SendBtn busy={busy} on={send}>{!(amount > 0) ? 'Tick what comes back' : why < 0 ? 'Tap why they come back' : `Ask ${rn} for the credit note`}</SendBtn>
     </LightSheet>
   );
 }

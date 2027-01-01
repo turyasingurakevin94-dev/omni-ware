@@ -34,12 +34,12 @@ export function OwesBar(p: { who: string; was: number; now: number; under?: stri
 
 export type How = 'refund' | 'deposit' | null;
 
-/** The dock's chip row: Refund 200,000 · Deposit 200,000 (none picked at first). */
-export function MoneyChips(p: { paid: number; how: How; onPick: (h: How) => void }): JSX.Element {
+/** The dock's chip row: Refund 200,000 · Deposit 200,000 (none picked at first). A walk-in has no account for a deposit: a refund only, picked. */
+export function MoneyChips(p: { paid: number; how: How; walkIn?: boolean; onPick: (h: How) => void }): JSX.Element {
   const chip = (h: 'refund' | 'deposit', word: string) => (
     <button type="button" role="radio" aria-checked={p.how === h} onClick={() => p.onPick(h)}>{`${word} ${money(p.paid)}`}</button>
   );
-  return <div class="mg-segs" role="radiogroup" aria-label="The money paid">{chip('refund', ANSWER.refund)}{chip('deposit', ANSWER.deposit)}</div>;
+  return <div class="mg-segs" role="radiogroup" aria-label="The money paid">{chip('refund', ANSWER.refund)}{!p.walkIn && chip('deposit', ANSWER.deposit)}</div>;
 }
 
 /** The write's Money from a picked chip (a refund goes back in cash). */

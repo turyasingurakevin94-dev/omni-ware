@@ -22,18 +22,22 @@ export const kind: Kind<ReturnAsk> = (c) => {
   const qtys = c.a.lines.map((l) => c.pick<number>(`qty:${l.idx}`, l.qty));
   const lines = c.a.lines.map((l, i) => ({ idx: l.idx, qty: qtys[i][0] }));
   const [back, setBack] = c.pick<boolean>('back', true);
-  const [cashBack, setCash] = c.pick<boolean>('cash', false);
+  const [cashPicked, setCash] = c.pick<boolean>('cash', false);
+  // A walk-in has no account to keep a deposit on: what they paid goes back in cash, or it would be lost to them (LINEUP G8-1).
+  const cashBack = cust ? cashPicked : o.paid > 0;
   const { charge, amount } = returnSplit(o, lines);
   const owes = cust ? cust.owes : 0;
   const m = returnMoney(owes, amount, o.paid, cashBack);
   // More credit than they owe: the rest is kept as a deposit, never "owes −47,700" (LINEUP E-4-2; the push says the same).
   const kept = Math.max(0, -m.owesAfter);
-  // Change walks the choices: back → damaged, then (money paid) the same two with cash back.
-  const change = () => {
-    if (back) { setBack(false); return; }
-    setBack(true);
-    if (o.paid > 0) setCash(!cashBack);
-  };
+  // Each question is its own pair: where the goods go, and where the money goes. One "Change" walked all four unseen (G8-2).
+  const pair = (label: string, on: boolean, yes: string, no: string, set: (v: boolean) => void) => (
+    <div class="mg-segs" role="radiogroup" aria-label={label}>
+      <button type="button" role="radio" aria-checked={on} onClick={() => set(true)}>{yes}</button>
+      <button type="button" role="radio" aria-checked={!on} onClick={() => set(false)}>{no}</button>
+    </div>
+  );
+  const cash = returnMoney(owes, amount, o.paid, true).cash;
   const label = `${ANSWER.creditNote} · ${money(amount)}`;
   const acc = firstIn(c.b, 'accounts');
   return {
@@ -62,10 +66,9 @@ export const kind: Kind<ReturnAsk> = (c) => {
               <span class="mg-mono">{`−${money(charge)}`}</span>
             </div>
           )}
-          <div class="mg-af-how">
-            <span>{back ? AFTER_WORDS.backOnShelf : AFTER_WORDS.damaged}<i>{cashBack ? `${AFTER_WORDS.cashBack} ${money(m.cash)}` : kept > 0 && kept >= m.off ? 'Kept as a deposit' : AFTER_WORDS.offOwes}</i></span>
-            <button type="button" class="mg-af-link" onClick={change}>Change</button>
-          </div>
+          {pair('The goods', back, AFTER_WORDS.backOnShelf, AFTER_WORDS.damaged, setBack)}
+          {cust && o.paid > 0 && pair('The money', !cashBack, returnMoney(owes, amount, o.paid, false).owesAfter < 0 ? ANSWER.deposit : AFTER_WORDS.offOwes, `${AFTER_WORDS.cashBack} ${money(cash)}`, (v) => setCash(!v))}
+          {!cust && cashBack && <div class="mg-af-row"><span>{acc ? `${AFTER_WORDS.cashBack} · ${acc.name.split(' ')[0]} gives it` : AFTER_WORDS.cashBack}</span><b class="mg-mono">{money(m.cash)}</b></div>}
         </div>
         {cust && <OwesBar who={`${cust.name} owes`} was={Math.max(0, owes)} now={Math.max(0, m.owesAfter)} under={kept > 0 ? `Deposit held · ${money(kept)}` : undefined} />}
       </>
