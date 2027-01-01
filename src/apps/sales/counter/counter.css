@@ -59,9 +59,6 @@
 .kc-short-h > span { display: flex; align-items: center; gap: 6px; }
 .kc-short-h > span:last-child { font-size: 12px; font-weight: 600; display: block; }
 .kc-short-h b { font-weight: 600; }
-.kc-short-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: #FFFFFF; gap: 2px; }
-.kc-short-bar span:first-child { background: var(--navy); border-radius: 999px 0 0 999px; }
-.kc-short-bar span:last-child { flex: 1; background: repeating-linear-gradient(135deg, #F5B26B 0 4px, #FDEEE1 4px 8px); border-radius: 0 999px 999px 0; }
 .kc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .kc-pair button { height: 44px; border: none; border-radius: 12px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #F3D3B0; color: var(--ink); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; }
 .kc-pair .mono { font-weight: 600; }

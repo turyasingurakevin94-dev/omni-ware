@@ -95,7 +95,6 @@ export function StopCard(p: StopCardProps): JSX.Element {
                 ? <Stepper value={g} unit={`of ${r.line.qty}`} min={0} max={r.line.qty} what={`${r.line.name} for ${orderNo(r.order.id)}`} onChange={(v) => setGot({ ...got, [k]: v })} />
                 : <span class="mono ow-b-on-qty">{r.line.qty} <small>{unitOr(r.line.unit)}</small></span>}
             </div>
-            {mode === 'short' && <span class="ow-b-on-lbar" aria-hidden="true"><i class={cx(g < r.line.qty && 'short')} style={{ width: `${r.line.qty ? (g / r.line.qty) * 100 : 0}%` }} /></span>}
             {last && <ReadyBar have={last.have} asked={last.asked} />}
           </div>
         );

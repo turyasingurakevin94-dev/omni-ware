@@ -278,4 +278,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/&& orderTotal\(o\) - o\.paid > 0\)/.test(fs.readFileSync(path.join(ROOT, 'src/core/accounts/needs.ts'), 'utf8')), 'a paid or emptied bill is not a job');
 }
 
+/* No quantity drawn as shapes (Kevin, 31 Dec): the five goods bars found on 1 Jan are gone from Sales and the Buyer */
+{
+  const gone = [['src/apps/sales/sell/Lines.tsx', /sl-short-bar|sl-split-bar/], ['src/apps/sales/counter/Picked.tsx', /kc-short-bar/], ['src/apps/buyer/trip/HandIn.tsx', /ow-b-hi-bar/], ['src/apps/buyer/trip/StopCard.tsx', /ow-b-on-lbar/]];
+  t.check(gone.every(([f, re]) => !re.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), 'no bar sized by a count of goods');
+}
+
 process.exit(t.done() ? 1 : 0);

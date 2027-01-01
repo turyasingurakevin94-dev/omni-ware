@@ -66,9 +66,6 @@ function Short(p: { line: Line; shelf: number; onMake: () => void; onOrderIn: ()
         <span><span style={{ display: 'flex', color: '#95530C' }}><Icon name="warning" size={16} stroke={2.2} /></span><b class="mono">{fig(miss)}</b>short</span>
         <span>{`${fig(l.qty)} asked · `}<b class="mono">{fig(p.shelf)}</b>{' on shelf'}</span>
       </div>
-      <div role="img" aria-label={`${p.shelf} of ${l.qty} on the shelf, ${miss} short`} class="kc-short-bar">
-        <span style={{ width: `${Math.floor((p.shelf / l.qty) * 100)}%` }} /><span />
-      </div>
       <div class="kc-pair">
         <button type="button" aria-label={`Make it ${fig(p.shelf)}`} onClick={p.onMake}>Make it<span class="mono">{fig(p.shelf)}</span></button>
         <button type="button" onClick={p.onOrderIn}>Order in<span class="mono">{fig(miss)}</span></button>
