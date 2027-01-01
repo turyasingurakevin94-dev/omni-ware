@@ -57,7 +57,7 @@ async function day(open) {
   k.check(await k.p.locator('.own-look').count() === 5, 'five stand out, then more');
   await k.tap({ sel: 'button:has-text("2 more")' });
   k.check(await k.p.locator('.own-look').count() === 7, 'all seven');
-  const counts = (await k.p.locator('.ow-u-log-usual > div button').allInnerTexts()).map((x) => Number(/(\d+)\s*$/.exec(x)[1]));
+  const counts = (await k.p.locator('.ow-u-log-usual [role=img][aria-label*=","]').allInnerTexts()).map((x) => Number(/(\d+)\s*$/.exec(x)[1]));
   k.check(counts.reduce((x, y) => x + y, 0) === 26, 'As usual: the faces add up to 33 less 7', counts.join(' '));
   await k.tap({ label: 'As usual, each one' });
   k.check(await k.p.locator('.own-thin').count() === 8, 'unfolded: eight, then more');
@@ -174,8 +174,8 @@ async function call(open) {
   const s = await act(open, '31');
   k.check(/Call Ruth/.test(await dock(s)), 'a bill that made itself: the Manager can void it', await dock(s));
   const n = await act(open, '25', { noPhone: 'RN' });
-  k.check(/No number yet/.test(await dock(n)) && await n.p.locator(WHITE.sel).isDisabled(), 'no number yet', await dock(n));
-  await n.tap({ sel: '.own-over .own-dock .own-pill:has-text("Add")' });
+  k.check(/Add Ruth’s number/.test(await dock(n)), 'no number yet: add it', await dock(n));
+  await n.tap(WHITE);
   k.check(/Ruth/.test(await body(n)), 'Add opens Ruth in Team', await body(n));
 }
 
@@ -216,7 +216,7 @@ async function days(open) {
   k.check(/September/.test(await over(k)) && !/Looking/.test(await over(k)), 'September', await over(k));
   await cell(10).tap(); await k.p.waitForTimeout(600); await k.look('10 Sep');
   k.check(/Thu 10 Sep/.test(await body(k)) && await k.p.locator('.own-over').count() === 0, 'opens that day', await body(k));
-  await k.tap({ sel: '.ow-u-log-usual > div button' });
+  await k.tap({ sel: '[aria-label="Who decided"] > :nth-child(2)' });
   k.check(/Thu 10 Sep/.test(await body(k)), 'one person’s on that day');
   await k.tap({ label: 'Back' });
   await k.tap({ label: 'Another day' }, 700);

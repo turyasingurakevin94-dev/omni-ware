@@ -64,6 +64,8 @@ const refused = async (p, words) => { try { await p; return false; } catch (e) {
     eq([W.tells(b, { do: 'stepIn', actId: '28', value: null }), W.tells(b, { do: 'stepIn', actId: '3', value: null }).who], [{ who: ['Ruth'], words: 'Markup · Cement 50 kg · 25% again', how: 'bell' }, ['Ruth', 'Grace']], 'who hears');
     const ask = R.askBehind(b, act(25));
     eq([ask.by.first, R.timeOf(ask), ask.words, act(25).instead], ['Esther', '14:05', 'Entered twice', '#0544 still stands'], 'who asked for the void');
+    // The ask went to the first decision after it: a later one, by the Manager alone, was not asked for (LINEUP Ow-7).
+    eq(R.askBehind({ ...b, log: { ...b.log, acts: [...b.log.acts, { ...act(25), id: 'later', at: act(25).at + 3600000 }] } }, { ...act(25), id: 'later', at: act(25).at + 3600000 }), null, 'a later decision has no ask behind it');
     eq([R.find(b.log.acts, 'Kato').flatMap((g) => ids(g.acts)).sort((x, y) => x - y), ids(R.find(b.log.acts, '545').flatMap((g) => g.acts)), R.find(b.log.acts, '#0545').length, R.find(b.log.acts, 'k')], [[11, 25, 27, 31], [27, 25], 1, []], 'search: a name, a number, too short');
   }
 
