@@ -46,6 +46,13 @@ export function CheckedIn(p: { sent: Sent; undo?: () => void }): JSX.Element {
             </button>
           );
         })}
+        {/* Goods bought for the shelf, with no order behind them (LINEUP F1-3): the card was empty for them. */}
+        {groupsOf(t, b.orders).filter((g) => !g.order).flatMap((g) => g.lines).filter((l) => !l.notFound && p.sent.draft.counts[l.id] != null).map((l) => (
+          <div key={l.id} class="in-drow">
+            <span aria-hidden="true" class="in-dx good"><Icon name="rack" size={14} stroke={2.2} /></span>
+            <span class="in-line-t"><span>{`${l.name.split(' · ')[0]} · ${p.sent.draft.counts[l.id]} ${unitsOf(p.sent.draft.counts[l.id], l.unit)}`}</span><span class="mint">on the shelf</span></span>
+          </div>
+        ))}
         {t.lines.filter((l) => l.notFound).map((l) => (
           <div key={l.id} class="in-drow">
             <span aria-hidden="true" class="in-dx"><Icon name="close" size={14} stroke={2.6} /></span>
