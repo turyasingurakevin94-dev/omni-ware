@@ -89,7 +89,7 @@ export function Dock(p: DockProps): JSX.Element {
         {p.words ? <span class={cx('ow-dock-words', p.amber && 'amber', p.face != null && 'face')}>{p.face}{p.words}</span> : p.mode && <ModeSwitch {...p.mode} />}
         <div class="ow-dock-sum">
           {empty
-            ? <span class="ow-dock-none"><span aria-hidden="true"><i /><i /><i /></span><span class="mono">0</span></span>
+            ? <span class="ow-dock-none"><span class="mono">0</span></span>
             : <span class="mono ow-dock-total">{fig(p.total as Fig)}</span>}
           {!empty && p.sub && <span class={'mono ow-dock-sub ' + p.sub.tone}>{p.sub.text}</span>}
         </div>

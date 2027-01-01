@@ -8,7 +8,6 @@
 .ch-teampill > span:last-child { font-size: 13px; font-weight: 700; }
 .ch-teampill b { font-weight: 600; color: var(--mint); }
 .ch-pf { position: relative; display: flex; }
-.ch-pf.away { opacity: .55; }
 .ch-pf > span:first-child { box-shadow: 0 0 0 2px #1D2A4E; }
 .ch-pf i { position: absolute; right: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 999px; background: var(--mint); box-shadow: 0 0 0 2px #1D2A4E; }
 .ch-pf.away i { background: var(--on-navy-2); }
@@ -113,7 +112,6 @@
 .ch-mate > span:first-child { position: relative; display: flex; }
 .ch-mate > span:first-child > i { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 999px; background: var(--good); box-shadow: 0 0 0 2px #FFFFFF; }
 .ch-mate > span:first-child > i.away { background: var(--chev); }
-.ch-mate .away-face { opacity: .55; }
 .ch-mate > b { font-size: 13px; font-weight: 700; white-space: nowrap; }
 .ch-mate .ow-meter { border-radius: 999px; }
 .ch-mate > span:nth-child(4) { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }

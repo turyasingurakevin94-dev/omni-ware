@@ -38,7 +38,7 @@ function figures(text: string): ComponentChildren {
 function Ticks(p: { state: Message['state'] }): JSX.Element {
   const read = p.state === 'read', two = read || p.state === 'delivered';
   return (
-    <span aria-label={read ? 'read' : two ? 'delivered' : 'sent'} style={{ display: 'inline-flex', color: read ? '#1A5A8A' : '#6B7480', flex: 'none' }}>
+    <span role="img" aria-label={read ? 'read' : two ? 'delivered' : 'sent'} style={{ display: 'inline-flex', color: read ? '#1A5A8A' : '#66707C', flex: 'none' }}>
       <svg width="16" height="12" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m2 10.5 4.5 4.5L16 5.5" />{two && <path d="m12 15 9.5-9.5" />}
       </svg>

@@ -12,7 +12,7 @@
 .ow-tab {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 0; height: 52px; color: #6B7480; font-size: var(--tab-fs, 12px); font-weight: 600; line-height: normal;
+  min-width: 0; height: 52px; color: var(--ink-faint); font-size: var(--tab-fs, 12px); font-weight: 600; line-height: normal;
 }
 .ow-tab-w { white-space: nowrap; }
 .ow-tab.on { color: #1C2233; font-weight: 700; }

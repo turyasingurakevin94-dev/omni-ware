@@ -61,7 +61,7 @@
 .mg-mk-riv .rail { position: absolute; left: 0; right: 0; top: 6px; height: 6px; border-radius: 999px; background: #ECE8E1; }
 .mg-mk-riv .band { position: absolute; top: 6px; height: 6px; border-radius: 999px; background: #8D99B5; }
 .mg-mk-riv .knob { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 999px; background: #16203C; box-shadow: 0 0 0 3px #fff; }
-.mg-mk-riv span { position: absolute; top: 15px; font-size: 11px; font-weight: 600; color: #6B7480; letter-spacing: 0; }
+.mg-mk-riv span { position: absolute; top: 15px; font-size: 11px; font-weight: 600; color: var(--ink-faint); letter-spacing: 0; }
 .mg-mk-riv .l { left: 0; }
 .mg-mk-riv .r { right: 0; }
 .mg-mk-go { width: 100%; height: 48px; border: none; border-radius: 999px; background: #16203C; color: #fff; font: 700 15px var(--font, Figtree, sans-serif); display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -73,7 +73,7 @@
 .mg-mk-row { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .mg-mk-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .mg-mk-row .t b { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; }
-.mg-mk-row .t .mono { font-size: 11px; font-weight: 600; color: #6B7480; letter-spacing: 0; }
+.mg-mk-row .t .mono { font-size: 11px; font-weight: 600; color: var(--ink-faint); letter-spacing: 0; }
 .mg-mk-row .ow-stepper .mono { min-width: 46px; font-size: 15px; }
 
 /* Details (the sheet) */
