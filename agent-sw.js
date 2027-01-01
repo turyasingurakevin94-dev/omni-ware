@@ -12,7 +12,7 @@ self.addEventListener('push', (event) => {
   const title = msg.title || 'Omni-Ware';
   event.waitUntil(self.registration.showNotification(title, {
     body: msg.body || '',
-    tag: msg.kind || 'feed',
+    tag: msg.tag || msg.kind || 'feed',
     renotify: true,
     data: { url: msg.url || '/agent.html?open=feed', open: msg.open || 'today' },
   }));

@@ -30,6 +30,11 @@
 // ours: it goes to supplier_push_subscriptions, a browser by Web Push
 // (VAPID, agent-nudge's keys and code) or the phone app by FCM. Only named
 // fields are sent, never the row's ref as it stands.
+//
+// A row whose ref names an agent (agentId: 0194, 0197, 0214) is for that
+// agent: their phones are agent_push_subscriptions, and the Agent app opens
+// on "order:<id>" (agent.html routePush). A quiet one is theirs to read in
+// the app, not to be buzzed about.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -136,25 +141,48 @@ export function supplierData(row: Row): Record<string, string> {
   return data;
 }
 
-type SupplierPhone = { id: number; platform: string; endpoint: string | null; p256dh: string | null; auth_key: string | null; push_token: string | null; app_build: number | null };
+/** The agent a row is for, or "" when it is for the shop's own people. */
+export const agentOf = (row: Row): string => (row.ref && row.ref.agentId != null ? String(row.ref.agentId) : "");
 
-/* The same for a supplier's row: every phone of theirs that does not have it. */
+/** What an agent's phone is given (agent-sw.js and agent.html routePush read it): the kind, and where it opens. */
+export function agentData(row: Row): Record<string, string> {
+  const open = row.ref && row.ref.table === "saved_quotes" && row.ref.id != null ? `order:${row.ref.id}` : "today";
+  return { kind: String(row.kind), open, url: `/agent.html?open=${encodeURIComponent(open)}`, tag: `${row.kind}:${row.id}` };
+}
+
+type OutsidePhone = { id: number; platform: string; endpoint: string | null; p256dh: string | null; auth_key: string | null; push_token: string | null; app_build?: number | null };
+
+/* A supplier's row: every phone of theirs that does not have it. */
 async function deliverSupplier(token: string, row: Row): Promise<{ delivered: number[]; errors: string[] }> {
-  const done = new Set<number>((row.delivered ?? []).map(Number));
   // Only phones on a session that still stands (0199).
   const { data: subs, error } = await admin.rpc("supplier_phones", { p_shop: row.shop_id, p_supplier: row.to_supplier });
   if (error) throw new Error(`supplier subscriptions: ${error.message}`);
-  const data = supplierData(row);
+  return await toPhones(token, row, (subs ?? []) as OutsidePhone[], supplierData(row), "supplier_push_subscriptions");
+}
+
+/* An agent's row, the same way. */
+async function deliverAgent(token: string, row: Row): Promise<{ delivered: number[]; errors: string[] }> {
+  if (row.ref && row.ref.quiet) return { delivered: (row.delivered ?? []).map(Number), errors: [] };
+  const { data: subs, error } = await admin.from("agent_push_subscriptions")
+    .select("id, platform, endpoint, p256dh, auth_key, push_token").eq("shop_id", row.shop_id).eq("agent_id", agentOf(row));
+  if (error) throw new Error(`agent subscriptions: ${error.message}`);
+  // An iPhone's token is Apple's, not FCM's: only agent-nudge speaks to APNs, and there is no iPhone app yet.
+  return await toPhones(token, row, ((subs ?? []) as OutsidePhone[]).filter((s) => s.platform !== "ios"), agentData(row), "agent_push_subscriptions");
+}
+
+/* One row to the phones of someone who is not the shop's own: a browser by Web Push, a phone app by FCM. */
+async function toPhones(token: string, row: Row, subs: OutsidePhone[], data: Record<string, string>, table: string): Promise<{ delivered: number[]; errors: string[] }> {
+  const done = new Set<number>((row.delivered ?? []).map(Number));
   const errors: string[] = [];
-  const drop = (id: number) => admin.from("supplier_push_subscriptions").delete().eq("id", id);
-  await Promise.all(((subs ?? []) as SupplierPhone[]).filter((s) => !done.has(Number(s.id))).map(async (s) => {
+  const drop = (id: number) => admin.from(table).delete().eq("id", id);
+  await Promise.all(subs.filter((s) => !done.has(Number(s.id))).map(async (s) => {
     try {
       if (s.platform === "web") {
         // No key: this project sends no web push. Not an error to retry.
         if (!(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY)) return;
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth_key } },
-          JSON.stringify({ title: row.title, body: row.body, ...data, actions: row.actions || [] }),
+          JSON.stringify({ title: row.title, body: row.body, ...data, ...(table === "supplier_push_subscriptions" ? { actions: row.actions || [] } : {}) }),
           { TTL: 6 * 3600 },
         );
         done.add(Number(s.id));
@@ -260,13 +288,14 @@ Deno.serve(async (req) => {
   const results = [];
   for (const row of rows as Row[]) {
     try {
-      if (!token && !row.to_supplier) {
+      if (!token && !row.to_supplier && !agentOf(row)) {
         // Google did not let us in: the row stays claimed for its 2 minutes and is swept again, as before. With no
         // FCM set up at all it was never ours to claim: put back as it was.
         if (!fsa) await admin.from("push_outbox").update({ claimed_at: null, tries: Math.max(0, row.tries - 1) }).eq("id", row.id);
         continue;
       }
-      const { delivered, errors } = row.to_supplier ? await deliverSupplier(token, row) : await deliver(token, row);
+      const { delivered, errors } = row.to_supplier ? await deliverSupplier(token, row)
+        : agentOf(row) ? await deliverAgent(token, row) : await deliver(token, row);
       const finished = !errors.length;
       await admin.from("push_outbox").update({
         delivered,
