@@ -24,7 +24,8 @@ function Usual(p: { acts: Act[]; day: Day; params: Params }): JSX.Element | null
   return (
     <>
       <Card class="ow-u-log-usual">
-        <b>As usual</b>
+        {/* The words open the list too, not only the arrow (LINEUP Ow-3). */}
+        <button type="button" class="word" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}><b>As usual</b></button>
         <div>{byPerson(b, decided(p.acts)).map((w) => <button type="button" key={w.id} aria-label={`${w.name}, ${w.n}`} onClick={() => nav.push('log/person', { who: w.id, day: p.day })}><Face who={w.id === '' ? null : w.person || { initials: w.name.slice(0, 2).toUpperCase(), tint: 'n' }} size={26} /><span class="mono">{w.n}</span></button>)}</div>
         <button type="button" class="fold" aria-label="As usual, each one" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}><Mark name="chev" size={16} stroke={2.2} /></button>
       </Card>

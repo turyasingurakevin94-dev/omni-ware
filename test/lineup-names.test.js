@@ -307,4 +307,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
 }
 
+/* Ow-3: the words "As usual" open the list, not only the arrow */
+{
+  t.check(/class="word" aria-expanded=\{open\.value\} onClick=\{\(\) => \{ open\.value = !open\.value; \}\}><b>As usual<\/b>/.test(fs.readFileSync(path.join(ROOT, 'src/apps/owner/log/day.tsx'), 'utf8')), 'the label is the control');
+}
+
 process.exit(t.done() ? 1 : 0);
