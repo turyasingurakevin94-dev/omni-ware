@@ -50,7 +50,7 @@ const no = (id) => '#' + String(id).padStart(4, '0');
   t.check(Y.destinationOf(o(552), b.customers) === 'Ntinda site, Plot 12, Ntinda Rd' && o(552).deliverWhen === 'today afternoon' && o(552).deliverPhone === '0772 418 220', '#0552 reads its own place, time and phone');
   t.check(Y.isPickup(o(556), b.customers) && !Y.isPickup(o(530), b.customers), '#0556 they collect; #0530 we deliver');
   t.check(Y.moneyHeld(o(552)) && Y.moneyHeld(o(530)) && Y.moneyHeld(o(555)) && !Y.moneyHeld(o(556)), 'held for the money: #0552, #0530, #0555 (ready to collect too, 0183)');
-  t.check(Y.awaitsGoods({ lines: [{ clientWaits: true, supplierId: null, dropped: false }] }) && !Y.awaitsGoods({ lines: [{ clientWaits: true, supplierId: null, dropped: false }, { clientWaits: false, supplierId: '__stock__', dropped: false }] }), 'line-up A3-2: an order whose every line Sourcing still hunts waits for the goods; with a shelf line it is to pack');
+  t.check(Y.awaitsGoods({ lines: [{ clientWaits: true, supplierId: null, dropped: false }] }) && Y.awaitsGoods({ lines: [{ clientWaits: true, supplierId: null, dropped: false }, { clientWaits: false, supplierId: '__stock__', dropped: false }] }) && !Y.awaitsGoods({ lines: [{ clientWaits: false, supplierId: '__stock__', dropped: false }] }), 'line-up A3-2, A2-5: an order with a line Sourcing still hunts waits for the goods, also beside a shelf line; all on the shelf is to pack');
   t.check(o(552).lines[2].dropped && !Y.awaitsGoods(o(552)), '#0552\'s hinge is dropped and waits for nothing');
   t.check(b.bays === 4 && o(552).bay === 1 && o(530).bay === 2, 'bays: #0552 on 1, #0530 on 2, 4 bays');
 

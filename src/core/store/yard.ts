@@ -72,10 +72,10 @@ export function lineAwaited(l: YardLine): boolean {
 }
 /** A line Sourcing still hunts (no supplier, the client waits): the yard has nothing of it to pick. */
 const huntedLine = (l: YardLine): boolean => l.clientWaits && (!l.supplierId || l.supplierId === '__stock__') && !l.dropped;
-/** Goods still to come: a bought-in line not in yet, or nothing to pack at all because every line is still hunted (A3-2). */
+/** Goods still to come: a bought-in line not in yet, or a line Sourcing still hunts (A3-2, A2-5). */
 export const awaitsGoods = (o: YardOrder): boolean => {
   const live = o.lines.filter((l) => !l.dropped);
-  return o.lines.some(lineAwaited) || (live.length > 0 && live.every(huntedLine));
+  return o.lines.some(lineAwaited) || live.some(huntedLine);
 };
 
 /** An agent who pays first, not settled: not packed yet (store.html:1772). */

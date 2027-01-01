@@ -284,4 +284,27 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(gone.every(([f, re]) => !re.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), 'no bar sized by a count of goods');
 }
 
+/* Ma-9: an app picked up again later opens on Today: a kept screen is reopened for 15 minutes only (one rule, src/ui/stack.ts; the Store's own stack reads it) */
+{
+  const st = fs.readFileSync(path.join(ROOT, 'src/ui/stack.ts'), 'utf8'), sn = fs.readFileSync(path.join(ROOT, 'src/apps/store/shell/nav.ts'), 'utf8');
+  t.check(/export const RESUME_MS = 15 \* 60 \* 1000;/.test(st) && /Date\.now\(\) - Number\(k\.at\) < RESUME_MS/.test(st) && /Date\.now\(\) - Number\(k\.at\) < RESUME_MS/.test(sn) && /import \{ RESUME_MS \} from '..\/..\/..\/ui\/stack.ts';/.test(sn), 'a kept screen has an age');
+}
+
+/* A2-5: one hunted line keeps the whole order in Buying (the same rule on both sides) */
+{
+  const S = require(path.join(ROOT, 'src/core/supabase/stage.ts'));
+  const shelf = { supplierId: '__stock__' }, hunt = { supplierId: '', clientWaits: { via: 'sourcing' } };
+  t.check(S.awaitsGoods({ items: [shelf, hunt] }) === true && S.awaitsGoods({ items: [shelf] }) === false, 'part shelf, part hunted: it waits');
+}
+
+/* E-6-8: the Manager's cancel card says why Sales asks (spec row 20: the reason quote) */
+{
+  t.check(/\[c\.a\.why, c\.a\.note\]\.filter\(Boolean\)\.join\(' · '\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/cancel.tsx'), 'utf8')), 'the reason is on the cancel card');
+}
+
+/* So-9: Sourcing stops hunting for a line whose order was cancelled */
+{
+  t.check(/const off = \(r: Row\): boolean => r\.orderId != null && raw\.quotes\.some\(/.test(fs.readFileSync(path.join(ROOT, 'src/core/sourcing/supabase/rows.ts'), 'utf8')), 'a cancelled order asks for nothing');
+}
+
 process.exit(t.done() ? 1 : 0);
