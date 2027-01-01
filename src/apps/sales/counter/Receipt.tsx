@@ -80,7 +80,7 @@ export function Receipt(p: ScreenProps): JSX.Element {
       <div class="kc-two three">
         <button type="button" onClick={print}><Icon name="print" size={18} stroke={1.9} />Print</button>
         <button type="button" onClick={() => void share()}><Icon name="share" size={18} stroke={1.9} />Share</button>
-        <button type="button" onClick={() => saveImage(text, id)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Save image</button>
+        <button type="button" aria-label="Save image" onClick={() => saveImage(text, id)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>Save</button>
       </div>
     </FullSheet>
   );
