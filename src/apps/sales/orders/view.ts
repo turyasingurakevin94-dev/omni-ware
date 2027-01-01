@@ -131,6 +131,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   const lines: CLine[] = o.lines.map((l) => {
     const base = { aisle: aisleOf(b, l), name: l.name, qty: shown(l).n, unit: shown(l).unit };
     if (l.state === 'dropped') return { ...base, note: 'not found', gone: true, mark: { k: 'no', label: 'Not found' } as Mark };
+    // Called off: nothing came and nothing is coming, so no tick (LINEUP E-6-8).
+    if (o.cancelled) return { ...base, gone: true, mark: { k: 'no', label: 'Cancelled' } as Mark };
     const amount = lineTotal(l), rv = l.priceReview;
     if (ret && o.stage === 'delivered') {
       const n = backLines(o, ret).find((x) => x.line === l)?.n || 0;
@@ -162,8 +164,9 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   });
   const live = lines.filter((l) => !l.gone);
   const okN = live.filter((l) => l.mark.k === 'ok').length;
-  const head: CHead = { title: `What ${who} ${o.stage === 'delivered' ? 'got' : 'gets'}` };
-  if (o.stage === 'checking') { head.bar = lines.map((l) => (l.mark.k === 'ok' ? GREEN : AMBER)); head.summary = `${lines.filter((l) => l.mark.k === 'ok').length} of ${lines.length}`; }
+  const head: CHead = { title: `What ${who} ${o.cancelled ? 'asked for' : o.stage === 'delivered' ? 'got' : 'gets'}` };
+  if (o.cancelled) { /* nothing to count */ }
+  else if (o.stage === 'checking') { head.bar = lines.map((l) => (l.mark.k === 'ok' ? GREEN : AMBER)); head.summary = `${lines.filter((l) => l.mark.k === 'ok').length} of ${lines.length}`; }
   else if (o.stage === 'packing') { head.bar = live.map((l) => (l.mark.k === 'ok' ? GREEN : AMBER)); head.summary = `${okN} of ${live.length} packed`; }
   else {
     head.pills = [{ k: 'ok', n: okN }];

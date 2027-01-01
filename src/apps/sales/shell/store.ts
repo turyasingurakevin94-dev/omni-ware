@@ -18,6 +18,7 @@ import type { DataSource, OrderDraft } from '../../../core/datasource.ts';
 import type { DemoSource } from '../../../core/demo/index.ts';
 import { readFlags } from '../../../core/demo/flags.ts';
 import { idbStore, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
+import { keepFresh } from '../../../core/fresh.ts';
 import { salesScope } from '../../../core/scope.ts';
 import { supabaseSource } from '../../../core/supabase/index.ts';
 import type { Books, ChatBooks, Member, Session } from '../../../core/types.ts';
@@ -184,6 +185,7 @@ function demoDrafts(): Draft[] {
 }
 
 let timers: number[] = [];
+let stopFresh: () => void = () => undefined;
 
 /** Start: who is signed in, then the books; timers while the app is open. */
 export async function start(): Promise<void> {
@@ -214,10 +216,10 @@ export async function enter(s: Session): Promise<void> {
   phase.value = 'ready';
   // What this phone kept goes as soon as the app opens, not only when the phone says it is back online (SAL-3).
   void refresh().then(() => flush());
-  timers.forEach((t) => clearInterval(t));
+  timers.forEach((t) => clearInterval(t)); stopFresh();
   if (!isDemo) {
+    stopFresh = keepFresh(refresh, 45000);
     timers = [
-      window.setInterval(() => { void refresh(); }, 45000),
       window.setInterval(() => { now.value = source.now(); if (kept.value.some((k) => k.state === 'kept')) void flush(); }, 30000),
     ];
   }
@@ -235,7 +237,7 @@ export async function signIn(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-  timers.forEach((t) => clearInterval(t)); timers = [];
+  timers.forEach((t) => clearInterval(t)); timers = []; stopFresh(); stopFresh = () => undefined;
   await source.signOut();
   forgetShop();
   session.value = null; books.value = null; chats.value = null; elsewhere.value = null;

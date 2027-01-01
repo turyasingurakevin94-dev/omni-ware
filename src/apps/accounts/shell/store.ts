@@ -27,6 +27,7 @@ import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { dataError, isDataError } from '../../../core/datasource.ts';
 import { Held, HeldLeft, type HeldNow } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, Outbox, type Kept } from '../../../core/outbox.ts';
+import { keepFresh } from '../../../core/fresh.ts';
 import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 import { toast } from '../../../ui/toast.tsx';
@@ -146,7 +147,7 @@ async function ready(s: Session): Promise<void> {
   timers = true;
   const waiting = () => kept.value.some((k) => k.state === 'kept');
   setInterval(() => { now.value = src().now(); if (waiting()) void flush(); }, 30000);
-  setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 90000); // accounts.html:1462
+  keepFresh(refresh, 90000); // accounts.html:1462
   window.addEventListener('online', () => { void flush(); void refresh(); });
   window.addEventListener('offline', () => { online.value = false; });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void holder.flush(); else if (waiting()) void flush(); });

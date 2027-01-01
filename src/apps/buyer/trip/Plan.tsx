@@ -20,7 +20,7 @@ import { Notice } from '../../../ui/Notice.tsx';
 import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, discard, kept, me, now, online } from '../shell/store.ts';
+import { act, discard, kept, me, now, online, useWaits } from '../shell/store.ts';
 import { byRole, memberOf, planNow, sellersOf, supplierOf } from './model.ts';
 import { LightHead, RouteStrip, Sees, type RouteNode } from './parts.tsx';
 import { HeldRow, PlanStop } from './PlanStop.tsx';
@@ -86,6 +86,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
     }
   };
 
+  useWaits(!!plan.asking);
   const empty = plan.stops.length === 0 && !plan.asking;
   const t = tiles(b, now.value);
   const slide: SlideProps = empty ? { label: 'Nothing found yet', onCommit: () => undefined, state: 'empty' }

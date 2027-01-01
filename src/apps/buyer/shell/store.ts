@@ -19,6 +19,7 @@ import type { BuyerSource } from '../../../core/buyer/source.ts';
 import { isDataError } from '../../../core/datasource.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { idbStore, memoryStore, Outbox, isOffline, type Kept } from '../../../core/outbox.ts';
+import { keepFresh } from '../../../core/fresh.ts';
 import { keepShopName } from '../../../core/shop-name.ts';
 import type { Session } from '../../../core/types.ts';
 
@@ -115,6 +116,9 @@ export async function refresh(): Promise<void> {
   now.value = src().now();
 }
 
+/** A page that waits on someone reads again sooner (core/fresh.ts). Through here, so every tab counts on the one timer. */
+export { useWaits } from '../../../core/fresh.ts';
+
 /** Signed in: the outbox, the books, then the timers that keep them fresh (once, however the app got here). */
 let timers = false;
 async function ready(s: Session): Promise<void> {
@@ -129,7 +133,7 @@ async function ready(s: Session): Promise<void> {
   timers = true;
   const waiting = () => kept.value.some((k) => k.state === 'kept');
   setInterval(() => { now.value = src().now(); if (waiting()) void flush(); }, 30000);
-  setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 60000);
+  keepFresh(refresh, 60000);
   window.addEventListener('online', () => { void flush(); void refresh(); });
   // Back in the app: send what waits (SAL-3).
   const back = () => { if (document.visibilityState === 'visible' && waiting()) void flush(); };

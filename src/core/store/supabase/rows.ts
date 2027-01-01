@@ -39,6 +39,15 @@ function droppedOf(d: Row, idx: number): YardLine {
   return { ...lineOf({ ...d, lineId: null }, idx), dropped: true, droppedWhy: strOrNull(d.reason) };
 }
 
+/**
+ * Only what came off once the order was the yard's: that may be on a bay and goes back. A line nobody ever had
+ * was never here, and naming it beside the goods only made the packer wonder (LINEUP St-22).
+ */
+export function droppedHere(p: Row): Row[] {
+  const log: Row[] = Array.isArray(p.stageLog) ? p.stageLog : [], from = log.filter((x) => x && x.status === 'preparing').map((x) => msOf(x.at) || 0)[0];
+  return (Array.isArray(p.droppedLines) ? p.droppedLines : []).filter((d: Row) => { const at = d && msOf(d.droppedAt); return !at || (from != null && at >= from); });
+}
+
 function carrierOf(c: Row | null | undefined): Carrier | null {
   if (!c || typeof c !== 'object') return null;
   const kind = c.kind === 'hired' || c.kind === 'client' || c.kind === 'agent' ? c.kind : 'staff';
@@ -54,7 +63,7 @@ export function orderOf(q: Row, holds: Row): YardOrder {
     id: num(q.id), status: q.status || 'draft', invoiced: !!q.invoiced, invoicedAt: msOf(q.invoiced_ts), voided: !!q.voided, date: str(q.date),
     client: { name: str(q.client_name) || 'Walk-in', phone: str(q.client_phone) }, customerId: strOrNull(p.customerId),
     lines: (Array.isArray(p.items) ? p.items : []).map((it: Row, i: number) => lineOf(it || {}, i))
-      .concat((Array.isArray(p.droppedLines) ? p.droppedLines : []).map((d: Row, i: number) => droppedOf(d || {}, (Array.isArray(p.items) ? p.items.length : 0) + i))),
+      .concat(droppedHere(p).map((d: Row, i: number) => droppedOf(d || {}, (Array.isArray(p.items) ? p.items.length : 0) + i))),
     assignedWorkerId: strOrNull(p.assignedWorkerId), pickingAssignedAt: msOf(p.pickingAssignedAt), workerAcceptedAt: msOf(p.workerAcceptedAt),
     pickingStatus: p.pickingStatus === 'in_progress' || p.pickingStatus === 'done' ? p.pickingStatus : null, pickCursor: num(p.pickCursor),
     pickingDoneAt: msOf(p.pickingDoneAt), bay: p.bay == null || p.bay === '' ? null : num(p.bay), carrier: carrierOf(p.carrier),
