@@ -79,14 +79,6 @@ export function openReturn(id: number): void {
   sheet.open(() => <ReturnSheet id={id} />, { label: 'Items coming back', top: 230, onClose: backTo(() => openWrong(id)) });
 }
 
-/** Fix it on an owing bill: the money is the question, so it asks Accounts: its one payment's fix, or which payment (OR24). */
-export function openPayFix(id: number): void {
-  const b = books.value, o = b && orderOf(b, id);
-  if (!b || !o) return;
-  const pays = paysOf(b, o);
-  if (pays.length === 1 && !payFixAsks(b, pays[0]).length) openPayWrong(id, pays[0].id); else openPayWhich(id);
-}
-
 const WHY_BACK = ['Wrong size', 'Damaged', 'Not needed'];
 
 function ReturnSheet(p: { id: number }): JSX.Element | null {

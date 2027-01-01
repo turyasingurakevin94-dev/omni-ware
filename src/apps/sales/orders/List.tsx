@@ -138,6 +138,8 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
   const [more, setMore] = useState(false);
   const today = dayOf(t);
   const when = (at: number) => (dayOf(at) === today ? 'today ' + clock(at) : daysApart(dayOf(at), today) < 7 ? `${weekday(at)} ${clock(at)}` : dayLabel(at));
+  // Found by its number there is no customer card on top: the row says whose order it is (LINEUP Sa-13).
+  const say = (o: Order, words: string, sub: string) => (c ? { title: words, sub } : { title: o.client.name, sub: `${sub} · ${words.charAt(0).toLowerCase()}${words.slice(1)}` });
   return (
     <main class="or-main find">
       {c && (
@@ -159,7 +161,7 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
               const k = kept(o), first = k[0];
               const it = first && b.items.find((x) => x.id === first.itemId);
               const what = o.stage === 'road' ? `with ${(b.members.find((m) => m.id === o.holderId)?.name || 'the driver').split(' ')[0]}` : first ? (k.length > 1 ? `${shortItem(first.name)} +${k.length - 1}` : `${shortItem(first.name)} ×${first.qty}`) : '';
-              return <CustOrderRow key={o.id} aisle={o.stage === 'road' ? undefined : it?.aisle} icon={STAGE_ICON.road} title={`Placed ${when(o.placedAt)}`} sub={`${orderNo(o.id)} · ${what}`}
+              return <CustOrderRow key={o.id} aisle={o.stage === 'road' ? undefined : it?.aisle} icon={STAGE_ICON.road} {...say(o, `Placed ${when(o.placedAt)}`, c ? `${orderNo(o.id)} · ${what}` : orderNo(o.id))}
                 amount={orderTotal(o)} pill={{ text: STAGE_WORD[o.stage], tone: 'info' }} on={p.leave(() => openOrder(o.id))} />;
             })}
           </GroupCard>
@@ -169,7 +171,7 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
         <div class="ow-sgroup">
           <GroupHead dot="#8E2A22" title="Cancelled" count={off.length} sum="" />
           <GroupCard>
-            {off.map((o) => <CustOrderRow key={o.id} icon="receipt" title={`Placed ${when(o.placedAt)}`} sub={orderNo(o.id)} amount={orderTotal(o)} struck pill={{ text: 'Cancelled', tone: 'bad' }} on={p.leave(() => openOrder(o.id))} />)}
+            {off.map((o) => <CustOrderRow key={o.id} icon="receipt" {...say(o, `Placed ${when(o.placedAt)}`, orderNo(o.id))} amount={orderTotal(o)} struck pill={{ text: 'Cancelled', tone: 'bad' }} on={p.leave(() => openOrder(o.id))} />)}
           </GroupCard>
         </div>
       )}
@@ -181,8 +183,7 @@ function Found(p: { b: Books; q: string; t: number; leave: Leave }): JSX.Element
               const owes = !o.voided && orderOwes(o) > 0 && o.invoicedAt != null;
               const at = owes ? (o.invoicedAt as number) : (o.deliveredAt || o.placedAt);
               const age = daysApart(dayOf(at), today), tw = o.voided ? twinOf(b.orders, o, true) : null;
-              return <CustOrderRow key={o.id} icon="receipt" title={`${owes ? 'Billed' : 'Delivered'} ${daysApart(dayOf(at), today) < 7 ? weekday(at) + ' ' + clock(at) : dayLabel(at)}`}
-                sub={owes ? `${orderNo(o.id)} · ${counted(age, 'day')}` : o.voided && tw && tw.copy === o ? `${orderNo(o.id)} · copy of ${orderNo(tw.orig.id)}` : orderNo(o.id)} amount={orderTotal(o)} struck={o.voided}
+              return <CustOrderRow key={o.id} icon="receipt" {...say(o, `${owes ? 'Billed' : 'Delivered'} ${daysApart(dayOf(at), today) < 7 ? weekday(at) + ' ' + clock(at) : dayLabel(at)}`, owes && c ? `${orderNo(o.id)} · ${counted(age, 'day')}` : o.voided && tw && tw.copy === o ? `${orderNo(o.id)} · copy of ${orderNo(tw.orig.id)}` : orderNo(o.id))} amount={owes ? orderOwes(o) : orderTotal(o)} struck={o.voided}
                 pill={o.cancelled ? { text: 'Cancelled', tone: 'bad' } : o.voided ? { text: 'Void', tone: 'bad' } : owes ? { text: 'Owes', tone: 'warn' } : { text: 'Paid', tone: 'good', tick: true }} on={p.leave(() => openOrder(o.id))} />;
             })}
             {!more && gone.length > 4 && <ShowMore faces={[]} n={gone.length - 4} on={() => setMore(true)} />}

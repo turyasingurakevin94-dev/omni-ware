@@ -47,7 +47,9 @@ async function wrongPay(open) {
   await ph.tab('orders');
   await type('0533', 'Find an order');
   await tap({ sel: 'button.ow-corow:has-text("#0533")' });
-  await tap({ label: 'Something wrong with this bill' });
+  await tap({ label: 'Fix it: something wrong with this sale' });
+  check(/Items coming back/.test(await ph.all()), 'a bill still owing can take goods back too (LINEUP E-4-9)');
+  await tap({ sel: 'button.or-rsn:has-text("Payment recorded wrong")' });
   let sheet = await ph.all();
   check(/Which payment\?/.test(sheet) && /Cash · Wed 14 Oct/.test(sheet) && /142,000/.test(sheet), 'OR24: Which payment? lists Cash · Wed 14 Oct 142,000', sheet.slice(-700));
   await tap({ sel: 'button.or-pay:has-text("Cash")' });
@@ -64,9 +66,10 @@ async function wrongPay(open) {
   await tap('Back to Orders');
   if (!(await ph.p.locator('button.ow-corow:has-text("#0533")').count())) await type('0533', 'Find an order');
   await tap({ sel: 'button.ow-corow:has-text("#0533")' });
-  const bill = (await ph.screen()).replace(/Fix it\s*ask Esther/, '');
+  const bill = (await ph.screen());
   check(/Esther/.test(bill), 'OR25: #0533 shows the payment fix as asked of Esther when opened again (beyond the toast)', bill);
-  await tap({ label: 'Something wrong with this bill' });
+  await tap({ label: 'Fix it: something wrong with this sale' });
+  await tap({ sel: 'button.or-rsn:has-text("Payment recorded wrong")' });
   sheet = await ph.all();
   const cash = /Cash · Wed 14 Oct[\s\S]{0,80}/.exec(sheet);
   check(cash && /asked|Esther is checking|sent/i.test(cash[0]), 'OR25: the Cash payment is marked asked in Which payment? (not open to a second ask)', cash ? cash[0] : sheet.slice(-600));

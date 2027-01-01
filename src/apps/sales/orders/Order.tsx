@@ -27,7 +27,7 @@ import { Track } from '../../../ui/Track.tsx';
 import { AskTimeline, CancelCard, DoorCard, GateCard, LadderUnder, MapCard, OverRow, PaidBar, PayFixAsked, PriceTell, TwinCard } from './OrderParts.tsx';
 import { openChange } from './Change.tsx';
 import { openTell } from './Tell.tsx';
-import { openPayFix, openWrong } from './Wrong.tsx';
+import { openWrong } from './Wrong.tsx';
 import { freshPrice, orderView, pendingOf } from './view.ts';
 import './order.css';
 
@@ -42,7 +42,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
   const [open, setOpen] = useState(false);
   const c = custOf(b, o), phone = c?.phone || o.client.phone, fresh = freshPrice(o);
   const delivered = o.stage === 'delivered', owes = orderOwes(o), total = orderTotal(o);
-  const ruth = firstWord(b.members.find((m) => m.role === 'manager')?.name || 'Manager'), esther = firstWord(b.members.find((m) => m.role === 'accounts')?.name || 'Accounts');
+  const ruth = firstWord(b.members.find((m) => m.role === 'manager')?.name || 'Manager');
   const k = kept(o);
   const pending = pendingOf(o);
   // X-1: a cancel asked and still waiting holds the order; Ruth's no is shown once while the order is still before its bill.
@@ -56,8 +56,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
   else acts.push({ tone: 'tell', duo: phWhatsapp, word: v.bill ? 'Tell them' : `Tell ${who}`, sub: v.tellSub, on: () => openTell(o.id) });
   acts.push({ tone: 'receipt', icon: 'receipt', word: 'Receipt', sub: o.cancelled ? 'cancelled' : o.voided ? 'voided' : pending ? 'as it stands' : v.bill ? `${o.paid.toLocaleString('en-US')} paid` : total.toLocaleString('en-US'), on: () => nav.push('orders/receipt', { id: o.id }) });
   if (o.voided) { /* nothing to fix on a voided bill */ }
-  else if (v.bill) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${esther}`, label: 'Something wrong with this bill', on: () => openPayFix(o.id) });
-  else if (delivered) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: `ask ${ruth}`, label: v.returnAsk ? 'Something wrong with this sale' : 'Fix it: something wrong with this sale', on: () => openWrong(o.id) });
+  else if (delivered) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: 'return, payment', label: 'Fix it: something wrong with this sale', on: () => openWrong(o.id) });
   else acts.push({ tone: 'change', icon: 'pen', word: 'Change', sub: cancelsAlone(o, b.me.id) ? 'or cancel' : `ask ${ruth}`, label: cancelsAlone(o, b.me.id) ? 'Change or cancel this order' : `Change this order: ask ${ruth}`, on: () => openChange(o.id) });
   return (
     <FullSheet onBack={nav.back} backLabel="Back to Orders" gap={v.returnAsk ? 8 : 10}

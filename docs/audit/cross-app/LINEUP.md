@@ -641,3 +641,7 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 
 - **1 Jan 2027, 14:01, E-2 walked to its end, live (#0722)** · "It's back" (1 tap) → To load → one slide, Kevin out again → At the door → no photo, "The camera won't open" → delivered. Scovia's order followed every step by itself and she was told it was delivered with no photo. The old try is cleared, the stage history keeps both trips. The site took the update at 13:57 after all.
 - **Open, small:** To load names an unnamed direction "→ Lineup test road way".
+
+- **1 Jan 2027, G5 walk 1, first half (a loan of 120,000 from a made-up lender), live** · + → Loan → lender, rate, amount → one slide: booked once, Bank 300,000 → 420,000, in the owner's log. **Ac-14** the loan could then not be found or repaid anywhere: Bills listed only this month and its first payment is 1 February. Next month's payments (loans and suppliers' bills) are now under "Later"; the month's total does not count them. Repayment to walk once live.
+- **E-4-9 (found starting a return on #0692, which still owes):** Fix it on a bill still owed opened only "Which payment?": goods on an owing bill could not be brought back at all. One Fix it sheet for every delivered order now (return, payment, something else); the second way in is deleted. It replaces a 30 Oct ruling, not Kevin's.
+- **Sa-13** an order found by its number read "Billed Fri 6:25" with no customer, and the whole bill beside "Owes": it names the customer and says what is owed.
