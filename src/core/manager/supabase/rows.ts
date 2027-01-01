@@ -229,6 +229,7 @@ export function shopOf(x: Ctx, team: Person[]): Shop {
   const p = x.raw.presets || {}, d: Row = p.defaultMarkup || {};
   const own = goalOf(x, '');
   const goals = team.reduce((s, t) => s + (t.goal || 0), 0);
+  const sellers = new Set(team.filter((t) => t.role === 'sales' && t.userId).map((t) => t.userId as string));
   const limits: Partial<Record<Stage, number>> = {};
   Object.entries((p.orderStageLimits || {}) as Row).forEach(([k, v]) => { if (STAGES.includes(k as Stage) && num(v) > 0) limits[k as Stage] = num(v); });
   return {
@@ -236,7 +237,8 @@ export function shopOf(x: Ctx, team: Person[]): Shop {
     defaultMarkup: d.wholesaleType !== 'fixed' && num(d.wholesaleValue) > 0 ? num(d.wholesaleValue) / 100 : 0,
     // The books keep no counter goal (no target names the counter): 0 until one does.
     counterGoal: 0,
-    counterSold: x.qs.filter((q) => q.counter || q.counterSale).reduce((s, q) => s + soldThisMonth(x, q), 0),
+    // The counter and agents: every sale no salesperson's own row counts, so the shop's figure has each bill once (Ma-14).
+    counterSold: x.qs.filter((q) => !sellers.has(String(q.takenBy || ''))).reduce((s, q) => s + soldThisMonth(x, q), 0),
   };
 }
 
