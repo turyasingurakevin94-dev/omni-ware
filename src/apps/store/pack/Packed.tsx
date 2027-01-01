@@ -92,7 +92,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   const rows: Back[] = [];
   if (agent) rows.push({ face: <Avatar {...c} size={24} />, tone: 'mint', title: `${firstWord(agent.name)} sees: Ready to collect`, sub: `push to agent ${firstWord(agent.name)} · ${at}` });
   if (t) rows.push({ face: <Avatar {...personFace(t)} size={24} onNavy />, tone: 'mint', title: `${tn} sees: ${pickup ? 'Ready to collect' : 'Packed'}`, sub: `push to ${tn} · ${at}` });
-  if (notPaid) rows.push({ icon: <Icon name="clock" size={18} stroke={2} />, tone: 'amber', title: `Not paid yet · ${tn} takes the money`, sub: `${rn} may let it go on credit · push to both` });
+  if (notPaid) rows.push({ icon: <Icon name="clock" size={18} stroke={2} />, tone: 'amber', title: `Not paid yet · ${tn} takes the money`, sub: `push to ${tn} · ${rn} may let it go on credit, when asked` });
   if (pickup) {
     rows.push({ icon: <Icon name="store" size={18} stroke={2} />, tone: 'glass', title: agent ? `At the gate · code ${String(o.id).padStart(4, '0')}` : 'At the gate · they collect',
       sub: agent ? `${firstWord(agent.name)} shows it · Hand over · one slide` : `${notPaid ? 'leaves when paid · ' : ''}Hand over · one slide`, on: () => nav.push('out/gate', { id: o.id }) });

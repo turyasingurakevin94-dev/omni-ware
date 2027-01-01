@@ -301,7 +301,7 @@ A packed pickup moves **Packing → On the road** (`pending_delivery`) with no c
 | `pick.short` | a line packed short | Ruth **and the salesperson** | "#0552 · 1 short · Ruth settles" | PK04, PK05 (IM-37) | widened |
 | `pick.settled` | Ruth settles | the packer and the salesperson | "Ruth settled #0552's short" | PK05 (IM-37) | new |
 | `order.packed` | packed, we deliver | the salesperson | "Kato's #0552 is packed · bay 1" | PK06 (IM-05, IM-28) | new |
-| `order.unpaid_at_gate` (+ `credit.ask`) | packed with a money hold | the salesperson; `credit.ask` to Ruth (`credit.release`) | "Kato's #0552 is packed · take the money"; "Not paid yet · let it go on credit?" (never "cash customer") | PK06, OU01, OU13 (IM-07, IM-35) | new; words |
+| `order.unpaid_at_gate` | packed with a money hold | the salesperson only. The Manager is pushed `credit.ask` when the Store asks (W11), not at packing (0211, LINEUP C8-5: the early push opened nothing to act on) | "Kato's #0552 is packed · take the money" | PK06, OU01, OU13 (IM-07, IM-35) | new; words |
 | `order.ready` | Ready to collect | the salesperson (the agent and a walk-in customer: not yet, below) | "#0554 ready to collect · at the gate · code 0554" | PK07, OU10 (IM-03, IM-04) | new |
 | `order.out` | loaded | the salesperson | "#0552 on the road · Ssali"; hired "#0552 on the road · Abudu (hired)" | OU02, OU03, OU05 (IM-04, IM-27) | new |
 | `order.delivered` | collected or delivered | Ruth (`invoice.make`) **and the salesperson** | "#0555 collected 10:47"; "#0554 collected · Peter"; "#0552 delivered 14:05"; "#0552 delivered · no photo" with the reason | OU10–OU12, OU21–OU23 (IM-06, IM-30) | widened |
