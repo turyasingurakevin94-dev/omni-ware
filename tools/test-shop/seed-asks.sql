@@ -103,10 +103,10 @@ select receive_trip(:shop, 'TR-1009', '[{"shop":11,"pack":1,"why":"One cracked, 
 insert into store_asks(shop_id, kind, ref, asked_by, asked_by_name, payload)
 values (:shop, 'extra', 'TR-1009', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu',
   '{"tripId":"TR-1009","supplierId":"S04","key":"P-PLG","productId":"P-PLG","variantIdx":null,"name":"Wall plugs","qty":5,"unit":"pack","why":"On the truck, not on the list"}');
--- loss: two reports sent together (one decision): 3 bags broken, a padlock gone
+-- loss: two reports sent together (one decision): 3 bags broken, a padlock gone. 50 minutes ago, but never yesterday: a walk may run just after midnight
 insert into stock_reports(shop_id, key, product_id, name, qty, why, note, reported_by, reported_by_name, created_at) values
- (:shop, 'P-CEM', 'P-CEM', 'Cement 50 kg', 3, 'damaged', 'Broken in the rain', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu', date_trunc('minute', now()) - interval '50 minutes'),
- (:shop, 'P-PAD', 'P-PAD', 'Padlock', 1, 'stolen', 'Gone from the counter', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu', date_trunc('minute', now()) - interval '50 minutes');
+ (:shop, 'P-CEM', 'P-CEM', 'Cement 50 kg', 3, 'damaged', 'Broken in the rain', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu', greatest(date_trunc('minute', now()) - interval '50 minutes', date_trunc('day', now(), 'Africa/Kampala'))),
+ (:shop, 'P-PAD', 'P-PAD', 'Padlock', 1, 'stolen', 'Gone from the counter', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu', greatest(date_trunc('minute', now()) - interval '50 minutes', date_trunc('day', now(), 'Africa/Kampala')));
 -- count: a blind count of the fixings aisle (stock_counts, sent)
 insert into stock_counts(shop_id, aisle, counted_by, counted_by_name, lines) values
  (:shop, 'Aisle B · Fixings', 'a0000000-0000-0000-0000-000000000006', 'Musa Kiggundu', '[
