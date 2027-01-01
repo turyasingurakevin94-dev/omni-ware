@@ -65,6 +65,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'acco
   const gradle = read('apps/accounts/android/app/build.gradle');
   t.check(/applicationId "com\.omniware\.accounts"/.test(gradle) && Number((/versionCode (\d+)/.exec(gradle) || [])[1]) >= 3, 'it installs over the old Accounts app (versionCode 2)');
   t.check(/package com\.omniware\.accounts;/.test(read('apps/accounts/android/app/src/main/java/com/omniware/accounts/MainActivity.java')), 'its activity lives in its own package');
+  t.check(/onResume\(\)[\s\S]*keepTextSize\(\)/.test(read('apps/accounts/android/app/src/main/java/com/omniware/accounts/MainActivity.java')) && /setTextZoom\(100\)/.test(read('apps/accounts/android/app/src/main/java/com/omniware/accounts/MainActivity.java')), 'the phone’s font size does not stretch the page (the Agent app’s sizes, as designed)');
   const wf = read('.github/workflows/build-accounts-app.yml');
   t.check(/'src\/\*\*'/.test(wf) && /'accounts\.html'/.test(wf) && /'apps\/accounts\/\*\*'/.test(wf) && /npm run build/.test(wf) && /assembleDebug/.test(wf),
     'the workflow builds an APK whenever the page, src/ or the shell changes');
