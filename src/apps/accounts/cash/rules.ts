@@ -69,7 +69,7 @@ export function closedDay(b: Pick<AccountsBooks, 'lines' | 'days'>, day: Day): C
   return { day, counted: c, total: c.cash + c.momo + c.bank, at: r.closedAt, gap, gapAll: gap.cash + gap.momo + gap.bank, apart: Math.abs(gap.cash) + Math.abs(gap.momo) + Math.abs(gap.bank) };
 }
 
-/** The last closed day before this one (Cash p4's own card). */
+/** The last closed day before this one (You: the last close). */
 export function closedBefore(b: Pick<AccountsBooks, 'lines' | 'days'>, day: Day): ClosedDay | null {
   const d = b.days.map((x) => x.day).filter((x) => x < day && isClosed(b, x)).sort().pop();
   return d ? closedDay(b, d) : null;

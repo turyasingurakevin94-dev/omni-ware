@@ -1,31 +1,32 @@
 /*
- * The close (Cash p2 today, a sheet of paper; p4 a day left open, under its own hero). Type the cash, Same, Same,
- * slide: the slide books the gap and closes the day. What was typed is kept until the day is closed, whatever happens.
+ * The close, one sheet for today and for a day left open (canvas "Accounts app: a closed day, three looks", A · Close the
+ * day; Kevin, 1 Jan 2027: "build a"). The figure being counted is the big one. Type the cash, Same, Same, slide: the
+ * slide books the gap and closes the day. What was typed is kept until the day is closed, whatever happens.
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { countOf, type CountRow, type Typed } from '../../../core/accounts/count.ts';
-import { handOn, isClosed } from '../../../core/accounts/hand.ts';
+import { countOf, gapWord, type CountRow, type Typed } from '../../../core/accounts/count.ts';
+import { handOn, heldBy, isClosed } from '../../../core/accounts/hand.ts';
 import { ACCOUNT_WORD, type Account, type AccountsBooks, type Split } from '../../../core/accounts/types.ts';
+import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import type { Day } from '../../../core/types.ts';
-import { Dock, useDockHeight } from '../../../ui/Dock.tsx';
+import { useDockHeight } from '../../../ui/Dock.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
-import type { SlideProps } from '../../../ui/Slide.tsx';
+import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { CountCard, SameRow } from '../parts/count.tsx';
-import { Mark, Told } from '../parts/glyph.tsx';
+import { AskTile, CountTiles, StillOut } from '../parts/count.tsx';
 import { Keys } from '../parts/plus.tsx';
 import { Say } from '../parts/say.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, now, retry, slideNow, waitingFor } from '../shell/store.ts';
-import { ClosedCard, DayHero, hint, ownerName, SayCard, whyNot } from './parts.tsx';
+import { hint, whyNot } from './parts.tsx';
 import { pad } from '../parts/when.ts';
-import { behindWord, closedBefore, closedDay, fallOf, type FallBar } from './rules.ts';
+import { behindWord, fallOf, type FallBar } from './rules.ts';
 import './close.css';
 
 /** The counts typed, by day: they outlive the page, a failed slide and a wrong Back. */
@@ -38,18 +39,13 @@ export function Close(p: { params: Params }): JSX.Element {
   return <Counting key={day} b={b} day={day} />;
 }
 
-/** The drawer's day as a fall: opening, in, out, to the bank, the book. */
-function Fall(p: { bars: FallBar[] }): JSX.Element {
-  const top = Math.max(1, ...p.bars.map((x) => Math.max(x.from, x.to))), pct = (v: number) => (Math.max(0, v) / top) * 100;
+/** How the drawer came to what the book says: shown only when the count is apart from it. */
+function Fall(p: { bars: FallBar[]; behind: string }): JSX.Element {
   return (
     <section class="ow-a-cash-card ow-a-cash-fall">
-      <h2>Cash today</h2>
-      <div>
-        {p.bars.map((x) => (
-          <span key={x.word} class={x.tone}><small>{x.word}</small><i aria-hidden="true"><b style={{ left: `${Math.min(98.5, pct(Math.min(x.from, x.to)))}%`, width: `${Math.max(1.5, pct(Math.abs(x.to - x.from)))}%` }} /></i>
-            <em class="mono">{fig(x.value, false, x.tone === 'in')}</em></span>
-        ))}
-      </div>
+      <h2>The cash today</h2>
+      {p.bars.map((x, i) => <div key={x.word} class={x.tone}><span>{x.tone === 'book' ? 'Should be' : x.word}</span><b class="mono">{fig(x.value, false, i > 0 && x.tone !== 'book')}</b></div>)}
+      <div class="behind"><span>Behind the gap</span><b>{p.behind}</b></div>
     </section>
   );
 }
@@ -58,32 +54,35 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
   const { b, day } = p, today = dayOf(now.value), isToday = day === today, closed = isClosed(b, day);
   const typed = typedOn.value[day] || {}, c = countOf(b, day, typed), hand = handOn(b, day);
   const kept = waitingFor('closeDay', (a) => a[0] === day), waits = !!kept && kept.state !== 'refused';
-  /** The account being typed, and its digits. The cash is first: the page opens on it. */
-  const [on, setOn] = useState<Account | null>(typed.cash == null && !kept ? 'cash' : null), [digits, setDigits] = useState('');
+  /** The account being typed, and its digits: the cash first. null: all counted, or sent. */
+  const [on, setOn] = useState<Account | null>(c.ready || kept ? null : 'cash'), [digits, setDigits] = useState(typed.cash == null ? '' : String(typed.cash));
   const [busy, setBusy] = useState(false), [error, setError] = useState<string | null>(null);
 
   // The sheet's own dock tells its height too: the toast sits on it.
   const foot = useRef<HTMLDivElement>(null);
-  useDockHeight(foot, isToday && !closed);
+  useDockHeight(foot, !closed);
 
   // Closed while this page was up (its own slide, or one kept for signal that has now gone): the closed page takes its place.
   const wasOpen = useRef(!closed);
   useEffect(() => {
     if (!closed) { wasOpen.current = true; return; }
-    if (!wasOpen.current) return;
+    if (!wasOpen.current) { nav.replace('cash/closed', { day }); return; }
     const { [day]: _gone, ...rest } = typedOn.peek();
     typedOn.value = rest;
     nav.replace('cash/closed', { day, just: true });
   }, [closed]);
 
   const put = (a: Account, v: number | null) => { typedOn.value = { ...typedOn.peek(), [day]: { ...(typedOn.peek()[day] || {}), [a]: v } }; setError(null); };
-  const type = (a: Account) => {
+  const go = (a: Account | null) => { setOn(a); const v = a && typedOn.peek()[day]?.[a]; setDigits(v == null ? '' : String(v)); };
+  const type = (a: Account) => { if (!waits && !busy) go(a); };
+  /** Same: the next thing is the cash while it is not counted; the last answer brings the whole count. */
+  const same = (r: CountRow) => {
     if (waits || busy) return;
-    if (on === a) { setOn(null); return; }
-    setOn(a); setDigits(typed[a] == null ? '' : String(typed[a]));
+    put(r.account, r.book);
+    const t = typedOn.peek()[day];
+    if (c.rows.every((x) => t[x.account] != null)) go(null); else if (t.cash == null || on === r.account) go('cash');
   };
-  const same = (r: CountRow) => { if (waits || busy) return; put(r.account, r.book); setOn(on === 'cash' && typed.cash == null ? 'cash' : null); };
-  const [cash, ...others] = c.rows, missing = c.rows.find((r) => r.count == null);
+  const missing = c.rows.find((r) => r.count == null), row = c.rows.find((r) => r.account === on) || null;
   const failed = error != null || (!!kept && kept.state === 'refused');
   const close = async () => {
     setBusy(true); setError(null); setOn(null);
@@ -93,58 +92,44 @@ function Counting(p: { b: AccountsBooks; day: Day }): JSX.Element {
     } catch (e) { setError(whyNot(e, 'No answer · counts kept')); } finally { setBusy(false); }
   };
 
-  if (closed && !wasOpen.current) {
-    const last = closedDay(b, day);
-    return <main class="ow-a-cash"><DayHero b={b} day={day} chip={<span class="ax-chip good"><Mark name="check" size={13} />Closed</span>} /><div class="ow-a-cash-body"><SayCard icon="check" title={`${dayLabel(day)} is closed`} sub={last ? `Closed ${pad(last.at)}` : ''} on={() => nav.replace('cash/closed', { day })} /></div></main>;
-  }
+  if (closed) return <Loading />;
 
   const slide: SlideProps = {
-    label: failed ? 'Try again' : `Close · ${c.word}`, onCommit: close, onHint: hint, state: busy ? 'sending' : 'ready', sendWord: 'Sending',
+    label: failed ? 'Try again' : c.word === 'Agrees' ? 'Close, it agrees' : `Close, ${c.word}`, onCommit: close, onHint: hint, state: busy ? 'sending' : 'ready', sendWord: 'Sending',
     lock: waits ? { icon: 'offline', label: 'Waiting for signal' }
-      : missing ? { icon: 'lock', label: missing.account === 'cash' ? 'Count the cash' : `Count ${ACCOUNT_WORD[missing.account]}`, onTap: () => { if (on !== missing.account) type(missing.account); } } : undefined,
+      : missing ? { icon: 'lock', label: missing.account === 'cash' ? 'Count the cash' : `Is ${ACCOUNT_WORD[missing.account]} the same?`, onTap: () => { if (on !== missing.account) type(missing.account); } } : undefined,
   };
   const notice = waits && kept ? <Say title="Not sent yet" sub="Kept on this phone" at={pad(kept.at)} />
     : failed ? <Say bad title="Not closed" sub={error || (kept && kept.reason) || undefined} /> : null;
-  const told = c.ready && <Told who={ownerName(b)} words={`in the log: Closed · ${c.word}`} eye navy />;
-  const dock = (inline: boolean) => (
-    <Dock words="Counted" total={c.total} sub={c.ready ? undefined : { text: `${c.done} of ${c.rows.length}`, tone: 'amber' }} tight inline={inline} slide={slide}>{notice}{told}</Dock>
-  );
-  const counts = (
-    <div class={cx('ow-a-cash-counts', cash.count != null && 'counted')}>
-      <CountCard row={cash} on={on === 'cash'} onTap={() => type('cash')} out={c.out} trips={hand.trips} members={b.members} behind={behindWord(b, day, cash.gap)} />
-      {on != null && on !== 'cash' && <CountCard row={c.rows.find((r) => r.account === on) as CountRow} on onTap={() => type(on)} />}
-      <section class="ow-a-cash-card ow-a-cash-sames">
-        {others.filter((r) => r.account !== on).map((r) => <SameRow key={r.account} row={r} onSame={() => same(r)} onType={() => type(r.account)} />)}
-      </section>
-      {on != null && <Keys paper value={digits} onChange={(v) => { setDigits(v); put(on, v === '' ? null : Number(v)); }} />}
-    </div>
-  );
-
-  if (isToday) {
-    return (
-      <div class="ow-a-cash-close">
-        <FullSheet onBack={nav.back} backLabel="Back" pad="12px 16px 16px" gap={12}
-          head={(
-            <div class="ow-a-cash-sheeth"><span aria-hidden="true" class="ow-grab" />
-              <div><button type="button" class="ow-x-tile" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} stroke={2} /></button><span><h1>Close the day</h1><small class="mono">{dayLabel(day)} · {pad(now.value)}</small></span></div>
-            </div>
-          )}
-          foot={<div ref={foot}>{dock(true)}</div>}>
-          {counts}
-          {on == null && <Fall bars={fallOf(b, day)} />}
-        </FullSheet>
-      </div>
-    );
-  }
-  const before = closedBefore(b, day);
+  const gap = row ? row.gap : c.rows.some((r) => r.gap !== 0) ? 1 : 0, known = row ? row.count != null : true, cash = c.rows[0];
   return (
-    <main class="ow-a-cash ow-a-cash-close docked">
-      <DayHero b={b} day={day} chip={<span class="ax-chip warn"><Mark name="clock" size={13} />Not closed</span>} />
-      <div class="ow-a-cash-body">
-        {counts}
-        {on == null && before && <ClosedCard c={before} on={() => nav.push('cash/closed', { day: before.day })} />}
-      </div>
-      {dock(false)}
-    </main>
+    <div class="ow-a-cash-close">
+      <FullSheet onBack={nav.back} backLabel="Back" pad="14px 16px 16px" gap={12}
+        head={(
+          <header class="ow-a-cash-counth">
+            <span aria-hidden="true" class="ow-shead-grab" />
+            <div class="t"><span><h1>{isToday ? 'Close the day' : `Close ${dayLabel(day)}`}</h1><small>{isToday ? `${dayLabel(day)}, ${pad(now.value)}` : 'Not closed yet'}</small></span><button type="button" aria-label="Close" onClick={nav.back}><Icon name="close" size={20} stroke={2} /></button></div>
+            <div class="n">
+              <small>{row ? `${ACCOUNT_WORD[row.account]} counted` : 'Counted'}</small>
+              <span class={cx('c', known && (gap ? 'apart' : 'ok'))} aria-live="polite">{row && !known ? <>Book <b class="mono">{fig(row.book)}</b></> : row ? gapWord(row.gap) : c.word}</span>
+              <b class={cx('mono', row && !known && 'none')}><i>UGX</i>{fig(row ? row.count || 0 : c.total)}{row && <span aria-hidden="true" class="ax-caret" />}</b>
+            </div>
+          </header>
+        )}
+        foot={<div ref={foot} class="ow-dock inline tight ow-a-cash-countf">{notice}<Slide {...slide} /></div>}>
+        {row ? (
+          <>
+            <div class="ax-pair2">{c.rows.filter((r) => r !== row).map((r) => <AskTile key={r.account} row={r} onSame={() => same(r)} onType={() => type(r.account)} />)}</div>
+            <Keys paper value={digits} onChange={(v) => { setDigits(v); put(row.account, v === '' ? null : Number(v)); }} />
+          </>
+        ) : (
+          <>
+            <CountTiles rows={c.rows} onTap={type} />
+            {heldBy(hand.trips).map((t) => { const m = b.members.find((x) => x.id === t.who) || null; return <StillOut key={t.who} word={`With ${m ? firstWord(m.name) : 'the Buyer'}`} given={t.given} m={m} />; })}
+            {cash.gap !== 0 && <Fall bars={fallOf(b, day)} behind={behindWord(b, day, cash.gap)} />}
+          </>
+        )}
+      </FullSheet>
+    </div>
   );
 }
