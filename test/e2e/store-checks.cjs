@@ -139,8 +139,7 @@ async function taps(open) {
     await c.tap(NEXT);
     await c.tap('Short');
     await c.tap('Pack short · 1 of 2 pc');
-    await a.wait('Sent to Ruth');
-    await a.wait('Picked for you', 15000); // the finish shows Packed by itself after its 10 s; no tap
+    await a.wait('Picked for you'); // Packed at once; no tap, no wait between (LINEUP St-45)
   }, async () => (await order(a, 552)).pickingStatus === 'done');
 
   const b = await open('&at=1315');

@@ -9,7 +9,7 @@ import { useState } from 'preact/hooks';
 import { YARD_WHY, yardWords } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks, Stop, StopCheck, YardWhy } from '../../../core/buyer/types.ts';
 import { firstWord } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
+import { hm } from '../orders/rules.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
@@ -56,7 +56,7 @@ function YardNote(p: { b: BuyerBooks; stop: Stop & { check: StopCheck }; backAt:
   return (
     <LightSheet class="ow-b-yn" title={`Tell ${rn} why`} eyebrow={`Check-in · ${n} ${n === 1 ? 'differs' : 'differ'}`} onClose={() => sheet.close()} foot={foot}
       lead={musa ? <Avatar initials={musa.initials} tint={musa.tint} size={40} /> : undefined}>
-      <span class="mono ow-b-yn-sub">{[`${sup?.name || 'The'} trip`, p.backAt != null ? `back ${clock(p.backAt)}` : ''].filter(Boolean).join(' · ')}</span>
+      <span class="mono ow-b-yn-sub">{[`${sup?.name || 'The'} trip`, p.backAt != null ? `back ${hm(p.backAt)}` : ''].filter(Boolean).join(' · ')}</span>
       {stage === 'kept' && <Notice kind="offline"><b>Offline · saved</b><span class="ow-b-yn-n mono">sends when back</span></Notice>}
       {c.lines.map((l) => (
         <div key={l.orderId + l.key} class="ow-b-yn-line">

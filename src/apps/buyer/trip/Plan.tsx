@@ -106,7 +106,7 @@ export function Plan(p: { b: BuyerBooks }): JSX.Element {
         <NoneYet toAsk={t.toask} asked={t.asked} />
       ) : (
         <>
-          {nodes.length > 2 && <RouteStrip nodes={nodes} />}
+          <RouteStrip nodes={nodes} />
           <div class="ow-b-trip-body">
             {back.at != null && !plan.asking && (
               <div class="ow-b-plan-taken" role="status"><Icon name="check" size={16} stroke={2.4} /><b>{`Ask taken back · ${en} told`}</b><span class="mono">{whenShort(back.at, now.value)}</span></div>
