@@ -375,4 +375,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/if \(code && get\(K\.token\)\) \{ put\(K\.token, ''\)/.test(po), 'an invite code signs the other supplier out on this phone');
 }
 
+/* Sa-6: no button that cannot work */
+{
+  const paid = fs.readFileSync(path.join(ROOT, 'src/apps/sales/customers/Paid.tsx'), 'utf8');
+  t.check(/\{!noChat && <button[^\n]*Try again on WhatsApp/.test(paid) && /const noChat = !!chats\.value && p\.receipt\.chatId == null;/.test(paid), 'Sa-6: no "Try again on WhatsApp" for a customer with no chat to send to');
+}
+
 process.exit(t.done() ? 1 : 0);
