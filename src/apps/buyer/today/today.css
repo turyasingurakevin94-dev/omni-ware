@@ -53,3 +53,6 @@ button.ow-b-today-row-open { border: 0; padding: 0; margin: 0; background: none;
 .ow-b-today-wait-main { min-height: 100vh; }
 .ow-b-today-row.nf { min-height: 64px; }
 .ow-b-today-nf-w { color: var(--bad); }
+
+/* Several items for one supplier, opened (1 Jan 2027). */
+.ow-b-today-several { margin-top: -4px; padding: 0 14px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-hair); } .ow-b-today-several button { width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; text-align: left; display: flex; align-items: center; gap: 8px; } .ow-b-today-several button + button { border-top: 1px solid var(--tile); } .ow-b-today-several button > span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ow-b-today-several .mono { font-size: 13px; font-weight: 500; color: var(--ink-soft); }

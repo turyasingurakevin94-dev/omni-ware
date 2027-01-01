@@ -3,7 +3,6 @@
  *
  *   StageCols   the head's five stage columns: the count, the salespeople's tint dots, the navy-on-white
  *               "waits on you" badge; Delivered in mint; a lit column (Stuck p3)
- *   Clock       the stage clock bar on a row: the fill to now, the tick at the limit, red past it
  *   H2          a list heading: the title, its count after ("Checking 2"), an optional right word
  *   Told        the dashed line under a card: the face, "{who} see(s): {word}", the bell
  *   Ring        Bills itself: the 24 h ring, what is left of it
@@ -41,20 +40,6 @@ export function StageCols(p: { cols: StageCol[]; tint: (o: MOrder) => string; li
 /** A person's tint colour (the dot in a column). */
 export function tintBg(p: Person | null | undefined): string {
   return (TINTS[p ? p.tint : 't4'] || TINTS.t4).bg;
-}
-
-export function Clock(p: { fill: number; tick: number; over: boolean; text: string; h?: 4 | 8 }): JSX.Element {
-  return (
-    <div class={'mg-orders-clock' + (p.h === 8 ? ' big' : '')}>
-      <span class="bar" aria-hidden="true">
-        {p.over
-          ? <><i class="to" style={{ width: `${p.tick}%` }} /><i class="past" style={{ left: `${p.tick}%`, width: `${Math.max(0, p.fill - p.tick)}%` }} /></>
-          : <i class="ok" style={{ width: `${p.fill}%` }} />}
-        <i class="tick" style={{ left: `${p.tick}%` }} />
-      </span>
-      {p.text && <span class={'t mono' + (p.over ? ' over' : '')}>{p.text}</span>}
-    </div>
-  );
 }
 
 export function H2(p: { title: string; count?: number; dot?: boolean; right?: string; id?: string }): JSX.Element {

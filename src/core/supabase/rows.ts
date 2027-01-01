@@ -229,6 +229,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     cancelled: q.status === 'cancelled' || !!p.cancelledAt,
     counter: !!(p.counter || p.counterSale),
     deliverTo: p.deliveryAddress ? String(p.deliveryAddress) : p.deliverTo ? readDeliver(String(p.deliverTo)).place : null,
+    deliverWho: p.deliverTo ? readDeliver(String(p.deliverTo)).who : null,
     back: p.comingBack && typeof p.comingBack === 'object' && p.comingBack.at && ['preparing', 'pending_delivery'].includes(String(q.status)) ? { why: String(p.comingBack.why || 'Not delivered'), at: ms(p.comingBack.at) || 0, home: ms(p.comingBack.home) } : null,
     deliveredAt: ms(p.deliveredAt),
     deliveredPhoto: typeof p.deliveredPhoto === 'string' && p.deliveredPhoto ? p.deliveredPhoto : null,

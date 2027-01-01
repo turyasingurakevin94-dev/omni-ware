@@ -51,21 +51,12 @@ export function headLine(b: B, q: Ask[], now: Ms): { stuck: number; waits: numbe
   };
 }
 
-/**
- * The stage clock: minutes in, the limit, and where both sit on the bar. A row's bar runs to 1.5 × the
- * limit (the limit's tick at two thirds); the stuck page's runs to the minutes themselves (the limit's
- * tick where it fell). A delivered order's clock is the 24 h before it bills itself.
- */
-export function clockOf(o: MOrder, shop: ManagerBooks['shop'], now: Ms, fit = false): { mins: number; limit: number; over: number; tickPct: number; fillPct: number } {
+/** The stage clock: minutes in, the limit, and how far over. A delivered order's is the 24 h before it bills itself. */
+export function clockOf(o: MOrder, shop: ManagerBooks['shop'], now: Ms): { mins: number; limit: number; over: number } {
   const delivered = o.stage === 'completed';
   const mins = delivered && o.deliveredAt != null ? Math.max(0, (now - o.deliveredAt) / 60000) : stageMins(o, now);
   const limit = delivered ? BILL_AFTER_MS / 60000 : Number(limitsOf(shop)[o.stage]) || 0;
-  const span = fit && mins > limit ? mins : limit * 1.5 || 1;
-  return {
-    mins, limit, over: limit ? Math.max(0, mins - limit) : 0,
-    tickPct: limit ? Math.min(100, (limit / span) * 100) : 0,
-    fillPct: Math.min(100, (mins / span) * 100),
-  };
+  return { mins, limit, over: limit ? Math.max(0, mins - limit) : 0 };
 }
 
 const GIVE_ROLES: Partial<Record<Stage, TeamRole[]>> = {

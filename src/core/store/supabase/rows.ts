@@ -83,7 +83,7 @@ export function orderOf(q: Row, holds: Row): YardOrder {
     takenBack: (Array.isArray(p.takenBack) ? p.takenBack : []).map((cn: Row) => ({ askId: strOrNull(cn.askId), voided: !!cn.voided, restocked: !!cn.restocked,
       lines: (Array.isArray(cn.lines) ? cn.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty), restocked: l.restocked == null ? null : !!l.restocked })) })),
     runDriver: strOrNull(p.runDriver), takenBy: strOrNull(p.takenBy), createdAt: msOf(p.createdAt), savedAt: msOf(p.savedAt),
-    deliverTo: p.deliverTo == null ? null : to.place, deliverWhen: strOrNull(p.deliverWhen) || to.when, deliverPhone: strOrNull(p.deliverPhone) || to.phone,
+    deliverTo: p.deliverTo == null ? null : to.place, deliverWhen: strOrNull(p.deliverWhen) || to.when, deliverPhone: strOrNull(p.deliverPhone) || to.phone, deliverWho: to.who,
     counter: !!p.counter, comingBack: back && back.at ? { why: str(back.why), at: msOf(back.at) || 0, by: strOrNull(back.by), byName: str(back.byName), home: msOf(back.home) } : null,
     putBack: p.putBack && typeof p.putBack === 'object' ? { at: msOf(p.putBack.at) || 0, by: strOrNull(p.putBack.by), byName: str(p.putBack.byName),
       lines: (Array.isArray(p.putBack.lines) ? p.putBack.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) })) } : null,

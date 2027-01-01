@@ -142,7 +142,7 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
   {
     const fs = require('fs');
     const aisle = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Aisle.tsx'), 'utf8');
-    t.check(/export const SMALL = 4;/.test(aisle) && /small \? '' : \(kinds\[0\]/.test(aisle) && /cards\.slice\(0, SMALL\)/.test(aisle), 'an aisle of a screenful or less opens on all its items, not on its first kind');
+    t.check(/export const SMALL = 4;/.test(aisle) && /const PAGE = 40;/.test(aisle) && /kind = small \|\|/.test(aisle) && !/kinds\[0\]/.test(aisle), 'an aisle opens on all its items, not on its first kind; a screenful or less draws no kinds');
     t.check(/cards\.length === 1 \? 'item'/.test(aisle), 'one card is "1 item", never "1 bolts"');
     const dock = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/OrderDock.tsx'), 'utf8');
     t.check(/n === 1 && orderFig\(x\.lines, s\.total\) === PRICE_COMING \? null/.test(dock), 'one line with its price coming: the figure says it once');

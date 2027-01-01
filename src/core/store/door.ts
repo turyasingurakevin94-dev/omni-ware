@@ -41,9 +41,10 @@ export const lineQty = (l: YardLine): number => l.pickedQty ?? l.qty;
 
 export const billAt = (o: YardOrder): Ms | null => (o.deliveredAt != null ? o.deliveredAt + DAY_MS : null);
 
-/** Who receives it: whoever took it, else the customer's site manager on a site, else the customer. */
+/** Who receives it: whoever took it, else the name Sales wrote, else the customer's site manager on a site, else the customer. */
 export function receiver(o: YardOrder): string {
   if (o.deliveredTo) return o.deliveredTo;
+  if (o.deliverWho) return o.deliverWho;
   return /\bsite\b/i.test(o.deliverTo || '') ? `${firstWord(o.client.name)}’s site manager` : o.client.name;
 }
 

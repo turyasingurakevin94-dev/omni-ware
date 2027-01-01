@@ -18,9 +18,9 @@
 .sl-dock .ow-slide.s-offline .ow-slide-l { color: var(--on-navy); }
 .sl-dock-where { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-radius: 14px; background: rgba(255,255,255,.08); color: #FFFFFF; font-size: 14px; font-weight: 600; }
 .sl-dock-pin { display: flex; color: var(--on-navy); }
-.sl-dock-wt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sl-dock-wt b { font-weight: 600; color: var(--mint); margin-left: 4px; }
-.sl-dock-go { display: flex; color: var(--on-navy-off); }
+.sl-dock-wt { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-dock-fee { flex: none; font-weight: 600; color: var(--mint); }
+.sl-dock-go { display: flex; margin-left: auto; color: var(--on-navy-off); }
 .sl-dock-pills { display: flex; gap: 6px; font-family: var(--font); }
 .sl-dock-pills > span { height: 18px; padding: 0 7px; border-radius: 999px; background: rgba(245,178,107,.16); font-size: 11px; font-weight: 700; display: flex; align-items: center; }
 .sl-dock-mint { color: var(--mint); }

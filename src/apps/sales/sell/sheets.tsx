@@ -3,8 +3,8 @@
  *   openPrice        SL18–SL20  their price on a line, on a keypad
  *   openPriceComing  SL21       an item with no selling price yet
  *   openCharge       SL16       a charge at the shop's rate
- *   openAmount                  any other amount (a charge, the delivery fee), on the same keypad
- *   openDelivery     SL17       the shop delivers: where, the site phone, when, the fee
+ *   openAmount                  any other amount (a charge), on the same keypad
+ *   openDelivery     SL17       the shop delivers: where, who receives it, when, the fee
  *   openSwitch       SL26       another customer: the lines go along, or this order waits
  *   openVoice        SL10       say it
  *   openAisles       SL11       browse the shop;  openAisle → sell/aisle (SL12)
@@ -34,7 +34,7 @@ export function openAmount(o: AmountProps): void {
   sheet.open(() => <AmountSheet {...o} />, { label: o.title, top: 300 });
 }
 export function openDelivery(): void {
-  sheet.open(() => <DeliverySheet />, { label: 'The shop delivers', top: 214 });
+  sheet.open(() => <DeliverySheet />, { label: 'The shop delivers' });
 }
 export function openSwitch(): void {
   sheet.open(() => <PickSheet />, { label: 'Who is it for?', top: 40 });

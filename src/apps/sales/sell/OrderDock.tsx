@@ -44,7 +44,8 @@ export function OrderDock(p: { onPlace: () => unknown; sending: boolean; locked?
       {x.mode === 'delivery' && x.delivery && (
         <a href="#" class="sl-dock-where" onClick={(e) => { e.preventDefault(); openDelivery(); }}>
           <span class="sl-dock-pin"><Icon name="pin" size={18} /></span>
-          <span class="sl-dock-wt">{`${x.delivery.where.split(',')[0]} · ${WHEN_WORD[x.delivery.when].split(' ')[0]} `}{fee && <b class="mono">{fig(fee.value, false, true)}</b>}</span>
+          <span class="sl-dock-wt">{`${x.delivery.where.split(',')[0]} · ${WHEN_WORD[x.delivery.when].split(' ')[0]}`}</span>
+          {fee && <b class="mono sl-dock-fee">{fig(fee.value, false, true)}</b>}
           <span class="sl-dock-go"><Icon name="chevron-right" size={14} stroke={2.4} /></span>
         </a>
       )}

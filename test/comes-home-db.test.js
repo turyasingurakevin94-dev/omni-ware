@@ -13,8 +13,8 @@ const t = createReporter('A delivery comes home (0225)');
 const out = path.join(os.tmpdir(), 'ow-deliver.cjs');
 require('esbuild').buildSync({ entryPoints: [path.join(__dirname, '../src/core/deliver.ts')], bundle: true, platform: 'node', outfile: out });
 const { readDeliver } = require(out), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-t.check(same(readDeliver('Lineup Road · today afternoon · 0700 000 001'), { place: 'Lineup Road', when: 'today afternoon', phone: '0700 000 001' }), 'place, day, phone');
-t.check(same(readDeliver('Plot 4 · Block 2, Lineup Road'), { place: 'Plot 4 · Block 2, Lineup Road', when: null, phone: null }), 'an address with a dot in it stays whole');
+t.check(same(readDeliver('Lineup Road · today afternoon · 0700 000 001'), { place: 'Lineup Road', when: 'today afternoon', phone: '0700 000 001', who: null }), 'place, day, phone');
+t.check(same(readDeliver('Plot 4 · Block 2, Lineup Road'), { place: 'Plot 4 · Block 2, Lineup Road', when: null, phone: null, who: null }), 'an address with a dot in it stays whole');
 t.check(/\| 0225 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0225');
 
 const conn = process.env.OW_PG;
