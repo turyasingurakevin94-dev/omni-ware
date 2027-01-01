@@ -12,28 +12,7 @@ const shots = process.env.LINEUP_SHOTS || '';
 const shot = async (p, name) => { if (shots) await p.screenshot({ path: path.join(shots, name + '.png') }); };
 
 const FLOWS = {
-  /* E-8-1: the last item of an aisle count is counted while its card is open, so the count can be sent. */
-  async 'E-8-1 store count'(br, base, check) {
-    const rec = L.newRecord('E-8-1');
-    const s = await L.phone(br, base, rec, '', { app: 'store' }), p = s.p;
-    await p.getByText('Shelf', { exact: true }).last().click();
-    await p.getByText('Cement', { exact: true }).first().click();
-    await p.getByText(/Count aisle/).first().click({ timeout: 8000 });
-    for (let i = 0; i < 40; i++) {
-      const more = p.getByRole('button', { name: /^More / }).first();
-      if (!(await more.count())) break;
-      await more.click();
-      const next = p.locator('.sh-ac-next').first();
-      if (!(await next.count())) break;
-      await next.click();
-    }
-    const tiles = await p.locator('.sh-ac-tiles').getAttribute('aria-label');
-    check(/ 0 to go$/.test(tiles || '') && !/^0 counted/.test(tiles || ''), `every item counted, the open one too (${tiles})`);
-    check(!(await p.locator('.sh-ac-send').isDisabled()), 'Send opens on the last item');
-    check(rec.errors.length === 0, `no console errors (${rec.errors.slice(0, 2).join(' | ')})`);
-    await shot(p, 'E-8-1-count-can-be-sent');
-    await s.ctx.close();
-  },
+  /* E-8-1 (the last item of a count is counted, so Send opens) is walked by store-flows.cjs `shelf`, ten at a time. */
   /* F1-1: the Store's "We need more" is a row on the Buyer's Today; Buy puts it on the next trip as the shelf's line. */
   async 'F1-1 shelf buy'(br, base, check) {
     const ctx = await br.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });

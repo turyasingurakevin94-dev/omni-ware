@@ -22,8 +22,8 @@ import { books, me, now } from '../shell/store.ts';
 import { sinceDays } from './parts.tsx';
 import './alerts.css';
 
-/** The aisle an aisle count was of ("Aisle A · Roofing" → Roofing); null for a spot count. */
-const aisleOf = (c: { aisle: string }): string | null => (/^Aisle \w+ · /.test(c.aisle) ? c.aisle.replace(/^Aisle \w+ · /, '') : null);
+/** The aisle a count was of ("Aisle A · Roofing · from Ridge cap" → Roofing); null for a spot count. */
+const aisleOf = (c: { aisle: string }): string | null => (/^Aisle [\w?]+ · /.test(c.aisle) ? c.aisle.replace(/^Aisle \w+ · /, '').replace(/ · from .*$/, '') : null);
 
 interface Step { word: string; sub?: string; state: 'done' | 'now' | 'next'; icon: IconName }
 interface Said { icon: IconName; aisle?: string | null; tone: TileTone; title: string; sub: string; steps: Step[]; act?: { word: string; on: () => void }; faces?: Face[]; on?: () => void }
@@ -45,7 +45,7 @@ function say(x: RuthItem, b: YardBooks, n: number): Said {
       // An aisle count answered: the aisle's own picture (TD30, Roofing's house), as Today's tiles draw it.
       if (x.state === 'answered') return { icon: 'orders', aisle: aisleOf(c), tone: 'info', title: c.lines.length === 1 && /^Spot/.test(c.aisle) ? title : `Count · ${c.aisle.replace(/^Aisle/, 'aisle')}`, sub: `${when(x.at, n)} · ${firstWord(c.countedByName)}`, steps: [] };
       return { icon: 'count', tone: 'warn', title, sub: `you counted ${l ? `${l.counted} ${(b.items.find((i) => i.key === l.key) || { unit: '' }).unit}` : ''} · ${clock(c.createdAt)}`.replace('  ', ' '),
-        on: () => nav.push('shelf/count', l ? { key: l.key } : {}),
+        on: () => (l && c.lines.length === 1 ? nav.push('shelf/item', { key: l.key }) : nav.push('shelf', { show: 'count' })),
         steps: [{ word: 'You counted', sub: clock(c.createdAt), state: 'done', icon: 'check' }, { word: `${rn} looks`, sub: 'now', state: 'now', icon: 'eye' }, { word: 'The shelf', state: 'next', icon: 'shelf' }] };
     }
     case 'unpaid': {

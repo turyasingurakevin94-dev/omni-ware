@@ -112,7 +112,7 @@ function Empty(p: { b: YardBooks; checked: number }): JSX.Element {
         <div><h2>Nothing coming in</h2><p>Trips, deliveries and returns land here</p></div>
       </div>
       <div class="ci-empty-end">
-        <button type="button" class="ci-ask" onClick={() => nav.push('shelf/find')}><span><Icon name="plus" size={18} stroke={2.4} /></span>{`Ask ${firstWord(denis ? denis.name : 'the Buyer')} for more`}</button>
+        <button type="button" class="ci-ask" onClick={() => nav.push('shelf', { show: 'out' })}><span><Icon name="plus" size={18} stroke={2.4} /></span>{`Ask ${firstWord(denis ? denis.name : 'the Buyer')} for more`}</button>
         {p.checked > 0 && (
           <button type="button" class="ci-checked" onClick={() => nav.home()}>
             <Icon name="delivered" size={18} stroke={2} /><span>{`${p.checked} checked in today · all in`}</span><Icon name="chevron-right" size={14} stroke={2.4} />

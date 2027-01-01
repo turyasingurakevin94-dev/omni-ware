@@ -6,6 +6,7 @@
  *   packedFor(b, key)      what is packed for an order on a bay ("packed for #0552 · bay 1 · 40"), apart; never "held"
  *   orderIn(b, key)        an order waiting for this item from a supplier ("Order in · for #0546 · ~11:30")
  *   aislesOf(b, now)       the aisles A–L: letter, items, days since counted, what needs a look
+ *   runningOut(b, now)     what is out, and what is low
  *   lookOf(b, it, now)     what needs a look, worst first: reported · short · out · low · due
  *   moved(b, key, now)     four weeks of what moved, newest first (the log, the counts, the reports, the asks)
  *
@@ -71,6 +72,13 @@ export function weekOut(b: Pick<YardBooks, 'log'>, key: string, now: Ms): number
   return b.log.filter((r) => r.key === key && r.delta < 0 && now - r.at <= 28 * DAY_MS && r.type !== 'writeoff').reduce((n, r) => n - r.delta, 0) / 4;
 }
 
+/** weekOut for every item at once: the wall sorts by it. */
+export function weekOuts(b: Pick<YardBooks, 'log'>, now: Ms): Map<string, number> {
+  const m = new Map<string, number>();
+  b.log.forEach((r) => { if (r.delta < 0 && now - r.at <= 28 * DAY_MS && r.type !== 'writeoff') m.set(r.key, (m.get(r.key) || 0) - r.delta / 4); });
+  return m;
+}
+
 /** A loss reported and not yet decided. */
 export const openReports = (b: Pick<YardBooks, 'reports'>, key: string): StockReport[] => b.reports.filter((r) => r.key === key && r.status === 'sent');
 
@@ -111,10 +119,17 @@ export function aislesOf(b: YardBooks, now: Ms): Aisle[] {
 /** Items with no aisle yet (no category, DATA-05). */
 export const noAisle = (b: Pick<YardBooks, 'items' | 'aisles'>): ShelfItem[] => b.items.filter((x) => !x.category || !b.aisles.includes(x.category));
 
-/** An aisle's items in the order the shelf shows them: the fullest first, what is only on order last. */
-export function aisleItems(b: YardBooks, aisle: string): ShelfItem[] {
-  return b.items.filter((x) => x.category === aisle).map((x, i) => ({ x, i, n: onShelf(b, x.key), inn: orderIn(b, x.key).length }))
-    .sort((p, q) => q.n - p.n || q.inn - p.inn || p.i - q.i).map((r) => r.x);
+/** An aisle's items as the Shelf shows them: what goes out most first, then the fullest; what is only on order, then empty, last. */
+export function aisleItems(b: YardBooks, aisle: string | null, out: Map<string, number>): ShelfItem[] {
+  return (aisle ? b.items.filter((x) => x.category === aisle) : noAisle(b)).map((x, i) => ({ x, i, w: out.get(x.key) || 0, n: onShelf(b, x.key), inn: orderIn(b, x.key).length }))
+    .sort((p, q) => q.w - p.w || q.n - p.n || q.inn - p.inn || p.i - q.i).map((r) => r.x);
+}
+
+/** What is running out, worst first: an order short of it or none left (out), then under a week's worth (low). */
+export function runningOut(b: YardBooks, now: Ms): { out: ShelfItem[]; low: ShelfItem[] } {
+  const out: ShelfItem[] = [], low: ShelfItem[] = [];
+  b.items.forEach((it) => { const w = lookOf(b, it, now); if (w === 'out' || w === 'short') out.push(it); else if (w === 'low') low.push(it); });
+  return { out, low };
 }
 
 /** One row of what moved. kind says which picture; delta is null for a count that changed nothing. */

@@ -25,9 +25,9 @@ t.check(near(sq.w, 150) && near(sq.h, 100), 'a square photo fills the height');
 t.check(thin.h <= 150.01, 'a very tall one loses at most a third too');
 t.check(JSON.stringify(P.photoFit(0, 0)) === '{"w":100,"h":100}', 'a size not known yet does not break it');
 
-const f = read('src/apps/store/pack/FullLine.tsx'), pk = read('src/apps/store/pack/Pack.tsx');
+const full = read('src/apps/store/shell/full.tsx'), f = read('src/apps/store/pack/FullLine.tsx'), pk = read('src/apps/store/pack/Pack.tsx');
 t.check(/left to pack/.test(f) && /linesLeft\(o, p\.keptIdx\)/.test(f), 'the screen says how many are left to pack');
 t.check(/inputMode="decimal"/.test(f) && !/pk-tile/.test(f + read('src/apps/store/pack/LineCard.tsx')), 'Short: the count is typed, no tiles');
-t.check(/onError=\{\(\) => setBad\(true\)\}/.test(f) && /no photo yet/.test(f), 'a photo that will not load falls back to the aisle');
+t.check(/<ItemPhoto /.test(f) && /onError=\{\(\) => setBad\(true\)\}/.test(full) && /no photo yet/.test(full), 'a photo that will not load falls back to the aisle');
 t.check(/<FullLine /.test(pk) && !/<LineView|<ShortView/.test(pk), 'the packing page draws it');
 process.exit(t.done() ? 1 : 0);

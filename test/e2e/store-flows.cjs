@@ -15,6 +15,7 @@
  *                      #0554 the agent's code 0554; #0555 Not paid yet held at the gate
  *   checkin            11:30 Denis's trip, blind: 3 quick tiles, Never came on the line that differs, slide → Sent to Ruth · 1 differs
  *   return             #0548 at the gate: photo, Send to Ruth
+ *   shelf              the wall, an item counted with Undo, ten counted (one not found), the next ten
  *   offline            &offline: the check-in kept (amber, Not sent yet); the signal back sends it
  *   offline-pack       &offline: #0552's last line kept; the signal back sends it and the order finishes
  *   failed             &fail=checkIn / &fail=pick: red "That did not save · tell Kevin · code"; Try again goes
@@ -33,6 +34,7 @@ const FLOWS = {
   collect: Y.collect,
   checkin: Y.checkin,
   return: Y.returnAtGate,
+  shelf: Y.shelf,
   offline: C.offline,
   'offline-pack': C.offlinePack,
   failed: C.failed,

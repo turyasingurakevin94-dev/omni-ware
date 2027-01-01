@@ -7,6 +7,8 @@
  *                            counted for more than COUNT_DUE_DAYS (store.html:5148 countDue)
  *   aislesDue(b, now)        the aisles with an item due, oldest count first, none of them
  *                            with a count already waiting on Ruth (one waiting count per place)
+ *   waitingWith(b, key)      the count this item waits in with Ruth, or null: counted already, so not due
+ *   toCountIn(b, now, aisle) an aisle's items to count; the first ROUND (10) of them are one go
  *   countAge(at, now)        whole days since a count, by the calendar ("30 days")
  *   aisleLetter(b, aisle)    A–L in the shop's aisle order (FACTS §5); '' for no aisle
  *
@@ -39,18 +41,32 @@ export function recountAsked(it: Pick<ShelfItem, 'key' | 'category'>, counts: St
   return !!last && last.status === 'recount';
 }
 
-/** A count for this item's place is with Ruth now (one waiting count per place, 0161). */
-export function countWaiting(it: Pick<ShelfItem, 'key' | 'category'>, counts: StockCount[]): boolean {
-  return counts.some((c) => c.status === 'sent' && (placeOf(c) === 'item:' + it.key || (!!it.category && placeOf(c) === 'aisle:' + it.category.toLowerCase())));
+/** A count of this aisle, or of ten items in it, is with Ruth now. */
+function aisleWaiting(aisle: string, counts: StockCount[]): boolean {
+  const p = 'aisle:' + aisle.toLowerCase();
+  return counts.some((c) => c.status === 'sent' && (placeOf(c) === p || !!placeOf(c)?.startsWith(p + ' · ')));
+}
+
+/** The count this item waits in with Ruth (counted or not found in it), or null. */
+export function waitingWith(b: Pick<YardBooks, 'counts'>, key: string): StockCount | null {
+  return b.counts.find((c) => c.status === 'sent' && (c.lines.some((l) => l.key === key) || c.missing.some((l) => l.key === key))) || null;
 }
 
 /**
+ * Never while a count of it waits with Ruth: her yes moves the shelf by the difference found, so a second count
+ * of the same item waiting beside it would move the shelf twice (0143 accept_stock_count).
  * Due: a recount asked, or on the shelf and not counted for more than COUNT_DUE_DAYS. `onShelf` is
  * the shelf figure when the caller has it (shelf.ts); else the books' figure says whether any is there.
  */
 export function countDue(it: ShelfItem, b: Pick<YardBooks, 'counts'>, now: Ms, onShelf: number = it.books): boolean {
+  if (waitingWith(b, it.key)) return false;
   if (recountAsked(it, b.counts)) return true;
   if (onShelf <= 0) return false;
+  return countStale(it, now);
+}
+
+/** Not counted for more than COUNT_DUE_DAYS, or never. */
+export function countStale(it: Pick<ShelfItem, 'countedAt'>, now: Ms): boolean {
   const age = countAge(it.countedAt, now);
   return age == null || age > COUNT_DUE_DAYS;
 }
@@ -68,7 +84,7 @@ export function aislesDue(b: Pick<YardBooks, 'items' | 'counts' | 'aisles'>, now
   b.items.forEach((it) => { if (it.category && countDue(it, b, now, shelf ? shelf(it.key) : it.books)) by.set(it.category, [...(by.get(it.category) || []), it]); });
   const out: AisleDue[] = [];
   by.forEach((list, aisle) => {
-    if (countWaiting({ key: '', category: aisle }, b.counts)) return;
+    if (aisleWaiting(aisle, b.counts)) return;
     const oldest = list.reduce<number | null>((m, it) => (it.countedAt == null ? m : m == null ? it.countedAt : Math.min(m, it.countedAt)), null);
     out.push({ aisle, letter: aisleLetter(b, aisle), days: countAge(oldest, now), items: list.length });
   });
@@ -99,6 +115,23 @@ export const spotName = (it: Pick<ShelfItem, 'name'>): string => `Spot count · 
 export const aisleName = (letter: string, aisle: string): string => `Aisle ${letter} · ${aisle}`;
 export const spotPlace = (it: Pick<ShelfItem, 'key' | 'name'>): string => countPlace(spotName(it), [it.key]) as string;
 export const aislePlace = (letter: string, aisle: string): string => countPlace(aisleName(letter, aisle)) as string;
+
+/* ---- ten at a time (Kevin, 1 Jan 2027): an aisle of 132 is never counted in one go; ten items are ---- */
+
+export const ROUND = 10;
+
+/** An aisle's items to count, what Ruth asked again first, then the longest not counted (never counted leads). */
+export function toCountIn(b: YardBooks, now: Ms, aisle: string | null, shelf: (key: string) => number, skip: (key: string) => boolean = () => false): ShelfItem[] {
+  const asked = (it: ShelfItem): number => (recountAsked(it, b.counts) ? 0 : 1);
+  return b.items.filter((it) => (aisle ? it.category === aisle : !it.category || !b.aisles.includes(it.category)) && !skip(it.key) && countDue(it, b, now, shelf(it.key)))
+    .map((it, i) => ({ it, i })).sort((x, y) => asked(x.it) - asked(y.it) || (x.it.countedAt ?? 0) - (y.it.countedAt ?? 0) || x.i - y.i).map((x) => x.it);
+}
+
+/**
+ * The name ten items' count goes by. The server keeps one waiting count per name (0161 ow_count_place), so the
+ * ten's first item is in it: the next ten of the same aisle waits beside it and never replaces it.
+ */
+export const tenName = (letter: string, aisle: string, first: Pick<ShelfItem, 'name'>): string => `Aisle ${letter || '?'} · ${aisle} · from ${first.name}`;
 
 /** One level the yard counts in: its unit, and how many of the books' unit one of it is. */
 export interface Level { unit: string; per: number }

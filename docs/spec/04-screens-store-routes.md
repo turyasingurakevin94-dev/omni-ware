@@ -64,14 +64,12 @@ A route id belongs to one **area** (the canvas page: Today, Pack, Goods in, Shel
 
 | Id | Params | Kind | Boards |
 |---|---|---|---|
-| `shelf` | — | tab | SH01 (default), SH41 offline, SH06 nothing needs a look |
-| `shelf/aisle` | `{ aisle }` (the category name; the letter moves when aisles do) | pushed | SH04, SH05 no aisle yet |
-| `shelf/find` | `{ q? }` (kept in the params when the list is left, so Back lands on the search) | pushed | SH02, SH42 nothing found |
-| `shelf/scan` | `{ then?: 'item' \| 'count' \| 'report' \| 'checkin' }` | pushed | SH40 |
-| `shelf/item` | `{ key }` (`productId` or `productId::variantIdx`, `store.html:1700`) | pushed | SH03 (default), SH16 count accepted, SH22 Ruth wrote off, SH24 Ruth kept it, SH32 ask answered |
-| `shelf/count` | `{ key }` (a spot count) or `{ aisle }` (an aisle count) | pushed | SH10 (default), SH19 pressed, SH11 sending, SH12 sent, SH13 count it again, SH15 a count already waiting, SH17 failed, SH18 kept, SH25 someone else; SH14 the aisle count |
-| `shelf/report` | `{ key, why?: 'damaged' \| 'lost' \| 'stolen' }` | pushed | SH20, SH21 sent, SH23 nothing on the shelf, SH26 not sent, SH27 failed |
-| `shelf/ask` | `{ key }` | pushed | SH30, SH31 sent |
+| `shelf` | `{ q?, show?: 'out' \| 'count', aisle? }` (what is typed and how far it was scrolled stay in the params, so Back lands there; `aisle`: one aisle, `''` the items with none) | tab | canvas "The Shelf, rethought" (Kevin, 1 Jan 2027): Main, Typing, Aisles, Aisle, Out, ToCount, Loading, Empty, NotFound, NoSignal |
+| `shelf/item` | `{ key, act?: 'count' \| 'report' \| 'more' \| 'moved' }` (`productId` or `productId::variantIdx`, `store.html:1700`; `act` opens that panel at once) | pushed | Item, ItemNoPhoto, ItemOut, ItemDue, ItemComing, Count, Report, NeedMore, Sent, SentReport, SentMore, Answered, Moved, NotSaved |
+| `shelf/count` | `{ aisle? }` (none: the aisle waiting longest) | pushed | Round1–Round5 |
+| `shelf/scan` | `{ then: 'checkin' }` (only Check-in opens it) | pushed | SH40 |
+
+The SH boards of the store-agent canvas are superseded, but SH40. `shelf/aisle`, `shelf/find`, `shelf/report` and `shelf/ask` are gone.
 
 ### Out (area `out`)
 
@@ -128,7 +126,7 @@ One map (`shell/pushes.ts` in the new app, as Sales'), from the push's kind and 
 | `return.coming` | `in` | IN01 |
 | `invoice.ask.decided` | `in/return { order }` | IN22 |
 | `stock.count.decided` | `shelf/item { key }` | SH16 |
-| `stock.recount` | `shelf/count { key }` (or `{ aisle }`) | SH13 |
+| `stock.recount` | `shelf/item { key, act: 'count' }` (or `shelf/count { aisle }`) | SH13 |
 | `stock.report.decided` | `shelf/item { key }` | SH22, SH24 |
 | anything else | `today` | |
 
