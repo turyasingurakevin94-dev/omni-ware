@@ -1,7 +1,7 @@
 /*
  * The Orders tab's small pieces, drawn once for its four pages (docs/canvas/manager/Orders.dc.html):
  *
- *   StageCols   the head's five stage columns: the count, the salespeople's tint dots, the navy-on-white
+ *   StageCols   the head's five stage columns: the count (never a dot an order: Kevin, 31 Dec 2026), the navy-on-white
  *               "waits on you" badge; Delivered in mint; a lit column (Stuck p3)
  *   H2          a list heading: the title, its count after ("Checking 2"), an optional right word
  *   Told        the dashed line under a card: the face, "{who} see(s): {word}", the bell
@@ -9,14 +9,13 @@
  *   Empty       "Nothing stuck · nothing to bill"
  */
 import type { ComponentChildren, JSX } from 'preact';
-import type { MOrder, Person, Stage } from '../../../core/manager/types.ts';
+import type { Person, Stage } from '../../../core/manager/types.ts';
 import { STAGE } from '../../../core/manager/words.ts';
-import { TINTS } from '../../../core/names.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import type { StageCol } from '../../../core/manager/orders.ts';
 
-export function StageCols(p: { cols: StageCol[]; tint: (o: MOrder) => string; lit?: Stage[]; on: (s: Stage) => void }): JSX.Element {
+export function StageCols(p: { cols: StageCol[]; lit?: Stage[]; on: (s: Stage) => void }): JSX.Element {
   return (
     <div class="mg-orders-cols">
       {p.cols.map((c) => {
@@ -26,7 +25,6 @@ export function StageCols(p: { cols: StageCol[]; tint: (o: MOrder) => string; li
             aria-label={`${c.orders.length} ${STAGE[c.stage]}${c.need ? `, ${c.need} wait on you` : ''}`} onClick={() => p.on(c.stage)}>
             <span class="box">
               <b class="mono">{c.orders.length}</b>
-              <span class="dots">{c.orders.slice(0, 3).map((o) => <i key={o.id} style={{ background: p.tint(o) }} />)}</span>
               {c.need > 0 && <span class="need mono">{c.need}</span>}
             </span>
             <span class="w">{STAGE[c.stage]}</span>
@@ -35,11 +33,6 @@ export function StageCols(p: { cols: StageCol[]; tint: (o: MOrder) => string; li
       })}
     </div>
   );
-}
-
-/** A person's tint colour (the dot in a column). */
-export function tintBg(p: Person | null | undefined): string {
-  return (TINTS[p ? p.tint : 't4'] || TINTS.t4).bg;
 }
 
 export function H2(p: { title: string; count?: number; dot?: boolean; right?: string }): JSX.Element {

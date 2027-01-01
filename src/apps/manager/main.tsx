@@ -12,6 +12,7 @@ import { MANAGER_AUTH_KEY } from '../../core/manager/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/manager.css';
+import { keepPage } from '../../ui/keep-page.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';
 import './shell/screens.ts';
@@ -29,5 +30,6 @@ mountFirstPassword(MANAGER_AUTH_KEY, 'Manager');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
+keepPage();
 // In the phone app, the sign-in the phone renewed while answering from a push is taken over first (shell/decide.ts).
 void start(async () => { await libReady(); const s = managerSupabase(); await beforeStart(s); return s; });

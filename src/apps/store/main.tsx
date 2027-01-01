@@ -12,6 +12,7 @@ import { STORE_AUTH_KEY } from '../../core/store/supabase/index.ts';
 import '../../ui/tokens.css';
 import '../sales/app.css';
 import './shell/store.css';
+import { keepPage } from '../../ui/keep-page.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';
 import './shell/screens.ts';
@@ -27,6 +28,7 @@ mountFirstPassword(STORE_AUTH_KEY, 'Store');
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
+keepPage();
 void start();
 // Pack, Goods in, Shelf and Out, quietly after the first paint (shell/areas.ts).
 requestAnimationFrame(() => setTimeout(() => { void preloadAreas(); }, 0));

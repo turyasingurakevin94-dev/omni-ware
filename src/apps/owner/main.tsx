@@ -13,6 +13,7 @@ import '../sales/app.css';
 import './shell/shell.css';
 import { ownerSupabase } from '../../core/owner/supabase/index.ts';
 import { libReady } from '../../core/supabase/client.ts';
+import { keepPage } from '../../ui/keep-page.ts';
 import { watchKeyboard } from '../../ui/keyboard.ts';
 import { App } from './shell/App.tsx';
 import { demoPush, startNative } from './shell/native.ts';
@@ -27,4 +28,5 @@ mountFirstPassword(OWNER_AUTH_KEY, 'Owner');
 // In the phone app: Back, the bars, the live update and the push (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
+keepPage();
 void start(async () => { await libReady(); return ownerSupabase(); }).then(() => { if (phase.value === 'ready') demoPush(); });
