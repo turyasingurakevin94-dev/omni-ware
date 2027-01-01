@@ -88,9 +88,8 @@ async function goal(open) {
   await says(k, /Set 110,000,000 for November/, 'November, 5M up, is ready');
   await press(k, 'radio', /Same/);
   await says(k, /Set 105,000,000 for November/, 'the button follows the tile');
-  await press(k, 'button', /Type it/);
-  for (let i = 0; i < 9; i++) await k.p.locator('.ow-u-team-goal .body button').last().tap();
-  for (const d of ['1', '2', '0', '000', '000']) await k.p.locator('.ow-u-team-goal .body').getByText(d, { exact: true }).tap();
+  const dial = k.p.locator('.ow-u-team-goal input').first();
+  await dial.tap(); await dial.fill('120000000');
   await press(k, 'button', 'Set 120,000,000 for November', 1500);
   const s = (await got(k))[0] || {};
   k.check(s.do === 'setGoal' && s.amount === 120000000 && /^\d{4}-11/.test(s.month), 'November gets 120,000,000', JSON.stringify(s));
