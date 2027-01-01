@@ -26,6 +26,7 @@ import './foot.css';
 
 export interface FootProps {
   go: Go;
+  /** None: the page above says who and how much, and the foot is the slide alone. */
   who: Who[];
   total?: number | null;
   /** The money before, struck beside it: only with one name (the pickup); two names leave no room at 360 px. */
@@ -54,7 +55,7 @@ export function Foot(p: FootProps): JSX.Element {
   return (
     <div ref={box} class={cx('su-foot', p.dock && 'dock', no && 'again')}>
       {p.children}
-      {(ask || p.total != null) && (
+      {((ask && p.who.length > 0) || p.total != null) && (
         <div class="row">{ask ? <Gets who={p.who} onNavy /> : <span />}{p.total != null && <span class="sum"><small>{p.label || 'Total'}</small><span>{p.was != null && <Struck v={p.was} />}<b class="mono">{money(p.total)}</b></span></span>}</div>
       )}
       <Slide label={p.loading ? 'Loading' : no ? 'Try again' : p.go.words} state={busy ? 'sending' : p.loading || (!p.go.ok && !no) ? 'blocked' : 'ready'} sendWord="Sending"

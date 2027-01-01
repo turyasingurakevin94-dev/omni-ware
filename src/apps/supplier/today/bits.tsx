@@ -1,16 +1,10 @@
-/* Today's own parts: the day leaf, a line that opens on the figure tapped, the lines once answered, the notices. */
+/* Today's own parts: the day leaf, the white rows, the notices. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useRef } from 'preact/hooks';
-import { money } from '../../../core/money.ts';
-import { wordOf, type Draft } from '../../../core/supplier/rules.ts';
-import type { AskLine, Notice, PickupLine, Who } from '../../../core/supplier/types.ts';
+import type { Notice, Who } from '../../../core/supplier/types.ts';
 import { dayLabel, weekday } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
-import { Chip, WasNow } from '../parts/bits.tsx';
+import { Chip } from '../parts/bits.tsx';
 import { Face, itemIcon, Mark, Tile } from '../parts/glyph.tsx';
-import { Line } from '../parts/line.tsx';
-import { WithWho } from '../parts/say.tsx';
-import type { Answered } from './rules.ts';
 import './today.css';
 
 /** A day, as a page off the wall calendar. */
@@ -19,40 +13,11 @@ export function Leaf(p: { day: string }): JSX.Element {
   return <span class="ow-u-today-leaf"><span class="su-sr">{l}</span><i aria-hidden="true">{d}</i><b aria-hidden="true" class="mono">{n}</b><small aria-hidden="true">{m}</small></span>;
 }
 
-export type Box = 'qty' | 'price';
-/** A line of the ask. A tap on 60 opens it at How many, anywhere else at Price: one tap less. */
-export function AskLineRow(p: { l: AskLine; d: Draft; h: number; onOpen: (at: Box) => void; onPick: (out: boolean) => void }): JSX.Element {
-  const at = useRef<Box>('price'), { l, d } = p;
-  return (
-    <div onClickCapture={(e) => { at.current = (e.target as Element).closest('[data-qty]') ? 'qty' : 'price'; }}>
-      <Line item={l.item} h={p.h} word={wordOf(l, d)} onOpen={() => p.onOpen(at.current)} onPick={p.onPick} fig={<><span data-qty class="ow-u-today-qty">{d.have}</span>{` × ${money(d.price || l.price)}`}</>} />
-    </div>
-  );
-}
 
 /** White rows with a hairline between. */
 export const Rows = (p: { children: ComponentChildren }): JSX.Element => <section class="su-card ow-u-today-rows">{p.children}</section>;
 
-/** The answer line by line, when it was not Yes to all of it (states 4, success). */
-export function AnsweredRow(p: { a: Answered; by: Who }): JSX.Element {
-  const { line: l, word, have, price } = p.a, dearer = word !== 'Out' && price !== l.price;
-  return (
-    <div class="ow-u-today-said">
-      <Tile icon={itemIcon(l.item)} tone={word === 'Out' ? 'plain' : 'blue'} size={44} />
-      <span class="w"><b>{l.item.name}</b>{word === 'Short' ? <small class={cx('mono', dearer && 'short')}>{`${have} of ${l.qty}`}</small> : word !== 'New price' && <small class="mono">{l.qty}</small>}{dearer && <WasNow was={l.price} now={price} />}</span>
-      {dearer ? <WithWho who={[p.by]} /> : word === 'Out' ? <Chip tone="out" icon="ban">Out</Chip> : word === 'Short' ? <Chip tone="warn" icon="minus">Short</Chip> : <Chip tone="good" icon="check">Yes</Chip>}
-    </div>
-  );
-}
 
-/** Out ends it: nothing is coming, so no track and no cash. When it was said, and what can still be done. */
-export function Ended(p: { at: string; children?: ComponentChildren }): JSX.Element {
-  return <div class="ow-u-today-ended"><i><Mark name="ban" size={18} stroke={2.4} /></i><span><b>Out</b><small class="mono">{p.at}</small></span>{p.children}</div>;
-}
-/** A line of a pickup with none of it ready. */
-export function NoneRow(p: { l: PickupLine }): JSX.Element {
-  return <div class="ow-u-today-said"><Tile icon={itemIcon(p.l.item)} tone="plain" size={44} /><span class="w"><b>{p.l.item.name}</b><small class="mono">{`0 of ${p.l.asked}`}</small></span><Chip tone="out" icon="ban">Out</Chip></div>;
-}
 
 /** Dropped from the ask. */
 export function GoneLine(p: { n: Notice }): JSX.Element {

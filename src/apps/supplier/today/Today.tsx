@@ -1,33 +1,34 @@
 /*
- * Today (phones 3 and 7, and the states between them): what the shop owes them and the day it comes, the ask answered in
- * place, the pickup, what the shop still has, and what was done today.
+ * Today: what the shop owes them and the day it comes; under Needs you, each thing that waits for them as one row that opens
+ * its page (canvas 1 · Order page, Kevin 1 Jan 2027); what the shop still has, and what was done today.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { firstWord } from '../../../core/names.ts';
+import { counted, firstWord } from '../../../core/names.ts';
 import type { SaidNow } from '../../../core/supplier/hold.ts';
-import { CASH_WHY, hm, minsSince, needsReady, noneReady, shopShort } from '../../../core/supplier/rules.ts';
-import type { Done, Pickup, SupplierDay, Waiting } from '../../../core/supplier/types.ts';
+import { answerTotal, CASH_WHY, hm, minsSince, needsReady, noneReady, shopShort } from '../../../core/supplier/rules.ts';
+import type { Ask, Done, Pickup, SupplierDay, Waiting, Who } from '../../../core/supplier/types.ts';
 import { greeting } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
 import { AskCard, askSub, askTitle, LineBones, Waited } from '../parts/ask.tsx';
-import { Call, Pill, Sec, Struck } from '../parts/bits.tsx';
+import { Pill, Sec, Struck } from '../parts/bits.tsx';
 import { Foot } from '../parts/foot.tsx';
 import { Face, itemIcon, Tile } from '../parts/glyph.tsx';
 import { Hero, Owes } from '../parts/hero.tsx';
 import { NotRight } from '../parts/NotRight.tsx';
 import { Band, NoSignal, NothingWaits, NotSent, NotSentYet, WithWho } from '../parts/say.tsx';
-import { Chain, MoneyLine, pickupTimes, Steps } from '../parts/steps.tsx';
 import { isSheet, nav } from '../shell/nav.ts';
-import { day, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
-import { AskOnToday, useTrying } from './AskOnToday.tsx';
-import { Chev, Ended, GoesBackCard, GoneLine, Leaf, NoneRow, NotTodayCard, Rows } from './bits.tsx';
+import { day, draftsOf, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
+import { Chev, GoesBackCard, GoneLine, Leaf, NotTodayCard, Rows } from './bits.tsx';
+import { OrderRow } from './order.tsx';
 import { perUnit } from '../prices/rules.ts';
-import { PickupFoot } from './PickupFoot.tsx';
-import { goesBack, notNeeded, notToday, shownReady, stageOf } from './rules.ts';
+import { answeredLines, goesBack, notNeeded, notToday, shownDrafts } from './rules.ts';
+import { isStuck, useTrying } from './tries.ts';
 import './today.css';
 
+/** "12 min", "3 h", "2 days": how long they have waited. */
+const longFor = (m: number): string => (m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : counted(Math.floor(m / 1440), 'day'));
 const openPickup = () => nav.push('today/pickup');
 
 /** Not asked any more: its reason is read once, and let go when they leave the page. */
@@ -36,28 +37,35 @@ function useSeen(s: SaidNow | null): void {
   useEffect(() => (key && !isSheet.peek() ? () => { void drop(key); } : undefined), [key]);
 }
 
-/** They are on the way, or have the goods: who, and how far. It opens the pickup. */
-function OnTheWay(p: { p: Pickup }): JSX.Element {
-  const { p: k } = p, times = pickupTimes(k), first = k.lines[0], more = k.lines.length - 1;
-  const word = { coming: 'is coming', ready: 'is coming', collected: 'collected', checkedIn: 'collected' }[stageOf(k)];
-  return (
-    <button type="button" class="ow-u-today-way" onClick={openPickup}>
-      <span class="who"><Face who={k.by} size={44} /><span class="w"><b>{`${k.by.name} ${word}`}</b>{first && <small>{`${first.item.name} · ${more ? `+${more}` : first.collected ?? first.ready ?? first.asked}`}</small>}</span><Chev /></span>
-      <Chain><Steps done={times.length} now={needsReady(k) ? times.length - 1 : null} times={times} />{needsReady(k) && k.pays === 'cash' && <MoneyLine words={`${k.by.name} pays cash`} when="when collected" />}</Chain>
-    </button>
-  );
-}
+/** No signal: the answer as it waits here. */
+const Kept = (p: { s: SaidNow; who: Who; total: number }): JSX.Element => <NotSentYet said={p.s} lead={<Face who={p.who} size={44} />} sub={<span class="mono">{money(p.total)}</span>} />;
 
-function PickupOnToday(p: { d: SupplierDay; k: Pickup }): JSX.Element {
-  const { d, k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), icon = itemIcon(k.lines[0]?.item);
-  useSeen(s);
-  if (s && s.state === 'kept') return <NotSentYet said={s} lead={<Tile icon={icon} tone="blue" size={44} />} sub={<span class="mono">{money(k.lines.reduce((t, l) => t + (l.ready ?? l.asked) * l.price, 0))}</span>} />;
-  const stuck = trying || (!!s && s.state === 'refused' && !s.code);
+/** The Buyer's order, as one row: it waits for an answer, or it has one. Its page does the rest. */
+function AskOnToday(p: { ask: Ask }): JSX.Element {
+  const { ask } = p, s = saidOn('ask'), trying = useTrying(s), open = () => nav.push('today/ask'), stuck = trying || isStuck(s);
+  const x = shownDrafts(ask, s, draftsOf(ask)), said = answeredLines(ask), total = said.reduce((t, l) => t + l.have * l.price, 0);
+  if (s && s.state === 'kept') return <Kept s={s} who={ask.by} total={total} />;
+  const mins = minsSince(ask.at, now.value), sub = `${ask.by.name}, ${counted(ask.lines.length, 'item')}`;
   return (
     <>
       {s && s.state === 'refused' && <NotSent said={s} />}
-      {stuck ? <div class="ow-u-today-foot"><PickupFoot d={d} k={k} said={s} ready={shownReady(s, {})} /></div> : null}
-      {noneReady(k) ? <Rows>{k.lines.map((l) => <NoneRow key={l.item.id} l={l} />)}<Ended at={hm(k.steps.ready as string)}><Call plain phone={d.shop.phone} name={k.by.name} /></Ended></Rows> : <OnTheWay p={k} />}
+      {ask.answered && !stuck ? <OrderRow who={ask.by} title={total ? `${ask.by.name} is coming` : 'You have none'} sub={total ? money(total) : 'You said so'} amount={null} word={!total ? hm(ask.answered.at) : said.every((l) => l.word === 'Yes') ? 'all of it' : 'changed'} tone={said.every((l) => l.word === 'Yes') ? 'good' : 'warn'} onClick={open} />
+        : <OrderRow hot who={ask.by} title={ask.again ? 'Asked again' : 'New order'} sub={sub} amount={answerTotal(ask, x)} word={stuck ? 'not sent' : mins < 1 ? 'waiting now' : `${longFor(mins)} waiting`} tone="warn" onClick={open} />}
+    </>
+  );
+}
+
+/** They are on the way, or have the goods. */
+function PickupOnToday(p: { k: Pickup }): JSX.Element {
+  const { k } = p, s = saidOn(`pickup:${k.id}`), trying = useTrying(s), st = k.steps, hot: boolean = needsReady(k), total = k.lines.reduce((t, l) => t + (l.collected ?? l.ready ?? l.asked) * l.price, 0);
+  useSeen(s);
+  if (s && s.state === 'kept') return <Kept s={s} who={k.by} total={total} />;
+  const none = noneReady(k), at = st.collected || st.ready || st.coming || st.yes;
+  return (
+    <>
+      {s && s.state === 'refused' && <NotSent said={s} />}
+      <OrderRow hot={hot} who={k.by} title={none ? 'You have none' : `${k.by.name} ${st.collected ? 'collected' : 'is coming'}`} sub={none ? 'You said so' : hot ? 'Is it ready?' : money(total)} amount={null}
+        word={none ? hm(at) : trying || isStuck(s) ? 'not sent' : hot ? `set off ${hm(at)}` : st.collected ? (k.paid ? 'paid' : hm(at)) : `ready ${hm(at)}`} tone={hot || isStuck(s) ? 'warn' : 'good'} onClick={openPickup} />
     </>
   );
 }
@@ -144,6 +152,8 @@ export function Today(): JSX.Element {
   const waiting = d.waiting.filter((w) => !(told && w.kind === 'price' && w.with.job === 'Buyer' && w.item && told.has(w.item.id)));
   const asked = !!d.priceAsk || d.itemAsks.length > 0, fresh = !d.prices.length && !d.done.length && !d.owed.total && !d.money.months.some((m) => m.amount > 0);
   const q = k ? saidOn(`not:pickup:${k.id}`) : null, stuck = !!q && (q.state === 'refused' || q.state === 'kept'), lost = !d.ask && !!ask && ask.state === 'refused';
+  const askWaits = !!d.ask && (!d.ask.answered || isStuck(ask)) && !(ask && ask.state === 'kept'), hotWay: boolean = needsReady(way), needs = (askWaits ? 1 : 0) + (hotWay ? 1 : 0) + (asked ? 1 : 0);
+  const askRow = d.ask ? <AskOnToday ask={d.ask} /> : null;
   return (
     <main>
       <Hero title={title} small class={cx('ow-u-today-hero', title.length > 20 && 'long')}>
@@ -151,12 +161,11 @@ export function Today(): JSX.Element {
       </Hero>
       <div class="su-body ow-u-today">
         {lost && <NotSent said={ask} />}
-        {d.ask ? <AskOnToday d={d} ask={d.ask} /> : !way && !asked && <NothingWaits />}
-        <PricesWait d={d} />
+        {needs > 0 ? <section class="ow-u-today-sec"><Sec title={<><i class="dot" />Needs you</>}><span class="mono">{needs}</span></Sec>{askRow}{hotWay && way && <PickupOnToday k={way} />}<PricesWait d={d} /></section> : askRow || (!way && <NothingWaits />)}
         {!d.ask && !way && !asked && fresh && <HowItGoes />}
         {notNeeded(d).alone.length > 0 && <Rows>{notNeeded(d).alone.map((n) => <GoneLine key={n.at} n={n} />)}</Rows>}
         {notToday(d).map((n) => <NotTodayCard key={n.at} n={n} by={d.team.Buyer} />)}
-        {way && <PickupOnToday d={d} k={way} />}
+        {way && !hotWay && <PickupOnToday k={way} />}
         {k && stuck && <NotRight about="pickup" id={k.id} reasons={CASH_WHY} question={k.question} />}
         {goesBack(d).map((n) => <GoesBackCard key={n.at} n={n} />)}
         {waiting.length > 0 && <Section title={`With ${shopShort(d.shop.name)}`} n={waiting.length}><Rows>{waiting.map((w) => <WaitRow key={w.kind + (w.item ? w.item.id : w.at)} w={w} d={d} />)}</Rows></Section>}

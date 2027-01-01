@@ -69,7 +69,13 @@ const HOLD = 30;
   {
     const day = await of('coming'), p = day.pickup, id = p.lines[0].item.id;
     eq([R.readyGo(p, { [id]: 56 }).words, R.readyGo(p, { [id]: 60 }).words, R.readyGo(p, { [id]: 0 }).words], ['Ready · 56 of 60', 'Ready · 60', 'Out'], 'Ready');
-    eq([R.readyTotal(p, { [id]: 56 }), R.readyTotal(p, { [id]: 60 }).was], [{ total: 2128000, was: 2280000 }, null], 'its total');
+    eq([56, 60, 0].map((n) => R.readySlide(p, { [id]: n }).words), ['Ready, 56 of 60', 'It is ready', 'I have none'], 'the same on the order page');
+    {
+      const a = (await of('ask')).ask, d = R.askDrafts(a), [g, r] = a.lines.map((l) => l.item.id), set = (x) => R.orderGo(a, { ...d, ...x }).words, out = (k) => ({ [k]: { ...d[k], out: true } });
+      eq([set({}), set({ [r]: { ...d[r], have: 6 } }), set({ [r]: { ...d[r], price: 27000 } }), set(out(r)), set({ ...out(r), ...out(g) }), set({ ...out(r), [g]: { ...d[g], have: 50 } }), set({ [r]: { ...d[r], price: null } })],
+        ['Yes, I have all, same price', 'Yes, with 6 pcs', 'Yes, at a new price', 'Yes, without one', 'I have none', 'Yes, with changes', 'Type the price'], 'the order page says the answer in the supplier’s words (Kevin, 1 Jan 2027)');
+      eq([P.pushRoute({ kind: 'supplier.ask' }, await of('ask')).id, P.pushRoute({ kind: 'supplier.ask' }, await of('clear')).id], ['today/ask', 'today'], 'a push about an order opens the order, or Today once it is gone');
+    }
     eq([R.dueIn('2026-10-24', '2026-10-17').words, R.dueIn('2026-10-24', '2026-10-24').words, R.dueIn('2026-10-24', '2026-10-25')], ['in 7 days', 'today', { words: 'late 1 day', late: true }], 'days to pay day');
     eq(['pickup', 'bill', 'left'].map((x) => R.questionTo(day, x, '').name), ['Denis', 'Esther', 'Esther'], 'goods to the Buyer, books to Accounts');
     const m = await of('money');

@@ -72,9 +72,9 @@ try { ({ chromium } = require('playwright')); } catch (_e) { console.log('  (ski
       const words = () => a.p.evaluate(() => document.body.innerText);
       const before = await words();
       await a.p.evaluate((ref) => window.phone.on.pushNotificationActionPerformed({ actionId: 'tap', notification: { data: { kind: 'supplier.ask', ref } } }), day.ask.ref);
-      await a.p.getByText('Iron sheet G28').first().waitFor({ timeout: 15000 });
+      await a.p.getByText('You get', { exact: true }).waitFor({ timeout: 15000 });
       const after = await words();
-      t.check(before !== after && /Denis/.test(after), 'a tapped notification opens the ask on Today, from another tab');
+      t.check(before !== after && /Denis/.test(after), 'a tapped notification opens the order, from another tab');
       t.check(!a.calls.some((c) => c.action === 'say'), 'and answers nothing by itself');
       await a.ctx.close();
       const no = await open(false);

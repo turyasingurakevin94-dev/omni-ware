@@ -4,6 +4,7 @@
  * says(), docs/audit/supplier/handover.md §2.
  */
 import { money } from '../money.ts';
+import { unitsOf } from '../names.ts';
 import { clock, daysApart } from '../time.ts';
 import type { About, Ask, AskLine, Bill, Job, Payment, Pickup, Price, PriceAsk, PriceSaid, Say, SupplierDay, Waiting, Who, Why } from './types.ts';
 
@@ -97,6 +98,19 @@ export function askGo(ask: Ask, d: Drafts): Go {
   const l = ask.lines[0], x = draftOf(l, d);
   return go(ws[0] === 'Yes' ? `Yes · ${l.qty}` : ws[0] === 'Short' ? `Short · ${x.have} of ${l.qty}${x.price === l.price ? '' : ` · ${money(x.price)}`}` : ws[0] === 'New price' ? `New price · ${money(x.price)}` : 'Out');
 }
+/** The order page's slide, in the supplier's own words (Kevin, 1 Jan 2027); a notification's short button keeps askGo's. */
+export function orderGo(ask: Ask, d: Drafts): Go {
+  const g = askGo(ask, d);
+  if (!g.ok) return g;
+  const ws = askWords(ask, d), i = ws.findIndex((w) => w !== 'Yes'), off = ws.filter((w) => w !== 'Yes').length;
+  if (off === 0) return go('Yes, I have all, same price');
+  if (ws.every((w) => w === 'Out')) return go('I have none');
+  const l = ask.lines[i], x = draftOf(l, d);
+  if (ws.every((w) => w === 'Yes' || w === 'New price')) return go(off > 1 ? 'Yes, at new prices' : 'Yes, at a new price');
+  if (off > 1 || (ws[i] === 'Short' && x.price !== l.price)) return go('Yes, with changes');
+  const with_ = `Yes, with ${x.have} ${unitsOf(x.have, l.item.unit)}`;
+  return go(ws[i] === 'Out' ? 'Yes, without one' : with_.length > 28 ? 'Yes, with fewer' : with_);
+}
 export const askTotal = (ask: Ask): number => ask.lines.reduce((t, l) => t + l.qty * l.price, 0);
 /** What the answer comes to: Out counts nothing, a new price counts at the new one. */
 export const answerTotal = (ask: Ask, d: Drafts): number => ask.lines.reduce((t, l) => {
@@ -153,11 +167,6 @@ export interface Quick { word: string; value: number }
 export const quickUp = (price: number): Quick[] => [1000, 2000, 3000].map((x) => ({ word: `+${money(x)}`, value: price + x }));
 /** Cheaper for many: −500 → 17,500. */
 export const quickDown = (price: number): Quick[] => [500, 1000, 1500].filter((x) => x < price).map((x) => ({ word: `−${money(x)}`, value: price - x }));
-/** Fewer than asked: 60 → 50, 40, 30. */
-export function quickFewer(asked: number): Quick[] {
-  const s = Math.max(1, Math.round(asked / 6));
-  return [1, 2, 3].map((i) => asked - s * i).filter((x) => x > 0).map((v) => ({ word: money(v), value: v }));
-}
 
 /* ---- the pickup ---- */
 export type ReadyDraft = Record<string, number>;
@@ -169,9 +178,10 @@ export function readyGo(p: Pickup, d: ReadyDraft): Go {
   const v = readyOf(p, d), of = askedOf(p);
   return go(v === 0 ? 'Out' : v < of ? `Ready · ${v} of ${of}` : `Ready · ${of}`);
 }
-export function readyTotal(p: Pickup, d: ReadyDraft): { total: number; was: number | null } {
-  const total = p.lines.reduce((t, l) => t + (d[l.item.id] ?? l.asked) * l.price, 0), all = p.lines.reduce((t, l) => t + l.asked * l.price, 0);
-  return { total, was: total === all ? null : all };
+/** The same, in the order page's words. */
+export function readySlide(p: Pickup, d: ReadyDraft): Go {
+  const v = readyOf(p, d), of = askedOf(p);
+  return go(v === of ? 'It is ready' : v === 0 ? 'I have none' : p.lines.length > 1 ? 'Ready, but not all' : `Ready, ${v} of ${of}`);
 }
 export const readySay = (p: Pickup, d: ReadyDraft): Say => ({ kind: 'ready', pickupId: p.id, lines: p.lines.map((l) => ({ itemId: l.item.id, qty: d[l.item.id] ?? l.asked })) });
 /** They said none of it is ready, and it was not collected all the same: nothing is coming, whatever was said before. */
