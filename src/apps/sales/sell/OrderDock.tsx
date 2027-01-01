@@ -52,7 +52,7 @@ export function OrderDock(p: { onPlace: () => unknown; sending: boolean; locked?
       <div class="ow-dock-top">
         <ModeSwitch value={x.mode} onChange={(v) => (v === 'delivery' ? openDelivery() : setMode('pickup'))} />
         {empty
-          ? <div class="ow-dock-none" aria-label="Nothing yet"><span aria-hidden="true"><i /><i /><i /></span><span class="mono">0</span></div>
+          ? <div class="ow-dock-none" aria-label="Nothing yet"><span class="mono">0</span></div>
           : <div class="ow-dock-sum"><span class="mono ow-dock-total">{fig(orderFig(x.lines, s.total))}</span>{sub && <span class="mono ow-dock-sub amber">{sub}</span>}</div>}
       </div>
       <Slide label={empty ? 'Add an item to place' : `Slide to place · ${counted(n, 'item')}`} state={state}

@@ -11,7 +11,7 @@ import { Avatar, type Face } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { EndOfFlow } from '../../../ui/Moment.tsx';
 import { nav } from '../shell/nav.ts';
-import { held, undoHeld } from '../shell/store.ts';
+import { held, online, undoHeld } from '../shell/store.ts';
 import './done.css';
 
 export interface Sees { face: Face; who: string; what: string; at?: string }
@@ -68,7 +68,8 @@ export function Done(p: DoneProps & { children?: ComponentChildren }): JSX.Eleme
         <Chip {...p.chip} />
       </div>
       <div class="dn-sees">
-        {p.sees.map((s, i) => (
+        {!online.value && <div class="dn-see"><Icon name="offline" size={18} stroke={2} /><span class="dn-see-t"><b>No signal</b> · sent when it is back</span></div>}
+        {online.value && p.sees.map((s, i) => (
           <div key={i} class="dn-see">
             <Avatar {...s.face} size={28} font={11} style={{ letterSpacing: '-.02em' }} />
             <span class="dn-see-t"><b>{s.who} sees</b> · {s.what}</span>
