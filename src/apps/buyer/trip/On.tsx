@@ -25,7 +25,7 @@ import { cx } from '../../../ui/util.tsx';
 import { ReadyBar } from '../today/SaidParts.tsx';
 import { nav } from '../shell/nav.ts';
 import { act, kept, now, online } from '../shell/store.ts';
-import { handInNow, justDone, UNDO_S } from './after.ts';
+import { justDone, UNDO_S } from './after.ts';
 import { byRole, keptStops, liveStops, sellersOf, stopLines, supplierOf } from './model.ts';
 import { GavePill, NavyHero, RouteStrip, Sees, type RouteNode } from './parts.tsx';
 import { StopCard } from './StopCard.tsx';
@@ -88,7 +88,9 @@ export function On(p: { b: BuyerBooks }): JSX.Element {
       </div>
       {all
         ? <Dock words="Paid" total={paid} sub={{ text: `${counted(lines, 'line')} · ${h.shorts.length} short`, tone: 'mint' }}>
-            <Slide label="Hand in" onCommit={() => handInNow()} onHint={() => toast.show('Slide the red button across', { kind: 'warn' })} />
+            {/* The last stop can still be undone for a few seconds; then the Hand in page comes up by itself with the one
+                slide. A live slide here changed into that page under the finger (LINEUP Bu-12). */}
+            <Slide label="Hand in · next" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Hand in · next' }} />
           </Dock>
         : <Dock words="Paid" total={paid} sub={{ text: `${done.length} of ${counted(stops.length, 'stop')}`, tone: 'mint' }}>
             <Slide label={`Hand in · ${counted(left, 'stop')} to go`} onCommit={() => undefined} lock={{ icon: 'lock', label: `Hand in · ${counted(left, 'stop')} to go` }} />
