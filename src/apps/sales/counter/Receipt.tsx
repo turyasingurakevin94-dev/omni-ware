@@ -2,6 +2,7 @@
  * KC16 · Receipt, a full sheet over Sold: the paper as the walk-in gets it, their phone, Send on
  * WhatsApp (the phone is kept on the sale), Share, Save image.
  */
+import { mixSaid } from '../../../core/units.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { FullSheet } from '../../../ui/FullSheet.tsx';
@@ -58,7 +59,7 @@ export function Receipt(p: ScreenProps): JSX.Element {
       )}>
       <div class="kc-paperbox">
         <Slip shop={b.shop.name} word="Counter sale" no={orderNo(id)} day={longDay(at)} at={clock(at)} forName={name}
-          lines={o.lines.map((l) => ({ key: l.lineId, qty: fig(l.qty), unit: l.unit, name: l.name, rate: isPriced(l.price) ? fig(l.price) : '…', amount: isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING }))}
+          lines={o.lines.map((l) => ({ key: l.lineId, qty: fig(l.qty), unit: l.unit, name: l.name, note: mixSaid(l) || undefined, rate: isPriced(l.price) ? fig(l.price) : '…', amount: isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING }))}
           total={fig(total)} rows={s.method === 'cash' && s.given > 0 ? [['Cash given', fig(s.given)], ['Change', fig(change)]] : s.method !== 'cash' && s.ref ? [['Transaction ID', s.ref]] : []}
           pill={{ text: `Paid · ${METHOD[s.method]}`, tone: 'good', tick: true }} foot={seller ? `Sold by ${seller.name}` : undefined} />
       </div>

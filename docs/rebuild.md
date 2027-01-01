@@ -442,3 +442,4 @@ Source lines per app file: `index.html` 181,049 · `agent.html` 17,391 ·
 - **2027-01-01** — Sales, an order line past a whole pack reads "3 bdl + 1 pcs = 31", as the Agent app's, and shows the item's photo (Kevin). How it is counted and kept is unchanged.
 - **2027-01-01** — Manager, All decided: one decision, one row (Kevin: "this page is chaotic"; board `Decided`). The log's side-effect lines (a void: 4, a return: 3) are put together by `act_id`; the rule for that moved from the Owner's `log.ts` to `core/decided.ts`, used by both. "Who asked" and "told" are gone from the head: the log does not keep them.
 - **2027-01-01** — Accounts, a closed day (`cash/Closed.tsx`): three tiles in place of the account rows; "Agrees" said once (Kevin: "build two").
+- **2027-01-01** — Sales, the receipt, the order picture and its message say the packing under a mixed line: "3 bundles + 1 pc" (Kevin). A count past a whole pack is billed in pieces, never as part of a pack.

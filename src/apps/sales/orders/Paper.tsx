@@ -26,7 +26,7 @@ import { chatFor, tellsPrice } from './msg.ts';
 import { orderPicture } from './picture.ts';
 import { freshPrice, pendingOf } from './view.ts';
 import './paper.css';
-import { shown } from '../../../core/units.ts';
+import { billed, mixSaid } from '../../../core/units.ts';
 
 const f = (n: number) => Math.round(n).toLocaleString('en-US');
 const HOW = { cash: 'cash', momo: 'mobile', bank: 'bank' } as const;
@@ -59,7 +59,7 @@ export function paperOf(b: Books, o: Order): SlipProps & { under: Under | null }
   return {
     shop: b.shop.name, word: o.invoiced ? 'Bill' : 'Order', no: orderNo(o.id), stands,
     day: longDay(at), at: clock(at), forName: nameOf(b, o),
-    lines: o.lines.filter((l) => l.qty > 0).map((l) => ({ key: l.lineId, qty: f(shown(l).n), unit: shown(l).unit, name: l.name, rate: isPriced(l.price) ? f(shown(l).each as number) : '…', amount: isPriced(l.price) ? f(lineTotal(l)) : PRICE_COMING, gone: l.state === 'dropped' })),
+    lines: o.lines.filter((l) => l.qty > 0).map((l) => ({ key: l.lineId, qty: f(billed(l).n), unit: billed(l).unit, name: l.name, note: l.state === 'dropped' ? undefined : mixSaid(l) || undefined, rate: isPriced(l.price) ? f(billed(l).each as number) : '…', amount: isPriced(l.price) ? f(lineTotal(l)) : PRICE_COMING, gone: l.state === 'dropped' })),
     total: f(total), struck: o.voided,
     rows: [['Paid so far', f(o.voided ? 0 : o.paid)], ['Owes on it', f(owes), owes > 0]],
     pill, foot: member(b, o.placedBy) ? `Taken by ${member(b, o.placedBy)?.name}` : undefined, under,
@@ -69,7 +69,7 @@ export function paperOf(b: Books, o: Order): SlipProps & { under: Under | null }
 /** What goes with the picture: the paper in words. */
 function paperText(p: ReturnType<typeof paperOf>): string {
   return [`${p.shop} · ${p.word} ${p.no}${p.stands ? ' · as it stands' : ''}`, `${p.day} · ${p.at} · For: ${p.forName}`,
-    ...p.lines.map((l) => (l.gone ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · not found` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} × ${l.rate} = ${l.amount}`)),
+    ...p.lines.map((l) => (l.gone ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · not found` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name}${l.note ? ` (${l.note})` : ''} × ${l.rate} = ${l.amount}`)),
     `Total UGX ${p.total}${p.struck ? ' · void' : ''}`, ...p.rows.map(([k, v]) => `${k} ${v}`), p.pill.text].join('\n');
 }
 
