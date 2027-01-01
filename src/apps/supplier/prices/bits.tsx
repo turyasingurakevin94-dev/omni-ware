@@ -11,8 +11,9 @@ import type { ComponentChildren, JSX } from 'preact';
 import { money } from '../../../core/money.ts';
 import { oneWord } from '../../../core/sourcing/packing.ts';
 import type { FromPrice, Waiting, Who } from '../../../core/supplier/types.ts';
+import { offerRef } from '../../../core/supplier/offer.ts';
 import { Round, WasNow } from '../parts/bits.tsx';
-import { Face, itemIcon, Tile } from '../parts/glyph.tsx';
+import { Face, itemIcon, Mark, Tile } from '../parts/glyph.tsx';
 import { NothingWaits, WithWho } from '../parts/say.tsx';
 import { Chain, Steps } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
@@ -29,7 +30,7 @@ export function Went(p: { list: Waiting[]; end: End }): JSX.Element | null {
   return (
     <>
       <div class="su-card ow-u-prices-went">
-        {p.list.map((w) => (w.kind === 'offer' && w.item ? <div key={w.at}><Offered name={w.item.name} price={w.price || 0} unit={w.item.unit} photo={w.photo} sizes={w.sizes} more={w.more}><WithWho who={[w.with]} /></Offered></div> : (
+        {p.list.map((w) => (w.kind === 'offer' && w.item ? <OfferedRow key={w.at} w={w} /> : (
           <div key={`${w.at}${w.item ? w.item.id : ''}`}>
             <Tile icon={itemIcon(w.item)} tone="blue" size={44} />
             <span><b>{w.item ? w.item.name : ''}</b>{w.price != null && (w.was != null ? <><WasNow was={w.was} now={w.price} />{w.from && <small> from {w.from}</small>}</> : <span class="mono"><Fig price={w.price} unit={w.kind === 'item' && w.item ? w.item.unit : ''} /></span>)}</span>
@@ -39,6 +40,14 @@ export function Went(p: { list: Waiting[]; end: End }): JSX.Element | null {
       {!p.list.every((w) => w.kind === 'offer') && <Next who={p.list[0].with} end={p.end} sent />}
     </>
   );
+}
+
+/** An offer that waits: until it is answered, a tap opens it to change it. */
+function OfferedRow(p: { w: Waiting }): JSX.Element | null {
+  const { w } = p, ref = offerRef(w), it = w.item;
+  if (!it) return null;
+  const row = <Offered name={it.name} price={w.price || 0} unit={it.unit} photo={w.photo} sizes={w.sizes} more={w.more}><WithWho who={[w.with]} /></Offered>;
+  return ref == null ? <div>{row}</div> : <div><button type="button" class="open" aria-label={`${it.name}: change it`} onClick={() => nav.push('prices/offer', { ref })}>{row}<Mark name="pen" size={18} /></button></div>;
 }
 
 export function SheetHead(p: { title: string }): JSX.Element {

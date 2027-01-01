@@ -70,7 +70,7 @@ type Pickup = { id: string; by: Who; steps: { yes: string; coming?: string; read
                 pays: 'cash' | 'later'
                 lines: { item: Item; asked: number; ready?: number; collected?: number; checkedIn?: number; price: number }[]
                 paid?: { amount: number; how: 'Cash' | 'Mobile' | 'Bank'; at: string }; question?: Question }
-type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; from?: number; photo?: string; sizes?: number; more?: { from: number; price: number }[]; at: string } // photo, sizes: an offer's (0220)
+type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; from?: number; photo?: string; sizes?: number; more?: { from: number; price: number }[]; edit?: OfferEdit; at: string } // photo, sizes: an offer's (0220)
 type Price = { priceId: number; item: Item; price: number; day: string; out: boolean
                from?: { qty: number; price: number }; saved?: { was: number; at: string }; waiting?: { price: number } }
 type Money = { bills: Bill[]; paid: Payment[]; months: { month: string; amount: number }[]; left: Left | null
@@ -116,7 +116,7 @@ type Done = { pickupId: string; item: Item; qty: number; of: number; amount: num
 | `price` | `priceId, price, from?` | `supplier_proposals` pending | `supplier.priced` |
 | `item` | `ref, price` or `ref, out: true` | the ask's own row (`sourcing_leads.candidates[]`) | `supplier.priced` |
 | `stock` | `priceId, out` | the price row | `supplier.priced` |
-| `offer` | `name, price, photo?, unit, packUnit, packQty, forPack, sizeKind?, sizes?, typed {price, unit, more?}, more?` (0220: as `item`'s, and the lowest price as typed; 0223: `more [{qty, price}]`, here or on a size, is cheaper from that many units on, for one unit, and `typed.more [{from, price}]` the same as typed; a step not for more or not cheaper is dropped, three at most) | `supplier_proposals` kind `new`: `payload.quote` and `attrs` in a lead's own shapes, `typed`, `photo`. Said again while it waits, it is one offer | `supplier.priced` |
+| `offer` | `ref?` (0224: the waiting offer it changes; `out: true` takes it back; once answered: gone, "Becky answered it already"), `name, price, photo?, unit, packUnit, packQty, forPack, sizeKind?, sizes?, typed {price, unit, more?}, more?` (0220: as `item`'s, and the lowest price as typed; 0223: `more [{qty, price}]`, here or on a size, is cheaper from that many units on, for one unit, and `typed.more [{from, price}]` the same as typed; a step not for more or not cheaper is dropped, three at most) | `supplier_proposals` kind `new`: `payload.quote` and `attrs` in a lead's own shapes, `typed`, `photo`. Said again while it waits, it is one offer | `supplier.priced` |
 | `ready` | `pickupId, lines[{itemId, qty}]` | `collection_trips.ready` | `supplier.ready` → the trip's rider |
 | `question` | `about: 'pickup' \| 'bill' \| 'payment' \| 'left', id, why` | `supplier_questions`; one open question per thing | `supplier.question` → who holds it (S11) |
 

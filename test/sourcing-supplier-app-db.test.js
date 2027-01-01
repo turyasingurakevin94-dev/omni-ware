@@ -111,6 +111,14 @@ const eq = (got, want, msg) => { const a = JSON.stringify(got), b = JSON.stringi
     const wire = raw.prices.find((r) => r.product_id === raw.products.find((p) => p.name === 'Binding wire').id);
     eq([Number(wire.wholesale), wire.retail, Number(wire.pack_qty), wire.tiers.map((x) => [x.minQty, x.price])], [1500, null, 30, [[30, 1500], [300, 1400]]], 'listed: the price, and the cheaper one from that many on');
 
+    // Changed by the supplier while the List sheet was open (0224): the old figures are never listed.
+    await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '{"name": "Chisel", "lines": [{"label": "", "qty": 1, "price": 8000}]}')`);
+    ({ raw, b } = await read());
+    const chisel = b.said.find((x) => x.item === 'Chisel').id;
+    await root(`update supplier_proposals set created_at = created_at + interval '1 minute' where id = ${chisel}`);
+    await refuses(A.listOffer(sb, s, raw, b, chisel, { ...form, name: 'Chisel' }, clock), 'an offer changed meanwhile is not listed at its old price', 'They changed it');
+    await root(`delete from supplier_proposals where id = ${chisel}`);
+
     // One they said no to on another phone is not listed.
     await root(`insert into supplier_proposals (shop_id, supplier_id, kind, payload) values ('${S}', 'S1', 'new', '{"name": "Spirit level", "lines": [{"label": "", "qty": 1, "price": 30000}]}')`);
     ({ raw, b } = await read());

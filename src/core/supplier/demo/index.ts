@@ -41,6 +41,9 @@ export const STATES: Record<string, DemoState> = {
   changed: S('Prices 2', () => moment(MON, '09:22'), { id: 'prices/ask', params: { priceId: 12, price: F.GUTTER_NEW } }),
   item: S('Prices 3', () => moment(SAT, '10:23'), { id: 'prices/item', params: { ref: 'item-1', price: F.ITEM.price } }),
   offer: S('Prices 4 · Offer an item', () => moment(MON, '09:40'), { id: 'prices/offer' }),
+  offered: S('Prices 4 · An offer that waits', () => change(moment(MON, '09:40'), (d) => { d.waiting.push({ kind: 'offer', with: F.MOSES, item: { id: 'offer:81', name: 'Paint brush 4 inch', unit: 'Ctn' }, price: 70000, more: [{ from: 10, price: 64000 }], at: iso(MON, '09:31'),
+    edit: { tiers: [{ minQty: 24, price: 2917 }, { minQty: 240, price: 2667 }], unit: 'Pcs', packUnit: 'Ctn', packQty: 24 } }, { kind: 'offer', with: F.MOSES, item: { id: 'offer:82', name: 'Garden hose', unit: 'Roll' }, price: 25000, sizes: 2, at: iso(MON, '09:30'),
+    edit: { tiers: [], unit: 'Roll', packUnit: '', packQty: 0, sizes: ['15 m', '30 m'], sizeTiers: [[{ minQty: 1, price: 25000 }], [{ minQty: 1, price: 45000 }, { minQty: 10, price: 42000 }]], sizePacks: [{ unit: 'Roll', packUnit: '', packQty: 0 }, { unit: 'Roll', packUnit: '', packQty: 0 }] } }); }), { id: 'prices' }),
   list: S('Prices 4', () => moment(MON, '09:40'), { id: 'prices' }),
   // Money, phones 1 to 4
   money: S('Money 1', () => moment(SAT, '15:00'), { id: 'money' }),
