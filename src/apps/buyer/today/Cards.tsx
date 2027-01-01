@@ -21,6 +21,28 @@ import { Chip, Dot, Sees } from './Rows.tsx';
 import { firstName, itemName, sellersOf, type Waiter } from './rules.ts';
 import './cards.css';
 
+/**
+ * The trip that is running, on Today: the cash asked and waited for, or in hand with the stops to go. After
+ * Accounts gave the cash Today said "Every supplier asked" and showed no trip at all (LINEUP Bu-11).
+ */
+export function RunningTrip(p: { b: BuyerBooks }): JSX.Element | null {
+  const t = p.b.trip;
+  if (!t || (t.state !== 'cash' && t.state !== 'on')) return null;
+  const n = t.stops.length, on = t.state === 'on';
+  const acc = p.b.team.find((m) => m.role === 'accounts');
+  const word = on ? `On the trip · ${n} stop${n === 1 ? '' : 's'}` : `Cash asked · ${acc ? firstName(acc) : 'Accounts'} gives it`;
+  return (
+    <div class="ow-b-today-next" role="group" aria-label={`${word}, cash ${fig(t.cash.amount)}`} onClick={() => nav.push('trip')}>
+      <button type="button" class="ow-b-today-next-h" aria-label={on ? 'Open the trip' : 'Open the cash ask'}>
+        <span aria-hidden="true" class="ow-b-today-next-ic"><Icon name="truck" size={22} stroke={2} /></span>
+        <div class="ow-b-today-next-t"><span>{on ? 'NEXT MOVE' : 'WAITING'}</span><span>{word}</span></div>
+        <div class="ow-b-today-next-cash"><span>{on ? 'In hand' : 'Cash'}</span><span class="mono">{fig(t.cash.amount)}</span></div>
+        <Icon name="chevron-right" size={18} stroke={2} />
+      </button>
+    </div>
+  );
+}
+
 export function NextTrip(p: { b: BuyerBooks }): JSX.Element {
   const { b } = p, plan = tripPlan(b);
   const sup = (id: string) => b.suppliers.find((s) => s.id === id);

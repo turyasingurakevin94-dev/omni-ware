@@ -329,4 +329,11 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(!/<svg width="328" height="124"/.test(fs.readFileSync(path.join(ROOT, 'src/apps/sales/orders/OrderParts.tsx'), 'utf8').split('export function MapCard')[0].split('export function GateCard')[1] || '') && !/<svg width="328"/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/out/Gate.tsx'), 'utf8')), 'the gate card is a line, not a picture');
 }
 
+/* Bu-11: the running trip is on the Buyer's Today; Bu-12: one Hand in slide, on the Hand in page */
+{
+  const td = fs.readFileSync(path.join(ROOT, 'src/apps/buyer/today/Today.tsx'), 'utf8'), on = fs.readFileSync(path.join(ROOT, 'src/apps/buyer/trip/On.tsx'), 'utf8');
+  t.check(/<RunningTrip b=\{b\} \/>/.test(td) && /!ready && !tripRunning\(b\) && \(/.test(td), 'Today shows the trip that is running');
+  t.check(!/onCommit=\{\(\) => handInNow\(\)\}/.test(on), 'no second live Hand in slide on the trip screen');
+}
+
 process.exit(t.done() ? 1 : 0);
