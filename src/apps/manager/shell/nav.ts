@@ -10,7 +10,7 @@ export type { Params, ScreenDef, Tab };
 const NAME: Record<string, (p: Params) => string> = {
   today: () => 'Today', orders: () => 'Orders', money: () => 'Money', team: () => 'Team',
   'orders/order': () => 'the order', 'orders/bill': () => 'To bill', 'orders/stuck': () => 'Stuck',
-  'money/debtor': () => 'the debtor', 'money/customer': () => 'the customer', 'team/goals': () => 'Goals',
+  'money/customer': () => 'the customer', 'team/goals': () => 'Goals',
 };
 
 const s = createStack({

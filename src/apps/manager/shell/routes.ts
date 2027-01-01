@@ -32,9 +32,8 @@ export const ROUTES: Route[] = [
   r('orders/stock', 'orders', 'pushed', '', 'Added p4 (AD05)'),
 
   r('money', 'money', 'tab', '', 'Money p1'),
-  r('money/debtor', 'money', 'pushed', '{ customer }', 'Money p2'),
   r('money/promise', 'money', 'sheet', '{ customer }', 'Money p3'),
-  r('money/customer', 'money', 'pushed', '{ customer }', 'Money p4'),
+  r('money/customer', 'money', 'pushed', '{ customer }', 'OneCustomer (Money p2 and p4 in one)'),
   r('money/limit', 'money', 'sheet', '{ customer }', 'Added2 p1 (AD03)'),
   r('money/merge', 'money', 'sheet', '{ keep, drop }', 'Added2 p2 (AD04)'),
   r('money/opening', 'money', 'sheet', '{ customer }', 'Added2 p3 (AD04) · Added3 Old books · another amount'),
