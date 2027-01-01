@@ -294,7 +294,7 @@ function seed() {
   t.check(ssali.role === 'driver' && ssali.userId === null && hassan.off && hassan.holds === 'Off', 'a driver with no login; one off today');
   t.check(b.team.some((p) => p.id === 'user:u-esther' && p.role === 'accounts') && b.team.some((p) => p.id === 'agent:ag1' && p.role === 'agent'), 'a member with no staff card; the agent who asks');
   t.check(b.shop.holdDays === 21 && b.shop.stageLimits.draft === 120 && b.shop.stageLimits.preparing === 90 && b.shop.defaultMarkup === 0.2 && b.shop.goal === 35000000, 'the shop: hold days, stage limits, default markup, goal');
-  t.check(b.done.length === 1 && b.done[0].auto && b.done[0].sub === '#0546 · 24,000', 'today\'s answers from the log; the run\'s is auto');
+  t.check(b.done.length === 1 && b.done[0].auto && b.done[0].order === 546 && b.done[0].fig === 24000 && b.done[0].word === 'Billed itself', `today's answers from the log; the run's is auto (${JSON.stringify(b.done)})`);
 
   /* ---- live: the orders that can change and every queue, over the last ---- */
   db.tables.stock_reports.push({ shop_id: SHOP, id: 'sr-50', key: 'p1', product_id: 'p1', name: 'Cement 50 kg', qty: 1, why: 'damaged', reported_by: 'u-musa', status: 'sent', created_at: iso(NOW) });
