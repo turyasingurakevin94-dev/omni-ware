@@ -121,9 +121,9 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
     <div class="sl-order">
       <TopBar onClose={close}
         who={who ? <WhoPill on={() => openSwitch()} face={{ initials: who.initials, tint: who.tint }} name={who.name} sub={line ? line.text : who.known ? '' : 'New customer'} dot={line ? line.dot : undefined} isNew={!who.known} />
-          : <WhoPill on={() => openSwitch()} face={{ initials: 'WI', tint: 't4' }} name="Walk-in order" sub="no name · the shop packs it" dot="#9AA1AE" />}
+          : <WhoPill on={() => openSwitch()} face={{ initials: 'WI', tint: 't4' }} name="Walk-in order" />}
         search={{ placeholder: 'Add an item', label: 'Add an item: type its name', value: query.value, onInput: (v) => { query.value = v; }, onEnter: () => enterFind(), onMic: openVoice }}
-        onAisles={openAisles} />
+        onAisles={x.lines.length ? openAisles : undefined} />
       <main class={'sl-main' + (!typing && ((x.lines.length === 0 && c) || (x.lines.length > 0 && (!!askMatch(b, c) || (openId.value != null && !openWarns.value)))) ? ' g12' : '')}>
         {typing ? <Find b={b} c={c} />
           : x.lines.length === 0 ? <Start b={b} c={c} named={!!who && !c} />
