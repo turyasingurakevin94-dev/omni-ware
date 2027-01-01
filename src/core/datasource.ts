@@ -11,7 +11,7 @@
  * exactly as it will on the books.
  */
 import type {
-  BillAsk, Books, Charge, ChatBooks, ChatNote, Customer, CustomerKind, Day, Line, Message, Method, Ms, Order,
+  BillAsk, Books, Charge, ChatBooks, ChatNote, Customer, Day, Line, Message, Method, Ms, Order,
   PayPromise, Payment, PaymentAsk, Session, SourcingAsk, Thread, UGX,
 } from './types.ts';
 
@@ -179,7 +179,7 @@ export interface DataSource {
   withdrawPaymentAsk(id: string): Promise<void>;
 
   /* customers */
-  addCustomer(a: { name: string; phone: string; place: string; kind: CustomerKind | null }): Promise<Customer>;
+  addCustomer(a: { name: string; phone: string; place: string }): Promise<Customer>;
 
   /* sourcing */
   /** `sizes`: the sizes or colours they want (they join the ask, sourcing/sizes.ts); `unit`: what the number counts, when said. */

@@ -209,7 +209,7 @@ export function receivePayment(s: DemoState, a: PayArgs): PayResult {
 }
 
 /** customers insert with next_entity_id ('C', 3). */
-export function addCustomer(s: DemoState, a: { name: string; phone: string; place: string; kind: Customer['kind'] }): Customer {
+export function addCustomer(s: DemoState, a: { name: string; phone: string; place: string }): Customer {
   const b = s.books;
   if (!a.name.trim()) throw dataError('refused', 'Type their name');
   if (isGenericName(a.name)) throw dataError('refused', 'A customer needs their own name');
@@ -217,7 +217,7 @@ export function addCustomer(s: DemoState, a: { name: string; phone: string; plac
   const name = a.name.trim();
   const c: Customer = {
     id: 'C' + String(n).padStart(3, '0'), name, initials: initials(name), tint: tintFor(name),
-    phone: a.phone, phone2: '', place: a.place, kind: a.kind, address: a.place, owes: 0, creditLimit: null, termsDays: null, everyDays: null,
+    phone: a.phone, phone2: '', place: a.place, address: a.place, owes: 0, creditLimit: null, termsDays: null, everyDays: null,
     usual: [], debtLog: [], qa: false,
   };
   b.customers.push(c);

@@ -20,9 +20,6 @@
 .cu-nf-dots > span.ok { background: var(--good); }
 .cu-nf-dots > span.warn { background: var(--warn); }
 .cu-nf-warn { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--warn-ink); }
-.cu-nf-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: #FFFFFF; box-shadow: var(--sh-line); }
-.cu-nf-kinds button { height: 48px; border: none; border-radius: 10px; background: transparent; color: var(--ink-soft); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; }
-.cu-nf-kinds button.on { background: var(--navy); color: #FFFFFF; }
 .cu-nf-acts { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; }
 .cu-nf-ghost, .cu-nf-go { height: 56px; border: none; border-radius: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit; }
 .cu-nf-ghost { background: #FFFFFF; box-shadow: var(--sh-line); color: var(--ink); font-size: 15px; }

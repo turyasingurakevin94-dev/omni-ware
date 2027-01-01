@@ -24,7 +24,6 @@ import { faceOf } from './model.ts';
 import { open } from './parts.tsx';
 import './sheets.css';
 
-const KIND: Record<string, string> = { contractor: 'Contractor', reseller: 'Reseller', retail: 'Retail' };
 
 export function ChatCustomer(p: ScreenProps): JSX.Element {
   const id = Number(p.params.id);
@@ -59,7 +58,7 @@ export function ChatCustomer(p: ScreenProps): JSX.Element {
           <span aria-hidden="true" class="ow-shead-grab" />
           <div class="ch-ck-row">
             <Avatar {...faceOf(cust)} size={44} ring="0 0 0 3px #16203C, 0 0 0 5px rgba(255,255,255,.18)" />
-            <div><span>{cust.name}</span><span>{[cust.place, cust.kind ? KIND[cust.kind] : '', cust.everyDays ? `every ${counted(cust.everyDays, 'day')}` : ''].filter(Boolean).join(' · ')}</span></div>
+            <div><span>{cust.name}</span><span>{[cust.place, cust.everyDays ? `every ${counted(cust.everyDays, 'day')}` : ''].filter(Boolean).join(' · ')}</span></div>
             <button type="button" class="ow-shead-x" aria-label="Close" onClick={nav.back}><Icon name="close" size={16} stroke={2.2} /></button>
           </div>
           <div class="ow-shead-chips">

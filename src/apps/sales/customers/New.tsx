@@ -12,7 +12,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { isDataError } from '../../../core/datasource.ts';
 import { phone9 } from '../../../core/names.ts';
 import { dayOf } from '../../../core/time.ts';
-import type { Customer, CustomerKind } from '../../../core/types.ts';
+import type { Customer } from '../../../core/types.ts';
 import { nav } from '../shell/nav.ts';
 import { act, books, chats, now } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
@@ -47,8 +47,6 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
   const [name, setName] = useState(String(p.params.name || (fromChat ? fromChat.profileName : '') || ''));
   const [phone, setPhone] = useState(nine(String(p.params.phone || (fromChat ? fromChat.phone : '') || '')));
   const [place, setPlace] = useState('');
-  const [kind, setKind] = useState<CustomerKind | null>('retail');
-  const [picked, setPicked] = useState(false);
   const [phoneOut, setPhoneOut] = useState(false);
   const [busy, setBusy] = useState<'add' | 'sell' | null>(null);
   // "Add as new" (CU21 → CU20): the same-name card is put away; the form, with the name kept, needs a phone like any other.
@@ -60,8 +58,6 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
   const all = b ? b.customers.filter((c) => !c.qa) : [];
   const sameName = name.trim() && name.trim().toLowerCase() !== asNew ? all.find((c) => c.name.trim().toLowerCase() === name.trim().toLowerCase()) || null : null;
   const sameNum = phone.length === 9 ? all.find((c) => phone9(c.phone) === phone || phone9(c.phone2) === phone) || null : null;
-  // The kind of the one already saved, until Sales picks one.
-  const k = !picked && sameName && sameName.kind ? sameName.kind : kind;
   const short9 = phone.length < 9 && (phone.length > 0 || tried);
   const dup: Dup | null = sameNum ? { kind: 'phone', c: sameNum } : sameName ? { kind: 'name', c: sameName } : null;
   const today = dayOf(now.value);
@@ -78,7 +74,7 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
     // The chat offered to fill from is the order's only when the number saved is that chat's: the order's picture goes there.
     const mine = theirChat(fromChat, chat, phone);
     try {
-      const r = await act<Customer>('addCustomer', { name: name.trim(), phone: '0' + spaced(phone), place: place.trim(), kind: k });
+      const r = await act<Customer>('addCustomer', { name: name.trim(), phone: '0' + spaced(phone), place: place.trim() });
       leave();
       if (r.kept) { nav.back(); toast.show('Not sent yet · saved with signal'); return; }
       if (then === 'sell') nav.replace('sell/order', { customer: r.value.id, name: name.trim(), phone: '0' + spaced(phone), ...(mine ? { from: 'chat', chat: mine.id } : {}), ...(typeof p.params.items === 'string' ? { items: p.params.items } : {}) });
@@ -93,7 +89,7 @@ function NewSheet(p: { params: ScreenProps['params'] }): JSX.Element {
     <NewForm b={b} today={today} name={name} onName={setName} phone={phone} onPhone={(v) => setPhone(nine(v))} phoneRef={phoneEl}
       phoneWarn={warn}
       onPhoneBlur={() => setPhoneOut(true)} onPhoneFocus={() => setPhoneOut(false)}
-      place={place} onPlace={setPlace} kind={k} onKind={(x) => { setKind(x); setPicked(true); }}
+      place={place} onPlace={setPlace}
       chat={dup ? null : chat ? { at: chat.lastInAt || 0, phone: chat.phone, name: chat.profileName, filled: !!fromChat || (phone === nine(chat.phone) && name === chat.profileName), on: () => {
         if (!fromChat && !(phone === nine(chat.phone) && name === chat.profileName)) { setName(chat.profileName); setPhone(nine(chat.phone)); setTimeout(() => phoneEl.current && phoneEl.current.focus(), 0); return; }
         leave(); nav.replace('chats/chat', { id: chat.id });
