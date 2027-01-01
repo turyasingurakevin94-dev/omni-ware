@@ -69,9 +69,7 @@ const fn = (n) => extractFunction(src, n, 'agent.html');
 
 /* ---------- 5. no tab: the doors on Today -------------------------------- */
 {
-  const fab = fn('feedFabRender');
-  t.check(/const hide = !left\.length \|\| feedCaughtUp\(deck\);/.test(fab) && /fab\.hidden = hide;/.test(fab),
-    'the floating button shows only while plays are waiting, and goes once you are caught up');
+  t.check(!/feedFab|ax-fs-fab|data-fab/.test(src), 'no floating button over Today\'s cards: Play all is the one way in (Ag-1)');
   const doors = fn('feedDecorateNext');
   t.check(/Replay feed/.test(doors) && /Play all \$\{plays\.length\}/.test(doors), 'Next move carries Play all, then Replay feed');
   t.check(/All caught up for today/.test(doors) && /You skipped \$\{nextCards\.length\}/.test(doors),

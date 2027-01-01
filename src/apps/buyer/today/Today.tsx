@@ -89,7 +89,7 @@ export function Today(): JSX.Element {
         </Notice>
       )}
       <main class="ow-b-today-main">
-        <Sec title="On the move" meta={quiet && waits.length ? `${waits.length} waiting` : counted(checking(b).length, UNIT.checking)} />
+        <Sec title="On the move" meta={quiet && waits.length ? `${waits.length} waiting` : checking(b).length ? counted(checking(b).length, UNIT.checking) : undefined} />
         <MoveTiles b={b} now={n} />
 
         {quiet ? (
