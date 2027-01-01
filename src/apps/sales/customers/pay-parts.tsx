@@ -1,9 +1,9 @@
 /*
- * The pieces of Take payment: the big amount, what they gave and what goes back, the reference field, the bills it
+ * The pieces of Take payment: the big amount, what goes back, the reference field, the bills it
  * pays, the receipt switch, and who owes the rest of a walk-in's order.
  */
 import { billNo } from '../../../core/owing.ts';
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { Duo, Icon, phSearch, phWhatsapp } from '../../../ui/icons.tsx';
 import { digits } from '../../../ui/PayMethod.tsx';
@@ -31,20 +31,6 @@ export function PayHero(p: { who: string; value: number; line: string; tone: 'go
         <span aria-live="polite" class={p.tone}>{p.tone === 'good' && <Icon name="check" size={14} stroke={3} />}{p.line}</span>
         {p.all != null && <button type="button" onClick={p.onAll}><span>All <b class="mono">{money(p.all)}</b></span></button>}
       </div>
-    </div>
-  );
-}
-
-/** They gave: the exact money or the next notes, then the change, large, or the deposit they keep with the shop. */
-export function GaveCard(p: { given: number | 'exact'; notes: number[]; onGiven: (v: number | 'exact') => void; children?: ComponentChildren }): JSX.Element {
-  return (
-    <div class="cu-card">
-      <span class="cu-card-k">They gave</span>
-      <div role="radiogroup" aria-label="They gave" class="cu-notes">
-        <button type="button" role="radio" aria-checked={p.given === 'exact'} onClick={() => p.onGiven('exact')}>Exact</button>
-        {p.notes.map((n) => <button key={n} type="button" role="radio" aria-checked={p.given === n} class="mono" onClick={() => p.onGiven(n)}>{money(n)}</button>)}
-      </div>
-      {p.children}
     </div>
   );
 }

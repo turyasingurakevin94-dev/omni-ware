@@ -25,13 +25,7 @@
 
 .cu-card { background: #FFFFFF; border-radius: 18px; box-shadow: var(--sh-line); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: none; }
 .cu-card-k { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-/* A figure that does not fit its tile takes a row of its own, never cut. */
-.cu-notes { display: flex; flex-wrap: wrap; gap: 8px; }
-.cu-notes button { flex: 1 1 0; min-width: max-content; height: 48px; padding: 0 8px; border: none; border-radius: 12px; background: var(--ground); color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; }
-.cu-notes button.mono { font-family: var(--mono); font-weight: 600; }
-.cu-notes button[aria-checked="true"] { background: #FFFFFF; box-shadow: inset 0 0 0 2px var(--navy); }
 .cu-back { display: flex; flex-direction: column; gap: 10px; }
-.cu-notes + .cu-back { border-top: 1px solid var(--tile); padding-top: 12px; margin-top: 2px; }
 .cu-back-t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 700; }
 .cu-back-t b { font-size: 28px; font-weight: 600; letter-spacing: -.03em; color: var(--good); }
 .cu-back-o { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--tile); }

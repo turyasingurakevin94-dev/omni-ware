@@ -1,11 +1,11 @@
 /*
  * customers/pay { customer, bills? } or { order } · Take payment (Kevin, 1 Jan 2027; supersedes canvas CU30–CU37).
  * Three answers, top to bottom: how much (one big figure, all of it until typed over), how (Cash · Mobile · Bank),
- * and what that way needs: for cash what they gave and the change, else its ID (Mobile needs one, Q6). The bills are
+ * and what that way needs: Mobile its ID (Q6), Bank its reference, cash nothing. More typed than there is to pay: what goes back, or stays as a deposit. The bills are
  * listed only when there is more than one to choose between. A figure is said once. One slide,
  * one write: receive_payment through act(), so with no signal it is kept on
  * the phone. A walk-in who pays part names who owes the rest.
- * Every figure is money.ts's: payPlan, settleOver, changeFor, orderOwes.
+ * Every figure is money.ts's: payPlan, settleOver, orderOwes.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -14,7 +14,7 @@ import { MethodPicker } from '../../../ui/PayMethod.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { isDataError, type PayArgs, type PayResult } from '../../../core/datasource.ts';
 import { newKey } from '../../../core/key.ts';
-import { changeFor, likelyNotes, money, orderOwes, payPlan, settleOver, splitPayment } from '../../../core/money.ts';
+import { money, orderOwes, payPlan, settleOver, splitPayment } from '../../../core/money.ts';
 import { orderNo } from '../../../core/names.ts';
 import { dayOf } from '../../../core/time.ts';
 import type { Books, Customer, Method, Order } from '../../../core/types.ts';
@@ -23,7 +23,7 @@ import { act, books, kept, now, retryKept } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
 import { owingOf, readBills, type OpenBill } from '../../../core/owing.ts';
 import { short } from './data.ts';
-import { GaveCard, OverRow, PayHero, PaysCard, ReceiptRow, RefField, type PaysRow } from './pay-parts.tsx';
+import { OverRow, PayHero, PaysCard, ReceiptRow, RefField, type PaysRow } from './pay-parts.tsx';
 import { PayDock } from './pay-dock.tsx';
 import { paidResults, putPaid, sendReceipt, type Paid } from './paid-store.ts';
 import { heldBills, writesFor } from './pay-held.ts';
@@ -68,13 +68,11 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   const sumOf = (ids: number[]) => open.filter((x) => ids.includes(x.id)).reduce((s, x) => s + x.left, 0);
 
   const [picks, setPicks] = useState<number[] | null>(initPicks && initPicks.length ? initPicks : null);
-  // Fix it (CU46) and Take it again (CU47): cash opens as CU35 draws it: All of what they owe now, and the
-  // amount in hand as what they gave. Mobile or bank has no notes to hand back: it is what they pay, over what they owe.
-  const pre = p.pre, preCash = !!pre && pre.method === 'cash';
-  const [amount, setAmount] = useState<number>(pre && !preCash ? pre.amount : initPicks && initPicks.length ? sumOf(initPicks) : take);
+  // Fix it (CU46) and Take it again (CU47): what she holds is the figure; over what they owe now, the rest goes back.
+  const pre = p.pre;
+  const [amount, setAmount] = useState<number>(pre ? pre.amount : initPicks && initPicks.length ? sumOf(initPicks) : take);
   const [method, setMethod] = useState<Method>(pre ? pre.method : 'cash');
   const [ref, setRef] = useState(pre ? pre.ref : '');
-  const [given, setGiven] = useState<number | 'exact'>(pre && preCash ? pre.amount : 'exact');
   const [how, setHow] = useState<'change' | 'deposit'>('change');
   const [receipt, setReceipt] = useState(true);
   const [who, setWho] = useState<string | null>(o && whoPicked.value && whoPicked.value.order === o.id ? whoPicked.value.id : null);
@@ -82,12 +80,11 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
 
   // What it pays: over the ticked bills (or all, oldest first).
   const payable = picks ? sumOf(picks) : take;
-  const handed = method === 'cash' && given !== 'exact' ? given : amount;
-  const plan = payPlan(payable, handed);
-  const choice = method !== 'cash' ? amount > payable : amount >= payable && handed > payable;
+  const plan = payPlan(payable, amount);
+  const choice = amount > payable;
   // What goes to the debt (money.ts payPlan) and how it spreads over the bills (money.ts splitPayment, as receive_payment).
   const applied = payPlan(payable, amount).toDebt;
-  const settle = choice ? settleOver(payable, handed, how) : { moneyIn: applied, change: method === 'cash' ? Math.max(0, changeFor(amount, handed)) : 0, deposit: 0, refused: false };
+  const settle = choice ? settleOver(payable, amount, how) : { moneyIn: applied, change: 0, deposit: 0, refused: false };
   const split = splitPayment(open.map((x) => ({ id: x.id, left: x.left })), applied, picks);
   const after = Math.max(0, owes - applied);
   const rows: PaysRow[] = open.map((x) => {
@@ -98,9 +95,9 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
   const toggle = (id: number) => {
     const cur = picks || open.map((x) => x.id), next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].sort((x, y) => open.findIndex((z) => z.id === x) - open.findIndex((z) => z.id === y));
     const all = next.length === open.length;
-    setPicks(all ? null : next); setAmount(all ? take : sumOf(next)); setGiven('exact');
+    setPicks(all ? null : next); setAmount(all ? take : sumOf(next));
   };
-  const allOfIt = () => { setPicks(null); setAmount(take); setGiven('exact'); };
+  const allOfIt = () => { setPicks(null); setAmount(take); };
 
   // Walk-in: what is left on the order, and who owes it.
   const walkLeft = o && !c ? Math.max(0, owes - amount) : 0;
@@ -117,7 +114,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
     setBusy(true);
     // A walk-in has no account to keep a deposit on: what is over is change, and the order gets what it came to.
     const over = choice && c ? how : null;
-    const args: PayArgs = { customerId: c ? c.id : null, orderId: c ? null : o ? o.id : null, amount: over === 'deposit' ? handed : over === 'change' ? record : amount, method, ref: method === 'cash' ? '' : ref.trim(), picks: c ? picks : null, over,
+    const args: PayArgs = { customerId: c ? c.id : null, orderId: c ? null : o ? o.id : null, amount: choice && over !== 'deposit' ? record : amount, method, ref: method === 'cash' ? '' : ref.trim(), picks: c ? picks : null, over,
       // A kept write that is fixed keeps its key: if it did land, it is not booked again (0197).
       key: (p.fix && p.fix.args.key) || newKey() };
     try {
@@ -125,7 +122,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
         // The same kept write, fixed, goes again in its place (spec 06 Q5); its Paid screen is under this one.
         const was = paidResults.value[p.fix.paidKey];
         // Its Paid entry takes the fix as it is now: how, its ID or reference, the change, what was handed, the bills.
-        if (was) putPaid({ ...was, method, ref: args.ref, amount: args.amount, before: owes, after, change: settle.change, given: method === 'cash' ? handed : amount, deposit: settle.deposit, refused: null,
+        if (was) putPaid({ ...was, method, ref: args.ref, amount: args.amount, before: owes, after, change: settle.change, given: amount, deposit: settle.deposit, refused: null,
           lines: rows.filter((x) => x.applied > 0).map((x) => ({ id: x.id, day: x.day, amount: x.applied })) });
         await retryKept(p.fix.keptId, [args]);
         nav.back();
@@ -145,7 +142,7 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
       const paid: Paid = {
         key, customerId: who0 ? who0.id : null, name: who0 ? who0.name : name, initials: who0 ? who0.initials : 'WI', tint: who0 ? who0.tint : 't4', phone: who0 ? who0.phone : o ? o.client.phone : '',
         amount: r.kept || many ? args.amount : r.value.amount, method, ref: args.ref, lines: o && !c ? [{ id: o.id, day: dayOf(o.placedAt), amount: args.amount }] : lines,
-        before: owes, after: Math.max(0, r.kept || many || held.length ? after : c ? r.value.after : owes - args.amount), change: settle.change, given: method === 'cash' ? handed : amount, deposit: settle.deposit, at: now.value, kept: r.kept, keptId: r.kept ? r.id : null, refused: null, discarded: false,
+        before: owes, after: Math.max(0, r.kept || many || held.length ? after : c ? r.value.after : owes - args.amount), change: settle.change, given: amount, deposit: settle.deposit, at: now.value, kept: r.kept, keptId: r.kept ? r.id : null, refused: null, discarded: false,
         receipt: { state: receipt && c ? (r.kept ? 'waiting' : 'sending') : 'off', at: null, chatId: null },
       };
       putPaid(paid);
@@ -156,31 +153,25 @@ function Pay(p: { b: Books; c: Customer | null; o: Order | null; bills: number[]
     } finally { setBusy(false); }
   };
 
-  // The notes they likely gave; on Fix it, the kept amount is one of them (CU46 → CU35).
-  const notes = pre && preCash ? [likelyNotes(amount)[0], pre.amount].filter((n, i, a) => n > amount && a.indexOf(n) === i).sort((x, y) => x - y) : likelyNotes(amount);
   const sub = `Take payment${o && !c ? ` · ${orderNo(o.id)}` : ''}`;
   // What the figure does, in one line.
   const rest = o && !c ? walkLeft : after, whole = held.length || (o && !c) ? 'Pays all of it' : 'Clears all they owe';
   const line = !(amount > 0) ? `${money(take)} to pay` : rest > 0 ? `${money(rest)} ${o && !c ? 'left on the order' : 'still owed'}` : whole;
-  // More than there is to pay, typed as the figure: that is what they gave, so the notes are not asked again.
-  const typedOver = amount > payable;
-  const back = choice ? plan.over : settle.change;
-  const over = back > 0 ? <OverRow amount={back} how={choice ? how : 'change'} onHow={choice && c ? setHow : null} /> : null;
+  const over = choice ? <div class="cu-card"><OverRow amount={plan.over} how={how} onHow={c ? setHow : null} /></div> : null;
   const face = c ? { initials: c.initials, tint: c.tint } : { initials: 'WI', tint: 't4' as const };
   return (
     <FullSheet onBack={() => nav.back()} backLabel="Back" pad="14px 16px 20px" gap={12}
       head={(
         <SheetHead face={face} name={c ? c.name : name} sub={sub} onClose={() => nav.back()}>
           <PayHero who={name} value={amount} line={line} tone={!(amount > 0) ? 'quiet' : rest > 0 ? 'warn' : 'good'} all={amount !== take ? take : null} onAll={allOfIt}
-            onInput={(v) => { setAmount(v); setGiven('exact'); }} />
+            onInput={(v) => { setAmount(v); }} />
         </SheetHead>
       )}
       foot={<PayDock record={choice ? record : amount} words={words} sending={busy} onCommit={commit} />}>
-      <div class="cu-how"><MethodPicker value={method} onChange={(x) => { setMethod(x); setGiven('exact'); }} /></div>
-      {method === 'cash' && amount > 0 && !typedOver && <GaveCard given={given} notes={notes} onGiven={setGiven}>{over}</GaveCard>}
+      <div class="cu-how"><MethodPicker value={method} onChange={(x) => { setMethod(x); }} /></div>
       {method === 'momo' && <RefField label="Transaction ID" value={ref} placeholder="from their SMS" warn={ref.trim() ? null : 'Mobile needs its transaction ID'} onInput={setRef} />}
       {method === 'bank' && <RefField label="Bank reference" value={ref} placeholder="if there is one" warn={null} onInput={setRef} />}
-      {(method !== 'cash' || typedOver) && over && <div class="cu-card">{over}</div>}
+      {over}
       {c && open.length > 1 && <PaysCard rows={rows} onToggle={toggle} />}
       {o && !c && walkLeft > 0 && <WalkinWho b={b} o={o} left={walkLeft} paying={amount} opts={whos} chosen={who} onPick={setWho} />}
       {c && <ReceiptRow on={receipt} label={`Send ${name} the receipt on WhatsApp`} toggle={() => setReceipt(!receipt)} />}
