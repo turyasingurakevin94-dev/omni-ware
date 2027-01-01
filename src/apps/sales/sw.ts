@@ -54,8 +54,18 @@ const CACHE = 'ow-sales-' + __OW_BUILD__;
 const urlOf = (f: string): string => new URL(f, sw.registration.scope).href;
 const MINE = new Set(__OW_FILES__.map((f) => new URL(f, sw.registration.scope).pathname));
 
+/**
+ * A file for the phone. The Cloudflare copy answers sales.html with a redirect to /sales, and a browser refuses a kept
+ * answer that was redirected for a page: the app then did not open at all. So it is kept as a plain answer.
+ */
+async function whole(f: string): Promise<Response> {
+  const r = await fetch(new Request(urlOf(f), { cache: 'no-cache' }));
+  if (!r.ok) throw new Error(`${f}: ${r.status}`);
+  return r.redirected ? new Response(await r.blob(), { headers: r.headers }) : r;
+}
+
 sw.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(__OW_FILES__.map((f) => new Request(urlOf(f), { cache: 'no-cache' }))))
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(__OW_FILES__.map(async (f) => c.put(urlOf(f), await whole(f)))))
     .then(() => sw.skipWaiting()));
 });
 
