@@ -19,6 +19,20 @@ Kevin's rule, 28 Dec 2026. Until he says the shop has gone live:
 - **Every record is test data**: orders, bills, payments, debts, stock, prices, cash, asks. Do not correct, repair or reconcile records in the live database, and do not ask Kevin which figure is right. A wrong figure matters only as a sign of a bug: fix the code, leave the record.
 - **Client details are real** (names, phone numbers, places): never change or delete them, never message a client while testing, and never put them in code, tests, commits or docs.
 
+# When Vercel is blocked: use the Cloudflare copy
+
+Vercel stops publishing after 100 publishes in a day ("Deployment rate limited"). **Do not wait, and do not look for another host.** Cloudflare publishes its own copy of `main` after every merge, to the **same live database**:
+
+`https://omni-ware-preview.turyasingurakevin94.workers.dev/<app>.html` (sales, buyer, store, manager, accounts, sourcing, owner, supplier, agent; the console is `index.html`)
+
+1. **Merge as usual.** A failed Vercel status with "rate limited" is not a fault in the code.
+2. **See that Cloudflare took it** (1 to 3 minutes): `gh api repos/turyasingurakevin94-dev/omni-ware/commits/<sha>/check-runs --jq '.check_runs[]|select(.name=="Workers Builds: omni-ware-preview")|[.status,.conclusion]|@tsv'` must say `completed success`.
+3. **Check it in Kevin's Chrome**, not from the shell: the shell cannot reach that address. Fetch the page with `cache: 'no-store'` and look for a word only the new version has.
+4. **Sign in again**: it is another address, so no login carries over. Kevin types his own PIN or password. For a test supplier with no PIN: Sourcing > Suppliers > the supplier > New link, then open `supplier.html#<code>` on the Cloudflare address. Each link opens once. Never send it on WhatsApp.
+5. **Tell Kevin which address he is looking at.** The phone apps and suppliers' links still use `omni-ware.vercel.app`, which catches up on the first publish after the limit lifts.
+
+Not on the copy: the AI assistant and WhatsApp drafts (`api/` runs only on Vercel). It is the real shop's data, so every rule about real client details holds there too. Use less of the limit: put small fixes into one merge where you can.
+
 # The rebuild (standing goal) — read `docs/rebuild.md`
 
 A new front end is being built from a written spec (`docs/spec/`) on the **same database**, one role at a time; each new app replaces its old one only when it is clearly better. Before touching app code, read `docs/rebuild.md` and follow it:
