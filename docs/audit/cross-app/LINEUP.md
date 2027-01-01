@@ -119,7 +119,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | F4 | Trip cash: asked, given, counted back, short or over | Bu → Ac → Bu, Ma | Bu 2 · Ac 1 + 1 | walked twice (exact; 2,000 short) | | | | | Walk 1: 235,000 asked, given, spent in full, counted back 0. The guard holds ("Only 30,000 in Cash", button off). Short and over not walked. Bu-2, Ac-2. |
 | F5 | Sourcing confirms the day's prices; a supplier proposes a price in the Supplier app | So ⇄ Su | | walked once, clean after one fix (1 Jan, 20:23): the supplier 3 taps (45,000 to 47,000), Sourcing 2 taps (Save); saved once, the supplier told "Price saved", the Manager "Cost up" | | | | | | | |
 | F6 | Supplier invited by link; answers an ask; says a pickup is ready | So or Bu → Su → Bu | | walked once live, 1 Jan (#0700): invite opened, ask answered Yes, Ready, collected, checked in; Su-2 open | | | | | | | |
-| F7 | Goods left with us (a supplier paid when they sell) settled | Ac | | untested | | | | | | | |
+| F7 | Goods left with us (a supplier paid when they sell) settled | Ac | | for Kevin | | | | | Accounts can pay for them, but no phone app can take goods in this way: only the old console writes it, and only 2 lots ever carried it. Keep it (then the Store's check-in needs one switch) or drop it? |
 
 ### G. Money in the back office
 
@@ -146,7 +146,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | H6 | Owner steps in: puts a decision back | Ow → the role | | walked once, clean (1 Jan, 19:01, a test customer's limit 1,500,000 back to 1,000,000): 4 taps from the log, Undo 10 s, Charlie and Scovia told, logged as the owner's step | | | | | | | |
 | H7 | Owner's settings: hire, role, task switch, policy numbers, receipt details | Ow | | walked in part (1 Jan, 20:08): Limits switched off for the Manager: 3 taps, the owner sees "Only you can now" and Undo, the Manager told by a push, the database refuses. His app said only "Not saved · Try again" (X-8, fixed); to walk: hire, role, receipt details | | | | | | | Review: no role app read the tasks the owner switched off. Check a switched-off task in the role's app. |
 | H8 | New staff joins by the staff link; a yard worker by the Worker app | SL, Wo, Ow | | untested | | | | | | | Review asks 10: does the Worker page still have a job the Store app does not do? |
-| H9 | Pass the yard to a colleague; close the yard | St → St, Ma | | untested | | | | | | | |
+| H9 | Pass the yard to a colleague; close the yard | St → St, Ma | close: St 1 tap + slide (was 7 taps + slide) | close: walked clean after St-41; pass: needs a second storekeeper | | | | | 1 Jan, 23:17, live: closed, Charlie told. Its push printed "[] carried over" (St-43; 0237 written and tested, waits for Kevin's tap). |
 | H10 | Console: each workflow above that still passes through index.html | Co | | untested | | | | | | | Kevin, 29 Dec: six console screens are reports only. Check none still acts. |
 
 ## One family: each app beside the Agent app at 360px
@@ -711,3 +711,5 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **Removed:** the agent's 4-digit code at the gate (St-39; GateCode.tsx, 135 lines net). The code was the order number, printed twice on Jeff's own screen, and the agent's phone showed "738" for its four boxes. An agent collects as anyone does: the card, one slide. 5 taps → 1. **Decided without Kevin** (boards OU11 and OU09 are out).
 - **#0738 end to end, live (1 Jan, 23:06):** the agent's order, credit, cash, packed (1 tap), collected (1 slide). The agent's phone emptied by itself.
 - **H9 walked 1 Jan, 23:10, three steps removed (Decided without Kevin):** St-40 ("Pass the yard · 2 jobs move" was Jeff's biggest button and opened three locked names, drawn skeleton lines and nobody who could take it; it shows only when a colleague with a yard login is on, and "In the yard now" no longer puts a green dot on a name from the staff list) · St-41 (closing the yard asked "It's set aside" once per answered return, six taps tonight, kept only on Jeff's own phone; gone) · St-42 (at the gate what can go comes before what waits for money). Passing the yard itself: covered by test/held-left-testshop until the shop has a second storekeeper.
+- **Waiting for Kevin's tap on Supabase's card:** 0237 (words of three pushes). Nothing else waits on it.
+- **Whole suite, 1 Jan, 23:37: 613 of 614**, the one a test that typed into the deleted code screen (fixed). Every walk on the test shop is green: Manager, Buyer, Sales, Sourcing, and a phone killed mid-send.
