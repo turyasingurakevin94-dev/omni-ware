@@ -4,6 +4,7 @@
  * its figures under it, dimmed, until the fresh read lands. No signal: Offline, and the band says how
  * old the copy is ("No signal · last copy 09:38"). Nothing here can be tapped: the real Today replaces it.
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { JSX } from 'preact';
 import { tiles, toBuy } from '../../../core/buyer/rules.ts';
 import { dayLabel } from '../../../core/time.ts';
@@ -29,11 +30,7 @@ export function Opening(p: { items: BarItem<Tab>[] }): JSX.Element {
           <div class="ow-b-today-hero-top">
             <div class="ow-b-today-hero-hi">
               <span class="ow-b-today-hero-greet">{b ? `${greeting(now)}, ${firstName(b.me)}` : greeting(now)}</span>
-              <span class="ow-b-today-hero-date">{dayLabel(now)}
-                {off
-                  ? <span class="ow-b-today-live off"><i aria-hidden="true" />Offline</span>
-                  : <span class="ow-b-today-live wait"><i aria-hidden="true" />Opening…</span>}
-              </span>
+              <DayLine day={dayLabel(now)} say={off ? 'Offline' : 'Opening…'} tone={off ? 'off' : 'chk'} />
             </div>
             {b && <span class="ow-b-today-me" aria-hidden="true">{b.me.initials}</span>}
           </div>

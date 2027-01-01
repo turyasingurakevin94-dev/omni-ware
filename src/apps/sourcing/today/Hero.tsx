@@ -4,6 +4,7 @@
  * list) with the week's six days drawn beside it. Under it, Today's prices on its own line (opens today/prices).
  * And the four On the move tiles (Today, Pipeline p1): count, who asked, the red need badge; a tile opens its stage.
  */
+import { DayLine } from '../../../ui/DayLine.tsx';
 import type { JSX } from 'preact';
 import { firstWord } from '../../../core/names.ts';
 import { share } from '../../../core/sourcing/prices.ts';
@@ -26,10 +27,7 @@ export function Hero(p: { b: SourcingBooks; now: number; offline: boolean; waiti
       <div class="ow-s-today-hero-top">
         <div class="ow-s-today-hero-hi">
           <span class="ow-s-today-hero-greet">{`${greeting(now)}, ${firstWord(b.me.name)}`}</span>
-          <span class="ow-s-today-hero-date">{dayLabel(now)}
-            <span class={cx('ow-s-today-live', (p.offline || p.waiting > 0) && 'off')}><i aria-hidden="true" />
-              {p.offline ? 'Offline' : p.waiting ? `${p.waiting} waiting to send` : 'Live'}</span>
-          </span>
+          <DayLine day={dayLabel(now)} say={p.offline ? 'Offline' : p.waiting ? `${p.waiting} waiting to send` : null} tone={p.offline ? 'off' : 'upd'} />
         </div>
         <button type="button" class="ow-s-today-me" aria-label={`${firstWord(b.me.name)}, your page`} onClick={() => nav.push('suppliers/you')}>{b.me.initials}</button>
       </div>

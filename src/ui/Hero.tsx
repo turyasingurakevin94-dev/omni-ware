@@ -22,6 +22,7 @@ import { Avatar, type Face } from './Avatar.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { fig } from './Money.tsx';
 import { Tap, barW, cx, type Fig } from './util.tsx';
+import { DayLine } from './DayLine.tsx';
 import './hero.css';
 
 export interface HeroDoor { tone: 'mint' | 'amber'; icon: IconName; value: string; label: string; on: () => void }
@@ -80,15 +81,9 @@ export function Hero(p: HeroProps): JSX.Element {
       <div class="ow-hero-hi">
         <span class="ow-hero-greet">{p.greeting}</span>
         {p.compact ? <span class="ow-hero-sub">{p.compact}</span> : (
-          <span class="ow-hero-date">{p.line}<span aria-hidden="true" class="ow-hero-sep" />
-            {p.status === 'updating'
-              ? <span class="ow-hero-live upd"><span aria-hidden="true" />{`Updating · saved ${p.savedAt}`}</span>
-              : p.status === 'waiting'
-                ? <span class="ow-hero-live upd"><span aria-hidden="true" />{`${p.waiting || 0} waiting to send`}</span>
-                : p.status === 'off' ? <span class="ow-hero-live off"><span aria-hidden="true" />{p.statusText}</span>
-                  : p.status === 'checking' ? <span class="ow-hero-live chk"><span aria-hidden="true" />{p.statusText}</span>
-                    : <span class="ow-hero-live"><span aria-hidden="true" />Live</span>}
-          </span>
+          <DayLine day={p.line}
+            say={p.status === 'updating' ? `Updating · saved ${p.savedAt}` : p.status === 'waiting' ? `${p.waiting || 0} waiting to send` : p.status === 'off' || p.status === 'checking' ? p.statusText : null}
+            tone={p.status === 'off' ? 'off' : p.status === 'checking' ? 'chk' : 'upd'} />
         )}
       </div>
       {p.onFind || p.bell ? (
