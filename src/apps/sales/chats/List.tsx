@@ -110,7 +110,7 @@ function MineView(p: { rows: ChatView[] }): JSX.Element {
 
 function Ticks(p: { read: boolean }): JSX.Element {
   return (
-    <span aria-label={p.read ? 'read' : 'sent'} class={'ch-tick' + (p.read ? '' : ' grey')}>
+    <span role="img" aria-label={p.read ? 'read' : 'sent'} class={'ch-tick' + (p.read ? '' : ' grey')}>
       <svg width="16" height="12" viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 10.5 4.5 4.5L16 5.5" /><path d="m12 15 9.5-9.5" /></svg>
     </span>
   );
@@ -138,7 +138,7 @@ function MineRow(p: { v: ChatView; hit?: Hit | null }): JSX.Element {
         <Ring face={v.face} mins={v.waitMins} />
         <span class="ch-row-t">
           <span class="ch-row-1"><span class={v.face ? undefined : 'num'}>{v.title}</span><span class={'mono' + (un && atLast ? ' un' : '')}>{listTime(hit ? hit.m.at : v.chat.lastAt, t)}</span></span>
-          <span class="ch-row-2"><span>{sub}</span>{un && <span aria-label={`${v.unread} unread`} class="ch-unread">{v.unread}</span>}</span>
+          <span class="ch-row-2"><span>{sub}</span>{un && <span role="img" aria-label={`${v.unread} unread`} class="ch-unread">{v.unread}</span>}</span>
         </span>
       </Tap>
       {fresh && <button type="button" class="ch-take" aria-label={`Take ${v.title} as your customer`} onClick={() => { void take(v.chat); }}>Take</button>}
@@ -337,7 +337,7 @@ function TeamView(p: { b: Books; cb: ChatBooks; t: number; match: (v: ChatView) 
           const n = ownedBy(cb, m.id).length, waiting = ws.filter((w) => w.chat.ownerId === m.id).length, mgr = m.role === 'manager';
           return (
             <div key={m.id} class={'ch-mate' + (m.id === b.me.id ? ' me' : '')}>
-              <span><span class={m.presence === 'on' ? undefined : 'away-face'} style={{ display: 'flex' }}><Avatar {...faceOf(m)} size={40} /></span><i aria-hidden="true" class={m.presence === 'on' ? undefined : 'away'} /></span>
+              <span><span style={{ display: 'flex' }}><Avatar {...faceOf(m)} size={40} /></span><i aria-hidden="true" class={m.presence === 'on' ? undefined : 'away'} /></span>
               <b>{m.id === b.me.id ? 'You' : firstWord(m.name)}</b>
               <Meter pct={Math.round(Math.min(12, n) / 12 * 100)} w={48} h={6} fill={waiting >= 2 ? '#95530C' : '#0F6B43'} />
               {mgr ? <span>Manager</span> : <span><b class="mono">{n}</b>{` ${plural(n, 'chat')}`}</span>}

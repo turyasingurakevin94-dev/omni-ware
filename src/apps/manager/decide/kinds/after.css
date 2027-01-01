@@ -2,8 +2,8 @@
 .mg-af-owes { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; color: #1C2233; }
 .mg-af-owes > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mg-af-owes .mg-mono { flex: none; font-size: 14px; font-weight: 600; }
-.mg-af-owes s { color: #6B7480; font-weight: 500; }
-.mg-af-under { font-size: 11px; color: #6B7480; }
+.mg-af-owes s { color: var(--ink-faint); font-weight: 500; }
+.mg-af-under { font-size: 11px; color: var(--ink-faint); }
 .mg-af-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; color: #1C2233; }
 .mg-af-row .mg-mono { font-size: 16px; font-weight: 600; }
 /* D-20 where it is, and the three tiles */
@@ -28,7 +28,7 @@
 .mg-af-twin.drop { border: 1.5px dashed #1C2233; }
 .mg-af-twin > span:first-child { display: flex; justify-content: space-between; align-items: center; gap: 4px; font: 600 13px 'IBM Plex Mono', monospace; }
 .mg-af-twin b { font: 600 17px 'IBM Plex Mono', monospace; }
-.mg-af-twin em { font: normal 500 11px 'IBM Plex Mono', monospace; color: #6B7480; white-space: nowrap; }
+.mg-af-twin em { font: normal 500 11px 'IBM Plex Mono', monospace; color: var(--ink-faint); white-space: nowrap; }
 .mg-af-eq { font: 600 16px 'IBM Plex Mono', monospace; color: #5F6980; }
 /* D-10 the line at 0 */
 .mg-af-gift { width: 36px; height: 36px; flex: none; border-radius: 10px; background: #E4F4EA; color: #0F6B43; display: flex; align-items: center; justify-content: center; }
@@ -49,7 +49,7 @@
 .mg-af-seg button[aria-checked='true'] { background: #16203C; color: #fff; }
 .mg-af-note { background: #F7F5F2; border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
 .mg-af-note b { font-size: 13px; font-weight: 700; color: #1C2233; }
-.mg-af-note span { font: 500 11px 'IBM Plex Mono', monospace; color: #6B7480; }
+.mg-af-note span { font: 500 11px 'IBM Plex Mono', monospace; color: var(--ink-faint); }
 .mg-af-name { font-size: 15px; color: #1C2233; }
 .mg-af-line-wrap { display: flex; flex-direction: column; gap: 8px; }
 .mg-af-row .mg-mono.s { font-size: 13px; }
