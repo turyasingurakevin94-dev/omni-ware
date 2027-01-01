@@ -351,4 +351,10 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(N.orderNo(0) === 'Shelf' && N.orderNo(7) === '#0007', 'order 0 reads Shelf');
 }
 
+/* Ma-13: an end-of-flow screen is not resumed */
+{
+  const st = fs.readFileSync(path.join(ROOT, 'src/ui/stack.ts'), 'utf8');
+  t.check(/while \(w\.length && \/\\\/done\$\/\.test/.test(st), 'a reload drops a kept /done screen');
+}
+
 process.exit(t.done() ? 1 : 0);
