@@ -223,7 +223,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
 /* A1-11: a kept order reads the shelf again when it is resumed */
 {
   const v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8');
-  t.check(/cur\.value = \{ \.\.\.x, lines: x\.lines\.map\(shelfNow\) \}/.test(v) && /l\.from === 'none' && !l\.supplierId && has\) return \{ \.\.\.l, from: 'shelf', supplierId: '__stock__' \}/.test(v), 'a resumed line is sourced from today\'s shelf');
+  t.check(/cur\.value = \{ \.\.\.x, lines: joined\(x\.lines\)\.map\(shelfNow\) \}/.test(v) && /l\.from === 'none' && !l\.supplierId && has\) return \{ \.\.\.l, from: 'shelf', supplierId: '__stock__' \}/.test(v), 'a resumed line is sourced from today\'s shelf');
 }
 
 /* E-6-7: a cancelled order's lines wait on nobody */
@@ -341,6 +341,17 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
 {
   const m = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8'), l = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/Lines.tsx'), 'utf8');
   t.check(/const rest = restOf\(x, l\) \|\| shortOf\(books\.value, l, x\);/.test(m) && /shortOf\(p\.b, l\) > 0 \? <span class="sl-chip warn">/.test(l), 'short is shown and never placed as shelf');
+}
+
+/* Sa-21: an order kept for later keeps the seller's own lines: one item never comes back as two rows */
+{
+  const m = fs.readFileSync(path.join(ROOT, 'src/apps/sales/sell/model.ts'), 'utf8');
+  t.check(/\{ \.\.\.toDraft\(x\), lines: x\.lines \}/.test(m), 'kept as written by the seller, not as the books take it');
+  const src = /function joined\(lines: Line\[\]\): Line\[\] \{([\s\S]*?)\n\}/.exec(m)[1].replace(/: Line(?=[,)])/g, '');
+  const joined = new Function('lines', src), L = (id, q, from, sup, item = 'H') => ({ lineId: id, itemId: item, variantIdx: null, price: 100, qty: q, from, supplierId: sup });
+  const j = joined([L(1, 2, 'shelf', '__stock__'), L(2, 5, 'shelf', '__stock__', 'C'), L(3, 2, 'none', '')]);
+  t.check(j.length === 2 && j[0].qty === 4 && j[1].qty === 5, 'a line the books split is one line of 4 again', JSON.stringify(j));
+  t.check(joined([L(1, 2, 'shelf', '__stock__'), L(2, 2, 'market', 'S1')]).length === 2, 'a line with a supplier the seller chose stays its own');
 }
 
 /* The check-in's number tiles: only the number tapped is lit (no tile per unit drawn), and a step of 1 reads "Tap how many you see" */

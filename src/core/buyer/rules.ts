@@ -230,7 +230,8 @@ export const waitsPrice = (r: LineRef): boolean => r.state === 'found' && r.orde
 
 export function tripPlan(b: BuyerBooks): TripPlan {
   const refs = lineRefs(b);
-  const found = refs.filter((r) => r.state === 'found');
+  // An order still in Checking goes on no trip (trip.ts runsToGo): the card offered 197,000 for one with an item not found (LINEUP Bu-29).
+  const found = refs.filter((r) => r.state === 'found' && (r.order.status !== 'draft' || readyForBuying(r.order) || waitsPrice(r)));
   const by = new Map<string, LineRef[]>();
   found.forEach((r) => { const k = r.line.supplierId as string; by.set(k, [...(by.get(k) || []), r]); });
   const sup = (id: string) => b.suppliers.find((s) => s.id === id);
