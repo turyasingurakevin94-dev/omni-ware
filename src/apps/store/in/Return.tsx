@@ -96,7 +96,7 @@ export function Return(p: { order: number }): JSX.Element {
           to={<span class={cx('in-to', dmg ? 'amber' : 'mint')}><Icon name={dmg ? 'damaged' : 'rack'} size={15} stroke={2.2} />{dmg ? 'Damaged' : 'Good'}</span>}
           label={`${qty} ${dmg ? 'torn ' : ''}${unit}s put aside in ${dmg ? 'Damaged' : 'Good'}${dmg ? ', not for sale' : ''}`} />
         <Steps steps={[
-          { lead: 'check', state: 'done', title: 'Checked at the gate', sub: `${clock(r.mine.createdAt)} · photo and ${qty} ${unitsOf(Number(qty), unit)} ${dmg ? 'damaged' : 'good'}` },
+          { lead: 'check', state: 'done', title: 'Checked at the gate', sub: `${clock(r.mine.createdAt)} · ${photo ? 'photo and ' : ''}${qty} ${unitsOf(Number(qty), unit)} ${dmg ? 'damaged' : 'good'}` },
           { lead: ruth ? ruth.initials : 'RN', state: 'now', title: `${ruthName} checks it`, sub: 'now · you get a push with the answer' },
           { lead: 'send', state: 'next', title: `${seller} tells ${firstWord(name)}`, sub: `when ${ruthName} has decided` },
         ]} />

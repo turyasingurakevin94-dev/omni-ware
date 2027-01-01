@@ -27,7 +27,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
   const cashBack = cust ? cashPicked : o.paid > 0;
   const { charge, amount } = returnSplit(o, lines);
   const owes = cust ? cust.owes : 0;
-  const m = returnMoney(owes, amount, o.paid, cashBack);
+  const m = returnMoney(owes, amount, o, cashBack);
   // More credit than they owe: the rest is kept as a deposit, never "owes −47,700" (LINEUP E-4-2; the push says the same).
   const kept = Math.max(0, -m.owesAfter);
   // Each question is its own pair: where the goods go, and where the money goes. One "Change" walked all four unseen (G8-2).
@@ -37,13 +37,14 @@ export const kind: Kind<ReturnAsk> = (c) => {
       <button type="button" role="radio" aria-checked={!on} onClick={() => set(false)}>{no}</button>
     </div>
   );
-  const cash = returnMoney(owes, amount, o.paid, true).cash;
   const label = `${ANSWER.creditNote} · ${money(amount)}`;
   const acc = firstIn(c.b, 'accounts');
+  // A note that only names the goods ("Garden hose ×1") says what the card under it says.
+  const said = (c.a.note || '').split(/,\s*/).filter((x) => x && !/ ×\s*\d+$/.test(x)).join(', ');
   return {
     evidence: (
       <>
-        {(c.a.reason || c.a.note) && <div class="mg-quote">{[c.a.reason, c.a.note].filter(Boolean).join(' · ')}</div>}
+        {(c.a.reason || said) && <div class="mg-quote">{[c.a.reason, said].filter(Boolean).join(' · ')}</div>}
         <div class="mg-card">
           {c.a.lines.map((l, i) => {
             const ln = o.lines[l.idx], [q, setQ] = qtys[i];
@@ -67,8 +68,8 @@ export const kind: Kind<ReturnAsk> = (c) => {
             </div>
           )}
           {pair('The goods', back, AFTER_WORDS.backOnShelf, AFTER_WORDS.damaged, setBack)}
-          {cust && o.paid > 0 && pair('The money', !cashBack, returnMoney(owes, amount, o.paid, false).owesAfter < 0 ? ANSWER.deposit : AFTER_WORDS.offOwes, `${AFTER_WORDS.cashBack} ${money(cash)}`, (v) => setCash(!v))}
-          {!cust && cashBack && <div class="mg-af-row"><span>{acc ? `${AFTER_WORDS.cashBack} · ${acc.name.split(' ')[0]} gives it` : AFTER_WORDS.cashBack}</span><b class="mg-mono">{money(m.cash)}</b></div>}
+          {cust && m.over > 0 && pair('The money', !cashBack, owes - amount < 0 ? `${ANSWER.deposit} ${money(m.over)}` : AFTER_WORDS.offOwes, `${AFTER_WORDS.cashBack} ${money(m.over)}`, (v) => setCash(!v))}
+          {!cust && m.cash > 0 && <div class="mg-af-row"><span>{acc ? `${AFTER_WORDS.cashBack} · ${acc.name.split(' ')[0]} gives it` : AFTER_WORDS.cashBack}</span><b class="mg-mono">{money(m.cash)}</b></div>}
         </div>
         {cust && <OwesBar who={`${cust.name} owes`} was={Math.max(0, owes)} now={Math.max(0, m.owesAfter)} under={kept > 0 ? `Deposit held · ${money(kept)}` : undefined} />}
       </>
