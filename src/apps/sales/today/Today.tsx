@@ -98,9 +98,10 @@ export function Today(): JSX.Element {
   const heldOwing = held && owe.find((w) => w.c.id === held.customerId);
   const paid = calm ? b.payments.filter((p) => p.by === me.id && p.day === today && p.at <= n && Number(clock(p.at).split(':')[0]) >= 12) : [];
   const gateOwes = nd.gate.reduce((s, o) => s + orderOwes(o), 0);
-  const take = nd.take.reduce((s, w) => s + w.take, 0), tellN = nd.tellPrice.length + nd.tellAsk.length;
-  const words = nd.tellPrice.length > 1 || nd.tellAsk.length > 1;
+  const take = nd.take.reduce((s, w) => s + w.take, 0), tellN = nd.tellPrice.length + nd.tellGone.length + nd.tellAsk.length;
+  const words = nd.tellPrice.length > 1 || nd.tellGone.length > 1 || nd.tellAsk.length > 1;
   const tellSub = [nd.tellPrice.length ? (words ? `${nd.tellPrice.length} new prices` : 'a new price') : '',
+    nd.tellGone.length ? `${nd.tellGone.length} not found` : '',
     nd.tellAsk.length ? (words ? `${nd.tellAsk.length} item${nd.tellAsk.length > 1 ? 's are' : ' is'} in` : 'an item is in') : ''].filter(Boolean).join(' · ');
   const newChats = nd.waiting.filter((w) => !w.chat.customerId && !w.chat.ownerId).length;
   const passed = goal && goal.hit ? passedOn(b, n, goal.target) : null;

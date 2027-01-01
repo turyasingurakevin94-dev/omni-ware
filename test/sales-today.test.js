@@ -48,7 +48,9 @@ const by = (ws, id) => ws.find((w) => w.c.id === id);
   t.check(n.tellPrice.map((o) => o.id).join() === '552' && n.tellAsk.map((a) => a.id).join() === 'SRC-PAINT', 'tell: #0552\'s new price and the paint that came in');
   t.check(n.late.length === 0, 'one late order in Packing is not a Needs-you row');
   const told = D.needs(b, cb, now, ['price:552', 'ask:SRC-PAINT']);
-  t.check(told.tellPrice.length === 0 && told.tellAsk.length === 0 && told.total === n.total - 2, 'what was told leaves Needs you');
+  t.check(told.tellPrice.length === 0 && told.tellAsk.length === 0 && told.total === n.total - 1, 'what was told leaves Needs you');
+  // #0546's door handles nobody had, and #0552's hinges (told in the same message as its new price, LINEUP Sa-8).
+  t.check(n.tellGone.map((o) => o.id).join() === '546' && told.tellGone.map((o) => o.id).sort().join() === '546,552', 'tell: a line nobody had waits to be told, once per order');
   const two = JSON.parse(JSON.stringify(b));
   D.mine(two).filter((o) => o.stage === 'packing').slice(0, 2).forEach((o) => { o.stageAt = now - 3 * 864e5; });
   t.check(D.needs(two, cb, now, []).late.length === 2, 'two late in Packing: one batch row to ask the yard');
