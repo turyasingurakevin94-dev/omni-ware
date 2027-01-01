@@ -40,7 +40,7 @@ const DECISIONS = [
   { d: 'D-4', name: 'At the counter #0580', row: '#0580', how: 'pill', said: /Approve 13,000/,
     allow: ['saved_quotes[580]', ...LOGS],
     rows: [['#0580 line approved at 13,000 and the gate lets it go to Packing', (ch) => item(ch, 580, 0).priceReview && item(ch, 580, 0).priceReview.state === 'approved' && item(ch, 580, 0).priceReview.price === 13000 && at(ch, 'saved_quotes', 580).row.status === 'preparing']],
-    push: [{ none: U.grace, why: 'the price did not move (price.decided only when it moves)' }], log: ['price.approve'] },
+    push: [{ to: U.grace, kind: 'price.decided', words: /approved your price.*Sell it/s }], log: ['price.approve'] },
   { d: 'D-7', name: 'Not paid yet · on credit? #0574', row: '#0574', how: 'pill', said: /Load it/,
     allow: ['customers[C005]', 'saved_quotes[574]', ...LOGS],
     rows: [['Ggaba limit on a rung ≥ 500,000 (it covers their other unbilled orders too, Kevin 24 Dec) · 14 d; #0574 creditCheck release and creditAsk answered credit', (ch) => {
@@ -52,7 +52,7 @@ const DECISIONS = [
   { d: 'D-9', name: "Can't bill itself · Only 567 #0568", row: '#0568', how: 'pill', said: /Bill it · 750/,
     allow: ['saved_quotes[568]', ...STOCK, ...LOGS],
     rows: [['#0568 invoiced, the washers off the shelf', (ch) => at(ch, 'saved_quotes', 568).row.invoiced === true && !!at(ch, 'stock', 'P-WSH')]],
-    push: [{ to: U.brian, words: /invoiced/i }], log: ['invoice.make'] },
+    push: [{ none: U.brian, why: 'paid already: a paid bill tells nobody (0231)' }], log: ['invoice.make'] },
   { d: 'D-16', name: 'Damaged · 2 items', row: 'Damaged', how: slideOn('Damaged'), said: /Write off · 114,000/,
     allow: ['stock_reports', ...STOCK, ...LOGS],
     rows: [['both reports written off; Cement −3, Padlock −1', (ch) => ch.filter((c) => c.table === 'stock_reports' && c.row.status === 'written_off').length === 2
@@ -65,7 +65,7 @@ const DECISIONS = [
   { d: 'D-1', name: "Under the shop's price #0552", row: '#0552', how: 'pill', said: /Approve 40,000/,
     allow: ['saved_quotes[552]', ...LOGS],
     rows: [['#0552 approved at 40,000, to Packing', (ch) => item(ch, 552, 0).priceReview.state === 'approved' && item(ch, 552, 0).priceReview.price === 40000 && at(ch, 'saved_quotes', 552).row.status === 'preparing']],
-    push: [{ none: U.grace, why: 'the price did not move' }], log: ['price.approve'] },
+    push: [{ to: U.grace, kind: 'price.decided', words: /approved your price/ }], log: ['price.approve'] },
   { d: 'D-5', name: 'On credit? #0554 Nansana (old bill)', row: '#0554', how: 'pill', said: /Allow credit · 433,500/,
     allow: ['saved_quotes[554]', ...LOGS],
     rows: [['#0554 creditCheck release, to Packing', (ch) => payload(ch, 554).creditCheck.decision === 'release' && at(ch, 'saved_quotes', 554).row.status === 'preparing']],
@@ -92,10 +92,12 @@ const DECISIONS = [
     allow: ['saved_quotes[572]', ...LOGS],
     rows: [['#0572 sellPrice 35,000 → 45,000, priceReview changed', (ch) => item(ch, 572, 0).sellPrice === 45000 && item(ch, 572, 0).priceReview.state === 'changed' && item(ch, 572, 0).priceReview.was === 35000]],
     push: [{ to: U.faith, words: /Ruth set a new price/ }], log: ['price.approve'] },
-  { d: 'D-20', name: 'Cancel asked #0558', row: '#0558', how: 'pill', said: /Cancel order/,
-    allow: ['cancel_asks', 'saved_quotes[558]', ...LOGS],
-    rows: [['cancel ask accepted; #0558 cancelled and voided', (ch) => ch.some((c) => c.table === 'cancel_asks' && c.row.status === 'accepted') && at(ch, 'saved_quotes', 558).row.status === 'cancelled' && at(ch, 'saved_quotes', 558).row.voided === true]],
-    push: [{ to: U.grace, words: /Cancelled · #0558/ }], log: ['order.cancel'] },
+  { d: 'D-20', day: 'D-19 with money', name: 'Cancel asked #0558 (paid 50,000)', row: '#0558', how: slideOn('#0558', 'Refund'), said: /Cancel/,
+    // Paid, so Sales cannot cancel it alone (0218): the money is a refund Accounts gives.
+    allow: ['cancel_asks', 'refunds_due', 'saved_quotes[558]', ...LOGS],
+    rows: [['the 50,000 waits for Accounts as a refund, no cash moved', (ch) => { const t = ch.find((c) => c.table === 'refunds_due' && c.op === 'insert'); return t && Number(t.row.amount) === 50000 && !t.row.paid_at && !ch.some((c) => c.table === 'cash_txns'); }],
+      ['cancel ask accepted; #0558 cancelled and voided', (ch) => ch.some((c) => c.table === 'cancel_asks' && c.row.status === 'accepted') && at(ch, 'saved_quotes', 558).row.status === 'cancelled' && at(ch, 'saved_quotes', 558).row.voided === true]],
+    push: [{ to: U.grace, words: /Cancelled · #0558/ }, { to: 'payment.edit', words: /Refund 50,000/ }], log: ['order.cancel'] },
   { d: 'D-24', name: 'A carton for the shelf?', row: 'carton', how: 'pill', said: /OK for the shelf · 285,000/,
     allow: ['restock_buys', ...LOGS],
     rows: [['the carton held → planned', (ch) => { const r = ch.filter((c) => c.table === 'restock_buys'); return r.length === 1 && r[0].was.status === 'held' && r[0].row.status === 'planned'; }]],
@@ -126,7 +128,7 @@ const DECISIONS = [
     rows: [['#0540 credit note 216,750 (212,500 + the 2% credit charge 4,250; Kevin, 24 Dec 2026); Kato owes 1,269,500 → 1,052,750; 5 cement back', (ch) => (payload(ch, 540).creditNotes || []).length === 1
       && Number((payload(ch, 540).creditNotes || [])[0].amount) === 216750 && Number(at(ch, 'customers', 'C001').row.debt) === 1052750 && at(ch, 'stock', 'P-CEM').row.qty - at(ch, 'stock', 'P-CEM').was.qty === 5]],
     push: [{ to: U.musa, kind: 'invoice.ask.decided', words: /Credit note raised · #0540/ },
-      { to: U.grace, words: /Credit note raised · #0540/ }], log: ['credit_note.raise'] },
+      { to: U.grace, words: /Return taken · Kato · #0540/ }], log: ['credit_note.raise'] },
   { d: 'D-19', day: 'D-19 with money', name: 'Void asked #0548 Ggaba (paid 103,750)', row: '#0548', how: slideOn('#0548', 'Refund'), said: /Void the bill · 103,750/,
     // 0197: the refund waits in refunds_due until Accounts gives it; no money leaves with the void.
     allow: ['saved_quotes[548]', 'refunds_due', 'invoice_asks', ...STOCK, ...LOGS],
@@ -134,10 +136,10 @@ const DECISIONS = [
       const p = payload(ch, 548), t = ch.find((c) => c.table === 'refunds_due' && c.op === 'insert');
       return at(ch, 'saved_quotes', 548).row.voided === true && p.voidMoney && p.voidMoney.choice === 'refund' && t && Number(t.row.amount) === 103750 && t.row.why === 'voided' && !t.row.paid_at && !ch.some((c) => c.table === 'cash_txns');
     }]],
-    push: [{ to: U.esther, words: /voided/i }, { to: U.faith, words: /Voided · #0548/ }], log: ['invoice.void'] },
+    push: [{ to: 'payment.edit', words: /Refund 103,750/ }, { noTask: 'invoice.send', why: 'the refund tells Accounts, once (0233)' }, { to: U.faith, words: /Voided · #0548/ }], log: ['invoice.void'] },
   // D-32 (0184 §12, Kevin 24 Dec 2026): Esther's credit-limit ask for Ggaba. Answered after the Undo and the race,
   // which use the hold D-3 leaves on #0572 (a 3M limit lifts it).
-  { d: 'D-32', name: 'Credit asked · Ggaba 3,000,000', late: true, row: 'Credit asked', said: /Limit 3M · 14 d/,
+  { d: 'D-32', name: 'Credit asked · Ggaba 3,000,000', late: true, row: 'Credit · Ggaba', said: /Limit 3M · 14 d/,
     how: 'pill',
     allow: ['customers[C005]', 'customer_asks', 'saved_quotes[572]', ...LOGS],
     rows: [['Ggaba limit 3,000,000 · 14 d; the ask accepted', (ch) => { const c = at(ch, 'customers', 'C005'), a = ch.find((x) => x.table === 'customer_asks');
@@ -157,6 +159,7 @@ function judge(x, ch, said) {
   for (const [what, ok] of x.rows) { let v = false; try { v = ok(ch); } catch (_e) { v = false; } add(v, what); }
   const pushes = ch.filter((c) => c.table === 'push_outbox' && c.op === 'insert').map((c) => c.row);
   for (const p of x.push) {
+    if (p.noTask) { add(!pushes.some((r) => r.to_task === p.noTask), `no push to ${p.noTask} (${p.why})`); continue; }
     if (p.none) { add(!pushes.some((r) => r.to_user === p.none), `no push to ${who(p.none)} (${p.why})`); continue; }
     const hit = pushes.filter((r) => (r.to_user === p.to || r.to_task === p.to) && (!p.kind || r.kind === p.kind));
     add(hit.some((r) => p.words.test(`${r.title} ${r.body}`)), `push to ${who(p.to)} says ${p.words}` + (hit.length ? ` (it says "${hit.map((r) => r.title).join('" / "')}")` : ' (none sent)'), p.known);

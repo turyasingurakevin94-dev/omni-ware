@@ -15,5 +15,5 @@ t.check(startPrice(46350, 47700, 46350) === 46350, 'last time is exactly what th
 t.check(startPrice(0, 47700, 46350) === 47700, 'never bought: the shop\'s own price');
 t.check(startPrice(0, 0, 45000) === 45000 && startPrice(null, null, null) === 0, 'no shop\'s price: what the shop charges, else nothing');
 t.check(!/lastRateFor\([^\n]*\) \|\| Number\(/.test(src), 'no screen falls back to the last price by itself');
-t.check((src.match(/startPrice\(/g) || []).length === 5, 'the basket, the change sheet and the add-on all start from the one rule');
+t.check((src.match(/startPrice\(/g) || []).length === 6, 'the basket, the change sheet and the add-on all start from the one rule');
 t.done();

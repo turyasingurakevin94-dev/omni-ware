@@ -91,6 +91,10 @@ export function returnMoney(owes: UGX, amount: UGX, o: Pick<MOrder, 'total' | 'p
 
 /* ---------------- D-22 an agent's fewer ---------------- */
 
+/** The agent asks for none of anything: a cancel, whichever way it was sent. */
+export const agentCancels = (o: Pick<MOrder, 'lines'>, a: { cancel: boolean; lines: { idx: number; to: number }[] }): boolean =>
+  a.cancel || (a.lines.length > 0 && a.lines.length === o.lines.length && a.lines.every((l) => l.to === 0));
+
 /** What the order comes to with the agreed lines at their new qty; what the agent gets back of what was paid. */
 export function agentChange(o: Pick<MOrder, 'lines' | 'total' | 'paid'>, lines: { idx: number; from: number; to: number }[], agreed: number[], cancel: boolean): { less: UGX; total: UGX; back: UGX; stays: UGX } {
   const less = cancel ? o.total : lines.filter((l) => agreed.includes(l.idx)).reduce((s, l) => s + lineTotal(o.lines[l.idx] ? o.lines[l.idx].price : 0, l.from - l.to), 0);

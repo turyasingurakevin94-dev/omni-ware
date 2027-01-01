@@ -638,9 +638,6 @@
   .ax-uc-h .ic .icon{width:18px;height:18px;}
   .ax-uc-h .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
   .ax-uc-h .n{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .ax-uc-h .sg{display:flex;gap:3px;}
-  .ax-uc-h .sg i{flex:1;height:4px;border-radius:999px;background:var(--line);}
-  .ax-uc-h .sg i.on{background:var(--good);}
   .ax-uc-h .k{font-family:var(--font-money);font-size:13px;font-weight:600;color:var(--good);}
   .ax-uc-g{display:flex;gap:6px;}
   .ax-uct{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:1;min-width:0;height:92px;border-radius:16px;padding:0 4px;
@@ -685,8 +682,6 @@
   .ax-ow-r .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
   .ax-ow-r .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .ax-ow-r .hb{display:flex;align-items:center;gap:6px;}
-  .ax-ow-r .hb .tr{flex:1;height:4px;border-radius:999px;background:var(--tile);overflow:hidden;}
-  .ax-ow-r .hb .tr i{display:block;height:100%;border-radius:999px;background:var(--ai);}
   .ax-ow-r .hb b{font-family:var(--font-money);font-size:11px;font-weight:600;color:var(--ink-soft);}
   .ax-ow-r .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;}
   .ax-ow-r .p b{font-family:var(--font-money);font-size:13px;font-weight:600;}
@@ -745,8 +740,6 @@
   .ax-lpi .bd{padding:10px 10px 10px 12px;display:flex;flex-direction:column;gap:7px;flex:1;}
   .ax-lpi .nm{font-size:13px;font-weight:700;line-height:1.25;height:33px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .ax-lpi .hb{display:flex;align-items:center;gap:6px;}
-  .ax-lpi .hb .tr{flex:1;height:4px;border-radius:999px;background:var(--tile);overflow:hidden;}
-  .ax-lpi .hb .tr i{display:block;height:100%;border-radius:999px;background:var(--ai);}
   .ax-lpi .hb b{font-family:var(--font-money);font-size:11px;font-weight:600;color:var(--ink-soft);}
   .ax-lpi .yo{align-self:flex-start;height:22px;padding:0 8px;border-radius:999px;background:var(--good-bg);color:var(--good);
     font-family:var(--font-money);font-size:11px;font-weight:600;display:flex;align-items:center;}
@@ -991,7 +984,6 @@
   .ax-useg.one span{font-size:12px;font-weight:600;color:var(--ink-faint);padding-left:4px;align-self:center;}
   .ax-add{all:unset;box-sizing:border-box;cursor:pointer;width:44px;height:44px;flex:none;border-radius:999px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;}
   .ax-add .icon{width:18px;height:18px;stroke-width:2.4;}
-  .ax-add.busy{opacity:.5;}
   .ax-instep{display:flex;align-items:center;justify-content:space-between;height:44px;border-radius:999px;background:var(--ink);color:#fff;padding:0 3px;width:100%;}
   .ax-instep button{all:unset;box-sizing:border-box;cursor:pointer;width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;}
   .ax-instep button .icon{width:16px;height:16px;stroke-width:2.4;}
@@ -1360,8 +1352,6 @@
   .ax-pk-under{display:flex;flex-direction:column;gap:8px;padding:0 14px 12px;}
   .ax-line.open .ax-pk-under{padding:0;}
   .ax-pk-fill{display:flex;align-items:center;gap:10px;}
-  .ax-pk-fill .tr{flex:1;height:8px;border-radius:999px;background:#F1EEE8;overflow:hidden;}
-  .ax-pk-fill .tr i{display:block;height:100%;border-radius:999px;background:#0E6A6A;}
   .ax-pk-fill small{font-size:11px;font-weight:600;color:var(--ink-soft);white-space:nowrap;}
   .ax-pk-nudge{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 12px;border-radius:12px;background:var(--warn-bg);color:var(--warn-ink);font-size:12px;font-weight:700;}
   .ax-pk-nudge button{all:unset;cursor:pointer;box-sizing:border-box;min-height:34px;padding:0 12px;border-radius:9px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap;}
@@ -8620,7 +8610,7 @@ function openClientPicker(){
     }).join('');
     const add = query && !agentClients.some(c=> String(c.name||'').trim().toLowerCase() === query)
       ? `<button type="button" class="ax-pickrow" data-pick-new><span class="ax-av" style="background:var(--tile);color:var(--ink);">${AX_ICON.plus}</span><span class="b"><span class="nm">Add &ldquo;${esc(String(q).trim())}&rdquo;</span><span class="s">New client</span></span></button>` : '';
-    const list = add + (rows ? `${!query ? `<div class="ax-cp-h">${PH.clock} <span>Who's due</span><b>${agentClients.length}</b></div>` : ''}${rows}` : '');
+    const list = add + (rows ? `${!query ? `<div class="ax-cp-h">${PH.usersThree} <span>Your clients</span><b>${agentClients.length}</b></div>` : ''}${rows}` : '');
     sheet.el.querySelector('[data-list]').innerHTML = openHTML + (list || (query
       ? `<div class="ax-cp-none">${AX_ICON.search}Nobody called &ldquo;${esc(String(q).trim())}&rdquo;</div>`
       : `<div class="ax-cp-ghost"><span class="ax-cp-ghost-avs" aria-hidden="true"><i></i><i></i><i></i></span><span>The people you sell to gather here</span></div>`));
@@ -8675,8 +8665,8 @@ function orderQuery(){
 function usualLabel(r, it){
   const qty = usualQty(r.qtys) || 1;
   const pq = Number(it && it.packQty) || 0;
-  if(pq > 0 && it.packUnit && qty % pq === 0) return `${fmtNum(qty / pq)} ${String(it.packUnit).toLowerCase()}`;
-  return `${fmtNum(qty)} ${String((it && it.unit) || r.unit || 'pc').toLowerCase()}`;
+  if(pq > 0 && it.packUnit && qty % pq === 0) return `${fmtNum(qty / pq)} ${packUnitWord(it.packUnit, qty / pq)}`;
+  return `${fmtNum(qty)} ${packUnitWord((it && it.unit) || r.unit, qty)}`;
 }
 function clientUsuals(client){
   if(!client) return { orders: [], regs: [] };
@@ -8737,8 +8727,8 @@ function aisleTileHTML(c, promoted){
     <span class="ic">${categoryIconSVG(c)}</span>
     <span class="t"><span class="nm">${esc(c)}</span><span class="n">${fmtNum(inAisle.length)} item${inAisle.length===1?'':'s'}</span></span></button>`;
 }
-/* One of what you sell most: big art, its rank, how often it sells as a
-   bar against your best seller, what you make on one, the price, a +.
+/* One of what you sell most: big art, its rank, how often it sells (a
+   number, never a bar), what you make on one, the price, a +.
    Before a first sale the same card carries the bonus instead. */
 function sellCardHTML(x, i, top, promoted){
   const it = x.it, key = feedItemKey(it.productId, it.variantIdx);
@@ -8755,7 +8745,7 @@ function sellCardHTML(x, i, top, promoted){
     <span class="im">${itemThumbHTML(it)}${x.sold ? `<span class="rk${i === 0 ? ' gold' : ''}">${i + 1}</span>` : ''}${promo && x.sold ? `<span class="bn">${PH.star}${esc(bonusFlagLabel(promo))}</span>` : ''}</span>
     <span class="bd">
       <span class="nm">${esc(it.name)}${it.variantLabel ? ` · ${esc(it.variantLabel)}` : ''}</span>
-      ${x.sold ? `<span class="hb"><span class="tr"><i style="width:${Math.max(8, Math.round(100 * x.sold / Math.max(1, top)))}%"></i></span><b>${x.sold}×</b></span>` : ''}
+      ${x.sold ? `<span class="hb"><b>Sold ${x.sold}×</b></span>` : ''}
       ${!x.sold && promo ? `<span class="yb">${PH.star}<b>${esc(bonusFlagLabel(promo))}</b> each</span>`
         : yours > 0 ? `<span class="yo">+${fmtNum(yours)} yours</span>` : ''}
       <span class="r"><span class="p"><b>${fmtNum(shelfPrice(it, mode))}</b><small>per ${esc(per)}</small></span>
@@ -8837,13 +8827,12 @@ function renderUsual(){
           <span class="fq">${PH.repeat}${every ? 'every order' : `${r.orders} of ${orders.length} orders`}</span></div>
         <button type="button" class="ax-uc-one" data-usual="${esc(r.key)}" style="${aisleTint(itemCategory(it || r))}" aria-label="Add ${esc(r.name)}, ${esc(usualLabel(r, it))}">
           <span class="im">${itemThumbHTML(it || r)}</span>
-          <span class="b"><span class="nm">${esc(r.name)}</span><span class="q">×${esc(usualLabel(r, it))}${amount > 0 ? ` · ${fmtNum(amount)}` : ''}</span></span>
+          <span class="b"><span class="nm">${esc(r.name)}</span><span class="q">${esc(usualLabel(r, it))}${amount > 0 ? ` · ${fmtNum(amount)}` : ''}</span></span>
           <span class="add">${PH.plus}</span></button>
       </div>`;
     } else top = `<div class="ax-uc">
       <div class="ax-uc-h"><span class="ic">${PH.again}</span>
-        <span class="b"><span class="n">${esc(possessive(firstWord(chosenClient.name)))} usual</span>
-          <span class="sg" aria-hidden="true">${regs.map(r=> `<i${lineFor(cart, r.productId, r.variantIdx) >= 0 ? ' class="on"' : ''}></i>`).join('')}</span></span>
+        <span class="b"><span class="n">${esc(possessive(firstWord(chosenClient.name)))} usual</span></span>
         <span class="k" aria-label="${inN} of ${regs.length} in">${inN}/${regs.length}</span></div>
       <div class="ax-uc-g">${shown.map(r=>{
         const it = catalogEntry(r.productId, r.variantIdx);
@@ -8853,7 +8842,7 @@ function renderUsual(){
           <span class="bd">${isIn ? PH.check : PH.plus}</span>
           <span class="im">${itemThumbHTML(it || r)}</span>
           <span class="nm">${esc(shortName(r.name, 2))}</span>
-          <span class="f">${isIn ? (every ? 'every order' : `${r.orders} of ${orders.length}`) : `×${esc(usualLabel(r, it))}`}</span>
+          <span class="f">${isIn ? (every ? 'every order' : `${r.orders} of ${orders.length}`) : `${esc(usualLabel(r, it))}`}</span>
         </button>`;
       }).join('')}</div>
       ${missing.length > 1 ? `<button type="button" class="ax-uc-all" data-usual-all>Add ${missing.length === regs.length ? 'all ' : 'the other '}${missing.length}${allTotal > 0 ? `<span>${fmtNum(allTotal)}</span>` : ''}</button>` : ''}
@@ -8904,7 +8893,7 @@ function oftenWithHTML(anchor){
       return `<div class="ax-ow-r" style="${aisleTint(itemCategory(it))}">
         <span class="sq">${itemThumbHTML(it)}</span>
         <span class="b"><span class="nm">${esc(it.name)}${it.variantLabel ? ` · ${esc(it.variantLabel)}` : ''}</span>
-          <span class="hb"><span class="tr"><i style="width:${Math.max(8, Math.round(100 * n / Math.max(1, w.of)))}%"></i></span><b>${n}/${w.of}</b></span></span>
+          <span class="hb"><b>${n} of ${w.of} orders</b></span></span>
         <span class="p"><b>${fmtNum(shelfPrice(it, mode))}</b><small>per ${esc(per)}</small></span>
         <button type="button" data-lp-add="${esc(key)}" aria-label="Add ${esc(it.name)}">${PH.plus}</button>
       </div>`;
@@ -9054,36 +9043,18 @@ function startPrice(last, ourPrice, floor){
 }
 
 /* ---- adding a line ----
-   One price fetch, for the item's whole volume ladder, and then every
-   quantity is priced locally from it -- the same rule the server applies
-   again on submit, so nothing here is trusted on the way out. */
-const addingKeys = new Set();
-async function addCatalogLine(item, opts){
+   The line goes in at once, at the price in the shop's list on this phone,
+   so a tap answers on any signal. ensureLineTiers then brings the item's
+   volume ladder behind it, and every quantity is priced locally from that --
+   the same rule the server applies again on submit, so nothing here is
+   trusted on the way out. */
+function addCatalogLine(item, opts){
   opts = opts || {};
-  const key = feedItemKey(item.productId, item.variantIdx);
-  if(addingKeys.has(key)) return null;
-  addingKeys.add(key);
-  if(currentView === 'find') renderFind();
-  let tiers = null, unit = item.unit, packUnit = item.packUnit, packQty = Number(item.packQty)||0;
-  let ourPrice = Number(item.ourPrice) || 0;
-  try{
-    const res = await callAgentFn('agent-catalog', { action:'price', productId: item.productId, variantIdx: item.variantIdx, qty: 1 });
-    if(res && res.available && Array.isArray(res.tiers) && res.tiers.length){
-      tiers = res.tiers.slice().sort((a,b)=> a.minQty - b.minQty);
-      unit = res.unit; packUnit = res.packUnit; packQty = Number(res.packQty)||0;
-      ourPrice = Number(res.ourPrice) || ourPrice;
-    }
-  }catch(err){
-    if(isNetworkError(err)) toast("You're offline — added at the last price on this phone", 3200);
-  }finally{
-    addingKeys.delete(key);
-  }
-  if(!tiers) tiers = [{ minQty: 1, unitPrice: Number(item.floorPrice)||0, tier: item.tier }];
+  const { unit, packUnit } = item, packQty = Number(item.packQty)||0;
   const usePack = opts.unit === 'pack' && packQty > 0;
   const displayQty = Number(opts.displayQty) > 0 ? Number(opts.displayQty) : 1;
   const qty = usePack ? displayQty * packQty : displayQty;
-  const earned = tierForQty(tiers, qty);
-  const floor = earned ? Number(earned.unitPrice) : (Number(item.floorPrice)||0);
+  const floor = Number(item.floorPrice)||0, ourPrice = Number(item.ourPrice) || 0;
   // Their last price first, then the shop's own suggestion, and never
   // below what the shop charges you unless you type it yourself.
   const last = opts.priceBase != null ? Number(opts.priceBase) : lastRateFor(chosenClient, item.productId, item.variantIdx);
@@ -9091,7 +9062,7 @@ async function addCatalogLine(item, opts){
   const line = {
     productId: item.productId, variantIdx: item.variantIdx, name: item.name, variantLabel: item.variantLabel,
     qty, unit, packUnit, packQty, displayQty, displayUnit: usePack ? packUnit : unit,
-    tier: earned ? earned.tier : item.tier, floorPrice: floor, agentSellPrice: sellBase, tiers, ourPrice,
+    tier: item.tier, floorPrice: floor, agentSellPrice: sellBase, ourPrice,
     // When it went in, so a basket can say how long it has sat.
     addedAt: Date.now(),
   };
@@ -9102,6 +9073,7 @@ async function addCatalogLine(item, opts){
   // +0 when it is sold at the shop's own price, red below it -- on the
   // card in Find and on the line in the order.
   if(currentView === 'find') renderFind();
+  ensureLineTiers(line, { last, sell: sellBase });
   return line;
 }
 /* ---- it drops in ----
@@ -9196,7 +9168,8 @@ function nextTierHint(it){
   const display = mult > 1 && next.minQty % mult === 0 ? next.minQty / mult : null;
   return { baseQty: next.minQty, displayQty: display, unitPrice: Number(next.unitPrice) };
 }
-async function ensureLineTiers(it){
+// `began`: the price a line just added started at. Not touched since, it starts again from the live one.
+async function ensureLineTiers(it, began){
   if(Array.isArray(it.tiers) && it.tiers.length) return;
   try{
     const res = await callAgentFn('agent-catalog', { action:'price', productId: it.productId, variantIdx: it.variantIdx, qty: 1 });
@@ -9204,7 +9177,11 @@ async function ensureLineTiers(it){
       it.tiers = res.tiers.slice().sort((a,b)=> a.minQty - b.minQty);
       it.ourPrice = Number(res.ourPrice) || it.ourPrice || 0;
       setLineQty(it, it.displayQty != null ? it.displayQty : it.qty);
-      if(currentView === 'order') renderCart();
+      if(began && it.agentSellPrice === began.sell) it.agentSellPrice = startPrice(began.last, it.ourPrice, it.floorPrice);
+      // Never under a thumb that is typing in the line.
+      const on = document.activeElement;
+      if(currentView === 'find') renderFind();
+      else if(currentView === 'order' && !(on && on.closest && on.closest('#ag_cartWrap input'))) renderCart();
     }
   }catch(_e){ /* the line keeps the price it was added at */ }
 }
@@ -9231,7 +9208,7 @@ function renderCart(){
         <span class="ax-th" style="${aisleTint(itemCategory(ce || it))}">${itemThumbHTML(ce || it)}</span>
         <span class="ax-line-b">
           <span class="ag-receipt-name nm" title="${esc(it.name)}">${esc(it.name)}${it.variantLabel ? ` · ${esc(it.variantLabel)}` : ''}</span>
-          <span class="q">${(i === openLineIdx && packOf(it) ? `1 ${esc(packOf(it).word)} = ${fmtNum(packOf(it).q)} ${esc(packUnitWord(packOf(it).unit, packOf(it).q))}` : packLineSubHTML(it, f)) || `${esc(f.displayQty)} ${esc(f.displayUnit)} × ${fmtNum(f.rate)}`}</span>
+          <span class="q">${(i === openLineIdx && packOf(it) ? `1 ${esc(packOf(it).word)} = ${fmtNum(packOf(it).q)} ${esc(packUnitWord(packOf(it).unit, packOf(it).q))}` : packLineSubHTML(it, f)) || `${esc(f.displayQty)} ${esc(packUnitWord(f.displayUnit, Number(f.displayQty)))} × ${fmtNum(f.rate)}`}</span>
         </span>
         <span data-chip="${i}">${earnChipHTML(f.margin, f.profit)}</span>
       </button>`;
@@ -9715,11 +9692,10 @@ function findTileHTML(group, promoted, before){
     : before.has(key) && chosenClient ? `<span class="ax-pt-tag buys">${esc(clientInitials(chosenClient.name))} buys</span>` : '';
   const variants = group.variants.length > 1
     ? `<button type="button" class="ax-var" data-varpick="${esc(group.productId)}" aria-label="${esc(group.name)}: ${esc(sel.variantLabel || 'choose')}. Change"><span>${esc(sel.variantLabel || '—')}</span>${AX_ICON.chevD}</button>` : '';
-  const busy = addingKeys.has(key);
   const bottom = line
     ? `<div class="ax-instep">
         <button type="button" data-find-step="-1" aria-label="Fewer">${AX_ICON.minus}</button>
-        <b>${esc(line.displayQty != null ? line.displayQty : line.qty)}<span>${esc(line.displayUnit || line.unit || '')}</span></b>
+        <b>${esc(line.displayQty != null ? line.displayQty : line.qty)}<span>${esc(packUnitWord(line.displayUnit || line.unit, Number(line.displayQty != null ? line.displayQty : line.qty), ''))}</span></b>
         <button type="button" data-find-step="1" aria-label="More">${AX_ICON.plus}</button>
       </div>`
     : `<div class="ax-pt-a">
@@ -9729,7 +9705,7 @@ function findTileHTML(group, promoted, before){
               <button type="button" data-unit="pack" aria-pressed="${mode==='pack'}">${esc(sel.packUnit)}</button>
             </div>`
           : `<div class="ax-useg one"><span>per ${esc(sel.unit || 'item')}</span></div>`}
-        <button type="button" class="ax-add${busy?' busy':''}" data-add aria-label="Add ${esc(group.name)}">${busy ? '<span class="ag-spinner" style="width:18px;height:18px;border-width:2px;"></span>' : AX_ICON.plus}</button>
+        <button type="button" class="ax-add" data-add aria-label="Add ${esc(group.name)}">${AX_ICON.plus}</button>
       </div>`;
   return `<div class="ax-pt${line ? ' in' : ''}" data-pid="${esc(sel.productId)}" data-vidx="${sel.variantIdx==null?'':esc(sel.variantIdx)}">
     <button type="button" class="ax-pt-im" style="${aisleTint(itemCategory(sel))}" data-img="${esc(sel.image||'')}" aria-label="${esc(group.name)}${sel.image ? ', view photo' : ''}">
@@ -10818,7 +10794,7 @@ function openTrackSheet(orderId){
     // small beside the name, where the shop's check of it stands.
     const lineRow = (it, chk)=>{
       const qn = it.displayQty != null ? it.displayQty : fmtNum(it.qty);
-      const qu = it.displayQty != null ? (it.displayUnit || '') : (it.unit || '');
+      const qu = packUnitWord(it.displayQty != null ? it.displayUnit : it.unit, Number(it.displayQty != null ? it.displayQty : it.qty), '');
       const amt = (Number(it.agentSellPrice)||0) * (Number(it.qty)||0);
       const ce = catalogEntry(it.productId, it.variantIdx);
       const st2 = chk.state;
@@ -10928,7 +10904,7 @@ function orderReceiptRows(o){
   return (o.items||[]).map(it=>{
     const amount = (Number(it.agentSellPrice)||0) * (Number(it.qty)||0);
     const dq = it.displayQty != null ? it.displayQty : Number(it.qty)||0;
-    return { qty: `${dq} ${it.displayUnit || it.unit || ''}`.trim(), name: it.productName || it.name || '', variant: it.variantLabel || '',
+    return { qty: `${dq} ${packUnitWord(it.displayUnit || it.unit, Number(dq), '')}`.trim(), name: it.productName || it.name || '', variant: it.variantLabel || '',
       rate: dq > 0 ? amount / dq : 0, amount };
   }).concat(charges);
 }
@@ -12567,7 +12543,11 @@ function openPaySheet(orderId){
         if(!(used.owed > 0)){ finish('credit', used.credited); return; }
       }
       const left = orderOwedAmount(cur()) || f.rest;
-      if(!momo){ ps.amount = left; ps.step = 'counter'; ps.busy = false; paint(); return; }
+      if(!momo){
+        // Accounts hears the cash is coming. The ticket opens whether or not that gets through.
+        sb.rpc('agent_cash_coming', { p_shop_id: currentShopId, p_order: Number(o.id) }).then(()=>{}, ()=>{});
+        ps.amount = left; ps.step = 'counter'; ps.busy = false; paint(); return;
+      }
       await startPrompt();
     }catch(err){
       ps.busy = false;
@@ -14574,8 +14554,8 @@ function findUsualHTML(hits){
   const amount = qty * (r.lastRate > 0 ? r.lastRate : shelfPrice(it, 'unit'));
   return `<div class="ax-fd-usual">
       <span class="ax-th" style="${aisleTint(itemCategory(it))}">${itemThumbHTML(it)}</span>
-      <span class="b"><span class="uk">${PH.again} ${esc(possessive(firstWord(chosenClient.name)).toUpperCase())} USUAL</span><span class="nm">${esc(it.name)}${it.variantLabel ? ' · ' + esc(it.variantLabel) : ''}</span><span class="q">×${esc(usualLabel(r, it))}${amount > 0 ? ` · ${fmtNum(amount)}` : ''}</span></span>
-      ${idx >= 0 ? `<span class="in">${PH.check} In</span>` : `<button type="button" data-usual="${esc(r.key)}">Add ×${esc(usualLabel(r, it).split(' ')[0])}</button>`}
+      <span class="b"><span class="uk">${PH.again} ${esc(possessive(firstWord(chosenClient.name)).toUpperCase())} USUAL</span><span class="nm">${esc(it.name)}${it.variantLabel ? ' · ' + esc(it.variantLabel) : ''}</span><span class="q">${esc(usualLabel(r, it))}${amount > 0 ? ` · ${fmtNum(amount)}` : ''}</span></span>
+      ${idx >= 0 ? `<span class="in">${PH.check} In</span>` : `<button type="button" data-usual="${esc(r.key)}">Add ${esc(usualLabel(r, it).split(' ')[0])}</button>`}
     </div>`;
 }
 function findQtyHTML(h, qty){
@@ -16592,7 +16572,7 @@ function pairRowHTML(o, add){
   const at = pairStepIndex(st);
   const paid = o.agentPaymentStatus === 'paid' || Number(o.amountPaid) > 0;
   const n = (o.items||[]).length;
-  const what = n === 1 ? `${fmtNum((o.items[0].displayQty != null ? o.items[0].displayQty : o.items[0].qty))} ${o.items[0].displayUnit || o.items[0].unit || ''}`.trim() : `${n} lines`;
+  const what = n === 1 ? `${fmtNum((o.items[0].displayQty != null ? o.items[0].displayQty : o.items[0].qty))} ${packUnitWord(o.items[0].displayUnit || o.items[0].unit, Number(o.items[0].displayQty != null ? o.items[0].displayQty : o.items[0].qty), '')}`.trim() : `${n} lines`;
   const tone = st.tone === 'warn' || st.key === 'checking' ? 'warn' : 'good';
   const segs = [0,1,2,3,4].map(i=> `<i class="${i < at ? 'done' : i === at && at < 5 ? 'warn' : ''}"></i>`).join('');
   return `<button type="button" class="ax-pr-row${add ? ' add' : ''}" data-ptrack="${esc(o.id)}">
@@ -16632,7 +16612,7 @@ function openPairSheet(firstId){
     const a = adds.find(x=> orderStage(x).needs === 'pay') || adds.find(x=> orderStage(x).key === 'checking') || adds[0];
     const ast = orderStage(a);
     const owed = orderOwedAmount(a);
-    const aWhat = (a.items||[]).length === 1 ? `${fmtNum(a.items[0].displayQty != null ? a.items[0].displayQty : a.items[0].qty)} ${a.items[0].displayUnit || a.items[0].unit || ''}`.trim() : `${(a.items||[]).length} lines`;
+    const aWhat = (a.items||[]).length === 1 ? `${fmtNum(a.items[0].displayQty != null ? a.items[0].displayQty : a.items[0].qty)} ${packUnitWord(a.items[0].displayUnit || a.items[0].unit, Number(a.items[0].displayQty != null ? a.items[0].displayQty : a.items[0].qty), '')}`.trim() : `${(a.items||[]).length} lines`;
     const next = ast.key === 'checking'
       ? { tone: 'warn', ic: AX_ICON.clock, t: `The shop checks the ${aWhat}`, s: owed > 0 ? `Then you pay ${fmtNum(owed)} for the add-on only` : 'Then it is packed with the first' }
       : ast.needs === 'pay'
@@ -16840,10 +16820,11 @@ function packOf(it){
   const word = PACK_WORD[pu] || pu;
   return { q, word, short: PACK_SHORT[word] || pu, unit, loose: LOOSE_UNITS.includes(unit) };
 }
-function packUnitWord(u, n){
+function packUnitWord(u, n, none){
+  if(!u && none != null) return none;
   const w = String(u || 'pc').toLowerCase();
   if(n === 1 || LOOSE_UNITS.includes(w)) return w;
-  return ({ pc: 'pcs', piece: 'pieces', pkt: 'pkts', pair: 'pairs', bag: 'bags', tin: 'tins', roll: 'rolls' })[w] || w;
+  return ({ pc: 'pcs', piece: 'pieces', pkt: 'pkts', pair: 'pairs', bag: 'bags', tin: 'tins', roll: 'rolls', box: 'boxes', pack: 'packs', sheet: 'sheets', set: 'sets', bundle: 'bundles', carton: 'cartons', bucket: 'buckets' })[w] || w;
 }
 function packWordN(p, n){
   if(n === 1) return p.word;
@@ -16873,7 +16854,7 @@ function packPriceHTML(it){
 
 /* ---- on the line in the order ----
    Sold by the pack, the line says what that comes to. Sold loose, a
-   part pack shows how full it is, and a nearly full one offers the
+   part pack says how much of it, and a nearly full one offers the
    whole: "10 short of a full carton · Make it 1 ctn". */
 const PACK_NUDGE_SHORT = .25;
 function packLineState(it){
@@ -16895,7 +16876,7 @@ function packLineSubHTML(it, f){
 function packLineBarHTML(it, i){
   const s = packLineState(it);
   if(!s || s.byPack || !(s.rem > 0)) return '';
-  const bar = s.whole === 0 ? `<div class="ax-pk-fill"><span class="tr"><i style="width:${(s.rem / s.p.q * 100).toFixed(1)}%;"></i></span><small class="m">${fmtNum(s.rem)} of ${fmtNum(s.p.q)} a ${esc(s.p.word)}</small></div>` : '';
+  const bar = s.whole === 0 ? `<div class="ax-pk-fill"><small class="m">${fmtNum(s.rem)} of ${fmtNum(s.p.q)} a ${esc(s.p.word)}</small></div>` : '';
   const nudge = s.nudge ? `<div class="ax-pk-nudge"><span>${fmtNum(s.short)} short of a full ${esc(s.p.word)}</span><button type="button" data-make-pack="${i}">Make it ${fmtNum(s.to)} ${esc(s.p.short)}</button></div>` : '';
   return bar || nudge ? `<div class="ax-pk-under">${bar}${nudge}</div>` : '';
 }

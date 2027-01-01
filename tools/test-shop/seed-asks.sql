@@ -47,6 +47,10 @@ insert into o select 'counter', (counter_sale(:shop, null, jsonb_build_object('c
   'charges', '[]'::jsonb, 'credit', null, 'customerId', null)), 'cash', 13000) ->> 'id')::bigint;
 
 -- cancel (D-20): Grace asks Ruth to cancel Lubowa's order (ask_cancel, 0181)
+-- They paid 50,000 on it, so it is not Sales' alone to cancel (0218); Brian took the money.
+select seed.who('a0000000-0000-0000-0000-000000000009');
+select receive_payment(:shop, null, 50000, 'cash', null, (select id from o where name = 'cancel'), null, null, null, null);
+select seed.who('a0000000-0000-0000-0000-000000000008');
 select ask_cancel(:shop, (select id from o where name = 'cancel'), 'Changed their mind', 'They found it cheaper in Ntinda');
 
 -- the small order is paid at the counter so the yard lets it go (receive_payment)

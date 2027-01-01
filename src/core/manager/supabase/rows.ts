@@ -219,7 +219,7 @@ export function teamOf(x: Ctx): Person[] {
     .forEach((m) => out.push(person('user:' + String(m.user_id), String(m.user_id), [m.display_name], m.role, false)));
   // Agents who ask on an order (agent_id; the agents' own logins are not shop members).
   const agents = new Map<string, string>();
-  x.raw.quotes.forEach((r) => { if (r.agent_id && !agents.has(String(r.agent_id))) agents.set(String(r.agent_id), String((r.payload && r.payload.originAgentName) || '')); });
+  x.raw.quotes.forEach((r) => { if (r.agent_id && !agents.has(String(r.agent_id))) agents.set(String(r.agent_id), String((r.payload && (r.payload.originAgentName || (r.payload.client && r.payload.client.name))) || r.client_name || '')); });
   agents.forEach((name, id) => { const p = person('agent:' + id, null, [name], 'agent', false); out.push({ ...p, role: 'agent', name: p.name, holds: '' }); });
   return out;
 }

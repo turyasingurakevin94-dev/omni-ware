@@ -49,7 +49,7 @@ const CASES = [
   ['an agent who pays first', { items: [L()], originAgentId: 'A1' }, {}, 'draft'],
   ['an agent who has paid', { items: [L()], originAgentId: 'A1', agentPaymentStatus: 'paid' }, {}, 'awaiting_goods'],
   ['an agent who pays later', { items: [L()], originAgentId: 'A2' }, {}, 'awaiting_goods'],
-  ['an agent who asked to cancel', { items: [L()], originAgentId: 'A2', agentCancel: { at: 1 } }, {}, 'draft'],
+  ['an agent who paid and asked to cancel', { items: [L()], originAgentId: 'A2', agentPaymentStatus: 'paid', agentCancel: { at: 1 } }, {}, 'draft'],
   ['an agent who asked for fewer', { items: [L()], originAgentId: 'A2', agentChange: { state: 'asked', lines: [{ lineId: 1, to: 1 }] } }, {}, 'draft'],
   ['a price that does not say who set it', { items: [L({ priceNote: 'under' })] }, {}, 'draft'],
   ['a fraction of a thing', { items: [L({ qty: 2.5, sellPrice: 35000.5 })], originAgentId: 'A2' }, {}, 'awaiting_goods'],
