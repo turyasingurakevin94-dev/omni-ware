@@ -9,7 +9,7 @@
  *     Undo undoes it; a keyboard press commits;
  *   - a light sheet opens and a pull down past a third closes it;
  *   - a full sheet goes back by its 40 px strip (a 44 px hit area over it);
- *   - the stepper counts, the keypad types, chips and methods choose,
+ *   - the stepper counts, the price field types, chips and methods choose,
  *     the composer sends.
  * It also checks, on both parts boards (?demo&parts=main|main2), that every
  * control is at least 44 px and has a name, and no text is under 11 px.
@@ -109,9 +109,9 @@ async function tryParts(browser) {
   // The rest.
   await p.getByRole('button', { name: 'More iron sheets' }).click();
   t.check((await logOf(p)).includes('qty 41'), 'the stepper counts');
-  for (const k of ['1', '2']) await p.locator('.ow-key', { hasText: new RegExp(`^${k}$`) }).click();
-  await p.getByRole('button', { name: 'Delete' }).click();
-  t.check((await logOf(p)).includes('typed 3651'), 'the keypad types and deletes');
+  await p.locator('.g-try .ow-pfield input').focus();
+  await p.keyboard.type('12'); await p.keyboard.press('Backspace');
+  t.check((await logOf(p)).includes('typed 3651'), 'the price field types and deletes');
   await p.getByRole('radio', { name: 'Mobile' }).click();
   t.check((await logOf(p)).includes('method momo') && (await p.getByRole('radio', { name: 'Mobile' }).getAttribute('aria-checked')) === 'true', 'the method picker chooses');
   await p.getByRole('button', { name: 'checking' }).click();

@@ -24,10 +24,11 @@
 
 button.ow-u-signin-row { width: 100%; border: 0; color: #FFFFFF; text-align: left; } .ow-u-signin-row { box-sizing: border-box; min-height: 70px; border-radius: 20px; background: var(--navy-2); padding: 11px 16px 11px 12px; display: flex; align-items: center; gap: 12px; } .ow-u-signin-row small { color: var(--on-navy); }
 .ow-u-signin-pin { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; } .ow-u-signin-pin h1 { margin: 0; font-size: 26px; font-weight: 700; }
+.ow-u-signin-pin h1 { position: relative; } .ow-u-signin-pin .eye { position: absolute; left: calc(100% + 6px); top: 50%; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--on-navy); display: flex; align-items: center; justify-content: center; } .ow-u-signin-pin .eye[aria-pressed='true'] { color: #FFFFFF; }
 .ow-u-signin-pin .dots { display: flex; gap: 12px; } .ow-u-signin-pin .dots span { box-sizing: border-box; width: 64px; height: 72px; border-radius: 16px; border: 2px solid transparent; background: var(--navy-2); display: flex; align-items: center; justify-content: center; }
 .ow-u-signin-pin .dots i { width: 16px; height: 16px; border-radius: 999px; background: #FFFFFF; } .ow-u-signin-pin .dots b { font-size: 28px; font-weight: 600; } .ow-u-signin-pin .dots .here { border-color: #FFFFFF; } .ow-u-signin-pin .dots .here::before { content: ''; width: 2px; height: 28px; background: #FFFFFF; }
 .ow-u-signin-pin .good { color: var(--mint); } .ow-u-signin-pin .bad { color: var(--rose-on-navy); } .ow-u-signin-pin .dots:is(.good, .bad) span { border-color: currentColor; } .ow-u-signin-pin .dots:is(.good, .bad) i { background: currentColor; }
-/* Under the dots, in the space before the pad: nothing moves when it is said. */
+/* Under the dots, in their own space: nothing moves when it is said. */
 .ow-u-signin-pin p { position: absolute; top: calc(100% + 11px); margin: 0; font-size: 15px; font-weight: 700; line-height: 20px; display: flex; align-items: center; gap: 8px; white-space: nowrap; } .banded .ow-u-signin-pin p { top: calc(100% + 2px); }
 
 .ow-u-signin .top .gap { height: 60px; flex: none; }

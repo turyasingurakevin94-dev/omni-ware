@@ -11,11 +11,11 @@ import { dayLabel, dayOf } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { fig } from '../../../ui/Money.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, Told } from '../parts/glyph.tsx';
 import { PhotoPick } from '../parts/photo.tsx';
 import { openQuestion, fixKind } from '../../../core/accounts/question.ts';
-import { Keys } from '../parts/plus.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, discard, held, now, tap, waitingFor } from '../shell/store.ts';
@@ -32,7 +32,7 @@ const kept = (d: Delivery) => waitingFor('recordBill', (a) => (a[0] as { deliver
 type Made = NonNullable<ReturnType<typeof billFrom>>;
 
 /** The count as the bill it makes (the Agent app's receipt): the total leads. */
-function Paper(p: { b: AccountsBooks; made: Made; prices: Record<number, string>; hot: number | null; onHot: (i: number) => void; total: number | null }): JSX.Element {
+function Paper(p: { b: AccountsBooks; made: Made; prices: Record<number, string>; onType: (i: number, v: string) => void; total: number | null }): JSX.Element {
   const { made } = p, d = made.delivery, m = fromWho(p.b, d);
   return (
     <section class="ow-a-bills-paper">
@@ -44,7 +44,7 @@ function Paper(p: { b: AccountsBooks; made: Made; prices: Record<number, string>
           return (
             <div key={i} class="l">
               <Tile what="box" /><span class="ow-a-bills-lt"><b>{l.name}</b><small class="mono">{countOf(l)}{price != null && !asks ? ` × ${fig(price)}` : ''}</small></span>
-              {asks && <button type="button" class={cx('ow-a-bills-price', p.hot === i && 'hot')} aria-label={`Price each, ${l.name}`} onClick={() => p.onHot(i)}><small>Price each</small><b class={cx('mono', !typed && 'none')}>{fig(Number(typed || 0))}</b></button>}
+              {asks && <span class="ow-a-bills-price ow-typeon"><small>Price each</small><b class={cx('mono', !typed && 'none')}>{fig(Number(typed || 0))}</b><TypeOver label={`Price each, ${l.name}`} value={typed || ''} onChange={(v) => p.onType(i, v)} /></span>}
             </div>
           );
         })}
@@ -58,19 +58,18 @@ function Paper(p: { b: AccountsBooks; made: Made; prices: Record<number, string>
 function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Element {
   const { b } = p, today = dayOf(now.value), v = supplierView(b, p.id, today), s = v.supplier;
   const [sel, setSel] = useState(p.delivery), [number, setNumber] = useState(''), [photo, setPhoto] = useState('');
-  const [prices, setPrices] = useState<Record<number, string>>({}), [hot, setHot] = useState<number | null>(null);
+  const [prices, setPrices] = useState<Record<number, string>>({});
   const [sent, setSent] = useState<string | null>(null), [why, setWhy] = useState(''), here = useHere();
   const done = recordedToday(b, p.id, today), d = v.toRecord.find((x) => x.id === sel) || (done.length ? null : v.toRecord[0]) || null;
   const made = d ? billFrom(b, d.id, today) : null, wait = d ? kept(d) : null;
   const lines = made ? made.lines.map((l, i) => ({ ...l, price: l.price ?? (prices[i] ? Number(prices[i]) : null) })) : [];
   const total = made && !lines.some((l) => l.price == null) ? Math.round(lines.reduce((t, l) => t + l.qty * (l.price as number), 0)) : null;
-  const ask = made && total == null ? made.lines.findIndex((l, i) => l.price == null && !prices[i]) : -1, typing = hot ?? (ask >= 0 ? ask : null);
   const dup = numberIn(b, p.id, number), refused = !!d && sent === d.id && !held.value && !wait;
   const owes = !!d && d.owesUs, was = owes ? v.owesUs : v.weOwe, next = total == null ? was : owes ? was + total : was + Math.max(0, total - v.owesUs);
-  const pick = (id: string) => { setSel(id); setPrices({}); setHot(null); setNumber(''); setPhoto(''); };
+  const pick = (id: string) => { setSel(id); setPrices({}); setNumber(''); setPhoto(''); };
   const record = () => {
     if (!d || !made || total == null || dup) return;
-    setSent(d.id); setSel(d.id); setHot(null);
+    setSent(d.id); setSel(d.id);
     tap(owes ? 'Taken off their next bill' : 'Bill recorded', 'recordBill', [{
       supplierId: p.id, deliveryId: d.id, ...(d.differenceId ? { differenceId: d.differenceId } : {}), number: number.trim(), lines, total, ...(photo ? { photo } : {}), due: owes ? null : made.due, owesUs: owes,
     }], () => setSent(null), (w) => { setWhy(w); return here.current; });
@@ -89,7 +88,7 @@ function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Elemen
         {d && <div class="ow-a-bills-h2"><i /><h2>{owes ? 'They owe us' : 'Bill to record'}</h2><span class="mono">{v.toRecord.length}</span></div>}
         {d && made && !wait && (
           <>
-            <Paper b={b} made={made} prices={prices} hot={typing} onHot={setHot} total={total} />
+            <Paper b={b} made={made} prices={prices} onType={(i, v) => setPrices({ ...prices, [i]: v })} total={total} />
             {!owes && (
               <div class="ax-photo-in"><label class={cx('ow-a-bills-num', dup && 'bad')}><span>{dup ? 'That bill is in already' : 'Bill number'}</span>
                 <input class={number ? 'mono' : ''} value={number} placeholder="If there is one" autoComplete="off" maxLength={60} onInput={(e) => setNumber((e.target as HTMLInputElement).value)} /></label>
@@ -126,7 +125,6 @@ function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Elemen
         <Foot>
           {refused && <Say bad title="Not recorded" sub={why || 'The count is kept'} />}
           {total != null && !refused && <div class="ow-a-bills-we"><b>{owes ? 'They owe us' : 'We owe'}</b><span class="mono">{fig(was)}</span><Mark name="arrow-right" size={13} /><strong class="mono">{fig(next)}</strong>{hears}</div>}
-          {typing != null && <Keys value={prices[typing] || ''} onChange={(x) => { setPrices({ ...prices, [typing]: x }); setHot(typing); }} />}
           {total == null ? <Button kind="white" state="disabled">Type the price</Button>
             : <Button kind="white" icon={refused ? 'retry' : 'check'} state={dup ? 'disabled' : 'idle'} onClick={record}>{refused ? 'Try again' : 'Record'}</Button>}
         </Foot>

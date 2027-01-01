@@ -4,6 +4,7 @@ import { useRef } from 'preact/hooks';
 import { timeOf, valueFor } from '../../../core/owner/rules.ts';
 import { doneWord, isLimit, tells } from '../../../core/owner/words.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { Card, Pill } from '../parts/bits.tsx';
 import { Face, Mark } from '../parts/glyph.tsx';
 import { Strip } from '../parts/hero.tsx';
@@ -12,7 +13,7 @@ import { Paper, PickTiles } from '../parts/step.tsx';
 import { nav, type Params } from '../shell/nav.ts';
 import { books, saidOn, say } from '../shell/store.ts';
 import { PriceCard, UseCard } from './act.tsx';
-import { Pad, useKept } from './bits.tsx';
+import { useKept } from './bits.tsx';
 import { choiceOf, limitUse, priced, priceWith, whoOf } from './rules.ts';
 
 export function Value(p: { params: Params }): JSX.Element | null {
@@ -36,10 +37,8 @@ export function Value(p: { params: Params }): JSX.Element | null {
         <div class="ow-u-log-per"><h2>{c.head}</h2>{c.per && <span>{c.per}</span>}</div>
         <PickTiles label={c.head} on={n} items={c.picks.map((t) => (t.value === n && !t.tag ? { ...t, tag: 'New' } : t))} onPick={(v) => { typed.value = null; pick.value = v; }} />
         <div ref={dock} class="own-dock">
-          <div class="top"><div><span>{c.head.includes(' ') ? c.head : `New ${c.head.toLowerCase()}`}</span><b class={n != null && c.show(n) === 'Cash only' ? undefined : 'mono'}>{n == null ? '—' : c.show(n)}</b></div>{!typing && <Pill tone="ghost" icon="edit" onClick={() => { typed.value = ''; }}>Type it</Pill>}</div>
-          {/* Above the pad: under it, the first digit pushed every key up from under the thumb, and the next was lost (LINEUP Ow-8). */}
+          <div class="top"><div class={typing ? 'ow-typeon typed' : undefined}><span>{c.head.includes(' ') ? c.head : `New ${c.head.toLowerCase()}`}</span><b class={n != null && c.show(n) === 'Cash only' ? undefined : 'mono'}>{n == null ? '—' : c.show(n)}{typing && <i aria-hidden="true" class="ow-type-caret" />}</b>{typing && <TypeOver label={c.head} value={typed.value || ''} decimal={c.key === '.'} max={c.max} auto onChange={(v) => { typed.value = v; }} />}</div>{!typing && <Pill tone="ghost" icon="edit" onClick={() => { typed.value = ''; }}>Type it</Pill>}</div>
           {ok && <TellNow id={a.id} value={value} />}
-          {typing && <Pad value={typed.value || ''} third={c.key} max={c.max} onChange={(v) => { typed.value = v; }} />}
           <button type="button" class="own-white" disabled={!ok} onClick={set}>{ok && <Mark name="check" size={18} />}{n == null ? (typing ? 'Type a value' : 'Pick a value') : bad || (same ? 'Same as now' : `Set ${c.button(n)}`)}</button>
         </div>
       </div>

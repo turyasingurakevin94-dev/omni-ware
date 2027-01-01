@@ -11,7 +11,7 @@
  *   person    Ruth's 17: a kind keeps only its own; the call; a decision and back keeps the kind
  *   putback   the markup: Put back, Undo, Put back again: who heard; then the page has no second Put back
  *   tile      another value by a tile: the price follows, Set, back on the decision with Undo
- *   keypad    typed: percent, out of range, the same as now, rub out; a limit in thousands; what it was is a put back
+ *   typing    typed: percent, out of range, the same as now; a limit in thousands; what it was is a put back
  *   offline   no signal: kept, Undo; an older day says so
  *   refused   the server says no: Not saved, Try again, close
  *   call      a void can't be put back: Call Ruth, Call again; By itself calls the Manager; no number: Add opens Team
@@ -114,24 +114,24 @@ async function tile(open) {
   k.check(/Put back/.test(await dock(k)), 'Undo');
 }
 
-async function keypad(open) {
-  const k = await act(open, '28'), key = (c) => k.tap({ sel: `.ow-u-log-pad button:text-is("${c}")` }, 60), clear = async () => { for (let i = 0; i < 6; i++) await k.tap({ label: 'Rub out' }, 40); };
+async function typing(open) {
+  const k = await act(open, '28'), put = (v) => k.type(v, { sel: '.own-dock .typed input' }, 120);
   await k.tap({ sel: '.own-over .own-pill:has-text("Another value")' });
   await k.tap({ sel: '.own-over .own-pill:has-text("Type it")' });
   k.check(/Type a value/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), 'nothing typed');
-  for (const c of '22.5') await key(c);
+  await put('22.5');
   k.check(/22\.5% · 41,650/.test(await dock(k)), '22.5% · 41,650', await dock(k));
-  await clear(); for (const c of '900') await key(c);
+  await put('900');
   k.check(/Up to 500%/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), '900%: no', await dock(k));
-  await clear(); for (const c of '20') await key(c);
+  await put('20');
   k.check(/Same as now/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), '20%: the same as now');
-  await clear(); for (const c of '25') await key(c);
+  await put('25');
   await k.tap(WHITE);
   k.check(/25% again/.test(await dock(k)), '25% is a put back', await dock(k));
   const m = await act(open, '21');
   await m.tap({ sel: '.own-over .own-pill:has-text("Another value")' });
   await m.tap({ sel: '.own-over .own-pill:has-text("Type it")' });
-  for (const c of ['2', '5', '0', '0', '000']) await m.tap({ sel: `.ow-u-log-pad button:text-is("${c}")` }, 60);
+  await m.type('2500000', { sel: '.own-dock .typed input' });
   k.check(/2,500,000/.test(await dock(m)), 'a limit of 2,500,000', await dock(m));
   await m.tap(WHITE);
   k.check(/2,500,000/.test(await over(m)) && /Undo/.test(await dock(m)), 'and set', await over(m));
@@ -309,7 +309,7 @@ const WORDS = [
 const HEADS = { 'Given away': 'Price', 'Price approved': 'Price', 'Not kept': 'How many', 'Order only': 'Order only', 'Chat taken': 'Chat taken', Kept: 'Amount', 'Kept as sold': 'Amount', 'Kept as billed': 'Amount', 'Packed short': 'Billed', 'Promise recorded': 'By' };
 const words = (open) => each(open, WORDS.map(([kind, word, m], i) => [`${word} ${i}`, { at: Date.parse(DAY + 'T15:00:00+03:00'), day: DAY, kind, task: TASK[kind] || 'bill.send', word, title: 'Ggaba Stores', instead: 'Ruth can change it', ...m }]));
 
-const FLOWS = { day, person, putback, tile, keypad, offline, refused, call, search, days, older, 'kinds-1': spread(1, 9), 'kinds-2': spread(10, 18), 'kinds-3': spread(19, 28), 'kinds-4': spread(29, 37), words };
+const FLOWS = { day, person, putback, tile, typing, offline, refused, call, search, days, older, 'kinds-1': spread(1, 9), 'kinds-2': spread(10, 18), 'kinds-3': spread(19, 28), 'kinds-4': spread(29, 37), words };
 
 module.exports = { FLOWS };
 if (require.main === module) R.main({ app: 'owner', flows: FLOWS });

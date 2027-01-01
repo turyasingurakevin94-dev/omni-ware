@@ -5,9 +5,9 @@ import { ACCOUNTS, ACCOUNT_WORD, type Account, type Split } from '../../../core/
 import { dayLabel, dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { LightSheet, useDragClose } from '../../../ui/sheet.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Tile } from '../parts/glyph.tsx';
-import { Keys } from '../parts/plus.tsx';
 import { nav } from '../shell/nav.ts';
 import { now, slideNow } from '../shell/store.ts';
 import { Pill, whyNot } from './parts.tsx';
@@ -25,9 +25,10 @@ export function Opening(): JSX.Element {
     catch (e) { setError(whyNot(e, 'No answer · nothing saved')); setBusy(false); }
   };
   const field = (a: Account) => (
-    <button key={a} type="button" aria-pressed={on === a} class={cx('ow-a-cash-open-f', on === a ? 'on' : typed[a] === '' && 'none')} onClick={() => setOn(a)}>
-      <span><small>{ACCOUNT_WORD[a]}</small><b class="mono">{typed[a] === '' ? '0' : fig(Number(typed[a]))}{on === a && <i class="ax-caret" />}</b></span><Mark name={ACCOUNT_ICON[a]} size={a === 'cash' ? 20 : 18} />
-    </button>
+    <div key={a} class={cx('ow-a-cash-open-f ow-typeon', on === a ? 'on' : typed[a] === '' && 'none')}>
+      <span><small>{ACCOUNT_WORD[a]}</small><b class="mono">{typed[a] === '' ? '0' : fig(Number(typed[a]))}<i aria-hidden="true" class="ow-type-caret" /></b></span><Mark name={ACCOUNT_ICON[a]} size={a === 'cash' ? 20 : 18} />
+      <TypeOver label={`${ACCOUNT_WORD[a]}, opening balance`} value={typed[a]} auto={a === 'cash'} onFocus={() => setOn(a)} onChange={(v) => { setTyped({ ...typed, [a]: v }); setError(null); }} />
+    </div>
   );
   return (
     <div class="ow-a-cash-open" role="dialog" aria-modal="true" aria-label="Opening balance">
@@ -36,7 +37,6 @@ export function Opening(): JSX.Element {
         <LightSheet title="Opening balance" titleSize={18} ground onClose={nav.back} lead={<Tile what="calendar" tone="blue" />} sub={<small class="mono">{dayLabel(day)}</small>} pad="10px 16px 18px" gap={10}>
           {field('cash')}
           <div class="ow-a-cash-open-2">{field('momo')}{field('bank')}</div>
-          <Keys paper value={typed[on]} onChange={(v) => { setTyped({ ...typed, [on]: v }); setError(null); }} />
           <div class="ow-a-cash-open-e"><span role="alert">{error && <><b>Not saved</b> · {error}</>}</span><Pill off={!any || busy} icon={busy ? undefined : error ? 'retry' : 'check'} on={() => { void save(); }}>{busy ? <><i class="ow-spin" />Sending</> : error ? 'Try again' : 'Save'}</Pill></div>
         </LightSheet>
       </div>

@@ -3,12 +3,12 @@
 /*
  * The line-up walks (docs/audit/cross-app/LINEUP.md), kept fixed:
  *   H1-1  two people with one first name never read the same in a list of people;
- *   C4-2  the Manager's price keypad keeps the cost in sight.
+ *   C4-2  the Manager's price typed keeps the cost in sight.
  */
 const path = require('path');
 const fs = require('fs');
 const { ROOT, createReporter } = require('./_extract');
-const t = createReporter('line-up names and the price keypad');
+const t = createReporter('line-up names and the price typed');
 const N = require(path.join(ROOT, 'src/core/names.ts'));
 
 const team = ['Akello Grace', 'Akello Byaruhanga', 'Nakato Mary', ''];
@@ -19,7 +19,7 @@ const goals = fs.readFileSync(path.join(ROOT, 'src/apps/manager/team/Goals.tsx')
 t.check(/nameAmong\(x\.p\.name, rows\.map/.test(goals), 'Goals names each person through that one rule');
 t.check(/name = nameAmong\(s\.name, p\.b\.team\.filter/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/team/Team.tsx'), 'utf8')), 'and so does the Team page');
 const pad = fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/pricecard.tsx'), 'utf8');
-t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the cost beside "Price, a kg"');
+t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the cost beside "Price, a kg"');
 
 /* E-7-1: goods bought in for an order, packed and gone, are not "on shelf" in Sales until the bill takes them off the books */
 {

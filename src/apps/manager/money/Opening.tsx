@@ -4,7 +4,7 @@
  * the old books "new". The slide "Opening balance · 290,000" goes at once and in the owner's log;
  * no signal: it waits (a slide never queues). Done: the Old books card empties ("0 left").
  * Before they trade (0148: only then may it open; Added3 "Old books · Nansana"): the old books' figure ·
- * Another amount (the keypad, "since 1 Oct · owes 0 → 150,000") · Another day (the day strip).
+ * Another amount (typed, "since 1 Oct · owes 0 → 150,000") · Another day (the day strip).
  */
 import type { JSX } from 'preact';
 import { isOffline } from '../../../core/outbox.ts';
@@ -15,7 +15,7 @@ import { oldestDays, noDate } from '../../../core/manager/credit.ts';
 import { mayOpen } from '../../../core/manager/jobs.ts';
 import { afterOpening } from '../../../core/manager/money.ts';
 import { JOB } from '../../../core/manager/words.ts';
-import { Keypad } from '../../../ui/Keypad.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { addDays, weekday } from '../../../core/time.ts';
 import { cx } from '../../../ui/util.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -69,9 +69,9 @@ export function OpeningSheet(p: { params: Params }): JSX.Element | null {
       )}
       {own && way === 'amount' && (
         <>
-          <div class="mg-ob-type" aria-live="polite"><b class="mono">{money(ob.amount)}</b>
-            <span><span>{`since ${dm(ob.since)}`}</span><span>{`owes ${money(Math.max(0, c.owes))} → ${money(aft.owes)}`}</span></span></div>
-          <Keypad value={typed} onChange={setTyped} max={10} />
+          <div class="mg-ob-type ow-typeon" aria-live="polite"><b class="mono">{money(ob.amount)}<i aria-hidden="true" class="ow-type-caret" /></b>
+            <span><span>{`since ${dm(ob.since)}`}</span><span>{`owes ${money(Math.max(0, c.owes))} → ${money(aft.owes)}`}</span></span>
+            <TypeOver label="Opening balance" value={typed} onChange={setTyped} max={10} auto /></div>
         </>
       )}
       {own && way === 'day' && (

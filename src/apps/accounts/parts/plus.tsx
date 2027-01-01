@@ -4,13 +4,14 @@
  *   <KindTile kind={k} on={k.id === picked} onTap={…} />      64 px (tall: 82, More opened)
  *   <AccountPicker value="cash" onChange={…} was={split} after={(a) => split[a] - amount} />   one line, was → now; a tap opens the three
  *   <DockTotal name="Fuel" sub="Ssali’s truck" value={-40000} />
- *   <Keys value={typed} onChange={setTyped} />                44 px, on navy; paper: 48 px on the page (Cash p2)
+ *   <DockTotal … type={{ label: 'Amount', value: typed, onChange: setTyped }} />   the figure typed, with the phone's own keyboard
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Kind } from '../../../core/accounts/kinds.ts';
 import { ACCOUNTS, ACCOUNT_WORD, type Account, type Split } from '../../../core/accounts/types.ts';
 import { fig } from '../../../ui/Money.tsx';
+import { TypeOver, type TypeOverProps } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { KIND_ICON, Mark } from './glyph.tsx';
 
@@ -59,18 +60,6 @@ export function AccountPicker(p: AccountPickerProps): JSX.Element {
   );
 }
 
-export function DockTotal(p: { /** In place of the name: the slip's photo. */ lead?: ComponentChildren; name?: string; sub?: ComponentChildren; value: number | string; tone?: 'mint' | 'amber' }): JSX.Element {
-  return <div class="ax-total"><span>{p.lead}{p.name && <b>{p.name}</b>}{p.sub && <small>{p.sub}</small>}</span><strong class={cx('mono', p.tone)}>{fig(p.value)}</strong></div>;
-}
-
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0'];
-/** Digits only: '' is nothing typed. Nine digits at most (999,999,999). */
-export function Keys(p: { value: string; onChange: (v: string) => void; paper?: boolean; max?: number }): JSX.Element {
-  const put = (k: string) => { const v = (p.value + k).replace(/^0+(?=\d)/, ''); if (v.length <= (p.max || 9)) p.onChange(v); };
-  return (
-    <div class={cx('ax-keys', p.paper && 'paper')}>
-      {KEYS.map((k) => <button key={k} type="button" class="mono" onClick={() => put(k)}>{k}</button>)}
-      <button type="button" aria-label="Rub out" onClick={() => p.onChange(p.value.slice(0, -1))}><Mark name="backspace" size={22} /></button>
-    </div>
-  );
+export function DockTotal(p: { /** In place of the name: the slip's photo. */ lead?: ComponentChildren; name?: string; sub?: ComponentChildren; value: number | string; tone?: 'mint' | 'amber'; /** It is typed here: a tap on it opens the phone's keyboard. */ type?: TypeOverProps }): JSX.Element {
+  return <div class="ax-total"><span>{p.lead}{p.name && <b>{p.name}</b>}{p.sub && <small>{p.sub}</small>}</span><strong class={cx('mono', p.tone, p.type && 'typed ow-typeon')}>{fig(p.value)}{p.type && <><i aria-hidden="true" class="ow-type-caret" /><TypeOver {...p.type} /></>}</strong></div>;
 }

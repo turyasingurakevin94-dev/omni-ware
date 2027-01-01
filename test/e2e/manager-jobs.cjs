@@ -225,9 +225,9 @@ async function opening(open) {
   let all = await k.all();
   k.check(/180,000/.test(all) && /Another amount/.test(all) && /Another day/.test(all), 'Nansana (no bill yet): 180,000 · Another amount · Another day', all.slice(0, 300));
   await k.tap({ text: 'Another amount' }, 300);
-  for (const key of ['1', '5', '000', '0']) await k.tap({ sel: `.ow-key:text-is("${key}")` }, 120);
+  await k.type('150000', { sel: '.mg-ob-type input' });
   const typed = await k.p.locator('.mg-ob-type').innerText();
-  k.check(/150,000/.test(typed) && /since 1 Oct/.test(typed) && /owes 0 → 150,000/.test(typed), 'the keypad: 150,000 · since 1 Oct · owes 0 → 150,000', typed);
+  k.check(/150,000/.test(typed) && /since 1 Oct/.test(typed) && /owes 0 → 150,000/.test(typed), 'typed: 150,000 · since 1 Oct · owes 0 → 150,000', typed);
   k.check(/Opening balance · 150,000/.test(await k.slideSays()), 'the slide: Opening balance · 150,000');
   await k.tap({ text: 'Another day' }, 300);
   await k.tap({ sel: '.mg-mo-day >> nth=3' }, 300);

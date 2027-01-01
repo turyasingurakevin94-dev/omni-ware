@@ -7,7 +7,7 @@ import { money } from '../../../core/money.ts';
 import { dayOf } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { Mark, Tile } from '../parts/glyph.tsx';
-import { AccountPicker, DockTotal, Keys } from '../parts/plus.tsx';
+import { AccountPicker, DockTotal } from '../parts/plus.tsx';
 import { books, now } from '../shell/store.ts';
 import { lastLoan } from './rules.ts';
 import { Commit, KindHead, Sheet, useSend } from './Sheet.tsx';
@@ -23,9 +23,8 @@ function View(p: { b: AccountsBooks }): JSX.Element {
   return (
     <Sheet label="Loan" failed={send.failed} zero={!amount} class="loan" head={<KindHead name="Loan" sub="In" icon="coins" tone="good" />} dock={(
       <>
-        <DockTotal name="Loan" value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} />
+        <DockTotal name="Loan" value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} type={{ label: 'Amount', value: typed, onChange: setTyped }} />
         <AccountPicker value={account} onChange={setAccount} was={split} after={amount ? (a) => split[a] + amount : undefined} />
-        <Keys value={typed} onChange={setTyped} />
         <Commit send={send} lock={lock} label={`Take ${money(amount)}`} go={() => send.go('book', ['loan_in', amount, account, null, { category: 'Loan Received', lender: who, months: m, rate: r }], `Loan · ${money(amount)}`)} />
       </>
     )}>

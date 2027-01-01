@@ -3,7 +3,7 @@
  * behaviour can be tried by hand and by test/ui-parts.test.js: the slide
  * drags and commits (and Undo undoes it), a light sheet opens and closes
  * with a drag, a full sheet goes back by its strip, the stepper counts, the
- * keypad types, chips and methods choose. #log says what happened.
+ * price field types, chips and methods choose. #log says what happened.
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -13,7 +13,7 @@ import { Button } from '../Button.tsx';
 import { Composer } from '../Composer.tsx';
 import { Dock, type Mode } from '../Dock.tsx';
 import { FullSheet, SheetHead } from '../FullSheet.tsx';
-import { Keypad, PriceField } from '../Keypad.tsx';
+import { PriceField } from '../Price.tsx';
 import { MethodPicker } from '../PayMethod.tsx';
 import { ChipRow, FilterChip } from '../Pill.tsx';
 import { LightSheet, SheetHost, sheet } from '../sheet.tsx';
@@ -51,8 +51,7 @@ export function TryBoard(): JSX.Element {
         {['all', 'checking', 'packing'].map((c) => <FilterChip key={c} on={chip.value === c} onClick={() => { chip.value = c; say('chip ' + c); }}>{c}</FilterChip>)}
       </ChipRow>
       <div class="ow-row"><Stepper value={qty.value} unit="pc" what="iron sheets" onChange={(n) => { qty.value = n; say('qty ' + n); }} /></div>
-      <PriceField label="Their price, each" value={Number(typed.value || 0)} />
-      <Keypad value={typed.value} onChange={(v) => { typed.value = v; say('typed ' + v); }} />
+      <PriceField label="Their price, each" value={Number(typed.value || 0)} type={{ value: typed.value, onChange: (v) => { typed.value = v; say('typed ' + v); } }} />
       <MethodPicker value={method.value} onChange={(m) => { method.value = m; say('method ' + m); }} />
       <Button kind="ghost" onClick={openSheet}>Open a sheet</Button>
       <Button kind="ghost" onClick={() => { order.value = true; say('order open'); }}>Open one order</Button>

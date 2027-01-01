@@ -1,10 +1,10 @@
 /*
- * The navy foot under everything they slide (parts.py foot, typed, quick, slide): the pad, who hears | the money, the
+ * The navy foot under everything they slide (parts.py foot, typed, quick, slide): the quick figures, who hears | the money, the
  * slide. One drawing, two places: under an ask card, or the dock at the edge of a sheet.
  *
  *   <Foot go={askGo(ask, d)} who={[DENIS]} total={2520000} onSend={…} said={saidOn('ask')} />            in a card
  *   <Foot dock go={…} who={…} total={2128000} was={2280000} onSend={…}>…</Foot>                          the dock; children go on top
- *   <Pad onKey={…} quick={[…]} />     +1,000 +2,000 +3,000 over the keys; type('27', '000') → '27000'
+ *   <Quick items={[…]} />             +1,000 +2,000 +3,000: one tap in place of typing
  *
  * `said` refused draws the slide as Try again, with the same key; the answer above it stays as they set it.
  */
@@ -14,7 +14,6 @@ import { money } from '../../../core/money.ts';
 import type { SaidNow } from '../../../core/supplier/hold.ts';
 import type { Go } from '../../../core/supplier/rules.ts';
 import type { Who } from '../../../core/supplier/types.ts';
-import { Icon } from '../../../ui/icons.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
@@ -65,31 +64,7 @@ export function Foot(p: FootProps): JSX.Element {
   );
 }
 
-/** A key pressed on a figure being typed: digits, 000, or 'del'. No figure starts with 0, or runs past 9 digits. */
-export function type(value: string, key: string): string {
-  if (key === 'del') return value.slice(0, -1);
-  return (value + key).replace(/^0+/, '').slice(0, 9);
-}
-export interface PadProps {
-  onKey: (key: string) => void;
-  /** Quick figures on top; `on` is the one that stands now. */
-  quick?: { word: string; on: boolean; pick: () => void }[];
-  /** Only the quick figures. */
-  bare?: boolean;
-  /** In place of 000 (the PIN's eye). */
-  corner?: { icon: JSX.Element; label: string; on: () => void };
-}
-export function Pad(p: PadProps): JSX.Element {
-  const key = (k: string) => <button type="button" key={k} class="mono" onClick={() => p.onKey(k)}>{k}</button>;
-  return (
-    <div class="su-pad">
-      {p.quick && p.quick.length > 0 && <div class="quick">{p.quick.map((q) => <button type="button" key={q.word} class="mono" aria-pressed={q.on} onClick={q.pick}>{q.word}</button>)}</div>}
-      {!p.bare && <div class="keys">
-        {[...'123456789'].map(key)}
-        {p.corner ? <button type="button" aria-label={p.corner.label} onClick={p.corner.on}>{p.corner.icon}</button> : key('000')}
-        {key('0')}
-        <button type="button" aria-label="Rub out" onClick={() => p.onKey('del')}><Icon name="backspace" size={22} stroke={2} /></button>
-      </div>}
-    </div>
-  );
+/** Quick figures, one tap each; `on` is the one that stands now. */
+export function Quick(p: { items: { word: string; on: boolean; pick: () => void }[] }): JSX.Element | null {
+  return p.items.length ? <div class="su-quick">{p.items.map((q) => <button type="button" key={q.word} class="mono" aria-pressed={q.on} onClick={q.pick}>{q.word}</button>)}</div> : null;
 }

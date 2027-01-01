@@ -170,7 +170,7 @@ The words are handover §3, and only those (`src/core/manager/words.ts` holds th
 | 24 | A carton for the shelf? · Denis | the carton bar 200 packs: 1 for the order · 199 for the shelf; Lasts ~14 months of selling (Oct 2026 → Dec 2027); tiles Shelf part OK 199 · 298,500 / Order only 1 · 1,500 | **Shelf part OK · 298,500** · Order only · 1,500 | Denis sees Shelf part OK | 2 · 1 |
 | 25 | (Money · the customer) | Limit now 2,000,000 · 14 days; **Details** 0772 418 330 · Ggaba (Added3 p1) | **Change** → the limit sheet (AD03); **Details · Change** → name, phone, area, **Save · new phone** (Undo 10). Save tells the salesperson | Grace: `customer.changed` "Ggaba Stores changed · Ruth: New phone 0701 266 914" | 5 · — (details 4) |
 | 26 | Look alike · Same phone (Money · the customer) | Ggaba Stores 0772 418 330 · 6 orders 1,615,000 / Gaba Stores 1 order 0; tick the one kept | slide **Merge into Ggaba Stores** (grey until one is ticked) | the owner's log | 4 · — |
-| 27 | Old books · since 1 Oct · 290,000 | the figure and since when; before they trade (0148), **Another amount** (the keypad: "150,000 · since 1 Oct · owes 0 → 150,000") · **Another day** (the day strip): Nansana Hardware 180,000 (Added3) | slide **Opening balance · 290,000** (or the amount typed) | the owner's log | 4 · — |
+| 27 | Old books · since 1 Oct · 290,000 | the figure and since when; before they trade (0148), **Another amount** (typed: "150,000 · since 1 Oct · owes 0 → 150,000") · **Another day** (the day strip): Nansana Hardware 180,000 (Added3) | slide **Opening balance · 290,000** (or the amount typed) | the owner's log | 4 · — |
 | 28 | Promise (Money · a debtor) | How much (All 2,310,000 · Oldest bill 1,450,000 · Part); Which day (Sat 17 … Fri 23, Pick a day later); Their promises (1 kept · 2 broken); If kept · Mon 19 | **Promised · 2,310,000 · Mon 19** (Undo 10) | Grace sees Promised · Mon 19 | 4 · — |
 | 29 | Goals and limits (Team) | the shop's goal split by person (adds up to 105M); each person −/+ ; Next month · Goals · 105M; stage limits (2 h · 1 d · 2 h · 4 h, 1 over); credit hold line 21 d (Lubowa 25 d · Kyaligonza 38 d past it) | **Goals · 105M** (one tap saves all; Undo 10) | each salesperson: "Your goal for November" (quiet) | 4 · — |
 | 30 | Chase (Today's watch, Money) | Kyaligonza & Sons 2,310,000 · oldest 9 Sep · 38 d · Held | **Nudge Grace** (on the row and the card) | Grace sees "Ruth nudged you" | 2 · — |
@@ -202,7 +202,7 @@ Each rule lives once in `src/core/manager/` (the file named). A board figure tha
 
 | Rule | Where | Source |
 |---|---|---|
-| **Never under cost.** A price under the line's cost is refused, except a line given away (D-10). The keypad's Use waits under cost and says "under 38,000" | `price.ts` | 0171; decision-rights §1 |
+| **Never under cost.** A price under the line's cost is refused, except a line given away (D-10). Its Use waits under cost and says "under 38,000" | `price.ts` | 0171; decision-rights §1 |
 | **The shop's price** is cost × (1 + the item's markup), else the shop's default markup; "Same gain" is the old gain a piece on the new cost | `price.ts` | `manager.html` price page; DecidePrice D-3 |
 | **Would owe** = what the customer owes now + this order's total. The credit gauge marks the limit; the hatch is this order | `credit.ts` | MoneyCredit |
 | **Held for credit**: over the limit, owing past the hold days (21, `presets.creditHold`), or no limit set | `credit.ts` | 0119/0174 `ow_gate_reason`; 0167 |
@@ -244,7 +244,7 @@ Each names the default built until Kevin answers. **Kevin, 24 Dec 2026: the defa
 | Rule | Where | Test |
 |---|---|---|
 | **"No markup on this item" offers the way to the cause**: a second button, "Markups", to Money · Markups (C4-1, the small part). Whether the typed price should become the item's markup is open for Kevin. | `decide/kinds/price.tsx` | `lineup-names` |
-| **The price keypad keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
+| **The price being typed keeps the cost in sight**: "Price, a kg · cost 9,400" (C4-2). | `decide/kinds/pricecard.tsx` | `lineup-names` |
 | **Two people with one first name are named in full** in a list of people (H1-1). | `core/names.ts` `nameAmong`; `team/Goals.tsx` | `lineup-names` |
 | **"UGX" comes before a big figure** (X-5), as in the Agent app: Today, Team, Goals, Money, Debtor, Customer; and the Buyer's Today and opening screen. | the eight files | `lineup-rewalk-e2e` |
 | **A delivered order's own screen says what happens next**: "bills itself in 23 h 10 m" on the Lines head, the clock To bill shows (Ma-2). | `orders/Order.tsx` | `lineup-names` |

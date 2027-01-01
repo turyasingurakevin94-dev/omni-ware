@@ -1,6 +1,6 @@
 /*
  * Take payment (Owed p3). It opens on the oldest bill and the way they last paid, so the shortest is one slide. A
- * bill is a tap (one tick; the last row is all of them), another amount is the pencil and the keys, and goes on the
+ * bill is a tap (one tick; the last row is all of them), another amount is the pencil, typed with the phone's own keyboard, and goes on the
  * oldest bill first. Mobile needs the transaction ID, used once (a bank slip may have none); money over is
  * a Deposit or Change given, as on the +. The slide books it with one key: refused,
  * everything stays and it says Try again; no signal, it is kept on this phone and sent once.
@@ -18,10 +18,10 @@ import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { type SlideProps } from '../../../ui/Slide.tsx';
 import { MoneySlide } from '../parts/moneySlide.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Told } from '../parts/glyph.tsx';
-import { Keys } from '../parts/plus.tsx';
 import { Say } from '../parts/say.tsx';
 import { backTo, nav } from '../shell/nav.ts';
 import { books, now, slideNow } from '../shell/store.ts';
@@ -98,10 +98,7 @@ export function Take(p: { params: Record<string, unknown> }): JSX.Element {
           {w.bills.length > 1 && <Choice name={`All ${w.bills.length}`} hold={hold} left={w.owes} on={all} onTap={change(() => setPick(ALL))} />}
         </div>
       ) : (
-        <>
-          <div class="ow-a-owed-field on"><span><small>Amount</small><b class="mono big" aria-live="polite">{fig(amount)}<i class="ax-caret" /></b></span></div>
-          <div class="ow-a-owed-keys"><Keys paper value={typed} onChange={change(setTyped)} /></div>
-        </>
+        <div class="ow-a-owed-field on ow-typeon"><span><small>Amount</small><b class="mono big" aria-live="polite">{fig(amount)}<i aria-hidden="true" class="ow-type-caret" /></b></span><TypeOver label="Amount" value={typed} auto disabled={busy} onChange={change(setTyped)} /></div>
       )}
       {typed == null ? (
         <div class="ow-a-owed-card ow-a-owed-after">

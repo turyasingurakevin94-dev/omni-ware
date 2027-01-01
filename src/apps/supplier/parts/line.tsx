@@ -3,13 +3,14 @@
  *
  *   <Switch on="Yes" words={['Yes', 'Out']} onPick={…} />            one tap: the answer | Out · wide · compact (a long list) · state
  *   <Line item={l.item} fig="60 × 38,000" word="Yes" onOpen={…} onPick={…} />
- *   <Editor item word fields={[qtyField, priceField]} focus="price" onFocus onPick />   the figures typed by the pad in the foot
+ *   <Editor item word fields={[qtyField, priceField]} focus="price" onFocus onPick />   the figures, typed in their boxes (onType)
  *
  * The lit half says the answer itself: Yes, Same and Have it green, New price navy, Short amber, Out red-soft.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import type { Word } from '../../../core/supplier/rules.ts';
 import type { Item } from '../../../core/supplier/types.ts';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { itemIcon, Mark, Tile, type MarkName } from './glyph.tsx';
 import './line.css';
@@ -77,7 +78,7 @@ export function Line(p: LineProps): JSX.Element {
   );
 }
 
-/** A box the pad types into: How many, Price, From. */
+/** A box typed into: How many, Price, From. */
 export interface Field {
   key: string;
   label: string;
@@ -100,6 +101,10 @@ export interface EditorProps {
   /** The box with the navy ring. '': none (sending, or just opened). */
   focus: string;
   onFocus: (key: string) => void;
+  /** The boxes are typed in, with the phone's own keyboard: the digits, '' rubbed out. None: a tap only opens the line. */
+  onType?: (key: string, digits: string) => void;
+  /** The keyboard comes up by itself for the box with the ring. */
+  auto?: boolean;
   onPick?: (out: boolean) => void;
 }
 export function Editor(p: EditorProps): JSX.Element {
@@ -111,7 +116,9 @@ export function Editor(p: EditorProps): JSX.Element {
       {!out && <div class="boxes">{p.fields.map((f) => {
         const on = f.key === p.focus;
         const inside = <><span class="l">{f.label}{f.was && <s class="mono">{f.was}</s>}{!on && !f.fixed && p.focus && <Mark name="edit" size={15} stroke={2.4} />}</span><span class="v"><b class="mono">{f.value}</b>{on && <i aria-hidden="true" />}{f.unit && <small>{f.unit}</small>}</span></>;
-        return f.fixed ? <div key={f.key} class="box fixed">{inside}</div> : <button type="button" key={f.key} class={cx('box', on && 'on', f.key === 'price' && 'price')} aria-pressed={on} aria-label={`${f.label} ${f.value || 'nothing typed'}`} onClick={() => p.onFocus(f.key)}>{inside}</button>;
+        const c = cx('box', on && 'on', f.key === 'price' && 'price'), said = `${f.label} ${f.value || 'nothing typed'}`, type = p.onType;
+        if (type && !f.fixed) return <div key={f.key} class={cx(c, 'ow-typeon')}>{inside}<TypeOver replace label={said} value={f.value.replace(/\D/g, '')} auto={p.auto && on} onFocus={() => p.onFocus(f.key)} onChange={(d) => type(f.key, d)} /></div>;
+        return f.fixed ? <div key={f.key} class="box fixed">{inside}</div> : <button type="button" key={f.key} class={c} aria-pressed={on} aria-label={said} onClick={() => p.onFocus(f.key)}>{inside}</button>;
       })}</div>}
     </section>
   );

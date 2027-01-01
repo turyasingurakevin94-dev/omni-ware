@@ -2,7 +2,7 @@
  * A second tap of one double tap never lands on what came up under the finger. Warren's "Give cash" took its row
  * away and the next row's "Send" moved into the same place: a double tap gave the cash and sent a customer's bill
  * (LINEUP Ac-10). One guard for every app: a tap within 350 ms of the last, in the same place, on a different
- * control, is the same tap. The same control tapped quickly (a stepper, a keypad) is left alone, and so are two that do
+ * control, is the same tap. The same control tapped quickly (a stepper) is left alone, and so are two that do
  * the same thing and say so with one `data-more` (a card's + that becomes its stepper's +: two quick taps are 2).
  */
 const MS = 350, NEAR = 24;

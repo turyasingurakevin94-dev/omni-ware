@@ -37,9 +37,28 @@ jobs:
       - name: Build www from the built store.html
         run: npm run build
       - run: npx cap sync android
+      - name: Use the shared signing key, if there is one
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            # Named explicitly (app/build.gradle reads OW_KEYSTORE): Gradle does
+            # not reliably look in ~/.android on the runner.
+            KS="$RUNNER_TEMP/store.keystore"
+            echo "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$KS"
+            echo "OW_KEYSTORE=$KS" >> "$GITHUB_ENV"
+            # The fingerprint is public, and says which key this is.
+            keytool -list -v -keystore "$KS" -storepass android -alias androiddebugkey | grep 'SHA256:'
+            echo "Signing with the shared key: updates install over the top."
+          else
+            echo "::notice::No ANDROID_DEBUG_KEYSTORE_B64 secret -- this APK has a one-off signature; phones must uninstall the old app first."
+          fi
       - name: Build debug APK
         working-directory: apps/store/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Say which key signed it
+        run: |
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | grep 'SHA-256'
       - uses: actions/upload-artifact@v4
         with:
           name: omniware-store-debug-apk

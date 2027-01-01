@@ -6,7 +6,7 @@ import { hears, priceGo, quickDown, quickUp, waitingPrice } from '../../../core/
 import type { Say } from '../../../core/supplier/types.ts';
 import { cx } from '../../../ui/util.tsx';
 import { Pill } from '../parts/bits.tsx';
-import { Foot, Pad } from '../parts/foot.tsx';
+import { Foot, Quick } from '../parts/foot.tsx';
 import { Editor } from '../parts/line.tsx';
 import { NotSent } from '../parts/say.tsx';
 import { nav, type Params } from '../shell/nav.ts';
@@ -14,10 +14,10 @@ import { day } from '../shell/store.ts';
 import { Gone, SheetHead } from './bits.tsx';
 import { MANY, manyTotal, unitsOf } from './rules.ts';
 import { asIs, lastSaid, send } from './said.ts';
-import { numParam, useTyping } from './typing.ts';
+import { numParam } from './typing.ts';
 
 export function PriceSheet(p: { params: Params }): JSX.Element {
-  const d = day.value, id = Number(p.params.priceId), row = d ? d.prices.find((x) => x.priceId === id) : undefined, t = useTyping(false);
+  const d = day.value, id = Number(p.params.priceId), row = d ? d.prices.find((x) => x.priceId === id) : undefined;
   const was = lastSaid('price', (x) => x.priceId === id), sent = d && row ? waitingPrice(d, row) : null;
   // It opens where they left it: what did not go, else what waits with Sourcing, else the price that stands.
   const before = was && was.state === 'refused' ? was.say : sent;
@@ -28,8 +28,8 @@ export function PriceSheet(p: { params: Params }): JSX.Element {
   if (!d || !row) return <Gone />;
   const s: Say = from == null ? { kind: 'price', priceId: id, price: price || 0 } : { kind: 'price', priceId: id, price: price || 0, from };
   const go = priceGo(row, price, from, sent), no = asIs(was, s), unit = unitsOf(row.item.unit), many = row.from ? row.from.qty : MANY;
-  const at = (f: string) => { t.fresh(); setFocus(f === 'from' ? 'from' : 'price'); };
-  const quick = (from == null ? quickUp(row.price) : quickDown(row.price)).map((q) => ({ word: q.word, on: price === q.value, pick: () => { t.fresh(); setPrice(q.value); } }));
+  const at = (f: string) => setFocus(f === 'from' ? 'from' : 'price');
+  const quick = (from == null ? quickUp(row.price) : quickDown(row.price)).map((q) => ({ word: q.word, on: price === q.value, pick: () => setPrice(q.value) }));
   const v = price ? money(price) : '';
   return (
     <main>
@@ -37,14 +37,13 @@ export function PriceSheet(p: { params: Params }): JSX.Element {
         {no && <NotSent said={no} />}
         <SheetHead title="New price" />
         <div class={cx(from != null && v.length > 9 && 'ow-u-prices-long')}>
-          <Editor plain item={row.item} word="New price" focus={focus} onFocus={at}
+          <Editor plain item={row.item} word="New price" focus={focus} onFocus={at} auto onType={(k, d) => (k === 'from' ? setFrom(Number(d) || 0) : setPrice(Number(d) || null))}
             fields={[...(from == null ? [] : [{ key: 'from', label: 'From', value: from ? String(from) : '', unit }]), { key: 'price', label: 'Price', value: v, was: price !== row.price ? money(row.price) : undefined }]} />
         </div>
         {from == null && <div><Pill line icon="chart" onClick={() => { setFrom(many); setPrice(row.price); at('price'); }}>From {many} · cheaper</Pill></div>}
       </div>
       <Foot dock go={go} who={hears(d, s)} said={no} total={from == null || no ? null : manyTotal(from, price)} label={`Total for ${from} ${unit}`} onSend={() => { send(s, go.words, was); nav.back(); }}>
-        {focus === 'price' && <Pad quick={quick} onKey={(k) => setPrice(t.press(price, k))} />}
-        {focus === 'from' && <Pad onKey={(k) => setFrom(t.press(from, k) || 0)} />}
+        {focus === 'price' && <Quick items={quick} />}
       </Foot>
     </main>
   );

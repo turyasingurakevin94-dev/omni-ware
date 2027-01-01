@@ -30,19 +30,13 @@
 .sh-level-v { display: flex; align-items: center; gap: 6px; min-height: 32px; }
 .sh-level-v > .mono { font-size: 32px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
 .sh-level-v > .dash { width: 14px; height: 3px; border-radius: 2px; background: #5F6980; margin: 0 4px; }
-.sh-level-v > .caret { width: 2px; height: 30px; background: #C93A30; border-radius: 2px; margin-left: 2px; }
+.sh-level-v > .ow-type-caret { height: 30px; background: #C93A30; border-radius: 2px; margin-left: 2px; }
 .sh-level-v > span:last-child { font-size: 13px; font-weight: 700; color: #5F6980; margin-left: 2px; }
 .sh-level-s { font-size: 11px; font-weight: 600; color: #6B7480; }
 .sh-seen { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 14px; background: #F1EEE8; font-size: 12px; font-weight: 600; color: #5F6980; flex: none; }
 .sh-seen b { font-weight: 600; color: #1C2233; }
 .sh-seen-a { display: flex; color: #9AA1AE; }
 .sh-seen.none { color: #5F6980; }
-.sh-pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: none; }
-.sh-pad.off { opacity: .45; }
-.sh-pad > button { height: 50px; border: none; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(22,32,60,.05), inset 0 0 0 1px #E6E3DD; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 600; color: #1C2233; display: flex; align-items: center; justify-content: center; }
-.sh-pad > button.soft { background: #F1EEE8; box-shadow: none; font-size: 18px; }
-.sh-pad > button.hit, .sh-pad > button:active { background: #F1EEE8; box-shadow: inset 0 0 0 1.5px #1C2233; transform: scale(.97); }
-.sh-pad > button:disabled { color: #1C2233; }
 .sh-vs { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; gap: 6px; flex: none; }
 .sh-vs > span:first-child, .sh-vs > span:last-child { height: 60px; box-sizing: border-box; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .sh-vs > span:first-child { background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6E3DD; }

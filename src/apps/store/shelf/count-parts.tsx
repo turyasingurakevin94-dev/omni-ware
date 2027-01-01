@@ -1,20 +1,20 @@
 /*
  * The pieces of a blind count (SH10–SH19, SH25): the strip that says it is blind and goes to Ruth only, a card
- * per unit you can see (closed cartons · loose, open carton), what Ruth gets, and the keypad.
+ * per unit you can see (closed cartons · loose, open carton), and what Ruth gets. Each card
+ * is typed with the phone's own keyboard.
  *
  *   <BlindRow ruth={ruth} />
- *   <Levels levels={L} values={v} active={i} onPick={setI} item={it} />
+ *   <Levels levels={L} values={v} active={i} onPick={setI} onType={put} off={sending} it={it} />
  *   <Seen levels={L} values={v} unit="ctn" />            "You see 17 ctn + 0 kg › Ruth gets 17 ctn"
- *   <Pad onKey={k} off={sending} />                       1–9, +1, 0, delete; a key pressed shows its ring a moment (SH19)
  */
 import { managerName } from '../shell/who.ts';
 import { unitsOf, firstWord } from '../../../core/names.ts';
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import { inLineUnit, type Level } from '../../../core/store/counts.ts';
 import type { ShelfItem, YardPerson } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Glyph } from './glyphs.tsx';
 import { unitWord } from './parts.tsx';
@@ -39,7 +39,7 @@ function levelWords(it: ShelfItem, L: Level[], i: number): [string, string] {
   return it.loose ? [`Loose, open ${unitWord(L[0].unit)}`, 'weigh or guess'] : [`Loose ${unitWord(l.unit, 2)}`, 'count them'];
 }
 
-export function Levels(p: { it: ShelfItem; levels: Level[]; values: (number | null)[]; active: number; onPick: (i: number) => void; caret: boolean }): JSX.Element {
+export function Levels(p: { it: ShelfItem; levels: Level[]; values: (number | null)[]; active: number; onPick: (i: number) => void; onType: (i: number, v: number | null) => void; off: boolean }): JSX.Element {
   return (
     <div class={cx('sh-levels', p.levels.length === 1 && 'one')}>
       {p.levels.map((l, i) => {
@@ -47,11 +47,12 @@ export function Levels(p: { it: ShelfItem; levels: Level[]; values: (number | nu
         // Once a count has begun, a level not touched counts as none (0), not unknown.
         const v = p.values[i] ?? (p.values.some((x) => x != null) ? 0 : null);
         return (
-          <button key={i} type="button" aria-pressed={on} class={cx('sh-level', on && 'on')} onClick={() => p.onPick(i)} aria-label={`${t}: ${v == null ? 'not counted' : `${v} ${unitsOf(v, l.unit)}`}`}>
+          <div key={i} class={cx('sh-level ow-typeon', on && 'on')}>
             <span class="sh-level-h"><span aria-hidden="true" class="sh-level-i"><Glyph g="carton" size={20} stroke={1.8} /></span><span>{t}</span></span>
-            <span class="sh-level-v">{v == null ? <span class="dash" /> : <span class="mono">{v}</span>}{on && p.caret && <span aria-hidden="true" class="caret" />}<span>{l.unit}</span></span>
+            <span class="sh-level-v">{v == null ? <span class="dash" /> : <span class="mono">{v}</span>}<i aria-hidden="true" class="ow-type-caret" /><span>{l.unit}</span></span>
             <span class="sh-level-s">{s}</span>
-          </button>
+            <TypeOver label={`${t}: ${v == null ? 'not counted' : `${v} ${unitsOf(v, l.unit)}`}`} value={p.values[i] == null ? '' : String(p.values[i])} max={5} disabled={p.off} onFocus={() => p.onPick(i)} onChange={(d) => p.onType(i, d ? Number(d) : null)} />
+          </div>
         );
       })}
     </div>
@@ -68,30 +69,4 @@ export function Seen(p: { levels: Level[]; values: (number | null)[]; unit: stri
       <span>{`${managerName()} gets`}</span><b class="mono">{`${inLineUnit(p.levels, p.values)} ${unitsOf(inLineUnit(p.levels, p.values), p.unit)}`}</b>
     </div>
   );
-}
-
-export type Key = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '+1' | 'del';
-
-export function Pad(p: { onKey: (k: Key) => void; off: boolean; plusLabel: string }): JSX.Element {
-  const [hit, setHit] = useState<string | null>(null);
-  const press = (k: Key) => { if (p.off) return; setHit(k); window.setTimeout(() => setHit((h) => (h === k ? null : h)), 700); p.onKey(k); };
-  const keys: Key[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '+1', '0', 'del'];
-  return (
-    <div class={cx('sh-pad', p.off && 'off')}>
-      {keys.map((k) => (
-        <button key={k} type="button" disabled={p.off} aria-pressed={hit === k ? true : undefined} class={cx(k === '+1' || k === 'del' ? 'soft' : '', hit === k && 'hit')}
-          aria-label={k === 'del' ? 'Delete' : k === '+1' ? p.plusLabel : undefined} onClick={() => press(k)}>
-          {k === 'del' ? <Icon name="backspace" size={22} stroke={1.9} /> : k}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** A key on the values: digits type into the active level, +1 adds one, delete takes the last digit. */
-export function typed(v: number | null, k: Key): number | null {
-  if (k === '+1') return (v || 0) + 1;
-  if (k === 'del') { const s = String(v ?? '').slice(0, -1); return s ? Number(s) : null; }
-  const s = `${v ?? ''}${k}`.replace(/^0+(?=\d)/, '');
-  return s.length > 5 ? v : Number(s);
 }

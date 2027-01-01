@@ -1,7 +1,7 @@
 /*
  * The price kinds' shared evidence (DecidePrice p1–p4, D-33): the line card, the price scale
  * (cost · the asker · the shop's on one track, "never under cost" hatched), the scale card with
- * its three figures, the "Price set · another price" rung, and the keypad sheet it opens
+ * its three figures, the "Price set · another price" rung, and the sheet it opens to type in
  * (S03 parts in a LightSheet; Use waits under cost). Used by price.tsx, counter.tsx, markup.tsx.
  */
 import { units } from '../../../../core/manager/decide-stock.ts';
@@ -14,7 +14,7 @@ import type { MLine, MOrder, Tint, UGX } from '../../../../core/manager/types.ts
 import { TINTS } from '../../../../core/names.ts';
 import { Button } from '../../../../ui/Button.tsx';
 import { Icon } from '../../../../ui/icons.tsx';
-import { Keypad, Outcome, PriceField } from '../../../../ui/Keypad.tsx';
+import { Outcome, PriceField } from '../../../../ui/Price.tsx';
 import { PRICE_COMING } from '../../../../ui/Money.tsx';
 import { sheet, LightSheet } from '../../../../ui/sheet.tsx';
 import './pricecard.css';
@@ -92,7 +92,7 @@ export function ScaleCard(p: { title?: string; unit?: string; children: JSX.Elem
   );
 }
 
-/** "Price set · another price · 38,000 or more": opens the keypad. */
+/** "Price set · another price · 38,000 or more": opens the price to type. */
 export function Rung(p: { floor: UGX | null; on: () => void; label?: string; sub?: string }): JSX.Element {
   const sub = p.sub || (p.floor != null ? `another price · ${money(p.floor)} or more` : 'another price');
   return (
@@ -103,10 +103,10 @@ export function Rung(p: { floor: UGX | null; on: () => void; label?: string; sub
   );
 }
 
-interface PadProps {
+interface TypedProps {
   o: MOrder;
   l: MLine;
-  /** What the keypad types: a price (waits under `floor`), or the cost (D-2 with none known). */
+  /** What is typed: a price (waits under `floor`), or the cost (D-2 with none known). */
   what: 'price' | 'cost';
   floor: UGX | null;
   /** The shop's price, for the difference chip (price only). */
@@ -116,7 +116,7 @@ interface PadProps {
   onUse: (v: UGX) => void;
 }
 
-function Pad(p: PadProps): JSX.Element {
+function TypedPrice(p: TypedProps): JSX.Element {
   const [d, setD] = useState('');
   const v = d ? Number(d) : null;
   const under = p.what === 'price' && v != null && underCost(v, p.floor);
@@ -129,15 +129,14 @@ function Pad(p: PadProps): JSX.Element {
         {v == null ? 'Use' : under ? `Use · under ${money(p.floor)}` : `Use ${money(v)}`}
       </Button>}>
       <div class={under ? 'mg-pc-under' : ''}>
-        <PriceField label={word} value={v == null ? '—' : v} diff={diff} />
+        <PriceField label={word} value={v == null ? '—' : v} diff={diff} type={{ value: d, onChange: setD, max: 8, auto: true }} />
       </div>
       {p.what === 'price' && v != null && <Outcome words={`${p.l.qty} ${unitsOf(p.l.qty, p.l.unit)} come to`} was={p.was ?? undefined} now={Math.round(v * p.l.qty)} />}
-      <Keypad value={d} onChange={setD} max={8} />
     </LightSheet>
   );
 }
 
-/** Open the keypad sheet over the Decide sheet. */
-export function openPad(p: PadProps): void {
-  sheet.open(() => <Pad {...p} />, { label: `${p.what === 'cost' ? 'Cost' : 'Price'} · ${p.l.name}` });
+/** Open the price typed over the Decide sheet. */
+export function openTyped(p: TypedProps): void {
+  sheet.open(() => <TypedPrice {...p} />, { label: `${p.what === 'cost' ? 'Cost' : 'Price'} · ${p.l.name}` });
 }

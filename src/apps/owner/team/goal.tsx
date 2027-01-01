@@ -1,6 +1,6 @@
 /*
  * The shop's goal for a month (Team 5; the Agent's own Goal): the figure on its dial, three usual ones, what it takes a day,
- * and how this month's was shared. The figure is typed on a keypad, or the knob dragged. It goes at once: the button is the
+ * and how this month's was shared. The figure is typed (a tap on it), or the knob dragged. It goes at once: the button is the
  * question.
  */
 import type { JSX } from 'preact';
@@ -13,7 +13,7 @@ import type { OwnerBooks, Say } from '../../../core/owner/types.ts';
 import { holdersOf, tells } from '../../../core/owner/words.ts';
 import { dayOf, monthName, monthOf } from '../../../core/time.ts';
 import type { UGX } from '../../../core/types.ts';
-import { Keypad } from '../../../ui/Keypad.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { Card, Wide } from '../parts/bits.tsx';
 import { Face, Mark } from '../parts/glyph.tsx';
 import { SheetTop } from '../parts/hero.tsx';
@@ -26,7 +26,7 @@ import { dialTop, goalMonth, goalPicks, mil } from './rules.ts';
 const S = 252, R = S / 2 - 24, C = S / 2, FROM = 150, SPAN = 240, H = Math.round(C + R * 0.5 + 14);
 interface Dot { word: string; value: UGX; tone: string }
 /** What this month set and made stands outside the ring; the goal being set is the arc and its knob. */
-function Dial(p: { goal: UGX; top: UGX; dots: Dot[]; month: string; typing: boolean; onType: () => void; onDrag: (v: UGX) => void }): JSX.Element {
+function Dial(p: { goal: UGX; top: UGX; dots: Dot[]; month: string; onType: (v: UGX) => void; onDrag: (v: UGX) => void }): JSX.Element {
   const { top } = p, svg = useRef<SVGSVGElement>(null), held = useRef(false), step = top / 150, clamp = (v: number) => Math.max(0, Math.min(top, v));
   const pt = (v: number, r: number) => { const a = ((FROM + (SPAN * clamp(v)) / top) * Math.PI) / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; };
   const arc = (v: number, tone: string) => { const [x1, y1] = pt(0, R), [x2, y2] = pt(v, R); return <path d={`M${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 ${(v / top) * SPAN > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`} stroke={tone} stroke-width="18" stroke-linecap="round" />; };
@@ -53,7 +53,7 @@ function Dial(p: { goal: UGX; top: UGX; dots: Dot[]; month: string; typing: bool
         </g>
       </svg>
       {labels.map((d) => <span key={d.word} class={d.right ? 'dot' : 'dot l'} style={{ top: `${Math.round(d.top)}px`, [d.right ? 'left' : 'right']: `${Math.min(S - 22, Math.round((d.right ? d.x : S - d.x) + 11))}px` }}>{d.word}<b class="mono" style={{ color: d.tone }}>{mil(d.value)}</b></span>)}
-      <div class="fig"><button type="button" class="mono" aria-expanded={p.typing} aria-label={`${money(p.goal)}. Type it`} onClick={p.onType}>{money(p.goal)}</button><small>{p.month}</small></div>
+      <div class="fig"><span class="n mono ow-typeon">{money(p.goal)}<i aria-hidden="true" class="ow-type-caret" /><TypeOver label={`Goal for ${p.month}: type it`} value={p.goal ? String(p.goal) : ''} onChange={(d) => p.onType(Number(digitsOf(d)))} max={10} replace /></span><small>{p.month}</small></div>
     </div>
   );
 }
@@ -81,7 +81,7 @@ function GoalPage(p: { b: OwnerBooks; params: Params }): JSX.Element {
   // The month stays the one the page opened on: setting it must not turn the page to the next.
   const [month] = useState(() => (p.params.month ? `${String(p.params.month).slice(0, 7)}-01` : goalMonth(b, now.value)));
   const next = monthOf(month) !== today, last = next ? goalOf(b) : null, [had] = useState(() => goalOf(b, monthOf(month))), [own] = useState(() => b.numbers.goals[monthOf(month)] || null), picks = goalPicks(last || had);
-  const [v, setV] = useState<UGX>(had || (last ? picks[1].value : 0)), [typing, setTyping] = useState(!had && !last), [top, setTop] = useState(() => dialTop(last, picks[2].value, had, b.sales.sold));
+  const [v, setV] = useState<UGX>(had || (last ? picks[1].value : 0)), [top, setTop] = useState(() => dialTop(last, picks[2].value, had, b.sales.sold));
   const [tapped, setTapped] = useState(false), name = monthName(month), old = monthName(today + '-01'), s: Say = { do: 'setGoal', month, amount: v }, scope = scopeOf(s), x = saidOn(scope), went = wentOn(scope);
   useClaim(x && x.state === 'refused' ? scope : null);
   useEffect(() => { if (tapped && (went || (x && x.state === 'kept'))) nav.back(); }, [tapped, !!went, x?.state]);
@@ -90,15 +90,13 @@ function GoalPage(p: { b: OwnerBooks; params: Params }): JSX.Element {
   return (
     <main class="ow-u-team-goal">
       <SheetTop title={`Goal for ${name}`}>
-        <Dial goal={v} top={top} month={name} typing={typing} onType={() => setTyping(!typing)} onDrag={(n) => { setTyping(false); setV(n); }}
+        <Dial goal={v} top={top} month={name} onType={set} onDrag={setV}
           dots={[...(last ? [{ word: `${short} goal`, value: last, tone: 'var(--amber-on-navy)' }] : []), { word: `${short} so far`, value: b.sales.sold, tone: 'var(--mint)' }]} />
-        <div class="picks" role="radiogroup" aria-label="Goal">{picks.map((x_) => <button type="button" key={x_.value} role="radio" aria-checked={x_.value === v} onClick={() => { setTyping(false); set(x_.value); }}><small>{x_.word}</small><b class="mono">{mil(x_.value)}</b></button>)}</div>
+        <div class="picks" role="radiogroup" aria-label="Goal">{picks.map((x_) => <button type="button" key={x_.value} role="radio" aria-checked={x_.value === v} onClick={() => set(x_.value)}><small>{x_.word}</small><b class="mono">{mil(x_.value)}</b></button>)}</div>
       </SheetTop>
       <div class="body">
-        {typing ? <Keypad value={v ? String(v) : ''} onChange={(d) => set(Number(digitsOf(d)))} /> : <>
-          <Card class="takes"><div><b>What it takes a day</b>{t.more !== 0 && <span class={t.more > 0 ? 'up' : undefined}><b class="mono">{money(Math.abs(t.more))}</b>{t.more > 0 ? 'more' : 'less'}</span>}</div><TakesRow word={name} n={t.need} most={most} tone="var(--navy)" /><TakesRow word={`${short} so far`} n={t.soFar} most={most} tone="var(--good)" /></Card>
-          {last && <Shared b={b} month={old} goal={last} />}
-        </>}
+        <Card class="takes"><div><b>What it takes a day</b>{t.more !== 0 && <span class={t.more > 0 ? 'up' : undefined}><b class="mono">{money(Math.abs(t.more))}</b>{t.more > 0 ? 'more' : 'less'}</span>}</div><TakesRow word={name} n={t.need} most={most} tone="var(--navy)" /><TakesRow word={`${short} so far`} n={t.soFar} most={most} tone="var(--good)" /></Card>
+        {last && <Shared b={b} month={old} goal={last} />}
       </div>
       <footer>
         {x && x.state === 'refused' && <SaidBar said={x} />}

@@ -17,7 +17,7 @@ import { Search } from '../../../ui/Search.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark, Tile, Told } from '../parts/glyph.tsx';
 import { AgeRing, AgeWord } from '../parts/owe.tsx';
-import { AccountPicker, DockTotal, Keys } from '../parts/plus.tsx';
+import { AccountPicker, DockTotal } from '../parts/plus.tsx';
 import type { Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
 import { takerOf } from './rules.ts';
@@ -88,14 +88,13 @@ function View(p: { b: AccountsBooks; params: Params }): JSX.Element {
         : <div class="ow-a-plus-head"><button type="button" aria-label="Back to who owes" class="ow-a-plus-round" onClick={() => setFind(null)}><Mark name="back" size={20} /></button><Search placeholder="Name or phone" label="Find a customer" value={find} onInput={setFind} autoFocus class="ow-a-plus-find" /></div>}
       dock={(
         <>
-          <DockTotal name={w ? w.c.name : 'Customer'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined}
+          <DockTotal name={w ? w.c.name : 'Customer'} value={amount ? fig(amount, false, true) : 0} tone={amount ? 'mint' : undefined} type={w && !bill ? { label: 'Amount', value: typed, auto: true, onChange: (v) => { setTyped(v); setHow(null); } } : undefined}
             sub={w && plan ? w.owes > 0 ? !amount ? <span class="mono ow-a-plus-flow">Owes {money(plan.before)}</span> : <Flow was={money(plan.before)} now={money(plan.after)} /> : 'Deposit' : undefined} />
           {over.ask && <Seg navy label="What is over" value={how} onChange={setHow} items={[{ id: 'deposit' as const, word: 'Deposit' }, { id: 'change' as const, word: 'Change given' }]} />}
           <AccountPicker value={account} onChange={setWay} was={split} after={amount ? (a) => split[a] + lands : undefined} />
           {w && account === 'momo' && (
             <label class={cx('ow-a-plus-id', used && 'bad')}><span>Transaction ID</span><input class="mono" inputMode="numeric" autoComplete="off" maxLength={40} value={ref} onInput={(e) => setRef((e.target as HTMLInputElement).value)} /></label>
           )}
-          {w && !bill && <Keys value={typed} onChange={(v) => { setTyped(v); setHow(null); }} />}
           {w && taker && <Told who={taker} words="Paid" navy />}
           <Commit send={send} lock={lock} label={`Take ${money(lands)}`} go={go} />
         </>
