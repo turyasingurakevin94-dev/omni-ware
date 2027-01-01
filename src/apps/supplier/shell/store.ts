@@ -67,6 +67,9 @@ function loadDemo(): Promise<SupplierSource> {
   });
 }
 
+/** A photo of an item they offer: kept by the shop, its link back. */
+export const sendPhoto = (b: Blob): Promise<string> => src().photo(b);
+
 /* ---- the day ---- */
 function took(d: SupplierDay): void {
   read.value = d;

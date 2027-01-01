@@ -35,6 +35,7 @@ database function each (service role only), so the rules live once, in 0199, and
 | `who` | `{code}` | `supplier_open_who` → `{name, phoneMasked, shop, by, buyer?}` for the Open screen; does not spend the code |
 | `verify`, `ask_pin` | as today. `ask_pin` also tells Moses | — |
 | `day` | `{}` | `supplier_day` → everything the three tabs draw (§3) |
+| `photo` | `{image}`: a JPEG as base64, 1280 px at most | `product-images/<shop>/offer-<id>.jpg` → `{url}`, which the offer carries. An offer's link to anywhere else is dropped, here and in 0220 |
 | `say` | `{key, kind, …}` (§4) | `supplier_say` → `{ok, day}`: the day as it stands after it |
 | `subscribe` / `unsubscribe` | web: `{platform: 'web', endpoint, p256dh, auth}`; phone app: `{platform: 'android', pushToken, appBuild?}`. Not `token`: every request's `token` is the session's. `signout` takes the phone's pushes away | rows of `supplier_push_subscriptions` |
 
@@ -69,7 +70,7 @@ type Pickup = { id: string; by: Who; steps: { yes: string; coming?: string; read
                 pays: 'cash' | 'later'
                 lines: { item: Item; asked: number; ready?: number; collected?: number; checkedIn?: number; price: number }[]
                 paid?: { amount: number; how: 'Cash' | 'Mobile' | 'Bank'; at: string }; question?: Question }
-type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; from?: number; at: string }
+type Waiting = { kind: 'price' | 'item' | 'offer' | 'question'; with: Who; item?: Item; was?: number; price?: number; from?: number; photo?: string; sizes?: number; at: string } // photo, sizes: an offer's (0220)
 type Price = { priceId: number; item: Item; price: number; day: string; out: boolean
                from?: { qty: number; price: number }; saved?: { was: number; at: string }; waiting?: { price: number } }
 type Money = { bills: Bill[]; paid: Payment[]; months: { month: string; amount: number }[]; left: Left | null
@@ -115,7 +116,7 @@ type Done = { pickupId: string; item: Item; qty: number; of: number; amount: num
 | `price` | `priceId, price, from?` | `supplier_proposals` pending | `supplier.priced` |
 | `item` | `ref, price` or `ref, out: true` | the ask's own row (`sourcing_leads.candidates[]`) | `supplier.priced` |
 | `stock` | `priceId, out` | the price row | `supplier.priced` |
-| `offer` | `name, price` | `supplier_proposals` kind `new` | `supplier.priced` |
+| `offer` | `name, price, photo?, unit, packUnit, packQty, forPack, sizeKind?, sizes?, typed {price, unit}` (0220: as `item`'s, and the lowest price as typed) | `supplier_proposals` kind `new`: `payload.quote` and `attrs` in a lead's own shapes, `typed`, `photo`. Said again while it waits, it is one offer | `supplier.priced` |
 | `ready` | `pickupId, lines[{itemId, qty}]` | `collection_trips.ready` | `supplier.ready` → the trip's rider |
 | `question` | `about: 'pickup' \| 'bill' \| 'payment' \| 'left', id, why` | `supplier_questions`; one open question per thing | `supplier.question` → who holds it (S11) |
 

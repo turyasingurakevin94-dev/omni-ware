@@ -5,7 +5,7 @@
  */
 import type { Row } from '../../supabase/client.ts';
 import type { Item, Said, SourcingBooks, SupplierApp } from '../types.ts';
-import { tiersOf, type Raw } from './rows.ts';
+import { quoteOf, sizesOf, tiersOf, type Raw } from './rows.ts';
 
 const ms = (v: unknown): number | null => { const t = Date.parse(String(v || '')); return Number.isFinite(t) ? t : null; };
 const fig = (v: unknown): number | null => { const n = Math.round(Number(v)); return v != null && v !== '' && n > 0 ? n : null; };
@@ -15,6 +15,14 @@ export function appsOf(rows: Row[] | null): SourcingBooks['apps'] {
   return Object.fromEntries(rows.map((r): [string, SupplierApp] => [String(r.supplier_id), {
     stopped: r.status === 'suspended', pushes: r.pushes === true, joinedAt: ms(r.joined_at), invitedUntil: ms(r.invited_until), pinAskedAt: ms(r.pin_requested_at),
   }]));
+}
+
+/** What an offer says beside its name (0220), in the shapes a lead keeps: `quote` is a candidate, `attrs` its variant_attrs. */
+function offerOf(pay: Row, sid: string, at: number): Said['offer'] {
+  const photo = pay.photo ? String(pay.photo) : null, sizes = sizesOf({ variant_attrs: pay.attrs });
+  const quote = pay.quote ? quoteOf({ ...pay.quote, supplierId: sid }, sizes.length) : null, typed = pay.typed ? fig(pay.typed.price) : null;
+  if (!quote) return null;
+  return { photo, sizes, quote: { ...quote, answeredAt: at }, typed: typed ? { price: typed, unit: String(pay.typed.unit || '') } : null };
 }
 
 export function saidOf(raw: Raw, items: Item[]): Said[] {
@@ -37,6 +45,7 @@ export function saidOf(raw: Raw, items: Item[]): Said[] {
       // Only what Yes would change besides the figure itself.
       steps: x.kind === 'price' || x.kind === 'add' ? lines.filter((l) => l.qty > base && l.qty !== from && at(l.qty) !== l.price) : [],
       sizes: x.kind === 'add' && !!product && product.type === 'variable' && Array.isArray(product.variants) && product.variants.length > 0,
+      ...(x.kind === 'new' ? { offer: offerOf(pay, sid, ms(x.created_at) || raw.now) } : {}),
       at: ms(x.created_at) || raw.now,
     };
   }).sort((a, b) => a.at - b.at);

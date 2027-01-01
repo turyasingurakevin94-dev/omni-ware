@@ -126,7 +126,8 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
             {!shown.length && <span class="none">No aisle like that</span>}
           </div>
         )}
-        {/* An offer's own photo is the supplier's. */}
+        {/* An offer's own photo is the supplier's: it goes on the list with the item. */}
+        {offer && a.image && <div class="ow-s-decide-field last"><span class="i"><Icon name="camera" size={18} stroke={2} /></span><span class="t"><span>Photo</span><b>Added</b></span><Thumb src={a.image} /></div>}
         {!offer && (
           <button type="button" class={cx('ow-s-decide-field', 'last', !photo && 'empty')} aria-label={photo ? 'Photo: added, change it' : 'Photo: take or pick one'}
             onClick={() => openPhoto({ item: nm || a.name, now: photo, onUse: (x) => { void keep(x); } })}>

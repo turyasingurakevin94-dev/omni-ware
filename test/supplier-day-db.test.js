@@ -76,6 +76,8 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0199_supplier_app.sql'), 'utf8'));
   // 0199 run again puts its own three functions back: 0207 writes them again, and is run again after it (it too runs twice).
   await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0207_a_suppliers_price_says_its_size.sql'), 'utf8'));
+  // 0220 changes two of them in place: run again after, and once more, when it must change nothing.
+  for (let i = 0; i < 2; i++) await root(fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '0220_an_offer_has_a_photo_and_sizes.sql'), 'utf8'));
   t.check(true, '0199 runs a second time, on a shop with books');
 
   let seen = 0, shapes = 0;
@@ -518,6 +520,27 @@ const NEVER = ['Kato', 'Mukono Roofing', 'Lubowa', '555 30', '555301', '88550', 
   got = await lead('SRC-9');
   same([got.c[0].tiers, got.c[0].unit, got.c[0].packUnit, got.c[0].packQty, got.attrs, 'variantOverrides' in got.c[0]], [[{ minQty: 4, price: 45000 }], 'Tin', 'Ctn', 4, [], false], 'an item of one kind keeps one price and its packing');
   same((await say({ kind: 'item', ref: 'SRC-9', sizes: [] })).error, 'Type the price', 'no price and no size is still refused');
+
+  /* ---- 0220: what they offer has a photo, sizes and what each price is for (Kevin, 1 Jan 2027) ---- */
+  const PIC = `https://x.supabase.co/storage/v1/object/public/product-images/${S}/offer-1a2b-3c.jpg`;
+  const offered = (name) => j(`select payload from supplier_proposals where kind = 'new' and status = 'pending' and payload ->> 'name' = '${name}'`), waits = async (name) => (await day()).waiting.find((w) => w.kind === 'offer' && w.item.name === name);
+  await say({ kind: 'offer', name: 'Garden hose', price: 1500, unit: 'Metre', packUnit: 'Roll', packQty: 30, forPack: true, typed: { price: 45000, unit: 'Roll' }, photo: PIC });
+  got = await waits('Garden hose');
+  same([got.price, got.item.unit, got.photo, 'sizes' in got], [45000, 'Roll', PIC, false], 'an offer waits with its photo and the price as they typed it');
+  got = await offered('Garden hose');
+  same([got.quote.tiers, got.quote.unit, got.quote.packUnit, got.quote.packQty, got.lines[0].price, 'attrs' in got], [[{ minQty: 30, price: 1500 }], 'Metre', 'Roll', 30, 1500, false], 'kept for one unit with its pack, as the price list keeps it');
+  // Offered again in sizes, with no photo this time: one offer, the photo it had.
+  await say({ kind: 'offer', name: 'garden  hose', price: 25000, sizeKind: 'Size', sizes: [{ size: '30 m', price: 45000, unit: 'Roll' }, { size: '15 m', price: 25000, unit: 'Roll' }, { size: '50 m' }], typed: { price: 25000, unit: 'Roll' } });
+  got = await offered('garden hose');
+  same([got.attrs, got.quote.variantOverrides.map((x) => x[0].price), got.lines.map((x) => x.label), got.photo], [[{ name: 'Size', values: ['30 m', '15 m'] }], [45000, 25000], ['15 m', '30 m'], PIC], 'said again in sizes: each has its price, one with none is dropped, the photo stays');
+  got = await waits('garden hose');
+  same([got.price, got.sizes, (await day()).waiting.filter((w) => w.kind === 'offer' && /hose/i.test(w.item.name)).length], [25000, 2, 1], 'it waits once, from its lowest price');
+  for (const bad of ['https://elsewhere.example/a.jpg', PIC.replace(S, '22222222-2222-2222-2222-222222222222'), 'javascript:alert(1)']) {
+    await say({ kind: 'offer', name: 'Trowel', price: 9000, photo: bad });
+    same('photo' in (await offered('Trowel')), false, `a photo that is not the shop's own is dropped (${bad.slice(0, 30)})`);
+  }
+  same([(await say({ kind: 'offer', name: '', price: 1 })).error, (await say({ kind: 'offer', name: 'Trowel', sizes: [] })).error], ['Item and price', 'Item and price'], 'a name and a price are still needed');
+  same(await j("select json_build_array(has_function_privilege('anon', 'ow_sup_offer(uuid,text,jsonb,numeric)', 'execute'), has_function_privilege('authenticated', 'ow_sup_offer(uuid,text,jsonb,numeric)', 'execute'))"), [false, false], 'only the database calls ow_sup_offer');
 
   db.end(); D.drop(conn, DB);
   process.exit(t.done() ? 1 : 0);

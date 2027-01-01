@@ -680,7 +680,22 @@ Deno.serve(async (req) => {
       if (error || !whole) return json({ error: "It did not load. Try again" }, 500);
       return json(withPushKey(whole));
     }
+    // A photo of an item they offer (0220): into this shop's own folder, a JPEG the page already made small.
+    // What comes back is its link, which the offer then carries.
+    if (action === "photo") {
+      const b64 = String(body.image ?? "");
+      if (!b64 || b64.length > 2_000_000) return json({ error: "The photo is too big" }, 400);
+      let bytes: Uint8Array;
+      try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch { return json({ error: "That is not a photo" }, 400); }
+      if (bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) return json({ error: "That is not a photo" }, 400);
+      const path = `${shopId}/offer-${crypto.randomUUID()}.jpg`;
+      const { error } = await admin.storage.from("product-images").upload(path, bytes, { contentType: "image/jpeg", upsert: false });
+      if (error) return json({ error: "The photo did not go. Try again" }, 500);
+      return json({ url: admin.storage.from("product-images").getPublicUrl(path).data.publicUrl });
+    }
     if (action === "say") {
+      // Only a photo this function kept: never a link to somewhere else.
+      if (body.photo && !String(body.photo).startsWith(`${SUPABASE_URL}/storage/v1/object/public/product-images/`)) delete body.photo;
       const { data: said, error } = await admin.rpc("supplier_say", { p_shop: shopId, p_supplier: supplierId, p_say: body });
       if (error || !said) return json({ error: "It did not go. Try again" }, 500);
       if (said.error) return json({ error: said.error, code: said.code }, 409);
