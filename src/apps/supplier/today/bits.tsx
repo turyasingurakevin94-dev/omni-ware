@@ -73,12 +73,13 @@ export function AnswerCard(p: { by: Who; good?: boolean; title: string; end: JSX
 
 /** What went, of what was asked: green, and amber for what was short. */
 export function Ring(p: { v: number; of: number }): JSX.Element {
-  const s = 104, w = 9, r = (s - w) / 2, c = 2 * Math.PI * r, part = p.of ? Math.min(1, p.v / p.of) : 1, full = part >= 1, went = part * c;
+  // A count is a number with its unit, never an arc sized by it (Kevin, 31 Dec 2026; LINEUP Su-3): the circle is
+  // whole, and its colour says all came or some did not.
+  const s = 104, w = 9, r = (s - w) / 2, full = !p.of || p.v >= p.of;
   return (
     <span class="ow-u-today-ring">
-      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} aria-hidden="true"><g fill="none" stroke-width={w} transform={`rotate(-90 ${s / 2} ${s / 2})`}>
-        <circle cx={s / 2} cy={s / 2} r={r} class="went" stroke-dasharray={`${Math.max(0, went - (full ? 0 : 3)).toFixed(1)} ${c.toFixed(1)}`} />
-        {!full && <circle cx={s / 2} cy={s / 2} r={r} class="short" stroke-dasharray={`${Math.max(0, c - went - 3).toFixed(1)} ${c.toFixed(1)}`} stroke-dashoffset={(-went).toFixed(1)} />}
+      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} aria-hidden="true"><g fill="none" stroke-width={w}>
+        <circle cx={s / 2} cy={s / 2} r={r} class={full ? 'went' : 'short'} />
       </g></svg>
       <span><b class="mono">{p.v}</b><small>{`of ${p.of}`}</small></span>
     </span>
