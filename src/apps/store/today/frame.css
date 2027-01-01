@@ -30,7 +30,6 @@
 .st-radio { width: 26px; height: 26px; flex: none; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--dash); }
 .st-radio.on { border: 0; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .st-radio.on.busy { background: #8A93AB; }
-.st-lock { display: flex; color: var(--ink-faint); }
 .st-moves-h { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .st-moves-h .mono { font-weight: 600; }
 .st-moves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -41,14 +40,6 @@
 .st-nobody { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 6px 0; }
 .st-nobody b { font-size: 16px; font-weight: 700; }
 .st-nobody span { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.st-ghostrows { border: 1.5px dashed var(--dash); border-radius: 18px; padding: 0 12px; }
-.st-ghostrows > div { display: flex; align-items: center; gap: 12px; height: 60px; }
-.st-ghostrows > div + div { border-top: 1.5px dashed var(--dash-soft); }
-.st-ghostrows i { width: 38px; height: 38px; border-radius: 999px; border: 1.5px dashed var(--dash); box-sizing: border-box; }
-.st-ghostrows b { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.st-ghostrows b::before { content: ''; width: 110px; height: 10px; border-radius: 6px; background: var(--ring-track); }
-.st-ghostrows b::after { content: ''; width: 70px; height: 8px; border-radius: 6px; background: var(--ring-track); }
-.st-ghostrows u { width: 26px; height: 26px; border-radius: 999px; border: 1.5px dashed var(--dash); box-sizing: border-box; }
 
 /* A red bar inside a sheet (TD26). */
 .st-fail { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #FFFFFF; border: 1.5px solid var(--bad-line); box-sizing: border-box; }

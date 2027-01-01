@@ -39,7 +39,7 @@ A route id belongs to one **area** (the canvas page: Today, Pack, Goods in, Shel
 | `today/done` | — | pushed | TD34 (from Today's See all, TD35) |
 | `today/you` | — | pushed | TD12 |
 | `today/pass-yard` | `{ to? }` (a staff id; Okello prefilled) | pushed | TD13, TD18 sending, TD14 sent, TD24 nobody else, TD26 failed |
-| `today/close-yard` | — | pushed | TD16, TD19 sending, TD17 closed, TD27 offline, TD28 disabled (3 of 4) |
+| `today/close-yard` | — | pushed | TD16, TD19 sending, TD17 closed, TD27 offline, TD28 disabled |
 
 ### Pack (area `pack`)
 

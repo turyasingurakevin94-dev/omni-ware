@@ -7,7 +7,7 @@ import { useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { personFace } from '../../../core/store/faces.ts';
 import { doneToday } from '../../../core/store/jobs.ts';
-import { passPlan } from '../../../core/store/shift.ts';
+import { mates, passPlan } from '../../../core/store/shift.ts';
 import { onATruck } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
@@ -40,8 +40,11 @@ export function You(): JSX.Element {
   const loads = d.filter((x) => x.kind === 'loaded'), gate = d.filter((x) => x.kind === 'handed-over');
   const out = loads.reduce((s, x) => s + x.orders.length, 0) + gate.length;
   const plan = passPlan(b, me.value, n), since = b.onSince;
-  const yard = b.people.filter((p) => p.id !== b.me.id && (p.role === 'store' || p.role === 'driver') && !p.away);
-  const where = (id: string) => (b.orders.some((o) => onATruck(o) && o.carrier && o.carrier.staffId === id) ? 'on the road' : 'in the yard');
+  // Only who the app can vouch for: a colleague with a yard login, a driver on a truck now. A name on the staff list is not "in the yard".
+  const truck = (id: string) => b.orders.some((o) => onATruck(o) && o.carrier && o.carrier.staffId === id);
+  const yard = b.people.filter((p) => p.id !== b.me.id && !p.away && ((p.role === 'store' && p.userId) || truck(p.id)));
+  const pass = mates(b, me.value).some((m) => m.can);
+  const where = (id: string) => (truck(id) ? 'on the road' : 'in the yard');
   const fill = since ? Math.min(1, (n - since) / (10 * 3600e3)) : 0, C = 2 * Math.PI * 37;
   const runner = checked[0] && checked[0].trips ? b.people.find((p) => p.id === checked[0].trips![0].runnerId) : null;
   const head = (
@@ -70,8 +73,8 @@ export function You(): JSX.Element {
   );
   return (
     <YardSheet top={44} backLabel="Back to Today" onBack={() => nav.back()} head={head} class="st-you">
-      <div class="st-crew">
-        <div class="st-crew-h"><b>In the yard now</b><span class="mono">{`${yard.length} on`}</span></div>
+      {yard.length > 0 && <div class="st-crew">
+        <div class="st-crew-h"><b>With you now</b><span class="mono">{`${yard.length} on`}</span></div>
         <div class="st-crew-g">
           {yard.map((p) => (
             <span key={p.id} class="st-crew-p">
@@ -80,12 +83,12 @@ export function You(): JSX.Element {
             </span>
           ))}
         </div>
-      </div>
-      <Tap on={() => nav.push('today/pass-yard')} class="st-pass" label={`Pass the yard: end my shift, ${counted(plan.jobs, 'job')} move`}>
+      </div>}
+      {pass && <Tap on={() => nav.push('today/pass-yard')} class="st-pass" label={`Pass the yard: end my shift, ${counted(plan.jobs, 'job')} move`}>
         <span aria-hidden="true" class="st-pass-ic"><Icon name="hand-over" size={22} stroke={2} /></span>
         <span class="st-pass-t"><b>Pass the yard</b><span>End my shift · <span class="mono">{plan.jobs}</span> jobs move</span></span>
         <Icon name="arrow-right" size={20} stroke={2.2} />
-      </Tap>
+      </Tap>}
       <div class="st-togs">
         <Toggle icon="bell" label="Alerts on" title={alerts ? 'Alerts on' : 'Alerts off'} sub="a buzz for each new job" on={alerts} set={(v) => { setAlerts(v); if (v) void registerPush(); }} />
         <Toggle icon="text-size" label="Big text" title="Big text" sub="every size a step up" on={bigText.value} set={setBig} />

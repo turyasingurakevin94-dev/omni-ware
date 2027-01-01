@@ -89,7 +89,7 @@ export type CountSend = Pick<StockCount, 'aisle' | 'lines' | 'missing'> & { /** 
 export interface PassYard { id?: string; toStaffId: string; toUserId: string | null; toName: string; orders: number[]; waiting: number; bays: number[] }
 
 /** W23: close the yard. */
-export interface CloseYard { out: number; trips: number; carries: string[]; shelved: string[] }
+export interface CloseYard { out: number; trips: number; carries: string[] }
 
 export interface StoreSource {
   readonly kind: 'demo' | 'supabase';

@@ -57,7 +57,7 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
   t.check(plan.jobs === 7 && plan.asks === 4 && plan.orders.map((o) => o.id).join() === '552' && plan.bays.join() === '1', 'Pass the yard: 7 jobs · 4 asks; #0552 (bay 1) moves');
   t.check(keys(plan.moves) === 'pack:552,return:ret-0548,count:Fasteners', 'what moves: #0552, the return, aisle C (not the shared queue, not the phone\'s draft)');
   const m = S.mates(b, me);
-  t.check(m[0].p.name === 'Okello Peter' && m[0].can && m.some((x) => x.p.name === 'Joy Namata' && !x.can) && m.some((x) => x.p.name === 'Hassan' && x.why === 'no-login'), 'mates: Okello on (prefilled), Joy away, Hassan no yard login');
+  t.check(m[0].p.name === 'Okello Peter' && m[0].can && m.some((x) => x.p.name === 'Joy Namata' && !x.can) && m.every((x) => x.p.role === 'store'), 'mates: Okello on (prefilled), Joy away; a driver has no yard app and is not listed (LINEUP St-40)');
   t.check(S.passPayload(plan, m[0].p).toStaffId === 'st-op' && S.passPayload(plan, m[0].p).orders.join() === '552', 'W22 payload to Okello');
   ({ b } = await day('?demo&state=nobody'));
   t.check(!S.mates(b, b.me.id).some((x) => x.can), 'nobody else on: no one to pick (TD24)');
@@ -73,15 +73,12 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
   ({ d, b, now, me } = await day('?demo&at=1730'));
   j = J.yardJobs(b, me, now);
   t.check(J.badge(j) === 1 && j[0].kind === 'close' && J.jobsLeft(j) === 0, '17:30: 0 jobs left, Close the yard is the one job (badge 1)');
-  let ck = S.closeChecks(b, me, now, []);
-  t.check(!S.canClose(ck) && S.checksDone(ck) === 3 && ck.length === 4, '3 of 4: the return is not set aside, the slide is off (TD28)');
-  const ret = ck.find((c) => c.kind === 'return').ret.id;
-  ck = S.closeChecks(b, me, now, [ret]);
-  t.check(S.canClose(ck) && S.checksDone(ck) === 4, 'set aside: 4 of 4 (TD16)');
+  const ck = S.closeChecks(b, me, now);
+  t.check(S.canClose(ck) && S.checksDone(ck) === 3 && ck.length === 3 && S.closeFigures(b, me, now).back === 1, '3 of 3, one return back: nothing to tap before the slide (TD16; LINEUP St-41)');
   t.check(ck.find((c) => c.kind === 'bay').orders[0].id === 530 && ck.find((c) => c.kind === 'ruth').tone === 'carries', '#0530 stays on bay 2; the count with Ruth carries over');
   t.check(S.baysTonight(b, me, now).find((x) => x.bay === 2).order.id === 530, 'bays tonight: #0530 on bay 2');
-  t.check(S.closePayload(b, me, now, [ret]).shelved.join() === ret && S.closePayload(b, me, now, [ret]).carries.join() === '530', 'W23 payload: the return shelved, #0530 carries');
-  await d.closeYard(S.closePayload(b, me, now, [ret]));
+  t.check(S.closePayload(b, me, now).carries.join() === '530', 'W23 payload: #0530 carries');
+  await d.closeYard(S.closePayload(b, me, now));
   b = await d.snapshot();
   t.check(J.closedToday(b, now) && !J.yardJobs(b, me, now).some((x) => x.kind === 'close'), 'closed: no close job again today');
 
@@ -111,10 +108,10 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
   await d.gotYard(b.asks.find((a) => a.kind === 'handover').id);
   t.check(forYouNew(await d.snapshot()) === 0, 'I\'ve got it reads the pass push (TD32: no bell)');
   ({ b, now, me } = await day('?demo&at=1730'));
-  const withR = S.closeChecks(b, me, now, []).find((c) => c.kind === 'ruth');
+  const withR = S.closeChecks(b, me, now).find((c) => c.kind === 'ruth');
   t.check(withR && withR.n === 1 && withR.what === 'Aisle C count', `17:30: one thing with Ruth, aisle C's count (got ${withR && withR.n} "${withR && withR.what}")`);
   ({ b, now, me } = await day('?demo'));
-  const two = S.closeChecks(b, me, now, []).find((c) => c.kind === 'ruth');
+  const two = S.closeChecks(b, me, now).find((c) => c.kind === 'ruth');
   t.check(two.n === 2 && two.what === '2 asks', 'more than one with Ruth is counted, never named by one of them');
   ({ b, now, me } = await day('?demo&state=first-day'));
   t.check(J.yardJobs(b, me, now).length === 0 && b.me.name === 'Joy Namata', 'Joy\'s first day: no job, not even a count (TD05)');

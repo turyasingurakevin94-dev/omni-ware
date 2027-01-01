@@ -9,7 +9,6 @@ import { aisleLetter, countAge } from '../../../core/store/counts.ts';
 import { customerFace, orderFace, personFace, shortName, supplierFace, whoIs } from '../../../core/store/faces.ts';
 import { CLOSE_FROM, type Job } from '../../../core/store/jobs.ts';
 import { canClose, checksDone, closeChecks, closeFigures } from '../../../core/store/shift.ts';
-import { readAside } from './aside.ts';
 import type { YardBooks, YardLine, YardOrder } from '../../../core/store/types.ts';
 import { destinationOf, isPickup, moneyHeld, NOT_PAID } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
@@ -103,7 +102,7 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     };
   }
   if (j.kind === 'close') {
-    const ck = closeChecks(b, b.me.id, now, readAside(now)), f = closeFigures(b, b.me.id, now), ruthP = b.people.find((p) => p.role === 'manager');
+    const ck = closeChecks(b, b.me.id, now), f = closeFigures(b, b.me.id, now), ruthP = b.people.find((p) => p.role === 'manager');
     const stays = ck.filter((c) => c.kind === 'bay').map((c) => c.orders[0]), withR = ck.find((c) => c.kind === 'ruth');
     const first = stays[0];
     return {

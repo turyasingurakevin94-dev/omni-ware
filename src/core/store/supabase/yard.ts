@@ -132,7 +132,7 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     /** W22a store.html:6245. */
     gotYard: (id: string) => ok(sb.rpc('answer_store_ask', { p_id: id, p_status: 'accepted', p_note: null })).then(() => undefined),
     /** W23 store.html:6282: a line in Ruth's log. */
-    closeYard: (c: CloseYard) => ask('close', new Date().toISOString().slice(0, 10), { out: c.out, trips: c.trips, carries: c.carries, shelved: c.shelved }).then(() => undefined),
+    closeYard: (c: CloseYard) => ask('close', new Date().toISOString().slice(0, 10), { out: c.out, trips: c.trips, carries: c.carries }).then(() => undefined),
     /** W24 store.html:3184. */
     setMyName: (name: string) => ok(sb.rpc('set_my_name', { p_shop: s.shopId, p_name: name.trim().slice(0, 60) })).then(() => undefined),
   };
