@@ -9,7 +9,7 @@
  *   passPayload(plan, to)          W22's payload (data §3)
  *   handoverFor(b, me)             the ask a colleague passed to this person, still waiting on
  *                                  "I've got it" (TD15), or taken today (TD32, "The yard is yours")
- *   closeChecks(b, me, now, set)   from 17:30: nothing half done · every return back or set aside ·
+ *   closeChecks(b, me, now, set)   from 17:30: nothing half done · 
  *                                  what stays on its bay tonight · what waits on Ruth carries over.
  *                                  The slide is off until every red one is sorted (TD28)
  *   closePayload(b, me, now, set)  W23's payload
@@ -22,24 +22,19 @@ import { jobsLeft, readyJobs, yardJobs, type Job } from './jobs.ts';
 import { roundsOf } from './keys.ts';
 import type { CloseYard, PassYard } from './source.ts';
 import type { StoreAsk, StoreReturn, YardBooks, YardOrder, YardPerson } from './types.ts';
-import { onATruck, ordersAt, stageOf } from './yard.ts';
+import { ordersAt, stageOf } from './yard.ts';
 import { withRuth } from './ruth.ts';
 
 /** The yard opens (TD17 "Tomorrow · 7:30"). */
 export const YARD_OPENS = '7:30';
 
-export interface Mate { p: YardPerson; can: boolean; why: 'on' | 'away' | 'no-login' }
+export interface Mate { p: YardPerson; can: boolean; why: 'on' | 'away' }
 
-/** Everyone the picker lists after the holder: Store logins first (on before away), then drivers (no yard login). */
+/** Who can hold the yard after the holder: the colleagues with a Store login, those on before those away. A driver has no
+ * yard app, so he is not listed (LINEUP St-40). */
 export function mates(b: YardBooks, me: string | null): Mate[] {
-  // A driver out with a truck is not in the yard to ask (TD13 lists Hassan, not Ssali).
-  const out = new Set(b.orders.filter((o) => onATruck(o) && o.carrier && o.carrier.staffId).map((o) => o.carrier!.staffId as string));
-  const yard = b.people.filter((p) => p.id !== me && (p.role === 'store' || (p.role === 'driver' && !out.has(p.id))));
-  const m: Mate[] = yard.map((p) => (p.role === 'store' && p.userId
-    ? { p, can: !p.away, why: p.away ? 'away' : 'on' }
-    : { p, can: false, why: 'no-login' }));
-  const rank = (x: Mate) => (x.why === 'on' ? 0 : x.why === 'away' ? 1 : 2);
-  return m.sort((x, y) => rank(x) - rank(y));
+  return b.people.filter((p) => p.id !== me && p.role === 'store' && p.userId)
+    .map((p): Mate => ({ p, can: !p.away, why: p.away ? 'away' : 'on' })).sort((x, y) => Number(y.can) - Number(x.can));
 }
 
 export interface PassPlan {
@@ -76,18 +71,17 @@ export function handoverFor(b: YardBooks, me: YardPerson, now: Ms): StoreAsk | n
 }
 
 export type CheckTone = 'ok' | 'todo' | 'stays' | 'carries';
-export interface CloseCheck { kind: 'half' | 'return' | 'bay' | 'ruth'; tone: CheckTone; orders: YardOrder[]; ret?: StoreReturn; at?: Ms | null; what?: string; n?: number }
+export interface CloseCheck { kind: 'half' | 'bay' | 'ruth'; tone: CheckTone; orders: YardOrder[]; at?: Ms | null; what?: string; n?: number }
 
 /** Returns Ruth decided today: back on the shelf (good) or set aside (damaged). */
 export function returnsToPutAway(b: YardBooks, now: Ms): StoreReturn[] {
   return b.returns.filter((r) => r.status === 'accepted' && r.decidedAt != null && dayOf(r.decidedAt) === dayOf(now));
 }
 
-export function closeChecks(b: YardBooks, me: string | null, now: Ms, setAside: string[]): CloseCheck[] {
+export function closeChecks(b: YardBooks, me: string | null, now: Ms): CloseCheck[] {
   const half = ordersAt(b, 'packing', me, now);
   const back = roundsOf(b.trips.filter((t) => !t.voided && !t.yardCheckedAt && t.status === 'collected'));
   const out: CloseCheck[] = [{ kind: 'half', tone: half.length || back.length ? 'todo' : 'ok', orders: half }];
-  returnsToPutAway(b, now).forEach((r) => out.push({ kind: 'return', tone: setAside.includes(r.id) ? 'ok' : 'todo', orders: b.orders.filter((o) => o.id === r.orderId), ret: r }));
   ordersAt(b, 'packed', me, now).forEach((o) => out.push({ kind: 'bay', tone: 'stays', orders: [o] }));
   const counts = b.counts.filter((c) => c.status === 'sent');
   const ruth = withRuth(b, me, now).filter((x) => x.state === 'with-ruth' && x.kind !== 'unpaid');
@@ -118,7 +112,7 @@ export function baysTonight(b: YardBooks, me: string | null, now: Ms): { bay: nu
   return [...bays.map((n) => ({ bay: n, order: packed.find((o) => o.bay === n) || null })), { bay: null, order: gate }];
 }
 
-export function closePayload(b: YardBooks, me: string | null, now: Ms, setAside: string[]): CloseYard {
+export function closePayload(b: YardBooks, me: string | null, now: Ms): CloseYard {
   const f = closeFigures(b, me, now);
-  return { out: f.out, trips: f.in, carries: ordersAt(b, 'packed', me, now).map((o) => String(o.id)), shelved: returnsToPutAway(b, now).filter((r) => setAside.includes(r.id)).map((r) => r.id) };
+  return { out: f.out, trips: f.in, carries: ordersAt(b, 'packed', me, now).map((o) => String(o.id)) };
 }

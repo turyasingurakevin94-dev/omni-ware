@@ -14,7 +14,6 @@ import { mates, passPayload, passPlan } from '../../../core/store/shift.ts';
 import type { YardPerson } from '../../../core/store/types.ts';
 import { clock } from '../../../core/time.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
-import { Button } from '../../../ui/Button.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { EndOfFlow, Moment } from '../../../ui/Moment.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
@@ -117,25 +116,20 @@ export function PassYard(p: { to: string | null }): JSX.Element {
           <span class="st-pick-has">has it</span>
         </div>
         {list.map((m) => {
-          const on = !!to && m.p.id === to.id, sub = m.why === 'on' ? 'on now · in the yard' : m.why === 'away' ? (nobody ? 'off today · not signed in' : 'off today · away') : `${m.p.role === 'driver' ? 'driver' : 'staff'} · no yard login`;
-          const lock = !m.can && (nobody || m.why === 'no-login');
+          const on = !!to && m.p.id === to.id, sub = m.can ? 'on now · in the yard' : 'off today · away';
           const inner = (
             <>
               <Face who={m.p} size={40} dot={m.p.away ? 'off' : 'on'} />
               <span class="st-pick-t"><span>{m.p.name}</span><span>{sub}</span></span>
-              {lock ? <span aria-hidden="true" class="st-lock"><Icon name="lock" size={18} stroke={2} /></span>
-                : <span aria-hidden="true" class={cx('st-radio', on && 'on', on && phase === 'sending' && 'busy')}>{on && <Icon name="check" size={13} stroke={3.2} />}</span>}
+              <span aria-hidden="true" class={cx('st-radio', on && 'on', on && phase === 'sending' && 'busy')}>{on && <Icon name="check" size={13} stroke={3.2} />}</span>
             </>
           );
-          return lock ? <div key={m.p.id} class="st-pick-r">{inner}</div>
-            : <button key={m.p.id} type="button" role="radio" aria-checked={on} class="st-pick-r" disabled={phase === 'sending'}
+          return <button key={m.p.id} type="button" role="radio" aria-checked={on} class="st-pick-r" disabled={phase === 'sending'}
               onClick={() => { if (m.can) setPick(m.p.id); else toast.show(`${firstWord(m.p.name)} is off today`, { kind: 'warn' }); }}>{inner}</button>;
         })}
       </div>
       {nobody ? <>
-        <div aria-hidden="true" class="st-ghostrows"><div><i /><b /><u /></div><div><i /><b /><u /></div></div>
         <div class="st-nobody"><b>Nobody else is on with the app</b><span>a colleague with a yard login shows here</span></div>
-        <Button kind="navy" icon="send" stroke={2} onClick={() => { if (ruth && ruth.phone) location.href = 'tel:' + ruth.phone.replace(/\s/g, ''); else toast.show(`Ask ${ruth ? firstWord(ruth.name) : 'the manager'} for a yard login`, { kind: 'ok' }); }}>{`Ask ${ruth ? firstWord(ruth.name) : 'the manager'}`}</Button>
       </> : <>
         <span class="st-moves-h"><span>{`What moves to ${tn}`}</span><span class="mono">{`${counted(plan.jobs, 'job')} · ${counted(plan.asks, 'ask')}`}</span></span>
         <div class="st-moves">
