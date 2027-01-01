@@ -53,7 +53,8 @@ const entry = (id: string, params: Params = {}): Entry => ({ id, params, key: ++
 export const stack = signal<Entry[]>([entry('today')]);
 export const top = computed(() => stack.value[stack.value.length - 1]);
 /** A bar tab's own page, wherever it was opened from: Today's stage tiles push Orders on top of Today. */
-const isRoot = (id: string): boolean => screen(id)?.tab === id;
+const BAR = ['today', 'chats', 'orders', 'customers'];
+const isRoot = (id: string): boolean => BAR.includes(id) && screen(id)?.tab === id;
 /** The tab lit on the bar: the page shown, when it is a tab's own; else the one the stack started from. */
 export const barTab = computed(() => {
   const t = screen(isRoot(top.value.id) ? top.value.id : stack.value[0].id)?.tab;
@@ -80,7 +81,8 @@ export const showTabBar = computed(() => {
   if (s.tabBar != null) return s.tabBar;
   // A tab's root is its own id (types.ts), loaded or not. Opened from another tab it keeps the bar: without it the page
   // had no way on and no way back but the phone's (Kevin, 1 Jan 2027).
-  return s.tab === top.value.id;
+  // The counter is no bar tab: the bar would lie over its slide to pay.
+  return isRoot(top.value.id);
 });
 
 function check(id: string): void {
