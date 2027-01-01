@@ -23,8 +23,8 @@ export const monthShort = (month: string): string => dayLabel(`${month}-01`).spl
 export function daySpan(items: Pick<PayItem, 'due'>[]): string {
   const ds = items.map((x) => x.due).filter((d): d is Day => d != null).sort();
   if (!ds.length) return '';
-  const a = String(Number(ds[0].slice(8))), z = String(Number(ds[ds.length - 1].slice(8)));
-  return ds[0] === ds[ds.length - 1] ? a : `${a}–${z}`;
+  const a = ds[0], z = ds[ds.length - 1];
+  return a === z ? shortDay(a) : a.slice(0, 7) === z.slice(0, 7) ? `${Number(a.slice(8))}–${shortDay(z)}` : `${shortDay(a)}–${shortDay(z)}`;
 }
 
 /** "3 days late", "Due today", "Due 31 Oct", "No due day". */

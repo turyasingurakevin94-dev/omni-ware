@@ -83,5 +83,8 @@ export function askOf(r: ReturnAt, d: ReturnDraft, photo: Blob | null, gateAt?: 
   return { orderId: r.order.id, lines, reason: damaged ? 'Damaged' : 'Good', note: r.asked ? r.asked.note : '', photo, ...(gateAt != null ? { gateAt } : {}) };
 }
 
-/** Ready to send: at least one line back, and a photo (Ruth sees it). */
-export const canSend = (r: ReturnAt, d: ReturnDraft, photo: boolean): boolean => backLines(r, d).length > 0 && photo;
+/** Something came back damaged: the Manager sees it in a photo. Good goods go back on the shelf and need none (LINEUP St-35). */
+export const needsPhoto = (r: ReturnAt, d: ReturnDraft): boolean => backLines(r, d).some((l) => d.condition[l.line.idx] === 'damaged');
+
+/** Ready to send: at least one line back, and a photo of what is damaged. */
+export const canSend = (r: ReturnAt, d: ReturnDraft, photo: boolean): boolean => backLines(r, d).length > 0 && (photo || !needsPhoto(r, d));

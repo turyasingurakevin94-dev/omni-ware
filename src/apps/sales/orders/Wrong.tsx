@@ -21,7 +21,6 @@ import { twinOf } from '../../../core/orders.ts';
 import { byRole, custOf, faceOfMember, METHOD, nameOf, openAsk, orderOf, owesNow, payFixAsks, paysOf, shortName } from './data.ts';
 import { PaidBar } from './OrderParts.tsx';
 import { chatFor } from './msg.ts';
-import { StageDots } from '../../../ui/Track.tsx';
 import './sheets.css';
 
 const eyebrow = (b: Books, o: Order, word = 'Order') => `${word} ${orderNo(o.id)} · ${nameOf(b, o)}`;
@@ -56,7 +55,6 @@ function WrongSheet(p: { id: number }): JSX.Element | null {
   const one = pays.length === 1 ? pays[0] : null, asked = !!one && payFixAsks(b, one).length > 0;
   return (
     <LightSheet class="or-sheet" ground eyebrow={eyebrow(b, o)} title="Something wrong" onClose={sheet.close} pad="12px 16px 22px" gap={8}>
-      <div class="or-dots"><StageDots stage={o.stage} all={o.stage === 'delivered'} /></div>
       <Reason tone="info" icon="return" title="Items coming back" off={!!ret} sub={<>{rf}{ret ? `Asked ${when(ret.at, t)} · ${rn} checks it` : `${rn} gives the credit note`}</>} on={() => openReturn(o.id)} />
       {/* A delivered sale is a return, never a cancelled bill: a row nobody could tap is not drawn (LINEUP E-5-1). */}
       {o.stage !== 'delivered' && <Reason tone="bad" icon="void" title="Cancel the bill" sub={`${rn} decides`} on={() => openTwice(o.id)} />}

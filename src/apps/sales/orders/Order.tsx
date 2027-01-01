@@ -70,7 +70,7 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
       {(cx || cxNo) && <CancelCard ask={(cx || cxNo) as NonNullable<typeof cx>} ruth={ruth} />}
       <MoneyTiles tiles={tiles} />
       {op && <OverRow b={b} p={op} />}
-      {(o.stage === 'road' && !v.ready) || v.bill ? null : delivered && !v.returnAsk && !open ? (
+      {(o.stage === 'road' && !v.ready) ? null : delivered && !v.returnAsk && !open ? (
         <div class="or-fold">
           <ItemIcon b={b} o={o} />
           <span class="or-fold-n">{k.length ? `${k[0].name.split(' · ')[0]}${k.length > 1 ? ` +${k.length - 1}` : ''}` : shortItem(o.lines[0]?.name || '')}</span>
