@@ -88,8 +88,8 @@ async function flows(browser) {
   await p.getByLabel('Transaction ID').fill('12046113570');
   t.check((await p.locator('.ow-knob').count()) === 1, 'mobile: with the ID the slide can go');
   await p.getByRole('radio', { name: 'Cash' }).click();
-  await p.getByRole('radio', { name: '430,000' }).click();
-  t.check(/10,000 change/.test(await text(p)), 'cash over: 10,000 change');
+  await p.getByLabel('Amount Kato pays now').fill('430000');
+  t.check(/Give back\s*10,000/.test(await text(p)), 'cash over: 10,000 change');
   t.check(said(await p.locator('.ow-slide-l').innerText()) === 'Slide to record 420,000', 'cash over, change: records 420,000');
   await p.getByRole('radio', { name: 'Deposit' }).click();
   t.check(said(await p.locator('.ow-slide-l').innerText()) === 'Slide to record 430,000', 'cash over, deposit: records 430,000');
@@ -175,9 +175,9 @@ async function flows(browser) {
   await p.waitForTimeout(300);
   k = await text(p);
   t.check(/Give change/.test(k) && /Deposit/.test(k) && /120,000/.test(k), 'Fix it: Take payment again, 120,000 over: Give change or Deposit');
-  t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '300,000' && (await p.getByRole('radio', { name: '420,000' }).getAttribute('aria-checked')) === 'true',
-    'Fix it opens as CU35: All 300,000, they gave the kept 420,000');
-  t.check(/pays now\s*300,000/.test(await p.locator('.cu-gave-h').innerText()), 'Fix it: pays now 300,000 (payPlan toDebt)');
+  t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '420,000' && /Give back\s*120,000/.test(await p.locator('.cu-back').innerText()),
+    'Fix it opens as CU35: the kept 420,000, 120,000 of it over');
+  t.check(/Give back\s*120,000/.test(await p.locator('.cu-back').innerText()) && /Clears all they owe/.test(k), 'Fix it: 300,000 clears it, 120,000 goes back (payPlan)');
   await slide(p).catch(() => {});
   await p.waitForTimeout(800);
   k = await text(p);
@@ -236,7 +236,7 @@ async function flows(browser) {
   await p.getByRole('button', { name: 'Throw it away' }).click();
   await p.getByRole('button', { name: 'Take it again' }).click();
   await p.waitForTimeout(300);
-  t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '300,000' && (await p.getByRole('radio', { name: '420,000' }).getAttribute('aria-checked')) === 'true',
+  t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '420,000' && /Give back\s*120,000/.test(await p.locator('.cu-back').innerText()),
     'Take it again: All 300,000, they gave the 420,000 she holds');
   const tn = await toastNow(p);
   t.check(!tn || !/Thrown away/.test(tn), 'Take it again: the Thrown away Undo closes when Paid is left');
@@ -259,7 +259,7 @@ async function flows(browser) {
   await p.locator(':is(a,button):has-text("Not paid yet")').first().click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/#0551/.test(k) && /the order · not paid yet/.test(k) && /Slide to record 1,100,000/.test(k), 'held order: #0551 is offered with the bills, 1,100,000 in all');
+  t.check(/#0551/.test(k) && /not billed yet/.test(k) && /Slide to record 1,100,000/.test(k), 'held order: #0551 is offered with the bills, 1,100,000 in all');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);
@@ -280,7 +280,7 @@ async function flows(browser) {
   await p.locator('.or-take').click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/#0552/.test(k) && /Slide to record 1,810,000/.test(k) && /not this time/.test(k), 'from #0552: Take payment offers that order, 1,810,000; the bills are not ticked');
+  t.check(/#0552/.test(k) && /Slide to record 1,810,000/.test(k) && (await p.getByRole('checkbox', { name: '#0531, 300,000' }).getAttribute('aria-checked')) === 'false', 'from #0552: Take payment offers that order, 1,810,000; the bills are not ticked');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);
@@ -291,6 +291,20 @@ async function flows(browser) {
   t.check(/4 owe/.test(await text(p)) && /1,910,000/.test(await text(p)), 'from #0552: Kato still owes his bills (4 owe, 1,910,000)');
   await ctx.close();
 
+  // A walk-in hands over more than the order: the change is said, and only what the order came to is recorded.
+  ({ ctx, p, errors } = await open(browser));
+  await p.getByText('Orders', { exact: true }).last().click();
+  await p.locator('button:has-text("#0555")').first().click();
+  await p.locator('.or-take').click();
+  await p.waitForTimeout(400);
+  await p.getByLabel('Amount Walk-in pays now').fill('40000');
+  t.check(/Give back\s*4,000/.test(await text(p)) && /Slide to record 36,000/.test(await text(p)) && (await p.getByRole('radio', { name: 'Deposit' }).count()) === 0, 'walk-in over: 4,000 back, 36,000 recorded, no deposit');
+  await slide(p);
+  await p.waitForTimeout(600);
+  k = await text(p);
+  t.check(/36,000/.test(k) && /4,000/.test(k) && /Paid/.test(k), 'walk-in over: Paid says 36,000 and the change');
+  await ctx.close();
+
   // An invoiced order with money owed: Kato's #0544, 120,000: that bill alone.
   ({ ctx, p, errors } = await open(browser));
   await p.getByText('Orders', { exact: true }).last().click();
@@ -299,7 +313,7 @@ async function flows(browser) {
   await p.locator('.or-take').click();
   await p.waitForTimeout(400);
   k = await text(p);
-  t.check(/Slide to record 120,000/.test(k) && /#0531[\s\S]*not this time/.test(k), 'from #0544: Take payment offers that bill, 120,000');
+  t.check(/Slide to record 120,000/.test(k) && /300,000 still owed/.test(k) && (await p.getByRole('checkbox', { name: '#0531, 300,000' }).getAttribute('aria-checked')) === 'false', 'from #0544: Take payment offers that bill, 120,000');
   await slide(p);
   await p.waitForTimeout(500);
   k = await text(p);

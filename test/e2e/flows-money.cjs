@@ -25,8 +25,7 @@ async function takePayment(open) {
   check(/1,910,000/.test(s), 'pay: To collect shows 1,910,000 before', s.slice(0, 200));
   await tap('Take 420,000 from Kyaligonza and Sons');
   s = await text();
-  check(/Kyaligonza & Sons · owes 420,000/.test(s), 'pay: Take payment opens on Kyaligonza, owes 420,000', s.slice(0, 200));
-  await tap({ text: 'Other' });
+  check(/Kyaligonza & Sons\s*Take payment/.test(s) && /Clears all they owe/.test(s), 'pay: Take payment opens on Kyaligonza, all of it filled in', s.slice(0, 200));
   await type(String(PART), 'Amount Kyaligonza pays now');
   await tap({ text: 'Cash' });
   s = await text();

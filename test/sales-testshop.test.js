@@ -42,7 +42,7 @@ const SLOW = 800;
   const cashOf = (id) => D.rows(`select amount::numeric::bigint as amount, account from cash_txns where quote_id = ${id} order by id`);
   const lastOrder = () => Number(D.sql('select max(id) from saved_quotes'));
   const payOpen = async () => { await k.tap({ sel: '[aria-label^="Open #"]' }); await p.waitForTimeout(600); await k.tap({ sel: 'button:has-text("Take payment")' }); await p.waitForTimeout(400); };
-  const typeAmount = async (n) => { await k.tap({ text: 'Other' }); await k.type(String(n), { sel: 'input[aria-label^="Amount"]' }); };
+  const typeAmount = async (n) => { await k.type(String(n), { sel: 'input[aria-label^="Amount"]' }); };
 
   try {
     /* place, on a slow line */
@@ -60,9 +60,9 @@ const SLOW = 800;
     /* pay it, more than it comes to, by a customer who owes nothing */
     await p.waitForTimeout(1500);
     await payOpen();
-    k.check(/88,400 to pay/.test(await k.text()), 'pay: what there is to pay is the order, not "owes 0"', await k.text());
+    k.check((await p.locator('input[aria-label^="Amount"]').inputValue()) === '88,400' && /Pays all of it/.test(await k.text()), 'pay: what there is to pay is the order, not "owes 0"', await k.text());
     await typeAmount(100000);
-    k.check(/88,400 pays #/.test((await k.text()).replace(/\s+/g, ' ')) && /11,600/.test(await k.text()), 'pay: 100,000 typed pays the 88,400, 11,600 change', await k.text());
+    k.check(/Give back 11,600/.test((await k.text()).replace(/\s+/g, ' ')) && /record 88,400/.test((await k.text()).replace(/\s+/g, ' ')), 'pay: 100,000 typed pays the 88,400, 11,600 change', await k.text());
     await k.slide();
     await k.wait('They gave 100,000').catch(() => undefined);
     await p.waitForTimeout(1500);
