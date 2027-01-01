@@ -27,7 +27,8 @@ export const kind: Kind<ReturnAsk> = (c) => {
   const cashBack = cust ? cashPicked : o.paid > 0;
   const { charge, amount } = returnSplit(o, lines);
   const owes = cust ? cust.owes : 0;
-  const m = returnMoney(owes, amount, o, cashBack);
+  // Delivered and not billed yet: the bill is made first, in the same yes, so what is left of it is owed (LINEUP Ma-27).
+  const m = returnMoney(owes + (o.invoiced ? 0 : Math.max(0, o.total - o.paid)), amount, o, cashBack);
   // More credit than they owe: the rest is kept as a deposit, never "owes −47,700" (LINEUP E-4-2; the push says the same).
   const kept = Math.max(0, -m.owesAfter);
   // Each question is its own pair: where the goods go, and where the money goes. One "Change" walked all four unseen (G8-2).
@@ -68,7 +69,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
             </div>
           )}
           {pair('The goods', back, AFTER_WORDS.backOnShelf, AFTER_WORDS.damaged, setBack)}
-          {cust && m.over > 0 && pair('The money', !cashBack, owes - amount < 0 ? `${ANSWER.deposit} ${money(m.over)}` : AFTER_WORDS.offOwes, `${AFTER_WORDS.cashBack} ${money(m.over)}`, (v) => setCash(!v))}
+          {cust && m.over > 0 && pair('The money', !cashBack, m.owesAfter < 0 || cashBack ? `${ANSWER.deposit} ${money(m.over)}` : AFTER_WORDS.offOwes, `${AFTER_WORDS.cashBack} ${money(m.over)}`, (v) => setCash(!v))}
           {!cust && m.cash > 0 && <div class="mg-af-row"><span>{acc ? `${AFTER_WORDS.cashBack} · ${acc.name.split(' ')[0]} gives it` : AFTER_WORDS.cashBack}</span><b class="mg-mono">{money(m.cash)}</b></div>}
         </div>
         {cust && <OwesBar who={`${cust.name} owes`} was={Math.max(0, owes)} now={Math.max(0, m.owesAfter)} under={kept > 0 ? `Deposit held · ${money(kept)}` : undefined} />}
