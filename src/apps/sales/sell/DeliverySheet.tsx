@@ -29,16 +29,16 @@ export function DeliverySheet(): JSX.Element | null {
   const [phone, setPhone] = useState(had ? had.phone : c ? c.phone : '');
   const [when, setWhen] = useState<When>(had ? had.when : 'today-pm');
   const [fee, setFee] = useState(oldFee ? oldFee.value : sv ? sv.value : 0);
-  const [edit, setEdit] = useState<'where' | 'phone' | null>(null);
+  const [edit, setEdit] = useState<'where' | 'phone' | null>(where.trim() ? null : 'where');
   if (!b || !x) return null;
   const driver = b.members.find((m) => m.role === 'driver' && m.presence) || b.members.find((m) => m.role === 'driver');
   const mins = sv ? sv.mins : undefined;
-  const saved = !!c && where === c.address;
+  const saved = !!c && !!where.trim() && where === c.address, nowhere = !where.trim();
   const phoneHead = `Site phone${driver ? ` · ${firstWord(driver.name)} calls it` : ''}`;
   const done = () => { setDelivery({ where, phone, when }, fee, area); sheet.close(); };
   return (
     <Frame title="The shop delivers" icon={<span aria-hidden="true" class="sl-dl-van"><Icon name="truck" size={22} stroke={1.9} /></span>} onClose={sheet.close} pad="14px 16px 20px"
-      foot={<button type="button" class="sl-btn navy" onClick={done}><Icon name="check" size={18} stroke={2.6} />Done</button>}>
+      foot={<button type="button" class="sl-btn navy" disabled={nowhere} onClick={done}>{nowhere ? 'Say where it goes' : <><Icon name="check" size={18} stroke={2.6} />Done</>}</button>}>
       <div class="sl-dl-card">
         {edit === 'where' ? (
           // SL36 · being changed: the bordered field (as SL32's), the caret at the end, a clear in place of the pen.
@@ -48,7 +48,7 @@ export function DeliverySheet(): JSX.Element | null {
             <label class="sl-dl-field" onMouseDown={(e) => { const t = e.currentTarget.querySelector('input'); if (t && e.target !== t && !(e.target as Element).closest('button')) { e.preventDefault(); t.focus(); } }}>
               <span class="sl-dl-ft"><span>Where</span>
                 <input value={where} aria-label="Where it goes" autoFocus onFocus={(e) => { const t = e.target as HTMLInputElement; t.setSelectionRange(t.value.length, t.value.length); t.scrollLeft = t.scrollWidth; }}
-                  onInput={(e) => { const t = e.target as HTMLInputElement; setWhere(t.value); if (t.selectionEnd === t.value.length) requestAnimationFrame(() => { t.scrollLeft = t.scrollWidth; }); }} onBlur={() => setEdit(null)} /></span>
+                  onInput={(e) => { const t = e.target as HTMLInputElement; setWhere(t.value); if (t.selectionEnd === t.value.length) requestAnimationFrame(() => { t.scrollLeft = t.scrollWidth; }); }} placeholder="Road, shop or landmark" onBlur={() => { if (where.trim()) setEdit(null); }} /></span>
               <ClearButton label="Clear where it goes" disc={28} icon={14} stroke={2.4} keepFocus on={() => setWhere('')} />
             </label>
           </div>
@@ -56,7 +56,7 @@ export function DeliverySheet(): JSX.Element | null {
           // The whole row is the one control, named by what it shows (SL17: "Where saved Ntinda site · Plot 12, Ntinda Rd").
           <button type="button" class="sl-dl-r sl-dl-rb" onClick={() => setEdit('where')}>
             <span aria-hidden="true" class="sl-dl-pin"><Icon name="pin" size={20} stroke={2} /></span>
-            <span class="sl-dl-t"><span class="good">Where{saved && <span class="sl-dl-saved">saved</span>}</span><span class="b">{where.replace(/,\s*/, ' · ')}</span></span>
+            <span class="sl-dl-t"><span class="good">Where{saved && <span class="sl-dl-saved">saved</span>}</span><span class="b">{where.replace(/,\s*/, ' · ')}</span>{mins ? <span class="mono">{`~${mins} min away`}</span> : null}</span>
             <span aria-hidden="true" class="sl-dl-pen"><Icon name="pen" size={18} stroke={2} /></span>
           </button>
         )}
@@ -75,12 +75,6 @@ export function DeliverySheet(): JSX.Element | null {
             <span aria-hidden="true" class="sl-dl-pen"><Icon name="pen" size={18} stroke={2} /></span>
           </button>
         )}
-      </div>
-      <div role="img" aria-label={edit === 'where' ? 'A new place: the map waits until it is saved' : `${where.split(',')[0]}${mins ? `, about ${mins} minutes from the shop` : ''}`} class={'sl-dl-map' + (edit === 'where' ? ' off' : '')}>
-        <svg width="328" height="64" viewBox="0 0 328 64" aria-hidden="true"><path d="M0 46 C 60 40, 90 18, 150 24 S 250 50, 328 30" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" /><path d="M40 40 C 90 34, 110 20, 160 26 S 240 44, 286 34" fill="none" stroke="#16203C" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" /><path d="M120 0 L 140 64 M 230 0 L 214 64" stroke="#FFFFFF" stroke-width="5" /></svg>
-        <span class="sl-dl-shop"><Icon name="store" size={16} stroke={2} /></span>
-        <span class="sl-dl-dest"><Icon name="pin" size={16} stroke={2} /></span>
-        {mins && edit !== 'where' && <span class="mono sl-dl-mins">{`~${mins} m`}</span>}
       </div>
       <span class="sl-dl-h">When</span>
       <div class="sl-dl-when">

@@ -28,6 +28,9 @@ import { cx } from '../../../ui/util.tsx';
 import { act, now } from '../shell/store.ts';
 import { whenShort } from '../../../core/time.ts';
 import { openNotFound } from '../orders/NotFound.tsx';
+import { askBest } from '../orders/ask-best.ts';
+import { nextSupplier, overSell } from '../orders/rules.ts';
+import { fig } from '../../../ui/Money.tsx';
 import { openYardNote } from '../trip/YardNote.tsx';
 import { askKept, askSupplier } from '../shell/ask.ts';
 import { KEPT, KEPT_TOAST, Waiting } from '../orders/parts.tsx';
@@ -166,19 +169,29 @@ export function ReplyRow(p: { b: BuyerBooks; g: SupplierGroup }): JSX.Element {
 }
 
 /** Needs you (board Additions2, phone I): a line a supplier said no to; the pill opens the Not found sheet. */
-/** X-2 (board NeedsSupplier): a line with nothing on the shelf and no supplier — the Buyer picks one (the Not found sheet). */
+/**
+ * X-2 (board NeedsSupplier): a line with nothing on the shelf and no supplier. The cheapest on our list is named
+ * with their price and one tap asks them (LINEUP Bu-9); the words open the sheet with the other ways. No supplier,
+ * no price, or dearer than the client pays: the button opens the sheet.
+ */
 export function NeedsSupplierRow(p: { b: BuyerBooks; r: LineRef }): JSX.Element {
   const { order, line } = p.r, seller = p.b.team.find((m) => m.id === order.sellerId);
+  const alt = nextSupplier(p.b, line, now.value), best = alt && alt.price && !overSell(line, alt.price.price) ? alt : null;
+  const [st, why, go] = useWrite(), open = () => openNotFound(order.id, line.key);
+  const ask = () => { if (best) go(() => askBest(p.b, order.id, line, best), `Asked ${best.supplier.name}`); };
+  const name = `${line.name} for order ${orderNo(order.id).slice(1)}`;
   return (
     <>
-      <div class="ow-b-today-row nf">
+      <div class={cx('ow-b-today-row nf', st === 'error' && 'error')}>
         <IconTile tone="warn" icon="search" />
-        <div class="ow-b-today-row-t">
+        <button type="button" class="ow-b-today-row-t ow-b-today-row-open" aria-label={`${name}: other ways`} onClick={open}>
           <span class="ow-b-today-row-name">{line.name}</span>
           <span class="mono ow-b-today-row-at">{`${line.qty} ${unitsOf(line.qty, line.unit)} · ${orderNo(order.id)} · ${order.client}`}</span>
-        </div>
-        <button type="button" class="ow-b-today-pill" aria-label={`${line.name} for order ${orderNo(order.id).slice(1)} needs a supplier: pick one`}
-          onClick={() => openNotFound(order.id, line.key)}>Pick ›</button>
+          {st === 'error' ? <span class="mono ow-b-today-row-why">{`Not saved · ${why}`}</span>
+            : best && best.price && <span class="ow-b-today-row-best">{best.supplier.name} <span class="mono">{fig(best.price.price)}</span></span>}
+        </button>
+        {best ? <Pill st={st} word="Ask" sending={best.supplier.whatsapp && !best.supplier.inApp ? 'WhatsApp' : undefined} on={ask} label={`Ask ${best.supplier.name}, ${name}`} />
+          : <button type="button" class="ow-b-today-pill" aria-label={`${name} needs a supplier: pick one`} onClick={open}>Pick ›</button>}
       </div>
       {seller && <div class="ow-b-today-sees"><Icon name="bell" size={14} stroke={2} />{`${firstName(seller)} sees: `}<b class="ow-b-today-nf-w">Needs a supplier</b></div>}
     </>
