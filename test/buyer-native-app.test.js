@@ -70,7 +70,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'buye
   t.check(cfg.appId === 'com.omniware.buyer' && cfg.appName === 'Omni-Ware Buyer' && cfg.webDir === 'www', 'its own app id and name, separate from the sales app');
   t.check(cfg.plugins && cfg.plugins.SystemBars && cfg.plugins.SystemBars.insetsHandling === 'css', 'Android measures the bars into --safe-area-inset-*');
   const gradle = read('apps/buyer/android/app/build.gradle');
-  t.check(/applicationId "com\.omniware\.buyer"/.test(gradle) && /versionCode 3/.test(gradle), 'it installs over the old Buyer app (a higher version)');
+  t.check(/applicationId "com\.omniware\.buyer"/.test(gradle) && Number((/versionCode (\d+)/.exec(gradle) || [])[1]) >= 3, 'it installs over the old Buyer app (a higher version)');
   const wf = read('.github/workflows/build-buyer-app.yml');
   t.check(/'src\/\*\*'/.test(wf) && /'buyer\.html'/.test(wf) && /npm run build/.test(wf) && /assembleDebug/.test(wf), 'the workflow builds an APK whenever the page or src/ changes');
 }

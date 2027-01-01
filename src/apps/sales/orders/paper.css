@@ -25,3 +25,10 @@
 .or-pp-share { background: var(--navy); color: #FFFFFF; font-size: 16px !important; }
 .or-pp-share:active { background: var(--navy-2); }
 .or-pp-save { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
+/* Print: the receipt on the 80 mm roll (shell/print80.ts), beside whichever way it is sent. */
+.or-pp-go { display: flex; gap: 8px; flex: none; }
+.or-pp-go .or-pp-wa { flex: 1; min-width: 0; }
+.or-pp-print { width: 72px; height: 56px; flex: none; border: none; padding: 0; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.or-pp-print:active { background: var(--ground); }
+.or-pp-two.three { grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1fr); }
+.or-pp-two.three .or-pp-print { font-size: 13px; gap: 3px; }
