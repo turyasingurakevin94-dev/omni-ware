@@ -12,7 +12,7 @@ Screens: the approved canvas, `docs/canvas/supplier-agent/` (Kevin, 28 Dec 2026)
 | S1 | A supplier is not a shop member and has no login of ours. Every read and write goes through `supplier-portal`, with the service role | 0132 |
 | S2 | Never sent to a supplier: a customer (name, phone, id), an order number, an agent, a selling price, markup or margin, another supplier, the shop's own stock | supplier-platform.md C3; GOAL.md |
 | S3 | Replies are built key by key from named fields. A row is never passed through | supplier-portal header |
-| S4 | An answer never writes an order or a price. The Buyer folds an order's answer in; Moses saves a new price. Two exceptions, both the supplier's own facts: **Out / Have it**, and **All same**, which dates the price today and counts to the day's share | 0132 C4, C5; Kevin's Q2 |
+| S4 | An answer never writes an order or a price. The Buyer folds an order's answer in; Moses saves a new price. Except a **plain yes**, which goes on the order as it is said and moves it on when nothing else holds it (0219; Kevin, 1 Jan 2027), and two of the supplier's own facts: **Out / Have it**, and **All same**, which dates the price today and counts to the day's share | 0132 C4, C5; Kevin's Q2 |
 | S5 | One ask per supplier: only lines the Buyer has asked them about, the same item once with its quantities added. Never "every order in Checking" (D4) | handover 0199 c; Q5 |
 | S6 | Short: the goods go to the oldest order first. The Buyer can move them | Q4 |
 | S7 | An answer can be given again until Denis sets off (an order) or Moses decides (a price). The last one stands | Q3 |
