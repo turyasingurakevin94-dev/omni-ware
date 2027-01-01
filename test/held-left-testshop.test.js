@@ -52,7 +52,7 @@ const num = (q) => Number(D.sql(q));
     /* ---- the Store ---- */
     const s = await phone('store', 'musa@mukasa.test');
     const asks = "select count(*) from store_asks where kind = 'restock' and ref = 'P-TMB'";
-    await s.again(at('shelf/ask', { key: 'P-TMB' }));
+    await s.again(at('shelf/item', { key: 'P-TMB', act: 'more' }));
     await s.p.getByRole('button', { name: /^Send to Denis/ }).click(); await s.p.waitForTimeout(500);
     let l = await s.kill();
     check(num(asks) === 0 && l.list.length === 1, 'store: We need more, killed inside its 10 s: nothing sent, kept on the phone', l);
@@ -62,12 +62,12 @@ const num = (q) => Number(D.sql(q));
     check(num(asks) === 1, 'store: sent again after a lost answer, still one', num(asks));
 
     const reps = "select count(*) from stock_reports where key = 'P-PAD' and photo_path is not null", photo = "select coalesce(max(photo_path), '') from stock_reports where key = 'P-PAD'";
-    await s.again(at('shelf/report', { key: 'P-PAD' }));
-    const [pick] = await Promise.all([s.p.waitForEvent('filechooser'), s.p.getByRole('button', { name: /^(Take|Retake)$/ }).click()]);
+    await s.again(at('shelf/item', { key: 'P-PAD', act: 'report' }));
+    const [pick] = await Promise.all([s.p.waitForEvent('filechooser'), s.p.getByRole('button', { name: /^(Take|Photo|Add)/i }).click()]);
     // A camera's size: 4000 x 3000. It must leave the phone small.
     const big = await s.p.evaluate(() => { const c = document.createElement('canvas'); c.width = 4000; c.height = 3000; const g = c.getContext('2d'); g.fillStyle = '#7a5'; g.fillRect(0, 0, 4000, 3000); g.fillStyle = '#235'; g.fillRect(900, 700, 1500, 900); return c.toDataURL('image/jpeg', 0.95).split(',')[1]; });
     await pick.setFiles({ name: 'pad.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(big, 'base64') });
-    await s.p.getByRole('button', { name: 'Retake' }).waitFor({ timeout: 8000 });
+    await s.p.getByRole('button', { name: /^Photo taken/ }).waitFor({ timeout: 8000 });
     await s.p.waitForTimeout(400);
     await s.p.getByRole('button', { name: /^Send to Ruth/ }).click(); await s.p.waitForTimeout(800);
     l = await s.kill();
@@ -79,7 +79,7 @@ const num = (q) => Number(D.sql(q));
     await s.put({ ...l, list: l.list.map((w) => ({ ...w, gone: true })) }); await s.again();
     check(num(reps) === 1, 'store: that report sent again is still one', num(reps));
 
-    await s.again(at('shelf/ask', { key: 'P-WSH' }));
+    await s.again(at('shelf/item', { key: 'P-WSH', act: 'more' }));
     await s.p.getByRole('button', { name: /^Send to Denis/ }).click(); await s.p.waitForTimeout(400);
     await s.p.getByRole('button', { name: /Undo/ }).first().click(); await s.p.waitForTimeout(400);
     check(!(await s.left()).list.length, 'store: undone, it is off the phone too');
