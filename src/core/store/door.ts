@@ -9,11 +9,12 @@
  *   CANT_WHY               Closed · Nobody there · Refused · Wrong place (OU24)
  *   aisleLetter(b, key)    "C": the item's aisle letter, A–L in the shop's order
  *   offTheTruck(o)         the lines that come off (or back); dropped lines left out
+ *   staysOf(o, off)        what stays on the truck when not all comes off: a return the Manager answers
  *   billAt(o)              the bill goes by itself 24 h after it was delivered
  *   receiver(o)            who takes it at the door ("Kato's site manager")
  */
 import { aisleLetter as letterOfAisle } from './counts.ts';
-import { firstWord } from '../names.ts';
+import { firstWord, unitsOf } from '../names.ts';
 import type { Ms } from '../types.ts';
 import type { YardBooks, YardLine, YardOrder } from './types.ts';
 import { isCancelled, onATruck } from './yard.ts';
@@ -38,6 +39,17 @@ export const offTheTruck = (o: YardOrder): YardLine[] => o.lines.filter((l) => !
 
 /** The line's quantity as it went on the truck. */
 export const lineQty = (l: YardLine): number => l.pickedQty ?? l.qty;
+
+/** Why a line that stays on the truck comes off the bill. */
+export const STAYED = 'Not taken';
+
+/** What stays on the truck, line by line: `off` is how many come off where it is not all of them. */
+export function staysOf(o: YardOrder, off: Record<number, number>): { idx: number; name: string; unit: string; qty: number; shown: string; condition: 'good' }[] {
+  return offTheTruck(o).filter((l) => off[l.idx] != null && off[l.idx] < lineQty(l)).map((l) => {
+    const qty = lineQty(l) - off[l.idx];
+    return { idx: l.idx, name: l.name, unit: l.unit, qty, shown: `${qty} ${unitsOf(qty, l.unit)}`, condition: 'good' as const };
+  });
+}
 
 export const billAt = (o: YardOrder): Ms | null => (o.deliveredAt != null ? o.deliveredAt + DAY_MS : null);
 

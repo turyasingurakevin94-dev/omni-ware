@@ -687,6 +687,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0227 | One return is one ask (`0227_one_return_one_ask.sql`; LINEUP Ma-20): the yard's check at the gate takes the place of the Sales ask it answers (withdrawn in the same write, named in `invoice_asks.replaces`), so the Manager decides one return once, on what was counted. Taken back, the Sales ask is open again. No rights moved |
 | 0228 | An ask that brings new items is a new order, not "asked again" (Kevin, 1 Jan 2027; `0228_new_items_are_a_new_order.sql`): a new helper `ow_sup_grew`, read by `saved_quotes_ow_supplier`; again now means the same goods, or fewer. Words only: no right moved. |
 | 0229 | A bill taken off is not money paid, and one thing is told once (`0229_a_void_is_not_a_payment.sql`; LINEUP Ac-18, X-9): a debt line written by a void or a credit note says so (`customer_debt_log.off`), so it is never "Last paid" and keeps no promise; a return accepted tells Sales once (`credit_note.raised`), and a void or credit Accounts asked for tells Accounts once (`invoice.voided`, `credit_note.raised`). No rights moved |
+| 0230 | The same return sent twice is one return (`0230_the_same_return_once.sql`; LINEUP E-3): at the door the driver says what stays on the truck, the phone sends it as a return, and a second send after a lost answer gives back the ask that waits. No rights moved |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

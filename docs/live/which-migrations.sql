@@ -849,7 +849,8 @@ with m(no, migration, kind, name, col) as (values
   ('0226', '0226_goods_out_count_to_the_limit', 'function', 'ow_out_on_credit', ''),
   ('0227', '0227_one_return_one_ask', 'column', 'invoice_asks', 'replaces'),
   ('0228', '0228_new_items_are_a_new_order', 'function', 'ow_sup_grew', ''),
-  ('0229', '0229_a_void_is_not_a_payment', 'column', 'customer_debt_log', 'off')
+  ('0229', '0229_a_void_is_not_a_payment', 'column', 'customer_debt_log', 'off'),
+  ('0230', '0230_the_same_return_once', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

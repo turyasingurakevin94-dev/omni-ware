@@ -97,7 +97,7 @@ function Empty(p: { b: YardBooks }): JSX.Element {
         <div class="ou-list">
           <span class="ou-list-k">Being packed · goes to load</span>
           <Card>{packing.map((o) => (
-            <MiniOrder key={o.id} face={orderFace(o, b)} name={o.client.name} sub={`${orderNo(o.id)} · → ${destinationOf(o, b.customers)?.split(/[ ,]/)[0]}`} on={() => nav.replace('pack')}
+            <MiniOrder key={o.id} face={orderFace(o, b)} name={o.client.name} sub={`${orderNo(o.id)} · to ${destinationOf(o, b.customers)?.split(/[ ,]/)[0]}`} on={() => nav.replace('pack')}
               pill={<SoftPill tone="info" icon={<Icon name="orders" size={12} stroke={2.6} />}>{o.pickingStatus === 'in_progress' ? 'Packing now' : 'To pack'}</SoftPill>} />
           ))}</Card>
         </div>

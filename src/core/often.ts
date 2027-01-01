@@ -1,7 +1,7 @@
 /*
  * "Often with" an item, said once (LANGUAGE P13; agent.html:8890 oftenWith): what came in the
  * same orders as it, across this customer's orders when they have had it twice or more, else
- * across all of mine; each with how many of those orders had it ("2/5"), most often first, less
+ * across all of mine; each with how many of those orders had it ("2/5"), most often first (one in four or more), less
  * what is already on the screen. Sell's order (P13) and the Chats price sheet (CH21) both read it; Today's Find
  * (TD13, no customer, nobody's own) reads it over the shop's orders (`me: null`).
  */
@@ -16,6 +16,8 @@ export interface OftenWith {
 }
 
 const key = (id: string, v: number | null) => id + '::' + (v == null ? '' : v);
+/** Often is in one of every four of those orders or more: once in 31 is not (LINEUP Sa-16). */
+const OFTEN = 4;
 const live = (o: Order) => !o.voided && !o.cancelled && !o.qa;
 
 export function oftenWith(orders: Order[], anchor: { itemId: string; variantIdx: number | null }, o: { customerId: string | null; me: string | null; skip?: Set<string>; n?: number }): OftenWith {
@@ -33,7 +35,7 @@ export function oftenWith(orders: Order[], anchor: { itemId: string; variantIdx:
         if (r) r.n += 1; else by.set(k, { itemId: l.itemId, variantIdx: l.variantIdx, n: 1 });
       });
     });
-    return { of: withIt.length, rows: [...by.values()].sort((a, b) => b.n - a.n) };
+    return { of: withIt.length, rows: [...by.values()].filter((r) => r.n * OFTEN >= withIt.length).sort((a, b) => b.n - a.n) };
   };
   const theirs = o.customerId ? scan(orders.filter((x) => x.customerId === o.customerId)) : null;
   // Their own when they have had it twice or more and something came with it; else across mine (or the shop's).

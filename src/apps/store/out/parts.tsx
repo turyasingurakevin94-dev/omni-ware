@@ -5,7 +5,7 @@
  * Everything here is composed from src/ui; the words come in as props.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { firstWord } from '../../../core/names.ts';
+import { callName } from '../../../core/names.ts';
 import { whoIs, yardFace } from '../../../core/store/faces.ts';
 import type { YardBooks, YardOrder, YardPerson } from '../../../core/store/types.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
@@ -68,7 +68,7 @@ export function DriverChips(p: { drivers: YardPerson[]; me: YardPerson; chosen: 
   );
   return (
     <div role="group" aria-label="Who drives" class={cx('ou-chips', p.dim && 'dim')}>
-      {p.drivers.map((x) => chip(x.id, { kind: 'staff', id: x.id }, <Avatar initials={x.initials} tint="t4" size={24} font={11} style={{ letterSpacing: '-.02em' }} />, firstWord(x.name), () => p.onPick({ kind: 'staff', id: x.id })))}
+      {p.drivers.map((x) => chip(x.id, { kind: 'staff', id: x.id }, <Avatar initials={x.initials} tint="t4" size={24} font={11} style={{ letterSpacing: '-.02em' }} />, callName(x.name, p.drivers), () => p.onPick({ kind: 'staff', id: x.id })))}
       {chip('hired', { kind: 'hired' }, <span aria-hidden="true" class="ou-chip-hired"><Icon name="truck" size={13} stroke={2} /></span>, p.hiredName || 'Hired', p.onHired, null)}
       {chip('me', { kind: 'me' }, <Avatar {...yardFace({ me: p.me }, p.me)} size={24} font={11} style={{ letterSpacing: '-.02em' }} />, 'Me', () => p.onPick({ kind: 'me' }))}
     </div>

@@ -38,6 +38,8 @@ export interface DoorProof {
   /** 'door' a photo of the goods at the door · 'note' a signed note · 'none' no photo, with `note` the reason. */
   kind: 'door' | 'note' | 'none';
   note?: string;
+  /** What stays on the truck, in the order line's unit: a return the Manager answers (spec §4.4, LINEUP E-3). */
+  stays?: ReturnAsk['lines'];
 }
 
 /** W14: one line of a check-in, in the shelf's unit. */

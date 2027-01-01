@@ -43,7 +43,7 @@ function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; o
     sheet.close();
   };
   return (
-    <LightSheet eyebrow={`${p.d.name.replace(' way', '')} · ${p.d.drops.map((x) => orderNo(x.o.id)).join(' ')}`} title="A hired driver" onClose={sheet.close} class="hd-sheet" pad="12px 16px 20px" gap={8}
+    <LightSheet eyebrow={`${p.d.name} · ${p.d.drops.map((x) => orderNo(x.o.id)).join(' ')}`} title="A hired driver" onClose={sheet.close} class="hd-sheet" pad="12px 16px 20px" gap={8}
       foot={<button type="button" class="hd-go" disabled={!sel} onClick={go}><Icon name="truck" size={18} stroke={2} />{sel ? `${firstWord(sel.name)} drives` : 'Pick a driver'}</button>}>
       <div class="hd-used"><span>Used before</span><span class="mono">{list.length}</span></div>
       <div role="radiogroup" aria-label="Hired drivers used before" class="hd-list">

@@ -4,6 +4,7 @@
  */
 import { shortName as shortItem } from '../../../core/store/pack.ts';
 import { counted, firstWord, orderNo, unitsOf } from '../../../core/names.ts';
+import { lineQty, offTheTruck } from '../../../core/store/door.ts';
 import { aisleLetter, countAge } from '../../../core/store/counts.ts';
 import { customerFace, orderFace, personFace, shortName, supplierFace, whoIs } from '../../../core/store/faces.ts';
 import { CLOSE_FROM, type Job } from '../../../core/store/jobs.ts';
@@ -124,12 +125,18 @@ export function cardOf(j: Job, b: YardBooks, now: number, go: () => void, compac
     compact,
     tag: { tone: 'blue', icon: row.icon, text: row.title },
     ring: { tone: 'none', fill: 0, face: o ? orderFace(o, b) : personFace(b.me) },
-    name: o ? shortName(o) : row.title, big: j.kind === 'return' && j.ret ? j.ret.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + ') : row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
+    name: o ? shortName(o) : row.title, big: j.kind === 'door' && o ? onBoard(o) : j.kind === 'return' && j.ret ? j.ret.lines.map((l) => `${l.qty} ${unitsOf(l.qty, l.unit)}`).join(' + ') : row.fig || row.act, bigTone: 'mint', bigSub: o ? '' : row.sub,
     tiles: [], foot: j.kind === 'gate' ? { label: 'Waits', value: 'At the gate' }
       : j.kind === 'return' && j.ret ? { label: 'Why', value: j.ret.reason || 'Not said' }
       : j.kind === 'back' && o && o.comingBack ? { label: 'Not delivered', value: o.comingBack.why }
       : j.kind === 'door' && o ? { label: 'Goes to', value: (o.deliverTo || '').split(',')[0].trim() || o.client.name } : { label: 'Next', value: row.act }, act: { label: row.act, aria: row.label, on: go },
   };
+}
+
+/** What is on the truck for an order: "2 rolls", or "3 lines". */
+function onBoard(o: YardOrder): string {
+  const ls = offTheTruck(o);
+  return ls.length === 1 ? `${lineQty(ls[0])} ${unitsOf(lineQty(ls[0]), ls[0].unit)}` : counted(ls.length, 'line');
 }
 
 export interface NeedRow { icon: IconName; tone: TileTone; title: string; sub: string; fig?: string; act: string; label: string }
@@ -167,7 +174,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
     case 'load': return { icon: 'trolley', tone: 'info', title: 'To load', sub: o ? `${orderNo(o.id)}${o.bay != null ? ` · bay ${o.bay}` : ''}` : '', act: 'Load', label: 'Open To load' };
     case 'door': {
       const where = o ? (o.deliverTo || '').split(',')[0].trim() : '';
-      return { icon: 'truck', tone: 'good', title: `At the door · ${orderNo(j.orderId as number)}`, sub: [o ? shortName(o) : '', where].filter(Boolean).join(' · '), act: 'At the door',
+      return { icon: 'truck', tone: 'good', title: `At the door · ${orderNo(j.orderId as number)}`, sub: [o ? shortName(o) : '', where].filter(Boolean).join(' · '), act: 'Deliver',
         label: `At the door: deliver ${orderNo(j.orderId as number)}${o ? ' to ' + o.client.name : ''}` };
     }
     case 'gate': return { icon: 'gate', tone: 'good', title: `Ready to collect · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Hand over', label: `Hand over ${orderNo(j.orderId as number)} at the gate` };

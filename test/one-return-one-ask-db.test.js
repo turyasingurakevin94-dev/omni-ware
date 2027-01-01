@@ -27,8 +27,8 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => { for (const n of f.startsWith('0227') ? [1, 2] : [1]) { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(`${f} (${n}) ${r.stderr.slice(0, 200)}`); } });
-t.check(!failed.length, `every migration applied, 0227 twice ${failed.join('; ')}`);
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().forEach((f) => { for (const n of /^(0227|0230)/.test(f) ? [1, 2] : [1]) { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(`${f} (${n}) ${r.stderr.slice(0, 200)}`); } });
+t.check(!failed.length, `every migration applied, 0227 and 0230 twice ${failed.join('; ')}`);
 const seed = fs.readFileSync(path.join(__dirname, 'fixtures/cancel-ask-scenario.sql'), 'utf8').split('create table _r(')[0];
 t.check(onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], seed).status === 0, 'the shop went in');
 const sees = (sql) => onDb(['-qAt', '-c', sql]).stdout.trim();
@@ -55,6 +55,11 @@ eq(asks(952), 'sales 2 withdrawn, store 2 sent', 'one ask waits');
 order(953);
 ask(953, 2); check(953, 1);
 eq(asks(953), 'sales 2 withdrawn, store 1 sent', 'fewer came than Sales said: the count at the gate is what the Manager decides');
+// 0230: the same return sent twice (a lost answer) is one.
+order(955);
+const first = check(955, 1);
+eq(check(955, 1), first, 'sent again: the one that waits is given back');
+eq(asks(955), 'store 1 sent', 'and only one waits');
 order(954);
 t.check(/^[0-9a-f-]{36}$/.test(check(954, 1)) && asks(954) === 'store 1 sent', 'a return nobody asked first works as before');
 eq(sees("select count(*) from push_outbox where kind = 'invoice.ask.decided'"), '0', 'a withdrawn ask tells nobody it was decided');

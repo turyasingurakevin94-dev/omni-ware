@@ -11,7 +11,7 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { firstWord, orderNo, unitsOf } from '../../../core/names.ts';
-import { billAt, lineQty, noPhotoWhy, offTheTruck, receiver } from '../../../core/store/door.ts';
+import { billAt, lineQty, noPhotoWhy, offTheTruck, receiver, staysOf } from '../../../core/store/door.ts';
 import type { DoorProof } from '../../../core/store/source.ts';
 import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
 import { clock, weekday } from '../../../core/time.ts';
@@ -21,6 +21,7 @@ import { smallPhoto } from '../../../ui/camera.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { Slide } from '../../../ui/Slide.tsx';
+import { Stepper } from '../../../ui/Stepper.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
@@ -31,16 +32,6 @@ import { OIcon, type OIconName } from './icons.tsx';
 import { AfterSlide, FlowBar, SheetDock, manager, seller } from './parts.tsx';
 import './door.css';
 
-/** The drawn scene: the goods at the door (the demo's camera). */
-function Scene(): JSX.Element {
-  return (
-    <svg width="360" height="470" viewBox="0 0 360 470" aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
-      <path d="M0 360 L360 330 L360 470 L0 470z" fill="#2B3346" />
-      <g fill="#7E8AA3" opacity=".85"><rect x="52" y="230" width="180" height="10" rx="2" /><rect x="48" y="242" width="184" height="10" rx="2" /><rect x="44" y="254" width="188" height="10" rx="2" /><rect x="40" y="266" width="192" height="10" rx="2" /><rect x="36" y="278" width="196" height="10" rx="2" /></g>
-      <g fill="none" stroke="#9AA6BE" stroke-width="6" stroke-linecap="round" opacity=".9"><path d="M244 280 h70 l-14 34 h-46 z" /><circle cx="276" cy="326" r="12" /><path d="M314 280 l18 -18" /></g>
-    </svg>
-  );
-}
 const Corners = (p: { top: boolean }) => (
   <svg width="360" height="470" viewBox="0 0 360 470" aria-hidden="true" style={{ position: 'absolute', inset: 0 }}>
     <path d={(p.top ? 'M28 80 h36 M28 80 v36 M332 80 h-36 M332 80 v36 ' : '') + 'M28 384 h36 M28 384 v-36 M332 384 h-36 M332 384 v-36'} fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".85" />
@@ -93,11 +84,15 @@ export function Door(p: { id: number }): JSX.Element {
   const o = b ? b.orders.find((x) => x.id === p.id) || null : null;
   const c = useCommit('deliver', p.id);
   const [shot, setShot] = useState<{ at: number; why: string | null } | null>(null);
+  /** How many come off where it is not all of them, by line; the line whose count is open. */
+  const [off, setOff] = useState<Record<number, number>>({}), [line, setLine] = useState<number | null>(null);
   const proof = useRef<DoorProof | null>(null);
   const file = useRef<HTMLInputElement>(null);
   if (!b || !o) return <main class="st-ph" />;
+  const stays = staysOf(o, off), stay = stays.length ? stays.map((l) => l.shown).join(' + ') : '', none = offTheTruck(o).every((l) => off[l.idx] === 0);
   const lines = offTheTruck(o), to = receiver(o), g = seller(b, o), r = manager(b);
-  const go = (pf: DoorProof, why: string | null) => {
+  const go = (pf0: DoorProof, why: string | null) => {
+    const pf: DoorProof = stays.length ? { ...pf0, stays } : pf0;
     proof.current = pf;
     setShot({ at: n, why });
     c.commit(`Delivered ${orderNo(o.id)}`, [o.id, pf], () => setShot(null));
@@ -119,6 +114,7 @@ export function Door(p: { id: number }): JSX.Element {
           ...(r ? [{ face: yardFace(b, r), who: firstWord(r.name), what: shot && shot.why ? `Delivered · ${shot.why}` : 'Delivered · photo' }] : [])]}
         next={[
           { icon: 'delivered', title: 'Delivered', sub: `at the door ${clock(at)}${shot && shot.why ? '' : ' · photo kept'}` },
+          ...(stay ? [{ icon: 'return' as const, title: `${stay} back on the truck`, sub: `${r ? firstWord(r.name) : 'The manager'} takes it off the bill` }] : []),
           { icon: 'receipt', title: 'The bill', sub: `goes by itself after 24 h${bill ? ` · ${weekday(bill)} ${clock(bill)}` : ''}` },
           ...(o.carrier ? [{ icon: 'truck' as const, title: o.carrier.name, sub: 'next: back to the yard' }] : []),
         ]}
@@ -131,7 +127,6 @@ export function Door(p: { id: number }): JSX.Element {
   return (
     <main class="dr" data-route="out/door">
       <div role="img" aria-label={`Camera: the goods at ${(o.deliverTo || '').split(',')[0]}`} class="dr-cam">
-        <Scene />
         <Corners top={c.phase !== 'kept' && c.phase !== 'failed'} />
       </div>
       <div class="dr-top">
@@ -142,16 +137,21 @@ export function Door(p: { id: number }): JSX.Element {
         <button type="button" aria-label="Close the camera" class="dr-x" onClick={() => nav.back()}><Icon name="close" size={16} stroke={2.2} /></button>
       </div>
       <div class="dr-pane">
-        <div class="dr-h"><span>All comes off</span><span class="mono">{`${lines.length} of ${lines.length}`}</span></div>
+        <div class="dr-h"><span>{stay ? 'What comes off' : 'All comes off'}</span><span class={cx('mono', stay && 'less')}>{stay ? `${stay} stay${stays.length === 1 && stays[0].qty === 1 ? 's' : ''} on the truck` : `${lines.length} of ${lines.length}`}</span></div>
         <div class="dr-lines">
-          {lines.map((l) => (
-            <button key={l.idx} type="button" class="dr-line" aria-label={`${l.name}, ${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}: comes off`}>
+          {lines.map((l) => (line === l.idx || off[l.idx] != null) && c.phase === 'ready' ? (
+            <div key={l.idx} class="dr-count">
+              <span class="dr-line-t"><b>{l.name.split(/ ·|,/)[0]}</b><span class="mono">{`of ${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}`}</span></span>
+              <Stepper value={off[l.idx] ?? lineQty(l)} unit="" min={0} max={lineQty(l)} what={l.name} onChange={(x) => { const { [l.idx]: _was, ...rest } = off; setOff(x < lineQty(l) ? { ...rest, [l.idx]: x } : rest); setLine(l.idx); }} />
+            </div>
+          ) : (
+            <button key={l.idx} type="button" class="dr-line" aria-label={`${l.name}, ${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}: comes off. Tap if some stays on the truck`} onClick={() => setLine(l.idx)}>
               <span class="dr-line-ic"><Icon name="check" size={16} stroke={2.8} /></span>
               <span class="dr-line-t"><span class="mono">{`${lineQty(l)} ${unitsOf(lineQty(l), l.unit)}`}</span><span>{l.name.split(/ ·|,/)[0]}</span></span>
             </button>
           ))}
         </div>
-        <div class="dr-to"><Avatar {...orderFace(o, b)} size={28} font={11} style={{ letterSpacing: '-.02em' }} /><span>{`${to} receives it`}</span></div>
+        <div class="dr-to"><Avatar {...orderFace(o, b)} size={28} font={11} style={{ letterSpacing: '-.02em' }} /><span>{`${to} receives it`}</span>{stay && <small>{`${r ? firstWord(r.name) : 'The manager'} takes it off the bill`}</small>}</div>
         {c.phase === 'kept' || c.phase === 'failed' ? (
           <div class="dr-end">
             <span class={cx('dr-hint', c.phase === 'kept' && 'amber')}><Icon name={c.phase === 'kept' ? 'clock' : 'check'} size={13} stroke={2.2} />{c.phase === 'kept' ? 'Delivered sends by itself when the signal is back' : 'The photo is kept'}</span>
@@ -166,7 +166,7 @@ export function Door(p: { id: number }): JSX.Element {
         ) : (
           <div class="dr-row">
             <button type="button" class="dr-side" onClick={() => openNoPhoto(b, o, (why) => go({ to, photo: null, kind: 'none', note: why }, why))}><OIcon name="camera-off" size={18} stroke={2} />No photo?</button>
-            <button type="button" class="dr-shut" aria-label={`Take the photo: marks ${orderNo(o.id)} delivered`} onClick={shutter}>
+            <button type="button" class="dr-shut" aria-label={none ? 'Nothing comes off: use Can’t deliver' : `Take the photo: marks ${orderNo(o.id)} delivered`} disabled={none} onClick={shutter}>
               <span><span class="dr-red"><Icon name="check" size={26} stroke={2.8} /></span></span>
               <b>Delivered</b>
             </button>
