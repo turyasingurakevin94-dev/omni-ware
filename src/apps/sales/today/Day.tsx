@@ -43,7 +43,7 @@ export function Day(p: ScreenProps): JSX.Element {
           <span class="td-day-t"><span>Your day</span><span>{dayLabel(n)}</span></span>
           <button type="button" class="ow-shead-x" aria-label="Close" onClick={close}><Icon name="close" size={16} stroke={2.2} /></button>
         </div>
-        <div role="tablist" aria-label="Show" class="td-seg">
+        <div role="group" aria-label="Show" class="td-seg">
           {[['placed', 'Placed'], ['money', 'Money in']].map(([k, w]) => (
             <Tap key={k} on={() => setView(k)} current={view === k} class={view === k ? 'on' : undefined}>{w}</Tap>
           ))}
