@@ -33,6 +33,8 @@ export interface SlipProps {
   word: string; no: string; stands?: boolean;
   day: string; at: string; forName: string;
   lines: SlipLine[];
+  /** What is on the bill besides the goods, so it adds up: a delivery fee, a discount. */
+  extras?: [string, string][];
   total: string; struck?: boolean;
   rows: [string, string, boolean?][];
   pill: { text: string; tone: 'warn' | 'good' | 'bad'; tick?: boolean };
@@ -59,6 +61,7 @@ export function Slip(p: SlipProps): JSX.Element {
               <span class="mono b">{l.amount}</span>
             </div>
           )))}
+        {(p.extras || []).map(([k, v]) => <div key={k} class="ow-slip-x"><span>{k}</span><span class="mono">{v}</span></div>)}
       </div>
       <div class="ow-slip-t"><span>Total</span>{p.struck ? <s class="mono">{`UGX ${p.total}`}</s> : <span class="mono">{`UGX ${p.total}`}</span>}</div>
       <div class="ow-slip-g">{p.rows.flatMap(([k, v, warn]) => [<span key={k}>{k}</span>, <span key={k + ':v'} class="r"><span class={'mono' + (warn ? ' w' : '')}>{v}</span></span>])}</div>

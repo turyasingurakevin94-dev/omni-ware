@@ -6,7 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { lineTotal, orderTotal } from '../../../core/money.ts';
+import { extraRows, lineTotal, orderTotal } from '../../../core/money.ts';
 import { lineWaits } from '../../../core/orders.ts';
 import { creditWaits, depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { isGenericName, orderNo, phoneText } from '../../../core/names.ts';
@@ -153,6 +153,7 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
             <div key={l.lineId}><ItemSquare aisle={(itemOf(b, l.itemId, l.variantIdx) || { aisle: '' }).aisle} size={26} radius={8} icon={16} /><span class="n">{l.name.split(' · ')[0]}</span>
               <span class="mono q">{`${shown(l).n} × ${isPriced(l.price) ? fig(shown(l).each as number) : '…'}`}</span><span class="mono a">{isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING}</span></div>
           ))}
+          {extraRows(o).map((r) => <div key={r.label}><span class="n">{r.label}</span><span class="mono a">{fig(r.amount)}</span></div>)}
           <div class="t"><span>{`${allShelf ? 'all on our shelf' : `${n} item${n === 1 ? '' : 's'}`} · ${mode}`}</span><span class="mono">{fig(orderFig(o.lines, orderTotal(o)))}</span></div>
         </div>
       ) : (

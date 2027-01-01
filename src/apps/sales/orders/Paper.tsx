@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
+import { extraRows, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
 import { counted, firstWord, orderNo, phone9, phoneText, shutFor, unitsOf } from '../../../core/names.ts';
 import { twinOf } from '../../../core/orders.ts';
 import { clock, dayLabel, dayOf, replyWindow } from '../../../core/time.ts';
@@ -60,6 +60,7 @@ export function paperOf(b: Books, o: Order): SlipProps & { under: Under | null }
     shop: b.shop.name, word: o.invoiced ? 'Bill' : 'Order', no: orderNo(o.id), stands,
     day: longDay(at), at: clock(at), forName: nameOf(b, o),
     lines: o.lines.filter((l) => l.qty > 0).map((l) => ({ key: l.lineId, qty: f(billed(l).n), unit: billed(l).unit, name: l.name, note: l.state === 'dropped' ? undefined : mixSaid(l) || undefined, rate: isPriced(l.price) ? f(billed(l).each as number) : '…', amount: isPriced(l.price) ? f(lineTotal(l)) : PRICE_COMING, gone: l.state === 'dropped' })),
+    extras: extraRows(o).map((r): [string, string] => [r.label, f(r.amount)]),
     total: f(total), struck: o.voided,
     rows: [['Paid so far', f(o.voided ? 0 : o.paid)], ['Owes on it', f(owes), owes > 0]],
     pill, foot: member(b, o.placedBy) ? `Taken by ${member(b, o.placedBy)?.name}` : undefined, under,
@@ -70,7 +71,7 @@ export function paperOf(b: Books, o: Order): SlipProps & { under: Under | null }
 function paperText(p: ReturnType<typeof paperOf>): string {
   return [`${p.shop} · ${p.word} ${p.no}${p.stands ? ' · as it stands' : ''}`, `${p.day} · ${p.at} · For: ${p.forName}`,
     ...p.lines.map((l) => (l.gone ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · not found` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name}${l.note ? ` (${l.note})` : ''} × ${l.rate} = ${l.amount}`)),
-    `Total UGX ${p.total}${p.struck ? ' · void' : ''}`, ...p.rows.map(([k, v]) => `${k} ${v}`), p.pill.text].join('\n');
+    ...(p.extras || []).map(([k, v]) => `${k} ${v}`), `Total UGX ${p.total}${p.struck ? ' · void' : ''}`, ...p.rows.map(([k, v]) => `${k} ${v}`), p.pill.text].join('\n');
 }
 
 export function PaperScreen(p: ScreenProps): JSX.Element {
