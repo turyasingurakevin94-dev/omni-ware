@@ -151,4 +151,5 @@ The Store history lives in `docs/audit/store/LOG.md`; each app gets its own fold
 - **Navy hero, warm light body.** One primary action per screen. A slide is used for irreversible yard actions. End-of-flow screens use one button with one label, the same on every screen.
 - **Copy.** Short plain words for low-literacy users. One word per concept. The person's display name, never the email handle. Order numbers as #0550.
 - **No quantity drawn as shapes** (Kevin, 31 Dec 2026). A count of goods is a number with its unit: "1 of 2 rolls". Never a horizontal bar sized by the quantity, and never one box, tile, square or dot per unit. This narrows "show, don't explain" above; it does not undo it.
+- **No on-screen number pads** (Kevin, 1 Jan 2027), in any app, whatever an older canvas draws. A figure is typed in its own field with the phone's keyboard: `src/ui/TypeOver.tsx`. Quick figures (+1,000) and − / + stay.
 - **Layout.** Tap targets at least 44px. Nothing clipped at 360px. Nothing hidden under the floating play button. Consistent spacing between list rows.

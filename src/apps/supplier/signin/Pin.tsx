@@ -1,7 +1,7 @@
 /*
  * Today 2 · the PIN, on another phone: the number is kept, four digits, no button; the fourth opens it. Five wrong tries
  * lock it, and Moses sends a new one. With no signal the four digits stay and go in when it is back.
- * No number kept (Small 1, "Your phone"): the same pad types it first. A tap on the number changes it.
+ * No number kept (Small 1, "Your phone"): it is typed first. A tap on the number changes it.
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -10,19 +10,18 @@ import { isOffline } from '../../../core/outbox.ts';
 import { maskPhone } from '../../../core/supplier/rules.ts';
 import type { PinError } from '../../../core/supplier/source.ts';
 import { toast } from '../../../ui/toast.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { Pad } from '../parts/foot.tsx';
 import { Mark, Me } from '../parts/glyph.tsx';
 import { Band, NoSignal } from '../parts/say.tsx';
 import { known, phone, session, signIn } from '../shell/store.ts';
 import { Brand, NewPin, useAskPin } from './bits.tsx';
 import { NumberBox } from './Number.tsx';
-import { pinWords, typeNumber, wholeNumber } from './rules.ts';
+import { pinWords, numberTyped, wholeNumber } from './rules.ts';
 import { useWhenBack } from './signal.ts';
 import './signin.css';
 
 type Step = '' | 'opening' | 'waiting' | 'locked' | 'wrong';
-const eye = (shown: boolean, what: string, on: () => void) => ({ icon: <Mark name="eye" size={22} />, label: `${shown ? 'Hide' : 'Show'} the ${what}`, on });
 
 export function Pin(): JSX.Element {
   // The number typed here, not the one this phone kept: whose it is, nobody knows yet.
@@ -32,10 +31,10 @@ export function Pin(): JSX.Element {
 }
 
 function Phone(p: { figures: string; onType: (v: string) => void; onDone: () => void }): JSX.Element {
-  const [shown, show] = useState(true), { figures } = p, whole = wholeNumber(figures), bad = figures.length === 9 && !whole;
+  const { figures } = p, whole = wholeNumber(figures), bad = figures.length === 9 && !whole;
   const go = () => { if (whole) phone.value = whole; p.onDone(); };
-  const key = (k: string) => {
-    const next = typeNumber(figures, k), n = wholeNumber(next);
+  const type = (v: string) => {
+    const next = numberTyped(v), n = wholeNumber(next);
     p.onType(next);
     if (n && next !== figures) { phone.value = n; p.onDone(); }
   };
@@ -48,10 +47,9 @@ function Phone(p: { figures: string; onType: (v: string) => void; onDone: () => 
         <div class="gap" aria-hidden="true" />
         <div class="ow-u-signin-pin">
           <h1>Your phone</h1>
-          <NumberBox figures={figures} shown={shown} tone={bad ? 'bad' : ''} here={!bad} />
+          <NumberBox figures={figures} shown tone={bad ? 'bad' : ''} here={!bad} onType={type} />
           <p role="status" class="bad">{bad ? 'Not a phone number' : ''}</p>
         </div>
-        <Pad onKey={key} corner={eye(shown, 'number', () => show(!shown))} />
       </div>
       <div class="paper">{same ? <button type="button" class="su-card ow-u-signin-then" onClick={go}>{card}</button> : <div class="su-card ow-u-signin-then">{card}</div>}</div>
     </main>
@@ -71,13 +69,14 @@ function Digits(p: { figures: string; onChange: () => void }): JSX.Element {
       set(locked ? 'locked' : 'wrong');
     });
   };
-  const key = (k: string) => {
+  const type = (v: string) => {
     if (step === 'opening' || step === 'locked') return;
     // After a wrong one the next digit starts again.
-    const at = step === 'wrong' ? '' : pin, next = k === 'del' ? at.slice(0, -1) : (at + k).slice(0, 4);
+    const next = step === 'wrong' ? v.slice(4, 5) : v.slice(0, 4);
+    if (step !== 'wrong' && next === pin) return;
     if (step) set('');
     setPin(next);
-    if (next.length === 4 && next !== at) open(next);
+    if (next.length === 4) open(next);
   };
   useWhenBack(step === 'waiting', () => open(pin));
   const inside = step === 'opening' && !!session.value, tone = inside ? 'good' : step === 'wrong' ? 'bad' : '', here = step === '';
@@ -91,13 +90,13 @@ function Digits(p: { figures: string; onChange: () => void }): JSX.Element {
         {step === 'locked' && <Band tone="bad" icon="lock" title="PIN locked" />}
         {step === 'waiting' && <NoSignal sub="Opens when it is back" />}
         <div class="ow-u-signin-pin">
-          <h1>Your PIN</h1>
-          <div class={cx('dots', tone)} role="img" aria-label={`${pin.length} of 4 typed`}>
+          <h1>Your PIN<button type="button" class="eye" aria-pressed={shown} aria-label={`${shown ? 'Hide' : 'Show'} the PIN`} onClick={() => show(!shown)}><Mark name="eye" size={22} /></button></h1>
+          <div class={cx('dots ow-typeon', tone)}>
             {[0, 1, 2, 3].map((i) => <span key={i} class={here && i === pin.length ? 'here' : undefined}>{i < pin.length ? (shown ? <b class="mono">{pin[i]}</b> : <i />) : null}</span>)}
+            <TypeOver label={`Your PIN, ${pin.length} of 4 typed`} value={pin} code secret auto max={5} disabled={step === 'locked'} onChange={type} />
           </div>
           <p role="status" class={tone}>{inside ? <><Mark name="check" size={20} stroke={3} />You are in</> : step === 'opening' ? <><Mark name="spin" size={20} stroke={2.4} />Opening</> : step === 'wrong' ? why : ''}</p>
         </div>
-        <Pad onKey={key} corner={eye(shown, 'PIN', () => show(!shown))} />
       </div>
       <div class="paper"><NewPin by={me ? me.by : null} {...ask} /></div>
     </main>

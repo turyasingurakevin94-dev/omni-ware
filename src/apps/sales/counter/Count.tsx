@@ -1,15 +1,15 @@
 /*
  * KC06 · Count what they gave (Other amount): tap each note they hand over, − takes one back.
- * KC20 · Type it: the S03 keypad in the same sheet, the figure in a field (no phone keyboard);
+ * KC20 · Type it: the figure in a field, typed with the phone's own keyboard;
  * the note counts clear while a typed amount stands. KC23 · short: Short by, the missing note dashed.
  * Use puts the amount in the dock (KC07: the fourth tile; exactly the total is Exact).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { Icon } from '../../../ui/icons.tsx';
-import { Keypad } from '../../../ui/Keypad.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
+import { TypeOver } from '../../../ui/TypeOver.tsx';
 import { NOTES, notesFor } from '../../../core/money.ts';
 import { TINTS } from '../../../core/names.ts';
 import type { Tint } from '../../../core/types.ts';
@@ -43,10 +43,8 @@ export function CountSheet(p: { total: number }): JSX.Element {
     if (start) notesFor(start).forEach((x) => { m[x] = (m[x] || 0) + 1; });
     return m;
   });
-  /** The digits typed on the keypad; null: counting notes. */
+  /** The digits typed; null: counting notes. */
   const [typed, setTyped] = useState<string | null>(null);
-  /** The amount typed in is the counted one until the first key: that key starts it afresh. */
-  const [fresh, setFresh] = useState(false);
   const counted = typed != null ? Number(typed) || 0 : NOTES.reduce((t, x) => t + x * (n[x] || 0), 0);
   const over = counted >= p.total, top = Math.max(p.total, counted, 1);
   const bump = (x: number, d: number) => setN({ ...n, [x]: Math.max(0, (n[x] || 0) + d) });
@@ -56,10 +54,12 @@ export function CountSheet(p: { total: number }): JSX.Element {
     <LightSheet eyebrow={`Counter sale · ${fig(p.total)}`} title="Count what they gave" onClose={sheet.close}>
       {typed != null ? (
         <div class="kc-cnt-th">
-          <label class="kc-cnt-field">
+          <div class="kc-cnt-field ow-typeon">
             <span>They gave</span>
-            <input type="text" inputmode="none" readonly aria-label="How much they gave" class="mono" value={typed ? fig(Number(typed)) : ''} />
-          </label>
+            <b class="mono">{typed ? fig(Number(typed)) : '0'}<i aria-hidden="true" class="ow-type-caret" /></b>
+            {/* The amount counted stands until the first digit: that digit starts it afresh. */}
+            <TypeOver label="How much they gave" value={typed} onChange={setTyped} max={8} auto replace />
+          </div>
           <Diff counted={counted} total={p.total} pad />
         </div>
       ) : (
@@ -76,7 +76,7 @@ export function CountSheet(p: { total: number }): JSX.Element {
         </div>
         <div class="kc-cnt-l"><span>{'Sale '}<span class="mono">{fig(p.total)}</span></span><span>{'Counted '}<span class="mono">{fig(counted)}</span></span></div>
       </div>
-      {typed != null ? <Keypad value={typed} max={8} onChange={(v) => { setTyped(fresh ? (v.length > typed.length ? v.slice(typed.length).replace(/^0+(?=\d)/, '') : '') : v); setFresh(false); }} /> : (
+      {typed == null && (
         <div role="group" aria-label="Tap each note they hand over" class="kc-notes">
           {NOTES.map((x) => {
             const c = n[x] || 0, t = TINTS[TINT[x]];
@@ -96,7 +96,7 @@ export function CountSheet(p: { total: number }): JSX.Element {
           // Back to the notes: the typed amount laid out as the notes that make it.
           ? <button type="button" class="kc-typeit" onClick={() => { const m: Record<number, number> = {}; notesFor(counted).forEach((x) => { m[x] = (m[x] || 0) + 1; }); setN(m); setTyped(null); }}><Icon name="cash" size={18} stroke={2} />Count notes</button>
           // Typing replaces the notes: their counts clear while a typed amount stands.
-          : <button type="button" class="kc-typeit" onClick={() => { setN({}); setTyped(counted ? String(counted) : ''); setFresh(!!counted); }}><Icon name="pen" size={18} stroke={2} />Type it</button>}
+          : <button type="button" class="kc-typeit" onClick={() => { setN({}); setTyped(counted ? String(counted) : ''); }}><Icon name="pen" size={18} stroke={2} />Type it</button>}
         <button type="button" class="kc-use" disabled={!counted} onClick={use}>{`Use ${fig(counted)}`}</button>
       </div>
     </LightSheet>

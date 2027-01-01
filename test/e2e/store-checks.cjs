@@ -159,9 +159,9 @@ async function taps(open) {
 
   const h = await open('&at=1047&state=agent');
   await job(h, 'agent', async (c) => {
-    // Today's card opens on #0554's keypad (OU11): no tap to open it.
+    // Today's card opens on #0554's code, ready to type (OU11): no tap to open it.
     await c.tap({ label: 'Hand over #0554 at the gate' });
-    for (const d of '0554') await c.tap({ sel: `.gc-key:text-is("${d}")` });
+    await c.type('0554', { sel: '.gc-boxes input' });
     await c.slide();
     await h.wait('Delivered · collected');
   }, async () => (await order(h, 554)).status === 'completed');

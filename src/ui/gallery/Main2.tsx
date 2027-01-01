@@ -12,7 +12,7 @@ import { DayBlocks } from '../DayBlocks.tsx';
 import { Dock } from '../Dock.tsx';
 import { HeadChip, SheetHead } from '../FullSheet.tsx';
 import { Icon } from '../icons.tsx';
-import { Keypad, Outcome, PriceField, PriceLadder } from '../Keypad.tsx';
+import { Outcome, PriceField, PriceLadder } from '../Price.tsx';
 import { MoneySplit } from '../MoneySplit.tsx';
 import { NavyCard } from '../NavyCard.tsx';
 import { Callout } from '../Notice.tsx';
@@ -75,13 +75,12 @@ export function Main2Board(): JSX.Element {
           </Part>
         </Col>
         <Col gap={16}>
-          <Part k="S03 · Price keypad" meta="the ladder shows where it sits">
+          <Part k="S03 · Price change" meta="the ladder shows where it sits">
             <LightSheet class="g-sheetcard" title="Price · Iron sheet G28" onClose={nop} pad="8px 16px 16px">
                 <PriceLadder pct={66} shop={38000} label="36,500 is under the shop's price of 38,000" />
                 <PriceField label="Their price, each" value={36500} diff={-1500} style={{ height: '64px' }} />
                 <Outcome words="40 sheets come to" was={1520000} now={1460000} />
                 <Callout tone="warn" icon="clock">Under the shop's price. Ruth says yes before it is packed.</Callout>
-                <Keypad value="36500" onChange={nop} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
                   <Button kind="ghost" h={52} fs={15} onClick={nop}>Keep <span class="mono">38,000</span></Button>
                   <Button h={52} fs={15} onClick={nop}>Use <span class="mono">36,500</span></Button>

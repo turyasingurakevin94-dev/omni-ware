@@ -135,7 +135,7 @@ function page(role, js, css, files) {
     '<html lang="en">',
     '<head>',
     '<meta charset="utf-8">',
-    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">',
     `<meta name="theme-color" content="${r.theme}">`,
     // The files beside this page that it loads: the phone app's build and its live update carry them.
     `<meta name="ow-files" content="${files.join(' ')}">`,

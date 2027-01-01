@@ -1,11 +1,10 @@
 /*
  * What the Log's pages share: the days read when they are opened, what a page keeps while it is in the stack, the dock
- * that calls, the search field and the keypad on navy.
+ * that calls, and the search field.
  *
  *   const open = useKept(p.params, 'more', false)          a signal that a decision opened over the page does not lose
  *   const read = useDays(from, to); <DaysBand read={read} />
  *   <CallDock title="Can’t be put back" value={a.instead} who={ruth} />
- *   <Pad value={typed} onChange={…} third="000" />
  */
 import { signal, type Signal } from '@preact/signals';
 import type { JSX } from 'preact';
@@ -69,20 +68,3 @@ export function CallDock(p: { title: string; value: string; who: Person | null }
   );
 }
 export const asOfWord = (): string => (asOf.value ? `As of ${hm(asOf.value)}` : '');
-
-/* ---- typing ---- */
-/** `third`: the key beside the 0: a dot, three noughts, or none. */
-export function Pad(p: { value: string; onChange: (v: string) => void; third: '.' | '000' | ''; max: number }): JSX.Element {
-  const put = (k: string) => {
-    if (k === '.' && (p.value.includes('.') || !p.value)) return;
-    const v = (p.value + k).replace(/^0+(?=\d)/, '');
-    if (v.length <= p.max && !/\.\d{3}/.test(v)) p.onChange(v);
-  };
-  const key = (k: string) => <button type="button" key={k} class="mono" onClick={() => put(k)}>{k}</button>;
-  return (
-    <div class="ow-u-log-pad">
-      {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(key)}{p.third ? key(p.third) : <span />}{key('0')}
-      <button type="button" aria-label="Rub out" onClick={() => p.onChange(p.value.slice(0, -1))}><Mark name="backspace" size={22} /></button>
-    </div>
-  );
-}

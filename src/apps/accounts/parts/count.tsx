@@ -3,7 +3,7 @@
  * nothing is worked out here.
  *
  *   <CountTiles rows={count.rows} onTap={type} />     the three accounts side by side; only one that is apart says so
- *   <AskTile row={count.rows[1]} onSame={…} onType={…} />     "Same", then the green tick; the figure opens the keys
+ *   <AskTile row={count.rows[1]} onSame={…} onType={…} />     "Same", then the green tick; the figure is typed
  *   <StillOut word="With Denis" given={50000} m={member} />   shop cash in someone's pocket: not counted, never short
  *   <CountField label="Cash back" value={182000} square><button …>Differs</button></CountField>   in a dock; hot: being typed
  */
@@ -13,6 +13,7 @@ import { ACCOUNT_WORD, type Account } from '../../../core/accounts/types.ts';
 import type { Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { fig } from '../../../ui/Money.tsx';
+import { TypeOver, type TypeOverProps } from '../../../ui/TypeOver.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { ACCOUNT_ICON, Mark, Tile } from './glyph.tsx';
 import './count.css';
@@ -50,10 +51,10 @@ export function StillOut(p: { word: string; given: number; m?: Member | null }):
   return <div class="ax-out">{p.m ? <Avatar initials={p.m.initials} tint={p.m.tint} size={40} font={14} /> : <Tile what="person" tone="warn" />}<span><b>{p.word}</b><small>not counted</small></span><b class="mono">{fig(p.given)}</b></div>;
 }
 
-export function CountField(p: { label: string; value: number | null; hot?: boolean; square?: boolean; children?: ComponentChildren }): JSX.Element {
+export function CountField(p: { label: string; value: number | null; hot?: boolean; square?: boolean; /** It is typed here. */ type?: TypeOverProps; children?: ComponentChildren }): JSX.Element {
   return (
     <div class={cx('ax-field', p.hot && 'hot')}>
-      <span><small>{p.square && <i />}{p.label}</small><b class={cx('mono', !p.value && 'none')}>{fig(p.value || 0)}</b></span>
+      <span class={p.type && 'ow-typeon'}><small>{p.square && <i />}{p.label}</small><b class={cx('mono', !p.value && 'none')}>{fig(p.value || 0)}{p.type && <i aria-hidden="true" class="ow-type-caret" />}</b>{p.type && <TypeOver {...p.type} />}</span>
       {p.children}
     </div>
   );

@@ -5,7 +5,7 @@
  *   data   { kind, ref?, id?, about? }   ref: the ask; id: the pickup, bill or payment; about: what a question was on
  *          says: the words that were on the button. Said now only if the answer still reads the same
  *   button yes · same · ready            answered from the notification, with the same 10 s of Undo
- *          open · fewer                  opens the app there; Fewer with the pad already up
+ *          open · fewer                  opens the app there; Fewer with the figure ready to type
  */
 import { answerSay, askDrafts, askGo, hears, names, needsReady, priceDrafts, pricesGo, pricesSay, readyDraft, readyGo, readySay } from '../../../core/supplier/rules.ts';
 import type { Params } from '../../../ui/stack.ts';

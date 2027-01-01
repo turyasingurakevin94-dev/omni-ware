@@ -12,7 +12,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { Mark } from '../parts/glyph.tsx';
 import { PhotoPick } from '../parts/photo.tsx';
-import { DockTotal, Keys } from '../parts/plus.tsx';
+import { DockTotal } from '../parts/plus.tsx';
 import { books, now, tap } from '../shell/store.ts';
 import { Clear, closeThen, Foot, Line, RouteSheet, Rows } from './parts.tsx';
 import { numberIn, shortDay } from './rules.ts';
@@ -49,8 +49,7 @@ export function NewBill(p: { params: Record<string, unknown> }): JSX.Element | n
   return (
     <RouteSheet title={title} foot={(
       <Foot inSheet>
-        <DockTotal name="Amount" sub={amount > 0 ? <span class="ow-a-bills-to">{side} <span class="mono">{fig(from)}</span> <Mark name="arrow-right" size={12} /> <b class="mono">{fig(to)}</b></span> : undefined} value={amount} />
-        <Keys value={typed} onChange={setTyped} />
+        <DockTotal name="Amount" sub={amount > 0 ? <span class="ow-a-bills-to">{side} <span class="mono">{fig(from)}</span> <Mark name="arrow-right" size={12} /> <b class="mono">{fig(to)}</b></span> : undefined} value={amount} type={{ label: 'Amount', value: typed, onChange: setTyped }} />
         <Button kind="white" icon={amount > 0 ? 'check' : undefined} state={amount > 0 && !dup ? 'idle' : 'disabled'} onClick={record}>{amount > 0 ? 'Record' : 'Type the amount'}</Button>
       </Foot>
     )}>

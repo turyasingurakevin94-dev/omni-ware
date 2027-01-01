@@ -1,7 +1,7 @@
 /*
  * D-1 Under the shop's price · D-2 Price coming · D-3 Price up (DecidePrice p1, p4, p3); the
  * mode is on the ask. The evidence is the line and the price scale (cost · the asker · the
- * shop's), the rung "Price set · another price" opens the keypad (never under cost). D-2 with
+ * shop's), the rung "Price set · another price" opens the price to type (never under cost). D-2 with
  * no known cost: "Cost ?" (type it) · Ask Denis, and Price set waits.
  */
 import { money } from '../../../../core/money.ts';
@@ -14,7 +14,7 @@ import { ANSWER } from '../../../../core/manager/words.ts';
 import { TINTS } from '../../../../core/names.ts';
 import { nav } from '../../shell/nav.ts';
 import type { Ctx, Dock, Kind, KindView } from '../kit.ts';
-import { ItemCard, openPad, PriceScale, Rung, ScaleCard, signed, type Fact, type Mark } from './pricecard.tsx';
+import { ItemCard, openTyped, PriceScale, Rung, ScaleCard, signed, type Fact, type Mark } from './pricecard.tsx';
 
 type C = Ctx<PriceAsk>;
 
@@ -32,9 +32,9 @@ export function lineSub(b: Ctx['b'], o: MOrder, askerId: string | null): string 
   return s ? `${o.customerName} · ${firstWord(s.name)}'s` : o.customerName;
 }
 
-/** The answer "Price set · X" through the keypad: X at or above the floor. */
+/** The answer "Price set · X" typed: X at or above the floor. */
 function setPrice(c: C, o: MOrder, l: MLine, floor: UGX | null, shop: UGX | null, was: UGX | null, costTyped: UGX | null): () => void {
-  return () => openPad({
+  return () => openTyped({
     o, l, what: 'price', floor, shop, was,
     onUse: (v) => c.tap(`${ANSWER.priceSet} · ${money(v)}`, costTyped != null ? 'costAndPrice' : 'price',
       costTyped != null ? [o.id, l.idx, costTyped, v] : [o.id, l.idx, v, 'set']),
@@ -155,7 +155,7 @@ function coming(c: C, o: MOrder, l: MLine): KindView {
           <ItemCard l={l} price={null} sub={lineSub(c.b, o, c.a.askerId)} />
           <div class="mg-pc-nocost">
             <button type="button" class="cost" aria-label={`Type the cost of ${l.name}`}
-              onClick={() => openPad({ o, l, what: 'cost', floor: null, shop: null, was: null, onUse: setTyped })}>
+              onClick={() => openTyped({ o, l, what: 'cost', floor: null, shop: null, was: null, onUse: setTyped })}>
               <span>Cost</span><b class="mg-mono">?</b>
             </button>
             <button type="button" class="ask" aria-label={`Ask ${bname} for the cost`} onClick={() => c.tap(`Asked ${bname}`, 'askCost', [o.id, l.idx])}>

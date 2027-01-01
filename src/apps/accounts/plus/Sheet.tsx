@@ -3,7 +3,7 @@
  * the one slide (sent once, said in a toast, kept with its figures when it fails).
  *
  *   const send = useSend(sig);                     sig: what is typed; a change takes an old failure away
- *   <Sheet label="Asset" dock={<><DockTotal …/><Keys …/><Commit send={send} lock={why} label="Pay 95,000" go={…} /></>} failed={send.failed}>
+ *   <Sheet label="Asset" dock={<><DockTotal … type={…} /><Commit send={send} lock={why} label="Pay 95,000" go={…} /></>} failed={send.failed}>
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';

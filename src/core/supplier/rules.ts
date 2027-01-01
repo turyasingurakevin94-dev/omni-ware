@@ -161,7 +161,7 @@ export function priceCounts(d: SupplierDay): { all: number; have: number; out: n
   return { all: d.prices.length, have: d.prices.length - out, out };
 }
 
-/* ---- quick figures over the pad ---- */
+/* ---- quick figures ---- */
 export interface Quick { word: string; value: number }
 /** Dearer by a round step: +1,000 → 25,000. */
 export const quickUp = (price: number): Quick[] => [1000, 2000, 3000].map((x) => ({ word: `+${money(x)}`, value: price + x }));

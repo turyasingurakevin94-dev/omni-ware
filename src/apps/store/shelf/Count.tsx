@@ -1,8 +1,8 @@
 /*
- * shelf/count { key } · a spot count, blind (SH10 default, SH19 a key pressed, SH11 sending, SH12 sent, SH13 Ruth
+ * shelf/count { key } · a spot count, blind (SH10 default, SH11 sending, SH12 sent, SH13 Ruth
  * asked: count it again, SH15 a count already waiting, SH17 not done, SH18 kept, SH25 someone else just did this).
  *
- * The books never show: a card per unit you can see, the keypad, what Ruth gets in the books' unit. One count
+ * The books never show: a card per unit you can see, typed with the phone's own keyboard, what Ruth gets in the books' unit. One count
  * waits per item: counting it again replaces the one with Ruth when it is sent (DATA-01; W20, W20a).
  * shelf/count { aisle } is the aisle count (AisleCount.tsx, SH14).
  */
@@ -19,7 +19,7 @@ import { Icon } from '../../../ui/icons.tsx';
 import { backTo, nav, type Params } from '../shell/nav.ts';
 import { books, flush, now, online } from '../shell/store.ts';
 import { AisleCount } from './AisleCount.tsx';
-import { BlindRow, Levels, Pad, Seen, typed } from './count-parts.tsx';
+import { BlindRow, Levels, Seen } from './count-parts.tsx';
 import { person } from './Item.tsx';
 import { GroupHead, ItemHead, ItemSheet, KeptCard, NoSignal, NotSaved, Nums, Over, SendButton, SentMoment, shortName, UndoPill } from './parts.tsx';
 import { useSend } from './send.ts';
@@ -84,7 +84,7 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
   }
   // Someone else's count reached Ruth as this one went (SH25): send mine instead, or keep theirs.
   const clash = s.phase === 'clash' ? waiting : null;
-  const key = (k: Parameters<typeof typed>[1]) => setValues(values.map((v, i) => (i === active ? typed(v, k) : v)));
+  const put = (i: number, v: number | null) => setValues(values.map((x, j) => (j === i ? v : x)));
   const sub = `${letterOf(b, it.category) || '?'} · ${it.category || 'No aisle yet'} · count what you see`;
   const other = clash ? b.people.find((x) => x.userId === clash.countedBy) : null;
   return (
@@ -104,7 +104,7 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
           ) : s.phase !== 'failed' && aisle && aisle.days != null ? (
             <div class="sh-last"><span aria-hidden="true"><Icon name="clock" size={17} stroke={2} /></span><span>{`Aisle ${aisle.letter} last counted `}<b class="mono">{aisle.days}</b>{` ${aisle.days === 1 ? 'day' : 'days'} ago`}</span></div>
           ) : null}
-        <Levels it={it} levels={L} values={values} active={busy || clash ? -1 : active} onPick={(i) => !busy && setActive(i)} caret={!busy && !clash && any} />
+        <Levels it={it} levels={L} values={values} active={busy || clash ? -1 : active} onPick={setActive} onType={put} off={busy || !!clash} />
         {clash && other ? (
           <>
             <div role="img" aria-label={`${first(other.name)}'s count is with ${managerName()}. Yours would replace it.`} class="sh-vs">
@@ -136,7 +136,6 @@ function Spot(p: { b: YardBooks; it: ShelfItem }): JSX.Element {
         ) : (
           <>
             <Seen levels={L} values={values} unit={it.unit} />
-            <Pad onKey={key} off={busy} plusLabel={`Add one ${L[active].unit === 'ctn' ? 'carton' : L[active].unit}`} />
             {s.phase === 'held' && <UndoPill />}
             {s.phase === 'kept' ? <KeptCard to={first(ruth.name)} onRemove={s.remove} />
               : s.phase === 'failed' ? <NotSaved sub={<>Your <Nums text={`${total}`} /> {it.unit} is kept on this phone · tell Kevin · code <span class="mono">{s.code}</span></>} onRetry={s.retry} onClose={s.reset} />
