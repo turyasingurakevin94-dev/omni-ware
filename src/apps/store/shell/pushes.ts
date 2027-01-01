@@ -20,7 +20,7 @@ export function pushRoute(kind: string, data: Data, b: YardBooks | null, me: str
   switch (kind) {
     case 'order.pick': return o && o.assignedWorkerId && o.assignedWorkerId === me ? { id: 'pack/order', params: { id } } : { id: 'pack', params: id != null ? { first: id } : {} };
     case 'order.copy': return id != null ? { id: 'pack/look', params: { id } } : { id: 'today', params: {} };
-    case 'order.cancelled': return o && onATruck(o) ? { id: 'out/road', params: {} } : id != null ? { id: 'pack/put-back', params: { id } } : { id: 'today', params: {} };
+    case 'order.cancelled': return o && onATruck(o) ? { id: 'out/road', params: {} } : o ? { id: 'pack/put-back', params: { id } } : { id: 'today', params: {} };
     case 'trip.back': return trip ? { id: 'in/checkin', params: { trip } } : { id: 'in', params: {} };
     case 'trip.sent': return { id: 'in/ride', params: trip ? { trip } : {} };
     case 'trip.taken': case 'trip.cancelled': return { id: 'today', params: {} };

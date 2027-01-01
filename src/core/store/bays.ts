@@ -10,7 +10,7 @@
  *   bayFor(o, b)     the order's own bay if it has one, else the bay the map shows it on, else the
  *                    first free bay; null: every bay is full, "leave it by the gate"
  */
-import { isCancelled } from './yard.ts';
+import { anyPicked, isCancelled } from './yard.ts';
 import type { YardBooks, YardOrder } from './types.ts';
 
 export const bayCount = (b: Pick<YardBooks, 'bays'>): number => Math.min(12, Math.max(1, Math.round(Number(b.bays) || 4)));
@@ -23,8 +23,7 @@ function inYard(o: YardOrder): boolean {
   if (o.status === 'preparing') return true;
   // A cancelled order holds its bay only while goods of it sit there: something was packed and it is not put
   // back yet. One cancelled with nothing packed held a bay for good (LINEUP St-16).
-  const packed = o.lines.some((l) => (l.pickStatus === 'done' ? l.qty : l.pickStatus === 'short' ? l.pickedQty || 0 : 0) > 0);
-  return isCancelled(o) && o.status !== 'completed' && o.status !== 'pending_delivery' && packed && !o.putBack;
+  return isCancelled(o) && o.status !== 'completed' && o.status !== 'pending_delivery' && anyPicked(o) && !o.putBack;
 }
 
 export function bayMap(b: Pick<YardBooks, 'bays' | 'orders'>): Map<number, YardOrder> {

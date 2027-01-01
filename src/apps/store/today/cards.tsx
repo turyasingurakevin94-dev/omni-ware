@@ -167,6 +167,7 @@ export function rowOf(j: Job, b: YardBooks, now: number): NeedRow {
         label: `At the door: deliver ${orderNo(j.orderId as number)}${o ? ' to ' + o.client.name : ''}` };
     }
     case 'gate': return { icon: 'gate', tone: 'good', title: `Ready to collect · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Hand over', label: `Hand over ${orderNo(j.orderId as number)} at the gate` };
+    case 'putback': return { icon: 'return', tone: 'bad', title: `Cancelled · ${orderNo(j.orderId as number)}`, sub: o ? shortName(o) : '', act: 'Put back', label: `Put back ${orderNo(j.orderId as number)}, cancelled` };
     case 'close': return { icon: 'moon', tone: 'neutral', title: 'Close the yard', sub: 'from 17:30', act: 'Close', label: 'Close the yard' };
     default: return { icon: 'orders', tone: 'info', title: `${j.kind === 'carry-on' ? 'Carry on' : 'Pack'} · ${o ? orderNo(o.id) : ''}`, sub: o ? `${shortName(o)} · ${counted(live(o).length, 'line')}` : '', act: j.kind === 'carry-on' ? 'Carry on' : 'Pack', label: `Pack ${o ? orderNo(o.id) : ''}` };
   }
