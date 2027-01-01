@@ -192,7 +192,7 @@ const row = { wholesale: 1000, retail: 1200, pack_qty: 12, unit: 'pc', pack_unit
   t.check(dCompared === 12 && dMismatches === 0,
     'the shown default price and the charged default price agree in every combination');
   t.check(read('supabase/functions/agent-submit-order/index.ts')
-    .includes('computeFloorPrice(product, best, Number(it.qty), discountWholesalePct, discountRetailPct, defaultMarkup)'),
+    .includes('pricedLine(shelf, product, rowsForItem, best, Number(it.qty), discountWholesalePct, discountRetailPct, defaultMarkup)'),
     'and the charging call site actually passes the default — shown and charged read the same book');
 }
 

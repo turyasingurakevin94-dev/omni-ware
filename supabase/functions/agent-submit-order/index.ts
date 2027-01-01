@@ -61,23 +61,11 @@ function shopDeliveryFee(presets: any): any {
    have been promised from it, since stock only leaves on invoicing.
    Counted in the shelf's unit, read the way the shop's app reads it
    (stockUnitFor); a line in a unit the shelf cannot be restated in stays
-   with its supplier. The agent's price is untouched: only where the goods
-   come from, and what they cost the shop, change. Marked shelfAuto so the
-   board can say so and offer to buy it in instead. */
+   with its supplier. Priced as the shop prices its shelf (see below). Marked
+   shelfAuto so the board can say so and offer to buy it in instead. */
 function stockKeyOf(productId: any, variantIdx: any): string {
   return variantIdx == null || variantIdx === "" ? String(productId) : `${productId}::${variantIdx}`;
 }
-function unitKey(u: any): string { return String(u || "").trim().toLowerCase(); }
-function shelfQtyOf(rows: any[], qty: number, unit: any): number | null {
-  const packs = (r: any) => Number(r.pack_qty) > 0 && !!r.pack_unit && unitKey(r.pack_unit) !== unitKey(r.unit);
-  const packed = rows.filter((r: any) => !r.out_of_stock).find(packs) || rows.find(packs) || null;
-  const shelfUnit = String((packed ? packed.unit : (rows.find((r: any) => r.unit) || {}).unit) || "");
-  const said = unitKey(unit);
-  if (!said || !shelfUnit || said === unitKey(shelfUnit)) return qty;
-  if (packed && said === unitKey(packed.pack_unit)) return qty * Number(packed.pack_qty);
-  return null;
-}
-
 function orderFingerprint(agentClientId: any, items: any): string {
   const lines = (Array.isArray(items) ? items : [])
     .map((it: any) => [
@@ -199,6 +187,101 @@ function computeFloorPrice(product: any, priceRow: any, qty: number, discountWho
     packUnit: priceRow.pack_unit || "",
     packQty,
   };
+}
+
+/* THE SHELF IS PRICED AS THE SHOP PRICES IT (Kevin, 1 Jan 2027: "the agents
+   order should take from the shelf first and the shops markups apply to the
+   agents as well. The only difference is that the agents get an agent
+   discount"). A line our own stock covers starts from the shop's price for
+   a shelf line -- what that stock cost us, marked up by the shelf's own
+   rule, else the item's, else the shop's; the same steps as
+   src/core/price.ts shopPrice and 0119 ow_markup_rule -- and the agent's
+   share of that margin then comes off it, never below cost. Kept word for
+   word the same in agent-catalog (what is SHOWN) and agent-submit-order
+   (what is CHARGED); test/agent-shelf-price.test.js fails if they differ. */
+function stockMarkupRule(product: any, variantIdx: number | null, kind: MarkupKind, dflt: any = null): MarkupRule {
+  const K = kind === "wholesale" ? "Wholesale" : "Retail";
+  const v = variantIdx != null && Array.isArray(product.variants) ? product.variants[variantIdx] : null;
+  const vVal = v ? Number(v["stock" + K + "MarkupValue"]) || 0 : 0;
+  if (vVal > 0) return { type: v["stock" + K + "MarkupType"] === "fixed" ? "fixed" : "percent", value: vVal };
+  const pVal = Number(product["stock_" + kind + "_markup_value"]) || 0;
+  if (pVal > 0) return { type: product["stock_" + kind + "_markup_type"] === "fixed" ? "fixed" : "percent", value: pVal };
+  return effectiveMarkupRule(product, variantIdx, kind, dflt);
+}
+function shelfFloorPrice(product: any, priceRow: any, qty: number, shelfCost: number, discountWholesalePct: number, discountRetailPct: number, dflt: any = null) {
+  if (!priceRow || !(shelfCost > 0)) return null;
+  const packQty = Number(priceRow.pack_qty) || 0;
+  const variantIdx = priceRow.variant_idx == null || priceRow.variant_idx === "" ? null : Number(priceRow.variant_idx);
+  const natural: MarkupKind = packQty > 0 && qty >= packQty ? "wholesale" : "retail";
+  const other: MarkupKind = natural === "wholesale" ? "retail" : "wholesale";
+  // A shelf line has no supplier's row to say which side it was bought on,
+  // so a shop with one markup only still has a price (sellSideFor).
+  const tier: MarkupKind = !stockMarkupRule(product, variantIdx, natural, dflt) && stockMarkupRule(product, variantIdx, other, dflt) ? other : natural;
+  const rule = stockMarkupRule(product, variantIdx, tier, dflt);
+  // A carton's markup in shillings and no carton size is no price (0200).
+  if (rule && rule.type === "fixed" && tier === "wholesale" && !(packQty > 0)) return null;
+  const marked = !rule ? shelfCost
+    : rule.type === "fixed" ? shelfCost + (tier === "wholesale" && packQty > 0 ? rule.value / packQty : rule.value)
+    : shelfCost * (1 + rule.value / 100);
+  const ourPrice = Math.round(marked);
+  const discountPct = Math.min(100, Math.max(0, Number(tier === "wholesale" ? discountWholesalePct : discountRetailPct) || 0));
+  const floorPrice = Math.max(shelfCost, Math.round(shelfCost + (ourPrice - shelfCost) * (1 - discountPct / 100)));
+  return { tier, floorPrice, ourPrice, cost: shelfCost, unit: priceRow.unit || "", packUnit: priceRow.pack_unit || "", packQty };
+}
+// The shelf's unit, and a line's quantity restated in it; null when it cannot be.
+function unitKey(u: any): string { return String(u || "").trim().toLowerCase(); }
+function shelfQtyOf(rows: any[], qty: number, unit: any): number | null {
+  const packs = (r: any) => Number(r.pack_qty) > 0 && !!r.pack_unit && unitKey(r.pack_unit) !== unitKey(r.unit);
+  const packed = rows.filter((r: any) => !r.out_of_stock).find(packs) || rows.find(packs) || null;
+  const shelfUnit = String((packed ? packed.unit : (rows.find((r: any) => r.unit) || {}).unit) || "");
+  const said = unitKey(unit);
+  if (!said || !shelfUnit || said === unitKey(shelfUnit)) return qty;
+  if (packed && said === unitKey(packed.pack_unit)) return qty * Number(packed.pack_qty);
+  return null;
+}
+/* What the shelf holds, what its oldest stock cost, and what open (not yet
+   billed) orders already have from it. `skip` is the order being replaced. */
+async function shelfBook(admin: any, shopId: string, keys: string[] | null, skip: any = null) {
+  const stockQ = admin.from("stock").select("key, qty").eq("shop_id", shopId);
+  const lotsQ = admin.from("stock_lots").select("id, key, qty, cost").eq("shop_id", shopId);
+  const [stockR, lotsR, openR] = await Promise.all([
+    keys ? stockQ.in("key", keys) : stockQ,
+    (keys ? lotsQ.in("key", keys) : lotsQ).order("id"),
+    admin.from("saved_quotes").select("id, items:payload->items").eq("shop_id", shopId).eq("invoiced", false).eq("voided", false),
+  ]);
+  if (stockR.error || lotsR.error || openR.error) return null;
+  const have = new Map<string, number>((stockR.data || []).map((r: any) => [String(r.key), Number(r.qty) || 0]));
+  const lot = new Map<string, number>();
+  for (const l of lotsR.data || []) {
+    if (!lot.has(l.key) && Number(l.qty) > 0 && Number(l.cost) > 0) lot.set(l.key, Number(l.cost));
+  }
+  const open = ((openR.data || []) as any[]).filter((o) => !(skip != null && o.id === skip));
+  return { have, lot, spoken: new Map<string, number>(), open };
+}
+/* The price of `qty` of one item: off the shelf when the shelf can cover
+   all of it, else from the cheapest supplier. `spoken` is filled on first
+   use for a key, from the open orders, in the shelf's unit. */
+function pricedLine(book: any, product: any, rows: any[], best: any, qty: number, discountWholesalePct: number, discountRetailPct: number, dflt: any = null): any {
+  const supplier = () => computeFloorPrice(product, best, qty, discountWholesalePct, discountRetailPct, dflt);
+  if (!book || !best) return { priced: supplier(), fromShelf: false, need: null, lot: null };
+  const variantIdx = best.variant_idx == null || best.variant_idx === "" ? null : Number(best.variant_idx);
+  const sk = stockKeyOf(product.id, variantIdx);
+  if (!book.have.has(sk)) return { priced: supplier(), fromShelf: false, need: null, lot: null };
+  if (!book.spoken.has(sk)) {
+    let n = 0;
+    for (const o of book.open) for (const x of (Array.isArray(o.items) ? o.items : [])) {
+      if (!x || x.supplierId !== "__stock__" || stockKeyOf(x.productId, x.variantIdx == null ? null : x.variantIdx) !== sk) continue;
+      const s = shelfQtyOf(rows, Number(x.qty) || 0, x.unit);
+      n += s == null ? Number(x.qty) || 0 : s;
+    }
+    book.spoken.set(sk, n);
+  }
+  const need = shelfQtyOf(rows, qty, best.unit);
+  const free = book.have.get(sk) - book.spoken.get(sk);
+  if (!(need != null && need > 0 && free >= need)) return { priced: supplier(), fromShelf: false, need, lot: null };
+  const lot = book.lot.get(sk) ?? null;
+  const shelfCost = lot != null ? Math.round(lot * need / qty * 100) / 100 : 0;
+  return { priced: shelfFloorPrice(product, best, qty, shelfCost, discountWholesalePct, discountRetailPct, dflt) || supplier(), fromShelf: true, need, lot, free };
 }
 
 // Held to 0-100, since the number is a share of the margin and a share
@@ -488,35 +571,8 @@ Deno.serve(async (req) => {
     // What the shelf holds for these items, and what open orders already
     // have from it. Best effort: if any of this cannot be read, every line
     // simply stays with its supplier, as before.
-    const shelfKeys = [...new Set(items.map((it: any) => stockKeyOf(it.productId, it.variantIdx == null ? null : Number(it.variantIdx))))];
-    let shelf: { have: Map<string, number>; lot: Map<string, number>; spoken: Map<string, number> } | null = null;
-    {
-      const [stockR, lotsR, openR] = await Promise.all([
-        admin.from("stock").select("key, qty").eq("shop_id", shopId).in("key", shelfKeys),
-        admin.from("stock_lots").select("id, key, qty, cost").eq("shop_id", shopId).in("key", shelfKeys).order("id"),
-        admin.from("saved_quotes").select("id, items:payload->items").eq("shop_id", shopId).eq("invoiced", false).eq("voided", false),
-      ]);
-      if (!stockR.error && !lotsR.error && !openR.error) {
-        const have = new Map<string, number>((stockR.data || []).map((r: any) => [String(r.key), Number(r.qty) || 0]));
-        const lot = new Map<string, number>();
-        for (const l of lotsR.data || []) {
-          if (!lot.has(l.key) && Number(l.qty) > 0 && Number(l.cost) > 0) lot.set(l.key, Number(l.cost));
-        }
-        const spoken = new Map<string, number>();
-        for (const o of (openR.data || []) as any[]) {
-          if (replacing && o.id === replacing.id) continue;
-          for (const x of (Array.isArray(o.items) ? o.items : []) as any[]) {
-            if (!x || x.supplierId !== "__stock__") continue;
-            const k = stockKeyOf(x.productId, x.variantIdx == null ? null : x.variantIdx);
-            if (!have.has(k)) continue;
-            const rows = (priceRows || []).filter((r: any) => stockKeyOf(r.product_id, r.variant_idx == null ? null : r.variant_idx) === k);
-            const n = shelfQtyOf(rows, Number(x.qty) || 0, x.unit);
-            spoken.set(k, (spoken.get(k) || 0) + (n == null ? Number(x.qty) || 0 : n));
-          }
-        }
-        shelf = { have, lot, spoken };
-      }
-    }
+    const shelfKeys = [...new Set(items.map((it: any) => stockKeyOf(it.productId, it.variantIdx == null ? null : Number(it.variantIdx))))] as string[];
+    const shelf = await shelfBook(admin, shopId, shelfKeys, replacing ? replacing.id : null);
 
     const lineItems: any[] = [];
     for (const it of items) {
@@ -531,16 +587,14 @@ Deno.serve(async (req) => {
       const best = pickBestPriceRow(rowsForItem);
       if (!best) return json({ error: `No supplier price on file for ${product.name}` }, 409);
       const { discountWholesalePct, discountRetailPct } = resolveDiscountPcts(product, presets);
-      const priced = computeFloorPrice(product, best, Number(it.qty), discountWholesalePct, discountRetailPct, defaultMarkup);
+      const line = pricedLine(shelf, product, rowsForItem, best, Number(it.qty), discountWholesalePct, discountRetailPct, defaultMarkup);
+      const priced = line.priced;
       if (!priced) return json({ error: `Could not price ${product.name}` }, 409);
 
       const key = `${product.id}::${variantIdx == null ? "" : variantIdx}`;
-      const sk = stockKeyOf(product.id, variantIdx);
-      const need = shelfQtyOf(rowsForItem, Number(it.qty), priced.unit);
-      const onShelf = shelf && shelf.have.has(sk) ? shelf.have.get(sk)! - (shelf.spoken.get(sk) || 0) : null;
-      const fromShelf = need != null && need > 0 && onShelf != null && onShelf >= need;
-      if (fromShelf) shelf!.spoken.set(sk, (shelf!.spoken.get(sk) || 0) + need!);
-      const shelfLot = fromShelf ? shelf!.lot.get(sk) : undefined;
+      const fromShelf = line.fromShelf, need = line.need, shelfLot = line.lot ?? undefined;
+      // the next line of this same order sees what this one took
+      if (fromShelf) { const sk = stockKeyOf(product.id, variantIdx); shelf!.spoken.set(sk, (shelf!.spoken.get(sk) || 0) + need!); }
       const promo = promoByKey.get(key);
       const bonusCommission = promo && eligibleClusterKeys.has(key)
         ? (promo.bonus_type === "fixed"

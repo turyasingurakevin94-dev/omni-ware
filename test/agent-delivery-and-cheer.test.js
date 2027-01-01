@@ -178,9 +178,9 @@ t.check(/s\.reminded = true/.test(a('sayHiReminder')), 'and it reminds once, the
   t.check(shelfQtyOf(rows, 3, 'Box') === null, 'and a unit the shelf cannot be restated in is never guessed at');
   t.check(/supplierId: fromShelf \? "__stock__" : best\.supplier_id/.test(submit) && /\.\.\.\(fromShelf \? \{ shelfAuto: true \} : \{\}\)/.test(submit),
     'a covered line goes on as our stock, marked as set on arrival');
-  t.check(/\.eq\("invoiced", false\)\.eq\("voided", false\)/.test(submit) && /spoken\.set\(k, /.test(submit),
+  t.check(/\.eq\("invoiced", false\)\.eq\("voided", false\)/.test(submit) && /book\.spoken\.set\(sk, n\)/.test(submit),
     'what other open orders were promised from the shelf is taken off first -- stock only leaves on invoicing');
-  t.check(/if \(!stockR\.error && !lotsR\.error && !openR\.error\)/.test(submit),
+  t.check(/if \(stockR\.error \|\| lotsR\.error \|\| openR\.error\) return null;/.test(submit) && /if \(!book \|\| !best\) return \{ priced: supplier\(\), fromShelf: false/.test(submit),
     'and if the shelf cannot be read the order still goes in, every line with its supplier as before');
   t.check(/agentSellPrice: Number\(it\.agentSellPrice\)/.test(submit) && !/fromShelf[^\n]*sellPrice/.test(submit),
     'the agent\'s price is never touched by where the goods come from');
