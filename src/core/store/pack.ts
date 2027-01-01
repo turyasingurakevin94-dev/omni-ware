@@ -54,6 +54,21 @@ export function progress(o: YardOrder): { done: number; of: number; short: numbe
   return { done: ls.filter(isAnswered).length, of: ls.length, short: ls.filter((l) => l.pickStatus === 'short').length };
 }
 
+/** Lines still to pack, the one on screen counted; `kept`: answered on this phone and not sent yet. */
+export function linesLeft(o: YardOrder, kept: number[] = []): number {
+  return packLines(o).filter((l) => !isAnswered(l) && !kept.includes(l.idx)).length;
+}
+
+/**
+ * How big an item's photo is drawn on the pack screen, as % of its box (`box`: the box's width over its height):
+ * as big as fills the box, but never past 1.5 times what shows it whole, so a wide photo loses at most a third.
+ */
+export function photoFit(w: number, h: number, box = 2 / 3): { w: number; h: number } {
+  if (!(w > 0 && h > 0)) return { w: 100, h: 100 };
+  const r = w / h / box, whole = r > 1 ? { w: 100, h: 100 / r } : { w: 100 * r, h: 100 }, fill = Math.max(r, 1 / r), k = Math.min(fill, 1.5);
+  return { w: whole.w * k, h: whole.h * k };
+}
+
 /** The line on screen: the one asked for while it is open, else the cursor's, else the first open one; null when all are answered. */
 export function currentLine(o: YardOrder, want?: number | null): YardLine | null {
   const open = packLines(o).filter((l) => !isAnswered(l));
