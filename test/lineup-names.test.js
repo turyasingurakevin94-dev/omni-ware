@@ -124,7 +124,9 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price typed says the c
 {
   const d = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/data.ts'), 'utf8'), v = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/Today.tsx'), 'utf8');
   t.check(/const gate = mine\(b\)\.filter\(\(o\) => readyToCollect\(o\) && !o\.invoiced && !o\.cancelled && !o\.voided && !o\.qa && orderOwes\(o\) > 0 && !leavesUnpaid\(b, o\)/.test(d) && /&& !o\.shortWaits\);/.test(d) && /take\.length \+ gate\.length/.test(d), 'needs() counts orders ready to collect that still owe');
-  t.check(/nd\.gate\.length > 0 && <NeedsRow kind="take" title="Take payment"/.test(v) && /go\('customers\/pay', \{ customer: nd\.gate\[0\]\.customerId \|\| '', order: nd\.gate\[0\]\.id \}\)/.test(v), 'the row opens the order to take the payment');
+const c = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/ToCollect.tsx'), 'utf8');
+  t.check((v.match(/kind="take" title="Take payment"/g) || []).length === 1 && /go\('customers\/pay', \{ customer: nd\.gate\[0\]\.customerId \|\| '', order: nd\.gate\[0\]\.id \}\)/.test(v), 'one Take payment row; a single order at the gate opens its payment');
+  t.check(/gate\.map\(\(o\) => <GateRow/.test(c) && /go\('customers\/pay', \{ customer: o\.customerId \|\| '', order: o\.id \}\)/.test(c), 'more than one: To collect has a Take on each (Sa-22)');
 }
 
 /* E-9-1: the pack card packs only what came; C8-5: let go on credit is not "Paid" */
