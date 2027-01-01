@@ -252,12 +252,15 @@ export const looksWith = (acts: Act[], justNow: string | null): Act[] => acts.fi
 /** The other decisions about the same thing that day, newest first ("Cement today"). */
 export const sameThing = (b: Pick<OwnerBooks, 'log'>, a: Act): Act[] => b.log.acts.filter((x) => x.id !== a.id && x.day === a.day && x.answers !== a.id && ((a.ref.product && x.ref.product === a.ref.product) || (a.ref.customer && x.ref.customer === a.ref.customer)));
 
-/** Who asked for it, when and in what words ("Asked 14:05 · Same as #0544"): Accounts' books hold the asks. */
-export function askBehind(b: Pick<OwnerBooks, 'money' | 'people'>, a: Act): { at: Ms; by: Person | null; words: string; note: string } | null {
-  const last = <T extends { at: Ms }>(l: T[]): T | undefined => l.filter((x) => x.at <= a.at).sort((x, y) => y.at - x.at)[0];
-  const bill = [9, 10, 11].includes(a.kind) && a.ref.order != null ? last(b.money.billAsks.filter((x) => x.orderId === a.ref.order)) : undefined;
+/** Who asked for it, when and in what words ("Asked 14:05 · Same as #0544"): Accounts' books hold the asks. An ask is behind the first decision after it, never a later one (LINEUP Ow-7). */
+export function askBehind(b: Pick<OwnerBooks, 'money' | 'people' | 'log'>, a: Act): { at: Ms; by: Person | null; words: string; note: string } | null {
+  const last = <T extends { at: Ms }>(l: T[], same: (x: Act) => boolean): T | undefined => {
+    const x = l.filter((y) => y.at <= a.at).sort((y, z) => z.at - y.at)[0];
+    return x && !b.log.acts.some((y) => y.id !== a.id && y.at >= x.at && y.at < a.at && same(y)) ? x : undefined;
+  };
+  const bill = [9, 10, 11].includes(a.kind) && a.ref.order != null ? last(b.money.billAsks.filter((x) => x.orderId === a.ref.order), (y) => y.kind === a.kind && y.ref.order === a.ref.order) : undefined;
   if (bill) return { at: bill.at, by: personOf(b, bill.by), words: bill.reason || bill.note || '', note: (bill.reason && bill.note) || '' };
-  const limit = isLimit(a.kind) && a.ref.customer ? last(b.money.limitAsks.filter((x) => x.customerId === a.ref.customer && dayOf(x.at) === a.day)) : undefined;
+  const limit = isLimit(a.kind) && a.ref.customer ? last(b.money.limitAsks.filter((x) => x.customerId === a.ref.customer && dayOf(x.at) === a.day), (y) => isLimit(y.kind) && y.ref.customer === a.ref.customer) : undefined;
   return limit ? { at: limit.at, by: personOf(b, limit.by), words: limit.why, note: '' } : null;
 }
 

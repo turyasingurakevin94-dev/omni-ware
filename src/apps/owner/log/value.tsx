@@ -37,8 +37,9 @@ export function Value(p: { params: Params }): JSX.Element | null {
         <PickTiles label={c.head} on={n} items={c.picks.map((t) => (t.value === n && !t.tag ? { ...t, tag: 'New' } : t))} onPick={(v) => { typed.value = null; pick.value = v; }} />
         <div ref={dock} class="own-dock">
           <div class="top"><div><span>{c.head.includes(' ') ? c.head : `New ${c.head.toLowerCase()}`}</span><b class={n != null && c.show(n) === 'Cash only' ? undefined : 'mono'}>{n == null ? '—' : c.show(n)}</b></div>{!typing && <Pill tone="ghost" icon="edit" onClick={() => { typed.value = ''; }}>Type it</Pill>}</div>
-          {typing && <Pad value={typed.value || ''} third={c.key} max={c.max} onChange={(v) => { typed.value = v; }} />}
+          {/* Above the pad: under it, the first digit pushed every key up from under the thumb, and the next was lost (LINEUP Ow-8). */}
           {ok && <TellNow id={a.id} value={value} />}
+          {typing && <Pad value={typed.value || ''} third={c.key} max={c.max} onChange={(v) => { typed.value = v; }} />}
           <button type="button" class="own-white" disabled={!ok} onClick={set}>{ok && <Mark name="check" size={18} />}{n == null ? (typing ? 'Type a value' : 'Pick a value') : bad || (same ? 'Same as now' : `Set ${c.button(n)}`)}</button>
         </div>
       </div>

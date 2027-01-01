@@ -67,7 +67,7 @@ async function switchOff(open) {
 async function number(open) {
   const k = await team(open);
   await press(k, 'button', /^Prices a day/);
-  await says(k, /8\s+10\s+Moses\s+Prices a day/, 'only Sourcing hears');
+  await says(k, /8\s+10\s+Another value\s+Moses\s+Prices a day/, 'only Sourcing hears');
   await press(k, 'radio', '8');
   await press(k, 'button', 'Undo');
   k.check((await k.p.getByRole('radio', { name: '6' }).getAttribute('aria-checked')) === 'true', 'Undo: 6 again');
