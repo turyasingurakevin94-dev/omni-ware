@@ -12,7 +12,7 @@
  *   nav.home()                   "Back to Today"
  *   nav.only(id)                 a full-screen shell route
  *
- * A reload reopens the same screen: the stack is kept in sessionStorage under `key`. An open
+ * A reload reopens the same screen for 15 minutes (RESUME_MS): the stack is kept in sessionStorage under `key`. An open
  * light sheet (src/ui/sheet.tsx) has its own history entry, so Back closes it first.
  */
 import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
@@ -59,6 +59,9 @@ export interface Stack {
   screen(id: string): ScreenDef | undefined;
 }
 
+/** How long a kept screen is still "the job in hand" after a reload. */
+export const RESUME_MS = 15 * 60 * 1000;
+
 export function createStack(cfg: StackConfig): Stack {
   const REG = signal<Record<string, ScreenDef>>({});
   let missing: (id: string) => ScreenDef | undefined = () => undefined;
@@ -67,7 +70,11 @@ export function createStack(cfg: StackConfig): Stack {
   const entry = (id: string, params: Params = {}): Entry => ({ id, params, key: ++keys });
   const restored = (): Entry[] => {
     try {
-      const v = JSON.parse(sessionStorage.getItem(cfg.key) || 'null');
+      // A reload in the middle of a job reopens its screen; a phone picked up again later opens on Today, not on
+      // yesterday's "Done" screen (LINEUP Ma-9): what was kept more than RESUME_MS ago is not restored.
+      const k = JSON.parse(sessionStorage.getItem(cfg.key) || 'null');
+      // A bare list (a deep link planted by a test or a push) has no age and opens as it is.
+      const v = Array.isArray(k) ? k : k && Date.now() - Number(k.at) < RESUME_MS ? k.stack : null;
       if (Array.isArray(v) && v.length && v.every((e) => e && cfg.kindOf(String(e.id)) && cfg.kindOf(String(e.id)) !== 'full')) return v.map((e) => entry(String(e.id), e.params || {}));
     } catch (_e) { /* no storage */ }
     return [entry(cfg.home)];
@@ -90,7 +97,7 @@ export function createStack(cfg: StackConfig): Stack {
   const setStack = (next: Entry[], pushHistory: boolean): void => {
     stack.value = next;
     if (typeof window === 'undefined') return;
-    try { sessionStorage.setItem(cfg.key, JSON.stringify(next.map((e) => ({ id: e.id, params: e.params })))); } catch (_e) { /* private mode */ }
+    try { sessionStorage.setItem(cfg.key, JSON.stringify({ at: Date.now(), stack: next.map((e) => ({ id: e.id, params: e.params })) })); } catch (_e) { /* private mode */ }
     if (pushHistory) history.pushState({ depth: next.length }, '');
     if (cfg.kindOf(next[next.length - 1].id) !== 'sheet') window.scrollTo(0, 0);
   };

@@ -33,7 +33,7 @@ t.check(S.stageAfter({ status: 'awaiting_goods', items: shelf.items }) === 'prep
 const huntedOnly = { status: 'draft', items: [{ productId: 'P1', qty: 2, supplierId: '', clientWaits: { at: 1, via: 'sourcing' } }] };
 const huntedAndShelf = { status: 'draft', items: [...huntedOnly.items, ...shelf.items] };
 t.check(S.stageAfter(huntedOnly) === 'awaiting_goods', 'line-up A3-2: every line still hunted by Sourcing: Checking → Buying, never "New to pack" for goods nobody found');
-t.check(S.stageAfter(huntedAndShelf) === 'preparing', 'a hunted line beside a shelf line: the order goes on to Packing and the hunted line follows');
+t.check(S.stageAfter(huntedAndShelf) === 'awaiting_goods', 'a hunted line beside a shelf line: the order waits in Buying until all of it is there (A2-5)');
 t.check(B.boughtIn === S.boughtIn && B.received === S.received && B.SHELF === S.SHELF, 'the Buyer uses the shared rule, not a copy');
 t.check(!/const awaitsGoods = /.test(read('src/core/buyer/supabase/order.ts')), 'the Buyer keeps no "goods to come" of its own');
 t.check(/const to = stageAfter\(q\) as string/.test(read('src/core/manager/supabase/jobs.ts')), 'the Manager\'s "Move it on" writes the shared rule\'s stage');

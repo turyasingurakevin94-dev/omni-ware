@@ -27,7 +27,7 @@ export const kind: Kind<CancelAsk> = (c) => {
     chip: o.paid > 0 ? { text: AFTER_WORDS.paid(money(o.paid)), tone: 'amber' } : { text: AFTER_WORDS.nothingPaid, tone: 'mint' },
     evidence: (
       <>
-        {c.a.note && <div class="mg-quote">{c.a.note}</div>}
+        {(c.a.why || c.a.note) && <div class="mg-quote">{[c.a.why, c.a.note].filter(Boolean).join(' · ')}</div>}
         <div class="mg-card">
           <div class="mg-card-h"><span>{`Where ${orderNo(o.id)} is`}</span><span class="mg-mono mg-soft">{`since ${whenShort(o.stageAt, c.now)}`}</span></div>
           <StageDots stage={UI_STAGE[o.stage]} />

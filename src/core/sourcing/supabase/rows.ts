@@ -122,7 +122,12 @@ function quoteOf(c: Row, n: number): Quote | null {
 /** sourcing_leads → Ask (sourcing.html:942 rowToLead). A lead joined into another ("Joined …") is not shown. */
 export function askOf(raw: Raw, l: Row, b: SourcingBooks): Ask | null {
   if (l.voided && /^Joined /.test(String(l.dropped_reason || ''))) return null;
-  const requests: Row[] = Array.isArray(l.requests) ? l.requests.filter((r: Row) => r && !r.withdrawn) : [];
+  // A request that came from an order since cancelled or voided asks for nothing: nobody hunts for an order
+  // that is off (LINEUP So-9). A lead left with no request at all was only ever that order's, and is not shown.
+  const off = (r: Row): boolean => r.orderId != null && raw.quotes.some((q: Row) => Number(q.id) === Number(r.orderId) && (q.status === 'cancelled' || q.voided));
+  const asked: Row[] = Array.isArray(l.requests) ? l.requests.filter((r: Row) => r && !r.withdrawn) : [];
+  const requests: Row[] = asked.filter((r) => !off(r));
+  if (asked.length > 0 && requests.length === 0 && !l.voided && l.status !== 'listed') return null;
   const cands: Row[] = Array.isArray(l.candidates) ? l.candidates : [];
   const meta = cands.find((c) => c && c.kind === 'meta') || {};
   const rivals = cands.filter((c) => c && c.kind === 'rival' && Number(c.price) > 0).sort((x, y) => Number(x.price) - Number(y.price));

@@ -15,6 +15,7 @@
  * sessionStorage under ow-store-view. An open sheet has its own history entry, so Back closes
  * it and stays on the screen under it. A second tap on Back before the first lands pops one.
  */
+import { RESUME_MS } from '../../../ui/stack.ts';
 import { computed, effect, signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { sheet } from '../../../ui/sheet.tsx';
@@ -46,7 +47,9 @@ const entry = (id: string, params: Params = {}): Entry => ({ id, params, key: ++
 const VIEW = 'ow-store-view';
 function restored(): Entry[] {
   try {
-    const v = JSON.parse(sessionStorage.getItem(VIEW) || 'null');
+    // As src/ui/stack.ts: a screen kept more than RESUME_MS ago is not reopened (LINEUP Ma-9); a bare list has no age.
+    const k = JSON.parse(sessionStorage.getItem(VIEW) || 'null');
+    const v = Array.isArray(k) ? k : k && Date.now() - Number(k.at) < RESUME_MS ? k.stack : null;
     if (Array.isArray(v) && v.length && v.every((e) => e && route(String(e.id)) && route(String(e.id))?.kind !== 'full')) return v.map((e) => entry(String(e.id), e.params || {}));
   } catch (_e) { /* no storage: start on Today */ }
   return [entry('today')];
@@ -86,7 +89,7 @@ export const backTo = computed(() => {
 function setStack(next: Entry[], pushHistory: boolean): void {
   stack.value = next;
   if (typeof window === 'undefined') return;
-  try { sessionStorage.setItem(VIEW, JSON.stringify(next.map((e) => ({ id: e.id, params: e.params })))); } catch (_e) { /* private mode */ }
+  try { sessionStorage.setItem(VIEW, JSON.stringify({ at: Date.now(), stack: next.map((e) => ({ id: e.id, params: e.params })) })); } catch (_e) { /* private mode */ }
   if (pushHistory) history.pushState({ depth: next.length }, '');
   window.scrollTo(0, 0);
 }
