@@ -4,6 +4,7 @@
  * root (switched 2026-11-12, docs/rebuild.md; the old page, old/store.html, was retired on 2026-12-24); ?demo opens
  * the sample day (src/core/store/demo).
  */
+import '../../ui/doubletap.ts';
 import '../../ui/autofocus.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';

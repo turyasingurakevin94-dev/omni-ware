@@ -3,6 +3,8 @@
  * tools/build-app.js into owner.html at the root (switched 2026-12-29; the old page is old/owner.html). ?demo opens the sample day
  * (src/core/owner/demo, &state=0802|0940|1905|empty, &offline=1, &refuse=1); &push=owner.digest taps the summary.
  */
+import '../../ui/autofocus.ts';
+import '../../ui/doubletap.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { OWNER_AUTH_KEY } from '../../core/owner/supabase/index.ts';

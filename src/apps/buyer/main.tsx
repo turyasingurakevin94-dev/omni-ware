@@ -3,6 +3,7 @@
  * language"). Built by tools/build-app.js into next/buyer.html. ?demo opens
  * the sample shop (src/core/buyer/demo); &push=<kind>&id=<n> taps a push.
  */
+import '../../ui/doubletap.ts';
 import '../../ui/autofocus.ts';
 import { render } from 'preact';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
