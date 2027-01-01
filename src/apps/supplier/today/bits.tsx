@@ -1,4 +1,4 @@
-/* Today's own parts: the day leaf, a line that opens on the figure tapped, the lines once answered, the notices, the ring. */
+/* Today's own parts: the day leaf, a line that opens on the figure tapped, the lines once answered, the notices. */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
@@ -71,18 +71,4 @@ export function AnswerCard(p: { by: Who; good?: boolean; title: string; end: JSX
   return <section class={cx('su-card ow-u-today-told', p.good && 'good')}><Face who={p.by} size={44} /><span class="w"><b class="big">{p.title}</b>{p.children}</span>{p.end}</section>;
 }
 
-/** What went, of what was asked: green, and amber for what was short. */
-export function Ring(p: { v: number; of: number }): JSX.Element {
-  // A count is a number with its unit, never an arc sized by it (Kevin, 31 Dec 2026; LINEUP Su-3): the circle is
-  // whole, and its colour says all came or some did not.
-  const s = 104, w = 9, r = (s - w) / 2, full = !p.of || p.v >= p.of;
-  return (
-    <span class="ow-u-today-ring">
-      <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} aria-hidden="true"><g fill="none" stroke-width={w}>
-        <circle cx={s / 2} cy={s / 2} r={r} class={full ? 'went' : 'short'} />
-      </g></svg>
-      <span><b class="mono">{p.v}</b><small>{`of ${p.of}`}</small></span>
-    </span>
-  );
-}
 export const Chev = (): JSX.Element => <Mark name="chevron-right" size={17} stroke={2.2} class="ow-u-today-chev" />;

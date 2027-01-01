@@ -14,15 +14,15 @@ import { cx } from '../../../ui/util.tsx';
 import { AskCard, askSub, askTitle, LineBones, Waited } from '../parts/ask.tsx';
 import { Call, Pill, Sec, Struck } from '../parts/bits.tsx';
 import { Foot } from '../parts/foot.tsx';
-import { Face, itemIcon, Mark, Tile } from '../parts/glyph.tsx';
+import { Face, itemIcon, Tile } from '../parts/glyph.tsx';
 import { Hero, Owes } from '../parts/hero.tsx';
 import { NotRight } from '../parts/NotRight.tsx';
 import { Band, NoSignal, NothingWaits, NotSent, NotSentYet, WithWho } from '../parts/say.tsx';
-import { Chain, MoneyLine, pickupTimes, Steps, StepsDone } from '../parts/steps.tsx';
+import { Chain, MoneyLine, pickupTimes, Steps } from '../parts/steps.tsx';
 import { isSheet, nav } from '../shell/nav.ts';
 import { day, drop, now, online, readError, refresh, saidOn } from '../shell/store.ts';
 import { AskOnToday, useTrying } from './AskOnToday.tsx';
-import { Chev, Ended, GoesBackCard, GoneLine, Leaf, NoneRow, NotTodayCard, Ring, Rows } from './bits.tsx';
+import { Chev, Ended, GoesBackCard, GoneLine, Leaf, NoneRow, NotTodayCard, Rows } from './bits.tsx';
 import { perUnit } from '../prices/rules.ts';
 import { PickupFoot } from './PickupFoot.tsx';
 import { goesBack, notNeeded, notToday, shownReady, stageOf } from './rules.ts';
@@ -100,15 +100,21 @@ function HowItGoes(): JSX.Element {
   return <div class="su-card ow-u-today-how" role="img" aria-label="How it goes: they ask, you say Yes, you are paid">{['They ask', 'Say Yes', 'Get paid'].map((w, i) => <span key={w}><i>{i + 1}</i>{w}</span>)}</div>;
 }
 
-function DoneCard(p: { x: Done; k: Pickup | null; last: boolean }): JSX.Element {
-  const { x } = p, k = p.k && p.k.id === x.pickupId ? p.k : null, t = k ? pickupTimes(k) : [], paid = x.how !== 'Later';
+/**
+ * One thing sold today, as a row: what, how many, the money, how it was paid (Kevin, 1 Jan 2027: the big rings "make the
+ * thing feel intense"). The count says "of" only when some did not come. The pickup still shown opens; its times are there.
+ */
+function DoneRow(p: { x: Done; k: Pickup | null }): JSX.Element {
+  const { x } = p, k = p.k && p.k.id === x.pickupId, paid = x.how !== 'Later', short = x.of > 0 && x.qty < x.of;
   const inside = (
     <>
-      <span class="r"><Ring v={x.qty} of={x.of} /><span class="w"><span class="t"><b>{x.item.name}</b>{k && <Chev />}</span><b class={cx('mono amount', paid && 'good')}>{money(x.amount)}</b><span class={cx('how', paid && 'good')}><Mark name={paid ? 'cash' : 'calendar'} size={18} stroke={2.2} />{paid ? `Paid · ${x.how}` : 'Paid later'}</span></span></span>
-      {k && p.last && t.length === 5 && <span class="s"><StepsDone first={['Yes', t[0]]} last={['Checked in', t[4]]} /></span>}
+      <Tile icon={itemIcon(x.item)} tone="blue" size={40} />
+      <span class="w"><b>{x.item.name}</b><small class={cx(short && 'short')}>{`${short ? `${x.qty} of ${x.of}` : x.qty} ${x.item.unit}`.trim()}</small></span>
+      <span class="fig"><b class="mono">{money(x.amount)}</b><small class={cx(paid && 'good')}>{paid ? `Paid · ${x.how}` : 'Paid later'}</small></span>
+      {k && <Chev />}
     </>
   );
-  return k ? <button type="button" class="su-card ow-u-today-done" onClick={openPickup}>{inside}</button> : <section class="su-card ow-u-today-done">{inside}</section>;
+  return k ? <button type="button" class="ow-u-today-done" onClick={openPickup}>{inside}</button> : <div class="ow-u-today-done">{inside}</div>;
 }
 
 function Section(p: { title: string; n: number; children: ComponentChildren }): JSX.Element {
@@ -154,7 +160,7 @@ export function Today(): JSX.Element {
         {k && stuck && <NotRight about="pickup" id={k.id} reasons={CASH_WHY} question={k.question} />}
         {goesBack(d).map((n) => <GoesBackCard key={n.at} n={n} />)}
         {waiting.length > 0 && <Section title={`With ${shopShort(d.shop.name)}`} n={waiting.length}><Rows>{waiting.map((w) => <WaitRow key={w.kind + (w.item ? w.item.id : w.at)} w={w} d={d} />)}</Rows></Section>}
-        {d.done.length > 0 && <Section title="Done today" n={d.done.length}>{d.done.map((x, i) => <DoneCard key={x.pickupId + x.item.id} x={x} k={k} last={!d.done.slice(i + 1).some((y) => y.pickupId === x.pickupId)} />)}</Section>}
+        {d.done.length > 0 && <Section title="Done today" n={d.done.length}><Rows>{d.done.map((x) => <DoneRow key={x.pickupId + x.item.id} x={x} k={k} />)}</Rows></Section>}
       </div>
     </main>
   );
