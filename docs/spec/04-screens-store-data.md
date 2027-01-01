@@ -128,7 +128,7 @@ Every key is the server's (`store_snapshot`, 0164 / 0166 / 0168); `store_live` i
 | `cancelledAt`, `cancelledByName`, `voidedAt` | R | called off | 4065, 4326 |
 | `pickSettle` `{pick, at, lines[{idx, picked, ordered}]}`, `pickShortfallAckAt` | R | Ruth settled a short | 1540, 1549 |
 | `takenBack[]` `{askId, voided, lines[{idx, qty}]}` | R | credit notes (the books' `creditNotes`) | 1128–1136 |
-| `droppedLines[]` `{productId, productName, variantIdx, qty, unit, reason, droppedAt}` | R (0183) | a line Sales, the Manager or the Buyer took off: it leaves `items[]` for here (`dropLine`, `src/core/buyer/supabase/order.ts`); never its price. The yard draws it struck through after the order's own lines; it never writes it | — |
+| `droppedLines[]` `{productId, productName, variantIdx, qty, unit, reason, droppedAt}` | R (0183) | a line Sales, the Manager or the Buyer took off: it leaves `items[]` for here (`dropLine`, `src/core/buyer/supabase/order.ts`); never its price. The yard draws it struck through after the order's own lines, and only when it came off after the order reached Packing (it may be on a bay, and goes back); one that came off before was never here and is not shown (LINEUP St-22). It never writes it | — |
 | `putBack` `{at, by, byName, lines[{idx, qty}]}` | R / W once (0183) | a called-off order's goods back on the shelf (W28) | — |
 | `runDriver` | R | a driver planned for the run | 2852 |
 | `takenBy`, `createdAt`, `savedAt`, `date` | R | age, backdated | 1477–1485 |
