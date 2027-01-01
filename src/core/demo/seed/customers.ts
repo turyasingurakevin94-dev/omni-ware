@@ -16,7 +16,7 @@ import { GGABA, KATO, KYALIGONZA, LUBOWA, MUKONO, NANSANA } from './orders-live.
 
 export function castCustomers(): Customer[] {
   return [
-    C({ id: KATO, name: 'Kato Construction', initials: 'KC', tint: 't0', phone: '0772 418 220', place: 'Ntinda', kind: 'contractor',
+    C({ id: KATO, name: 'Kato Construction', initials: 'KC', tint: 't0', phone: '0772 418 220', place: 'Ntinda',
       address: 'Ntinda site, Plot 12, Ntinda Rd', owes: 420000, creditLimit: 2000000, everyDays: 10, usual: [],
       debtLog: [
         charge('2026-10-02', 980000, 511), pay('2026-10-02', 980000, 511, 7000),
@@ -31,7 +31,7 @@ export function castCustomers(): Customer[] {
         pay('2026-10-09', 160000, 533, 7002), pay('2026-10-14', 142000, 533, 7005), pay('2026-10-17', 388000, 533, 9003),
         charge('2026-10-12', 865000, 535), pay('2026-10-12', 865000, 535, 7004),
       ] }),
-    C({ id: GGABA, name: 'Ggaba Stores', initials: 'GS', tint: 't4', phone: '0772 503 118', place: 'Ggaba', kind: 'reseller', address: 'Ggaba', owes: 290000, everyDays: 10,
+    C({ id: GGABA, name: 'Ggaba Stores', initials: 'GS', tint: 't4', phone: '0772 503 118', place: 'Ggaba', address: 'Ggaba', owes: 290000, everyDays: 10,
       debtLog: [
         charge('2026-08-11', 165000, 521),
         charge('2026-08-17', 125000, 264), pay('2026-08-17', 125000, 264, null, 'Cash'),
@@ -50,7 +50,7 @@ export function castCustomers(): Customer[] {
         // 560,000 by Mobile at 8:52 cleared the 470,000 left; 90,000 is over, waiting for Give change or Deposit (OR15).
         pay('2026-10-17', 470000, 538, 9002),
       ] }),
-    C({ id: LUBOWA, name: 'Lubowa Builders', initials: 'LB', tint: 't2', phone: '0772 410 233', place: 'Lubowa', kind: 'contractor', address: 'Lubowa', owes: 0, everyDays: 5,
+    C({ id: LUBOWA, name: 'Lubowa Builders', initials: 'LB', tint: 't2', phone: '0772 410 233', place: 'Lubowa', address: 'Lubowa', owes: 0, everyDays: 5,
       debtLog: [
         charge('2026-10-06', 180000, 539), charge('2026-10-12', 169000, 542),
         pay('2026-10-13', 349000, null, null, 'Payment — no bill named'),

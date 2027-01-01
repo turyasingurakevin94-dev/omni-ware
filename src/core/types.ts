@@ -40,7 +40,6 @@ export interface Member {
   typingIn: number | null;
 }
 
-export type CustomerKind = 'contractor' | 'reseller' | 'retail';
 
 /** customer_debt_log: every charge and payment on a customer's balance (spec 02 §5). */
 export interface DebtEntry {
@@ -64,7 +63,6 @@ export interface Customer {
   phone2: string;
   /** customers.location: "Ntinda". */
   place: string;
-  kind: CustomerKind | null;
   /** Where deliveries go: "Plot 12, Ntinda Rd". */
   address: string;
   /** customers.debt, kept by the server (0169 saved_quotes_sync_debt). Below 0 is a deposit. */

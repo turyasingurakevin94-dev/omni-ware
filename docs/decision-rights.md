@@ -89,7 +89,6 @@ row in the same commit. The test fails on any mismatch, in either direction.
 | Reply in WhatsApp chats, **a teammate's customer too, so no customer waits; each reply carries the sender's name and pushes the chat's salesperson** (Kevin, 28 Oct 2026) | `msg.reply` | Sales | — | the chat's salesperson | yes |
 | **Take a new WhatsApp number as your customer (first to take it has it), or hand your own customer to a teammate with a note** (Kevin, 28 Oct 2026) | `chat.take` | Sales, Manager | — | the teammate | yes |
 | **Move any customer's chat from one salesperson to another** (Kevin, 28 Oct 2026) | `chat.move` | Manager | Sales | both salespeople | yes |
-| **Set a new customer's kind (Contractor, Reseller, Retail) when adding them; after that only the Manager changes it** (Kevin, 28 Oct 2026) | `customer.edit` | Sales, Manager | — | — | yes |
 
 ### Invoicing, returns and voids
 

@@ -10,7 +10,7 @@ import { priceUntold } from '../orders.ts';
 import { initials, phoneText, stageOf, tintFor } from '../names.ts';
 import { cheapestRow, fifoUnitCost, shopPrice, type PriceRow, type ProductRow } from '../price.ts';
 import type {
-  BillAsk, Chat, ChatEvent, ChatNote, Customer, CustomerKind, DebtEntry, Item, Line, LineState, Member, Message, Method, Ms, Order,
+  BillAsk, Chat, ChatEvent, ChatNote, Customer, DebtEntry, Item, Line, LineState, Member, Message, Method, Ms, Order,
   OrderPayment, PayPromise, Payment, PaymentAsk, Role, ShopSettings, SourcingAsk, StageStep,
 } from '../types.ts';
 import type { Row } from './client.ts';
@@ -83,7 +83,6 @@ export function customerOf(c: Row, log: Row[]): Customer {
   return {
     id: String(c.id), name, initials: initials(name), tint: tintFor(name),
     phone: phoneText(c.phone || ''), phone2: phoneText(c.phone2 || ''), place: String(c.location || ''),
-    kind: (['contractor', 'reseller', 'retail'].includes(c.kind) ? c.kind : null) as CustomerKind | null,
     address: String(c.address || c.location || ''),
     owes: whole(c.debt), creditLimit: c.credit_limit == null ? null : num(c.credit_limit), termsDays: c.terms_days ?? null,
     // The rhythm's gap is the customer's own; the usual comes from their orders (core/customers.ts withUsuals, in readBooks).

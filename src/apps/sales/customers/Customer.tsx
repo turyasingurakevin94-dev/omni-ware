@@ -26,7 +26,7 @@ import { openBillCheck } from './BillCheck.tsx';
 import { AgeTrack, ApartHead, CustHead, PaidUp, SplitHead, first } from './cust-head.tsx';
 import { AsksCard, BillRow, BillsCard, BillsHead, OnTheMove, PaidBills, Rhythm, TodayPaid } from './cust-cards.tsx';
 import { billNo, owingOf } from '../../../core/owing.ts';
-import { liveOf, placeKind, promiseOf, rhythmOf, short, takeOf } from './data.ts';
+import { liveOf, promiseOf, rhythmOf, short, takeOf } from './data.ts';
 import { markOpened } from './opened.ts';
 import { openPromise } from './Promise.tsx';
 import { sendStatement } from './statement.ts';
@@ -112,7 +112,7 @@ function Sheet(p: { b: Books; c: Customer; cb: ChatBooks | null }): JSX.Element 
   const promised = promiseOf(b, c, today);
   return (
     <FullSheet onBack={() => nav.back()} backLabel="Back to Customers" pad={showMove ? '12px 16px 14px' : undefined} gap={showMove ? 8 : undefined}
-      head={<CustHead c={c} sub={placeKind(c)} tone={r.tone} fill={r.fill} onClose={() => nav.back()}>{picture}</CustHead>}>
+      head={<CustHead c={c} sub={c.place} tone={r.tone} fill={r.fill} onClose={() => nav.back()}>{picture}</CustHead>}>
       {todays.length > 0 && <TodayPaid rows={todays} />}
       {m.owes > 0 && <ActBar icon={20} acts={[
         { tone: 'take', icon: 'cash', word: 'Take payment', sub: take.amount.toLocaleString('en-US'), on: () => pay() },

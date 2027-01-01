@@ -75,7 +75,7 @@ export function P(id: number, at: Ms, amount: number, method: Method, paymentId:
 /** A customer with the fields the canvas does not draw left empty. */
 export function C(c: Partial<Customer> & { id: string; name: string; initials: string; tint: Tint }): Customer {
   return {
-    phone: '', phone2: '', place: '', kind: null, address: '', owes: 0, creditLimit: null, termsDays: null, everyDays: null,
+    phone: '', phone2: '', place: '', address: '', owes: 0, creditLimit: null, termsDays: null, everyDays: null,
     usual: [], debtLog: [], qa: false, ...c,
   };
 }

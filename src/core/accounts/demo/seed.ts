@@ -21,7 +21,7 @@ export const TEAM: Member[] = [
 ];
 
 const customer = (id: string, name: string, tint: Tint, phone: string, more: Partial<Customer> = {}): Customer => ({
-  id, name, initials: initials(name.replace('& ', '')), tint, phone, phone2: '', place: '', kind: 'contractor', address: '', owes: 0, creditLimit: null, termsDays: 14, everyDays: null, usual: [], debtLog: [], qa: false, ...more,
+  id, name, initials: initials(name.replace('& ', '')), tint, phone, phone2: '', place: '', address: '', owes: 0, creditLimit: null, termsDays: 14, everyDays: null, usual: [], debtLog: [], qa: false, ...more,
 });
 
 let lineId = 0;
@@ -45,8 +45,8 @@ export const THU_COUNT = split(1420000, 1210000, 9660000);
 
 export function seed(): AccountsBooks {
   lineId = 0;
-  const KS = customer('c-kyaligonza', 'Kyaligonza & Sons', 't1', '0772 481 903', { place: 'Kisaasi', kind: 'reseller' });
-  const GS = customer('c-ggaba', 'Ggaba Stores', 't2', '0701 337 512', { place: 'Ggaba', kind: 'reseller', creditLimit: 2000000 });
+  const KS = customer('c-kyaligonza', 'Kyaligonza & Sons', 't1', '0772 481 903', { place: 'Kisaasi' });
+  const GS = customer('c-ggaba', 'Ggaba Stores', 't2', '0701 337 512', { place: 'Ggaba', creditLimit: 2000000 });
   const MR = customer('c-mukono', 'Mukono Roofing', 't3', '0752 614 208', { place: 'Mukono' });
   const KC = customer('c-kato', 'Kato Construction', 't0', '0772 418 220', { place: 'Ntinda' });
   const LB = customer('c-lubowa', 'Lubowa Builders', 't4', '0782 905 417', { place: 'Lubowa' });

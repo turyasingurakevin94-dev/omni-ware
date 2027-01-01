@@ -114,7 +114,7 @@ export function ChatScreen(p: ScreenProps): JSX.Element {
   const people = mention != null ? salesTeam(b).concat(managers(b)).filter((m) => m.id !== me.id).sort((x, y) => rank(x) - rank(y)) : [];
 
   const sub = cust
-    ? <>{cust.owes > 0 ? <>Owes <b>{paid ? money(cust.owes) : short(cust.owes)}</b></> : 'Owes nothing'}{` · ${cust.kind === 'contractor' && cust.everyDays ? `every ${counted(cust.everyDays, 'day')}` : cust.place}`}</>
+    ? <>{cust.owes > 0 ? <>Owes <b>{paid ? money(cust.owes) : short(cust.owes)}</b></> : 'Owes nothing'}{cust.place ? ` · ${cust.place}` : ''}</>
     : `“${v.waName}” · not saved`;
   const chips = (
     <>

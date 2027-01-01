@@ -68,12 +68,6 @@ export function short(name: string): string {
   return String(name || '').trim().split(/\s+/)[0] || '';
 }
 
-/** "Ntinda · Contractor". */
-export function placeKind(c: Customer): string {
-  const kind = c.kind ? c.kind[0].toUpperCase() + c.kind.slice(1) : '';
-  return [c.place, kind].filter(Boolean).join(' · ');
-}
-
 /** "701 552 904" from any way it was typed (0701…, +256 701…, 701552904). */
 export function nine(s: string): string {
   let d = String(s || '').replace(/\D/g, '');

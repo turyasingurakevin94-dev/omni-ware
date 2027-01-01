@@ -10,19 +10,15 @@ import { Duo, Icon, phWhatsapp, type IconName } from '../../../ui/icons.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { short as shortMoney } from '../../../core/money.ts';
 import { clock, dayOf } from '../../../core/time.ts';
-import type { Books, Customer, CustomerKind } from '../../../core/types.ts';
+import type { Books, Customer } from '../../../core/types.ts';
 import { rhythmOf, spaced } from './data.ts';
 
 export interface Dup { kind: 'name' | 'phone'; c: Customer }
 interface Act { word: string; on: () => void; icon?: IconName }
 
-
-const KINDS: [CustomerKind, string][] = [['contractor', 'Contractor'], ['reseller', 'Reseller'], ['retail', 'Retail']];
-
 export function NewForm(p: {
   b: Books | null; today: string; name: string; onName: (v: string) => void; phone: string; onPhone: (v: string) => void; phoneRef: RefObject<HTMLInputElement>;
   phoneWarn: string | null; onPhoneBlur: () => void; onPhoneFocus: () => void; place: string; onPlace: (v: string) => void;
-  kind: CustomerKind | null; onKind: (k: CustomerKind) => void;
   chat: { at: number; phone: string; name: string; filled: boolean; on: () => void } | null;
   dup: Dup | null; short9: boolean; busy: 'add' | 'sell' | null; onClose: () => void; acts: { left: Act; right: Act };
 }): JSX.Element {
@@ -42,7 +38,6 @@ export function NewForm(p: {
           {d.c.owes > 0 && <span class="cu-dup-f"><span class="mono">{shortMoney(d.c.owes)}</span><span>owes</span></span>}
         </div>
         <div class="cu-dup-tags">
-          {d.c.kind && <span>{d.c.kind[0].toUpperCase() + d.c.kind.slice(1)}</span>}
           {d.c.phone && <span class={cx('mono', d.kind === 'phone' && 'hit')}>{d.c.phone}</span>}
           {d.kind === 'name' && today && <span>last order today</span>}
         </div>
@@ -80,15 +75,6 @@ export function NewForm(p: {
         <label class="cu-nf-f"><span>Place · helps the driver</span>
           <span class={field('place')}><Icon name="pin" size={18} stroke={2} style={{ color: '#5F6980', flex: 'none' }} />
             <input type="text" placeholder="Area or landmark" aria-label="Place" value={p.place} onFocus={() => setFocus('place')} onBlur={() => setFocus(null)} onInput={(e) => p.onPlace((e.target as HTMLInputElement).value)} /></span></label>
-        <div class="cu-nf-f"><span>Kind</span>
-          <div role="radiogroup" aria-label="Kind of customer" class="cu-nf-kinds">
-            {KINDS.map(([k, w]) => (
-              <button key={k} type="button" role="radio" aria-checked={p.kind === k} class={p.kind === k ? 'on' : undefined} onClick={() => p.onKind(k)}>
-                <Icon name={k === 'contractor' ? 'hardhat' : k === 'reseller' ? 'store' : 'basket'} size={17} stroke={1.9} />{w}
-              </button>
-            ))}
-          </div>
-        </div>
         <div class="cu-nf-acts">
           <button type="button" class="cu-nf-ghost" disabled={off} onClick={p.acts.left.on}>{p.acts.left.word}</button>
           <button type="button" class="cu-nf-go" disabled={off} onClick={p.acts.right.on}>

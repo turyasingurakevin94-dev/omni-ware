@@ -8,7 +8,7 @@
 import { dataError, type CounterPay, type CounterResult, type OrderDraft, type PayArgs, type PayResult } from '../datasource.ts';
 import { invoiceNo } from '../names.ts';
 import { askLines, linePayload, orderPayload } from '../orders.ts';
-import type { BillAsk, ChatNote, Customer, CustomerKind, Day, Line, Message, Order, PayPromise, PaymentAsk, Session, SourcingAsk, Stage, UGX } from '../types.ts';
+import type { BillAsk, ChatNote, Customer, Day, Line, Message, Order, PayPromise, PaymentAsk, Session, SourcingAsk, Stage, UGX } from '../types.ts';
 import { isMissing, isNetwork, type Row, type Sb } from './client.ts';
 import { askOf, billAskOf, cancelAskOf, customerOf, messageOf, paymentAskOf, promiseOf } from './rows.ts';
 import { cleanSize, kindOf, withSizes } from '../sourcing/sizes.ts';
@@ -219,12 +219,11 @@ export async function withdrawPaymentAsk(sb: Sb, id: string): Promise<void> {
   await ok(sb.rpc('withdraw_payment_ask', { p_id: id }));
 }
 
-/** sales.html:7690: a customer id from next_entity_id ('C', 3), then one insert; before 0170 without kind. */
-export async function addCustomer(sb: Sb, s: Session, a: { name: string; phone: string; place: string; kind: CustomerKind | null }, floor: number): Promise<Customer> {
+/** sales.html:7690: a customer id from next_entity_id ('C', 3), then one insert. */
+export async function addCustomer(sb: Sb, s: Session, a: { name: string; phone: string; place: string }, floor: number): Promise<Customer> {
   const id = String(await ok(sb.rpc('next_entity_id', { p_shop_id: s.shopId, p_kind: 'customer', p_prefix: 'C', p_pad: 3, p_floor: floor })));
-  const row: Row = { id, shop_id: s.shopId, name: a.name, phone: a.phone, location: a.place, notes: '', debt: 0, kind: a.kind };
-  let r = await sb.from('customers').insert(row).then((x: Row) => x, (e: unknown) => ({ error: e }));
-  if (r.error && /kind/.test(String(r.error.message || '')) && /column|schema/i.test(String(r.error.message || ''))) { delete row.kind; r = await sb.from('customers').insert(row).then((x: Row) => x, (e: unknown) => ({ error: e })); }
+  const row: Row = { id, shop_id: s.shopId, name: a.name, phone: a.phone, location: a.place, notes: '', debt: 0 };
+  const r = await sb.from('customers').insert(row).then((x: Row) => x, (e: unknown) => ({ error: e }));
   if (r.error) fail(r.error);
   return customerOf(row, []);
 }

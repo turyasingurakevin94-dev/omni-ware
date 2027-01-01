@@ -13,7 +13,6 @@ import type { ListData, Who } from './list-data.ts';
 import { GroupCard as Card } from '../../../ui/ActRow.tsx';
 import { CustomerRow } from '../../../ui/CustomerRow.tsx';
 import { GroupHead as Group } from '../../../ui/SectionHead.tsx';
-import { placeKind } from './data.ts';
 
 /** One edit apart (a letter missing, extra or changed): the index where they part. */
 function oneOff(a: string, b: string): number | null {
@@ -54,7 +53,7 @@ export function SearchBody(p: { b: Books; d: ListData; q: string; a: Acts; opene
   );
   return (
     <>
-      {found.length > 0 && <div class="cu-grp"><Group title="Found" count={found.length} /><Card>{found.map((w) => row(w, [placeKind(w.c), `${counted(orders(w.c), 'order')}`].filter(Boolean).join(' · ')))}</Card></div>}
+      {found.length > 0 && <div class="cu-grp"><Group title="Found" count={found.length} /><Card>{found.map((w) => row(w, [w.c.place, `${counted(orders(w.c), 'order')}`].filter(Boolean).join(' · ')))}</Card></div>}
       {!found.length && near.length > 0 && (
         <>
           <div class="cu-mean"><h2>Did you mean</h2><span>nobody is called that</span></div>
