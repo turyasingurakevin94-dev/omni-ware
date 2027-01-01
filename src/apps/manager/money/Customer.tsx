@@ -14,7 +14,7 @@ import { firstWord } from '../../../core/names.ts';
 import { noDate, oldestDays } from '../../../core/manager/credit.ts';
 import { isHeld, promiseTally } from '../../../core/manager/money.ts';
 import type { LimitAsk } from '../../../core/manager/types.ts';
-import { ANSWER, creditChip, JOB } from '../../../core/manager/words.ts';
+import { ANSWER, JOB } from '../../../core/manager/words.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import type { Params } from '../../../ui/stack.ts';
@@ -22,7 +22,7 @@ import { nav } from '../shell/nav.ts';
 import { books, kept, now, waiting } from '../shell/store.ts';
 import { Asked, Dots, Rec } from './cust-parts.tsx';
 import { nudge, sellerOf } from './Money.tsx';
-import { CustHead, ErrStrip, HeldStrip, MoneyDock, PageDock, sellersOf, Waits, waitsRows } from './parts.tsx';
+import { CustHead, ErrStrip, HeldStrip, MoneyDock, oweWord, PageDock, sellersOf, Waits, waitsRows } from './parts.tsx';
 import { useInPlace } from '../orders/useAnswer.ts';
 import './debtor.css';
 import './jobs.css';
@@ -49,10 +49,10 @@ export function Customer(p: { params: Params }): JSX.Element | null {
     <main class="mg-mo-page">
       <CustHead c={c} people={sellersOf(b, c)}>
         <div class="mg-mo-dhead">
-<span class="mg-mo-eye">OWES{isHeld(days, hold) && <span class="mg-mo-chip held">Held</span>}</span>
-          <span class="mg-mo-big mono"><small>UGX</small> {money(Math.max(0, c.owes))}</span>
+<span class="mg-mo-eye">{oweWord(c.owes).toUpperCase()}{isHeld(days, hold) && <span class="mg-mo-chip held">Held</span>}</span>
+          <span class="mg-mo-big mono"><small>UGX</small> {money(Math.abs(c.owes))}</span>
           {c.limit ? <div class="mg-mo-cbar" aria-hidden="true"><i style={{ width: `${Math.min(100, share * 100)}%` }} /></div> : null}
-          <span class="mg-mo-soft">{c.limit ? <><b>{`${Math.round(share * 100)}%`}</b> of the <b>{money(c.limit)}</b> limit</> : creditChip('nolimit', 0)}
+          <span class="mg-mo-soft">{c.limit ? <><b>{`${Math.round(share * 100)}%`}</b> of the <b>{money(c.limit)}</b> limit</> : c.owes > 0 ? ANSWER.cashOnly : null}
             {c.owes > 0 && <>{noDate(c) ? ' · no date' : days > 0 ? <> · oldest <b>{`${days} d`}</b></> : ''} · held at <b>{`${hold} d`}</b></>}</span>
         </div>
       </CustHead>

@@ -65,6 +65,9 @@ export function Sellers(p: { people: Person[] }): JSX.Element {
   );
 }
 
+/** What they owe, or what they paid ahead: "Deposit 2,300", never "-2,300" and never a 0 that hides it (GLOSSARY; LINEUP Ma-34). */
+export const oweWord = (owes: number): 'owes' | 'deposit' => (owes < 0 ? 'deposit' : 'owes');
+
 /** The navy head of a customer page: Back, the tile, the name, who sells there; the figure under it. */
 export function CustHead(p: { c: Cust; people: Person[]; children: ComponentChildren }): JSX.Element {
   return (

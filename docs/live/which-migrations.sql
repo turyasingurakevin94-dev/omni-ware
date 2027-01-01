@@ -851,7 +851,8 @@ with m(no, migration, kind, name, col) as (values
   ('0228', '0228_new_items_are_a_new_order', 'function', 'ow_sup_grew', ''),
   ('0229', '0229_a_void_is_not_a_payment', 'column', 'customer_debt_log', 'off'),
   ('0230', '0230_the_same_return_once', 'none', '', ''),
-  ('0231', '0231_a_paid_bill_tells_nobody', 'none', '', '')
+  ('0231', '0231_a_paid_bill_tells_nobody', 'none', '', ''),
+  ('0232', '0232_a_merge_keeps_both_phones', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

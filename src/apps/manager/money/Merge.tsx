@@ -16,7 +16,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav, top, under } from '../shell/nav.ts';
 import { actHere, answer, books, online } from '../shell/store.ts';
-import { Dot, HeldStrip, MoneyDock, MoneySheet, sellersOf } from './parts.tsx';
+import { Dot, HeldStrip, MoneyDock, MoneySheet, sellersOf, oweWord } from './parts.tsx';
 import './sheets.css';
 
 const orders = (n: number) => (n === 1 ? '1 order' : `${n} orders`);
@@ -27,8 +27,10 @@ function Card(p: { c: Cust; on: boolean; kept: boolean | null; go: () => void })
     <button type="button" class="mg-mo-mrec" aria-pressed={p.on} aria-label={`Keep ${p.c.name}`} onClick={p.go}>
       <span class="h"><span class={cx('mg-mo-tick big', p.on && 'on')}>{p.on && <Icon name="check" size={14} stroke={3} />}</span><b>{p.c.name}</b></span>
       <span class="rows">
+        {/* Two of one name are told apart by their phones. */}
+        <span><b class="mono">{p.c.phone || 'no phone'}</b></span>
         <span><span class="mono k">orders</span><b class="mono">{p.c.orders}</b></span>
-        <span><span class="mono k">owes</span><b class="mono">{money(Math.max(0, p.c.owes))}</b></span>
+        <span><span class="mono k">{oweWord(p.c.owes)}</span><b class="mono">{money(Math.abs(p.c.owes))}</b></span>
       </span>
       {s && <span class="who"><Dot who={s} />{p.on ? `${s.name.split(' ')[0]} sells here` : `${s.name.split(' ')[0]} · ${orders(p.c.orders)}`}</span>}
       {p.kept != null && <span class={cx('mg-mo-chip', p.kept && 'navy')}>{p.kept ? 'Kept' : 'Merged in'}</span>}
@@ -54,7 +56,7 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
       await actHere('merge', k.id, d.id);
       // The page under shows the record that went: the kept one takes its place.
       if (top.peek().key === me) { if (under.peek().params.customer === d.id) nav.replace('money/customer', { customer: k.id }); else nav.back(); }
-      toast.show(`Merged · ${k.name}`, { sub: `${orders(after.orders)} · ${money(after.owes)}` });
+      toast.show(`Merged · ${k.name}`, { sub: `${orders(after.orders)} · ${oweWord(after.owes)} ${money(Math.abs(after.owes))}` });
     } catch (_e) { setError(true); }
   };
   const apart = () => {
@@ -64,7 +66,6 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
       then: (r) => { if (r && top.peek().key === me) nav.back(); else if (!r) setNotSame(false); },
     });
   };
-  const blocks = after ? Math.min(after.orders, 24) : 0, keepN = k ? Math.round((k.orders / Math.max(1, after!.orders)) * blocks) : 0;
   return (
     <MoneySheet label="Look alike" top={96}
       head={<div class="mg-mo-sh"><span class="mg-mo-sh-i amber"><Icon name="link" size={20} stroke={2} /></span><span class="mg-mo-sh-t"><b>Look alike</b><span>2 customers look alike</span></span></div>}
@@ -83,11 +84,8 @@ export function MergeSheet(p: { params: Params }): JSX.Element | null {
       </div>
       {k && d && after && (
         <div class="mg-mo-card mg-mo-after">
-          <div class="h"><span>{`After · ${k.name}`}</span><b class="mono">{money(after.owes)}</b></div>
-          <div class="blocks" aria-hidden="true" style={{ gridTemplateColumns: `repeat(${Math.max(1, blocks)}, 1fr)` }}>
-            {Array.from({ length: blocks }, (_, i) => <i key={i} class={i < keepN ? '' : 'in'} />)}
-          </div>
-          <div class="k mono"><span>{`${k.orders} + ${d.orders} = ${orders(after.orders)}`}</span><span>{`owes ${money(Math.max(0, k.owes))} + ${money(Math.max(0, d.owes))}`}</span></div>
+          <div class="h"><span>{`After · ${k.name}`}</span><b class="mono">{`${oweWord(after.owes)} ${money(Math.abs(after.owes))}`}</b></div>
+          <div class="k mono"><span>{`${k.orders} + ${d.orders} = ${orders(after.orders)}`}</span></div>
         </div>
       )}
     </MoneySheet>
