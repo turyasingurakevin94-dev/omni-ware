@@ -5,6 +5,7 @@
  * send only ORDER_KEYS through ow_patch_order (0165) with p_drop and p_status.
  * The pushes are the server's (triggers on saved_quotes, buyer_handoffs, prices).
  */
+import { bookOrderId } from './shelf.ts';
 import { dataError } from '../../datasource.ts';
 import type { Session, UGX } from '../../types.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
@@ -15,7 +16,7 @@ import type { PriceAnswer, StopCount } from '../source.ts';
 import { dayOf } from '../../time.ts';
 import { priceRowOf } from './buy.ts';
 import { readRow } from './read.ts';
-import { checkOf, itemName, type Raw } from './rows.ts';
+import { checkOf, cheapestFor, itemName, type Raw } from './rows.ts';
 import { gotOf } from './buy.ts';
 import { canSplit, foldShort, newPriceOf, saidStanding, settleSaid } from './short.ts';
 import { buyable, confirmState, costsOverSell, dropLine, hasSaid, heardAt, leaveDraft, markAsked, patchOf, quoteOf, setConfirm, supplierGroups, supplierTerms, type Ctx, type Q } from './order.ts';
@@ -373,7 +374,7 @@ export async function leaveQuestion(sb: Sb, id: number): Promise<void> {
 /** "Correct to 58": the count and the answer in one write (0202). `once` keeps a retry from booking twice. */
 export async function correctPickup(sb: Sb, s: Session, id: number, tripId: string, lines: StopCount[], once: string): Promise<void> {
   await ok(sb.rpc('correct_pickup', { p_shop_id: s.shopId, p_trip_id: tripId, p_question: id, p_key: once,
-    p_lines: lines.map((l) => ({ orderId: l.orderId, lineId: /^\d{1,15}$/.test(l.key) ? Number(l.key) : l.key, got: l.got })) }));
+    p_lines: lines.map((l) => ({ orderId: bookOrderId(l.orderId), lineId: /^\d{1,15}$/.test(l.key) ? Number(l.key) : l.key, got: l.got })) }));
 }
 
 /**
@@ -392,3 +393,28 @@ export async function yardNote(sb: Sb, s: Session, raw: Raw, tripId: string, why
     .map((l: Row) => ({ lineId: l.lineId, orderId: l.orderId, productId: l.productId, name: l.productName, you: gotOf(l), yard: Number(l.yardQty) }));
   await passOn(sb, s, 'yard_note', 'manager', String(t.id), { tripId: String(t.id), supplierId: t.supplier_id, why, words: yardWords(why, sup, c.lines[0].yard), lines });
 }
+
+/**
+ * W21a: the Store's "We need more", answered. Yes: a shelf buy planned at the cheapest list price for that many
+ * (it rides on the next trip as the shelf's own line, shelf.ts), then the ask is accepted and the asker told.
+ */
+export async function shelfBuy(sb: Sb, s: Session, raw: Raw, askId: string, qty: number): Promise<void> {
+  const a = (raw.storeAsks || []).find((x) => String(x.id) === String(askId));
+  if (!a) throw dataError('refused', 'That ask has been answered');
+  const p: Row = a.payload || {}, n = Math.round(Number(qty));
+  if (!(n > 0)) throw dataError('refused', 'Say how many');
+  const vi = p.variantIdx == null || p.variantIdx === '' ? null : Number(p.variantIdx);
+  const best = cheapestFor(raw.prices.map(priceRowOf), p.productId, vi, n);
+  if (!best) throw dataError('refused', 'Nobody on the list sells it');
+  await ok(sb.from('restock_buys').insert({
+    id: crypto.randomUUID(), shop_id: s.shopId, product_id: p.productId, variant_idx: vi, qty: n, unit: best.unit || String(p.unit || ''),
+    supplier_id: best.supplierId, price: best.each, status: 'planned', created_by: s.userId,
+  }));
+  await ok(sb.rpc('answer_store_ask', { p_id: askId, p_status: 'accepted', p_note: `${n} on the next trip` }));
+}
+
+/** W21a: "Not now". The asker is told; nothing is bought. */
+export async function shelfNo(sb: Sb, _s: Session, askId: string): Promise<void> {
+  await ok(sb.rpc('answer_store_ask', { p_id: askId, p_status: 'declined', p_note: 'Not now' }));
+}
+

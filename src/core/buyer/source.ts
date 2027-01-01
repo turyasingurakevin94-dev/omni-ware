@@ -55,6 +55,9 @@ export interface BuyerSource {
   putBack(orderId: number, key: string): Promise<void>;
   /** The client waits while Sourcing finds it (a request to Sourcing). */
   clientWaits(orderId: number, key: string): Promise<void>;
+  /** The Store's "We need more" (W21a): buy that many for the shelf on the next trip, or not now. */
+  shelfBuy(askId: string, qty: number): Promise<void>;
+  shelfNo(askId: string): Promise<void>;
   /** Off the bill, with the reason Sales is told. */
   removeLine(orderId: number, key: string, reason: string): Promise<void>;
   /** Another item in its place (item_switch, Sales is pushed). */

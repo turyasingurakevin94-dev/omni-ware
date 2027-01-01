@@ -360,7 +360,11 @@ hold on a restock line still applies (`restock.hold`). The owner chose the
 Buyer for this on 22 Oct 2026. The Store app's ask is built (0157,
 `store_asks` kind `restock`, pushed `store.restock` to `buy.restock`); the
 Buyer answers it with `answer_store_ask`, and the asker is told
-(`store.ask.decided`). The Buyer app's screen for these asks is still to come.
+(`store.ask.decided`). The Buyer's screen for these asks is built (1 Jan 2027,
+LINEUP F1-1): a row on Today, one sheet (Buy · next trip, or Not now); the buy
+rides on the next trip as the shelf's own line (`restock_buys` planned, then
+`on_trip`; the trip line's `orderId` is `restock`, which `receive_trip` puts
+on the shelf). No migration.
 
 ### Cash for a buying trip
 

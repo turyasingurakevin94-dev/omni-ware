@@ -342,4 +342,13 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
   t.check(/differs\(l, c\) && p\.why !== 'I miscounted' && sure\)/.test(cl) && /That is all · \$\{unitWord\(c\)\}/.test(cl), 'a stack count waits for That is all before it is judged');
 }
 
+/* F1-1: the Store's ask reaches the Buyer; a shelf buy is the books' restock line, read as order 0 "Shelf" */
+{
+  const rd = fs.readFileSync(path.join(ROOT, 'src/core/buyer/supabase/read.ts'), 'utf8'), tp = fs.readFileSync(path.join(ROOT, 'src/core/buyer/supabase/trip.ts'), 'utf8');
+  const N = require(path.join(ROOT, 'src/core/names.ts'));
+  t.check(/from\('store_asks'\)/.test(rd) && /withShelf\(quotes, restock, products\)/.test(rd), 'the Buyer reads the Store\'s asks and the shelf buys');
+  t.check(/l\.q\.id === RESTOCK/.test(tp) && /status: 'on_trip', trip_id: rows\[i\]\.id/.test(tp), 'a shelf buy goes on the trip as the books expect');
+  t.check(N.orderNo(0) === 'Shelf' && N.orderNo(7) === '#0007', 'order 0 reads Shelf');
+}
+
 process.exit(t.done() ? 1 : 0);

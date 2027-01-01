@@ -51,6 +51,8 @@ export const TINTS: Record<Tint, { bg: string; fg: string }> = {
 
 /** "#0552" (spec 05 §7; sales.html:4601 orderNo). */
 export function orderNo(id: number): string {
+  // No order has number 0: on the Buyer's phone it is the goods bought for the shelf (core/buyer/supabase/shelf.ts).
+  if (id === 0) return 'Shelf';
   return '#' + String(id).padStart(4, '0');
 }
 
