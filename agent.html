@@ -9057,6 +9057,15 @@ function lastRateFor(client, productId, variantIdx){
   return best ? best.rate : 0;
 }
 
+/* The price a line starts at: what this client paid last time, unless the shop
+   now charges the agent more than that -- then the shop's own price. So no line
+   is ever ready to send at a loss (Ag-2, seen live 1 Jan 2027: 45,000 filled in
+   for an item the shop had moved to 47,700). Lower is theirs to type. */
+function startPrice(last, ourPrice, floor){
+  const l = Number(last) || 0, f = Number(floor) || 0;
+  return l > 0 && l >= f ? l : Math.max(Number(ourPrice) || 0, f);
+}
+
 /* ---- adding a line ----
    One price fetch, for the item's whole volume ladder, and then every
    quantity is priced locally from it -- the same rule the server applies
@@ -9091,7 +9100,7 @@ async function addCatalogLine(item, opts){
   // Their last price first, then the shop's own suggestion, and never
   // below what the shop charges you unless you type it yourself.
   const last = opts.priceBase != null ? Number(opts.priceBase) : lastRateFor(chosenClient, item.productId, item.variantIdx);
-  const sellBase = last > 0 ? last : (ourPrice > floor ? ourPrice : floor);
+  const sellBase = startPrice(last, ourPrice, floor);
   const line = {
     productId: item.productId, variantIdx: item.variantIdx, name: item.name, variantLabel: item.variantLabel,
     qty, unit, packUnit, packQty, displayQty, displayUnit: usePack ? packUnit : unit,
@@ -12112,7 +12121,7 @@ function openEditItemsSheet(orderId){
     if(b.dataset.add != null){
       const c = catalog.find(x=> changeLineKey(x) === b.dataset.add);
       if(c){
-        const price = lastRateFor(client, c.productId, c.variantIdx) || Number(c.ourPrice) || Number(c.floorPrice) || 0;
+        const price = startPrice(lastRateFor(client, c.productId, c.variantIdx), c.ourPrice, c.floorPrice);
         lines.push({ productId: c.productId, variantIdx: c.variantIdx == null ? null : c.variantIdx, name: itemLabel(c), unit: c.unit || '', step: 1, was: 0, qty: 1,
           price, shop: Number(c.floorPrice) || 0, fresh: true, src: c });
         query = '';
@@ -16513,7 +16522,7 @@ function addonDraft(o){
   return { client, regs, lines: [], query: '', finding: !regs.length, busy: false };
 }
 function addonLineFrom(more, ce, qty){
-  const price = lastRateFor(more.client, ce.productId, ce.variantIdx) || Number(ce.ourPrice) || Number(ce.floorPrice) || 0;
+  const price = startPrice(lastRateFor(more.client, ce.productId, ce.variantIdx), ce.ourPrice, ce.floorPrice);
   return { key: changeLineKey(ce), productId: ce.productId, variantIdx: ce.variantIdx == null ? null : ce.variantIdx,
     name: itemLabel(ce), unit: ce.unit || '', qty: Math.max(1, qty || 1), price, shop: Number(ce.floorPrice) || 0, ce };
 }
@@ -16533,7 +16542,7 @@ function addonComposerHTML(o, more){
     : `<span>${AX_ICON.store}Collected with it at the shop</span>`;
   const row = (ce, l, usual)=>{
     const qty = l ? l.qty : usual;
-    const price = l ? l.price : (lastRateFor(more.client, ce.productId, ce.variantIdx) || Number(ce.ourPrice) || Number(ce.floorPrice) || 0);
+    const price = l ? l.price : startPrice(lastRateFor(more.client, ce.productId, ce.variantIdx), ce.ourPrice, ce.floorPrice);
     const shop = Number(ce.floorPrice) || 0;
     const yours = shop > 0 ? qty * (price - shop) : 0;
     const k = esc(changeLineKey(ce));

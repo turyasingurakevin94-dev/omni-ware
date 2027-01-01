@@ -90,7 +90,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   const agent = o.originAgentId ? b.agents.find((a) => a.id === o.originAgentId) : null;
   const at = clock(o.pickingDoneAt ?? now.value), notPaid = moneyHeld(o), driver = whoIs(b, o.runDriver);
   const rows: Back[] = [];
-  if (agent) rows.push({ face: <Avatar {...c} size={24} />, tone: 'mint', title: `${firstWord(agent.name)} sees: Ready to collect`, sub: `push to agent ${firstWord(agent.name)} · ${at}` });
+  if (agent) rows.push({ face: <Avatar {...c} size={24} />, tone: 'mint', title: `${firstWord(agent.name)} sees: Ready to collect`, sub: `in the Agent app · ${at}` });
   if (t) rows.push({ face: <Avatar {...personFace(t)} size={24} onNavy />, tone: 'mint', title: `${tn} sees: ${pickup ? 'Ready to collect' : 'Packed'}`, sub: `push to ${tn} · ${at}` });
   // Packed short and not settled: what it owes is the Manager's answer first, so nobody is told to take the money yet (LINEUP E-1-8).
   const shortWaits = progress(o).short > 0 && !o.pickSettle;
