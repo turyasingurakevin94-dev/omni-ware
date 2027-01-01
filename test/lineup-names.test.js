@@ -248,7 +248,7 @@ t.check(/· cost \$\{money\(p\.floor\)\}/.test(pad), 'the price keypad says the 
 
 /* E-4-9: the Manager's return card says why the goods come back */
 {
-  t.check(/\[c\.a\.reason, c\.a\.note\]\.filter\(Boolean\)\.join\(' · '\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/return.tsx'), 'utf8')), 'the reason is on the card');
+  t.check(/\[c\.a\.reason, said\]\.filter\(Boolean\)\.join\(' · '\)/.test(fs.readFileSync(path.join(ROOT, 'src/apps/manager/decide/kinds/return.tsx'), 'utf8')), 'the reason is on the card');
 }
 
 /* E-4-10: a return on a delivered, unbilled order: the Manager's slide bills it first, then raises the credit note */

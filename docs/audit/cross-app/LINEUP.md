@@ -132,7 +132,7 @@ SL staff link · Co console. Taps: `before → now`, blank until counted on scre
 | G5 | Loan received and repaid | Ac → Ow log | | walked half: received and booked; repayment waits for the site | | | | | | | Review: loans and assets were not in the new Accounts app. Kevin said "not now" to thrown-away assets (29 Dec). Loans: check; if no screen, ask Kevin (a job with no home). |
 | G6 | Daily close: three counts, agrees / short / over; day opened again | Ac → Ow log | Ac 7 + slide | walked twice (agrees; opened again and closed again) | | | | | Walk 1: cash typed, Mobile and Bank "Same", "Close · Agrees". The sums add up on screen (In, Other in, Out, To Bank, With Sam). Short, over and "Open again" not walked. G6-1. Walk 2, 1 Jan: Thursday opened again, more money taken, counted again at 287,200: agrees, "Closed 00:02". Ac-6, G6-4. |
 | G7 | Agent commission (bonus) asked and paid; cash an agent brings in | Ag → Ac → Ag | | untested | | | | | | | |
-| G8 | Refund given | Ma (void, cancel, credit note) → Ac → Sa, Ma | | untested | | | | | | | |
+| G8 | Refund given | Ma (void, cancel, credit note) → Ac → Sa, Ma | | walked twice (void #0716; credit note with debt, 1 Jan #0692) | | | | | | | |
 
 ### H. The team and the owner
 
@@ -660,3 +660,8 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
 - **#0720 handed over** (Cloudflare site, 15:16): Store Today → Hand over → slide, 2 taps; Sales, Buyer, Accounts and the books agree (paid 381,600 of 381,600), the push sent.
 - **G5 walked through:** a loan of 120,000 repaid 10,662 from Bank by one tick and one slide; booked once; the next instalment moved to 1 Mar.
 - **Closed 1 Jan, 15:30:** St-34 (the "Not paid yet" pill lay over the packed time in "Next at the gate"; an unpaid order shows its number alone) · Ac-15 ("Later · 1 1": the second 1 was the day; now "Later 1 Feb") · Sa-15 (a billed order did not say what was sold; the items fold shows) · the five ticks on "Something wrong" removed (they repeated the page behind) · St-35 (a return's job said "Gate · Next Gate · Gate"; now how many, why, and "Check"; a photo is asked only for damaged goods; "With Charlie" is drawn only when something waits on his answer, and its bar per ask is gone).
+- **Ma-20, closed 1 Jan (0227): one return was two asks.** Sales' ask and the yard's check both waited for the Manager; two yeses credited the goods twice, and a return of the whole of a line could not be checked by the yard at all. The check now takes the ask's place.
+- **Ma-21, closed 1 Jan: the Manager's return offered "Cash back 46,000" with 22,000 still owed.** The database gave 24,000 (0197); the phone had an older rule. One rule now, tested side by side; the question is asked only when there is money to give back. Sales' reason travels with the yard's check; a note that only repeats the goods is not drawn.
+- The Sales e2e and the GitHub run: one more stale check (the phone's files kept by Promise.all, 8a364b3) brought up to date.
+- **A return on a bill still partly owed, walked (1 Jan, 15:20 to 15:50, #0692, Cloudflare):** Sales 5 taps, Store 2, Manager 3 + slide, Accounts 1 + slide. Bill 92,000, paid 70,000, one roll of 46,000 back: 22,000 off the debt, 24,000 cash back, the roll on the shelf, every push sent, refund booked once; Sales, Manager, Accounts and the books agree.
+- **X-9, open:** the salesperson gets two pushes for one credit note (credit_note.raised and invoice.ask.decided). Keep the first, it says the money.

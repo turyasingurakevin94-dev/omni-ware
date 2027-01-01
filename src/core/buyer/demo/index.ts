@@ -5,6 +5,7 @@
  *
  *   ?demo                 09:00, every line to ask
  *   &state=midday|cash|trip|empty|in|taken|carton (&carton=waiting|ok|no)|cancelled|kept|noprice|answers|notright (&shut=counted|money)
+ *   &alone=1             no line has a supplier yet
  *   &app=1                every supplier is in the supplier app: Ask goes there, WhatsApp stays shut
  *   &offline=1            no signal: writes are refused as offline (the outbox keeps them)
  */
@@ -23,11 +24,11 @@ export interface BuyerDemo extends BuyerSource {
   readonly shop: BuyerBooks;
 }
 
-export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo; shut: ShutDemo; app: boolean; shelf: boolean } {
+export function readState(search: string): { state: BuyerDemoState | null; offline: boolean; carton: CartonDemo; shut: ShutDemo; app: boolean; shelf: boolean; alone: boolean } {
   const q = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   const s = q.get('state');
   return { state: s === 'midday' || s === 'cash' || s === 'trip' || s === 'empty' || s === 'morning' || s === 'in' || s === 'taken' || s === 'carton' || s === 'cancelled' || s === 'kept' || s === 'noprice' || s === 'answers' || s === 'notright' ? s : null,
-    shut: q.get('shut') === 'counted' || q.get('shut') === 'money' ? q.get('shut') as ShutDemo : null, offline: q.get('offline') === '1', app: q.get('app') === '1', shelf: q.get('shelf') === '1',
+    shut: q.get('shut') === 'counted' || q.get('shut') === 'money' ? q.get('shut') as ShutDemo : null, offline: q.get('offline') === '1', app: q.get('app') === '1', shelf: q.get('shelf') === '1', alone: q.get('alone') === '1',
     carton: q.get('carton') === 'waiting' || q.get('carton') === 'ok' || q.get('carton') === 'no' ? q.get('carton') as CartonDemo : null };
 }
 
@@ -35,6 +36,8 @@ export function buyerDemo(search: string = '?demo', opts: { instant?: boolean } 
   const f = readState(search);
   const { books: b, now } = seed(f.state, f.carton, f.shut);
   if (f.app) b.suppliers.forEach((s) => { s.inApp = true; });
+  // &alone=1: nobody sells any line yet, so each line's best supplier is named and asked (Needs a supplier).
+  if (f.alone) b.orders.forEach((o) => { o.confirms = {}; o.lines.forEach((l) => { l.supplierId = null; }); });
   // &shelf=1: the Store asks for more Ridge caps (W21a), so the ask and its answer can be seen.
   if (f.shelf) {
     const musa = b.team.find((m) => m.role === 'store');
