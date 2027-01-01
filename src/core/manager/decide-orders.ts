@@ -78,11 +78,15 @@ export function returnAmount(o: Pick<MOrder, 'lines' | 'creditPct'>, lines: { id
   return returnSplit(o, lines).amount;
 }
 
-/** Off what they owe, or cash back (only up to what was paid on the order; the rest comes off what they owe). */
-export function returnMoney(owes: UGX, amount: UGX, paid: UGX, cashBack: boolean): { cash: UGX; off: UGX; owesAfter: UGX } {
-  const cash = cashBack ? Math.min(amount, Math.max(0, paid)) : 0;
+/**
+ * The credit note comes off what its bill still owes first; only the rest (`over`) is theirs to take, as cash back or a deposit
+ * (raise_credit_note, 0197: paid less what the bill comes to after the note; LINEUP Ma-21).
+ */
+export function returnMoney(owes: UGX, amount: UGX, o: Pick<MOrder, 'total' | 'paid'>, cashBack: boolean): { over: UGX; cash: UGX; off: UGX; owesAfter: UGX } {
+  const over = Math.min(amount, Math.max(0, o.paid - Math.max(0, o.total - amount)));
+  const cash = cashBack ? over : 0;
   const off = amount - cash;
-  return { cash, off, owesAfter: owes - off };
+  return { over, cash, off, owesAfter: owes - off };
 }
 
 /* ---------------- D-22 an agent's fewer ---------------- */

@@ -21,7 +21,7 @@ async function sell(open) {
   // From an aisle: Fasteners → Wire nails 4" by the carton → Add → Done.
   await tap({ sel: 'a.sl-tile:has-text("Fasteners")' });
   await tap({ sel: '.sl-card2:has-text("Wire nails 4") button[role=radio]:text-is("ctn")' });
-  await tap({ sel: '.sl-card2:has-text("Wire nails 4") [aria-label=Add]' });
+  await tap({ sel: '.sl-card2:has-text("Wire nails 4") .sl-card2-add' });
   await tap('Done');
   // From search: "20 cement", Enter takes the best match.
   await type('20 cement', 'Add an item: type its name');
@@ -93,7 +93,7 @@ async function sell(open) {
   const up = await u.text();
   u.check(/85,000/.test(up) && /1 × 85,000/.test(up), 'SL42: Placed says 1 × 85,000, total 85,000', up.slice(0, 600));
   // SL43: the hinge's card in Doors & locks carries the agent app's Pair | Carton, the carton first (85,000/carton);
-  // "+ 1 Carton" puts 1 carton × 85,000 on the order; Pair makes it "+ 1 Pair" at 1,700/pair.
+  // The + puts 1 carton × 85,000 on the order; Pair makes it 1,700/pair.
   const w = await open('');
   await w.tap({ sel: 'a.ow-plus' });
   await w.type('Kato', 'Customer name, phone or place');
@@ -102,10 +102,10 @@ async function sell(open) {
   await w.tap({ text: 'Doors & locks' });
   const card = w.p.locator('.sl-card2:has-text("Zawaina")');
   let ct = (await card.innerText()).replace(/\s+/g, ' ');
-  w.check(/85,000 ?\/carton/.test(ct) && /1 ?Carton/.test(ct) && (await card.locator('[role=radio][aria-checked=true]').innerText()).trim() === 'Carton', 'SL43: the hinge card starts on Carton, 85,000/carton, "+ 1 Carton"', ct);
+  w.check(/85,000 ?\/carton/.test(ct) && (await card.locator('[role=radio][aria-checked=true]').innerText()).trim() === 'Carton', 'SL43: the hinge card starts on Carton, 85,000/carton', ct);
   await w.tap({ sel: '.sl-card2:has-text("Zawaina") [role=radio]:text-is("Pair")' });
   ct = (await card.innerText()).replace(/\s+/g, ' ');
-  w.check(/1,700 ?\/pair/.test(ct) && /1 ?Pair/.test(ct), 'SL43: Pair makes it 1,700/pair, "+ 1 Pair"', ct);
+  w.check(/1,700 ?\/pair/.test(ct), 'SL43: Pair makes it 1,700/pair', ct);
   await w.tap({ sel: '.sl-card2:has-text("Zawaina") [role=radio]:text-is("Carton")' });
   await w.tap({ sel: '.sl-card2:has-text("Zawaina") .sl-card2-add' });
   ct = (await card.innerText()).replace(/\s+/g, ' ');

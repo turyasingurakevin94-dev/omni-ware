@@ -65,7 +65,7 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 | Word | Means | Never | Decided |
 |---|---|---|---|
 | On the shelf / the shelf | The books less what has left for orders not invoiced yet | "books" next to a shelf figure ("The shelf has 3 kg", not "The books hold 3 kg") | Store R1 · DATA-04 |
-| 12 on shelf · Order in · Out | Sales' three stock words on an item: how many can be sold now; not on the shelf but the shop buys it for the order; can't be had | bought in; shop checks for supplier; waiting for a supplier; held; free | Sales design review, 28 Oct |
+| 12 on shelf · Order in · Out | Sales' three stock words on an item (on an aisle's card, over its picture, "12 left"): how many can be sold now; not on the shelf but the shop buys it for the order; can't be had | bought in; shop checks for supplier; waiting for a supplier; held; free | Sales design review, 28 Oct |
 | Books | Only where the real books are meant | — | Store R1 · DATA-04 |
 | Left the shelf · not invoiced yet | The orders between the shelf and the books, listed on the item page | — | Store, before the loop |
 | No aisle yet | A product with no category. It takes no aisle letter. | a letter, "Other" | Store R1 · DATA-05 |
