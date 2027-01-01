@@ -99,9 +99,11 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   const row = { id: 9, shop_id: 'H', kind: 'supplier.ask', title: 'Denis asks', body: '2 items · 2,520,000', to_supplier: 'S1', ref: { ref: 'R1', notice: { secret: 1 }, table: 'saved_quotes', orderId: 88550 }, delivered: [], actions: [{ id: 'yes', label: 'Yes · all 2' }] };
   const phones = [{ id: 1, shop_id: 'H', supplier_id: 'S1', platform: 'web', endpoint: 'https://e1', p256dh: 'P', auth_key: 'A' }, { id: 2, shop_id: 'H', supplier_id: 'S1', platform: 'web', endpoint: 'https://gone', p256dh: 'P', auth_key: 'A' },
     { id: 3, shop_id: 'H', supplier_id: 'S1', platform: 'android', push_token: 'T3' }, { id: 4, shop_id: 'H', supplier_id: 'S2', platform: 'web', endpoint: 'https://other', p256dh: 'P', auth_key: 'A' }, { id: 6, shop_id: 'H', supplier_id: 'S1', platform: 'android', push_token: 'T6', app_build: 3 }];
+  const agentPhones = [{ id: 1, shop_id: 'H', agent_id: 'A1', platform: 'web', endpoint: 'https://a1', p256dh: 'P', auth_key: 'A' }, { id: 2, shop_id: 'H', agent_id: 'A1', platform: 'android', push_token: 'AT' },
+    { id: 3, shop_id: 'H', agent_id: 'A2', platform: 'web', endpoint: 'https://a2', p256dh: 'P', auth_key: 'A' }, { id: 4, shop_id: 'X', agent_id: 'A1', platform: 'web', endpoint: 'https://elsewhere', p256dh: 'P', auth_key: 'A' }, { id: 5, shop_id: 'H', agent_id: 'A1', platform: 'ios', push_token: 'APN' }];
   const send = async (env, rows = [row], google = true) => {
     const web = [], fcm = [];
-    const f = serve('supabase/functions/push-send/index.ts', { env, tables: { supplier_push_subscriptions: phones }, rpc: { ow_push_claim: rows, ow_push_recipients: [], supplier_phones: (a) => phones.filter((x) => x.shop_id === a.p_shop && x.supplier_id === a.p_supplier) },
+    const f = serve('supabase/functions/push-send/index.ts', { env, tables: { supplier_push_subscriptions: phones, agent_push_subscriptions: agentPhones }, rpc: { ow_push_claim: rows, ow_push_recipients: [], supplier_phones: (a) => phones.filter((x) => x.shop_id === a.p_shop && x.supplier_id === a.p_supplier) },
       webpush: { sendNotification: async (to, body) => { web.push([to, JSON.parse(body)]); if (/gone/.test(to.endpoint)) throw Object.assign(new Error('gone'), { statusCode: 410 }); } },
       net: async (url, o) => { if (/oauth2/.test(url)) return google ? new Response(JSON.stringify({ access_token: 'x' })) : new Response('{}', { status: 503 }); fcm.push(JSON.parse(o.body).message); return new Response('{}'); } });
     const r = await f.post({});
@@ -128,6 +130,17 @@ function serve(file, { env = {}, tables = {}, rpc = {}, net, webpush = {} }) {
   same(outbox(s), [[10, { claimed_at: null, tries: 0 }]], 'with no FCM set up at all, a shop row uses up no try');
   s = await send({ FIREBASE_SERVICE_ACCOUNT_JSON: FCM });
   same([s.web.length, s.fcm.length], [0, 2], 'and so is FCM alone');
+
+  // An agent's row (0214; 0194 and 0197 wrote them before, and they reached nobody).
+  const ready = { id: 11, shop_id: 'H', kind: 'agent.ready', title: '#0704 is ready to collect', body: 'Web', to_user: 'U9', to_supplier: null, ref: { table: 'saved_quotes', id: 704, agentId: 'A1' }, delivered: [], tries: 1 };
+  s = await send({ ...VAPID, FIREBASE_SERVICE_ACCOUNT_JSON: FCM }, [ready]);
+  same(s.web.map((x) => x[0].endpoint), ['https://a1'], 'an agent’s row goes to that agent’s own browser, in that shop only');
+  same(s.web[0][1], { title: '#0704 is ready to collect', body: 'Web', kind: 'agent.ready', open: 'order:704', url: '/agent.html?open=order%3A704', tag: 'agent.ready:11' }, 'and opens on the order');
+  same(s.fcm.map((m) => [m.token, m.data.open]), [['AT', 'order:704']], 'and to their phone app; an Apple token is not sent to Google');
+  same(s.rpcs.some(([n]) => n === 'ow_push_recipients'), false, 'the shop’s own people are not asked for');
+  same(outbox(s).map(([id, b]) => [id, b.sent_to, b.last_error]), [[11, 2, null]], 'and the row is sent');
+  s = await send({ ...VAPID, FIREBASE_SERVICE_ACCOUNT_JSON: FCM }, [{ ...ready, ref: { ...ready.ref, quiet: true } }]);
+  same([s.web.length, s.fcm.length, outbox(s)[0][1].last_error], [0, 0, null], 'a quiet one buzzes nobody');
 
   // The live VAPID_SUBJECT is a bare email address (29 Dec 2026); web-push refuses one, and no browser was ever reached.
   for (const [given, want] of [['shop@example.com', 'mailto:shop@example.com'], ['mailto:shop@example.com', 'mailto:shop@example.com'], ['https://shop.example.com', 'https://shop.example.com'], ['', 'mailto:owner@omni-ware.app']]) {

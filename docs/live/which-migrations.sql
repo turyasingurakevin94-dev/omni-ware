@@ -831,7 +831,9 @@ with m(no, migration, kind, name, col) as (values
   ('0210', '0210_a_deposit_counts_at_the_gate', 'none', '', ''),
   ('0211', '0211_credit_push_when_the_store_asks', 'none', '', ''),
   ('0212', '0212_take_the_money_after_the_short_is_settled', 'none', '', ''),
-  ('0213', '0213_the_shops_markup_covers_pieces_too', 'none', '', '')
+  ('0213', '0213_the_shops_markup_covers_pieces_too', 'none', '', ''),
+  ('0214', '0214_the_agent_is_told', 'function', 'saved_quotes_ow_b_agent_push', ''),
+  ('0214', '0214_the_agent_is_told', 'trigger', 'saved_quotes_ow_b_agent_push', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

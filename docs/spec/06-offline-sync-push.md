@@ -170,6 +170,8 @@ To a task means every login whose role holds it (`role_tasks`). "Opens" = the re
 | `invoice.voided`, `credit_note.raised` | Accounts (`invoice.send`); the salesperson | the Manager voided the bill, or raised a credit note (0184, 0197) | ✓ (new Sales: `orders/order`) |
 | `bill.sent`, `refund.given` | the salesperson (`refund.given` also the Manager) | Accounts sent the bill; gave a refund (0197) | ✓ (new Sales: `orders/order`) |
 | `payment.taken` | Accounts (`payment.edit`) when Sales or mobile money took it; the salesperson when Accounts did (quiet) | a customer's payment (0197) | ✓ (new Sales: `orders/order`, else `today/day`) |
+| `agent.pay` | the agent who sent it | the shop confirmed their order and it is not paid (0214) | Agent app: the order (`order:<id>`) |
+| `agent.ready` | the agent who sent it | their paid pickup is packed at the gate (0214) | Agent app: the order, with its code |
 | `request.found`, `request.dropped` | who asked | Sourcing found the item, or dropped the ask (0194) | ✓ (new Sales: `today/asks`) |
 | `credit.limit.ask.decided` | who asked (Sales or Accounts) | the Manager answered a credit limit ask (0184) | ✓ (new Sales: `customers/customer`) |
 | `owner.digest` | the owner | at the owner's hour (19:00), once a day: `Closed · 5,000 short · Orders moving` / `7 stand out` and the first of them, or `All as usual` / `24 decided` (0203). Nothing decided and nothing sold: none | ✓ |

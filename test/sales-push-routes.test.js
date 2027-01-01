@@ -28,6 +28,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const ELSEWHERE = [
   // What a supplier says (0199): Buyer (ready), Sourcing (priced, joined, pin.asked), Buyer or Accounts (question)
   'supplier.ready', 'supplier.priced', 'supplier.joined', 'supplier.pin.asked', 'supplier.question',
+  // The Agent app (0214; push-send opens it on the order)
+  'agent.pay', 'agent.ready',
   // Manager
   'price.waits', 'credit.hold', 'credit.ask', 'invoice.held', 'invoice.ask', 'order.cancel.ask',
   'agent.change', 'agent.cancel', 'carton.ask', 'trip.difference', 'trip.yard_note', 'stock.report', 'store.extra', 'store.closed',
