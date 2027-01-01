@@ -75,7 +75,7 @@ const constBlock = (name) => {
   const pick = fn('openClientPicker');
   t.check(/Still open/.test(pick) && /Resume/.test(pick) && /basketTotal\(rows\)/.test(pick),
     'baskets still open come first, with what is in them and one tap back');
-  t.check(/Who's due/.test(pick) && /a\.st\.rank - b\.st\.rank/.test(pick),
+  t.check(/Your clients/.test(pick) && /a\.st\.rank - b\.st\.rank/.test(pick),
     'then everyone, the most due first');
   t.check(/pickRing\(st, cad\)/.test(pick) && /class="ax-cp-new" data-pick-new/.test(pick),
     'each with a ring for how far through their gap they are, and a new client at the bottom');
@@ -127,8 +127,8 @@ const constBlock = (name) => {
   t.check(/The shop has no items listed yet/.test(pad),
     'and a shop with nothing listed says that, rather than looking broken');
   const card = fn('sellCardHTML');
-  t.check(/class="rk\$\{i === 0 \? ' gold' : ''\}"/.test(card) && /x\.sold \/ Math\.max\(1, top\)/.test(card),
-    'each card carries its rank and a bar against your best seller');
+  t.check(/class="rk\$\{i === 0 \? ' gold' : ''\}"/.test(card) && /Sold \$\{x\.sold\}×/.test(card) && !/width:/.test(card),
+    'each card carries its rank and how often it sold, as a number: never a bar (Kevin, 31 Dec 2026)');
   t.check(/\+\$\{fmtNum\(yours\)\} yours/.test(card) && /data-lp-add=/.test(card),
     'what you make on one, and a + to add it');
   const usual = fn('renderUsual');

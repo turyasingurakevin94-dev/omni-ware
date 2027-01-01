@@ -1,13 +1,14 @@
 /*
  * D-22 Peter asks: fewer (DecideOrders p6): per line Agreed / Kept (Cement 50 kg 20 → 12 · −340,000);
  * the line on the order before and after; what the agent gets back of what was paid. Agreed · −340,000
- * (agent, a tap) · Kept (agent with nothing agreed). An ask to cancel agrees the whole order.
+ * (agent, a tap) · Kept (agent with nothing agreed). An ask to cancel (none of anything) is one question: what they
+ * get back, Cancel order or Keep order; the database closes it (0236).
  */
 import { money } from '../../../../core/money.ts';
-import { agentChange, firstIn, lineBefore } from '../../../../core/manager/decide-orders.ts';
+import { agentCancels, agentChange, firstIn, lineBefore } from '../../../../core/manager/decide-orders.ts';
 import type { AgentAsk } from '../../../../core/manager/types.ts';
-import { ANSWER, askWord } from '../../../../core/manager/words.ts';
-import { firstWord, orderNo } from '../../../../core/names.ts';
+import { ANSWER, ASKS_CANCEL, askWord } from '../../../../core/manager/words.ts';
+import { firstWord, orderNo, unitsOf } from '../../../../core/names.ts';
 import { SplitBar } from '../../../../ui/Bar.tsx';
 import type { Kind } from '../kit.ts';
 import './after.css';
@@ -21,11 +22,20 @@ export const kind: Kind<AgentAsk> = (c) => {
   const ch = agentChange(o, c.a.lines, agreed, c.a.cancel);
   const who = c.asker ? firstWord(c.asker.name) : '';
   const holder = c.b.team.find((p) => p.id === o.holderId && p.role === 'buyer') || firstIn(c.b, 'buyer');
-  const label = `${ANSWER.agreed} · −${money(ch.less)}`;
+  const off = agentCancels(o, c.a);
+  const label = off ? `${ANSWER.cancelled} · ${orderNo(o.id)}` : `${ANSWER.agreed} · −${money(ch.less)}`;
   const kept = () => c.tap(ANSWER.kept, 'agent', [o.id, [], false]);
   return {
-    title: `${who} ${askWord('agent')}`.trim(),
-    evidence: (
+    title: `${who} ${off ? ASKS_CANCEL : askWord('agent')}`.trim(),
+    evidence: off ? (
+      <div class="mg-card">
+        {o.lines.map((ln, i) => <div key={i} class="mg-af-owes"><span>{ln.name}</span><span class="mg-mono">{`${ln.qty} ${unitsOf(ln.qty, ln.unit)}`}</span></div>)}
+        <div class="mg-af-note">
+          <b>{o.paid > 0 ? `${who} keeps ${money(o.paid)} as credit` : 'Nothing is paid'}</b>
+          {o.paid > 0 && <span>It pays their next order</span>}
+        </div>
+      </div>
+    ) : (
       <>
         {c.a.lines.map((l, i) => {
           const ln = o.lines[l.idx], [on, setOn] = picks[i];
@@ -60,7 +70,7 @@ export const kind: Kind<AgentAsk> = (c) => {
     ),
     dock: {
       told: [c.asker ? c.asker.id : '', holder ? holder.id : ''],
-      word: ANSWER.agreed,
+      word: off ? ANSWER.cancelled : ANSWER.agreed,
       primary: { tap: { label, disabled: agreed.length || c.a.cancel ? undefined : 'Nothing agreed', on: () => c.tap(label, 'agent', [o.id, agreed, c.a.cancel]) } },
       secondary: { label: ANSWER.kept, on: kept },
     },

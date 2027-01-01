@@ -73,7 +73,7 @@ function seed() {
     await tap(/^Save/, 2500);
     check(line(591, 0).price === 45000 && line(591, 0).sellPrice === 42500, 'price up: our cost is new, the client\'s price is not touched', line(591, 0));
     check(pushes('price.waits').some((x) => /45,000/.test(x.body)), 'price up: Ruth hears it');
-    await home(); await tap(/^Ask Katwe/); await tap(/^Replies due/); await tap(/^Not found: Katwe/); await tap(/^Switch to Kiseka/);
+    await home(); await tap(/^Ask Katwe/); await tap(/^Replies due/); await tap(/^Out: Katwe/); await tap(/^Switch to Kiseka/);
     check(line(591, 1).supplierId === 'S03' && line(591, 1).price === 12500 && line(591, 1).sellPrice === 15000, 'not found: another supplier, at their price; the client\'s price stays', line(591, 1));
 
     /* the trip */

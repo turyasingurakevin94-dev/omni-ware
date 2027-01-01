@@ -29,7 +29,7 @@ const ELSEWHERE = [
   // What a supplier says (0199): Buyer (ready), Sourcing (priced, joined, pin.asked), Buyer or Accounts (question)
   'supplier.ready', 'supplier.priced', 'supplier.joined', 'supplier.pin.asked', 'supplier.question',
   // The Agent app (0214; push-send opens it on the order)
-  'agent.pay', 'agent.ready',
+  'agent.pay', 'agent.ready', 'agent.answer',
   // Manager
   'price.waits', 'credit.hold', 'credit.ask', 'invoice.held', 'invoice.ask', 'order.cancel.ask',
   'agent.change', 'agent.cancel', 'carton.ask', 'trip.difference', 'trip.yard_note', 'stock.report', 'store.extra', 'store.closed',
@@ -116,6 +116,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort())
     if (m[1] === 'sup_tell') a = [a[0], a[2], a[3], '', a[4], a[5], '', a[6], a[7]];
     const km = a[1] && a[1].match(/^'([a-z_.]+)'$/);
     if (a[1] === 'p_kind' && /function ow_(?:sup_)?tell\([^$]*\$\$[^$]*$/.test(s.slice(0, m.index))) continue; // ow_tell's own body
+    if (/^''/.test(a[1] || '')) continue; // the words of a call a patch looks for, inside a string (0233)
     if (!km) { t.fail(`${file}: a push whose kind is not written out (${a[1]})`); continue; }
     let ref = a[7] || '';
     // `ref || jsonb_build_object(…)`: the function's ref with more keys (0184's credit_note.raised).

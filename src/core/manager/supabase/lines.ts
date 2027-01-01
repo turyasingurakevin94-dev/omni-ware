@@ -115,8 +115,9 @@ export function agentOpen(q: Q): { cancel: boolean; lines: Row[] } | null {
   if (!isLive(q) || q.invoiced) return null;
   const c = q.agentChange, x = q.agentCancel;
   const lines = c && c.state === 'asked' ? (Array.isArray(c.lines) ? c.lines : []).filter((l: Row) => l && !l.decision) : [];
-  if (!(x && !x.closed) && !lines.length) return null;
-  return { cancel: !!x && !x.closed && !x.agreed, lines };
+  // A cancel agreed to, or the agent's own with nothing paid, has closed the order (0236): nothing left to ask.
+  const cancel = !!x && !x.closed && !x.agreed && !x.declined;
+  return cancel || lines.length ? { cancel, lines } : null;
 }
 
 /** The live filter's twin on the phone: an order whose decisions can still change. */

@@ -22,6 +22,9 @@ export const ROLE: Record<TeamRole, string> = {
   agent: 'Agent', driver: 'Driver', manager: 'Manager', owner: 'Owner',
 };
 
+/** An agent's ask for none of it, said with their name: "Peter asks to cancel". */
+export const ASKS_CANCEL = 'asks to cancel';
+
 /** The ask's title on the sheet, the row and the push (§3 "Ask word"). */
 export function askWord(kind: AskKind, mode?: PriceMode | 'limit' | 'age' | 'nolimit', loss?: 'damaged' | 'lost' | 'stolen'): string {
   switch (kind) {
@@ -42,7 +45,7 @@ export function askWord(kind: AskKind, mode?: PriceMode | 'limit' | 'age' | 'nol
     case 'void': return 'Void asked';
     case 'cancel': return 'Cancel asked';
     case 'twins': return 'Taken twice?';
-    case 'agent': return 'asks: fewer';
+    case 'agent': return 'asks for fewer';
     case 'carton': return 'A carton for the shelf?';
   }
   return '';

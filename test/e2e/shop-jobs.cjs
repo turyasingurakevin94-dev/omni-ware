@@ -181,7 +181,7 @@ async function settings(t, k) {
   const to = Math.round(was / 1e6) * 1e6 + 1e6;
   t.check(goal(D.U.grace, first) === to, `Goals: Grace ${was} → ${to}`, String(goal(D.U.grace, first)));
   t.check(goal(D.U.brian, first) === brian && Number(D.sql(`select count(*) from manager_notes where kind = 'target' and body->>'who' = '${D.U.brian}'`)) === 1, 'Goals: Brian\'s is not written again');
-  t.check((await text(row)).includes(`${to / 1e6}M`) && /Nothing to save/.test(await text('.mg-tg-save')) && !/aim above zero|no login/.test(await K.all(k)), 'Goals: the page says the new goal and no error', await text(row));
+  t.check((await text(row)).replace(/ /g, '').includes(`${to / 1e6}M`) && /Nothing to save/.test(await text('.mg-tg-save')) && !/aim above zero|no login/.test(await K.all(k)), 'Goals: the page says the new goal and no error', await text(row));
   // Next month, one tap: every person with a goal, the counter left out.
   await tap(k, '.mg-tg-next .mg-team-pill', 500);
   await k.p.waitForTimeout(K.SENT_MS + 1500);
@@ -209,7 +209,7 @@ async function settings(t, k) {
   await tap(k, `${cem} .mg-mk-fix`, 400);
   const pct = (/(\d+) ?%/.exec(await text(`${cem} .ow-stepper`)) || [])[1];
   await tap(k, '.mg-mo-dock .mg-mo-ans', 3500);
-  t.check(mk() === `percent ${pct}` && (await text(cem)).includes(`${pct}%`) && !(await text(cem)).includes('+9,000'), `Markups: saved as ${pct}%, and the row says it`, `${mk()} · ${await text(cem)}`);
+  t.check(mk() === `percent ${pct}` && (await text(cem)).replace(/ /g, '').includes(`${pct}%`) && !(await text(cem)).includes('+9,000'), `Markups: saved as ${pct}%, and the row says it`, `${mk()} · ${await text(cem)}`);
   await k.p.getByRole('button', { name: /^Undo/ }).first().click(); await k.p.waitForTimeout(3500);
   t.check(mk() === 'fixed 9000' && (await text(cem)).includes('+9,000'), 'Markups: Undo puts the amount back, and the row says it', `${mk()} · ${await text(cem)}`);
   await tap(k, 'button[aria-label="Shop markup up"]', 300);

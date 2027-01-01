@@ -33,7 +33,9 @@ async function store(t, browser) {
   const k = await K.phone({ browser, email: 'musa@mukasa.test', app: 'store', wait: 6000 });
   try {
     const a = (await K.all(k)).replace(/\n/g, ' · ');
-    const done = a.slice(a.indexOf('Done today'));
+    // Today keeps the last three (Kevin, 1 Jan 2027); the rest are under See all.
+    await k.p.getByText(/^See all/).first().click(); await k.p.waitForTimeout(1200);
+    const done = (await K.all(k)).replace(/\n/g, ' · ');
     t.check(/Return · #0540 · [\d:]+ · RN · Ruth decided/.test(done), 'Store (Musa): Done today · Return #0540 · Ruth decided', done.slice(0, 400));
     t.check(/Counted · Aisle B[^·]* · [\d:]+ · RN · Accepted/.test(done), 'Store (Musa): Done today · Counted Aisle B · Accepted', done.slice(0, 400));
     t.check(/Reported · Cement[^·]* · [\d:]+ · RN · Ruth decided/.test(done) && /Reported · Padlock/.test(done), 'Store (Musa): Done today · both reports · Ruth decided');

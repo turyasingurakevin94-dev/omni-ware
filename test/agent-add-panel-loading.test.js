@@ -3,16 +3,10 @@
 /*
  * Adding an item: one tap on a tile, priced from the shop's live book.
  *
- * There used to be an add sheet. It went up holding a spinner while the
- * price was fetched, because a tap on a slow connection that did nothing
- * visible invited a second tap. There is no sheet now -- the "+" on a
- * Find tile adds the line -- and the same two hazards are handled where
- * they now live:
- *
- *   - the tile shows a spinner in place of its "+" while the price is on
- *     its way, so a tap always visibly did something
- *   - a second tap on the same item while the first is in flight adds
- *     nothing, rather than a duplicate line
+ * A tap used to wait for the shop's live price before anything showed: seven
+ * seconds on bad signal, with a second tap thrown away (the line-up, Ag-3,
+ * 1 Jan 2027). The line now goes in at once at the price in the list on the
+ * phone, and the item's volume ladder comes in behind it (ensureLineTiers).
  *
  * And the price the line starts at: what this client paid last time if
  * there is one, else the shop's own suggested price, and never below what
@@ -41,9 +35,9 @@ const env = {
 };
 let api = null, err = null;
 try {
-  api = compileScope(['const addingKeys = new Set();', 'function busy(k){ return addingKeys.has(k); }',
+  api = compileScope(['const document = { activeElement: null };', extractFunction(src, 'lineUsesPack', 'agent.html'), extractFunction(src, 'lineMult', 'agent.html'), extractFunction(src, 'setLineQty', 'agent.html'), extractFunction(src, 'ensureLineTiers', 'agent.html'),
     extractFunction(src, 'tierForQty', 'agent.html'), extractFunction(src, 'startPrice', 'agent.html'), extractFunction(src, 'addCatalogLine', 'agent.html')],
-    env, ['addCatalogLine', 'busy']);
+    env, ['addCatalogLine']);
 } catch (e) { err = e; }
 t.check(!!api, `addCatalogLine compiles${err ? ` (${err.message})` : ''}`);
 
@@ -53,18 +47,15 @@ const priced = { available: true, unit: 'kg', packUnit: 'ctn', packQty: 25, ourP
 
 (async () => {
 if (api) {
-  /* ---------- 1. a tap always visibly does something ------------------ */
+  /* ---------- 1. a tap answers at once -------------------------------- */
+  const settle = () => new Promise((r) => setTimeout(r, 0));
   let release;
   reply = new Promise((r) => { release = () => r(priced); });
-  const first = api.addCatalogLine(item, { unit: 'pack', displayQty: 1 });
-  t.check(api.busy('n1::') && seen.renders >= 1,
-    'the tile redraws at once with the item marked busy, before the price comes back');
-  const second = await api.addCatalogLine(item, { unit: 'pack', displayQty: 1 });
-  t.check(second === null, 'a second tap while the first is in flight adds nothing');
-  release();
-  const line = await first;
-  t.check(!api.busy('n1::'), 'and the busy mark is cleared once the price is in');
-  t.check(cart.length === 1, `one tap, one line (${cart.length})`);
+  const line = api.addCatalogLine(item, { unit: 'pack', displayQty: 1 });
+  t.check(cart.length === 1 && cart[0] === line && seen.renders === 1 && line.agentSellPrice === 4100 && line.floorPrice === 3700,
+    'the line is in and drawn before the shop answers, at the price on the phone');
+  release(); await settle();
+  t.check(cart.length === 1 && seen.renders === 2, 'the live price comes in behind it and draws it again: one tap, one line');
 
   /* ---------- 2. priced from the ladder, in the unit tapped ------------ */
   t.check(line.qty === 25 && line.displayQty === 1 && line.displayUnit === 'ctn',
@@ -74,38 +65,35 @@ if (api) {
   t.check(Array.isArray(line.tiers) && line.tiers[0].minQty === 1,
     'and the line keeps the whole ladder, so every later quantity is priced without another fetch');
   t.check(line.agentSellPrice === 4100, 'with no history, it starts at the shop\'s own suggested price');
-  t.check(seen.saved === 1, 'and the basket is kept, so a reload does not lose it');
+  t.check(seen.saved >= 1, 'and the basket is kept, so a reload does not lose it');
 
   /* ---------- 3. their last price comes first -------------------------- */
   lastRate = 3900;
   reply = Promise.resolve(priced);
-  const again = await api.addCatalogLine(Object.assign({}, item, { productId: 'n2' }), { unit: 'unit', displayQty: 4 });
+  const again = api.addCatalogLine(Object.assign({}, item, { productId: 'n2' }), { unit: 'unit', displayQty: 4 }); await settle();
   t.check(again.agentSellPrice === 3900, 'a client who paid 3,900 last time is quoted 3,900 again');
   lastRate = 0;
   reply = Promise.resolve(Object.assign({}, priced, { ourPrice: 3000 }));
-  const under = await api.addCatalogLine(Object.assign({}, item, { productId: 'n3' }), { unit: 'unit', displayQty: 1 });
+  const under = api.addCatalogLine(Object.assign({}, item, { productId: 'n3' }), { unit: 'unit', displayQty: 1 }); await settle();
   t.check(under.agentSellPrice === 3700,
     'and a suggested price under what the shop charges is never used -- the line starts at cost, not at a loss');
   t.check(!seen.toasts.some((m) => /keep nothing/.test(m)),
     'and no message pops up about it -- the line and its card show +0 in amber instead');
 
-  /* ---------- 4. no signal ------------------------------------------- */
-  reply = Promise.reject(new Error('Failed to fetch'));
-  const offline = await api.addCatalogLine(Object.assign({}, item, { productId: 'n4' }), { unit: 'unit', displayQty: 2 });
-  t.check(offline && offline.floorPrice === 3700 && offline.tiers.length === 1,
-    'offline, the line is added at the last price on the phone rather than refused');
-  t.check(seen.toasts.some((m) => /offline/i.test(m)), 'and the agent is told which price that is');
-}
+  /* ---------- 4. the live price moved ---------------------------------- */
+  const dearer = Object.assign({}, priced, { ourPrice: 4500, tiers: [{ minQty: 1, unitPrice: 4200, tier: 'retail' }] });
+  reply = Promise.resolve(dearer);
+  const moved = api.addCatalogLine(Object.assign({}, item, { productId: 'n5' }), { unit: 'unit', displayQty: 1 }); await settle();
+  t.check(moved.floorPrice === 4200 && moved.agentSellPrice === 4500, 'a line nobody touched starts again from the live price');
+  reply = Promise.resolve(dearer);
+  const typed = api.addCatalogLine(Object.assign({}, item, { productId: 'n6' }), { unit: 'unit', displayQty: 1 }); typed.agentSellPrice = 5000; await settle();
+  t.check(typed.floorPrice === 4200 && typed.agentSellPrice === 5000, 'a price the agent typed meanwhile stays theirs');
 
-/* ---------- 5. the tile shows it ------------------------------------- */
-{
-  const tile = extractFunction(src, 'findTileHTML', 'agent.html');
-  t.check(/const busy = addingKeys\.has\(key\);/.test(tile) && /\$\{busy \? '<span class="ag-spinner"/.test(tile),
-    'the "+" turns into a spinner while its price is on the way');
-  t.check(/\.ag-spinner\{[^}]*animation:ag-spin/.test(src) && /@keyframes ag-spin/.test(src),
-    'which spins');
-  t.check(/@media \(prefers-reduced-motion: reduce\)\{ \.ag-spinner\{animation:none;\} \}/.test(src),
-    'except for anyone who has asked the phone for less motion');
+  /* ---------- 5. no signal ------------------------------------------- */
+  reply = Promise.reject(new Error('Failed to fetch'));
+  const offline = api.addCatalogLine(Object.assign({}, item, { productId: 'n4' }), { unit: 'unit', displayQty: 2 }); await settle();
+  t.check(offline && offline.floorPrice === 3700 && !offline.tiers && cart.includes(offline),
+    'offline, the line stays at the last price on the phone; the ladder is asked for again when the line is opened');
 }
 
 process.exit(t.done() ? 1 : 0);

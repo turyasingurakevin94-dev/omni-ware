@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * An agent's order from our shelf is confirmed as it is sent, so the cash at the counter can be taken (0234; LINEUP G7).
+ * Run: OW_PG="host=/var/tmp/owpg port=5499 user=postgres" node test/agent-shelf-confirmed-db.test.js
+ */
+const { spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path');
+const { read, createReporter } = require('./_extract');
+const t = createReporter('A shelf order is confirmed (0234)');
+t.check(/\| 0234 \| /.test(read('docs/decision-rights.md')), 'docs/decision-rights.md reserves 0234');
+const agent = read('agent.html');
+t.check(/rpc\('agent_cash_coming', \{ p_shop_id: currentShopId, p_order: Number\(o\.id\) \}\)/.test(agent), 'the Agent app says the cash is coming when the agent picks the counter');
+const conn = process.env.OW_PG;
+if (!conn) { console.log('skip   - OW_PG is not set'); process.exit(t.done() ? 1 : 0); }
+const db = 'ow_agent_shelf_test', S = '11111111-1111-1111-1111-111111111111', U = (x) => `00000000-0000-0000-0000-00000000000${x}`;
+const psql = (args, input) => spawnSync('psql', [conn, ...args], { input, encoding: 'utf8' });
+const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args], { input, encoding: 'utf8', maxBuffer: 1 << 26 });
+psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
+onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
+const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+t.check(!failed.length, 'every migration applied, 0234, 0235 and 0236 twice ' + failed.join('; '));
+const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
+const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
+run(`set session_replication_role = replica;
+insert into auth.users values ('${U('a')}','owner@x'),('${U('f')}','warren@x'),('${U('7')}','agent@x');
+insert into shops(id, name, created_by) values ('${S}','Shop','${U('a')}');
+insert into shop_members(shop_id,user_id,role,display_name) values ('${S}','${U('a')}','owner','Owner'),('${S}','${U('f')}','accounts','Warren');
+insert into app_settings(shop_id, presets) values ('${S}','{}') on conflict (shop_id) do update set presets = '{}';
+insert into agents(id, shop_id, name, payment_term, user_id) values ('A1','${S}','Nora Agent','prepay','${U('7')}');`);
+const line = (x) => ({ productId: 'P1', variantIdx: 0, productName: 'Hose', qty: 2, price: 45000, sellPrice: 47700, agentSellPrice: 50000, supplierId: '__stock__', ...x });
+const send = (id, items, more) => run(`set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}';
+  insert into saved_quotes(id, shop_id, client_name, date, status, agent_id, payload) overriding system value values (${id}, '${S}', 'Nora Agent', current_date, 'draft', ${id === 903 ? 'null' : id === 904 ? "'A2'" : "'A1'"}, '${JSON.stringify({ originAgentId: 'A1', agentPaymentStatus: 'unpaid', items, ...more })}')`);
+const at = (id) => JSON.parse(run(`select jsonb_build_object('ok', coalesce(payload ->> 'shopConfirmedAt', '') <> '', 'terms', payload ->> 'shopConfirmedTerms', 'paid', amount_paid, 'st', status, 'void', voided, 'credit', (payload -> 'agentCredit' ->> 'amount')::numeric, 'vm', payload -> 'voidMoney') from saved_quotes where id = ${id}`));
+const told = (kind, id) => run(`select coalesce(string_agg(title, '; '), '') from push_outbox where kind = '${kind}' and ref ->> 'id' = '${id}'`);
+
+send(901, [line()]);
+t.check(at(901).ok && at(901).terms === 'P1:0:2:47700', `all from the shelf: confirmed as it is sent, for the lines it holds (${at(901).terms})`);
+t.check(told('agent.pay', 901) === '', 'and the agent, who is looking at Pay now, gets no push');
+run(`set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; update saved_quotes set payload = jsonb_set(payload, '{items,0,qty}', '1') where id = 901`);
+t.check(at(901).terms === 'P1:0:1:47700', 'changed while it is still from the shelf: signed again for the new lines');
+send(902, [line(), line({ productId: 'P2', supplierId: 'S1' })]);
+t.check(!at(902).ok, 'a line from a supplier still waits for its yes');
+send(903, [line()], { originAgentId: undefined });
+t.check(!at(903).ok, 'nothing is written on an order that is not an agent\'s');
+
+const said = as('7', `select agent_cash_coming('${S}', 901)`);
+t.check(/"amount": 47700/.test(said), `the agent says the cash is coming (${said.slice(0, 120)})`);
+t.check(/Nora brings 47,700 · #0901/.test(run(`select string_agg(title || ' · ' || body, '; ') from push_outbox where kind = 'agent.cash.coming'`)), 'and Accounts is told');
+const took = as('f', `select settle_agent('${S}', 'A1', array[901]::bigint[], 'cash', 47700)`);
+t.check(at(901).paid === 47700, `Accounts takes it at the counter, once, on the order (${took.slice(0, 160)})`);
+// 0235: paid, nothing holds it: to Packing, and the yard hears.
+t.check(at(901).st === 'preparing', `paid, it goes to Packing by itself (${at(901).st})`);
+t.check(/#0901/.test(run("select coalesce(string_agg(title || ' ' || body, '; '), '') from push_outbox where kind = 'order.pick'")), 'and the yard is told to pack it');
+run(`insert into agents(id, shop_id, name, payment_term) values ('A2', '${S}', 'Later Agent', 'pay_on_delivery')`);
+send(904, [line()], { originAgentId: 'A2' });
+t.check(at(904).st === 'preparing', 'an agent who pays later: straight to Packing');
+// 0236: a cancel closes the order.
+const sys = (sql) => run(`set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; ${sql}`);
+const put = (id, p) => sys(`update saved_quotes set payload = payload || '${JSON.stringify(p)}' where id = ${id}`);
+send(905, [line()]); put(905, { agentCancel: { at: 1, reason: 'Client changed their mind' } });
+t.check(at(905).st === 'cancelled' && at(905).void, 'nothing paid: the agent\'s own cancel closes it at once');
+t.check(told('agent.cancel', 905) === '', 'and nobody is asked to close it');
+// 901 is paid (47,700) and with the yard.
+put(901, { agentChange: { at: 'x', state: 'asked', cancel: true, lines: [{ productId: 'P1', variantIdx: 0, from: 1, to: 0 }] } });
+t.check(/^Nora asks to cancel · #0901$/.test(told('agent.change', 901)) && at(901).st === 'preparing', `paid: the Manager is asked, by name (${told('agent.change', 901)})`);
+put(901, { items: [], agentChange: { at: 'x', state: 'agreed', cancel: true, lines: [{ productId: 'P1', decision: 'agreed' }] }, agentCredit: { amount: 47700, used: [], at: 'x' }, agentCancel: { at: 'x', reason: 'Agreed with the shop', agreed: true } });
+t.check(at(901).st === 'cancelled' && at(901).void && at(901).paid === 47700 && at(901).credit === 47700 && at(901).vm.done === true, `the Manager's yes closes it, and 47,700 is their credit (${JSON.stringify(at(901))})`);
+t.check(run('select count(*) from cash_txns') === '1' && run('select count(*) from refunds_due') === '0', 'no money moved, nothing booked');
+t.check(/put it back · #0901/.test(told('order.cancelled', 901)) && /^Cancelled · #0901$/.test(told('agent.answer', 901)), 'the yard is told to put it back, and the agent hears');
+send(906, [line({ qty: 1 })]);
+const used = sys(`select use_agent_credit('${S}', 'A1', 906, '[{"from":901,"amount":47700}]'::jsonb, now())`);
+t.check(/"ok": true/.test(used) && at(906).st === 'preparing' && at(906).paid === 47700, `it pays the next order, which goes to Packing (${used.slice(0, 120)})`);
+send(907, [line(), line({ productId: 'P2', supplierId: 'S1', receivedQty: 2 })]); put(907, { agentCancel: { at: 1 } });
+t.check(at(907).st === 'draft' && !at(907).void, 'goods that came in for it: it stays for the Manager');
+send(908, [line({ qty: 3 })]); put(908, { agentChange: { at: 'y', state: 'asked', lines: [] } }); put(908, { agentChange: { at: 'y', state: 'declined', decidedAt: 'z' } });
+t.check(/^Kept as it was · #0908$/.test(told('agent.answer', 908)), 'a no is told too');
+run(`set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; update saved_quotes set payload = payload || '{"agentPaymentStatus":"paid"}' where id = 902`);
+t.check(at(902).st === 'draft', 'one a supplier has not answered stays');
+process.exit(t.done() ? 1 : 0);

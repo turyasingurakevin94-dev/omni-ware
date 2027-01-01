@@ -8,6 +8,7 @@ import { dayOf } from '../time.ts';
 import { money, short } from '../money.ts';
 import { firstWord, orderNo, plural } from '../names.ts';
 import { limitChip, limitChoices, limitNeed, wouldOwe } from './credit.ts';
+import { agentCancels } from './decide-orders.ts';
 import { wentTotal } from './orders.ts';
 import { askerOf, isSlide } from './queue.ts';
 import { isHeld, openPromise } from './money.ts';
@@ -16,7 +17,7 @@ import type { LimitPick, WriteName } from './source.ts';
 import type { Ask, AskKind, ManagerBooks, MOrder, Ms, Person, Stage, UGX } from './types.ts';
 import { handOf } from '../stuck.ts';
 import { behind, debtors, onPace, onTheMove, pace, stuck } from './watch.ts';
-import { ANSWER, askWord, doWord, inStage } from './words.ts';
+import { ANSWER, ASKS_CANCEL, askWord, doWord, inStage } from './words.ts';
 
 /** The shop's sales invoiced this month: each salesperson's, plus the counter and the agents (BRIEF "Team": 61,110,000). */
 export function invoicedMonth(b: Pick<ManagerBooks, 'team' | 'shop'>): UGX {
@@ -63,12 +64,12 @@ const ROW_SHORT: Partial<Record<AskKind, string>> = { counter: 'At the counter',
 export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<ManagerBooks, 'team' | 'customers'>>): string {
   // Whose limit: one tap on this row raises it (LINEUP Ma-18).
   if (a.kind === 'limit' && b.customers) { const c = b.customers.find((x) => x.id === a.customerId); if (c) return `Credit · ${c.name}`; }
-  // "Peter asks: fewer": this word is said with the asker's name (handover §3).
   const brief = ROW_SHORT[a.kind];
   if (brief) return brief;
   if (a.kind === 'agent' && b.team) {
     const p = askerOf({ team: b.team, orders: b.orders }, a), n = p ? firstWord(p.name) : '';
-    if (n) return `${n} ${askWord('agent')}`;
+    const o = orderOf(b, a);
+    if (n) return `${n} ${o && agentCancels(o, a) ? ASKS_CANCEL : askWord('agent')}`;
   }
   if (a.kind === 'price') {
     if (a.mode === 'under') return 'Under shop price';
@@ -174,7 +175,8 @@ export function safeAnswer(a: Ask, b: Pick<ManagerBooks, 'orders' | 'customers' 
     case 'extra': return { word: ANSWER.keepIt, amount: a.qty * (a.cost || 0), kind: 'extra', args: [a.askId, true], told };
     case 'cancel': return o ? { word: ANSWER.cancelled, amount: null, kind: 'cancel', args: [a.askId, o.id, null], told: uniq([a.askerId, o.sellerId, o.holderId]) } : null;
     case 'agent': {
-      if (!o) return null;
+      // Money paid comes back to them: seen on the sheet first, as any cancel with money is (D-20).
+      if (!o || (agentCancels(o, a) && o.paid > 0)) return null;
       const less = a.lines.reduce((s, l) => s + (l.from - l.to) * (o.lines[l.idx] ? o.lines[l.idx].price || 0 : 0), 0);
       return { word: ANSWER.agreed, amount: -less, kind: 'agent', args: [o.id, a.lines.map((l) => l.idx), a.cancel], told: uniq([a.askerId, o.holderId]) };
     }
