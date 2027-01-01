@@ -19,7 +19,7 @@ const { ROOT, read, createReporter } = require('./_extract');
 const t = createReporter('sourcing native app');
 const transform = require(path.join(ROOT, 'apps', 'sourcing', 'src', 'transform.js'));
 const src = read('sourcing.html');
-const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sourcing', source: 'https://omni-ware.vercel.app/sourcing.html', key: 'ow-sourcing-bundle', build: 'owSourcingBuild' });
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sourcing', source: 'https://omni-ware-preview.turyasingurakevin94.workers.dev/sourcing.html', key: 'ow-sourcing-bundle', build: 'owSourcingBuild' });
 
 /* ---------- 1. the page the app ships ---------- */
 {
@@ -41,7 +41,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'sour
 {
   const w = read('src/apps/sourcing/shell/native.ts'), n = read('src/native/start.ts');
   t.check(/from '\.\.\/\.\.\/\.\.\/native\/start\.ts'/.test(w), 'the Sourcing uses the shared layer, not a copy');
-  t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/sourcing\.html'/.test(w) && /key: 'ow-sourcing-bundle'/.test(w) && /build: 'owSourcingBuild'/.test(w),
+  t.check(/source: LIVE \+ 'sourcing\.html'/.test(w) && /key: 'ow-sourcing-bundle'/.test(w) && /build: 'owSourcingBuild'/.test(w),
     'on its own page, the old app\'s key and its own build id (as this test does)');
   t.check(/sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the Sourcing\'s own sheet and stack');
   t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n), 'the layer does nothing in a browser or in the demo');

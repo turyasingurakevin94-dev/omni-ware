@@ -7,7 +7,7 @@
  *     answered says "Someone else just did this" and opens what is left.
  */
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { nav, stack } from './nav.ts';
@@ -16,7 +16,7 @@ import { books, isDemo, phase, refresh, registerPush, waiting } from './store.ts
 
 export const MANAGER_APP: NativeApp = {
   role: 'manager',
-  source: 'https://omni-ware.vercel.app/manager.html',
+  source: LIVE + 'manager.html',
   key: 'ow-manager-bundle',
   build: 'owManagerBuild',
 };

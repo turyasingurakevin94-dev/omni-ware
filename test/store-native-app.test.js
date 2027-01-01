@@ -21,7 +21,7 @@ const transform = require(path.join(__dirname, '..', 'apps', 'store', 'src', 'tr
 const src = read('store.html');
 // A full-size page with no build id or file list, as the old page was (old/store.html, retired 2026-12-24).
 const old = src.replace(/window\.owStoreBuild="[0-9a-f]+"/g, '').replace(/<meta name="ow-files" content="[^"]*">/g, '');
-const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'store', source: 'https://omni-ware.vercel.app/store.html', key: 'ow-store-bundle', build: 'owStoreBuild' });
+const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'store', source: 'https://omni-ware-preview.turyasingurakevin94.workers.dev/store.html', key: 'ow-store-bundle', build: 'owStoreBuild' });
 
 /* ---------- 1. the page the app ships ---------- */
 {
@@ -46,7 +46,7 @@ const U = require(path.join(ROOT, 'src/native/update.ts')).updater({ role: 'stor
 {
   const w = read('src/apps/store/shell/native.ts'), n = read('src/native/start.ts');
   t.check(/from '\.\.\/\.\.\/\.\.\/native\/start\.ts'/.test(w), 'the Store uses the shared layer, not a copy');
-  t.check(/source: 'https:\/\/omni-ware\.vercel\.app\/store\.html'/.test(w) && /key: 'ow-store-bundle'/.test(w) && /build: 'owStoreBuild'/.test(w),
+  t.check(/source: LIVE \+ 'store\.html'/.test(w) && /key: 'ow-store-bundle'/.test(w) && /build: 'owStoreBuild'/.test(w),
     'on its own page, the old app\'s key and its own build id (as this test does)');
   t.check(/sheet\.isOpen/.test(w) && /nav\.back\(\)/.test(w) && /nav\.home\(\)/.test(w), 'Back reads the Store\'s own sheet and stack');
   t.check(/if \(!C \|\| h\.isDemo\) return;/.test(n), 'the layer does nothing in a browser or in the demo');

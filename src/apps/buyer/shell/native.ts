@@ -6,7 +6,7 @@
  *   - Signed in inside the phone app, the phone is signed up for the Buyer's pushes (src/core/supabase/push.ts).
  *   - A tapped push opens what it is about, on the screens the canvas draws (pushRoute, shell/pushes.ts).
  */
-import type { NativeApp } from '../../../native/update.ts';
+import { LIVE, type NativeApp } from '../../../native/update.ts';
 import { inPhoneApp, startNative as start } from '../../../native/start.ts';
 import { sheet } from '../../../ui/sheet.tsx';
 import { openNotFound } from '../orders/NotFound.tsx';
@@ -19,7 +19,7 @@ export { inPhoneApp };
 /** The old buyer.html's own page and key, so a phone its layer updated settles here. */
 export const BUYER_APP: NativeApp = {
   role: 'buyer',
-  source: 'https://omni-ware.vercel.app/buyer.html',
+  source: LIVE + 'buyer.html',
   key: 'ow-buyer-bundle',
   build: 'owBuyerBuild',
 };
