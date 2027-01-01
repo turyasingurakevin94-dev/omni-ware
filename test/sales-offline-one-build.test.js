@@ -1,6 +1,7 @@
 /* The Sales offline copy is one build, whole, or it is not taken (live, 1 Jan 2027: an old page beside new tab files shut Orders). */
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
 const src = fs.readFileSync(path.join(__dirname, '../sales-sw.js'), 'utf8');
+// reads the built sales.html
 const build = fs.readFileSync(path.join(__dirname, '../sales.html'), 'utf8').match(/owSalesBuild="([0-9a-f]+)"/)[1];
 const ORIGIN = 'https://shop.test/';
 async function install(stale) {
