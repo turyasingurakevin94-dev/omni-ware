@@ -3,7 +3,7 @@
  * server's ow_customer_balance), never worked out again here. This file adds what the treasurer's Owed tab needs:
  * the order (oldest first), the bands by oldest bill, the ageing by the 21-day hold (D23), a payment's effect.
  */
-import { orderOwes, promiseState, splitPayment, HOLD_DAYS } from '../money.ts';
+import { orderOwes, promiseState, isPaid, splitPayment, HOLD_DAYS } from '../money.ts';
 import { orderNo } from '../names.ts';
 import { DEBT, outOwed, owingOf, type OpenBill, type Owing } from '../owing.ts';
 import { dayLabel, dayOf } from '../time.ts';
@@ -89,7 +89,7 @@ export function bands(ws: Pick<Ower, 'owes' | 'age'>[], hold: number = HOLD_DAYS
 
 /** Their last payment: its day, and all they paid that day. */
 export function lastPaid(c: Customer): { day: Day; amount: UGX } | null {
-  const ps = c.debtLog.filter((e) => e.type === 'payment' && e.amount > 0).sort((x, y) => (x.day < y.day ? 1 : -1));
+  const ps = c.debtLog.filter((e) => isPaid(e) && e.amount > 0).sort((x, y) => (x.day < y.day ? 1 : -1));
   return ps.length ? { day: ps[0].day, amount: ps.filter((e) => e.day === ps[0].day).reduce((s, e) => s + e.amount, 0) } : null;
 }
 

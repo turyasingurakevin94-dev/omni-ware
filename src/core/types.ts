@@ -51,6 +51,8 @@ export interface DebtEntry {
   orderId: number | null;
   paymentId: number | null;
   note: string;
+  /** A payment line that is no money: a bill voided or a credit note took it off (0229). */
+  off?: string | null;
 }
 
 export interface Customer {

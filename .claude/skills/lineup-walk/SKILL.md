@@ -49,3 +49,7 @@ pictures. This proves the branch build; the live re-walk in Chrome still follows
 In the ledger: the scenario's row (taps, status, edge runs), one row per finding (what the junior hit, the
 fix, re-walked or not), "Decided without Kevin" for every open choice, "For Kevin to decide" only for a job
 with no role, a money rule with two answers, or real client details. Then the Session log line. Commit.
+
+## After a close or a back, look before the next tap
+
+Four apps in one tab share one browser history: ✕ or back in one frame can go to a neighbour and leave the page open. Take a screenshot after it; never batch a tap behind it. On 1 Jan 2027 a tap meant for the bar answered a decision on another session's order (#0728) this way.

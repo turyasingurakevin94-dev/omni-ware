@@ -76,7 +76,7 @@ export function customerOf(c: Row, log: Row[]): Customer {
   const debtLog: DebtEntry[] = log.map((l) => ({
     id: num(l.id), day: String(l.date || '').slice(0, 10),
     type: l.type === 'charge' ? 'charge' : l.type === 'opening' ? 'opening' : l.type === 'adjust' ? 'adjust' : 'payment',
-    amount: num(l.amount), orderId: l.quote_id == null ? null : Number(l.quote_id), paymentId: l.cash_txn_id == null ? null : Number(l.cash_txn_id), note: String(l.note || ''),
+    amount: num(l.amount), orderId: l.quote_id == null ? null : Number(l.quote_id), paymentId: l.cash_txn_id == null ? null : Number(l.cash_txn_id), note: String(l.note || ''), off: l.off || null,
   }));
   const name = String(c.name || '');
   return {

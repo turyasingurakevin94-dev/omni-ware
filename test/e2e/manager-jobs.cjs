@@ -121,17 +121,18 @@ async function moveOn(open) {
 
   k = await open('');
   await k.tab('orders');
+  // #0554 from the list: an order's page shows that order alone (LINEUP Ma-24).
   await k.tap({ text: '#0549' }, 700);
-  const dash = await k.p.locator('.mg-mv-row').innerText().catch(() => '');
-  k.check(/#0554 · Checking/.test(dash) && /Waits on Ndeeba's yes/.test(dash), 'R4-1: #0549\'s page has the dashed row "#0554 · Checking · Waits on Ndeeba\'s yes"', dash);
-  await k.tap({ sel: '.mg-mv-row' }, 700);
+  k.check(!/#0554/.test(await k.all()), '#0549\'s page names no other order');
+  k = await open('');
+  await k.tab('orders');
+  await k.tap({ text: '#0554' }, 700);
   const off = k.p.locator('.mg-mv-go.off');
   k.check((await off.count()) === 1 && /Waits on Ndeeba's yes/.test(await off.innerText()) && (await off.isDisabled()), '#0554: the gate waits → "Waits on Ndeeba\'s yes", off');
 
   k = await open('&state=gate');
   await k.tab('orders');
-  await k.tap({ text: '#0549' }, 700);
-  await k.tap({ sel: '.mg-mv-row' }, 700);
+  await k.tap({ text: '#0554' }, 700);
   await k.tap({ sel: '.mg-mv-go' }, 400);
   await k.p.waitForTimeout(UNDO_S);
   all = await k.all();
