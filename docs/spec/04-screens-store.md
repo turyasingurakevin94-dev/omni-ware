@@ -59,7 +59,7 @@ The sample day is [`FACTS.md`](../canvas/store-agent/FACTS.md): **Sat 17 Oct 202
 | Bays: #0552 bay 1, #0530 bay 2, #0556 bay 3, #0555 at the gate. One order per bay | FACTS §2; manifest `pack.json` |
 | No money anywhere: no price, total or amount owed on any board or in the demo seed the phone reads | FACTS (head); GLOSSARY "Money on a phone" |
 | A stage sheet has **one head**: PK01's (the shared `shell/StageSheet.tsx`: the 40 px strip, the rounded foot, the rail). IN01 and IN40 were redrawn to it (2026-11-12); a new stage board draws it, not a head of its own | Goods-in critic G1; `docs/canvas/store-agent/review/IN-fixes.md` |
-| **Ruling: IN40's "Ask Denis for more" opens Find** (`shelf/find`, SH02), not SH30 (`shelf/ask`) as the board linked: an ask is for one item (SH30 draws the item, its shelf figure and how many), and an empty Coming in names none, so the person picks the item first and asks from it. IN40 is relinked to SH02 | Goods-in critic G2; `in/ComingIn.tsx` |
+| **Ruling: IN40's "Ask Denis for more" opens the Shelf's Running out** (`shelf { show: 'out' }`; was Find), not SH30 (`shelf/ask`) as the board linked: an ask is for one item (SH30 draws the item, its shelf figure and how many), and an empty Coming in names none, so the person picks the item first and asks from it. IN40 is relinked to SH02 | Goods-in critic G2; `in/ComingIn.tsx` |
 | Sample gaps the designers filled, to confirm or replace (Q9): #0534's three lines (OU27: Kato's usual), Okello's count (SH25), the "just now" states after 10:41 (SH13, SH16, SH22, SH24, SH25, SH32), the hired drivers Abudu and Juma (OU03), when Ssali's 9:55 run and #0556 were done (#0534 delivered 10:58, #0556 collected 11:45, #0547 delivered 11:50: after TD02's 11:32, before TD03's 15:10; FACTS §8), what Ruth answered by 17:30 (the Wire nails count accepted 16:20, #0557 cancelled 16:30, so TD04 and TD16 carry "1 with Ruth", aisle C's count; FACTS §8), sample error codes (ST-301, CI-502, RT-417, TR-233, SC-502, SR-502, LD-412) | GOAL.md "Waiting on Kevin" 9; manifests `shelf.json`, `out.json` |
 | **Earlier moments for the Out area's empty boards**: 9:30 (OU14: Ssali not out yet, #0534 and #0547 packed, To load 3 with #0530) and 10:10 (OU15: #0555 still packing, #0554 and #0556 to pack). The demo winds the 10:41 day back (`&at=930`, `&at=1010`, `core/store/demo/moments-out.ts`). A row's words are the ones the app can know: "#0555 · they collect", not a ready time it has not got; "Next out" names no driver (he is chosen on Load, OU02); a place is its short name ("Ntinda", as OU20's stops) | OU14, OU15; critic G6, 2026-11-12 |
 | **The track of a pickup that came off the shelf** (OU13): Buying and Packing are skipped (a dash, "skipped"), and the now-stop at the gate says "ready" (P18's OR38), never "now". **Coming back** (OU24): the now-stop draws the return arrow and when he left (9:55) | `core/store/load.ts trackTimes`; `ui/Track.tsx` `nowIcon`, `nowTime`; critic G5 |
@@ -165,6 +165,17 @@ Each rule is written once in code (the place named is where the new app keeps it
 
 ### 4.5 The shelf and counts
 
+**The Shelf, rethought** (Kevin, 1 Jan 2027; canvas "The Shelf, rethought"). Three ideas in place of eleven pages: the wall of pictures, one item, ten to count. Where a row below names an SH board, the rule stands and the new canvas draws it.
+
+| Rule (1 Jan 2027) | Where in code |
+|---|---|
+| **The wall**: every item is its picture (drawn on its aisle's colour until it has a photo) with how many big under it. All · Running out · To count; the field finds in place; aisles in a sheet; what goes out most first | `shelf/Shelf.tsx`, `tiles.tsx`, `Search.tsx`; `core/store/shelf.ts` `aisleItems`, `runningOut` |
+| **One item is one screen**: its photo full screen, the figure, the last thing that moved it; Count, Report and Need more come up over it, the answer is said there, Undo for 10 s. Same words on the tile and the page | `shelf/Item.tsx`, `panels.tsx`, `say.ts` |
+| **Count ten at a time**, what Ruth asked again first, then the longest not counted, in one aisle: 1,153 items every 21 days is 55 a day, and nobody counts an aisle of 132 in one go. Supersedes Q7 | `counts.ts` `toCountIn`, `ROUND`; `shelf/Round.tsx` |
+| **Each ten waits under its own name** ("Aisle C · Fasteners · from Black bolts"): the server keeps one waiting count per name (0161), so the next ten never replaces the last. Today stops asking for an aisle while ten of it wait | `counts.ts` `tenName`, `aislesDue` |
+| **An item waiting with Ruth is not due**, and one counted among ten is not counted again until she answers: her yes moves the shelf by the difference (0143), so two waiting counts of it would move it twice. One that was due shows "Counted", not its figure | `counts.ts` `waitingWith`, `countDue`; `say.ts` `faceOf` |
+| **Days are words**, never bars or dots; no label scanning on the Shelf (Check-in keeps it) | `say.ts` |
+
 | Rule | Where in code | Source |
 |---|---|---|
 | **One figure for the shelf**: "412 on shelf" is the books less what has already left for orders not yet invoiced (packed, out, delivered), never below 0 — the figure Sales shows. What is packed for an order shows apart ("packed for #0552 · bay 1 · 40"). Never "held", never "books" next to a shelf figure | `core/store/shelf.ts` (the same rule as Sales' and the Buyer's) | `store.html:1596–1650 heldIndex, heldGone, stockItems`; DATA-04; IM-32; lead ruling "Never held" |
@@ -176,10 +187,9 @@ Each rule is written once in code (the place named is where the new app keeps it
 | **What needs a look**, worst first: reported · short (an order wants more than the shelf) · out (sold in 4 weeks, none free) · low (less than a week's sales free) · count due | `shelf.ts` `lookOf` | `store.html:5132–5143`; SH01 |
 | **No loss off an empty shelf**: "Count it now"; a report is capped at the shelf; one item, one reason (Damaged · Lost · Stolen), how many in the unit you see, a photo | `core/store/report.ts` | DATA-03; `store.html:5491 REASONS`, `5559–5561 rpFits, rpMax`; SH20, SH23 |
 | **Ask for more** is asked in the unit the Buyer buys (the pack when the item has one); how soon (We're out / Running low) prefilled; it names the orders short of it | `core/store/restock.ts` | `store.html:2495 restockUnit`, `2496 sendRestock`, `5617`; SH30 |
-| **Find**: the best match first; misspellings find ("hindge", "4x20", "silcone", "Did you mean"); a size like 1 1/4" is one tag; chips only with a query, a chip's count is its rows; 30 rows at a time, "Show 30 more"; every order row opens something | `core/store/find.ts` | `store.html:5647–5700`; NAV-03, NAV-05, NAV-06, NAV-07, STO-SPD-02 |
+| **Find**: the best match first; misspellings find ("hindge", "4x20", "silcone", "Is it one of these?"); a size like 1 1/4" is one tag; the best match wide, then the items, then the orders; 30 rows at a time, "Show 30 more"; every order row opens something | `core/store/find.ts` | `store.html:5647–5700`; NAV-03, NAV-05, NAV-06, NAV-07, STO-SPD-02 |
 | **No aisle yet**: a product with no category has no aisle letter | `shelf.ts` | DATA-05; SH05 |
 | **A shelf label's short code** (under its bars, for a person to read) is the aisle letter and four digits from the item's key, `h = (h × 31 + char) mod 10000` ("A-3533" for Iron sheet G28): the labels already stuck on the shelves carry it. The bars carry the key itself (`OW1:` / `OW-`). SH40's "A-014" was a designer's sample; the board now reads the rule's code | `shelf.ts` `labelShort` | `store.html:5814 labelShort`, `5811 labelCode`; SH40 (Shelf parity F4) |
-| **Find's Open** on the best match opens the item; while a count of it waits with Ruth it opens that count, with its waiting sheet ("Count it again" or leave it) | `shelf/Find.tsx` `Best` | SH02 links Open to SH15 (Shelf parity F2) |
 
 ### 4.6 The shift
 
@@ -321,5 +331,4 @@ Rows that go with the old layout (the floating play button's room, the old compa
 | Rule | Where | Test |
 |---|---|---|
 | **A count is due by the shelf figure, one reading everywhere** (St-2): the item, its aisle, the Shelf's "Needs a look", Today's count job and the rings all ask `dueNow` (the books less what has left for orders). An empty shelf asks for no count. An aisle never counted says "Never counted"; a counted one "due in 5 days". Decided without Kevin; his to overrule. | `core/store/shelf.ts` `dueNow`; `counts.ts` `aislesDue(b, now, shelf)` | `store-shelf` |
-| **Every item with a figure in it is counted, the open one too** (E-8-1), so the last item of an aisle (or its only one) lets the count be sent. | `shelf/AisleCount.tsx` | `store-shelf`, `lineup-rewalk-e2e` |
-| **The Shelf head's strip has one column an aisle**, however many the shop has (St-1). | `shelf/Shelf.tsx` | `store-shelf` |
+| **Every item with a figure in it is counted, the open one too** (E-8-1), so the last item of an aisle (or its only one) lets the count be sent. | `shelf/Round.tsx` | `store-shelf`, `lineup-rewalk-e2e` |

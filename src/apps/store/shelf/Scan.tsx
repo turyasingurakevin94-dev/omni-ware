@@ -1,5 +1,5 @@
 /*
- * shelf/scan { then? } · SH40 scan a shelf label.
+ * shelf/scan { then } · SH40 scan a shelf label. Check-in opens it; the Shelf finds by name and picture (Kevin, 1 Jan 2027).
  *
  * The camera with its four corners; a label read shows the item under it: the shelf (blind when a count is due),
  * damage found and not reported, and Report · Open · Count. Scan the next label to keep going.
@@ -59,9 +59,9 @@ export function Scan(_p: { params: Params }): JSX.Element {
   if (!b) return <main class="sh-wait" aria-busy="true" />;
   const it = key ? b.items.find((x) => x.key === key) || null : null, found = it ? foundFor(it.key) : null;
   const acts: [string, JSX.Element, () => void][] = it ? [
-    ['Report', <Icon name="warning" size={18} stroke={2} />, () => nav.push('shelf/report', { key: it.key })],
+    ['Report', <Icon name="warning" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key, act: 'report' })],
     ['Open', <Icon name="list" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key })],
-    ['Count', <Icon name="tally" size={18} stroke={2} />, () => nav.push('shelf/count', { key: it.key })],
+    ['Count', <Icon name="tally" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key, act: 'count' })],
   ] : [];
   if (it && !found) acts.unshift(acts.splice(2, 1)[0]);
   return (
@@ -87,7 +87,7 @@ export function Scan(_p: { params: Params }): JSX.Element {
             <span><span>{it.name}</span><span><StateChips b={b} it={it} s={itemState(b, it, at)} ruth={personFace(b.people.find((x) => x.role === 'manager'))} /><span>{`${letterOf(b, it.category) || '?'} · ${it.category || 'No aisle yet'}`}</span></span></span>
           </div>
           {found && (
-            <button type="button" class="sh-sc-found" onClick={() => nav.push('shelf/report', { key: it.key })}>
+            <button type="button" class="sh-sc-found" onClick={() => nav.push('shelf/item', { key: it.key, act: 'report' })}>
               <Icon name="warning" size={18} stroke={2} /><span>{`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} found `}<span class="mono">{clock(found.at)}</span> · not reported</span><Icon name="chevron-right" size={16} stroke={2.2} />
             </button>
           )}

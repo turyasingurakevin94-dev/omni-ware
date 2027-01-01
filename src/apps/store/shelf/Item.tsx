@@ -1,157 +1,127 @@
 /*
- * shelf/item · SH03 (default), SH16 Ruth accepted your count, SH22 Ruth wrote it off, SH24 Ruth kept it,
- * SH32 Denis answered the ask.
+ * shelf/item { key, act? } · one item, the whole screen its photo (canvas "The Shelf, rethought", row 2; Kevin, 1 Jan
+ * 2027): how many, what, where, the last thing that moved it, and three acts: Count · Report · Need more. Each comes up
+ * over the photo and its answer is said here, with Undo for 10 s (send.ts). `act` opens one at once.
  *
- *   the head      the item, "412 pc on shelf" (the figure Sales sees, "Sales sees 412"), a block per bundle or
- *                 carton, what is packed apart; due for a count: "Count due" and no figure (blind)
- *   the news      what Ruth or Denis just decided, or damage found and not reported yet (Report)
- *   Packed        the orders it left the shelf for, still in the yard
- *   What moved    four weeks (shelf.ts moved)
- *   the acts      Count · Report · We need more
+ *   due for a count      "Count it", never the figure (blind, spec §4.5); Count now leads
+ *   none on the shelf    no Report (no loss off an empty shelf, DATA-03); Need more leads, unless it is asked already
+ *   waiting              a count of it alone is counted again and replaces the one waiting (DATA-01); one inside ten
+ *                        others waits for the Manager's answer, or the shelf would move twice
  */
-import { orderFace } from '../../../core/store/faces.ts';
-import type { ComponentChildren, JSX } from 'preact';
-import { orderNo, unitsOf, firstWord } from '../../../core/names.ts';
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
-import { recountOf } from '../../../core/store/counts.ts';
-import { aislesOf, dueNow, lastDecided, letterOf, lookOf, moved, onShelf, packedFor } from '../../../core/store/shelf.ts';
-import { askedFor } from '../../../core/store/restock.ts';
-import type { ShelfItem, YardBooks, YardPerson } from '../../../core/store/types.ts';
-import { Avatar } from '../../../ui/Avatar.tsx';
-import { Icon } from '../../../ui/icons.tsx';
-import { cx, Tap } from '../../../ui/util.tsx';
-import { backTo, nav, type Params } from '../shell/nav.ts';
+import { countLine, spotName, spotPlace, waitingFor, waitingWith } from '../../../core/store/counts.ts';
+import { asPieces, canReport, lossOf, reportMax } from '../../../core/store/report.ts';
+import { restockGuess, restockOf, restockUnit, restockWhen, shortFor } from '../../../core/store/restock.ts';
+import { dueNow, letterOf, lookOf, onShelf, weekOut } from '../../../core/store/shelf.ts';
+import type { ShelfItem, YardBooks } from '../../../core/store/types.ts';
+import { Icon, type IconName } from '../../../ui/icons.tsx';
+import { cx } from '../../../ui/util.tsx';
+import { AisleBadge, ItemPhoto } from '../shell/full.tsx';
+import { backTo, nav, stack, type Params } from '../shell/nav.ts';
 import { books, now } from '../shell/store.ts';
-import { foundFor } from './found.ts';
-import { GroupHead, ItemHead, ItemSheet, Moved, Nums, ShelfActs, soldBy } from './parts.tsx';
+import { buyerName, managerName } from '../shell/who.ts';
+import { foundDone, foundFor } from './found.ts';
+import { Drawn } from './glyphs.tsx';
+import { Undo } from './parts.tsx';
+import { CountPanel, MorePanel, MovedPanel, ReportPanel, totalOf, type MoreDraft, type ReportDraft, type Values } from './panels.tsx';
+import { asked, faceOf, lastOf, newsOf, subOf } from './say.ts';
+import { useSend } from './send.ts';
+import { PillOf } from './tiles.tsx';
 import './item.css';
 
-const RECENT = 2 * 3600e3;
-export const person = (b: YardBooks, role: string, fallback: string): YardPerson =>
-  b.people.find((p) => p.role === role) || { id: role, userId: null, name: fallback, initials: fallback.slice(0, 2).toUpperCase(), tint: 't4', role: 'store', away: false, phone: '' };
+type Act = 'count' | 'report' | 'more' | 'moved';
+const ACTS: Act[] = ['count', 'report', 'more', 'moved'];
+/** News closed on this visit. */
+const closed = new Set<string>();
 
-/** What was just decided about this item (the news card), or null. */
-function news(b: YardBooks, it: ShelfItem, at: number) {
-  const c = lastDecided(b, it.key);
-  if (c && c.count.status === 'accepted' && c.count.countedBy === b.me.userId && c.count.decidedAt != null && at - c.count.decidedAt < RECENT) return { kind: 'count' as const, old: c.line.system, line: c.line };
-  const r = b.reports.filter((x) => x.key === it.key && x.decidedAt != null && at - x.decidedAt < RECENT).sort((x, y) => (y.decidedAt || 0) - (x.decidedAt || 0))[0];
-  if (r) return { kind: r.status === 'written_off' ? 'off' as const : 'kept' as const, r };
-  const a = askedFor(b, it.key);
-  // Until the goods come: once a delivery of it is on the shelf after the answer, "on the next trip" is no longer true (LINEUP F1-5).
-  const came = !!a && a.decidedAt != null && b.log.some((r) => r.key === it.key && r.delta > 0 && r.at > (a.decidedAt as number));
-  if (a && a.status === 'accepted' && a.decidedAt != null && at - a.decidedAt < RECENT && !came) return { kind: 'ask' as const, a };
-  return null;
+export const leave = (): void => { if (stack.peek().length > 1) nav.back(); else nav.tab('shelf'); };
+
+function Note(p: { tone: 'info' | 'good' | 'warn' | 'bad'; icon: IconName; title: string; sub?: string; children?: JSX.Element | null }): JSX.Element {
+  return <div role={p.tone === 'bad' ? 'alert' : 'status'} class={cx('si-note', p.tone)}><Icon name={p.icon} size={20} stroke={2.2} /><span><b>{p.title}</b>{p.sub && <small>{p.sub}</small>}</span>{p.children}</div>;
 }
 
-/** The head's picture: the figure, Sales sees it (or Low), the blocks, the legend. */
-function Picture(p: { b: YardBooks; it: ShelfItem; at: number; n: ReturnType<typeof news> }): JSX.Element {
-  const { b, it, at, n } = p, shelf = onShelf(b, it.key), due = dueNow(b, it, at) || !!recountOf(b, it.key);
-  const grace = person(b, 'sales', 'Sales'), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), pk = packed.reduce((s, x) => s + x.qty, 0);
-  const low = lookOf(b, it, at) === 'low', ask = n && n.kind === 'ask' ? Number(n.a.payload.qty) || 0 : 0;
-  const old = n && n.kind === 'count' ? n.old : n && n.kind === 'off' ? shelf + n.r.qty : null;
-  if (due) {
-    return <div class="sh-pict"><div class="sh-pict-r"><span class="sh-pict-n"><span class="sh-pict-due"><Icon name="blind" size={20} stroke={2} />Count due</span><span>no figure until it is counted</span></span></div></div>;
-  }
-  const per = it.packQty > 1 ? it.packQty : 1, full = Math.floor(shelf / per);
-  const label = per > 1 ? `${shelf} pieces on the shelf: ${full} ${it.packUnit}s of ${per} and ${shelf % per} loose.${pk ? ` ${pk} more packed for order ${packed.map((x) => x.order.id).join(', ')}.` : ''}`
-    : `${shelf} ${unitsOf(shelf, it.unit)} on the shelf${old != null ? `; the shelf had ${old}` : ''}${ask ? `, about ${ask} more on the next trip` : ''}`;
-  return (
-    <div aria-label={label} class="sh-pict">
-      <div class={cx('sh-pict-r', low && 'low')}>
-        <span class="sh-pict-n">{old != null && <s class="mono">{old}</s>}<span class="mono">{shelf}</span><span>{`${unitsOf(shelf, it.unit)} on shelf`}</span></span>
-        {low ? <span class="sh-pict-low">Low</span>
-          : <span class="sh-pict-sales"><Avatar initials={grace.initials} tint="me" size={22} font={11} />Sales sees <b class="mono">{shelf}</b></span>}
-      </div>
-      <span class="sh-legend">
-        {per > 1 ? <span>{`${it.packUnit}s of ${per} · `}<b class="mono">{`${full} + ${shelf % per}`}</b></span>
-          : ask ? <span>on the shelf</span> : null}
-        {pk > 0 && <span>{`packed for ${packed.map((x) => orderNo(x.order.id)).join(', ')} · `}<b class="mono">{pk}</b></span>}
-        {old != null && old > shelf && per === 1 && <span class="red">{`${old - shelf} not found`}</span>}
-        {ask > 0 && <span class="mint">{`about ${ask} on the next trip`}</span>}
-      </span>
-    </div>
-  );
-}
+function One(p: { b: YardBooks; it: ShelfItem; act: Act | null }): JSX.Element {
+  const { b, it } = p, at = now.value, shelf = onShelf(b, it.key), f = faceOf(b, it, at), found = foundFor(it.key), letter = letterOf(b, it.category);
+  const short = shortFor(b, it.key, shelf), due = dueNow(b, it, at), alone = waitingFor(b, spotPlace(it)), inTen = !alone && !!waitingWith(b, it.key);
+  const canCount = !inTen, canLose = canReport(shelf);
+  const [act, setAct] = useState<Act | null>(p.act === 'count' && !canCount ? null : p.act === 'report' && !canLose ? null : p.act);
+  const [values, setValues] = useState<Values>([]), [rep, setRep] = useState<ReportDraft>({ why: found ? found.why : 'damaged', n: Math.max(1, Math.min(reportMax(shelf), found ? found.qty : 1)), photo: null });
+  const [more, setMore] = useState<MoreDraft>({ when: restockWhen(short, shelf), n: restockGuess(weekOut(b, it.key, at), shelf) });
+  const [told, setTold] = useState(''), [, draw] = useState(0), s = useSend();
+  const open = (a: Act) => { if (s.phase !== 'idle') s.reset(); setAct(a); };
+  const sending = s.phase === 'held' || s.phase === 'kept' || s.phase === 'sent', panel = act && !sending ? act : null;
 
-function Banner(p: { tone: 'good' | 'info'; who: YardPerson; title: string; sub: ComponentChildren }): JSX.Element {
-  return (
-    <div role="status" class={cx('sh-news', p.tone)}>
-      <span class="sh-news-f"><Avatar initials={p.who.initials} tint={p.who.tint} size={38} font={13} /><span aria-hidden="true"><Icon name="check" size={11} stroke={3} /></span></span>
-      <span class="sh-news-t"><span>{p.title}</span><span>{p.sub}</span></span>
-    </div>
-  );
-}
+  const sendCount = () => {
+    const c = { aisle: spotName(it), lines: [countLine(it, totalOf(it, values), shelf)], missing: [] }, label = `Count of ${it.name}`;
+    setTold(`Count sent to ${managerName()}`);
+    if (alone) s.go(label, 'replaceCount', [alone.id, c]); else s.go(label, 'sendCount', [c]);
+  };
+  const sendReport = () => { setTold(`${rep.n} ${rep.why} · sent to ${managerName()}`); s.go(`Report of ${it.name}`, 'reportLoss', [lossOf(it, asPieces(rep.n, 1), rep.why, rep.photo, found ? found.note : '')]); };
+  const sendMore = () => { setTold(`${buyerName()} is told`); s.go('Need more', 'restock', [restockOf(it, more.n, more.when, short)]); };
+  const again = act === 'count' ? sendCount : act === 'report' ? sendReport : sendMore;
+  const done = () => { if (act === 'report') foundDone(it.key); s.reset(); setAct(null); setValues([]); };
 
-/** The item's sheet; `bare` draws only the head (the screen under We need more, SH30). */
-export function ItemView(p: { it: ShelfItem; bare?: boolean }): JSX.Element {
-  const b = books.value as YardBooks, at = now.value, it = p.it, n = news(b, it, at), ruth = person(b, 'manager', 'Manager');
-  const found = foundFor(it.key), packed = n && n.kind === 'count' ? [] : packedFor(b, it.key), shelf = onShelf(b, it.key);
-  const sub = `${letterOf(b, it.category) || '?'} · ${it.category || 'No aisle yet'} · ${soldBy(it)}`;
-  const close = () => nav.to('shelf'), back = () => nav.back();
-  const aisle = aislesOf(b, at).find((a) => a.name === it.category);
-  // The rest of the aisle: every other item in it, as the aisle count takes them all (SH16: 132 − this one).
-  const rest = aisle && aisle.due ? aisle.items.filter((x) => x.key !== it.key).length : 0;
-  const head = <ItemHead it={it} sub={sub} onClose={close}><Picture b={b} it={it} at={at} n={n} /></ItemHead>;
-  if (p.bare) return <ItemSheet back={back} backLabel={backTo.value} head={<ItemHead it={it} sub={sub} onClose={close} />} body="count">{null}</ItemSheet>;
-  const joseph = b.people.find((x) => x.role === 'owner'), grace = person(b, 'sales', 'Sales'), denis = person(b, 'buyer', 'Buyer');
+  const note = (): JSX.Element | null => {
+    if (s.phase === 'held') return <Note tone="info" icon="check" title={told}><Undo /></Note>;
+    if (s.phase === 'sent') return <Note tone="info" icon="check" title={told}><button type="button" class="x" aria-label="Close" onClick={done}><Icon name="close" size={16} stroke={2.4} /></button></Note>;
+    if (s.phase === 'kept') return <Note tone="warn" icon="offline" title="Not sent yet" sub="kept on this phone · goes by itself"><button type="button" onClick={s.remove}>Remove</button></Note>;
+    if (s.phase === 'failed') return <Note tone="bad" icon="warning" title="That did not save" sub={`kept on this phone · tell Kevin${s.code ? ` · ${s.code}` : ''}`}><button type="button" onClick={s.retry}>Try again</button></Note>;
+    if (s.phase === 'clash') return <Note tone="warn" icon="undo" title={`${alone ? firstWord(alone.countedByName) : 'Someone else'} just counted this`} sub={alone ? `${clock(alone.createdAt)} · with ${managerName()}` : undefined}>{act === 'count' && alone ? <button type="button" onClick={again}>Send mine</button> : null}</Note>;
+    if (panel) return null;
+    const n = newsOf(b, it, at);
+    if (n && !closed.has(n.id)) return <Note tone={n.kind === 'kept' || n.kind === 'more' ? 'info' : 'good'} icon="check" title={n.text}><button type="button" class="x" aria-label="Close" onClick={() => { closed.add(n.id); draw((x) => x + 1); }}><Icon name="close" size={16} stroke={2.4} /></button></Note>;
+    if (found && canLose) return <Note tone="warn" icon="warning" title={`${found.qty} ${found.note || found.why}`} sub={`found ${clock(found.at)} · not reported`}><button type="button" onClick={() => open('report')}>Report</button></Note>;
+    return null;
+  };
+  // What was just sent is said before the books have read it back.
+  const sub = s.phase === 'kept' ? 'goes when the signal is back' : sending && act === 'count' ? `${managerName()} is checking your count` : sending && act === 'report' ? `${rep.n} ${rep.why} · ${managerName()} decides` : sending && act === 'more' ? `${buyerName()} is asked · about ${more.n} ${unitsOf(more.n, restockUnit(it))}` : subOf(b, it, at);
+  const last = lastOf(b, it, at), want = (shelf <= 0 || lookOf(b, it, at) === 'short') && !asked(b, it) && f.pill?.text !== 'On its way' && f.pill?.text !== 'Coming today' && !(sending && act === 'more');
+  const B = { count: ['Count', 'tally'], report: ['Report', 'orders'], more: ['Need more', 'plus'] } as const;
+  const lead: 'count' | 'more' | null = sending ? null : due && canCount ? 'count' : want ? 'more' : null;
+  const acts = (['count', 'report', 'more'] as const).filter((a) => (a === 'count' ? canCount && !(sending && act === 'count') : a === 'report' ? canLose && !(sending && act === 'report') : !asked(b, it) && !(sending && act === 'more')));
+  const quiet = lead ? [acts.find((a) => a !== lead && (lead === 'more' ? a === 'count' : a === 'report')) || acts.find((a) => a !== lead)].filter((a): a is 'count' | 'report' | 'more' => !!a) : acts;
   return (
-    <ItemSheet back={back} backLabel={backTo.value} head={head}>
-      {n && n.kind === 'count' && <Banner tone="good" who={ruth} title={`${firstWord(ruth.name)} accepted your count`} sub={<>just now · the shelf takes your <Nums text={`${n.line.counted} ${unitsOf(n.line.counted, it.unit)}`} /></>} />}
-      {n && n.kind === 'off' && <Banner tone="good" who={ruth} title={`${firstWord(ruth.name)} wrote off ${n.r.qty} ${unitsOf(n.r.qty, it.unit)} · ${n.r.note || n.r.why}`} sub={<>just now · the shelf moved <Nums text={`${shelf + n.r.qty} → ${shelf}`} /></>} />}
-      {n && n.kind === 'kept' && <Banner tone="info" who={ruth} title={`${firstWord(ruth.name)} kept the ${n.r.qty} on the shelf`} sub={<>just now · the shelf stays <Nums text={String(shelf)} /> · put them back</>} />}
-      {n && n.kind === 'ask' && (
-        <>
-          <Banner tone="info" who={denis} title={`${firstWord(denis.name)}: ${String(n.a.payload.answer || 'On the restock list')}`} sub={<>just now · your ask of <Nums text={clock(n.a.createdAt)} /> · about {`${n.a.payload.qty} ${unitsOf(n.a.payload.qty, String(n.a.payload.unit || ''))}`}</>} />
-          <div class="sh-info"><span aria-hidden="true"><Icon name="truck" size={20} stroke={1.9} /></span><span><span>You check it in when it's back at the yard</span><span>the trip after this one · Coming in shows it</span></span></div>
-        </>
-      )}
-      {found && (
-        <Tap on={() => nav.push('shelf/report', { key: it.key })} class="sh-found" label={`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} · not reported. Report`}>
-          <span aria-hidden="true"><Icon name="warning" size={19} stroke={2} /></span>
-          <span><span>{`${found.qty} ${unitsOf(found.qty, it.unit)} ${found.note} · not reported`}</span><span>found <span class="mono">{clock(found.at)}</span>{found.orderId ? ` · packing ${orderNo(found.orderId)}` : ''}</span></span>
-          <span class="sh-found-b">Report</span>
-        </Tap>
-      )}
-      {packed.length > 0 && (
-        <>
-          <div class="sh-gap2" />
-          <GroupHead dot="#8DA2D6" title="Packed · left the shelf" />
-          <div class="sh-card">
-            {packed.map((x) => {
-              const log = b.log.find((r) => r.key === it.key && r.note.includes(orderNo(x.order.id)));
-              const when = log ? clock(log.at) : x.order.pickingDoneAt ? clock(x.order.pickingDoneAt) : '';
-              return (
-                <Tap key={x.order.id} on={() => nav.push(x.order.pickingStatus === 'done' ? 'out/load' : 'pack/order', x.order.pickingStatus === 'done' ? {} : { id: x.order.id })} class="sh-pk" label={`${x.order.client.name}, ${orderNo(x.order.id)}`}>
-                  <Avatar {...orderFace(x.order, b)} size={34} font={12} />
-                  <span class="sh-pk-t"><span>{x.order.client.name}</span><span class="mono">{[orderNo(x.order.id), when, x.bay ? `bay ${x.bay}` : ''].filter(Boolean).join(' · ')}</span></span>
-                  <span class="sh-pk-q mono">{`${x.qty} ${unitsOf(x.qty, it.unit)}`}</span>
-                  <span aria-hidden="true" class="sh-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
-                </Tap>
-              );
-            })}
-          </div>
-        </>
-      )}
-      <div class="sh-gap2" />
-      <GroupHead dot="#5F6980" title="What moved" meta="4 weeks" />
-      <Moved rows={moved(b, it.key, at)} now={at} ruth={firstWord(ruth.name)} max={n && n.kind === 'ask' ? 3 : 4} />
-      {n && n.kind === 'count' && joseph && <div class="sh-line"><Avatar initials={joseph.initials} tint={joseph.tint} size={22} font={11} />{`${firstWord(joseph.name)} sees it in the log`}</div>}
-      {n && n.kind === 'count' && aisle && rest > 0 && (
-        <Tap on={() => nav.push('shelf/count', { aisle: aisle.name })} class="sh-rest" label={`Rest of aisle ${aisle.letter}: count`}>
-          <span aria-hidden="true"><Icon name="clock" size={18} stroke={2} /></span>
-          <span><span>{`Rest of aisle ${aisle.letter}`}</span><span><span class="mono">{rest}</span> items · count due</span></span>
-          <span class="sh-found-b">Count</span>
-        </Tap>
-      )}
-      {lookOf(b, it, at) === 'low' && <div class="sh-line"><Avatar initials={grace.initials} tint="me" size={22} font={11} />Sales sees <b class="mono">{`${shelf} on shelf`}</b> · Order in for more</div>}
-      <div class="sh-acts"><ShelfActs onCount={() => nav.push('shelf/count', { key: it.key })} onReport={() => nav.push('shelf/report', { key: it.key })} onMore={() => nav.push('shelf/ask', { key: it.key })} /></div>
-    </ItemSheet>
+    <main class={cx('fl si', panel && 'up', panel)} data-route="shelf/item">
+      <ItemPhoto name={it.name} aisle={it.category} letter={letter} image={it.image} drawn={<Drawn it={it} size={190} />} />
+      <div aria-hidden="true" class="fl-fade" />
+      <header class="fl-head"><button type="button" class="fl-x" aria-label={panel ? 'Back to the item' : backTo.value} onClick={() => (panel ? (s.reset(), setAct(null)) : leave())}><Icon name="back" size={20} stroke={2.3} /></button></header>
+      <div class="fl-say">{note()}</div>
+      {panel === 'count' ? <CountPanel b={b} it={it} values={values} again={!!alone} onChange={setValues} onSend={sendCount} sub={alone ? `The ${clock(alone.createdAt)} count is with ${managerName()}: this one replaces it` : it.name} />
+        : panel === 'report' ? <ReportPanel b={b} it={it} v={rep} onChange={setRep} onSend={sendReport} />
+          : panel === 'more' ? <MorePanel b={b} it={it} v={more} onChange={setMore} onSend={sendMore} />
+            : panel === 'moved' ? <MovedPanel b={b} it={it} at={at} />
+              : (
+                <div class="fl-foot">
+                  <PillOf pill={s.phase === 'kept' ? null : sending && act !== 'more' ? { tone: 'info', text: `With ${managerName()}` } : f.pill} class="big" />
+                  <div class="fl-fig">
+                    {f.n == null || (sending && act === 'count' && due) ? <span class="si-word">{sending && act === 'count' ? 'Counted' : f.word}</span>
+                      : <span class="fl-q"><b class={cx('mono', String(f.n).length > 3 && 'long', f.n <= 0 && 'none')}>{f.n.toLocaleString('en-US')}</b><span>{unitsOf(f.n, it.unit)}</span></span>}
+                    {letter && it.category && <AisleBadge letter={letter} name={it.category} />}
+                  </div>
+                  <h1>{it.name}</h1>
+                  <span class="fl-for">{sub}</span>
+                  {last && <button type="button" class="si-last" onClick={() => open('moved')}><Icon name="clock" size={18} stroke={2} /><span>{last}</span><Icon name="chevron-right" size={16} stroke={2.2} /></button>}
+                  <div class={cx('si-acts', lead ? 'lead' : acts.length < 3 && 'few')}>
+                    {quiet.map((a) => <button key={a} type="button" onClick={() => open(a)}>{!lead && <Icon name={B[a][1]} size={acts.length < 3 ? 20 : 22} stroke={2} />}{B[a][0]}</button>)}
+                    {lead && <button type="button" class="go" onClick={() => open(lead)}><Icon name={B[lead][1]} size={20} stroke={2.4} />{lead === 'count' ? 'Count now' : 'Need more'}</button>}
+                  </div>
+                </div>
+              )}
+    </main>
   );
 }
 
 export function Item(p: { params: Params }): JSX.Element {
-  const b = books.value, it = b ? b.items.find((x) => x.key === String(p.params.key)) : null;
-  if (!b) return <main class="sh-wait" aria-busy="true" />;
-  if (!it) return <main class="sh-wait"><p class="sh-gone">That item is not on the list any more.</p></main>;
-  return <ItemView it={it} />;
+  const b = books.value, it = b ? b.items.find((x) => x.key === String(p.params.key)) : null, act = ACTS.find((a) => a === p.params.act) || null;
+  if (b && it) return <One key={it.key} b={b} it={it} act={act} />;
+  return (
+    <main class="fl si" aria-busy={!b}>
+      <header class="fl-head"><button type="button" class="fl-x" aria-label={backTo.value} onClick={leave}><Icon name="back" size={20} stroke={2.3} /></button></header>
+      {b && <div class="si-gone"><h1>That item is not on the list any more</h1></div>}
+    </main>
+  );
 }
+

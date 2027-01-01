@@ -3,13 +3,13 @@
  * Buyer's way (src/apps/buyer/shell/nav.ts). Two tab roots, Today and Shelf; the
  * red centre opens the next job (shell/next-job.ts). Ids are routes.ts's.
  *
- *   nav.tab('shelf')                 the stack becomes [its root]
+ *   nav.tab('shelf', { show })       the stack becomes [its root]
  *   nav.push('pack/order', { id })   a screen on top (a stage id opens its sheet over Today)
  *   nav.back()                       the one below (phone and browser Back do the same, NAV-02)
  *   nav.replace('pack', {})          swap the top (a stage sheet's rail, an end-of-flow screen)
  *   nav.home()                       "Back to Today", never a pushed today (routes §3)
  *   nav.to('shelf/item', { key })    Close: to the board's place, down the stack when it is there (else in the top's place)
- *   backTo                           the way-back strip's words, from the entry really below ("Back to Find")
+ *   backTo                           the way-back strip's words, from the entry really below ("Back to Shelf")
  *
  * A reload reopens the same screen (NAV-09; store.html:2035 saveView): the stack is kept in
  * sessionStorage under ow-store-view. An open sheet has its own history entry, so Back closes
@@ -62,7 +62,8 @@ export const isStage = computed(() => route(top.value.id)?.kind === 'stage');
 /** The screen drawn under a stage sheet: the nearest entry below that is not one. */
 export const under = computed<Entry>(() => [...stack.value].reverse().find((e) => route(e.id)?.kind !== 'stage') || stack.value[0]);
 export const barTab = computed<Tab | null>(() => {
-  const r = stack.value[0].id;
+  // The Shelf opened over another screen (one aisle, "what is running out") still lights its own tab.
+  const r = isTab(top.value.id) ? top.value.id : stack.value[0].id;
   return r === 'today' || r === 'shelf' ? r : null;
 });
 /** The bar shows on a tab root alone on the stack, unless the screen says otherwise. */
@@ -74,13 +75,11 @@ export const showTabBar = computed(() => {
 
 /** What a place is called on its way back: one list, the stack's entries named (F5). */
 const NAME: Record<string, (p: Params) => string> = {
-  today: () => 'Today', shelf: () => 'Shelf', 'shelf/find': () => 'Find', 'shelf/aisle': (p) => (p.aisle ? String(p.aisle) : 'No aisle yet'),
-  'shelf/item': () => 'the item', 'shelf/count': (p) => (p.key ? 'the count' : 'the aisle count'), 'shelf/report': () => 'the report',
-  'shelf/scan': () => 'the scanner', 'shelf/ask': () => 'the ask', 'pack/order': () => 'the order',
+  today: () => 'Today', shelf: () => 'Shelf', 'shelf/item': () => 'the item', 'shelf/count': () => 'the count', 'shelf/scan': () => 'the scanner', 'pack/order': () => 'the order',
   'out/door': () => 'the door', 'out/gate': () => 'the gate',
 };
 const nameOf = (e: Entry): string | null => (NAME[e.id] ? NAME[e.id](e.params) : RAIL.find((x) => x.id === e.id)?.word ?? null);
-/** "Back to Find": the entry below the top, by name ("Back" when it has none). */
+/** "Back to Shelf": the entry below the top, by name ("Back" when it has none). */
 export const backTo = computed(() => {
   const e = stack.value[stack.value.length - 2], n = e ? nameOf(e) : null;
   return n ? `Back to ${n}` : 'Back';
@@ -98,7 +97,7 @@ let pending = 0, pendingTimer = 0, sheetEntry = false, ours = 0;
 const known = (id: string) => { if (!route(id) && !screen(id)) throw new Error(`No screen "${id}"`); };
 
 export const nav = {
-  tab(t: Tab): void { setStack([entry(t)], false); },
+  tab(t: Tab, params: Params = {}): void { setStack([entry(t, params)], false); },
   push(id: string, params: Params = {}): void { known(id); setStack([...stack.value, entry(id, params)], true); },
   replace(id: string, params: Params = {}): void { known(id); setStack([...stack.value.slice(0, -1), entry(id, params)], false); },
   back(): void {
@@ -122,7 +121,7 @@ export const nav = {
       setStack(s.slice(0, i + 1), false);
       return;
     }
-    if (isTab(id)) nav.tab(id as Tab);
+    if (isTab(id)) nav.tab(id as Tab, params);
     else nav.replace(id, params);
   },
   /** A full-screen shell route (sign-in, checking, no reach): the stack is only it. */
