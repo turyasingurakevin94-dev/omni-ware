@@ -249,6 +249,6 @@ Fix these in the next round that touches each app.
 
 | Where | Says now | Should say |
 |---|---|---|
-| Sales: the order stamp | "NOT PAID" / "PART PAID" | "Not paid yet" (Store R6 · WORD-03); a part-paid word still to agree |
+| Sales: the order stamp | "NOT PAID" / "PART PAID" | "Not paid yet" (Store R6 · WORD-03); "Part paid" when some is still owed (decided 2 Jan 2027, LINEUP Sa-39) |
 | Database push `store.handover` (0157/0159) | "… handed you the yard" | "… passed you the yard" (needs a migration) |
 | Buyer (R1 · BUY-11, `whenShort`) vs Store (`whenAt`) | Buyer: "Yesterday 15:41", "Tue 10 Nov"; Store: "Thu 23:28" | one rule for a moment not today, in `core/time.ts`, every app (Kevin to pick) |

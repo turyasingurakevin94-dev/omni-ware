@@ -85,7 +85,8 @@ export function Find(p: { b: Books; c: Customer | null }): JSX.Element {
   const priceShelf = <>{isPriced(top.price) ? <span class="mono">{fig(top.price)}</span> : <span>{PRICE_COMING}</span>}{(top.onShelf || 0) > 0 && <span class="sl-shelf5"><b class="mono">{fig(top.onShelf as number)}</b> on shelf</span>}</>;
   return (
     <>
-      <div class="sl-read"><Icon name="spark" size={15} stroke={2} />Read as{a.qty != null && <span class="mono sl-read-n">{`×${a.qty}`}</span>}{a.words.map((w) => <span key={w} class="sl-read-w">{w}</span>)}</div>
+      {/* Only when a count was read out of the words, as at the counter: "claw" read as "claw" said nothing (LINEUP Sa-38). */}
+      {a.qty != null && <div class="sl-read"><Icon name="spark" size={15} stroke={2} />Read as<span class="mono sl-read-n">{`×${a.qty}`}</span>{a.words.map((w) => <span key={w} class="sl-read-w">{w}</span>)}</div>}
       {!opened ? (
         <div class="sl-top one">
           <ItemSquare aisle={top.aisle} size={44} />

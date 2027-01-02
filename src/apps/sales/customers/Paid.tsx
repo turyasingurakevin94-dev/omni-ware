@@ -77,7 +77,7 @@ function PaidView(props: { p: Paid }): JSX.Element {
       <div class="cu-paid-top">
         <span aria-hidden="true" class={refused ? 'cu-paid-tick refused' : p.discarded ? 'cu-paid-tick gone' : p.kept ? 'cu-paid-tick kept' : 'cu-paid-tick'}>
           <Icon name={refused ? 'warning' : p.kept ? 'clock' : p.discarded ? 'close' : 'check'} size={refused ? 32 : p.discarded ? 30 : 34} stroke={p.kept ? 2.4 : p.discarded ? 2.6 : 2.8} /></span>
-        <h1>{refused || p.discarded ? 'Not recorded' : p.kept ? 'Not sent yet' : 'Paid'}</h1>
+        <h1>{refused || p.discarded ? 'Not recorded' : p.kept ? 'Not sent yet' : p.after > 0 ? 'Part paid' : 'Paid'}</h1>
         <span class="cu-paid-who"><span aria-hidden="true" style={{ background: t.bg, color: t.fg }}>{p.initials}</span><span>{p.name}</span><span class="mono">{money(p.amount)}</span></span>
         <span class="cu-paid-how">{how}</span>
       </div>
@@ -103,7 +103,7 @@ function PaidView(props: { p: Paid }): JSX.Element {
           {refused ? null : p.discarded
             // Thrown away: what the books say now, nothing struck, nothing filled (CU47).
             ? <div class="cu-slip-o gone"><span>Still owes</span><span aria-hidden="true" /><b class="mono">{money(owesNow)}</b></div>
-            : <div class={p.kept ? 'cu-slip-o kept' : 'cu-slip-o'}><span>{p.kept ? 'Once it records' : 'Owes now'}</span><s class="mono">{money(p.before)}</s><b class="mono">{money(p.after)}</b></div>}
+            : <div class={p.kept || p.after > 0 ? 'cu-slip-o kept' : 'cu-slip-o'}><span>{p.kept ? 'Once it records' : 'Owes now'}</span><s class="mono">{money(p.before)}</s><b class="mono">{money(p.after)}</b></div>}
         </div>
         <div class="cu-slip-edge bottom" />
       </div>
