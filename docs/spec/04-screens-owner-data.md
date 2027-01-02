@@ -93,7 +93,8 @@ An order is never refused or slowed for this: it carries its own names, so one t
 A step-in holds what it changes before it judges "changed since", and compares the figure that stands with the act's own: a change nobody logged reads "Somebody has changed it since".
 
 **Signing in:** `invite-worker` (edge function) answers `{link}`, a one-time link, when the owner (not an admin) asks (`link: true`); the phone opens WhatsApp with it.
-- It opens `staff-link.html` on the site: one button, `Sign in`. A preview, WhatsApp's or any other, spends nothing. The token is behind the `#`, so it is in no server's log; the tap gives it to the auth server by POST, then the page goes on to that role's app.
+- On an Android phone the page's button is `Open the <role> app` (2 Jan 2027, LINEUP SL-2): it opens that app signed in (`src/native/link.ts`), or downloads it when the phone has none; then the person taps the link again. Alerts come only in the app. `Sign in here instead` is the way below.
+- Anywhere else it opens `staff-link.html` on the site: one button, `Sign in`. A preview, WhatsApp's or any other, spends nothing. The token is behind the `#`, so it is in no server's log; the tap gives it to the auth server by POST, then the page goes on to that role's app.
 - One use, and it expires. A used or old one says `This link was used, or is too old. Ask for a new one.`
 - Only for a login the shop's link made (its address is one of ours). Someone invited by email gets none, whether they came in or not: `They sign in with their own address and password` (409).
 - None for a login that is also in another shop, on its team or its staff list, nor for an owner's or admin's, in any shop: `No link is made for this login` (403).

@@ -6,6 +6,7 @@
 import '../../ui/doubletap.ts';
 import '../../ui/autofocus.ts';
 import { render } from 'preact';
+import { startLink } from '../../native/link.ts';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { AUTH_KEY } from '../../core/env.ts';
 import '../../ui/tokens.css';
@@ -28,6 +29,8 @@ if (parts) {
   render(<App />, document.getElementById('app') as HTMLElement);
   // An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
   mountFirstPassword(AUTH_KEY, 'Sales');
+  // The hire link, opened in the phone app: signed in (src/native/link.ts).
+  startLink(AUTH_KEY);
   // Inside the phone app: Back, the bars and the live update (shell/native.ts). Nothing in a browser.
   startNative();
   // The keyboard up for a field above a dock: the dock sits at the end of the page (src/ui/keyboard.ts).
