@@ -25,7 +25,8 @@ import './handin.css';
 const shelf = (o: { id: number }): boolean => o.id === 0;
 
 export function Done(p: { params: Params }): JSX.Element {
-  const kept = !!p.params.kept;
+  // Kept until it goes: then this page is Handed in by itself (it said "Sends when online" long after Jeff had the trip, LINEUP Bu-35).
+  const kept = !!p.params.kept && keptW.value.some((k) => k.kind === 'handIn');
   // Handed in: this trip, or (once a plan of what is left is up) today's round before it, with its check-in.
   const b = books.value ? tripBooks(books.value, keptW.value) : null, t = b ? (kept ? b.trip : handedInTrip(b) || b.trip) : null;
   if (!b || !t) return <main class="ow-b-trip" aria-busy="true" />;

@@ -88,6 +88,8 @@ const why = async (p) => { try { await p; return 'ok'; } catch (e) { return e.me
   await app.askCash();
   const h = await j("select id from buyer_handoffs where kind = 'trip_cash' and status = 'open'"), amt = await j("select (payload ->> 'amount')::numeric from buyer_handoffs where kind = 'trip_cash' and status = 'open'");
   same(await why(app.setOff()), 'Waiting for Accounts to hand over the cash', 'no cash, no round');
+  await app.askCash();
+  same(await j("select json_agg(json_build_array(id, status)) from buyer_handoffs where kind = 'trip_cash'"), [[h, 'open']], 'the same ask sent again (its answer was lost) is the one Accounts has: not taken back, not asked twice');
   await db.ask(`update buyer_handoffs set status = 'done' where id = '${h}'`, ESTHER);
   at('11:45');
   await app.setOff(); await app.setOff(); await phone2.books(); await phone2.setOff();
