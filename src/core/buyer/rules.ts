@@ -123,8 +123,7 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
   return {
     // To ask counts the suppliers one Ask goes to (Kevin, 11 Nov: suppliers), the very rows Today lists (BUY-2).
     // Every tile counts suppliers (BUY-03): On the trip too, the suppliers with a line on the road.
-    // An item no supplier is chosen for is one more Ask, as Today lists it (LINEUP Bu-33: "To ask 0" over an Ask button).
-    toask: askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier').length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
+    toask: askGroups(b, now).length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
     suppliers: inPlay.size, foundSuppliers: sup('found', 'ontrip', 'in', 'short'), // on the road, or back, is still found
   };
 }
