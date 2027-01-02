@@ -5086,7 +5086,11 @@ const OW_ENV = (function () {
 })();
 const SUPABASE_URL = OW_ENV.url;
 const SUPABASE_ANON_KEY = OW_ENV.anon;
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* LOGIN-GUARD:BEGIN built from src/core/supabase/login-guard.ts by tools/build-guard.js */
+"use strict";var OwGuard=(()=>{var s=Object.defineProperty;var f=Object.getOwnPropertyDescriptor;var a=Object.getOwnPropertyNames;var g=Object.prototype.hasOwnProperty;var h=(r,n)=>{for(var o in n)s(r,o,{get:n[o],enumerable:!0})},c=(r,n,o,e)=>{if(n&&typeof n=="object"||typeof n=="function")for(let t of a(n))!g.call(r,t)&&t!==o&&s(r,t,{get:()=>n[t],enumerable:!(e=f(n,t))||e.enumerable});return r};var d=r=>c(s({},"__esModule",{value:!0}),r);var v={};h(v,{onlySignedIn:()=>y,signingOut:()=>w,watchLogin:()=>S});var l=null,i=!1;function w(){return i=!0,()=>{i=!1,l=null}}function y(r,n=()=>l,o=(e,t)=>fetch(e,t)){return(e,t)=>{let u=typeof e=="string"?e:"url"in e?e.url:String(e);return n()&&/\/(rest|storage|functions)\/v1\//.test(u)&&new Headers(t&&t.headers).get("Authorization")==="Bearer "+r?Promise.reject(new TypeError("Failed to fetch: no login")):o(e,t)}}function S(r,n){!r.auth||!r.auth.onAuthStateChange||r.auth.onAuthStateChange((o,e)=>{let t=e&&e.user?String(e.user.id):null,u=l;if(o==="SIGNED_OUT"){u&&!i?n():l=null,i=!1;return}t&&(l=t,u&&u!==t&&n())})}return d(v);})();
+/* LOGIN-GUARD:END */
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: OwGuard.onlySignedIn(SUPABASE_ANON_KEY) } });
+OwGuard.watchLogin(sb, () => location.reload());
 let currentUser = null, currentShopId = null, myAgent = null;
 let agentClients = [], myOrders = [], catalog = [], myInquiries = [];
 let cart = [], chosenClient = null;

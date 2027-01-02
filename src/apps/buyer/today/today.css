@@ -32,6 +32,10 @@ button.ow-b-today-row-open { border: 0; padding: 0; margin: 0; background: none;
 .ow-b-today-pill:active { background: #0C1326; transform: scale(.95); }
 .ow-b-today-pill.busy { background: var(--navy-2); }
 .ow-b-today-spin { width: 14px; height: 14px; }
+/* The word keeps its room under the ring, so the row does not jump (LINEUP Bu-36). */
+.ow-b-today-pill.busy { position: relative; }
+.ow-b-today-ghost { visibility: hidden; display: inline-flex; align-items: center; gap: 5px; }
+.ow-b-today-pill.busy > .ow-b-today-spin { position: absolute; }
 .ow-b-today-dot { width: 12px; height: 12px; flex: none; border-radius: 999px; display: inline-block; }
 .ow-b-today-from { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px 0 5px; border-radius: 999px; background: var(--tile); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .ow-b-today-from .mono { font-size: 11px; font-weight: 600; }
