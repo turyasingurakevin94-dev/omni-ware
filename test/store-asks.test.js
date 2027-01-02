@@ -51,7 +51,7 @@ t.check(/\| 0157 \| /.test(read('docs/decision-rights.md')), 'docs/decision-righ
 /* ---------------- 3. the store app ---------------- */
 // Round 5 (0164): the asks come in the snapshot, like everything the yard reads.
 t.check(/sb\.rpc\('store_snapshot', /.test(store) && /asks: \(\(d\.asks \|\| \[\]\) as Row\[\]\)\.map\(askOf\)/.test(store), 'the store app reads the asks (in the snapshot since 0164)');
-t.check(/sb\.rpc\('answer_store_ask', \{ p_id: id, p_status: 'accepted'/.test(store) && !/from\('store_asks'\)\.update/.test(store), '"I\'ve got it" answers through answer_store_ask, never a direct update');
+t.check(!/gotYard|I.ve got it\W*,/.test(store) && !/from\('store_asks'\)\.update/.test(store), 'the yard is theirs from the slide: no second tap is written (0240), and no ask is ever updated directly');
 t.check(/\.\.\.\(c && c\.why \? \{ why: c\.why \} : \{\}\)/.test(store), 'the check-in sends the yard\'s reason with the count');
 
 /* ---------------- 4. on a real database ---------------- */
