@@ -3,7 +3,7 @@
  * tiles, the check list's marks, the Tell tile's sub. Read from the order's state only, so each
  * stage of #0552's life comes out as its board draws it.
  */
-import { extraRows, creditBack, goodsTotal, lineTotal, orderOwes, orderTotal } from '../../../core/money.ts';
+import { extraRows, creditBack, goodsTotal, lineTotal, orderOwes, orderTotal, overSay } from '../../../core/money.ts';
 import { creditWaits, depositCovers, leavesUnpaid, onCredit } from '../../../core/owing.ts';
 import { counted, firstWord, orderNo, plural, STAGES, unitA } from '../../../core/names.ts';
 import { clock, dayLabel, dayOf, daysApart, weekday, when } from '../../../core/time.ts';
@@ -133,7 +133,7 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   else if (billOwes) { const age = o.invoicedAt ? daysApart(dayOf(o.invoicedAt), dayOf(now)) : 0; right = { k: 'Owes', v: orderOwes(o), tone: 'warn', note: counted(age, 'day') }; }
   else if (paid >= total && total > 0) {
     const ms = [...new Set(o.payments.map((x) => ({ cash: 'cash', momo: 'mobile', bank: 'bank' })[x.method]))];
-    right = { k: 'Paid', v: paid, tone: 'good', note: ms.join(' + ') };
+    right = { k: 'Paid', v: paid, tone: 'good', note: (!credited && overSay(paid, total, !!o.customerId)) || ms.join(' + ') };
   } else if (creditWaits(b, o, dayOf(now))) right = { k: 'On credit?', v: orderOwes(o), tone: 'warn', note: `${rn} decides` };
   else if (onCredit(b, o)) right = { k: 'On credit', v: orderOwes(o), note: 'pays later' };
   else if (depositCovers(b, o)) right = { k: 'Deposit', v: orderOwes(o), tone: 'good', note: 'covers it' };

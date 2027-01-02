@@ -10,7 +10,7 @@
  */
 import { lineShopPrice } from './price.ts';
 import type { Ask, ManagerBooks, MOrder, Ms, Person, Stage, TeamRole, UGX } from './types.ts';
-import { BILL_AFTER_MS, limitsOf, onTheMove, stageMins, stuck, toBillThemselves, twins } from './watch.ts';
+import { BILL_AFTER_MS, limitsOf, onTheMove, stageMins, stuck, takenTwice, toBillThemselves } from './watch.ts';
 import { ANSWER, STAGES } from './words.ts';
 
 type B = Pick<ManagerBooks, 'orders' | 'shop' | 'team' | 'asks'>;
@@ -127,7 +127,7 @@ export function toBill(b: B, q: Ask[]): {
     .map((a) => ({ a, o: b.orders.find((o) => o.id === a.orderId) as MOrder }))
     .filter((x) => x.o && x.o.stage === 'completed')
     .map((x) => ({ ...x, amount: billAmount(x.o, b.shop.defaultMarkup) }));
-  const tw = twins(b);
+  const tw = takenTwice(b);
   const itself = toBillThemselves(b);
   const itselfSum = itself.reduce((s, o) => s + o.total, 0);
   const waitSum = cant.reduce((s, x) => s + x.amount, 0) + tw.reduce((s, t) => s + t.drop.total, 0);

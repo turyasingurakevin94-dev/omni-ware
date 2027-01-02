@@ -161,6 +161,10 @@ export function extraRows(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'cre
   return out;
 }
 
+/** Paid more than the order now comes to (packed short after they paid): a known customer's goes on their next bill as a
+ * deposit, by the books' own sum; a walk-in's is handed back. One wording for every app (LINEUP E-1-9). */
+export const overSay = (paid: UGX, total: UGX, known: boolean): string => (paid > total ? `${money(paid - total)} ${known ? 'is a deposit' : 'to give back'}` : '');
+
 /* ---------------- what is owed, paid over, change, deposit ---------------- */
 
 /** Still to pay on one order: total less what was paid, never below 0. spec 02 §2 balanceDue / orderDue (sales.html:4594-4597). */

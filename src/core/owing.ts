@@ -166,12 +166,15 @@ export function depositCovers(b: Pick<Books, 'orders' | 'customers'>, o: Order):
   const owed = orderOwes(o);
   if (!o.customerId || owed <= 0 || o.invoiced || o.voided || o.cancelled) return false;
   const c = b.customers.find((x) => x.id === o.customerId);
-  const dep = c ? Math.max(0, -c.owes) : 0;
-  if (dep < owed) return false;
-  const others = b.orders
-    .filter((x) => x.id !== o.id && x.customerId === o.customerId && (x.stage === 'road' || x.stage === 'delivered') && !x.invoiced && !x.voided && !x.cancelled)
+  return !!c && depositLeft(b, c, o.id) >= owed;
+}
+
+/** A customer's deposit, less what their goods already out of the yard and not yet billed will take from it. `except`: the order being weighed. */
+export function depositLeft(b: Pick<Books, 'orders'>, c: Customer, except?: number): UGX {
+  const used = b.orders
+    .filter((x) => x.id !== except && x.customerId === c.id && (x.stage === 'road' || x.stage === 'delivered') && !x.invoiced && !x.voided && !x.cancelled)
     .reduce((t, x) => t + orderOwes(x), 0);
-  return dep - others >= owed;
+  return Math.max(0, Math.max(0, -c.owes) - used);
 }
 
 /**
