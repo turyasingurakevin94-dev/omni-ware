@@ -1,6 +1,6 @@
 /*
  * Replies (board docs/canvas/buyer/Replies.dc.html, phone 1 and phone 4):
- * the navy head with "3 of 5 Found" and its bar, then "Waiting on a reply",
+ * the navy head with "3 of 5 Found" and the counts, then "Waiting on a reply",
  * one row per supplier asked (rules.replyRows), the answered ones folded
  * into one line (rules.answeredRows), and what Sales sees. Opened from
  * Today's Asked tile.
@@ -14,7 +14,6 @@ import { useEffect, useState } from 'preact/hooks';
 import { answeredRows, replyRows, tiles, type SupplierGroup } from '../../../core/buyer/rules.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { orderNo } from '../../../core/names.ts';
-import { SplitBar } from '../../../ui/Bar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
@@ -44,7 +43,7 @@ function keptFor(list: Kept[], sid: string): Kept | null {
 const reason = (e: unknown): string => (e instanceof Error && e.message ? e.message : 'Not saved');
 
 function Head(p: { b: BuyerBooks; now: number }): JSX.Element {
-  const t = tiles(p.b, p.now), rest = Math.max(0, t.suppliers - t.found - t.asked - t.toask);
+  const t = tiles(p.b, p.now);
   return (
     <header class="ow-b-replies-head">
       <div class="ow-b-replies-hrow">
@@ -54,9 +53,7 @@ function Head(p: { b: BuyerBooks; now: number }): JSX.Element {
       </div>
       <div class="ow-b-replies-big"><span class="mono">{t.foundSuppliers}<span>{` of ${t.suppliers}`}</span></span><span>Found</span></div>
       <div class="ow-b-replies-hbar">
-        <SplitBar h={6} label={`${t.found} Found, ${t.asked} Asked, ${t.toask} To ask`}
-          parts={[{ value: t.found, color: '#6FDCB0' }, { value: t.asked, color: 'rgba(255,255,255,.55)' }, { value: t.toask + rest, color: 'rgba(255,255,255,.12)' }]} />
-        <span aria-hidden="true" class="ow-b-replies-legend mono">
+        <span class="ow-b-replies-legend mono">
           <span><b class="mint">{t.found}</b> Found</span><span><b>{t.asked}</b> Asked</span>
           {t.toask > 0 && <span><b>{t.toask}</b> To ask</span>}
         </span>

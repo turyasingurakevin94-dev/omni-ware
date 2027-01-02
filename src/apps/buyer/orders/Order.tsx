@@ -28,7 +28,7 @@ const BACK: Record<string, string> = { today: 'Today', orders: 'Checking', repli
 const backTo = (): string => { const s = stack.value, under = s.length > 1 ? s[s.length - 2].id.split('/')[0] : 'orders'; return `Back to ${BACK[under] || 'Checking'}`; };
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { openNotFound } from './NotFound.tsx';
-import { FromChip, Initials, Pause, Sees, SeesCard, StateWord, Strip } from './parts.tsx';
+import { FromChip, Initials, Pause, Sees, SeesCard, StateWord, Tally } from './parts.tsx';
 import { answerOf, byRole, hm, HOLD_INK, holdOf, INK, lineSees, orderView, PILL, priceComing, type CancelAnswer, type LineView } from './rules.ts';
 
 const TILE: Partial<Record<LineState, IconName>> = {
@@ -136,7 +136,7 @@ export function OrderScreen({ params }: { params: Params }): JSX.Element {
         </span>
         <span class="cost"><span class="cap">Cost</span><span class="mono">{fig(v.cost)}</span></span>
       </div>
-      <Strip navy gap={4} states={v.live.map((x) => (stopped ? 'removed' : x.state))} />
+      {!stopped && <Tally navy states={v.live.map((x) => x.state)} />}
     </TitleHead>
   );
   return (

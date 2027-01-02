@@ -12,7 +12,6 @@ import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { counted, orderNo } from '../../../core/names.ts';
 import { hm } from '../orders/rules.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
-import { SplitBar } from '../../../ui/Bar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { fig } from '../../../ui/Money.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -114,7 +113,6 @@ export function DoneCard(p: { b: BuyerBooks; d: Done; now: number }): JSX.Elemen
         </span>
       </div>
       <div class="ow-b-replies-dbar">
-        <SplitBar parts={live.map(() => ({ value: 1, color: '#0F6B43' }))} h={6} label={`${live.length} of ${counted(live.length, 'line')} Found`} />
         <span class="mono"><span>{`${live.length} of ${counted(live.length, 'line')} Found`}</span><b><span>UGX</span> {fig(cost)}</b></span>
       </div>
       <div class="ow-b-replies-tiles">

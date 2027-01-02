@@ -26,8 +26,6 @@ function wordsOf(i: SaidItem): Word[] {
   return out.length ? out : [{ tone: 'good', text: 'Yes' }];
 }
 
-const DOT: Record<Word['tone'], string> = { warn: '#95530C', bad: '#8E2A22', good: '#0F6B43' };
-const worst = (c: SaidCard): Word['tone'] => { const t = c.items.flatMap(wordsOf).map((w) => w.tone); return t.includes('bad') ? 'bad' : t.includes('warn') ? 'warn' : 'good'; };
 
 export function Answered(p: { b: BuyerBooks }): JSX.Element | null {
   const [open, setOpen] = useState(false);
@@ -37,7 +35,6 @@ export function Answered(p: { b: BuyerBooks }): JSX.Element | null {
     return (
       <button type="button" class="ow-b-replies-answered" aria-expanded="false" aria-label={`Answered, ${cards.length}`} onClick={() => setOpen(true)}>
         <span class="t">Answered</span>
-        <span class="ow-b-replies-dots" aria-hidden="true">{cards.map((c) => <span key={c.supplier.id} style={{ background: DOT[worst(c)] }} />)}</span>
         <span class="mono">{cards.length}</span>
         <Icon name="chevron-right" size={18} stroke={2} />
       </button>
