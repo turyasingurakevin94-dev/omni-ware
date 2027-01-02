@@ -792,4 +792,8 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
   - **Co-2, "Owed to you by customers −869"** where Debtors and the phones say 49,131: one customer's deposit was taken off another's debt. The tile reads the Debtors rule.
   - **Co-3, the board did not know a pickup:** "No driver yet, pick one" and "No place yet" for orders waiting at the gate, and a delivery run made of them. It reads where the order goes from the order, as the phones do. A draft with an item nobody supplies said "All confirmed, moving"; it says "2 items need a supplier".
   - **Co-4, "0 of 2 checks agree"** over healthy books: neither had been made. It says "Not checked yet", and names a check only when one fails.
+  - **Co-5, removed: the console opened on "1 payment overdue · Pay now"** (rent, and the same for loans). Paying is Accounts' job and is in its own list; the popup also wrote the money from the page, beside the database function. Both popups are gone, about 260 lines.
+  - **Checked live 07:33:** Telagon in one click; owed 49,131; #0728 and #0730 "At the gate · Ready to collect"; #0726 "2 items need a supplier".
+  - **The Owner test that failed only on a busy machine** (three full runs): the test typed over a selected figure, which these fields do not allow (the caret stays at the end), so 20 over 900 read 90020. The app is right; the test rubs out first, as a person does. 18 of 18 under load, was about half.
+  - **Open:** Payroll & rent and Assets & loans in the console can still pay from the page, beside Accounts. To be made look-only.
   - **For Kevin:** in the balance sheet, today's "owed by customers" takes deposits off; an earlier day's does not. Two rules for one line, so neither was picked.

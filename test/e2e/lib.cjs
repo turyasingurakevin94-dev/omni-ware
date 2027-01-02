@@ -197,6 +197,10 @@ function toolkit(p, rec) {
         : p.locator(`[aria-label="${into.replace(/"/g, '\\"')}"]`).or(p.getByLabel(into)).or(p.getByPlaceholder(into)).first();
       await el.waitFor({ state: 'visible', timeout: 6000 });
       await el.tap();
+      // A figure's caret stays at its end (TypeOver): fill() selects first, and on a busy machine that selection is gone
+      // before the text lands, so "20" over 900 read 90020. What stands there is rubbed out first, as a person does.
+      if (await el.evaluate((x) => x.classList.contains('ow-typeover')))
+        for (let n = (await el.inputValue()).length; n > 0; n--) await el.press('Backspace');
       await el.fill(String(text));
       await p.waitForTimeout(settle);
       await kit.look('after typing ' + JSON.stringify(text));

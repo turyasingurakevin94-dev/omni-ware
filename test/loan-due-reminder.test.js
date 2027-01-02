@@ -230,65 +230,15 @@ const paidOn = (date, amount) => ({ date, amount: amount == null ? PAY : amount 
   eq(scope.loansNeedingPayment(TODAY).length, 0, 'a shop with no loans is asked for nothing');
 }
 
-/* ---------- 7. the reminder can act, and cannot be silenced ---------- */
+/* ---------- 7. nothing pops up; the register ranks what is behind first ---------- */
 {
-  const pay = (/async function payLoanFromReminder[\s\S]*?\n\}/.exec(src) || [''])[0];
-  t.check(/addCashPayment\(account, amount, 'Loan Repayment'/.test(pay),
-    'accepting the reminder writes the cash book entry itself, rather than sending the user off to find the screen that can');
-  t.check(/loan\.repayments\.push\(\{ date, amount, note:'', cashTxnId \}\)/.test(pay),
-    'and records it against the loan, carrying the id so deleting the loan can take the entry with it');
-  t.check(/promptCashAccount\(/.test(pay),
-    'asking which account it came from, because the cash book tracks three');
-  t.check(/prompt\(/.test(pay),
-    'the amount is offered rather than imposed — a part payment must be recordable');
+  /* The popup is gone (LINEUP Co-5): what is due is the treasurer's, in the Accounts app's own list, and the database
+     function books it. A console that opened on "Pay now" was a second writer of the same money. */
+  t.check(!/loanDueModal|payLoanFromReminder|maybeRemindLoanDue/.test(src), 'no repayment pops up over the console');
 
-  /* "Remind me tomorrow" stores a DATE, not a flag -- a boolean would
-     make the first snooze permanent, which is how a reminder quietly
-     stops existing.
-
-     RUN, not read. The first version of this check asserted the
-     comparison OPERATOR in the source and passed while the behaviour was
-     wrong: snoozing wrote today and compared today > today, so the
-     popup reopened the instant anything called it again. Driving the
-     function is the only version of this check that could have failed. */
-  const store = {};
-  const snoozeScope = compileScope([
-    extractDeclaration(src, 'LOAN_DUE_SNOOZE_KEY', 'index.html'),
-    extractFunction(src, 'loanDueSnoozed', 'index.html'),
-    extractFunction(src, 'snoozeLoanDue', 'index.html'),
-  ], {
-    lsGet: (k) => (k in store ? store[k] : null),
-    lsSet: (k, v) => { store[k] = v; },
-    todayISO: () => TODAY,
-    closeModal: () => {},
-  }, ['loanDueSnoozed', 'snoozeLoanDue']);
-
-  eq(snoozeScope.loanDueSnoozed(TODAY), false, 'nothing is snoozed to begin with');
-  snoozeScope.snoozeLoanDue();
-  eq(snoozeScope.loanDueSnoozed(TODAY), true,
-    'snoozing quiets the rest of TODAY — otherwise "remind me tomorrow" does not even manage today');
-  eq(snoozeScope.loanDueSnoozed('2026-08-05'), false,
-    'and tomorrow it is back, which is the whole difference from a flag');
-  eq(snoozeScope.loanDueSnoozed('2027-01-01'), false, 'and stays back');
-
-  /* Snoozing hides the interruption, not the fact. Somebody who closed
-     the reminder this morning and has the money this afternoon needs a
-     way back in that does not involve waiting for tomorrow.
-
-     That used to be a banner on the Loans screen -- id="ln_due_banner",
-     which is what this checked for. The banner is gone because the thing
-     it was a shortcut TO is now the first thing on the screen: Assets &
-     loans ranks its register behind-first, so a loan in arrears is row
-     one by rule, and opening it is the repayment form. A banner above
-     that would be a second door onto the row directly beneath it.
-
-     So the assertion moves to the guarantee rather than the widget: the
-     ranking puts what is behind first, and the row it puts there can
-     take the payment. Either half failing would leave a dismissed
-     reminder with nowhere to go, which is the fault this guards. */
   const rank = extractFunction(src, 'alRows', 'index.html');
   t.check(/const tier = \(r\)=> r\.gone \? 3 : \(r\.behind > 1 \? 0 :/.test(rank),
-    'and the register ranks anything behind first, so a dismissed reminder is still row one');
+    'and the register ranks anything behind first, so what is late is row one');
   t.check(/id="ln_pay_add"/.test(src) && /getElementById\('ln_pay_add'\)/.test(src),
     'and that row is where the repayment is recorded, so there is somewhere to go');
 }

@@ -48,7 +48,6 @@ const NAMES = ['periodOf', 'currentPeriod', 'periodShift', 'periodEndDate', 'sta
   'staffWithoutPayRate', 'rentAgreementsFor', 'findDue', 'generateDuesForPeriod', 'setDueDays',
   'dueBalance', 'dueIsSettled', 'dueIsOverdue', 'dueName', 'payrollPosition', 'duesOutstanding',
   'duesOverdue', 'duesNeedingPayment', 'payDue', 'reverseDuePayment',
-  'duesSnoozed', 'snoozeDues',
   // Days missed.
   'dueAbsences', 'dueBasis', 'dueDayRate', 'dueUnpaidAbsenceDays', 'dueDeduction',
   'dueCostOf', 'recostDue', 'addDueAbsence', 'removeDueAbsence', 'setDueAbsencePaid',
@@ -63,7 +62,6 @@ const NAMES = ['periodOf', 'currentPeriod', 'periodShift', 'periodEndDate', 'sta
 
 const scope = compileScope([
   extractDeclaration(src, 'DUE_KINDS', 'index.html'),
-  extractDeclaration(src, 'DUES_SNOOZE_KEY', 'index.html'),
   extractDeclaration(src, 'WAGE_DAYS_PER_MONTH', 'index.html'),
   extractDeclaration(src, 'ABSENCE_REASONS', 'index.html'),
   extractDeclaration(src, 'attDate', 'index.html'),
@@ -389,77 +387,16 @@ const wageFor = (name) => data.dues.find((d) => d.kind === 'wage' && scope.dueNa
     'and the account it was paid from is carried through, not assumed to be cash');
 }
 
-/* ---------- 11. snoozing -------------------------------------------- *
- * "Remind me tomorrow" has to mean the REST OF TODAY is quiet, and has
- * to mean tomorrow rather than never. The loan reminder shipped with >
- * here, wrote today, compared today > today, and came straight back.
+/* ---------- 11. nothing pops up over the console (LINEUP Co-5) ------ *
+ * Rent and wages due are in the Accounts app's own list; the treasurer pays them there, once, through the database.
  */
 {
-  delete store.owDuesSnoozedThrough;
-  t.check(!scope.duesSnoozed('2026-08-04'), 'nothing is snoozed to begin with');
-
-  scope.snoozeDues();
-  eq(store.owDuesSnoozedThrough, '2026-08-04', 'snoozing records today as the last day suppressed');
-  t.check(scope.duesSnoozed('2026-08-04'),
-    'so the rest of today is quiet — the comparison is >= and not >');
-  t.check(!scope.duesSnoozed('2026-08-05'),
-    'and tomorrow it is back, so a snooze can never become "never remind me again"');
-
-  // Its own key, so quietening the rent does not also quieten the loans.
-  t.check(/const DUES_SNOOZE_KEY = 'owDuesSnoozedThrough'/.test(code)
-    && /const LOAN_DUE_SNOOZE_KEY = 'owLoanDueSnoozedThrough'/.test(code),
-    'and it snoozes on its own key, separate from the loan reminder');
+  t.check(!/duesDueModal|payDueFromReminder|maybeRemindDuesDue/.test(code), 'no rent or wage pops up over the console');
+  t.check(/function runStartupReminders\(\)\{ maybeShowMorningBrief\(\); \}/.test(code) && /runStartupReminders\(\);/.test(code), 'boot shows the morning brief and asks for nothing');
 }
 
-/* ---------- 12. two reminders on one morning ------------------------ *
- * A loan instalment and last month's rent can both be true. Stacking two
- * modals hides one behind the other; showing only the first would make
- * the second wait a day.
- */
+/* ---------- 13. paying on the payroll screen ---------------------------- */
 {
-  /* The morning brief runs ahead of them, but it NAVIGATES (to the
-     dashboard) rather than opening a modal — so it takes no slot in
-     this queue and the two reminders still relay exactly as before. */
-  t.check(/maybeShowMorningBrief\(\);\s*\n\s*if\(maybeRemindLoanDue\(\)\) return;\s*\n\s*maybeRemindDuesDue\(\);/.test(code),
-    'they queue rather than stack — only one modal is opened at a time');
-  /* Anchored on the line inside the loan reminder, not on the function
-     wrapper: `maybeRemindLoanDue(){ [\s\S]*? return true; }` matched with
-     the loan one returning false, because the lazy span ran on into
-     maybeRemindDuesDue, which ends the same way. */
-  t.check(/openModal\('loanDueModal'\);\s*\n\s*return true;/.test(code),
-    'which works because the first one reports whether it took the screen');
-
-  /* And dismissing the one in front brings the next up, so rent that is
-     already late does not wait until tomorrow. BOTH ways out of the loan
-     modal have to do it, or snoozing the loan buries the rent. */
-  t.check(/loanDueClose'\)\.addEventListener\('click', \(\)=>\{ closeModal\('loanDueModal'\); maybeRemindDuesDue\(\); \}\);/.test(code),
-    'closing the loan reminder brings the next one up');
-  t.check(/loanDueSnooze'\)\.addEventListener\('click', \(\)=>\{ snoozeLoanDue\(\); maybeRemindDuesDue\(\); \}\);/.test(code),
-    'and so does snoozing it, or snoozing loans would bury the rent behind them');
-
-  t.check(/runStartupReminders\(\);/.test(code),
-    'and boot calls the queue rather than one reminder directly');
-
-  // Never over an empty list, and never when snoozed.
-  const fn = (/function maybeRemindDuesDue[\s\S]*?\n\}/.exec(code) || [''])[0];
-  t.check(/if\(!\(data\.dues\|\|\[\]\)\.length\) return false;/.test(fn), 'it stays shut when there are no dues at all');
-  t.check(/if\(duesSnoozed\(\)\) return false;/.test(fn), 'and when it has been snoozed');
-  t.check(/if\(!duesNeedingPayment\(\)\.length\) return false;/.test(fn), 'and when nothing has fallen due');
-}
-
-/* ---------- 13. paying from the reminder ---------------------------- */
-{
-  const fn = (/async function payDueFromReminder[\s\S]*?\n\}/.exec(code) || [''])[0];
-  /* Offered, not imposed: a shop that can only manage part of somebody's
-     wages should be able to record what it actually paid. */
-  t.check(/prompt\(`How much are you paying/.test(fn), 'the amount is offered rather than imposed');
-  /* Asked, not assumed. Wages paid by mobile money and logged against the
-     cash drawer leave both accounts wrong by the same amount, and the day
-     fails to reconcile with nothing on screen to say why. */
-  t.check(/await promptCashAccount\(/.test(fn), 'and which account it came out of is asked, not assumed');
-  t.check(/const left = renderDuesDueModal\(\);/.test(fn) && /if\(!left\.length\) closeModal/.test(fn),
-    'the list is re-read after paying, so a part payment leaves the reminder up rather than closing on one that did not cover it');
-
   /* The payroll screen asks the same question rather than defaulting --
      but it no longer asks it in a dialog. openDuePayment was a prompt()
      for the amount followed by promptCashAccount() for the account: two
