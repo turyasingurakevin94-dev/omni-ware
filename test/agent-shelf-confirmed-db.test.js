@@ -19,8 +19,8 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
-t.check(!failed.length, 'every migration applied, 0234, 0235 and 0236 twice ' + failed.join('; '));
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+t.check(!failed.length, 'every migration applied, 0234 to 0238 twice ' + failed.join('; '));
 const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
 const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
 run(`set session_replication_role = replica;
@@ -84,4 +84,14 @@ const last = () => run("select body from push_outbox where kind = 'store.closed'
 close([]); t.check(/closed the yard · 24 out\.$/.test(last()), `the yard closed with nothing left: no empty list (${last()})`);
 close(['530', '531']); t.check(/24 out · 2 packed for tomorrow\.$/.test(last()), `two stay packed: counted (${last()})`);
 t.check(run("select count(*) from pg_proc where prosrc ~ 'gate · (your )?code'") === '0', 'no push names a code for a collection');
+// 0238: a loss, with 12 of 100 packed for an order at the gate: 88 stand on the shelf.
+run(`set session_replication_role = replica; insert into products(id, shop_id, name) values ('P9', '${S}', 'Nuts') on conflict do nothing; insert into stock(shop_id, key, qty) values ('${S}', 'P9', 100) on conflict (shop_id, key) do update set qty = 100; insert into stock_lots(shop_id, key, qty, cost) values ('${S}', 'P9', 100, 1000);
+  insert into saved_quotes(id, shop_id, client_name, date, status, payload) overriding system value values (990, '${S}', 'Walk-in', current_date, 'pending_delivery', '{"pickingStatus":"done","items":[{"productId":"P9","qty":12,"pickStatus":"done","pickedQty":12,"supplierId":"__stock__"}]}')`);
+const rep = run(`set session_replication_role = origin; insert into stock_reports(shop_id, key, product_id, name, qty, why, reported_by, reported_by_name) values ('${S}', 'P9', 'P9', 'Nuts', 1, 'damaged', '${U('a')}', 'Jeff B') returning id`);
+const lossPush = run("select title || ' | ' || body from push_outbox where kind = 'stock.report' order by id desc limit 1");
+t.check(lossPush === 'Jeff · Damaged · 1 Nuts | on the shelf 88 → 87 · Write it off?', `the Manager's push gives the shelf as the Store sees it (${lossPush})`);
+const wroteOff = as("a", `select write_off_stock('${S}', array['${rep}']::uuid[], '[{"key":"P9","productId":"P9","name":"Nuts","delta":-1}]'::jsonb, 'damaged')`);
+const log = run("select coalesce(string_agg(what, ' ; '), '') from decision_log where what like 'Wrote off%'");
+t.check(/^Wrote off 1 × Nuts/.test(log), `the log counts plainly (${log || wroteOff.slice(0, 240)})`);
+t.check(run("select trim_scale(qty)::text from stock where key = 'P9'") === '99', 'the books go 100 to 99: only the words changed');
 process.exit(t.done() ? 1 : 0);
