@@ -775,3 +775,6 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
   - **Bu-34:** the trip said "0 of 1 stop" three times and drew it once more as a bar. Once, in the dock. The bar on Accounts' cash ask is gone too.
   - **St-57:** a line counted in lost its name ("#0750 Lineup Two · 1 pc"). The thing keeps its name; whose it is goes under it.
   - **Sa-29:** with the signal gone and nothing waiting, "No signal · 0 not sent yet". It says "No signal".
+- **#0750 to its end, 2 Jan, 06:02 to 06:06:** packed 2 taps, paid 3 (and the receipt off, for the test), handed over 3. An item the shop did not sell at 05:14 was sold, bought, packed, paid and collected by 06:06, with five people and a supplier in it and no step failed. Books exact: 817,708 and 8,480 is 826,188. Found and fixed:
+  - **St-58, a job for nothing:** Jeff was asked to "Count · aisle P" a minute after he counted its only paint roller in. Goods onto an empty shelf were counted as they came in; the 21 days start there (one rule, read by Today and the Shelf).
+  - The bars on the receipt ("Owes now") and on To collect with one age only: gone.

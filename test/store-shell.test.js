@@ -76,6 +76,13 @@ t.check(specKinds.every((k) => PUSH_KINDS.includes(k)), `every push kind of rout
   t.check(ln.key === 'p1::2' && ln.unit === 'pc' && ln.pickStatus === 'done' && yo.carrier.kind === 'hired' && yo.letGoAsk.byName === 'Musa', 'rows: a line\'s stock key, unit lower case, its pick; the carrier and the ask');
   t.check(yb.trips[0].supplierName === 'Hima Cement' && yb.trips[0].lines[0].gotQty === 0 && yb.trips[0].lines[0].orderId === 552, 'rows: a supplier\'s delivery, a line answered 0');
   t.check(yb.items.length === 3 && yb.items[2].books === 52 && yb.items[2].packUnit === 'bundle' && yb.items[2].name === 'Iron sheet · G30', 'rows: products × variants with their units and stock');
+  {
+    // Onto an empty shelf: counted as it came in. A top-up on what stood there: not (LINEUP St-58).
+    const at = '2026-10-17T05:00:00Z', lg = (key, delta, after) => ({ id: key, key, type: 'restock', delta, qty_after: after, at });
+    const by = (log) => Object.fromEntries(booksOf({ ...snap, counted: {}, counts: [], log }, { userId: 'u1', shopId: 'sh', shopName: 'Mukasa', role: 'store', name: 'musa2', staffId: 's1' }, 0).items.map((i) => [i.key, i.countedAt]));
+    const c = by([lg('p1::2', 5, 5), lg('p1::1', 5, 12)]);
+    t.check(c['p1::2'] === Date.parse(at) && c['p1::1'] == null, 'rows: goods onto an empty shelf were counted as they came in; a top-up was not', JSON.stringify(c));
+  }
   t.check(yb.me.name === 'Musa Kiggundu' && yb.bays === 6, 'rows: a login handle is never the name (Musa Kiggundu, not musa2)');
   t.check(!/"(price|cost|amount|sellPrice|total)"/.test(JSON.stringify(yb)), 'rows: no money key comes out');
 

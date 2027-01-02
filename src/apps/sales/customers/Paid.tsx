@@ -43,7 +43,6 @@ function PaidView(props: { p: Paid }): JSX.Element {
   const how = p.method === 'cash'
     ? (p.deposit ? `Cash · ${name} said keep ${money(p.deposit)}` : 'Cash')
     : `${HOW[p.method]}${p.ref ? ` · ${p.method === 'momo' ? 'ID' : 'ref'} ${refShort(p.ref)}` : ''}`;
-  const pct = p.before ? Math.round(((p.before - p.after) / p.before) * 100) : 100;
   const stamp = `${dm(dayOf(p.at))} · ${clock(p.at)}`;
   // Refused or thrown away: what they owe now, from the books, never the figure from when Grace slid.
   const c = b && p.customerId ? b.customers.find((x) => x.id === p.customerId) || null : null;
@@ -104,7 +103,7 @@ function PaidView(props: { p: Paid }): JSX.Element {
           {refused ? null : p.discarded
             // Thrown away: what the books say now, nothing struck, nothing filled (CU47).
             ? <div class="cu-slip-o gone"><span>Still owes</span><span aria-hidden="true" /><b class="mono">{money(owesNow)}</b></div>
-            : <div class={p.kept ? 'cu-slip-o kept' : 'cu-slip-o'}><span>{p.kept ? 'Once it records' : 'Owes now'}</span><span aria-hidden="true"><span style={{ width: `${pct}%` }} /></span><s class="mono">{money(p.before)}</s><b class="mono">{money(p.after)}</b></div>}
+            : <div class={p.kept ? 'cu-slip-o kept' : 'cu-slip-o'}><span>{p.kept ? 'Once it records' : 'Owes now'}</span><s class="mono">{money(p.before)}</s><b class="mono">{money(p.after)}</b></div>}
         </div>
         <div class="cu-slip-edge bottom" />
       </div>
