@@ -16,5 +16,5 @@ t += 61000; tick(); assert.strictEqual(n, 1, 'on the screen: read when due');
 document.visibilityState = 'hidden'; t += 90000; tick(); on.visibilitychange.forEach((f) => f()); assert.strictEqual(n, 1, 'out of sight: never');
 document.visibilityState = 'visible'; on.visibilitychange.forEach((f) => f()); on.focus.forEach((f) => f()); assert.strictEqual(n, 2, 'back in the app: read at once, and once');
 stop(); Date.now = now; global.setInterval = si;
-['buyer', 'accounts', 'sourcing', 'sales'].forEach((a) => assert(/keepFresh\(refresh, \d+\)/.test(fs.readFileSync(path.join(__dirname, `../src/apps/${a}/shell/store.ts`), 'utf8')), `${a} uses the one rule`));
+['buyer', 'accounts', 'sourcing', 'sales'].forEach((a) => assert(/keepFresh\(refresh\)/.test(fs.readFileSync(path.join(__dirname, `../src/apps/${a}/shell/store.ts`), 'utf8')), `${a} uses the one rule`));
 console.log('keep-fresh: ok');

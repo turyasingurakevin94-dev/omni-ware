@@ -8,6 +8,9 @@
  */
 import { useEffect } from 'preact/hooks';
 
+/** Every app whose people hand work to each other reads this often: Accounts read every 90 seconds while the Buyer stood
+ *  waiting for cash (LINEUP X-13). The Owner's only watches. */
+export const EVERY = 45000;
 const SOON = 10000, TWICE = 3000;
 let pages = 0;
 
@@ -20,7 +23,7 @@ export function useWaits(on: boolean): void {
 export const due = (since: number, every: number, waits: boolean): boolean => since >= (waits ? Math.min(SOON, every) : every);
 
 /** Starts it; what it returns stops it. */
-export function keepFresh(read: () => unknown, every: number): () => void {
+export function keepFresh(read: () => unknown, every: number = EVERY): () => void {
   let last = Date.now();
   const seen = () => document.visibilityState === 'visible';
   const go = () => { last = Date.now(); void read(); };

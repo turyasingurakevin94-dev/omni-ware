@@ -218,7 +218,7 @@ export async function enter(s: Session): Promise<void> {
   void refresh().then(() => flush());
   timers.forEach((t) => clearInterval(t)); stopFresh();
   if (!isDemo) {
-    stopFresh = keepFresh(refresh, 45000);
+    stopFresh = keepFresh(refresh);
     timers = [
       window.setInterval(() => { now.value = source.now(); if (kept.value.some((k) => k.state === 'kept')) void flush(); }, 30000),
     ];

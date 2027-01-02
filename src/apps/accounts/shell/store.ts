@@ -147,7 +147,7 @@ async function ready(s: Session): Promise<void> {
   timers = true;
   const waiting = () => kept.value.some((k) => k.state === 'kept');
   setInterval(() => { now.value = src().now(); if (waiting()) void flush(); }, 30000);
-  keepFresh(refresh, 90000); // accounts.html:1462
+  keepFresh(refresh);
   window.addEventListener('online', () => { void flush(); void refresh(); });
   window.addEventListener('offline', () => { online.value = false; });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void holder.flush(); else if (waiting()) void flush(); });

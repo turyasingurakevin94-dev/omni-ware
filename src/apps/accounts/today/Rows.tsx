@@ -95,14 +95,13 @@ export function SendRow(p: { b: AccountsBooks; now: number }): JSX.Element | nul
   );
 }
 
-interface AskProps { lead: JSX.Element; title: string; sub: string; amount?: number; picture?: JSX.Element; told?: JSX.Element | null; act: JSX.Element; kept?: Kept | null; open?: () => void }
+interface AskProps { lead: JSX.Element; title: string; sub: string; amount?: number; told?: JSX.Element | null; act: JSX.Element; kept?: Kept | null; open?: () => void }
 function AskRow(p: AskProps): JSX.Element {
   const k = p.kept || null;
   const head = <>{p.lead}<span class="ow-a-today-t"><b>{p.title}</b><small class="mono">{p.sub}</small></span>{p.amount != null && <strong class="mono">{fig(p.amount)}</strong>}</>;
   return (
     <section class="ow-a-today-card ask">
       {p.open && !k ? <button type="button" class="ow-a-today-line" aria-label={`Open ${p.title}`} onClick={p.open}>{head}</button> : <div class="ow-a-today-line">{head}</div>}
-      {p.picture}
       <div class="ow-a-today-foot">
         {!k ? <>{p.told}<span class="sp" />{p.act}</>
           : k.state === 'refused' ? <><span class="ow-a-today-no">Not saved</span><span class="sp" /><Pill on={() => { void retry(k.id); }}>Try again</Pill></>
@@ -111,8 +110,6 @@ function AskRow(p: AskProps): JSX.Element {
     </section>
   );
 }
-
-const Split2 = (p: { a: number; b: number }): JSX.Element => <span aria-hidden="true" class="ow-a-today-bar">{p.a > 0 && <i style={{ flexGrow: p.a }} />}{p.b > 0 && <i class="on" style={{ flexGrow: p.b }} />}</span>;
 
 /** A supplier's "Not right" (docs/canvas/supplier-shop-side): Correct opens the bill; what can't be put right here is left, or they are called. */
 function SupplierRow(p: RowProps): JSX.Element | null {
@@ -141,7 +138,7 @@ export function NeedRow(p: RowProps): JSX.Element | null {
       const have = handOn(b, dayOf(now)).split.cash, enough = have >= n.amount, open = () => nav.push('today/give', { trip: n.id });
       return (
         <AskRow lead={<Face who={who} />} title={`${name} asks for cash`} sub={`Cash ${fig(have)}`} amount={n.amount} kept={kept} open={open}
-          picture={<Split2 a={Math.max(0, have - n.amount)} b={n.amount} />} told={<Told who={name} words="Gave" />}
+          told={<Told who={name} words="Gave" />}
           act={<Pill on={() => (enough ? tap(`Gave · ${fig(n.amount)}`, 'giveCash', [n.id, n.amount, 'cash']) : open())}>Give cash</Pill>} />
       );
     }
@@ -153,7 +150,7 @@ export function NeedRow(p: RowProps): JSX.Element | null {
       const unused = !t.stops.length;
       return (
         <AskRow lead={<Face who={who} />} title={x.over ? `${name} paid over` : unused ? `With ${name}` : `${name} is back`} sub={x.paid ? `${fig(t.given)} − ${fig(x.paid)}` : unused ? 'Trip not started' : 'Not used'} amount={x.over || x.back} kept={kept}
-          picture={<Split2 a={Math.min(x.paid, t.given)} b={x.over || x.back} />} told={<Told who={name} words={x.over ? `Paid back ${fig(x.over)}` : 'Counted'} />}
+          told={<Told who={name} words={x.over ? `Paid back ${fig(x.over)}` : 'Counted'} />}
           act={<Pill on={() => nav.push('today/trip', { trip: t.id })}>{unused ? 'Take back' : x.over ? 'Pay back' : 'Count'}</Pill>} />
       );
     }

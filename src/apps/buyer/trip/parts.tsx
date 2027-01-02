@@ -34,10 +34,10 @@ export function LightHead(p: { title: string; at: 1 | 2 | 3; text: string; me: M
   );
 }
 
-/** The navy hero (On the trip, Hand in): close, title and steps, a pill, then the big figure and its bar. */
+/** The navy hero (On the trip, Hand in): close, title and steps, a pill, then the big figure. What is paid and how many stops are the dock's: said once (LINEUP Bu-34). */
 export function NavyHero(p: {
   title: string; at: 1 | 2 | 3; text: string; onClose: () => void; pill?: ComponentChildren;
-  eyebrow: string; amount: number; pct: number; mint?: boolean; foot: string; closeOff?: boolean;
+  eyebrow: string; amount: number; foot?: string; closeOff?: boolean;
 }): JSX.Element {
   return (
     <header class="ow-b-trip-hero">
@@ -48,8 +48,7 @@ export function NavyHero(p: {
       </div>
       <span class="ow-b-trip-eye">{p.eyebrow}</span>
       <span class="mono ow-b-trip-big"><small>UGX </small>{fig(p.amount)}</span>
-      <span class="ow-b-trip-bar" aria-hidden="true"><i class={cx(p.mint && 'mint')} style={{ width: `${Math.max(0, Math.min(100, p.pct))}%` }} /></span>
-      <span class="mono ow-b-trip-foot">{p.foot}</span>
+      {p.foot && <span class="mono ow-b-trip-foot">{p.foot}</span>}
     </header>
   );
 }

@@ -769,3 +769,9 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
   - **Sa-28:** "Nothing called “paint roller 9"”", five empty dots and "Nobody else has asked for it" before anything was asked: gone.
   - **Counts drawn as bars** (Kevin, 31 Dec): "Today's prices" in Sourcing, the Buyer's hero, and the Manager's goal bar while there is no goal. The tiles in Sourcing said every number twice (5 and a red 5): a dot when all of them wait on you, a number when only some do.
 - **A signal really lost, 2 Jan, 05:14 and 05:24:** for some seconds each, in the middle of A3. Every open app said so in one line, nothing was lost, and each went back to Live by itself.
+- **#0750 carried on through buying, 2 Jan, 05:38 to 05:57 (A2's road, walk 2 of 3):** asked 1 tap, the supplier's yes 2, the trip and the cash ask 2, Warren 1, Got it all 1, Hand in 1, checked in 3. Books exact: 825,708 less 8,000 is 817,708. Found and fixed:
+  - **X-13, one rhythm:** Accounts looked at the books every 90 seconds while the Buyer stood waiting for cash, the Buyer and Sourcing every 60, the Store and the Manager every 45. All of them every 45 now, from one place (core/fresh.ts); only the Owner, who watches, keeps 90.
+  - **Ac-15:** under "Give cash" stood a bell and "Sam · Gave" before anything was given. It says what the button does: "Tells Sam".
+  - **Bu-34:** the trip said "0 of 1 stop" three times and drew it once more as a bar. Once, in the dock. The bar on Accounts' cash ask is gone too.
+  - **St-57:** a line counted in lost its name ("#0750 Lineup Two · 1 pc"). The thing keeps its name; whose it is goes under it.
+  - **Sa-29:** with the signal gone and nothing waiting, "No signal · 0 not sent yet". It says "No signal".

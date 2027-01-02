@@ -72,10 +72,10 @@ export function On(p: { b: BuyerBooks }): JSX.Element {
       {all
         ? <NavyHero title="On the trip" at={2} text={`Back · ${hm(now.value)}`} onClose={() => nav.back()}
             pill={b.me && <Avatar initials={b.me.initials} tint="me" onNavy size={40} />}
-            eyebrow={h.over ? `${en} owes you` : `Cash back to ${en}`} amount={h.over || h.back} pct={100} mint foot={`${done.length} of ${counted(stops.length, 'stop')} · ${fig(paid)} paid`} />
+            eyebrow={h.over ? `${en} owes you` : `Cash back to ${en}`} amount={h.over || h.back} />
         : <NavyHero title="On the trip" at={2} text={`Out · ${t.cash.givenAt ? whenShort(t.cash.givenAt, now.value) : '—'}`} onClose={() => nav.back()}
             pill={t.cash.givenAt ? <GavePill who={esther} at={whenShort(t.cash.givenAt, now.value)} /> : undefined}
-            eyebrow="Cash in hand" amount={inHand} pct={pct} foot={`${done.length} of ${counted(stops.length, 'stop')} · ${fig(paid)} paid`} />}
+            eyebrow="Cash in hand" amount={inHand} />}
       <RouteStrip nodes={nodes} donePct={pct} />
       <div class="ow-b-trip-body">
         {(!online.value || waiting.size > 0) && <Notice kind="offline">{waiting.size ? `Offline · saved · ${waiting.size} to send` : 'No signal · stops save on this phone'}</Notice>}

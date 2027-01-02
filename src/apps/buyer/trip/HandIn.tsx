@@ -47,7 +47,7 @@ export function HandIn(p: { b: BuyerBooks }): JSX.Element {
       <NavyHero title="Hand in" at={3} text={`Back · ${hm(now.value)}`} onClose={() => nav.back()} closeOff={sending}
         pill={b.me && <Avatar initials={b.me.initials} tint="me" onNavy size={40} />}
         eyebrow={h.over ? `${firstWord(esther?.name || 'Accounts')} owes you` : `Cash back to ${firstWord(esther?.name || 'Accounts')}`} amount={h.over || h.back}
-        pct={t.cash.amount ? Math.min(100, (h.paid / t.cash.amount) * 100) : 0} foot={`${fig(h.paid)} paid of ${fig(t.cash.amount)}`} />
+        foot={`${fig(h.paid)} paid of ${fig(t.cash.amount)}`} />
       <div class="ow-b-trip-body">
         {!online.value && <Notice kind="offline">No signal · it saves on this phone</Notice>}
         {sending ? (

@@ -64,7 +64,8 @@ export function GroupRow(p: { title: string; lines: CheckLine[]; words: string; 
       {ls.length > 1
         ? <span aria-hidden="true" class="in-stack"><span><ItemArt name={ls[0].name} size={36} radius={11} /></span><span><ItemArt name={ls[1].name} size={36} radius={11} /></span></span>
         : <ItemArt name={ls[0] ? ls[0].name : ''} size={40} />}
-      <span class="in-line-t"><span>{p.title}</span><span class="mono">{p.words}</span></span>
+      {/* One line: the thing keeps its name once it is ticked, whose it is goes under (LINEUP St-57). */}
+      <span class="in-line-t"><span>{ls.length === 1 ? ls[0].name : p.title}</span><span class="mono">{ls.length === 1 ? `${p.title} · ${p.words}` : p.words}</span></span>
       <span class="in-line-r f"><Avatar {...p.face} size={24} /><Mark kind={p.kind} label={p.kind === 'ok' ? (ls.length > 1 ? 'Both counted' : 'Counted') : `Differs, ${managerName()} decides`} /></span>
     </button>
   );
