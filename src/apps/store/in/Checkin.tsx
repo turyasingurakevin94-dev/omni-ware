@@ -25,7 +25,8 @@ import type { YardBooks } from '../../../core/store/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, held, hold, notDone, now, undoHeld } from '../shell/store.ts';
+import { useLands } from '../../../ui/lands.ts';
+import { act, books, held, hold, kept, notDone, now, undoHeld } from '../shell/store.ts';
 import { GoneRow, GroupRow, LineRow, OpenLine } from './CheckLines.tsx';
 import { CheckedIn, Answered, SomeoneDid, type Sent } from './CheckedIn.tsx';
 import { openNotOnList } from './NotOnList.tsx';
@@ -82,9 +83,15 @@ export function Checkin(p: { trip: string }): JSX.Element {
   const [building, setBuilding] = useState(false);
   useEffect(() => { if (phase === 'count' || phase === 'failed') saveDraft(p.trip, draft); }, [draft, phase]);
 
+  const mine = forStops(t ? t.stops.map((s) => s.id) : []);
+  useLands(phase === 'kept', kept.value, (k) => k.kind === 'checkIn' && mine(k.args as unknown[]), (no) => {
+    if (no != null) { setPhase('failed'); return; }
+    saveDraft(p.trip, null);
+    if (sent) setPhase('done'); else nav.to('in');
+  });
   if (!b || !t) return <Screen head={<TripHead lead={null} name="Check in" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That trip is gone.</p></Screen>;
   if (phase === 'done' && sent) return <CheckedIn sent={sent} undo={held.value ? undoHeld : undefined} />;
-  if (t.checkedAt != null && phase !== 'sending') {
+  if (t.checkedAt != null && phase !== 'sending' && phase !== 'kept') {
     const answered = b.asks.find((a) => a.kind === 'extra' && a.by === b.me.userId && a.status !== 'sent' && t.stops.some((s) => s.id === a.ref));
     if (answered && t.checkedBy === b.me.userId) return <Answered t={t} ask={answered} />;
     return <SomeoneDid t={t} mine={Object.keys(draft.counts).length > 0} />;

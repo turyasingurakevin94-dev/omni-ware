@@ -17,7 +17,8 @@ import { Notice } from '../../../ui/Notice.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { act } from '../shell/store.ts';
+import { firstArg, useLands } from '../../../ui/lands.ts';
+import { act, kept } from '../shell/store.ts';
 import { Steps } from './Check.tsx';
 import { byRole, memberOf, supplierOf } from './model.ts';
 import './check.css';
@@ -47,6 +48,9 @@ function YardNote(p: { b: BuyerBooks; stop: Stop & { check: StopCheck }; backAt:
       toast.show('Not sent', { kind: 'error', sub: String((e as Error).message || e), retry: () => { void send(); } });
     }
   };
+  useLands(stage === 'kept', kept.value, (k) => k.kind === 'yardNote' && firstArg(k) === c.tripId, (no) => {
+    if (no == null) sheet.close(); else { setStage('pick'); toast.show('Not sent', { kind: 'error', sub: no }); }
+  });
   const n = c.lines.length, busy = stage !== 'pick';
   const foot = stage === 'kept'
     ? <button type="button" class="ow-b-yn-send off" disabled><Icon name="clock" size={18} stroke={2} />Sends when back</button>

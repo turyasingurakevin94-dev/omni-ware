@@ -11,6 +11,7 @@
  */
 import { useState } from 'preact/hooks';
 import type { WriteName } from '../../../core/store/source.ts';
+import { useLands } from '../../../ui/lands.ts';
 import { act, discard, hold, kept, notDone } from '../shell/store.ts';
 
 export type Phase = 'idle' | 'held' | 'sent' | 'kept' | 'failed' | 'clash';
@@ -27,6 +28,7 @@ export function useSend(): Send {
     if (n && n.tone !== 'failed') notDone.value = null;
   };
   const k = [...kept.value].reverse().find((x) => last && x.kind === last.kind);
+  useLands(phase === 'kept', kept.value, (x) => !!last && x.kind === last.kind && JSON.stringify(x.args) === JSON.stringify(last.args), (no) => { setPhase(no == null ? 'sent' : 'failed'); });
   return {
     phase, code, mine: !!k && !k.out,
     go(label, kind, args) {

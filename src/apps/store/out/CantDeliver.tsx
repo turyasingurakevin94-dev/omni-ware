@@ -19,7 +19,8 @@ import { toast } from '../../../ui/toast.tsx';
 import { Track } from '../../../ui/Track.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { backTo, nav } from '../shell/nav.ts';
-import { act, books, now } from '../shell/store.ts';
+import { firstArg, useLands } from '../../../ui/lands.ts';
+import { act, books, kept, now } from '../shell/store.ts';
 import { OIcon, type OIconName } from './icons.tsx';
 import { AfterSlide, FlowBar, SheetDock, manager, seller } from './parts.tsx';
 import { notDone as wordIt } from '../../../core/store/errors.ts';
@@ -32,6 +33,8 @@ export function CantDeliver(p: { id: number }): JSX.Element {
   const [why, setWhy] = useState<string | null>(null);
   const [state, setState] = useState<'ready' | 'sending' | 'kept' | 'failed'>('ready');
   const [code, setCode] = useState('');
+  const back = () => { toast.show(`Coming back · ${orderNo(p.id)}`, { kind: 'ok' }); nav.to('out/road'); };
+  useLands(state === 'kept', kept.value, (k) => k.kind === 'cantDeliver' && firstArg(k) === p.id, (no) => { if (no == null) back(); else { setCode(wordIt(new Error(no), 'cantDeliver').code); setState('failed'); } });
   if (!b || !o) return <main class="st-ph" />;
   const lines = offTheTruck(o), r = manager(b), g = seller(b, o), t = trackTimes(o);
   const day = (ms: number | null) => (ms == null ? undefined : dayOf(ms) === dayOf(n) ? clock(ms) : weekday(ms));
@@ -41,8 +44,7 @@ export function CantDeliver(p: { id: number }): JSX.Element {
     try {
       const res = await act('cantDeliver', o.id, why);
       if (res.kept) { setState('kept'); return; }
-      toast.show(`Coming back · ${orderNo(o.id)}`, { kind: 'ok' });
-      nav.to('out/road');
+      back();
     } catch (e) { setCode(wordIt(e, 'cantDeliver').code); setState('failed'); }
   };
   const driver = o.carrier ? o.carrier.name : '';

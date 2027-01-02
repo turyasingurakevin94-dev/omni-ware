@@ -21,7 +21,8 @@ import { ItemArt } from '../../../ui/ItemArt.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, held, hold, me, notDone, now, undoHeld } from '../shell/store.ts';
+import { useLands } from '../../../ui/lands.ts';
+import { act, books, held, hold, kept as waiting, me, notDone, now, undoHeld } from '../shell/store.ts';
 import { byLogin, byRole, Done, DoneWho, HeadPill, HeadRail, InBar, InDock, keptAt, Pill, Screen, Sees, Steps, TripHead, Updating } from './parts.tsx';
 import './ride.css';
 
@@ -36,6 +37,11 @@ export function Ride(p: { trip?: string }): JSX.Element {
   });
   const [edit, setEdit] = useState<string | null>(null), [doneAt, setDoneAt] = useState<number | null>(null);
   const [local, setLocal] = useState<Phase | null>(null), [kept, setKept] = useState(false), [handedAt, setHandedAt] = useState(0);
+  const mine = r ? r.trip.stops.map((s) => s.id) : [];
+  useLands(kept || local === 'kept', waiting.value, (k) => (k.kind === 'rideTick' || k.kind === 'rideHandIn') && Array.isArray(k.args) && ([] as unknown[]).concat(k.args[0]).some((x) => mine.includes(String(x))), (no) => {
+    setKept(false);
+    if (no != null) setLocal('failed'); else if (local === 'kept') setLocal('done');
+  });
   if (!b || !r) return <Screen head={<TripHead lead={null} name="Ride a trip" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">No trip for you now.</p></Screen>;
   const t = r.trip, stop = t.stops[0], short = stop.supplierName.split(' ')[0], denis = firstWord(r.from ? r.from.name : 'The Buyer');
   const okello = b.people.find((x) => x.role === 'store' && x.id !== b.me.id && !x.away) || null, esther = byRole(b, 'accounts');

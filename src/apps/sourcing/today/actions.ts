@@ -9,7 +9,7 @@
  *
  * Nothing here works a rule out: the message is core/sourcing/prices.ts's, the rows are core/sourcing/rules.ts's.
  */
-import { signal } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { dueFor, message, share } from '../../../core/sourcing/prices.ts';
 import { takesAsks } from '../../../core/sourcing/said.ts';
 import type { WriteName } from '../../../core/sourcing/source.ts';
@@ -28,6 +28,13 @@ function setRow(key: string, s: RowState | null): void {
 
 /** A write kept on this phone for this supplier's ask: it is never sent twice. */
 export const askKept = (sid: string): boolean => kept.value.some((k) => k.kind === 'ask' && Array.isArray(k.args) && String(k.args[0]) === sid);
+
+// "Kept" leaves the rows once nothing waits on the phone (ui/lands.ts is the same rule for a page; LINEUP St-41).
+effect(() => {
+  if (kept.value.some((k) => k.state !== 'refused')) return;
+  const rows = Object.entries(rowState.peek()), left = rows.filter(([, r]) => r.state !== 'kept');
+  if (left.length < rows.length) rowState.value = Object.fromEntries(left);
+});
 
 /** A write on a row: Sending… on the row, then kept (no signal), cleared (done), or the refused reason with Try again. */
 export async function onRow(key: string, run: () => Promise<{ kept: boolean }>, retry: () => void): Promise<boolean> {

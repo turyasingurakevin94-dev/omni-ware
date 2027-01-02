@@ -21,7 +21,8 @@ import { artOf, BagArt, ItemArt } from '../../../ui/ItemArt.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, notDone, now } from '../shell/store.ts';
+import { firstArg, useLands } from '../../../ui/lands.ts';
+import { act, books, kept, notDone, now } from '../shell/store.ts';
 import { BackToToday, byLogin, byRole, Card, Done, DoneWho, FlowCard, HeadPill, HeadRail, InBar, NavyChip, Pill, Screen, Steps, TripHead } from './parts.tsx';
 import { takePhoto, type Photo } from './photo.ts';
 import './return.css';
@@ -77,6 +78,8 @@ export function Return(p: { order: number }): JSX.Element {
   const [d, setD] = useState<ReturnDraft | null>(() => (r ? startDraft(r) : null));
   const [photo, setPhoto] = useState<Photo | null>(null), [phase, setPhase] = useState<Phase>('form'), [open, setOpen] = useState<number[]>([]);
   const [gateAt] = useState(() => now.value);
+  // Sent: the books bring it back as asked (r.mine). Refused: say so.
+  useLands(phase === 'kept', kept.value, (k) => k.kind === 'returnAsk' && (firstArg(k) as { orderId?: number } | undefined)?.orderId === p.order, (no) => { if (no != null) setPhase('failed'); });
   if (!b || !r || !d) return <Screen head={<TripHead lead={null} name="Return" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That order is gone.</p></Screen>;
   // Reopened after the Manager answered: nothing asked, nothing of mine, nothing left to come back (LINEUP E-4-8).
   if (!r.asked && !r.mine && phase === 'form' && r.lines.every((l) => l.left <= 0)) return <Screen head={<TripHead lead={null} name="Return" sub={orderNo(r.order.id)} onClose={() => nav.home()} />}><p class="in-gone-p">Nothing left to come back.</p></Screen>;

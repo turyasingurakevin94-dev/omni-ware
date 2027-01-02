@@ -18,7 +18,8 @@ import { farFromList } from '../../../core/buyer/rules.ts';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, now, online } from '../shell/store.ts';
+import { firstArg, useLands } from '../../../ui/lands.ts';
+import { act, books, kept, now, online } from '../shell/store.ts';
 import { byRole, first, SeesWhenBack, SendsLater, SupTile } from './parts.tsx';
 import { FRESH_DAYS, ageDays, ageWord, boughtFrom } from './rules.ts';
 import '../../../ui/sheet.css';
@@ -72,6 +73,7 @@ export function Fix(p: { params: Record<string, unknown> }): JSX.Element {
       setTelFailed(true);
     } finally { setSend('idle'); }
   };
+  useLands(sent === 'kept', kept.value, (k) => k.kind === 'suggestPhone' && firstArg(k) === sid, (no) => { if (no == null) setSent('sent'); else { setSent(null); setTelFailed(true); } });
   const toTab = (t: Tab) => { setTab(t); setFailed(null); setTelFailed(false); };
   const step = (d: number) => { const n = (val ?? list) + d; setVal(n > 0 ? n : null); };
   const telOk = phoneOk(tel) && phoneText(tel) !== phoneText(s.phone), price = tab === 'price' && !!x;
