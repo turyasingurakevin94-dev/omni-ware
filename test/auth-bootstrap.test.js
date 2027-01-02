@@ -103,7 +103,7 @@ function grab(name) {
     { ensureAuthOverlay: () => overlay }, ['showShopPicker'],
   );
 
-  const EVIL = '</option><img src=x onerror=alert(1)>';
+  const EVIL = '</button><img src=x onerror=alert(1)>';
   showShopPicker([
     { shop_id: 'aaaa-1111', shops: { name: EVIL } },
     { shop_id: 'bbbb-2222', shops: { name: 'Kampala Hardware' } },
@@ -112,7 +112,7 @@ function grab(name) {
 
   t.check(!html.includes(EVIL), 'the raw shop name is not written into the picker markup');
   t.check(!/<img src=x onerror/.test(html), 'and the injected tag does not survive as a tag');
-  t.check(html.includes('&lt;/option&gt;'), 'it is escaped rather than stripped');
+  t.check(html.includes('&lt;/button&gt;'), 'it is escaped rather than stripped');
   t.check(html.includes('Kampala Hardware'), 'an ordinary shop name still reads normally');
 
   // The quote-breaking case, which the value attribute would carry.
@@ -124,8 +124,8 @@ function grab(name) {
   picker2([{ shop_id: 'x" onmouseover="alert(1)', shops: { name: 'ok' } }]);
   // The escaped text still reads "onmouseover=" -- that is harmless. What
   // matters is that no raw quote closes the value attribute early.
-  t.check(!/value="x" /.test(overlay2.innerHTML),
-    'a quote in the shop id cannot break out of the value attribute');
+  t.check(!/data-shop-pick="x" /.test(overlay2.innerHTML),
+    'a quote in the shop id cannot break out of its attribute');
   t.check(overlay2.innerHTML.includes('&quot;'),
     'the quote is escaped rather than dropped');
 }

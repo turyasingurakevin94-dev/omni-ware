@@ -612,16 +612,23 @@ function showShopPicker(memberships){
     // Shop names are free text typed by whoever created the shop, and this
     // list is the one place they are rendered. Unescaped, a shop you were
     // invited to could inject markup into your own picker.
-    const options = memberships.map(m=>`<option value="${esc(m.shop_id)}">${esc((m.shops && m.shops.name) || m.shop_id)}</option>`).join('');
+    // Each shop is its own button, the last one opened here first: the list
+    // used to start on the oldest shop after every reload, and two clicks
+    // put a person in the wrong books (Kevin, 30 Dec 2026).
+    const KEY = 'ow-last-shop';
+    let last = null;
+    try{ last = localStorage.getItem(KEY); }catch(e){ /* storage off */ }
+    const list = memberships.slice().sort((a,b)=> Number(b.shop_id === last) - Number(a.shop_id === last));
+    const buttons = list.map((m,i)=>`<button type="button" data-shop-pick="${esc(m.shop_id)}" style="width:100%;min-height:48px;padding:10px 14px;margin-bottom:10px;border-radius:8px;border:1px solid ${i===0 && last ? '#2F7FBF' : '#444'};background:${i===0 && last ? '#2F7FBF' : '#111'};color:#fff;font-size:15px;font-weight:600;text-align:left;cursor:pointer;">${esc((m.shops && m.shops.name) || m.shop_id)}</button>`).join('');
     el.innerHTML = `
       <div style="background:#1c1c1c;padding:32px;border-radius:12px;width:320px;max-width:90vw;color:#eee;font-family:sans-serif;">
-        <h2 style="margin:0 0 16px;font-size:18px;">Choose a shop</h2>
-        <select id="shop_select" style="width:100%;padding:10px;margin-bottom:12px;border-radius:6px;border:1px solid #444;background:#111;color:#eee;box-sizing:border-box;">${options}</select>
-        <button id="shop_pick_btn" style="width:100%;padding:10px;border-radius:6px;border:none;background:#2F7FBF;color:#fff;cursor:pointer;">Continue</button>
+        <h2 style="margin:0 0 16px;font-size:18px;">Which shop?</h2>
+        ${buttons}
       </div>`;
-    el.querySelector('#shop_pick_btn').addEventListener('click', ()=>{
-      resolve(el.querySelector('#shop_select').value);
-    });
+    el.querySelectorAll('[data-shop-pick]').forEach(b=> b.addEventListener('click', ()=>{
+      try{ localStorage.setItem(KEY, b.dataset.shopPick); }catch(e){ /* storage off */ }
+      resolve(b.dataset.shopPick);
+    }));
   });
 }
 
