@@ -3,6 +3,9 @@
 Step 1 of `GOAL.md`. Looked at on 2 Jan 2027 in Kevin's Chrome, shop **Telagon** (the test shop), every page and every inner tab.
 Nothing was saved. "Chats" under Messages was not opened (it would mark messages read); it is judged from its label only.
 
+> **Changed by Kevin the same day:** details are kept and put in order, each in one home (`GOAL.md`, "The rules Kevin set"). Read the
+> "Drop" verdicts below as "a repeat, or not its home", and use the "Question" column.
+
 **Keep** = the block's fact goes on the new page. **Merge** = the fact goes into a column, a figure or the details panel of another
 page. **Drop** = nobody loses a fact or an action. **Asks** = who asks the question: O owner, M Manager, A Accounts, S Sourcing.
 

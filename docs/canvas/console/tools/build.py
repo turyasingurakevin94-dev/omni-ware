@@ -1,120 +1,119 @@
-"""Draws every console board from Main.dc.html's own head, side bar and parts. Figures: the sample day, Sat 17 Oct 2026, 19:05."""
-import json,os,re
-P=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../')
-M=open(P+'Main.dc.html').read()
-f=lambda v:f"{v:,}"
-m=lambda t,x='':f'<span class="m"{x}>{t}</span>'
-R='text-align: right'
-head_end=M.index('<main'); main_end=M.index('</main>')+7
-HEADER=M[M.index('<header'):M.index('</header>')+9]
-def strip(cells,label):
-    o=[]
-    for k,v,s,c in cells:
-        o.append(f'<button type="button" class="fig"><span style="display: block; font-size: 13px; font-weight: 600; color: #B3BCD2">{k}</span><span class="m" style="display: block; margin: 4px 0; font-size: 24px; font-weight: 600">{v}</span><span style="font-size: 12px; font-weight: 600; color: {c}">{s}</span></button>')
-    return f'<section aria-label="{label}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 16px; overflow: hidden; background: radial-gradient(120% 200% at 100% 0%, #243A6B 0%, #16203C 60%)">'+''.join(o)+'</section>'
-ON,MINT,AMB='#B3BCD2','#6FDCB0','#F5B26B'
-def chips(title,cs):
-    return f'<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px"><h2 style="margin: 0 8px 0 4px; font-size: 16px; font-weight: 700">{title}</h2>'+''.join(f'<button type="button" class="chip" aria-pressed="{"true" if i==0 else "false"}">{a} {m(n)}</button>' for i,(a,n) in enumerate(cs))+'</div>'
-def table(cols,rows,foot=None,sel=None,sort=None):
-    h='<table class="t"><thead><tr>'+''.join(f'<th scope="col"{" aria-sort=\"descending\"" if n==sort else ""} style="width: {w}%{"; "+R if r else ""}{"; color: #1C2233" if n==sort else ""}">{n}{" ↓" if n==sort else ""}</th>' for n,w,r in cols)+'</tr></thead><tbody>'
-    for i,row in enumerate(rows):
-        bg='background: #EEF1F7; ' if i==sel else ''
-        h+='<tr>'
-        for j,(c,col) in enumerate(zip(row,cols)):
-            st=(bg+(R if col[2] else '')).strip('; '); st=f' style="{st}"' if st else ''
-            if j==0:
-                inner=f'<button type="button" class="open"{" aria-expanded=\"true\"" if i==sel else ""}>{c}</button>'
-                h+=f'<th scope="row"{st}>{inner}</th>'
-            else: h+=f'<td{st}>{c}</td>'
-        h+='</tr>'
-    h+='</tbody>'
-    if foot: h+='<tfoot><tr>'+''.join((f'<th scope="row">{c}</th>' if j==0 else f'<td style="{R if cols[j][2] else ""}">{c or "<br>"}</td>') for j,c in enumerate(foot))+'</tr></tfoot>'
-    return h+'</table>'
-CARD='background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; overflow: hidden'
-def sec(label,inner,flex='999 1 560px'): return f'<section aria-label="{label}" style="flex: {flex}; min-width: 0; box-sizing: border-box; {CARD}">{inner}</section>'
-def body(*k): return '<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">'+''.join(k)+'</div>'
-CSS='''.t tfoot td,.t tfoot th[scope="row"]{border-top:1px solid #E6E3DD;border-bottom:0;font-weight:700}
-.open{border:0;background:none;padding:0;font-size:14px;font-weight:700;color:#1C2233;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.seg{display:flex;padding:4px;border-radius:999px;background:#F1EEE8}.seg a{padding:0 14px;height:32px;display:flex;align-items:center;border-radius:999px;font-size:13px;font-weight:600;color:#5F6980}.seg a[aria-current]{background:#fff;color:#1C2233;font-weight:700}
-.p dl{margin:0}.p h3{margin:16px 0 4px;font-size:13px;font-weight:600;color:#5F6980}.ln{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;font-weight:500;border-bottom:1px solid #EFECE6}.ln:last-child{border-bottom:0}.ln>:last-child{margin-left:auto}
+import os,glob,json
+exec(open('parts.py').read())          # the parts Kevin called promising
+for x in glob.glob('project/*'): os.remove(x)
+RAIL=[('Today','sun','Main.dc.html'),('Orders','bill','Orders1440.dc.html'),('Money','cash','#'),('Stock','box','#'),('People','people','Customers1440.dc.html'),('Manager','chat','#'),('Settings','gear','#')]
+CSS+='''
+.r a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border-radius:9px;font-size:11px;font-weight:600;color:#B3BCD2}.r a:hover{background:rgba(255,255,255,.08);color:#fff}.r a[aria-current]{background:#fff;color:#16203C}
+.n{height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:none;color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.n:hover{background:rgba(255,255,255,.08)}
+.v{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'''
+def page5(fn,here,h,inner,title):
+    nav=''.join(f'<a href="{u}"{" aria-current=\"page\"" if n==here else ""}>{ic(i,19)}{n}</a>' for n,i,u in RAIL)
+    s=f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Console · {title}</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+{CSS}
+</style>
+</helmet>
+<div style="min-height: {h}px; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; color: {INK}; background: #F7F5F2">
+<div style="height: 54px; box-sizing: border-box; padding: 0 16px; background: {NAVY}; display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="width: 34px; height: 34px; margin-left: 5px; border-radius: 9px; background: #C93A30; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">MH</span><span style="margin-left: 6px; font-size: 15px; font-weight: 700; color: #fff">Mukasa Hardware</span>
+<label style="margin-left: 24px; flex: 0 1 420px; height: 34px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 9px; background: rgba(255,255,255,.08)">{ic('search',16,2,'#B3BCD2')}<input aria-label="Search" placeholder="Search orders, customers, items, suppliers" style="flex: 1; min-width: 0; border: 0; background: none; font-size: 13px; color: #fff"></label>
+<span style="margin-left: auto; margin-right: 6px; font-size: 13px; font-weight: 600; color: #6FDCB0; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 999px; background: #6FDCB0"></span>Live</span><button type="button" class="n">{ic("calendar",15)}Sat 17 October</button><button type="button" class="n">{ic("print",15)}Print</button><button type="button" class="n" style="border: 0; padding: 0 4px"><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 999px; background: #33426B; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span>Joseph{ic("down",14)}</button></div>
+<div style="flex: 1; display: flex; min-width: 0">
+<aside style="flex: none; width: 76px; box-sizing: border-box; padding: 10px 8px; background: {NAVY}"><nav class="r" aria-label="Places" style="display: flex; flex-direction: column; gap: 4px">{nav}</nav></aside>
+<main style="flex: 1; min-width: 0; box-sizing: border-box; padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; position: relative"><h1 class="v">{title}</h1>
+{inner}
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":{h}}}}}'>
+class Component extends DCLogic {{
+  renderVals() {{ return {{}}; }}
+}}
+</script>
+</body>
+</html>
 '''
-def page(name,place,w,h,title,header,inner):
-    s=M[:head_end]; s=s.replace(' aria-current="page"','')
-    for l in ('Today','Orders','People'):
-        if l==place: s=re.sub(r'<a href="([^"]+)">((?:(?!</a>).)*'+l+'</a>)',r'<a href="\1" aria-current="page">\2',s,count=1,flags=re.S) if l!='Today' else s.replace('<a href="Main.dc.html">','<a href="Main.dc.html" aria-current="page">')
-    s=s.replace('</style>\n</helmet>',CSS+'</style>\n</helmet>').replace('<title>Console · Today</title>',f'<title>Console · {title}</title>')
-    s+='<main style="flex: 999 1 760px; min-width: 0; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px">'+header+inner+'</main>'+M[main_end:]
-    s=s.replace('"width":1440,"height":860',f'"width":{w},"height":{h}').replace('min-height: 860px',f'min-height: {h}px')
-    open(P+name+'.dc.html','w').write(s)
-QUIET='<button type="button" class="chip" style="height: 40px; padding: 0 18px; font-size: 14px; font-weight: 700">Print list</button>'
-def hdr(t,extra='',btn=QUIET):
-    h=HEADER.replace('>Today</h1>',f'>{t}</h1>'+extra).replace('flex: 0 1 280px','flex: 0 1 180px' if extra else 'flex: 0 1 280px')
-    return re.sub(r'<button type="button" style="height: 40px; padding: 0 18px;.*?</button>',btn,h,flags=re.S)
-CLOSE='<button type="button" aria-label="Close" style="width: 36px; height: 36px; flex: none; margin-left: auto; border: 0; border-radius: 999px; background: #F1EEE8; color: #1C2233; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-ln=lambda *k:'<div class="ln">'+''.join(f'<span>{x}</span>' for x in k)+'</div>'
-soft=lambda t:f'<span style="font-size: 13px; color: #5F6980">{t}</span>'
-def facts(*k): return '<div style="display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin-top: 16px; padding: 12px; border-radius: 12px; background: #F7F5F2">'+''.join(f'<div><div style="font-size: 12px; font-weight: 600; color: #5F6980">{a}</div>{m(b," style=\"font-size: 16px; font-weight: 600"+(f"; color: {c}" if c else "")+"\"")}</div>' for a,b,c in k)+'</div>'
-def panel(label,inner,w): return f'<section aria-label="{label}" class="p" style="flex: 1 0 {w}px; max-width: 100%; box-sizing: border-box; {CARD}; padding: 16px">{inner}</section>'
+    open(f'project/{fn}.dc.html','w').write(s)
+def bar(items,right): return f'<nav aria-label="Sections" style="display: flex; align-items: center; gap: 22px; min-height: 34px">'+''.join(f'<a href="{u}"{" aria-current=\"page\"" if i==0 else ""} style="font-size: {18 if i==0 else 14}px; font-weight: {700 if i==0 else 600}; color: {INK if i==0 else SOFT}; letter-spacing: -.01em">{n}</a>' for i,(n,u) in enumerate(items))+f'<span style="margin-left: auto; display: flex; gap: 6px">{right}</span></nav>'
 
-# ---- Today, 1280: the same page, narrower
-open(P+'Today1280.dc.html','w').write(M.replace('"width":1440','"width":1280'))
+# ============ ORDERS: five stages, and under each short one the work that belongs to it
+def dcard(no,name,place,amt,when,cr=False):
+    b=f'<span>{chip("On credit","warn",20)}</span>' if cr else ''
+    return f'<button type="button" class="k"><span style="display: flex; flex-direction: column; gap: 5px; padding: 9px 10px"><span style="display: flex; align-items: center; gap: 6px">{m(no,12,SOFT,500)}{POST[True]}<span style="margin-left: auto">{t_(when,11)}</span></span><span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 14px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{name}</span>{m(amt)}</span>{"<span style=\"display: flex; align-items: center; gap: 4px; color: "+SOFT+"\">"+ic("pin",13,1.8)+"<span style=\"font-size: 12px; font-weight: 500; flex: 1\">"+place+"</span>"+(chip("On credit","warn",20) if cr else "")+"</span>"}</span></button>'
+def col(*k): return f'<div style="display: flex; flex-direction: column; gap: 10px; min-width: 0">{"".join(k)}</div>'
+def grow(l): return l.replace('<section aria-label','<section data-lane="1" aria-label',1).replace('display: flex; flex-direction: column">','display: flex; flex-direction: column; flex: 1">',1)
+def orders(on=None):
+    o=lambda *a,**k:card(*a,on=a[1]==on,**k)
+    chk=lane('Checking','1','425,000',4,'Moves when the price is set',[o('Checking','#0562','Mukono Roofing','Mukono','425,000','40m','2h',33,'Price to set','warn',stock=(100,'all on the shelf'))])
+    buy=lane('Buying','1','450,000',4,'Moves when every item is in',[o('Buying','#0554','Lubowa Builders','Lubowa','450,000','8h 40','1 day',36,'40 timber to buy','warn',stock=(0,'0 of 1 in'))])
+    pkg=lane('Packing','3','2,572,500',25,'Moves when packed in full',[o('Packing','#0552','Mukono Roofing','Mukono','1,287,500','1h 35','2h',79,'Musa · 1 of 2 packed','info'),o('Packing','#0553','Ggaba Stores','Ggaba','775,000','1h 10','2h',58,'Joy · 0 of 1 packed','info'),o('Packing','#0560','Mukono Roofing','Mukono','510,000','45m','2h',38,'Next free packer','plain',ag='PS',posted=False)])
+    road=lane('On the road','1','1,380,000',13,'Moves when it is delivered',[o('On the road','#0555','Kyaligonza &amp; Sons','Kireka','1,380,000','2h 30','4h',63,'With Ssali','info')])
+    dl=lane('Delivered','6','5,523,000',53,'Bills itself after 24 h, then leaves',[dcard('#0550','Kato Construction','Ntinda','1,710,000','bills 16:30'),dcard('#0551','Nansana Hardware','Nansana','1,240,000','bills 11:30'),dcard('#0549','Kyaligonza &amp; Sons','Kireka','1,425,000','bills 10:40'),dcard('#0557','Lubowa Builders','Lubowa','318,000','bills 08:50'),dcard('#0548','Kato Construction','Ntinda','430,000','billed 17:00',True),dcard('#0546','Mukono Roofing','Mukono','400,000','billed 08:30',True)],foot=f'<div style="display: flex; justify-content: space-between; padding: 8px 12px; border-top: 1px solid #DDD8CD; margin-top: auto"><span style="font-size: 12px; font-weight: 600; color: #4F586C">9 closed this week</span>{m("7,860,000",12,"#4F586C")}</div>')
+    fd2=lambda t,n,a,b:f'<div style="display: flex; align-items: baseline; gap: 8px; padding: 6px 12px">{m(t,12,SOFT,500)}{m(n,12)}<span style="min-width: 0; font-size: 12px; font-weight: 500; color: {SOFT}"><b style="font-weight: 600; color: {INK}">{a}</b> {b}</span></div>'
+    HH=lambda t,s:f'<div style="display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-bottom: 1px solid #EFECE6"><h2 style="font-size: 13px; font-weight: 700">{t}</h2><span style="margin-left: auto">{s}</span></div>'
+    P=lambda l,h_,b_:f'<section class="c" aria-label="{l}" style="border-radius: 10px">{h_}{b_}</section>'
+    feed=P('Happening on its own',HH('Happening on its own',chip('On','good',20)),f'<div style="padding: 4px 0">{fd2("18:20","#0562","Checking","no price yet")}{fd2("17:30","#0552","Packing","all items in")}{fd2("17:00","#0548","Billed","after 24 h")}{fd2("16:35","#0555","On the road","packed")}{fd2("16:30","#0550","Delivered","Hassan")}{fd2("15:50","#0553","Packing","all items in")}{fd2("14:40","#0554","Buying","price agreed")}</div>')
+    sv=svgc.replace('margin: 10px 0 8px','margin: 8px 0 6px')
+    cashp=P('Cash plan',HH('Cash plan',chip('Short 31 October','bad',20)),f'<div style="padding: 10px 12px">{c3(("Cash now","12,249,000",INK),("Lowest ahead","−2,906,500","#8E2A22"))}{sv}<div style="display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #EFECE6"><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 600">Ndeeba Timber</span>{t_("#0554 · Denis fetches")}</span><span style="text-align: right">{m("360,000")}<br>{chip("Can buy","good",20)}</span></div><div style="margin-top: 8px">{t_("Comes back as cash by Tue 20")}</div></div>')
+    pk2=lambda k,n,w,c:f'<div style="display: flex; align-items: center; gap: 8px; padding: 7px 12px">{face(k,26)}<span style="font-size: 13px; font-weight: 600">{n}</span><span style="margin-left: auto">{c}</span></div>'
+    packers=P('Packers',HH('Packers',t_('2 in today')),f'<div style="padding: 4px 0">{pk2("MK","Musa","",t_("free in about 25 min"))}{pk2("JN","Joy","",t_("free in about 50 min"))}</div>')
+    dr=lambda a,b,c,d:f'<div style="display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #EFECE6"><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 600">{a}</span>{t_(b)}</span><span style="text-align: right">{c}<br>{d}</span></div>'
+    deliv=P('Delivery runs',HH('Delivery runs',t_('3 trips')),dr('Kireka','1 drop · Ssali',t_('out now',12,'#1A5A8A',600),t_('nothing to collect'))+dr('Mukono','2 drops · Hassan',t_('next',12,INK,600),t_('collect ')+m('300,000',12))+dr('Ggaba','1 drop · Hassan',t_('next',12,INK,600),t_('nothing to collect'))+f'<div style="padding: 8px 12px">{t_("Mukono and Ggaba can go together")}</div>')
+    f_=pbtn("All","12",True)+pbtn("Need you","2",dot="#8E2A22")+pbtn("Late","0",dot="#C77718")+pbtn("Moving","4",dot="#0F6B43")+pbtn("Not posted","1",dot="#767F91")
+    return bar([('Order tracking','Orders1440.dc.html'),('Invoices','#')],f_)+f'<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">{col(grow(chk),feed)}{col(grow(buy),cashp)}{col(grow(pkg),packers)}{col(grow(road),deliv)}{col(grow(dl))}</div>'
+page5('Orders1440','Orders',760,orders(),'Order tracking')
+leg=lambda c,n,a,p_:f'<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 3px; background: {c}"></span>{t_(n)}{m(a,13)}{m(p_,12,SOFT,500)}</span>'
+def jr(t,w,tm,s_,last=False): return js(t,w,tm,s_,last)
+dw5=f'<section aria-label="Order #0552" style="position: absolute; top: 60px; right: 20px; width: 560px; box-sizing: border-box; background: #fff; border: 1px solid #DDD8CD; border-radius: 12px; box-shadow: 0 1px 2px rgba(27,36,56,.06), 0 12px 32px rgba(27,36,56,.2)"><div style="display: flex; align-items: flex-start; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #EFECE6"><div style="flex: 1"><div style="display: flex; align-items: center; gap: 8px"><h2 style="font-size: 18px; letter-spacing: -.01em">Mukono Roofing</h2>{m("#0552",13,SOFT,500)}{chip("Packing","info")}</div><div style="display: flex; align-items: center; gap: 12px; margin-top: 4px; color: {SOFT}"><span style="display: flex; align-items: center; gap: 4px">{ic("pin",13,1.8)}{t_("Mukono")}</span><span style="display: flex; align-items: center; gap: 4px; color: #0F6B43">{ic("whats",13,2)}<span style="font-size: 12px; font-weight: 500">Posted 07:32</span></span>{t_("On credit, 30 days · nothing paid yet")}</div></div>{X_}</div><div style="padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 16px"><div><div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px">{m("1,287,500",22)}{t_("where the money goes")}</div><div style="display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; margin-bottom: 8px"><span style="width: 80%; background: {NAVY}"></span><span style="width: 20%; background: #0F6B43"></span></div><div style="display: flex; justify-content: space-between">{leg(NAVY,"Namanve Sheets","1,030,000","80%")}{leg("#0F6B43","Kept","257,500","20%")}</div></div><div>{items}</div><div><h2 style="font-size: 14px; font-weight: 700; margin-bottom: 4px">Journey</h2>{jr("Taken","Faith","07:30","done")}{jr("Checking","Ruth set the price of Ridge cap","09:46","done")}{jr("Buying","Denis, from Namanve","14:40","done")}{jr("Packing","Musa · 1 of 2 lines · 1h 35 of 2h","17:30","now")}{jr("On the road","Hassan, with #0560","next","next")}{jr("Delivered","then it bills itself in 24 h","","next",True)}</div></div></section>'
+page5('OrderOpen','Orders',760,orders('#0552')+dw5,'One order')
 
-# ---- Orders
-DOT={'Checking':'#F5B26B','Buying':'#9DB7E0','Packing':'#3F6FB5','On the road':'#3FB98A','Delivered':'#0F6B43','Billed':'#5F6980'}
-st=lambda s:f'<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: {DOT[s]}"></span>{s}</span>'
-O=[('#0562','Mukono Roofing','Checking','40 min of 2 h','Denis',425000,340000,0),('#0554','Lubowa Builders','Buying','8 h 40 of 1 day','Denis',450000,360000,0),
-('#0552','Mukono Roofing','Packing','1 h 35 of 2 h','Musa',1287500,1030000,0),('#0553','Ggaba Stores','Packing','1 h 10 of 2 h','Musa',775000,620000,0),('#0560','Mukono Roofing','Packing','45 min of 2 h','Musa',510000,408000,210000),
-('#0555','Kyaligonza &amp; Sons','On the road','2 h 30 of 4 h','Ssali',1380000,1140000,0),
-('#0550','Kato Construction','Delivered','at 16:30','Hassan',1710000,1368000,0),('#0551','Nansana Hardware','Delivered','at 11:30','Ssali',1240000,992000,0),('#0549','Kyaligonza &amp; Sons','Delivered','at 10:40','Ssali',1425000,1140000,0),('#0557','Lubowa Builders','Delivered','at 08:50','Hassan',318000,254400,0),
-('#0548','Kato Construction','Billed','at 17:00','By itself',430000,344000,0),('#0546','Mukono Roofing','Billed','at 08:30','By itself',400000,320000,0)]
-T=sum(o[5] for o in O);K=T-sum(o[6] for o in O)
-assert T==10350500 and K==2034100 and sum(o[5] for o in O[:6])==4827500 and sum(o[5] for o in O[6:10])==4693000
-pct=lambda o:f'{(o[5]-o[6])/o[5]*100:.1f}%'
-OS=strip([('Open now','6',f'{m("4,827,500")} · was 8 this morning',ON),('Late','0','was 1 this morning',MINT),('Delivered today','4',m('4,693,000'),ON),('Kept on today’s orders','19.7%',f'{m("2,034,100")} after the goods',ON)],'How orders stand')
-OC=chips('Today’s orders',[('All',12),('Checking',1),('Buying',1),('Packing',3),('On the road',1),('Delivered',4),('Billed',2)])
-full=table([('Order',9,0),('Customer',19,0),('Stage',13,0),('In this stage',14,0),('With',11,0),('UGX',13,1),('Kept',9,1),('Paid',12,1)],[(m(o[0]),o[1],st(o[2]),re.sub(r'(\d\d:\d\d)',m(r'\1'),o[3]),o[4],m(f(o[5])),m(pct(o)),m(f(o[7])) if o[7] else '—') for o in O],['12 orders','','','','',m(f(T)),m('19.7%'),m('210,000')])
-page('Orders1440','Orders',1440,860,'Orders',hdr('Orders'),OS+body(sec('Today’s orders',OC+full)))
-OCN=OC.replace('gap: 8px; padding: 12px','gap: 6px; padding: 12px 10px').replace('class="chip"','class="chip" style="padding: 0 9px"').replace('margin: 0 8px 0 4px; font-size: 16px','position: absolute; width: 1px; height: 1px; overflow: hidden; margin: 0; font-size: 16px')
-nar=table([('Order',13,0),('Customer',31,0),('Stage',21,0),('UGX',21,1),('Kept',14,1)],[(m(o[0]),o[1],st(o[2]),m(f(o[5])),m(pct(o))) for o in O],['12 orders','','',m(f(T)),m('19.7%')],sel=2)
-op=panel('Order #0552','<div style="display: flex; align-items: center; gap: 12px"><div><h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em">Mukono Roofing</h2><div style="font-size: 13px; font-weight: 600; color: #5F6980">'+m('#0552')+' · Faith’s · on credit, 30 days</div></div>'+CLOSE+'</div>'
- +facts(('Total','1,287,500',''),('Kept','257,500',''),('Paid','0',''))
- +'<h3>Items</h3>'+ln('Iron sheet G28',soft(m('20 × 47,500')),m('950,000'))+ln('Ridge cap 3 m',soft(m('10 × 33,750')),m('337,500'))
- +'<h3>Bought from</h3>'+ln('Namanve Sheets',m('1,030,000'))
- +'<h3>So far</h3>'+ln('Taken',soft('Faith'),m('07:30'))+ln('Price set',soft('Ruth'),m('09:46'))+ln('Credit given',soft('Ruth'),m('13:10'))+ln('Packing since',soft('Musa'),m('17:30'))
- +'<p style="margin: 16px 0 0; font-size: 13px; font-weight: 500; color: #5F6980">The Store app moves it on.</p>',340)
-page('Orders1280','Orders',1280,900,'Orders, one open',hdr('Orders'),OS+body(sec('Today’s orders',OCN+nar,'999 1 520px'),op))
+# ============ TODAY: the day, and nothing another page already shows
+up=lambda a,b:f'yesterday {m(b,12,SOFT,500)}'
+assert 1160000+3536000+210000==4906000
+day=strip([('Cash in today','4,906,000',INK,up(0,'3,460,000')),('Sales invoiced','830,000',INK,up(0,'2,980,000')),('Gross profit','166,000',INK,up(0,'596,000')+' · 20% kept'),('Debt collected','3,536,000',INK,up(0,'2,250,000'))]).replace('How it stands','Today against yesterday')
+MB='<button type="button" style="height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: #C93A30; color: #fff; font-size: 13px; font-weight: 700">Hold the morning meeting</button>'
+need5=f'<section class="c" aria-label="What needs you">{H("What needs you",t_("yesterday’s advice is checked first")+MB)}{fl("Needs you today","bad","Three weeks of cash left at this rate","12,249,000","in hand")}{fl("Before month end","warn","You have promised more than you hold","2,906,500","at stake","Rent, wages and the loan leave you short on 31 October. Collecting what is late covers half of it.","See the cash plan",True)}{fl("Money leaking","plain","One customer is 17 days past their limit","1,450,000","at stake")}{fl("Money leaking","plain","Stock with no sale in 60 days","4,180,000","at stake")}{fl("Watch","plain","Y12 rebar sells to almost one customer only","—","nothing at stake yet")}</section>'
+def sel(k,n,v_,g,p_):
+    return f'<tr><th scope="row" style="height: 44px"><span style="display: flex; align-items: center; gap: 10px">{face(k,26) if k else pr("","","")[0:0]+"<span aria-hidden=\"true\" style=\"width: 26px; height: 26px; border-radius: 999px; background: #F1EEE8; display: flex; align-items: center; justify-content: center; color: "+SOFT+"\">"+ic("shop",14)+"</span>"}{n}</span></th><td style="height: 44px; {R}">{m(v_)}</td><td style="height: 44px; {R}">{m(g,13,SOFT,500)}</td><td style="height: 44px"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="position: relative; flex: 1; height: 6px; border-radius: 999px; background: #EFECE6"><span style="display: block; width: {p_}%; height: 6px; border-radius: 999px; background: {"#0F6B43" if p_>=57 else "#C77718"}"></span><span style="position: absolute; left: 57%; top: -3px; width: 2px; height: 12px; background: {INK}"></span></span>{m(f"{p_}%",13)}</span></td></tr>'
+sellers=f'<section class="c" aria-label="Who is selling"><table class="t"><thead><tr><th scope="col" style="width: 26%; padding-left: 16px">Who is selling</th><th scope="col" style="width: 19%; {R}">Sold in October</th><th scope="col" style="width: 19%; {R}">Goal</th><th scope="col" style="width: 36%">Against the goal · the line is today</th></tr></thead><tbody>{sel("GA","Grace","23,510,000","35,000,000",67)}{sel("BO","Brian","16,113,750","30,000,000",54)}{sel("FN","Faith","14,910,000","30,000,000",50)}{sel("","Counter and agents","7,030,000","10,000,000",70)}</tbody></table></section>'
+cx2=lambda d:8+(d-1)/30*444;cy2=lambda q_:150-q_/105*134
+l2='L'.join(f'{cx2(1+2*i):.1f} {cy2(b):.1f}' for i,b in enumerate(xs))
+ch5=f'<section class="c" aria-label="Sold in October">{H("Sold in October",m("61,563,750",14)+t_("of 105,000,000"))}<div style="padding: 10px 16px 12px"><svg role="img" aria-label="Sold so far, 2,063,750 above the even pace to the goal" viewBox="0 0 460 172" style="display: block; width: 100%"><path d="M8 {cy2(105):.1f}H452M8 {cy2(70):.1f}H452M8 {cy2(35):.1f}H452" stroke="#EFECE6"/><path d="M8 150H452" stroke="#DDD8CD"/><path d="M{cx2(1):.1f} {cy2(3.5):.1f}L{cx2(17):.1f} {cy2(59.5):.1f}L{cx2(31):.1f} {cy2(105):.1f}" fill="none" stroke="#9AA1AE" stroke-width="1.500" stroke-dasharray="4 4"/><path d="M{l2}L{cx2(17):.1f} 150L8 150z" fill="#E8EDF5"/><path d="M{l2}" fill="none" stroke="{NAVY}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><circle cx="{cx2(17):.1f}" cy="{cy2(61.56):.1f}" r="4.500" fill="{NAVY}" stroke="#fff" stroke-width="2"/><g font-family="Figtree, sans-serif" font-size="12" font-weight="500" fill="{SOFT}"><text x="8" y="168">1</text><text x="{cx2(17):.1f}" y="168" text-anchor="middle">Today</text><text x="452" y="168" text-anchor="end">31</text><text x="{cx2(9):.1f}" y="40" font-weight="600" fill="#0F6B43">2,063,750 ahead of even pace</text></g></svg></div></section>'
+paid5=f'<section class="c" aria-label="Who paid today">{H("Who paid today",t_("5 customers · 1 agent"))}<div style="padding: 5px 0">{pr("KC","Kato Construction","1,200,000",t_("cash"))}{pr("KS","Kyaligonza &amp; Sons","860,000",t_("mobile"))}{pr("GS","Ggaba Stores","600,000",t_("mobile"))}{pr("MR","Mukono Roofing","600,000",t_("bank"))}{pr("LB","Lubowa Builders","276,000",t_("mobile"))}{pr("PS","Peter Sserwadda","210,000",t_("agent, cash"))}</div></section>'
+page5('Main','Today',790,day+f'<div style="display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 12px; align-items: stretch"><div style="display: flex; flex-direction: column; gap: 12px">{need5}{sellers}</div><div style="display: flex; flex-direction: column; gap: 12px">{ch5}{paid5}</div></div>','Today')
 
-# ---- Customers
-C=[('Kato Construction',16420000,20.1,1188000,4,'Today'),('Mukono Roofing',11250000,19.4,614000,12,'Today'),('Kyaligonza &amp; Sons',9380000,17.8,1450000,38,'Today'),('Nansana Hardware',7236250,21.0,0,0,'Fri 16 Oct'),('Ggaba Stores',6150000,18.9,1615000,16,'Fri 16 Oct'),('Lubowa Builders',4097500,16.2,329750,11,'Today')]
-B=sum(c[1] for c in C);W=sum(c[3] for c in C);assert B==23510000+16113750+14910000 and W==5196750
-kp=sum(c[1]*c[2] for c in C)/B
-CS=strip([('Bought in October',f(B),'by 6 customers',ON),('Owed to us',f(W),f'was {m("6,679,000")} this morning',MINT),('Late','1,450,000','1 customer · 38 days, limit 21',AMB),('Gone quiet','8','of 38 customers',ON)],'How customers stand')
-CC=chips('Customers',[('Bought in October',6),('Owe',5),('Late',1),('Gone quiet',8),('All',38)])
-old=lambda c:'—' if not c[4] else (f'<span style="color: #8E2A22; font-weight: 700">{c[4]} days</span>' if c[4]>21 else f'{c[4]} days')
-ow=lambda c:m(f(c[3])) if c[3] else '—'
-wide=table([('Customer',27,0),('Bought',18,1),('Kept',12,1),('Owes',16,1),('Oldest bill',14,1),('Last order',13,1)],[(c[0],m(f(c[1])),m(f'{c[2]:.1f}%'),ow(c),old(c),c[5].replace('Fri 16 Oct','Fri')) for c in C],['6 customers',m(f(B)),m(f'{kp:.1f}%'),m(f(W)),'',''],sel=2,sort='Bought')
-slim=table([('Customer',34,0),('Bought',25,1),('Owes',22,1),('Oldest bill',19,1)],[(c[0],m(f(c[1])),ow(c),old(c)) for c in C],['6 customers',m(f(B)),m(f(W)),''],sel=2,sort='Bought')
-cp=lambda w:panel('Kyaligonza and Sons','<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="width: 44px; height: 44px; flex: none; border-radius: 999px; background: #F6E4F1; color: #7A3268; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">KS</span><div><h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.01em">Kyaligonza &amp; Sons</h2><div style="font-size: 13px; font-weight: 600; color: #5F6980">Grace sells here · every 14 days</div></div>'+CLOSE+'</div>'
- +facts(('Owes','1,450,000','#8E2A22'),('Bought','9,380,000',''),('Kept','17.8%',''))
- +'<h3>Not paid</h3>'+ln('Wed 9 Sep','<span style="font-size: 13px; font-weight: 700; color: #8E2A22">17 days late</span>',m('1,450,000'))
- +'<h3>Orders now</h3>'+ln(m('#0555'),soft('On the road'),m('1,380,000'))+ln(m('#0549'),soft('Delivered, not billed yet'),m('1,425,000'))
- +'<h3>Paid</h3>'+ln('Today',soft('Mobile'),m('860,000'))+ln('Mon 21 Sep',soft('Cash'),m('400,000'))
- +'<h3>What they bought in October</h3>'+ln('Iron sheet G28',m('6,120,000'))+ln('Cement 50 kg',m('2,040,000'))+ln('Y12 rebar',m('1,220,000'))
- +'<div style="display: flex; align-items: center; gap: 12px; margin-top: 16px"><button type="button" style="height: 40px; padding: 0 18px; flex: none; border: 0; border-radius: 999px; background: #16203C; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer">Print statement</button><span style="font-size: 13px; font-weight: 500; color: #5F6980">Accounts takes payments.</span></div>',w)
-SEG='<nav class="seg" aria-label="People"><a href="#" aria-current="page">Customers</a><a href="#">Agents</a><a href="#">Staff</a><a href="#">Messages</a></nav>'
-page('Customers1440','People',1440,900,'Customers, one open',hdr('People',SEG),CS+body(sec('Customers',CC+wide,'999 1 560px'),cp(384)))
-page('Customers1280','People',1280,920,'Customers, one open',hdr('People',SEG),CS+body(sec('Customers',CC+slim,'999 1 500px'),cp(360)))
-
-# ---- The four states of a table
-def state(t,inner): return f'<div style="flex: 1 1 300px; min-width: 0"><h2 style="margin: 0 0 8px; font-size: 14px; font-weight: 700">{t}</h2><section aria-label="{t}" style="{CARD}; min-height: 280px; box-sizing: border-box">{inner}</section></div>'
-def msg(a,b,btn=''): return f'<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px"><div style="font-size: 16px; font-weight: 700">{a}</div><div style="font-size: 14px; font-weight: 500; color: #5F6980">{b}</div>{btn}</div>'
-BTN=lambda t:f'<button type="button" style="margin-top: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #16203C; color: #fff; font-size: 14px; font-weight: 700">{t}</button>'
-bars=''.join(f'<div style="display: flex; gap: 16px; align-items: center; height: 40px; padding: 0 16px; border-bottom: 1px solid #EFECE6">'+''.join(f'<span style="height: 12px; width: {w}%; border-radius: 8px; background: #EDEAE4"></span>' for w in ws)+'</div>' for ws in [(16,40,24),(16,32,20),(16,44,24),(16,36,16),(16,40,20),(16,28,24)])
-small=table([('Order',24,0),('Customer',46,0),('UGX',30,1)],[(m(o[0]),o[1],m(f(o[5]))) for o in O[:5]])
-note='<div role="status" style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #FDEEE1; color: #7A4A02; font-size: 13px; font-weight: 600">No signal · figures from '+m('18:50')+'</div>'
-s=M[:M.index('<div style="display: flex; flex-wrap: wrap; min-height')].replace('</style>\n</helmet>',CSS+'</style>\n</helmet>').replace('Console · Today','Console · a table’s four states')
-s+='<div style="min-height: 380px; box-sizing: border-box; padding: 24px; font-family: Figtree, system-ui, sans-serif; color: #1C2233; background: #F7F5F2; display: flex; flex-wrap: wrap; gap: 16px">'+state('Loading',f'<div role="status" aria-label="Loading">{bars}</div>')+state('Empty',msg('Nothing late','A bill shows here when it passes its days.'))+state('No signal',note+small)+state('It failed',msg('Orders did not load','Nothing was changed. The shop’s books are safe.',BTN('Try again')))+'</div>'
-s+=M[M.index('\n</x-dc>'):].replace('"width":1440,"height":860','"width":1440,"height":380')
-open(P+'States.dc.html','w').write(s)
-B_=[('Main',0,0,1440,860,'Today · 1440'),('Orders1440',1520,0,1440,860,'Orders · 1440'),('Customers1440',3040,0,1440,900,'Customers, one open · 1440'),('Today1280',0,1020,1280,860,'Today · 1280'),('Orders1280',1520,1020,1280,900,'Orders, one open · 1280'),('Customers1280',3040,1020,1280,920,'Customers, one open · 1280'),('States',0,2080,1440,380,'A table’s four states')]
-j=json.load(open(P+'canvas.json'));j['boards']={n+'.dc.html':dict(x=x,y=y,w=w,h=h,title=t,**({} if n=='States' else {'expand':'fill'})) for n,x,y,w,h,t in B_};j['order']=list(j['boards']);json.dump(j,open(P+'canvas.json','w'),ensure_ascii=False)
+# ============ PEOPLE: the list, the map and one customer, on one page
+def c5(c):
+    k,n,pl,cid,tg,tt,h_,(d0,d1),sp,b,kp,o,dd,pi=c;bg='background: #EEF1F7; ' if k=='KS' else ''
+    ow=f'{m(f(o),13,"#8E2A22" if dd>21 else INK)}<br>{t_(f"{dd} days",12,"#8E2A22" if dd>21 else SOFT,600 if dd>21 else 500)}' if o else t_('—',13)
+    return f'<tr><th scope="row" style="height: 50px; {bg}"><button type="button" style="border: 0; background: none; padding: 0; text-align: left; display: flex; align-items: center; gap: 10px; color: inherit">{ring(h_,30)}<span><span style="display: block; font-size: 13px; font-weight: 600">{n}</span>{t_(pl)}</span></button></th><td style="height: 50px; {bg}">{chip(tg,tt,20)}</td><td style="height: 50px; {bg}">{spark(sp)}</td><td style="height: 50px; {R}; {bg}">{m(f(b))}</td><td style="height: 50px; {R}; {bg}">{ow}</td></tr>'
+TF=f'border-top: 1px solid {LINE}'
+list5=f'<section class="c" aria-label="Customers"><table class="t"><thead><tr><th scope="col" style="width: 33%">Customer and health</th><th scope="col" style="width: 17%">Standing</th><th scope="col" style="width: 17%">6 months</th><th scope="col" aria-sort="descending" style="width: 18%; {R}">90 days ↓</th><th scope="col" style="width: 15%; {R}">Owes</th></tr></thead><tbody>{"".join(c5(c) for c in C)}</tbody><tfoot><tr><th scope="row" style="height: 42px; {TF}">1–6 of 38</th><td style="height: 42px; {TF}"><button type="button" class="b" style="height: 28px; padding: 0 10px">Next 6</button></td><td style="height: 42px; {TF}"><br></td><td style="height: 42px; {R}; {TF}">{m(f(TB))}</td><td style="height: 42px; {R}; {TF}">{m("5,196,750")}</td></tr></tfoot></table></section>'
+# a shorter map, by rhythm only
+qx=lambda g:12+min(g,3.3)/3.3*616
+mp='<section class="c" aria-label="Who is due, who has gone quiet">'+H('Who is due, who has gone quiet',t_('time since the last order, against their own gap'))+f'<div style="padding: 8px 16px 10px"><svg role="img" aria-label="Six customers ordered this week. Eight have gone past twice their usual gap" viewBox="0 0 640 128" style="display: block; width: 100%" font-family="Figtree, sans-serif"><rect x="12" y="8" width="{qx(1)-12:.0f}" height="92" fill="#F0F7F2"/><rect x="{qx(1):.0f}" y="8" width="{qx(2)-qx(1):.0f}" height="92" fill="#FDF5EC"/><rect x="{qx(2):.0f}" y="8" width="{628-qx(2):.0f}" height="92" fill="#F4F1EC"/><g font-size="12" font-weight="700" fill="#4F586C"><text x="20" y="25">Regular 28</text><text x="{qx(1)+8:.0f}" y="25">Due or late 2</text><text x="{qx(2)+8:.0f}" y="25">Gone quiet 8</text></g>'+''.join(f'<circle cx="{28+i*29}" cy="62" r="12" fill="{CU[k][0]}" stroke="{CU[k][1]}" stroke-width="1.200"/><text x="{28+i*29}" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="{CU[k][1]}">{k}</text>' for i,k in enumerate(['KC','MR','KS','LB','NH','GS']))+''.join(f'<circle cx="{qx(x):.0f}" cy="{y}" r="6" fill="{c}"/>' for x,y,c in [(1.25,58,'#C77718'),(1.6,70,'#C77718'),(2.1,52,'#B5AFA3'),(2.25,76,'#B5AFA3'),(2.4,60,'#B5AFA3'),(2.55,82,'#B5AFA3'),(2.7,50,'#B5AFA3'),(2.85,70,'#B5AFA3'),(3.0,56,'#B5AFA3'),(3.15,80,'#B5AFA3')])+f'<text x="188" y="86" font-size="12" font-weight="500" fill="{SOFT}">and 22 more</text><g font-size="12" font-weight="500" fill="{SOFT}"><text x="12" y="118">just bought</text><text x="{qx(1):.0f}" y="118" text-anchor="middle">their usual gap</text><text x="{qx(2):.0f}" y="118" text-anchor="middle">twice</text><text x="628" y="118" text-anchor="end">3 times</text></g></svg></div></section>'
+assert 28+2+8==38
+b2=f'<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end; height: 92px">'+''.join(f'<div style="display: flex; flex-direction: column; align-items: center; gap: 3px">{m(f"{q_:.1f}M",11,INK if n=="Oct" else SOFT,500)}<span style="width: 100%; height: {q_*5:.0f}px; border-radius: 4px 4px 0 0; background: {NAVY if n=="Oct" else "#C7D0E2"}"></span>{t_(n,11)}</div>' for n,q_ in mon)+'</div>'
+def s5(d,ty,tn,de,ch,pa,ba): return f'<tr><th scope="row" style="height: 34px; font-weight: 500; padding-left: 16px">{d}</th><td style="height: 34px">{de}</td><td style="height: 34px; {R}">{m(ch) if ch else ""}{m("−"+pa,13,"#0F6B43") if pa else ""}</td><td style="height: 34px; {R}; padding-right: 16px">{m(ba)}</td></tr>'
+st5=f'<div style="border-top: 1px solid #EFECE6"><div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px 4px"><h2 style="font-size: 13px; font-weight: 700">Statement</h2>{chip("Agrees with the books","good",20)}<span style="margin-left: auto; display: flex; gap: 6px">{AB("whats","Send").replace("class=\"b\"","class=\"b\" style=\"height: 28px; padding: 0 10px\"")}</span></div><table class="t"><thead><tr><th scope="col" style="width: 13%; height: 26px; padding-left: 16px">Date</th><th scope="col" style="width: 47%; height: 26px">What</th><th scope="col" style="width: 20%; height: 26px; {R}">Amount</th><th scope="col" style="width: 20%; height: 26px; {R}; padding-right: 16px">Balance</th></tr></thead><tbody>{s5("9 Sep","","","Invoice · Iron sheet G28, 39 sheets","1,850,000","","1,850,000")}{s5("14 Sep","","","Invoice · Cement 50 kg, 20 bags","860,000","","2,710,000")}{s5("21 Sep","","","Paid in cash","","400,000","2,310,000")}{s5("17 Oct","","","Paid by mobile · clears 14 Sep","","860,000","1,450,000")}</tbody></table></div>'
+by5=lambda n,p_,a:f'<div style="display: flex; align-items: center; gap: 8px; height: 30px"><span style="flex: 1; font-size: 13px; font-weight: 600">{n}</span>{m(a)}<span style="width: 36px; {R}">{m(p_,12,SOFT,500)}</span></div>'
+sec2=lambda t,r,b:f'<div style="min-width: 0; padding: 12px 16px"><div style="display: flex; align-items: baseline; margin-bottom: 6px"><h2 style="font-size: 13px; font-weight: 700">{t}</h2><span style="margin-left: auto">{r}</span></div>{b}</div>'
+duo2=lambda a,b:f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #EFECE6">{a}<div style="border-left: 1px solid #EFECE6; min-width: 0">{b}</div></div>'
+sm=lambda i,t:f'<button type="button" class="b" aria-label="{t}" style="width: 34px; height: 34px; padding: 0; justify-content: center">{ic(i,15)}</button>'
+rec=f'<section class="c" aria-label="Kyaligonza and Sons"><div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px">{face("KS",44)}<div style="flex: 1; min-width: 0"><h2 style="font-size: 17px; letter-spacing: -.01em">Kyaligonza &amp; Sons</h2><span style="display: flex; align-items: center; gap: 10px; color: {SOFT}">{m("0772 000 118",12,INK,500)}{t_("C103 · since 12 Mar 2025 · Grace sells here")}</span></div>{sm("phone","Call")}{sm("whats","WhatsApp")}</div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #EFECE6">'+''.join(f'<div style="padding: 9px 14px; {"border-left: 1px solid #EFECE6" if i else ""}">{t_(a)}<div style="margin: 1px 0">{m(b,15)}</div>{t_(c,11)}</div>' for i,(a,b,c) in enumerate([('Kept','17.8%','4,571,040'),('Pays a bill in','26 days','last five: 12 to 33'),('Next order','Sat 31 Oct','every 14 days'),('Credit limit','21 days','held until they pay')]))+f'</div><div style="display: flex; align-items: center; gap: 10px; padding: 9px 16px; background: #FBE5E2; color: #8E2A22">{ic("clock",16)}<span style="flex: 1; font-size: 13px; font-weight: 600">The bill of 9 September is their slowest yet</span><button type="button" class="b" style="height: 30px">Draft the chase</button></div>{duo2(sec2("Bought each month",t_("buying more",12,"#0F6B43",600),b2),sec2("What they buy",t_("October"),by5("Iron sheet G28","65%","6,120,000")+by5("Cement 50 kg","22%","2,040,000")+by5("Y12 rebar","13%","1,220,000")))}{st5}{duo2(sec2("Orders now","",lr(m("#0555"),chip("On the road","info",20),m("1,380,000")).replace("padding: 0 16px; border-bottom: 1px solid #EFECE6","padding: 0").replace("height: 38px","height: 30px")+lr(m("#0549"),chip("Delivered","good",20),m("1,425,000")).replace("padding: 0 16px; border-bottom: 1px solid #EFECE6","padding: 0").replace("height: 38px","height: 30px")),sec2("Notes","",f"<div style=\"font-size: 13px; font-weight: 600; line-height: 30px\">Ring on Monday 19 October</div><div style=\"font-size: 12px; font-weight: 500; color: {SOFT}; line-height: 1.5\">“Pays when their own client pays.” Grace, 21 Sep</div>"))}</section>'
+page5('Customers1440','People',780,bar([('Customers','Customers1440.dc.html'),('Messages','#'),('Sales agents','#'),('Staff','#')],pbtn("All","38",True)+pbtn("Core","4")+pbtn("Owing","5")+pbtn("Late","1",dot="#8E2A22")+pbtn("New","2")+pbtn("Gone quiet","8",dot="#767F91"))+f'<div style="display: grid; grid-template-columns: minmax(0, 1fr) 600px; gap: 12px; align-items: start"><div style="display: flex; flex-direction: column; gap: 12px">{list5}{mp}</div>{rec}</div>','Customers')
+j=json.load(open('/home/claude/console-v4/project/canvas.json'))
+B=[('Orders1440',0,0,760,'Orders'),('OrderOpen',1520,0,760,'Orders, one open'),('Main',0,880,790,'Today'),('Customers1440',1520,880,780,'People, customers')]
+j['boards']={n+'.dc.html':dict(x=x,y=y,w=1440,h=h,title=t,expand='fill') for n,x,y,h,t in B}
+j['order']=list(j['boards']);json.dump(j,open('project/canvas.json','w'),ensure_ascii=False)
