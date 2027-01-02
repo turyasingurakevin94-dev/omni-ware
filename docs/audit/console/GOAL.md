@@ -67,7 +67,7 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 
 | Place | Tab | Home of |
 |---|---|---|
-| **Today** | (one page) | The day against yesterday (cash in, invoiced, gross profit, debt collected), What needs you with the morning meeting, sold against the goal, who is selling, who paid today |
+| **Today** | (one page) | The day against yesterday (cash in, invoiced, gross profit, debt collected), What needs you, sold against the goal, who is selling, who paid today |
 | **Orders** | Order tracking | The board, one order, packers, delivery runs, what happens on its own, **the cash plan with what to buy** |
 | | Invoices | Each sale beside the supplier bills it raised, what it left, bills missing |
 | | What sells | By item, customer, seller or order; bought together; by day of the week |
@@ -132,6 +132,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | sixth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
-| Drawings of every other page | drawn 2 Jan 2027, same canvas: 32 boards with one person, one agent, 20 windows, the empty, loading, no signal and error states, and Today, Orders and Customers at 1280. Waiting for his yes to build |
+| Drawings of every other page | drawn 2 Jan 2027, same canvas: 32 boards with one person, one agent, 23 windows, the empty, loading, no signal and error states, and Today, Orders and Customers at 1280. Waiting for his yes to build |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Settings | not started |
