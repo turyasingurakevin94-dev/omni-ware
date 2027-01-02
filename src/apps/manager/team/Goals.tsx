@@ -28,7 +28,6 @@ import { STAGE_ICON_OF } from './stageIcon.ts';
 import './goals.css';
 
 const M = 1_000_000;
-const pc = (n: number): string => `${Math.max(0, Math.min(100, n * 100)).toFixed(1)}%`;
 
 export function Goals(): JSX.Element | null {
   const b = books.value, t = now.value;
@@ -44,7 +43,7 @@ export function Goals(): JSX.Element | null {
   const shopLims = limitsOf(b.shop), l = { ...shopLims, ...(lims || {}) };
   const hold = days ?? b.shop.holdDays;
   const over = stuck({ orders: b.orders, shop: { ...b.shop, stageLimits: l } }, t);
-  const line = holdLine(b, dayOf(t), hold), scale = Math.max(40, ...line.all.map((x) => x.days + 2));
+  const line = holdLine(b, dayOf(t), hold);
   const was = (id: string): number => (split.find((s) => s.id === id) || { goal: 0 }).goal;
   const goalsChanged = split.some((s) => g(s.id, s.goal) !== s.goal);
   const limsChanged = LIMIT_STAGES.filter((st) => (Number(l[st]) || 0) !== (Number(shopLims[st]) || 0));
@@ -108,7 +107,7 @@ export function Goals(): JSX.Element | null {
             <span class="mg-tg-who">
               <b class="ok">{`${next} · set`}</b>
               <span class="mg-tg-sees"><Icon name="bell" size={14} stroke={2} />
-                <span role="img" class="faces" aria-label={sales.map((p) => firstWord(p.name)).join(', ')}>{sales.map((p) => <i key={p.id} style={{ background: TINTS[p.tint].bg, boxShadow: `0 0 0 2px #fff, inset 0 0 0 2px ${TINTS[p.tint].fg}` }} />)}</span>
+                {sales.map((p) => firstWord(p.name)).join(', ')}{' '}
                 {sales.length === 1 ? 'sees it' : 'see it'}</span>
             </span>
           ) : (
@@ -136,11 +135,7 @@ export function Goals(): JSX.Element | null {
         <SectionHead title="Credit hold line" meta={`${line.past.length} past it`} after />
         <div class="mg-tg-hold">
           <div class="mg-tg-hold-row">
-            <span class="mg-tg-line" role="img" aria-label={`Customers by oldest bill: ${line.all.map((x) => `${firstWord(x.c.name)} ${x.days} days`).join(', ')}; the hold line at ${hold} days`}>
-              <span class="track"><i style={{ width: pc(hold / scale) }} /><i class="past" /></span>
-              <i class="mark" style={{ left: pc(hold / scale) }} />
-              {line.all.map((x) => <i key={x.c.id} class="dot" style={{ left: pc(x.days / scale) }} />)}
-            </span>
+            <span class="mg-tg-say">Oldest bill, in days</span>
             <Stepper value={hold} unit="d" min={1} what="days before credit holds" onChange={setDays} />
           </div>
           <span class="mg-tg-past mg-mono">{line.past.length ? line.past.map((x) => `${firstWord(x.c.name)} ${x.days} d`).join(' · ') : 'Nobody past it'}</span>

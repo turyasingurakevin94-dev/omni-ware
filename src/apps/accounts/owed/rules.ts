@@ -3,7 +3,6 @@
  *
  *   sellerOf(b, customerId, orderIds)   who sold it, else who sells to them: the name after the bell
  *   nextDays(today)                     the six working days a promise can be for
- *   track(age, hold)                    the day cells in the customer's head, and where its words sit
  *   answersOf(b, c, now)                what Ruth answered today about this customer
  *   voidAsk · returnAsk                 one bill's ask to Ruth (source.ts AskBillIn)
  */
@@ -37,26 +36,6 @@ export function nextDays(today: Day): Day[] {
 
 /** "14 Sep". */
 export const shortDay = (d: Day): string => dayLabel(d).split(' ').slice(1).join(' ');
-
-/** The most cells the track draws; an older bill's cell stands for more than a day. */
-const CELLS = 42;
-export interface TrackView {
-  cells: ('gone' | 'late' | 'ahead')[];
-  /** The hold line is drawn before this cell; past the last one, it is at the end. */
-  holdAt: number;
-  /** Where the hold and today are, percent. */
-  hold: number;
-  today: number;
-  /** The first day's word and today's have room beside the hold's. */
-  showFirst: boolean;
-  showToday: boolean;
-}
-export function track(age: number, hold: number): TrackView {
-  const days = Math.max(age, hold, 1), step = Math.ceil(days / CELLS), n = Math.ceil(days / step), holdAt = Math.round(hold / step);
-  const cells = Array.from({ length: n }, (_x, i): 'gone' | 'late' | 'ahead' => (i * step >= age ? 'ahead' : i >= holdAt ? 'late' : 'gone'));
-  const holdPct = Math.min(100, (hold / days) * 100), todayPct = Math.min(100, (age / days) * 100);
-  return { cells, holdAt, hold: holdPct, today: todayPct, showFirst: age > hold ? holdPct >= 26 : todayPct >= 24, showToday: age > hold ? holdPct <= 78 : todayPct <= 76 };
-}
 
 /** The part of an order's bill that is paid already, or null when none is. */
 export const partPaid = (o: Order): { paid: UGX; total: UGX } | null => (o.paid > 0 ? { paid: o.paid, total: orderTotal(o) } : null);

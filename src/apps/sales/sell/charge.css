@@ -11,8 +11,6 @@
 .sl-chg-t.flat { min-width: 0; }
 .sl-chg-t.flat > span:last-child { white-space: nowrap; }
 .sl-chg-a { font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
-.sl-chg-blocks { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
-.sl-chg-blocks > span { height: 10px; border-radius: 3px; background: #5F6980; }
 .sl-chg-n { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .sl-chg-n b { font-weight: 600; color: var(--ink); }
 .sl-chg-other { flex: none; height: 45px; border-radius: 14px; border: 1.5px dashed #C9C4BA; color: var(--ink); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }

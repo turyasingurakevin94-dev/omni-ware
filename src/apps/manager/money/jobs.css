@@ -29,10 +29,6 @@
 .mg-mk-hero .pm button { width: 44px; height: 44px; border: none; border-radius: 999px; background: rgba(255,255,255,.10); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; }
 .mg-mk-hero .pm button:active { background: rgba(255,255,255,.22); transform: scale(.94); }
 .mg-mk-hero .pm button:disabled { opacity: .4; }
-.mg-mk-hero .segs { display: flex; gap: 3px; }
-.mg-mk-hero .segs i { flex: 1; height: 6px; border-radius: 999px; background: #fff; }
-.mg-mk-hero .segs i.own { background: #8D99B5; }
-.mg-mk-hero .segs i.set { background: #F5B26B; }
 .mg-mk-hero .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; font-weight: 600; color: #B8C0D6; }
 .mg-mk-hero .key span { display: inline-flex; align-items: center; gap: 5px; }
 .mg-mk-hero .key i { width: 8px; height: 8px; border-radius: 999px; background: #fff; }

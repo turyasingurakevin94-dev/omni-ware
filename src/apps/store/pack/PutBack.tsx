@@ -57,7 +57,7 @@ function Body(p: { b: YardBooks; o: YardOrder }): JSX.Element {
           <FromTo label={`From ${bay != null ? 'bay ' + bay : 'the yard'} back to the shelf: aisles ${letters.join(' and ')}`} fromTone="warn" toTone="good"
             from={<><span class="pk-ft-eye">FROM</span><b>{bay != null ? <>Bay <span class="mono">{bay}</span></> : 'The yard'}</b></>}
             to={<><span class="pk-ft-eye">TO THE SHELF</span><span class="pk-ft-l">{letters.map((x) => <span key={x}>{x}</span>)}</span></>} />
-          <LinesCard b={b} title="Put back" bar={back.map((x) => (ticked.includes(x.line.idx) ? 'on' : ''))} count={`${ticked.length} of ${back.length}`}
+          <LinesCard b={b} title="Put back" count={`${ticked.length} of ${back.length}`}
             rows={back.map((x) => ({
               l: x.line, qty: x.qty,
               end: <button type="button" class="pk-box" aria-pressed={ticked.includes(x.line.idx)} aria-label={`${x.line.name}: on the shelf`} disabled={state === 'sending'} onClick={() => tick(x.line.idx)}>

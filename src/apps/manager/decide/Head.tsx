@@ -45,7 +45,6 @@ export function Head(p: HeadProps): JSX.Element {
         <button type="button" class="mg-d-x" aria-label="Close" onClick={p.onClose}><Icon name="close" size={18} stroke={2.2} /></button>
         <div class="mg-d-n" aria-label={`${p.n} of ${p.of} waiting`}>
           <b>{`${p.n} of ${p.of}`}</b>
-          <span class="mg-d-dash" aria-hidden="true">{Array.from({ length: p.of }, (_, i) => <i key={i} class={i + 1 < p.n ? 'done' : i + 1 === p.n ? 'now' : ''} />)}</span>
         </div>
         {p.onNext && <button type="button" class="mg-d-next" aria-label="Next decision" onClick={p.onNext}>next<Icon name="chevron-right" size={16} stroke={2.4} /></button>}
       </div>

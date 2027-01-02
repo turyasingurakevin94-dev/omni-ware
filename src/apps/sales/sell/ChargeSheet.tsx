@@ -46,7 +46,6 @@ export function ChargeSheet(): JSX.Element | null {
             <span class="sl-chg-t"><span>{`${sv.label} the ${thing}`}</span><span>the shop’s rate · <span class="mono">{fig(sv.value)}</span>{` a ${on}`}</span></span>
             <span class="mono sl-chg-a">{fig(amount)}</span>
           </div>
-          <div role="img" aria-label={`${n} ${on}s at ${fig(sv.value)} each`} class="sl-chg-blocks">{Array.from({ length: Math.min(n, 60) }, (_, i) => <span key={i} />)}</div>
           <span class="sl-chg-n"><b class="mono">{n}</b>{` ${on}s × `}<b class="mono">{fig(sv.value)}</b></span>
         </div>
       )}

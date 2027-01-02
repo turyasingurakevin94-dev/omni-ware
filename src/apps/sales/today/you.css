@@ -44,8 +44,6 @@
 .td-you-asks .td-you-st > span:first-child { font-size: 14px; font-weight: 700; }
 .td-you-asks .td-you-st > span:last-child { display: block; }
 .td-you-asks .g { color: var(--good); }
-.td-you-dots { display: flex; gap: 2px; }
-.td-you-dots > i { width: 8px; height: 8px; border-radius: 999px; }
 .td-you-toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .td-you-tog { background: #FFFFFF; border-radius: 16px; box-shadow: var(--sh-line); padding: 12px; display: flex; flex-direction: column; gap: 10px; cursor: pointer; position: relative; }
 .td-you-tog > span:first-child { display: flex; align-items: center; justify-content: space-between; }

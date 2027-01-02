@@ -1,6 +1,6 @@
 /*
  * The customer sheet's cards (CU10, CU11, CU13): the bills (each with its
- * one act), the orders on the move, and their rhythm as day blocks.
+ * one act), the orders on the move, and their rhythm in words.
  */
 import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
@@ -72,22 +72,12 @@ export function OnTheMove(p: { orders: Order[]; onOrder: (id: number) => void; c
   );
 }
 
-/**
- * S08 as the customer sheet draws it: a block per day of their rhythm. Days gone are grey, days ahead
- * dashed, the ink bar where it runs out, and each day past it amber.
- */
-export function Rhythm(p: { every: number; gone: number; late: number; pill: string; tone: 'neutral' | 'caution' | 'good'; label: string; labels: string[] | null }): JSX.Element {
-  const gone = Math.min(p.every, p.gone), ahead = p.every - gone;
+/** How often they order, and where they are in it: the last order, when the next is due. In words (Kevin, 1 and 2 Jan 2027). */
+export function Rhythm(p: { every: number; late: number; pill: string; tone: 'neutral' | 'caution' | 'good'; label: string; labels: string[] }): JSX.Element {
   return (
-    <div class="cu-days">
+    <div class="cu-days" role="group" aria-label={p.label}>
       <div class="cu-days-h"><span>{`Orders every ${counted(p.every, 'day')}`}</span><span class={'cu-days-pill ' + p.tone}>{p.pill}</span></div>
-      <div role="img" aria-label={p.label} class="cu-days-strip">
-        {Array.from({ length: gone }, (_, i) => <span key={'g' + i} />)}
-        {Array.from({ length: ahead }, (_, i) => <span key={'a' + i} class="ahead" />)}
-        <span class="due" />
-        {Array.from({ length: p.late }, (_, i) => <span key={'l' + i} class="late" />)}
-      </div>
-      {p.labels && <div class="cu-days-l">{p.labels.map((l, i) => <span key={i} class={i === 2 && p.late ? 'late' : undefined}>{l}</span>)}</div>}
+      <div class="cu-days-l">{p.labels.map((l, i) => <span key={i} class={i === 1 && p.late ? 'late' : undefined}>{l}</span>)}</div>
     </div>
   );
 }

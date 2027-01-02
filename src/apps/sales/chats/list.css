@@ -113,9 +113,8 @@
 .ch-mate > span:first-child > i { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 999px; background: var(--good); box-shadow: 0 0 0 2px #FFFFFF; }
 .ch-mate > span:first-child > i.away { background: var(--chev); }
 .ch-mate > b { font-size: 13px; font-weight: 700; white-space: nowrap; }
-.ch-mate .ow-meter { border-radius: 999px; }
-.ch-mate > span:nth-child(4) { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.ch-mate > span:nth-child(4) b { font-weight: 600; color: var(--ink); }
+.ch-mate > span:nth-child(3) { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.ch-mate > span:nth-child(3) b { font-weight: 600; color: var(--ink); }
 .ch-mate > span:last-child { height: 20px; padding: 0 7px; border-radius: 999px; background: var(--tile); color: var(--ink-soft); font-size: 11px; font-weight: 700; display: flex; align-items: center; white-space: nowrap; }
 .ch-mate > span:last-child.warn { background: var(--warn-soft); color: var(--warn-ink); }
 .ch-mate > span:last-child b { font-weight: 600; }

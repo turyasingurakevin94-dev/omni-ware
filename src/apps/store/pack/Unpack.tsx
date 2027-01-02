@@ -40,7 +40,7 @@ const stopAt = (t: number | null, n: number): string | undefined => (t == null ?
 function Ticks(p: { b: YardBooks; o: YardOrder; title: string }): JSX.Element {
   const ls = packLines(p.o), pr = progress(p.o), day = p.o.pickingDoneAt != null ? weekday(p.o.pickingDoneAt) : '';
   return (
-    <LinesCard b={p.b} title={p.title} bar={ls.map((l) => (l.pickStatus ? 'on' : ''))} count={`${pr.done} of ${pr.of}`}
+    <LinesCard b={p.b} title={p.title} count={`${pr.done} of ${pr.of}`}
       rows={ls.map((l) => ({ l, qty: l.pickedQty ?? l.qty, end: <span class="pk-list-k"><span class="mono ad-day">{day}</span><span role="img" aria-label="Ticked" class="pk-tick"><Icon name="check" size={13} stroke={3} /></span></span> }))} />
   );
 }

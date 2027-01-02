@@ -17,7 +17,6 @@ import { clock, dayOf } from '../../../core/time.ts';
 import type { Books, Chat, ChatBooks, Message } from '../../../core/types.ts';
 import { GroupCard } from '../../../ui/ActRow.tsx';
 import { Avatar } from '../../../ui/Avatar.tsx';
-import { Meter } from '../../../ui/Bar.tsx';
 import { Duo, Icon, phWhatsapp } from '../../../ui/icons.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import { Tap } from '../../../ui/util.tsx';
@@ -339,7 +338,6 @@ function TeamView(p: { b: Books; cb: ChatBooks; t: number; match: (v: ChatView) 
             <div key={m.id} class={'ch-mate' + (m.id === b.me.id ? ' me' : '')}>
               <span><span style={{ display: 'flex' }}><Avatar {...faceOf(m)} size={40} /></span><i aria-hidden="true" class={m.presence === 'on' ? undefined : 'away'} /></span>
               <b>{m.id === b.me.id ? 'You' : firstWord(m.name)}</b>
-              <Meter pct={Math.round(Math.min(12, n) / 12 * 100)} w={48} h={6} fill={waiting >= 2 ? '#95530C' : '#0F6B43'} />
               {mgr ? <span>Manager</span> : <span><b class="mono">{n}</b>{` ${plural(n, 'chat')}`}</span>}
               {mgr ? <span>{m.presence === 'on' ? 'on now' : 'away'}</span>
                 : waiting ? <span class="warn"><b class="mono">{waiting}</b>{' waiting'}</span> : <span class="clear">all clear</span>}

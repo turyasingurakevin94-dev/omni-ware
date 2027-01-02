@@ -2,7 +2,7 @@
  * The Money tab's own rules, pure: which bill leads, the cells to pay day, the cells of a count, what a bill was before
  * anything came off it, and what an answer changed. Figures the whole app shares are in core/supplier/rules.ts.
  */
-import { dayLabel, daysApart, dayOf, monthOf } from '../../../core/time.ts';
+import { dayLabel, dayOf, monthOf } from '../../../core/time.ts';
 import { hm, ms, shortDay } from '../../../core/supplier/rules.ts';
 import type { Bill, Left, Payment, Question, SupplierDay } from '../../../core/supplier/types.ts';
 
@@ -53,16 +53,6 @@ export const pieces = (b: Bill): number => b.lines.reduce((t, l) => t + l.qty, 0
 export function ledgerOf(d: SupplierDay, b: Bill): { before: number; off: number; paid: number } {
   const off = b.takenOff ? b.takenOff.amount : 0, paid = paidOn(d, b).reduce((t, p) => t + p.amount, 0);
   return { before: b.balance + off + paid, off, paid };
-}
-
-/* ---- cells ---- */
-export type DayCell = 'gone' | 'today' | 'ahead';
-/** One cell a day from the bill to its pay day, then the late days. A long wait takes 2, 3 … days to a cell: never over 24. */
-export function dayCells(from: string, due: string, today: string): { cells: DayCell[]; late: number; at: number | null } {
-  const span = Math.max(0, daysApart(from, due)), t = daysApart(from, today), late = Math.max(0, daysApart(due, today));
-  const each = Math.ceil((span + late) / 24) || 1, n = Math.ceil(span / each), now = Math.floor(t / each);
-  const cells = Array.from({ length: n }, (_x, i): DayCell => (late || i < now || t >= span ? 'gone' : i === now ? 'today' : 'ahead'));
-  return { cells, late: Math.ceil(late / each), at: cells.includes('today') ? (now + 0.5) / n : null };
 }
 
 /** The size a figure can have and stay whole on its line: `room` px, mono, with UGX before it. */

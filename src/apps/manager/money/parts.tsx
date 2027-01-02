@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
 import { TINTS } from '../../../core/names.ts';
 import { firstWord } from '../../../core/names.ts';
-import { trackFrac } from '../../../core/manager/money.ts';
 import type { Cust, ManagerBooks, Person } from '../../../core/manager/types.ts';
 import { doWord, keepsWord, whoSee } from '../../../core/manager/words.ts';
 import type { Kept } from '../../../core/outbox.ts';
@@ -25,19 +24,7 @@ import './parts.css';
 
 /** The band colours (Money p1): under 7 d · 8–21 d · 22–30 d · over 30 d. On navy the oldest is amber. */
 export const BAND_INK = { u7: '#0F6B43', u21: '#8D99B5', u30: '#95530C', o30: '#8E2A22' } as const;
-const ROW_INK = { u7: '#0F6B43', u21: '#5F6980', u30: '#95530C', o30: '#8E2A22' } as const;
-
-/** The hold track: how old the oldest bill is, the hold line dashed across it. */
-export function Track(p: { days: number; hold: number; band: keyof typeof ROW_INK; w: number; navy?: boolean }): JSX.Element {
-  const fill = p.navy ? '#F5B26B' : ROW_INK[p.band], x = trackFrac(p.hold) * p.w;
-  return (
-    <svg width={p.w} height="14" viewBox={`0 0 ${p.w} 14`} aria-hidden="true" class="mg-mo-track">
-      <rect x="0" y="4" width={p.w} height="6" rx="3" fill={p.navy ? 'rgba(255,255,255,.14)' : '#ECE8E1'} />
-      <rect x="0" y="4" width={Math.max(4, trackFrac(p.days) * p.w)} height="6" rx="3" fill={fill} />
-      <line x1={x} y1="0" x2={x} y2="14" stroke={p.navy ? '#FFFFFF' : '#1C2233'} stroke-width="2" stroke-dasharray="2 2" />
-    </svg>
-  );
-}
+export const ROW_INK = { u7: '#0F6B43', u21: '#5F6980', u30: '#95530C', o30: '#8E2A22' } as const;
 
 /** A person's dot: their tint, ringed in their ink (who is told, who sells there). */
 export function Dot(p: { who: Person | null | undefined }): JSX.Element | null {

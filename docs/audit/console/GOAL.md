@@ -63,6 +63,10 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
   Delivery runs and Happening on its own standing at the right.
 - **No summary cards above the Items list** (Kevin, 2 Jan 2027: "these are useless", of Where the stock money sits and To fill two weeks). The list comes first.
   The side panel shows a larger product picture, and its parts must not look alike ("someone might think all these are the same things").
+- **One full-width list, and a name opens its own page** (Kevin, 2 Jan 2027: "not this tinny panel on the right, clicking the supplier should take me to a proper
+  statement", "do the same for items as well"). No summary cards above a list and no details panel beside it. The opened page is a formal statement: opening
+  balance, what was added, what was paid, closing balance, every line, print. References: `SupplierStatement`, `CustomerStatement`. Still to follow it: Invoices,
+  What sells, Messages, Sales agents, Staff.
 - **Design each page again from its question, never from another drawing** (Kevin, 2 Jan 2027: "why are you just copying the designs of the other session"). Open today's real page first, write down the one question it answers, and compose around that answer. An older drawing is only a checklist at the end, so no detail is lost.
 
 - **Statements look like professional financial statements** (Kevin, 2 Jan 2027, turning down "one sum across the head": "thats not how professional statements look"). Standard names and order, a title block with the period and currency, note numbers, a comparison column, brackets for negatives, a line above a subtotal and a double line under the result. Pressing a line opens its note beside the statement.

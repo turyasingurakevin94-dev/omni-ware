@@ -13,8 +13,6 @@
  * The pictures: HeadStat (P03a, with its owed bar), WeekStrip (P03c).
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { TINTS } from '../core/names.ts';
-import type { Face } from './Avatar.tsx';
 import { SplitBar, type BarPart } from './Bar.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { fig } from './Money.tsx';
@@ -85,15 +83,12 @@ export function HeadStat(p: { amount: Fig; word?: string; label?: string; pill?:
 export interface WeekDay {
   name: string;
   count: number;
-  /** Who is due, as their tint dots; or `dots`, any colours (the ones a list does not name: soft dots, CU03). */
-  faces?: Face[];
-  dots?: string[];
   kind?: 'late' | 'today';
   selected?: boolean;
   on: () => void;
 }
 
-/** P03c · who is due, the week ahead: seven columns, the count at the top, the faces as dots, the day under. */
+/** P03c · who is due, the week ahead: seven columns, the count, and the day under. */
 export function WeekStrip(p: { days: WeekDay[]; title?: string; hint?: string }): JSX.Element {
   return (
     <div class="ow-week">
@@ -104,7 +99,6 @@ export function WeekStrip(p: { days: WeekDay[]; title?: string; hint?: string })
             aria-label={`${d.name}: ${d.count ? d.count + ' due' : 'none due'}`} onClick={d.on}>
             <span class="ow-week-box">
               <span class={cx('mono', !d.count && 'none')}>{d.count || '·'}</span>
-              <span class="ow-week-faces">{(d.dots || (d.faces || []).map((f) => (TINTS[f.tint] || TINTS.t4).bg)).slice(0, 3).map((bg, i) => <span key={i} style={{ background: bg }} />)}</span>
             </span>
             <span class="ow-week-n">{d.name}</span>
           </button>

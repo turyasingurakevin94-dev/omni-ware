@@ -1,6 +1,6 @@
 /*
  * A card of an order's lines (store-agent PK09 "What #0557 asks", PK10 "Put back", PK15 "Your ticks
- * stay", PK17 "What Nansana gets"): its title, a small bar with "1 of 2", then one row per line,
+ * stay", PK17 "What Nansana gets"): its title, "1 of 2", then one row per line,
  * the aisle's square, the name, "2 bag · aisle B", and what the row ends in (a tick, a lock, a box
  * to tick). And the from → to card (PK10 bay → shelf, PK15 bay → To pack).
  */
@@ -13,13 +13,13 @@ import { cx } from '../../../ui/util.tsx';
 
 export interface ListRow { l: YardLine; qty?: number; end: ComponentChildren }
 
-export function LinesCard(p: { b: YardBooks; title: string; bar?: ('on' | 'amber' | '')[]; count?: string; chip?: ComponentChildren; rows: ListRow[] }): JSX.Element {
+export function LinesCard(p: { b: YardBooks; title: string; count?: string; chip?: ComponentChildren; rows: ListRow[] }): JSX.Element {
   return (
     <div class="pk-card pk-list">
       <div class="pk-list-h">
         <span>{p.title}</span>
         {p.chip}
-        {p.bar && <span class="pk-list-p"><span aria-hidden="true">{p.bar.map((x, i) => <i key={i} class={x} />)}</span>{p.count && <b class="mono">{p.count}</b>}</span>}
+        {p.count && <span class="pk-list-p"><b class="mono">{p.count}</b></span>}
       </div>
       {p.rows.map((r) => {
         const a = aisleOf(p.b, r.l), k = AISLE[aisleKey(a ? a.name : r.l.name)];

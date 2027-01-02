@@ -26,8 +26,6 @@ export interface Acts {
 
 const label = (c: Customer) => c.name.replace(/&/g, 'and');
 const face = (w: Who) => ({ face: { initials: w.c.initials, tint: w.c.tint }, tone: w.r.tone, fill: w.r.fill, label: label(w.c) });
-/** Faces of customers the list does not name: soft dots, not identity tints. */
-export const GHOST = ['#ECE7F7', '#DDF1F0', '#F6EBD9', '#FBE5E2'];
 
 function oweRow(b: Books, w: Who, today: Day, a: Acts): JSX.Element {
   const note = waitingNote(b, w.c);
@@ -97,7 +95,6 @@ export function DueBody(p: { d: ListData; a: Acts; day: Day | null }): JSX.Eleme
         <div class="cu-grp"><Group dot="#9AA1AE" title="Coming up" count={comingAll.length} />
           {open ? <Card>{comingAll.map((w) => <CustomerRow key={w.c.id} {...face(w)} name={w.c.name} sub={dueSub(w, false)} act="wa" on={() => a.open(w.c)} onAct={() => a.wa(w.c)} />)}</Card> : (
             <button type="button" class="cu-coming" onClick={() => setOpen(true)}>
-              <span aria-hidden="true" class="cu-ghosts s26">{comingAll.slice(0, 4).map((_, i) => <span key={i} style={{ background: GHOST[i % 3] }} />)}</span>
               <span class="cu-coming-t">{coming.map(([day, l]) => `${weekday(day)} ${l.length}`).join(' · ')}</span>
               <span class="cu-coming-s">{`Show ${comingAll.length}`}<Icon name="chevron-down" size={14} stroke={2.4} /></span>
             </button>
@@ -145,8 +142,7 @@ function QuietCard(p: { d: ListData; onHello: () => void; sending: boolean; word
   return (
     <div class="cu-grp"><Group dot="#8E2A22" title="Gone quiet" count={d.quiet.length} right="worth a hello" />
       <div class="cu-quiet">
-        <div><span aria-hidden="true" class="cu-ghosts s30">{d.quiet.slice(0, 4).map((_, i) => <span key={i} style={{ background: GHOST[i % 4] }} />)}{d.quiet.length > 4 && <span class="more mono">{`+${d.quiet.length - 4}`}</span>}</span>
-          <span>{p.words || `${counted(d.quiet.length, 'regular')} · twice their usual gap or more`}</span></div>
+        <div><span>{p.words || `${counted(d.quiet.length, 'regular')} · twice their usual gap or more`}</span></div>
         <button type="button" class="cu-hello" disabled={p.sending} onClick={p.onHello}><Duo i={phWhatsapp} size={20} color="#FFFFFF" />{p.sending ? 'Sending…' : `Say hi to all ${d.quiet.length}`}</button>
       </div></div>
   );
@@ -155,14 +151,14 @@ function QuietCard(p: { d: ListData; onHello: () => void; sending: boolean; word
 /** Quiet (CU09): the hello for all of them, then each one, the longest gap first, its gap as two bars, WhatsApp from the row. */
 export function QuietBody(p: { d: ListData; a: Acts; onHello: () => void; sending: boolean }): JSX.Element {
   const { d, a } = p, rows = d.quiet.slice().sort((x, y) => x.r.toDue - y.r.toDue);
-  const now = (w: Who) => (w.r.every || 0) - w.r.toDue, scale = Math.max(1, ...rows.map(now));
+  const now = (w: Who) => (w.r.every || 0) - w.r.toDue;
   if (!rows.length) return <Calm title="Nobody has gone quiet" sub="Every regular is buying as usual" />;
   return (
     <>
       <QuietCard d={d} onHello={p.onHello} sending={p.sending} words={counted(d.quiet.length, 'regular')} />
       <div class="cu-grp"><Group title="Longest gap first" count={rows.length} />
         <Card>{rows.map((w) => <QuietRow key={w.c.id} {...face(w)} name={w.c.name} sub={dueSub(w, false)} subTone="quiet" act="wa" on={() => a.open(w.c)} onAct={() => a.wa(w.c)}
-          every={w.r.every || 0} now={now(w)} scale={scale} />)}</Card></div>
+          every={w.r.every || 0} now={now(w)} />)}</Card></div>
     </>
   );
 }
@@ -194,16 +190,12 @@ export function LoadingBody(): JSX.Element {
   );
 }
 
-/** A gone-quiet row: the row, then their usual gap and how long it has been, as two bars on one scale (CU09). */
-function QuietRow(p: CustomerRowProps & { every: number; now: number; scale: number }): JSX.Element {
-  const w = (n: number) => `${Math.round((n / Math.max(1, p.scale)) * 100)}%`;
+/** A gone-quiet row: the row, then their usual gap and how long it has been, in words. */
+function QuietRow(p: CustomerRowProps & { every: number; now: number }): JSX.Element {
   return (
     <div class="cu-qrow">
       <CustomerRow {...p} />
-      <span role="img" aria-label={`Usually orders every ${counted(p.every, 'day')}; now ${counted(p.now, 'day')} without an order`} class="cu-gap">
-        <span>Usually</span><span aria-hidden="true"><i class="good" style={{ width: w(p.every) }} /></span><span class="good">{`${p.every} d`}</span>
-        <span>Now</span><span aria-hidden="true"><i class="warn" style={{ width: w(p.now) }} /></span><span class="warn">{`${p.now} d`}</span>
-      </span>
+      <span class="cu-gap">{`Usually every ${counted(p.every, 'day')} · `}<b>{`now ${counted(p.now, 'day')}`}</b></span>
     </div>
   );
 }

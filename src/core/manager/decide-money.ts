@@ -43,11 +43,11 @@ export function gaugePct(v: UGX, max: UGX): number {
   return Math.max(0, Math.min(100, (v / max) * 100));
 }
 
-/** D-5's hold track: days from 0 to a little past the oldest bill (40 at least), the hold line, each open bill's age. */
-export function holdTrack(ages: number[], holdDays: number): { max: number; hold: number; dots: number[] } {
+/** D-5's hold track: days from 0 to a little past the oldest bill (40 at least), and the hold line. */
+export function holdTrack(ages: number[], holdDays: number): { max: number; hold: number } {
   const oldest = Math.max(0, ...ages);
   const max = Math.max(40, oldest + 2, holdDays + 5);
-  return { max, hold: (holdDays / max) * 100, dots: ages.map((d) => (Math.min(d, max) / max) * 100) };
+  return { max, hold: (holdDays / max) * 100 };
 }
 
 /** "1 kept", "2 broken": the customer's promises, by how they went (open ones left out). */

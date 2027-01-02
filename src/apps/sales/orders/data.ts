@@ -135,7 +135,7 @@ export function rowStatus(b: Books, o: Order, now: Ms): RowStatus {
     const gone = dropped(o).length;
     if (gone) return { text: `${gone} not found`, tone: 'bad', chip: { text: `${counted(Math.floor((now - o.placedAt) / 864e5), 'day')}`, tone: 'warn' }, act: 'tell' };
     const came = o.lines.filter((l) => l.state === 'came').length;
-    return { text: `${came} of ${o.lines.length} came`, tone: 'good', bar: { done: came, of: o.lines.length } };
+    return { text: `${came} of ${o.lines.length} came`, tone: 'good' };
   }
   if (days >= LATE_DAYS) return { chip: { text: `${days}+ days`, tone: 'bad' } };
   // Not delivered (LINEUP E-2): said until the next truck takes it.

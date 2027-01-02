@@ -1,0 +1,35 @@
+"""Customers after Kevin's reactions: one full-width list, and a name opens a proper statement."""
+from first3 import *
+AGE4=[('Up to 7 days',1188000,'#8FA2CC'),('8 to 14 days',943750,'#8FA2CC'),('15 to 21 days',1615000,'#8FA2CC'),('Late, past 21 days',1450000,'#B8453A')]
+def ages(L): return '<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 12px 16px 16px">'+''.join(f'<div style="box-shadow: inset 0 3px 0 {c if v else "#E6E3DD"}; padding-top: 12px">{t_(n)}<br>{M(v,BAD if c=="#B8453A" and v else INK,600,14) if v else M("0",SOFT,500,14)}</div>' for n,v,c in L)+'</div>'
+WHY={'NH':'less cement','LB':'no rebar since August','SH':'everything','OS':'everything'}
+def customers4(W):
+    sm=W==1280;assert sum(a[1] for a in AGE4)==5196750
+    cols=[('Customer','minmax(0, 1fr)','l'),('Standing','104px','l'),('Last order','84px','r'),('Pays in','56px','r'),('Bought, 90 days','184px' if not sm else '96px','r'),('Change','48px','r'),('Buying less of','144px','l'),('Profit','48px','r'),('Oldest debt','72px','r'),('Owes','80px','r'),('','16px','r')]
+    def ln(c):
+        k,n,pl,cid,tg,tn,o,d,pi,last,ev,bo,chg,kp=c;late=d>21
+        v='<span style="display: flex; align-items: center; justify-content: space-between">'+(bar(bo,45320000,'#8FA2CC',80) if not sm else '<span></span>')+M(bo)+'</span>'
+        return ('l',[person_(k,n,pl),chip(tg,tn) if tn in('bad','warn','info') else x_(tg,INK if tn=='good' else SOFT),x_(last),Q(pi) if pi else DASH,v,M(('+' if chg>0 else '−')+f'{abs(chg)}%',GOOD if chg>0 else WARN) if chg else DASH,x_(WHY.get(k,''),INK),Q(kp),M(f'{d} days',BAD if late else SOFT,600 if late else 500) if o>0 else DASH,M(o,BAD if late else INK) if o>0 else (M(f'({f(-o)})',GOOD) if o<0 else DASH),f'<span style="display: flex; color: #8A92A3">{ic("chev")}</span>'])
+    e=['']*8
+    R_=[('t',[f'<span style="font-weight: 700">Owing</span> {t_("5 customers")}']+e+[M(5196750),''])]+[ln(c) for c in pg.CU[:5]]+[('t',[f'<span style="font-weight: 700">Not owing</span> {t_("33 customers")}']+e+[M('(150,000)',GOOD),''])]+[ln(c) for c in pg.CU[5:]]+[('l',[f'<span style="margin-left: -16px">{t_("29 more",13)}</span>']+e+['',''])]
+    t=block('Customers',head3('Customers','38 customers',t_('Uganda shillings'))+tools('Find a customer, place or phone','90 days','Oldest debt',W=W)+table(cols,R_,48,pick=(),srt='Oldest debt')+f'<div style="padding: 12px 16px 0; box-shadow: inset 0 2px 0 {INK}"><h2 style="font-size: 14px; font-weight: 700">How old the debt is</h2></div>'+ages(AGE4))
+    hd=hero(pl_(0),'',focal('Owed to us','5,196,750',o_('by 5 of 38 customers')),[('Late','1,450,000',dict(c=ROSE,sub='1 customer')),('Bought this month','24',dict(sub='of 38 customers')),('New','2',dict(sub='in October')),('Gone quiet','8',dict(c=AMB,sub='past their usual gap')),('Held for them','150,000',dict(sub='Opio and Sons'))])
+    P('CustomersC','People','Customers',W,860,CSS2+hd,PILLS+t)
+def statement4(W):
+    L=pg.LED;C=sum(x[3] for x in L);D=sum(x[4] for x in L);assert C-D==1450000 and C==17280000 and D==15830000
+    cols=[('Date','72px','l'),('Type','104px','l'),('For','minmax(0, 1fr)','l'),('Charged','88px','r'),('Paid','88px','r'),('How','72px','l'),('Balance','88px','r'),('','112px','r')]
+    D_=lambda d:f'<span style="margin-left: -16px">{x_(d,SOFT)}</span>'
+    b=0;R_=[('l',[D_('9 Sep'),'',x_('Owed from before',INK),'','','',M('0',SOFT,500),''])]
+    for i,(d,ty,x,c,p,h) in enumerate(L):
+        b+=c-p
+        R_.append(('l',[D_(d),x_('Payment' if ty=='Payment' else 'Invoice',INK,600),x_(x,INK),M(c) if c else '',M(p,GOOD) if p else '',x_(h or 'On credit'),M(b),chip('17 days late','bad') if i==0 else t_('paid 17 Oct',12,GOOD,600) if i==1 else '']))
+    R_.append(('T',['','<span style="font-weight: 700">Closing</span>',t_('17 October',13,'#C9D1E4'),M(C,'#fff'),M(D,'#fff'),'',M(1450000,'#fff',600,14),'']))
+    op=lambda l,v,c=INK:f'<div>{t_(l)}<br>{M(v,c,600,16)}</div>'
+    sg=lambda s:f'<span aria-hidden="true" style="font-size: 16px; color: {SOFT}">{s}</span>'
+    st=block('Customer statement',f'<div style="display: flex; align-items: flex-start; padding: 24px 16px 16px"><div>{t_("Mukasa Hardware",13)}<h2 style="margin-top: 4px; font-size: 20px; font-weight: 700">Customer statement</h2><span style="display: block; margin-top: 4px">{t_("Kyaligonza &amp; Sons, 9 September to 17 October 2026, Uganda shillings",13)}</span></div><div style="margin-left: auto; {R}">{t_("Balance they owe",13)}<br>{M(1450000,BAD,600,28)}<br>{t_("due 30 September, 17 days late",13,BAD,600)}</div></div><div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #FCFBF9; box-shadow: inset 0 1px 0 #E6E3DD, inset 0 -1px 0 #E6E3DD">{op("Owed on 9 September","0")}{sg("+")}{op("5 invoices",f(C))}{sg("−")}{op("Paid",f(D),GOOD)}{sg("=")}{op("Owed on 17 October","1,450,000",BAD)}</div><div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px"><div style="flex: 1">'+pills(pill('Everything','7',True),pill('Invoices','5'),pill('Payments','5'),pill('Not paid','1'),pill('Orders now','2'),pill('What they buy','3'))+f'</div><label style="display: flex; align-items: center; gap: 8px; width: 240px; height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 9px; box-shadow: inset 0 0 0 1px #E6E3DD">{ic("search",16,SOFT)}<input aria-label="Find an invoice or item" placeholder="Find an invoice or item" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 13px; font-weight: 500"></label></div>'+table(cols,R_,40)+ages([('Not due yet',0,'#8FA2CC'),('1 to 7 days late',0,'#B8453A'),('8 to 30 days late',1450000,'#B8453A'),('Over 30 days late',0,'#B8453A')]))
+    hd=pg_head(W)
+    P('CustomerStatement','People','Customer statement',W,860,CSS2+hd,st)
+def pg_head(W):
+    return f'<div style="display: flex; align-items: center; gap: 8px"><a class="nb" href="CustomersC.dc.html">{ic("back")}Customers</a><span style="margin-left: auto; display: flex; gap: 8px">{nbt("9 Sep to 17 Oct","calendar")}{nbt("WhatsApp","whats")}{nbt("Export","out")}<button type="button" class="nb" style="background: #C93A30; color: #fff">{ic("print")}Print statement</button></span></div><div style="display: flex; align-items: center; gap: 24px; margin-top: 16px">{face("KS",64)}<div style="flex: none; margin-right: 24px"><h1 style="font-size: 20px; font-weight: 700; letter-spacing: -.01em">Kyaligonza &amp; Sons</h1><span style="display: block; margin-top: 4px">{o_("Kireka, Grace sells here")}</span><span style="display: block; margin-top: 4px">{o_("“Pays when their own client pays.”")}</span></div><div style="flex: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">'+stat('Bought, 90 days','25,680,000','+42%',s=20)+stat('Profit','4,571,040','17.8%',s=20)+stat('Usually pays in','26 days','credit bills',s=20)+stat('Next order','Sat 31 Oct','every 14 days',s=20)+'</div></div>'
+if __name__=='__main__':
+    for W in (1440,1280): customers4(W);statement4(W)

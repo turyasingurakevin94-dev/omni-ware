@@ -113,7 +113,6 @@ export function Markups(): JSX.Element | null {
       });
     } catch (_e) { setBusy(false); setError(true); }
   };
-  const segs = [...rows.map((r) => (r.sells == null ? 'set' : r.how === 'shop' ? 'shop' : 'own')), ...sets.map(() => 'set')];
   return (
     <main class="mg-mk">
       <header class="mg-mk-hero">
@@ -129,7 +128,6 @@ export function Markups(): JSX.Element | null {
             <button type="button" aria-label="Shop markup up" onClick={() => { setError(false); setDef(stepMarkup(d, 1)); }}><Icon name="plus" size={20} stroke={2.4} /></button>
           </span>
         </div>
-        <div class="segs" aria-hidden="true">{segs.map((s, i) => <i key={i} class={s} />)}</div>
         <div class="key">
           {d > 0 && <span><i class="shop" />{JOB.shops(pct(d))}<b class="mono">{` · ${nShop}`}</b></span>}
           {nOwn > 0 && <span><i class="own" />{JOB.itsOwn}<b class="mono">{` · ${nOwn}`}</b></span>}

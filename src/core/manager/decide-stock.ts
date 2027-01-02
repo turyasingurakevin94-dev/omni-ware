@@ -96,9 +96,7 @@ export function count(a: CountAsk): { rows: CountRow[]; differ: CountRow[]; net:
 
 /* ---------------- D-23 Denis's restock list ---------------- */
 
-export const WEEKS_OF = 8;
-
-/** A line's weeks left as the row's bar tone: 2 or less red, 3 amber, more green. */
+/** A line's weeks left as the row's tone: 2 or less red, 3 amber, more green. */
 export function weeksTone(w: number | null): 'bad' | 'warn' | 'good' {
   if (w == null) return 'good';
   return w <= 2 ? 'bad' : w <= 3 ? 'warn' : 'good';

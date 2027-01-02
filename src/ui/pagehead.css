@@ -28,11 +28,8 @@
 .ow-week-hint { font-weight: 600; }
 .ow-week-days { display: flex; gap: 3px; }
 .ow-week-d { flex: 1; min-width: 0; border: none; padding: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ow-week-box { width: 100%; height: 74px; border-radius: 14px; background: rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 9px 0 10px; box-sizing: border-box; }
+.ow-week-box { width: 100%; height: 48px; border-radius: 14px; background: rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
 .ow-week-box .mono { font-size: 17px; font-weight: 600; color: #FFFFFF; line-height: 1; }
-.ow-week-faces { display: flex; flex-direction: column; align-items: center; }
-.ow-week-faces > span { width: 12px; height: 12px; border-radius: 999px; box-shadow: 0 0 0 2px #16203C; }
-.ow-week-faces > span + span { margin-top: -4px; }
 .ow-week-n { font-size: 11px; font-weight: 700; color: var(--on-navy-2); }
 .ow-week-d.late .ow-week-box { background: rgba(240,138,126,.16); box-shadow: inset 0 0 0 1px rgba(240,138,126,.35); }
 .ow-week-d.late .mono, .ow-week-d.late .ow-week-n { color: var(--rose-on-navy); }

@@ -6,10 +6,6 @@
 .mg-d-x { flex: none; width: 44px; height: 44px; border-radius: 999px; border: none; background: rgba(255,255,255,.10); color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .mg-d-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .mg-d-n b { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; color: #fff; }
-.mg-d-dash { display: flex; gap: 3px; width: 100%; }
-.mg-d-dash i { flex: 1; height: 4px; border-radius: 9px; background: rgba(255,255,255,.18); }
-.mg-d-dash i.done { background: #fff; }
-.mg-d-dash i.now { background: #6FDCB0; }
 .mg-d-next { flex: none; height: 44px; padding: 0 4px 0 10px; border: none; background: none; color: #B3BCD2; font: 700 13px var(--sans, Figtree, sans-serif); display: flex; align-items: center; gap: 2px; cursor: pointer; }
 .mg-d-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mg-d-from { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
