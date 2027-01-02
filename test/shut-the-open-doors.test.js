@@ -23,8 +23,8 @@ const t = createReporter('shut the open doors');
 const ignored = read('.vercelignore').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 for (const d of ['/docs', '/.design', '/test', '/tools', '/supabase', '/src', '/old', '/apps', '/CLAUDE.md']) t.check(ignored.includes(d), `${d} is kept off the site`);
 t.check(ignored.every((l) => l.startsWith('/')), 'every line names one thing at the top, so no page deeper down is hidden by chance');
-// What Vercel needs to build the two server functions stays.
-for (const d of ['/api', '/package.json', '/package-lock.json', '/vercel.json', '/fonts']) t.check(!ignored.includes(d), `${d} stays`);
+// What Vercel needs to build the site stays.
+for (const d of ['/package.json', '/package-lock.json', '/vercel.json', '/fonts']) t.check(!ignored.includes(d), `${d} stays`);
 // No served file is hidden, and no served page loads a hidden one.
 const hidden = ignored.map((l) => l.slice(1));
 const served = fs.readdirSync(ROOT).filter((f) => /\.(html|js|json)$/.test(f) && !hidden.includes(f) && !/^(package|package-lock|tsconfig|capacitor\.config|vercel)\.json$/.test(f));
@@ -33,8 +33,6 @@ const dirs = hidden.filter((h) => !/\./.test(h.slice(1))).map((h) => h.replace(/
 const loads = new RegExp(`(?:src|href)=["'](?:\\./|/)?(?:${dirs})/|(?:fetch|import|importScripts|register)\\(\\s*["'\`](?:\\./|/)?(?:${dirs})/`);
 const bad = served.filter((f) => loads.test(read(f)));
 t.check(bad.length === 0, `no served page loads from a hidden folder${bad.length ? ' — ' + bad.join(', ') : ''}`);
-const api = fs.readdirSync(path.join(ROOT, 'api')).filter((f) => new RegExp(`require\\(['"]\\.\\./(?:${dirs})/|from ['"]\\.\\./(?:${dirs})/`).test(read('api/' + f)));
-t.check(api.length === 0, 'no server function needs a hidden folder');
 
 /* ---------------- 2. the old hook ---------------- */
 const FILE = '0206_old_yard_hook_off.sql';

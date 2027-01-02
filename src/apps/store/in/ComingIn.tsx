@@ -11,6 +11,7 @@ import type { CheckTrip } from '../../../core/store/checkin.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { counted, orderNo, firstWord, unitsOf } from '../../../core/names.ts';
 import { clock } from '../../../core/time.ts';
+import { useWaits } from '../../../core/fresh.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Calm } from '../../../ui/Calm.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -118,6 +119,7 @@ function Empty(p: { b: YardBooks; checked: number }): JSX.Element {
 export function ComingIn(): JSX.Element {
   const b = books.value, n = now.value;
   const [show, setShow] = useState<Show>('all');
+  useWaits(true); // someone may be at the gate with it now
   if (!b) return <StageSheet id="in" title="Coming in" />;
   const all = arrivals(b, n), come = coming(all), back = backNow(all), next = nextDue(all);
   const sub = come.length === 0 ? 'nothing coming' : `${back.length ? `${back.length} back at the yard` : 'nothing back yet'}${next ? ` · next ~${clock(next)}` : ''}`;

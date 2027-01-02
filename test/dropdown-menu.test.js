@@ -143,7 +143,7 @@ const el = (tag, attrs) => Object.assign({ tagName: tag, disabled: false, multip
   const after = poll.slice(poll.indexOf('const fresh = await loadData'));
   t.check(/owControlInUse\(\) && Date\.now\(\) - lastUserInputAt < 60000/.test(after),
     'the guards are read again AFTER the load, not only before it — a load on a real connection is seconds long, and the owner can start using a control inside that window');
-  t.check(/\.modal-overlay\.show/.test(after) && /ap-confirm-pending/.test(after),
+  t.check(/\.modal-overlay\.show/.test(after),
     'and a modal or a pending question opened during the wait holds the redraw off too');
 }
 

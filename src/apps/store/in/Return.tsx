@@ -118,7 +118,8 @@ export function Return(p: { order: number }): JSX.Element {
       if (!x.kept) window.setTimeout(() => setPhase((ph) => (ph === 'sent' ? 'form' : ph)), 10000);
     } catch (_e) { setPhase('failed'); }
   };
-  const locked = phase === 'sending' || phase === 'kept', ready = canSend(r, d, !!photo);
+  const shoot = async () => { const x = await takePhoto(now.value); if (x) setPhoto(x); };
+  const locked = phase === 'sending' || phase === 'kept', wantsPhoto = !photo && needsPhoto(r, d), ready = wantsPhoto || canSend(r, d, !!photo);
   const shown = r.lines.filter((l) => l.asked > 0 || open.includes(l.line.idx) || (d.qty[l.line.idx] || 0) > 0);
   const head = (
     <TripHead lead={<Avatar {...orderFace(o, b)} size={44} />} name={`${name} · return`} sub={`${orderNo(o.id)} · at the gate ${clock(gateAt)}`} onClose={() => nav.to('in')} closeLabel="Close: back to Coming in"
@@ -134,8 +135,8 @@ export function Return(p: { order: number }): JSX.Element {
       <div class="rt-end">
         {phase === 'kept'
           ? <button type="button" class="rt-kept" disabled><Icon name="lock" size={18} stroke={2.2} />Not sent yet · kept on this phone</button>
-          : <button type="button" class={cx('in-navybtn', phase === 'sending' && 'sending')} disabled={!ready && phase !== 'sending'} aria-busy={phase === 'sending'} onClick={() => { if (phase !== 'sending') void send(); }}>
-            {phase === 'sending' ? <><span aria-hidden="true" class="in-spin" />Sending…</> : !photo && needsPhoto(r, d) ? <><Icon name="camera" size={18} stroke={2} />Take a photo first</> : <><Icon name="send" size={18} stroke={2} />{`Send to ${ruthName}`}</>}
+          : <button type="button" class={cx('in-navybtn', phase === 'sending' && 'sending')} disabled={!ready && phase !== 'sending'} aria-busy={phase === 'sending'} onClick={() => { if (phase !== 'sending') void (wantsPhoto ? shoot() : send()); }}>
+            {phase === 'sending' ? <><span aria-hidden="true" class="in-spin" />Sending…</> : wantsPhoto ? <><Icon name="camera" size={18} stroke={2} />Take a photo</> : <><Icon name="send" size={18} stroke={2} />{`Send to ${ruthName}`}</>}
           </button>}
       </div>
     </div>
@@ -161,7 +162,7 @@ export function Return(p: { order: number }): JSX.Element {
             <span>{photo ? `1 photo · ${backLines(r, d).some((l) => d.condition[l.line.idx] === 'damaged') ? 'the damage' : 'what came back'}` : 'Take a photo'}</span>
             <span>{photo ? `${clock(photo.at)} · ${ruthName} sees it` : `${ruthName} sees it`}</span>
           </span>
-          <button type="button" class="nl-cam" aria-label={photo ? 'Take another photo' : 'Take a photo'} onClick={async () => { const x = await takePhoto(now.value); if (x) setPhoto(x); }}><Icon name="camera" size={18} stroke={2} /></button>
+          <button type="button" class="nl-cam" aria-label={photo ? 'Take another photo' : 'Take a photo'} onClick={() => { void shoot(); }}><Icon name="camera" size={18} stroke={2} /></button>
         </div>}
         <div class="rt-who">
           <span><Avatar {...personFace(ruth)} size={22} /><b>{`${ruthName} checks it`}</b>· gets a push</span>

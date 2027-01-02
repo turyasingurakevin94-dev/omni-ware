@@ -31,7 +31,7 @@ Vercel stops publishing after 100 publishes in a day ("Deployment rate limited")
 4. **Sign in again**: it is another address, so no login carries over. Kevin types his own PIN or password. For a test supplier with no PIN: Sourcing > Suppliers > the supplier > New link, then open `supplier.html#<code>` on the Cloudflare address. Each link opens once. Never send it on WhatsApp.
 5. **Tell Kevin which address he is looking at.** The phone apps update from the Cloudflare address since 1 Jan 2027 (`src/native/update.ts` `LIVE`), so **never rename or delete that Cloudflare project**. A phone not opened since then still asks `omni-ware.vercel.app`, which catches up on the first publish after the limit lifts.
 
-Not on the copy: WhatsApp drafts (`api/` runs only on Vercel). It is the real shop's data, so every rule about real client details holds there too. Use less of the limit: put small fixes into one merge where you can.
+It is the real shop's data, so every rule about real client details holds there too. Use less of the limit: put small fixes into one merge where you can.
 
 # The rebuild (standing goal) — read `docs/rebuild.md`
 

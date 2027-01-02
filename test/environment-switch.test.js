@@ -246,18 +246,4 @@ const UNSET = configure(SHIPPED, { staging: '', hosts: [] });
   t.pass(`the switch as committed: ${state}`);
 }
 
-/* ---------- 4. the two server functions switch the other way ---------- */
-{
-  // No hostname to read on the server, and Vercel hands each project its
-  // own environment, so these take an env var -- defaulting to production
-  // so the live deployment needs no configuration to go on working.
-  ['api/wa-draft.js'].forEach((f) => {
-    const src = read(f);
-    t.check(/const SUPABASE_URL = process\.env\.SUPABASE_URL\s*\n?\s*\|\|\s*'https:\/\/hgywjaifdmgrcnwxstxg\.supabase\.co';/.test(src),
-      `${f} reads SUPABASE_URL from the environment and falls back to production`);
-    t.check(/const SUPABASE_PUBLISHABLE_KEY = process\.env\.SUPABASE_PUBLISHABLE_KEY\s*\n?\s*\|\|\s*'sb_publishable_/.test(src),
-      `${f} does the same for the publishable key`);
-  });
-}
-
 process.exit(t.done() ? 1 : 0);

@@ -32,7 +32,7 @@ beside the old one, page by page, never a repaint.**
 Watch and understand (`docs/decision-rights.md` §1). Daily work is in the phone apps. A page here never books money, never
 moves an order and never repeats a phone app's action; it says which app does it. Kept because only the console does them
 (`docs/spec/08-what-we-leave-behind.md`): rent agreements, an asset gone, signed-in devices, connecting MTN MoMo, backup,
-restore, clearing data, bulk loading products. The AI manager and the chat assistant were removed on 2 Jan 2027 (Kevin); never draw them.
+restore, clearing data, bulk loading products. The AI manager and the chat assistant were removed on 2 Jan 2027 (Kevin), and the AI reply drafts on Messages with them; never draw them.
 
 ## The rules Kevin set on the drawings (2 Jan 2027)
 
