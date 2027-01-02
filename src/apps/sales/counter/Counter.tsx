@@ -11,17 +11,15 @@ import { sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { aisleItems, shopAisles } from '../../../core/aisles.ts';
 import { findItems, readAsk } from '../../../core/find.ts';
-import { likelyNotes } from '../../../core/money.ts';
 import { counted, firstWord, sayName } from '../../../core/names.ts';
 import { howLong } from '../../../core/time.ts';
 import type { Books, Customer, Item, Line } from '../../../core/types.ts';
 import { nav, stack } from '../shell/nav.ts';
 import { books, isDemo, now, online } from '../shell/store.ts';
-import { AskCard, YesCard } from './Ask.tsx';
-import { CountSheet } from './Count.tsx';
+import { AskCard, AnswerCard } from './Ask.tsx';
 import { Dock } from '../../../ui/Dock.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
-import { MethodPicker, RefField, TheyGave } from '../../../ui/PayMethod.tsx';
+import { MethodPicker, RefField } from '../../../ui/PayMethod.tsx';
 import { FailCard } from '../../../ui/toast.tsx';
 import { EmptyDock, pasteRef } from './CounterDock.tsx';
 import { AisleList, Find } from './Find.tsx';
@@ -29,7 +27,7 @@ import { Held } from './Held.tsx';
 import { FindNone } from './FindNone.tsx';
 import { Picked } from './Picked.tsx';
 import { OtherAisles, SoldHead, SoldRows, Tiles } from './Shelf.tsx';
-import { counterToday, shelfBest, soldWith } from './shop.ts';
+import { shelfBest, soldWith } from './shop.ts';
 import { add, aisle, busy, failed, q, reset, restore, sale, sell, set, setPrice, setQty, toggle, totalOf, waitingLines } from './state.ts';
 import { startWatch } from './watch.ts';
 import { openWho } from './Who.tsx';
@@ -99,11 +97,11 @@ export function Counter(): JSX.Element {
     body = !found.length ? <FindNone b={b} words={r.words} qty={r.qty} customer={s.customerId} who={cust ? cust.name : 'a walk-in'} onAdd={(it) => pick(it)} onAisle={open} />
       : <Find qty={r.qty} words={r.words} read={r.counted} items={found} onAdd={pick} onOrderIn={(it, n) => orderIn([...asItems(s.lines), { itemId: it.id, qty: n, price: it.price }], s.customerId)} />;
   } else if (!s.lines.length) {
-    const sales = counterToday(b, t), shelf = shelfBest(b, t), best = shelf.items.slice(0, 4);
+    const best = shelfBest(b, t).slice(0, 4);
     body = (
       <>
         <Held b={b} ruth={ruth} />
-        {best.length > 0 && <SoldHead month={shelf.month} meta={shelf.month ? undefined : `${counted(sales.length, 'sale')} · ${sales.reduce((a, x) => a + x.amount, 0).toLocaleString('en-US')}`} />}
+        {best.length > 0 && <SoldHead />}
         {best.length > 0 && <Tiles items={best} onAdd={(it) => pick(it)} />}
         {/* With a sale waiting above, the aisles go under the tiles: the page scrolls to them (KC24). */}
         <OtherAisles names={shopAisles(b, t).filter((a) => a.name && a.count > 0).map((a) => a.name)} skip={[...new Set(best.map((i) => i.aisle))]} onAisle={open} />
@@ -122,9 +120,9 @@ export function Counter(): JSX.Element {
             onShop={() => { waits.forEach((l) => setPrice(l.lineId, l.shopPrice || 0)); set({ pricing: null }); }} onAsk={() => void ask()} />
         )}
         {yes && yes.priceReview && held && (
-          <YesCard ruth={ruth} took={howLong(held.placedAt, yes.priceReview.at)} was={yes.shopPrice || 0} now={yes.price || 0} unit={yes.unit} />
+          <AnswerCard ruth={ruth} took={howLong(held.placedAt, yes.priceReview.at)} asked={yes.priceReview.was ?? yes.priceReview.price} shop={yes.shopPrice || 0} now={yes.price || 0} unit={yes.unit} />
         )}
-        {!waits.length && !yes && <SoldRows month={shelfBest(b, t).month} items={soldWith(b, t, s.lines)} onAdd={(it) => pick(it)} />}
+        {!waits.length && !yes && <SoldRows items={soldWith(b, t, s.lines)} onAdd={(it) => pick(it)} />}
       </>
     );
   }
@@ -140,12 +138,12 @@ export function Counter(): JSX.Element {
 
 /** Ask Ruth (KC10): the same write places the sale and asks; the screen waits for her (KC11). */
 async function ask(): Promise<void> {
-  const r = await sell(0);
+  const r = await sell();
   if (r && r.waiting) nav.replace('counter/wait', { id: r.order.id });
 }
 
-async function doSell(given: number): Promise<void> {
-  const r = await sell(given);
+async function doSell(): Promise<void> {
+  const r = await sell();
   if (!r) return;
   if (r.waiting) { nav.replace('counter/wait', { id: r.order.id }); return; }
   nav.replace('counter/sold', { id: r.order.id });
@@ -181,30 +179,22 @@ function CounterDock(p: { lines: Line[]; total: number; short: { line: Line; she
         slide={{ label: '', onCommit: () => undefined, lock: { icon: 'lock', label: `Ask ${p.ruth} first` } }} />
     );
   }
-  const notes = likelyNotes(p.total), given = s.given === 'exact' ? p.total : s.given;
-  const cash = s.method === 'cash', shortBy = cash && given < p.total ? p.total - given : 0, change = cash && given > p.total;
+  const cash = s.method === 'cash';
   // Spec 04 Q6: mobile money needs its ID; a bank slip's is kept when typed.
   const needId = s.method === 'momo' && !s.ref.trim();
   const locked = off ? { icon: 'offline' as const, label: 'Back online to sell' }
-    : shortBy ? { icon: 'lock' as const, label: `Short · ${shortBy.toLocaleString('en-US')}`, amber: true }
-      : needId ? { icon: 'lock' as const, label: 'Type the ID first' } : null;
-  const tight = !off && (sending || change || shortBy > 0 || !cash);
+    : needId ? { icon: 'lock' as const, label: 'Type the ID first' } : null;
+  const tight = !off && (sending || !cash);
   const onRef = (v: string) => set({ ref: v });
   return (
     <Dock words={`Counter sale · ${counted(p.lines.length, 'item')}`} total={p.total} tight={tight}
       above={off ? <Notice kind="offline" under>No signal · your lines are kept on this phone</Notice>
         : failed.value ? <FailCard title="Not sold · nothing taken" sub="Slide again to sell" onClose={() => { failed.value = false; }} /> : null}
       slide={{ label: `Slide to sell · ${p.total.toLocaleString('en-US')}`, state: sending ? 'sending' : 'ready', lock: !sending && locked ? locked : undefined,
-        onCommit: () => doSell(cash ? given : 0), onHint: () => toast.show('Slide the red button across', { kind: 'warn' }) }}>
+        onCommit: () => doSell(), onHint: () => toast.show('Slide the red button across', { kind: 'warn' }) }}>
       <MethodPicker navy value={s.method} dim={sending} onChange={(m) => set({ method: m })} />
-      {cash
-        ? <TheyGave total={p.total} notes={notes} given={s.given} counted={s.counted} dim={sending} onPick={(v) => set({ given: v })} onCount={() => openCount(p.total)} />
-        : <RefField value={s.ref} ok={!!s.ref.trim()} onInput={onRef} onPaste={s.method === 'momo' ? () => void pasteRef(onRef) : undefined} />}
+      {!cash && <RefField value={s.ref} ok={!!s.ref.trim()} onInput={onRef} onPaste={s.method === 'momo' ? () => void pasteRef(onRef) : undefined} />}
     </Dock>
   );
-}
-
-function openCount(total: number): void {
-  sheet.open(() => <CountSheet total={total} />, { label: 'Count what they gave', top: 200 });
 }
 

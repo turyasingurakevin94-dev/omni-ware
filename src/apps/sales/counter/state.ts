@@ -1,10 +1,10 @@
 /*
  * The sale at the counter (KC01–KC19): what is picked, who it is for, how they pay, and the one
  * write that sells it (counter_sale, through act). Kept here, not in a screen, so it lives while
- * the salesperson goes to the Who sheet, the count sheet or the wait, and comes back.
+ * the salesperson goes to the Who sheet or the wait, and comes back.
  *
- *   sale       the lines (in the order picked), the open line, the customer, the method, what they
- *              gave, the transaction ID, and `quote` when the sale is already in the books (it
+ *   sale       the lines (in the order picked), the open line, the customer, the method,
+ *              the transaction ID, and `quote` when the sale is already in the books (it
  *              waited for the Manager's price: KC11, KC12)
  *   q          the search ("2 paint": KC02)
  *   busy       the slide went: "Sending…" until the server answers (KC13)
@@ -27,10 +27,6 @@ export interface Sale {
   pricing: number | null;
   customerId: string | null;
   method: Method;
-  /** Cash handed over: 'exact', one of the likely notes, or `counted` (KC06). */
-  given: number | 'exact';
-  /** What was counted or typed in "Other amount" (the fourth tile), when it was. */
-  counted: number | null;
   ref: string;
   /** The sale already in the books (it waited for the Manager): sold with counter_sale p_quote_id. */
   quote: number | null;
@@ -40,7 +36,7 @@ export interface Sale {
   key: string;
 }
 
-const fresh = (): Sale => ({ lines: [], open: null, pricing: null, customerId: null, method: 'cash', given: 'exact', counted: null, ref: '', quote: null, asked: [], key: newKey() });
+const fresh = (): Sale => ({ lines: [], open: null, pricing: null, customerId: null, method: 'cash', ref: '', quote: null, asked: [], key: newKey() });
 
 export const sale = signal<Sale>(fresh());
 export const q = signal('');
@@ -48,7 +44,7 @@ export const q = signal('');
 export const aisle = signal<string | null>(null);
 export const busy = signal(false);
 export const failed = signal(false);
-export const sold = signal<(CounterResult & { given: number; ref: string }) | null>(null);
+export const sold = signal<(CounterResult & { ref: string }) | null>(null);
 /** When this phone asked the Manager about each waiting sale (the demo's clock stands still: KC11 "2 m"). */
 export const askedAt = new Map<number, number>();
 
@@ -102,13 +98,13 @@ export function add(it: Item, qty: number): void {
   const s = sale.value, have = s.lines.find((l) => l.itemId === it.id && l.variantIdx === it.variantIdx);
   const lines = have ? s.lines.map((l) => (l === have ? { ...l, qty: l.qty + qty } : l))
     : [...s.lines, lineOf(it, qty, s.lines.reduce((m, l) => Math.max(m, l.lineId), 0) + 1)];
-  set({ lines, given: 'exact', counted: null });
+  set({ lines });
 }
 
 export function setQty(lineId: number, qty: number): void {
   const s = sale.value;
-  if (qty <= 0) { set({ lines: s.lines.filter((l) => l.lineId !== lineId), open: null, pricing: null, given: 'exact', counted: null }); return; }
-  set({ lines: s.lines.map((l) => (l.lineId === lineId ? { ...l, qty } : l)), given: 'exact', counted: null });
+  if (qty <= 0) { set({ lines: s.lines.filter((l) => l.lineId !== lineId), open: null, pricing: null }); return; }
+  set({ lines: s.lines.map((l) => (l.lineId === lineId ? { ...l, qty } : l)) });
 }
 
 /** Their price for each (KC10). At or above the shop's, the line is the shop's again; under it, Ruth decides. */
@@ -120,7 +116,7 @@ export function setPrice(lineId: number, price: number): void {
     const note = priceNote(n);
     return { ...n, priceNote: note === 'under' ? note : null, priceBy: note === 'under' ? me : null };
   });
-  set({ lines, given: 'exact', counted: null });
+  set({ lines });
 }
 
 /** Tap a line: it opens (one at a time); tap the open one's head and it closes. */
@@ -153,7 +149,7 @@ const sameLines = (a: Line[], b: Line[]) => a.length === b.length && a.every((l,
  * Slide to sell (or Ask Ruth: the same write places it and asks, KC10). Resolves with the answer;
  * the screen goes to Sold, or to the wait when a price waits. Nothing is taken when it fails (KC19).
  */
-export async function sell(given: number): Promise<CounterResult | null> {
+export async function sell(): Promise<CounterResult | null> {
   const s = sale.value, b = books.value;
   if (!b || busy.value || !s.lines.length) return null;
   busy.value = true; failed.value = false;
@@ -162,7 +158,7 @@ export async function sell(given: number): Promise<CounterResult | null> {
       const held = b.orders.find((o) => o.id === s.quote);
       if (held && !sameLines(held.lines, s.lines)) await act('counterLines', s.quote, s.lines);
     }
-    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, given: s.method === 'cash' ? given : 0, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote, key: slideKey(s) });
+    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote, key: slideKey(s) });
     // A sale is never kept to send later: money changes hands now (KC13 "nothing can double-sell").
     if (r.kept) { await discardKept(r.id); throw dataError('offline', 'No signal'); }
     const res = r.value;
@@ -171,7 +167,7 @@ export async function sell(given: number): Promise<CounterResult | null> {
       reset();
       return res;
     }
-    sold.value = { ...res, given: s.method === 'cash' ? given : 0, ref: s.method === 'cash' ? '' : s.ref.trim() };
+    sold.value = { ...res, ref: s.method === 'cash' ? '' : s.ref.trim() };
     reset();
     return res;
   } catch (e) {

@@ -123,7 +123,6 @@ export function counterSale(s: DemoState, d: OrderDraft, pay: CounterPay): Count
     return { order: o, invoice: invoiceNo(id), paid: 0, change: 0, waiting: 'price' };
   }
   const total = cashTotal({ lines, charges: held ? held.charges : d.charges, discount: 0 });
-  if (pay.method === 'cash' && pay.given > 0 && pay.given < total) throw dataError('refused', 'They gave less than the total', 'OWSHT');
   const pid = nextPaymentId(s);
   const o = held || newOrder(s, d, id, 'delivered');
   Object.assign(o, { stage: 'delivered', stageAt: s.now, counter: true, invoiced: true, invoicedAt: s.now, deliveredAt: s.now, paid: total });
@@ -131,7 +130,7 @@ export function counterSale(s: DemoState, d: OrderDraft, pay: CounterPay): Count
   o.payments = [{ id: 1, day: dayOf(s.now), amount: total, method: pay.method, paymentId: pid }];
   if (!held) b.orders.push(o);
   b.payments.push({ id: pid, at: s.now, day: dayOf(s.now), amount: total, method: pay.method, customerId: o.customerId, orderId: id, by: b.me.id, ref: pay.ref, qa: false });
-  return { order: o, invoice: invoiceNo(id), paid: total, change: pay.method === 'cash' ? Math.max(0, pay.given - total) : 0, waiting: null };
+  return { order: o, invoice: invoiceNo(id), paid: total, change: 0, waiting: null };
 }
 
 /**

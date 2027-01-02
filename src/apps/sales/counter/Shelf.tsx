@@ -5,33 +5,23 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { AisleChips } from '../../../ui/Aisles.tsx';
-import { AISLE, Duo, Icon, aisleKey, phFlame } from '../../../ui/icons.tsx';
+import { AISLE, Duo, Icon, aisleKey } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { fig, isPriced, PRICE_COMING } from '../../../ui/Money.tsx';
 import type { Item } from '../../../core/types.ts';
 import { sayItem, unitA } from '../../../core/names.ts';
 
-/** "Sold most today"; before today's first sale, "Sold most this month" (shop.ts shelfBest). */
-export function SoldHead(p: { meta?: string; month?: boolean }): JSX.Element {
-  return (
-    <div class="kc-sec">
-      <Duo i={phFlame} size={18} color="#C93A30" />
-      <h2>{p.month ? 'Sold most this month' : 'Sold most today'}</h2>
-      {p.meta && <span class="mono">{p.meta}</span>}
-    </div>
-  );
-}
+export const SoldHead = (): JSX.Element => <div class="kc-sec"><h2>Sold most this month</h2></div>;
 
 export function Tiles(p: { items: Item[]; onAdd: (it: Item) => void }): JSX.Element {
   return (
     <div class="kc-tiles">
-      {p.items.map((it, i) => {
+      {p.items.map((it) => {
         const a = AISLE[aisleKey(it.aisle)];
         return (
           <div key={it.id} class="kc-tile">
             <span class="kc-tile-band" style={{ background: `linear-gradient(150deg, ${a.soft} 0%, #FFFFFF 160%)` }}>
               <Duo i={a.i} size={38} color={a.ink} />
-              <span class={'kc-rank mono' + (i === 0 ? ' first' : '')}>{i + 1}</span>
             </span>
             <span class="kc-tile-b">
               <span class="kc-tile-n">{it.name}</span>
@@ -73,7 +63,7 @@ function Row(p: { it: Item; onAdd: (it: Item) => void }): JSX.Element {
  * The rows that fit between what is above and the dock: nothing is hidden under it (BRIEF "360 px").
  * With none fitting, the head goes too.
  */
-export function SoldRows(p: { items: Item[]; month?: boolean; onAdd: (it: Item) => void }): JSX.Element | null {
+export function SoldRows(p: { items: Item[]; onAdd: (it: Item) => void }): JSX.Element | null {
   const box = useRef<HTMLDivElement>(null);
   const fit = () => {
     const el = box.current;
@@ -102,7 +92,7 @@ export function SoldRows(p: { items: Item[]; month?: boolean; onAdd: (it: Item) 
   if (!p.items.length) return null;
   return (
     <div ref={box} style={{ display: 'contents' }}>
-      <SoldHead month={p.month} />
+      <SoldHead />
       <div class="kc-rows">{p.items.map((it) => <Row key={it.id} it={it} onAdd={p.onAdd} />)}</div>
     </div>
   );

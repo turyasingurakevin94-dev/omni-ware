@@ -1,8 +1,8 @@
 /*
- * The counter's dock (P15 with S02 inside), from the shared parts: Dock, MethodPicker, TheyGave,
+ * The counter's dock (P15 with S02 inside), from the shared parts: Dock, MethodPicker,
  * RefField, Slide (its lock and sending looks), Notice (under the dock), FailCard. Its states, one
  * per board:
- *   empty KC01 · cash KC03 (Exact chosen), KC05 (change), KC07 (short) · counted KC06 → fourth tile ·
+ *   empty KC01 · cash KC03 (the method, then the slide: what they gave is not asked, Kevin 2 Jan 2027) ·
  *   mobile KC08 (the ID first), KC09 (ID in) · under the shop's price KC10 (Ask Ruth first) ·
  *   short on the shelf KC18 · sending KC13 · no signal KC17 · not sold KC19 (above the dock).
  * What stays here is the counter's own: paste reads the ID out of their SMS.

@@ -59,7 +59,8 @@ export function under(c: Ctx<PriceAsk | CounterAsk>, o: MOrder, l: MLine, shop: 
   const facts: Fact[] = [
     { k: `Gain a ${unitA(l.unit)}`, v: out.gain != null ? money(out.gain) : '?', tone: 'good' },
     { k: 'Under the shop\'s', v: out.underShop != null ? signed(out.underShop) : '?', tone: 'warn' },
-    { k: `On ${l.qty} ${units(l.qty, l.unit)}`, v: out.underShopTotal != null ? signed(out.underShopTotal) : '?', tone: 'warn' },
+    // One piece: the line above already says it.
+    ...(l.qty === 1 ? [] : [{ k: `On ${l.qty} ${units(l.qty, l.unit)}`, v: out.underShopTotal != null ? signed(out.underShopTotal) : '?', tone: 'warn' as const }]),
   ];
   const bad = underCost(asked, cost);
   return {

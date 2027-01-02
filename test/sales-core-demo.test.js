@@ -83,8 +83,8 @@ const sum = (xs, f) => xs.reduce((s, x) => s + f(x), 0);
   const lineOf = (id, qty) => { const it = item(id); return { lineId: 0, itemId: it.id, variantIdx: null, name: it.name, unit: it.unit, packUnit: '', packQty: 0, qty, price: it.price, cost: it.cost, shopPrice: it.price, from: 'shelf', supplierId: '__stock__', priceBy: null, priceNote: null, priceReview: null, priceToldAt: null, state: null, stateAt: null }; };
   const draft = (lines, o = {}) => ({ customerId: null, client: { name: 'Walk-in', phone: '' }, lines, charges: [], credit: null, deliverTo: null, chatId: null, ...o });
 
-  const sale = await demo.counterSale(draft([lineOf('cement-hima-50', 1), lineOf('wood-glue-1l', 1)]), { method: 'cash', given: 60000, ref: '' });
-  t.check(sale.order.id === 558 && sale.invoice === 'INV-0558' && sale.paid === 52000 && sale.change === 8000, 'a counter sale at 10:41 is #0558, 52,000, change 8,000 (KC14)');
+  const sale = await demo.counterSale(draft([lineOf('cement-hima-50', 1), lineOf('wood-glue-1l', 1)]), { method: 'cash', ref: '' });
+  t.check(sale.order.id === 558 && sale.invoice === 'INV-0558' && sale.paid === 52000, 'a counter sale at 10:41 is #0558, 52,000 (KC14)');
   const placedOrder = await demo.placeOrder(draft([lineOf('iron-g28-3m', 60)], { customerId: 'C006', client: { name: 'Lubowa Builders', phone: '0772 410 233' } }));
   t.check(placedOrder.id === 559 && placedOrder.stage === 'packing' && M.orderTotal(placedOrder) === 2280000, 'the next order takes the next number; all on the shelf, it starts at Packing');
   const held = await demo.placeOrder(draft([lineOf('ridge-g28', 5), lineOf('nails-4-25kg', 1)], { customerId: 'C002', client: { name: 'Kyaligonza & Sons', phone: '' }, credit: { pct: 3, days: 30 } }));

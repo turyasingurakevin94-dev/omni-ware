@@ -75,8 +75,6 @@ export interface OrderDraft {
 
 export interface CounterPay {
   method: Method;
-  /** Cash handed over (for change); 0 for Mobile and Bank. */
-  given: UGX;
   /** The transaction ID for Mobile or Bank. */
   ref: string;
   /**

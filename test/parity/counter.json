@@ -113,93 +113,6 @@
     "note": "KC03, then the who pill."
   },
   {
-    "board": "KC05Change.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "60,000"
-      }
-    ],
-    "note": "They gave 60,000."
-  },
-  {
-    "board": "KC06Count.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "Other amount"
-      },
-      {
-        "tap": "Add a 50,000 note"
-      },
-      {
-        "tap": "Add a 5,000 note"
-      },
-      {
-        "tap": "Add a 2,000 note"
-      }
-    ],
-    "note": "Other amount, then three notes tapped: 57,000."
-  },
-  {
-    "board": "KC07Short.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "Other amount"
-      },
-      {
-        "tap": "Add a 50,000 note"
-      },
-      {
-        "tap": "Use 50,000"
-      }
-    ],
-    "note": "One 50,000 note counted and used: 2,000 short."
-  },
-  {
     "board": "KC08Momo.dc.html",
     "demo": "",
     "steps": [
@@ -409,9 +322,6 @@
         "tap": "Add one Wood glue · 1L"
       },
       {
-        "tap": "60,000"
-      },
-      {
         "press": "Tab"
       },
       {
@@ -438,9 +348,6 @@
       },
       {
         "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "60,000"
       },
       {
         "press": "Tab"
@@ -508,9 +415,6 @@
       },
       {
         "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "60,000"
       },
       {
         "press": "Tab"
@@ -608,9 +512,6 @@
         "tap": "Add one Wood glue · 1L"
       },
       {
-        "tap": "60,000"
-      },
-      {
         "press": "Tab"
       },
       {
@@ -640,103 +541,6 @@
       }
     ],
     "note": "Redrawn: the tile cutter is already found by Moses (FACTS §6); this walk-in is added to that ask."
-  },
-  {
-    "board": "KC22SoldExact.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "Exact, 52,000"
-      },
-      {
-        "press": "Tab"
-      },
-      {
-        "press": "Tab"
-      },
-      {
-        "press": "Tab"
-      },
-      {
-        "press": "Enter"
-      },
-      {
-        "wait": "Cash · exact"
-      }
-    ],
-    "note": "A new board (to be scored): cash, exact. Tab from Exact past 55,000 and 60,000 to the knob, then Enter."
-  },
-  {
-    "board": "KC23CountShort.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "Other amount"
-      },
-      {
-        "tap": "Add a 50,000 note"
-      }
-    ],
-    "note": "A new board (to be scored): one 50,000 note counted for 52,000."
-  },
-  {
-    "board": "KC20CountType.dc.html",
-    "demo": "",
-    "steps": [
-      {
-        "tap": {
-          "sel": "a.ow-plus"
-        }
-      },
-      {
-        "tap": "Counter sale"
-      },
-      {
-        "tap": "Add one Cement · Hima 50kg"
-      },
-      {
-        "tap": "Add one Wood glue · 1L"
-      },
-      {
-        "tap": "Other amount"
-      },
-      {
-        "tap": "Type it"
-      },
-      {
-        "type": "57000",
-        "into": "How much they gave"
-      }
-    ],
-    "note": "Other amount → Type it → 5, 7, 000 on the keypad (no phone keyboard)."
   },
   {
     "board": "KC25AskSent.dc.html",

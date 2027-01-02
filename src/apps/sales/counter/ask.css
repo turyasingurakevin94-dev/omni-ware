@@ -32,3 +32,8 @@
 .kc-yes-w > span { font-size: 12px; font-weight: 600; color: var(--good); }
 .kc-yes-w .mono { font-size: 12px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
 .kc-yes-p { background: #FFFFFF; border-radius: 12px; padding: 12px 14px; }
+
+/* Her answer is not theirs: no green. */
+.kc-yes.no { background: var(--tile); }
+.kc-yes.no .kc-yes-w b { color: var(--ink); }
+.kc-yes.no .kc-yes-w > span { color: var(--ink-soft); }

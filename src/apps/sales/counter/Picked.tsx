@@ -29,7 +29,8 @@ export interface PickedProps {
 
 /** The one chip a line shows: Ruth's yes, what is under the shop's price, or what the line comes to. */
 export function chipOf(l: Line): Chip {
-  if (l.priceReview && l.price != null && l.priceReview.price === l.price) return { kind: 'yes', v: lineTotal(l) };
+  const r = l.priceReview;
+  if (r && l.price != null && r.price === l.price && (r.was == null || r.was === l.price)) return { kind: 'yes', v: lineTotal(l) };
   if (l.shopPrice != null && l.price != null && l.price < l.shopPrice) return { kind: 'under', v: (l.price - l.shopPrice) * l.qty };
   return { kind: 'amount', v: lineTotal(l) };
 }
