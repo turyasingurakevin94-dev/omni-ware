@@ -15,7 +15,7 @@ import { Slide, type SlideProps } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { backTo, nav } from '../shell/nav.ts';
-import { flush, kept, notDone } from '../shell/store.ts';
+import { flush, kept, notDone, online } from '../shell/store.ts';
 import './in.css';
 
 export const personOf = (b: YardBooks, pred: (p: YardPerson) => boolean): YardPerson | null => b.people.find(pred) || null;
@@ -134,8 +134,8 @@ export function InDock(p: { ring?: { done: number; of: number; amber?: number };
   );
 }
 
-/** "Updating · saved 11:33" under the dock's sees line while the phone keeps the work. */
-export const Updating = (p: { at: string }): JSX.Element => <span class="in-upd"><Icon name="lock" size={14} stroke={2.2} />{`Updating · saved ${p.at}`}</span>;
+/** Kept on this phone since 11:33: under the dock's sees line. */
+export const Updating = (p: { at: string }): JSX.Element => <span class="in-upd"><Icon name="lock" size={14} stroke={2.2} />{`Saved ${p.at} · not sent yet`}</span>;
 
 /**
  * The bar over the dock (IN07, IN08): amber "No signal · kept on this phone" with Try again, or red
@@ -181,7 +181,9 @@ export function Done(p: { title: string; icon?: IconName; tick?: number; undo?: 
         <span aria-hidden="true" class="in-done-tick" style={p.tick ? { width: `${p.tick}px`, height: `${p.tick}px` } : undefined}><Icon name={p.icon || 'check'} size={p.icon ? 40 : 40} stroke={p.icon ? 2 : 2.8} /></span>
         <h1>{p.title}</h1>
         {p.who}
-        {p.chips && <span class="in-done-chips">{p.chips}</span>}
+        {/* Nobody is told while there is no signal (LINEUP St-48). */}
+        {online.value ? p.chips && <span class="in-done-chips">{p.chips}</span>
+          : <span class="in-done-chips"><NavyChip tone="amber"><Icon name="offline" size={14} stroke={2.2} />No signal · sent when it is back</NavyChip></span>}
       </div>
       {p.children}
       <EndOfFlow on={() => nav.home()} ms={ms} />

@@ -13,7 +13,7 @@ import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { ItemArt } from '../../../ui/ItemArt.tsx';
 import { nav } from '../shell/nav.ts';
-import { books } from '../shell/store.ts';
+import { books, online } from '../shell/store.ts';
 import { GoneRow, LineRow } from './CheckLines.tsx';
 import { sellerOf, tellsOf } from './Checkin.tsx';
 import { BackToToday, byLogin, byRole, Card, Done, DoneWho, GroupHead, HeadPill, NavyChip, Pill, Screen, Sees, TripHead } from './parts.tsx';
@@ -40,7 +40,7 @@ export function CheckedIn(p: { sent: Sent; undo?: () => void }): JSX.Element {
               <Avatar {...orderFace(o.order || { client: { name: '', phone: '' }, customerId: null }, b)} size={32} />
               <span class="in-line-t">
                 <span>{o.allIn ? `${orderNo(o.orderId)} · pack it now` : `${orderNo(o.orderId)} ${o.order ? o.order.client.name : ''}`}</span>
-                <span class={o.allIn ? 'mint' : 'amber'}>{o.allIn ? `all in · ${seller} told` : `pack ${o.got} of ${o.want} · ${seller} told`}</span>
+                <span class={o.allIn ? 'mint' : 'amber'}>{(o.allIn ? 'all in' : `pack ${o.got} of ${o.want}`) + (online.value ? ` · ${seller} told` : '')}</span>
               </span>
               <span class="in-dpill"><Icon name="orders" size={12} stroke={2.2} />Packing</span>
             </button>
