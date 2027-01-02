@@ -58,11 +58,14 @@ export async function askCash(sb: Sb, s: Session, raw: Raw): Promise<void> {
   if (!runs.length) throw dataError('refused', 'Put a stop back to send', 'nostops');
   const old = pendingCashAsk(raw, null);
   if (old && old.status === 'done') throw dataError('refused', 'The cash is handed over', 'given');
+  const sids = runs.map((r) => r.supplierId), amount = Math.round(runs.reduce((t, r) => t + r.total, 0));
+  // The same ask, still open: it went, and only its answer was lost. Sent again it was taken back and asked anew, three pushes for one (LINEUP Bu-34).
+  const was = (old && old.payload) || {};
+  if (old && Number(was.amount) === amount && Array.isArray(was.supplierIds) && was.supplierIds.length === sids.length && sids.every((x) => was.supplierIds.includes(x))) return;
   // A changed sum replaces the open ask, so Accounts never sees two.
   if (old) await withdraw(sb, s, old.id);
-  const sids = runs.map((r) => r.supplierId);
   await passOn(sb, s, 'trip_cash', 'accounts', 'round:' + crypto.randomUUID().slice(0, 8), {
-    supplierId: sids[0], supplierIds: sids, supplier: namesOf(raw, sids), stops: runs.length, amount: Math.round(runs.reduce((t, r) => t + r.total, 0)), for: s.name, v: 2,
+    supplierId: sids[0], supplierIds: sids, supplier: namesOf(raw, sids), stops: runs.length, amount, for: s.name, v: 2,
   });
 }
 
