@@ -4,6 +4,7 @@
  * First, orders packed and waiting at the gate for their money: each with its Take (LINEUP Sa-22).
  * Under: a held order's money first (Mukono: 780,000 + #0551), else a reminder on WhatsApp.
  */
+import { useWaits } from '../../../core/fresh.ts';
 import { ageSay } from '../../../core/owing.ts';
 import type { JSX } from 'preact';
 import { promiseAhead } from '../../../core/customers.ts';
@@ -26,6 +27,8 @@ import { go } from './go.ts';
 import './collect.css';
 
 export function ToCollect(): JSX.Element {
+  // They come from the gate to pay: the order packed a moment ago is here within 10 seconds (it took 40, #0768).
+  useWaits(true);
   const b = books.value, n = now.value;
   if (!b) return <main class="td-wait" aria-busy="true" />;
   const all = owing(b, n), sum = all.reduce((s, w) => s + w.owes, 0);
