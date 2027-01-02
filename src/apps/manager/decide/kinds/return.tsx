@@ -15,6 +15,7 @@ import { ANSWER } from '../../../../core/manager/words.ts';
 import { Stepper } from '../../../../ui/Stepper.tsx';
 import type { Kind } from '../kit.ts';
 import { OwesBar } from './after.tsx';
+import { Photo } from './Photo.tsx';
 
 export const kind: Kind<ReturnAsk> = (c) => {
   const o = c.b.orders.find((x) => x.id === c.a.orderId)!;
@@ -46,6 +47,7 @@ export const kind: Kind<ReturnAsk> = (c) => {
     evidence: (
       <>
         {(c.a.reason || said) && <div class="mg-quote">{[c.a.reason, said].filter(Boolean).join(' · ')}</div>}
+        {c.a.photo && <Photo wide path={c.a.photo} says="The yard's photo of what came back" />}
         <div class="mg-card">
           {c.a.lines.map((l, i) => {
             const ln = o.lines[l.idx], [q, setQ] = qtys[i];

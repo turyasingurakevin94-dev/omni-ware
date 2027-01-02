@@ -19,5 +19,7 @@ const src = (p) => import('file://' + path.resolve(__dirname, '../src/core', p))
   t.check(R.returnsAtGate(b).length === 0 && r.mine && r.mine.id === 'r3', 'checked: gone from the list, his own shows');
   b = books([first, again, ret('r3', 'jeff', 'withdrawn', 250)]);
   t.check(R.returnsAtGate(b).length === 1, 'he took his check back: it is to check again');
+  const { notePhoto } = await src('note-photo.ts');
+  t.check(JSON.stringify([notePhoto('Nuts ×1 · photo: a/returns/x.jpg'), notePhoto('photo: a/b.jpg'), notePhoto('Hello')]) === JSON.stringify([['Nuts ×1', 'a/returns/x.jpg'], ['', 'a/b.jpg'], ['Hello', null]]), "the yard's photo is a picture, never its path read out (E-4-18)");
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

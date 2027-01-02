@@ -99,6 +99,9 @@ export interface ManagerSource {
   /** D-31: give a trip not out yet (every stop of its round) to someone who may ride it. */
   giveTrip(tripIds: string[], staffId: string): Promise<void>;
 
+  /** A photo the yard took, as something an <img> can show. */
+  photo(path: string): Promise<string>;
+
   /** This phone gets the Manager's pushes (the real books in the phone app). */
   pushOn?(): Promise<void>;
   /** The sign-in, for the phone app to answer from a push with (handover §6 N-4): on each sign-in and renewal; null when signed out. */
