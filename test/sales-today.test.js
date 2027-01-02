@@ -42,6 +42,17 @@ const by = (ws, id) => ws.find((w) => w.c.id === id);
   const opening = { bills: [{ day: '2026-08-01', orderId: null, left: 50000, age: 77, past: true, checked: false }, { day: '2026-09-01', orderId: 520, left: 90000, age: 46, past: true, checked: false }] };
   t.check(O.takeBills(opening, true).join() === 'debt,520', 'a charge with no order goes in the Take as "debt", so it pays all it says');
 
+  /* ---- Find: an order's own number is that order; every customer counted can be reached (LINEUP Sa-43, Sa-44) ---- */
+  const out = path.join(require('os').tmpdir(), `find-${process.pid}.cjs`);
+  require('esbuild').buildSync({ entryPoints: [path.join(ROOT, 'src/apps/sales/today/Find.tsx')], bundle: true, platform: 'node', outfile: out, jsx: 'automatic', jsxImportSource: 'preact', loader: { '.css': 'empty' }, logLevel: 'error', absWorkingDir: ROOT });
+  globalThis.location = globalThis.location || { search: '?demo', hash: '', href: 'http://x/', pathname: '/' };
+  const F = require(out), order = b.orders.find((o) => !o.cancelled && !o.qa), holder = { ...b.customers[0], id: 'cx', name: 'Zed', phone: `0700 0${order.id}00` };
+  const f = F.matches({ ...b, customers: [holder, ...b.customers] }, null, `0${order.id}`);
+  t.check(f.exact && f.exact.id === order.id && f.customers.some((c) => c.id === 'cx'), 'an order number typed whole finds the order first, though a phone holds the digits');
+  t.check(F.matches({ ...b, customers: [{ ...holder, phone: '', place: 'Kato Road' }, ...b.customers] }, null, 'Kato').customers[0].name.includes('Kato'), 'found by name comes before found by place');
+  const src = require('fs').readFileSync(path.join(ROOT, 'src/apps/sales/today/Find.tsx'), 'utf8');
+  t.check(/title="Also"/.test(src) && /kind === 'orders' \? <OrdersOnly/.test(src), 'the other customers are listed, and the Orders chip lists the orders it counts');
+
   /* ---- Needs you ---- */
   const n = D.needs(b, cb, now, []);
   t.check(n.take.map((w) => w.c.id).join() === 'C003,C002', `take: Ggaba then Kyaligonza, the oldest first (got ${n.take.map((w) => w.c.id)})`);

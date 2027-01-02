@@ -67,7 +67,7 @@ const GRACE = 'u-grace', KATO = 'C001', LUBOWA = 'C006';
     t.check(say({ ...plain, owes: 42000 }) === 'owes 42k' && say(plain) === 'cash so far', 'what they owe is said with no rhythm yet; a new cash customer is "cash so far"');
     const outOrder = { ...b.orders[0], id: 99001, customerId: 'c5', client: { name: 'C5', phone: '', place: '' }, stage: 'delivered', invoiced: false, voided: false, cancelled: false, paid: 0, charges: [], lines: [{ ...b.orders[0].lines[0], qty: 1, price: 40000 }] };
     const withOut = I.whoLine({ ...b, customers: [...b.customers, { ...plain, creditLimit: 500000, owes: -48000 }], orders: [...b.orders.filter((o) => o.customerId !== 'c5'), outOrder] }, { ...plain, creditLimit: 500000, owes: -48000 }, now).text;
-    t.check(withOut === 'deposit 48k · 40k out' && withOut.length < 28, 'a deposit and goods out fit the chip whole: the limit gives way', withOut);
+    t.check(withOut === 'credit 500k · deposit 8,000', 'a deposit is what is left of it once the goods already out are paid', withOut);
   }
   t.check(I.whoLine(b, cust(LUBOWA), now).text === '1 day late · every 5 days', 'Lubowa: 1 day late · every 5 days');
 

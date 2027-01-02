@@ -51,7 +51,11 @@ const has = (s: string, q: string) => s.toLowerCase().includes(q.toLowerCase());
 export function matches(b: Books, cb: ChatBooks | null, q: string) {
   const w = q.trim(), digits = w.replace(/[^0-9]/g, '');
   const customers = w ? b.customers.filter((c) => !c.qa && (has(c.name, w) || (digits.length >= 3 && c.phone.replace(/\s/g, '').includes(digits)) || has(c.place, w))) : [];
+  // Found by name before found by a phone number: the first one is the best match.
+  customers.sort((x, y) => Number(has(y.name, w)) - Number(has(x.name, w)));
   const ids = new Set(customers.map((c) => c.id));
+  // An order's own number, typed whole, is that order, whoever's phone holds the same digits (LINEUP Sa-43).
+  const exact = /^#?\d+$/.test(w) ? b.orders.find((o) => !o.qa && !o.cancelled && o.id === Number(digits)) || null : null;
   const orders = w ? b.orders.filter((o) => !o.qa && !o.cancelled && ((o.customerId && ids.has(o.customerId)) || (digits.length >= 2 && String(o.id).includes(digits.replace(/^0+/, ''))))) : [];
   const chatsHit = w && cb ? cb.chats.filter((c) => (c.customerId && ids.has(c.customerId)) || has(c.profileName, w) || (digits.length >= 3 && c.phone.replace(/\s/g, '').includes(digits))) : [];
   // Items by name, ready to sell first (on the shelf and priced); then, up to three, the rest of their aisle
@@ -60,7 +64,7 @@ export function matches(b: Books, cb: ChatBooks | null, q: string) {
   const named = w ? b.items.filter((i) => has(i.name, w)).sort((x, y) => ready(y) - ready(x)) : [];
   const near = named.length && named.length < 3 ? b.items.filter((i) => !named.includes(i) && i.aisle === named[0].aisle && !oftenIds(b, named[0]).includes(i.id)) : [];
   const items = [...named, ...near].slice(0, Math.max(3, named.length));
-  return { customers, orders, chats: chatsHit, items, total: customers.length + orders.length + chatsHit.length + items.length };
+  return { customers, exact, orders: orders.sort((x, y) => y.id - x.id), chats: chatsHit, items, total: customers.length + orders.length + chatsHit.length + items.length };
 }
 
 export function Find(p: ScreenProps): JSX.Element {
@@ -108,6 +112,8 @@ export function Find(p: ScreenProps): JSX.Element {
           </div>
         )}
         {!typed ? <Start b={b} cb={cb} now={n} show={show} searches={L.searches} lately={L.lately} onSearch={setQ} />
+          : kind === 'orders' ? <OrdersOnly b={b} now={n} orders={m.orders.slice(0, 40)} count={m.orders.length} />
+          : kind === 'items' ? <ItemFound b={b} q={q} items={m.items} />
           : m.customers.length > 0 ? <CustomerFound b={b} cb={cb} now={n} q={q} m={m} show={show} />
           : m.items.length > 0 ? <ItemFound b={b} q={q} items={m.items} />
           : m.total > 0 ? <OrdersOnly b={b} now={n} orders={m.orders} />
@@ -237,6 +243,7 @@ function CustomerFound(p: { b: Books; cb: ChatBooks | null; now: Ms; q: string; 
   const asked = b.asks.filter((a) => a.status !== 'dropped' && a.status !== 'listed' && a.requests.some((r) => r.customerId === c.id));
   return (
     <>
+      {p.m.exact && p.show('orders') && <OrdersOnly b={b} now={p.now} orders={[p.m.exact]} />}
       {p.show('customers') && (
         <div class="td-best-match">
           <Tap on={() => go('customers/customer', { id: c.id })} class="td-bm-who">
@@ -252,6 +259,17 @@ function CustomerFound(p: { b: Books; cb: ChatBooks | null; now: Ms; q: string; 
             {c.phone && <Tap href={'tel:' + tel(c.phone)} label={`Call ${c.name}`} class="td-bm-sq"><Icon name="phone" size={19} stroke={2} /></Tap>}
           </div>
         </div>
+      )}
+      {p.show('customers') && p.m.customers.length > 1 && (
+        <Group dot="#C9C4BA" title="Also" meta={p.m.customers.length - 1}>
+          {p.m.customers.slice(1, 21).map((x) => (
+            <Tap key={x.id} on={() => go('customers/customer', { id: x.id })} class="td-find-row">
+              <Avatar initials={x.initials} tint={x.tint} size={40} />
+              <span class="td-find-t"><span><Marked text={x.name} q={p.q} /></span><span>{x.place || x.phone}</span></span>
+              {x.owes > 0 && <span class="td-find-fig"><b class="mono">{money(x.owes)}</b><small>owes</small></span>}
+            </Tap>
+          ))}
+        </Group>
       )}
       {p.show('orders') && live.length > 0 && (
         <Group dot="#1A5A8A" title="On the move" meta={`${live.length} of ${all}`} sum={live.reduce((s, o) => s + orderTotal(o), 0)}>
@@ -300,9 +318,9 @@ function CustomerFound(p: { b: Books; cb: ChatBooks | null; now: Ms; q: string; 
 
 export const STAGE_ASK: Record<string, string> = { asked: 'Asked', looking: 'Looking', found: 'Found', priced: 'Priced', listed: 'Listed', dropped: 'Dropped' };
 
-function OrdersOnly(p: { b: Books; now: Ms; orders: Order[] }): JSX.Element {
+function OrdersOnly(p: { b: Books; now: Ms; orders: Order[]; count?: number }): JSX.Element {
   return (
-    <Group dot="#1A5A8A" title="Orders" meta={p.orders.length}>
+    <Group dot="#1A5A8A" title={p.orders.length === 1 ? 'Order' : 'Orders'} meta={p.count || p.orders.length}>
       {p.orders.map((o) => (
         <Tap key={o.id} on={() => go('orders/order', { id: o.id })} class="td-find-row">
           <span aria-hidden="true" class="td-find-sq"><Icon name={STAGE_ICON[o.stage]} size={20} stroke={1.9} /></span>

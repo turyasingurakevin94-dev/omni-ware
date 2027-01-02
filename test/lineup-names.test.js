@@ -203,6 +203,15 @@ const c = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/ToCollect.tsx'),
   t.check(W.toBillThemselves({ orders: [o(1, 0, { invoiced: true, total: 0 }), o(2, 3600e3)] }).some((x) => x.id === 2), 'so the second one bills itself');
   /* A1-14: two orders each paid in full are real: nobody is asked */
   t.check(W.twins({ orders: [o(1, 0, { paid: 47700 }), o(2, 3600e3, { paid: 47700 })] }).length === 0 && W.twins({ orders: [o(1, 0, { paid: 47700 }), o(2, 3600e3, { paid: 0 })] }).length === 1, 'paid twice is real; an unpaid copy is still asked');
+  t.check(W.takenTwice({ orders: [o(1, 0), o(2, 3600e3)] }).length === 0 && W.takenTwice({ orders: [o(1, 0), o(2, 3600e3, { stage: 'preparing' })] }).length === 1 && W.toBillThemselves({ orders: [o(1, 0), o(2, 3600e3)] }).length === 2, 'both handed over: both real, both bill themselves; a copy still in the yard is asked about');
+}
+
+/* E-1-9: paid in full, then packed short: every phone says where the rest goes */
+{
+  const M = require(path.join(ROOT, 'src/core/money.ts'));
+  t.check(M.overSay(34980, 17490, true) === '17,490 is a deposit' && M.overSay(34980, 17490, false) === '17,490 to give back' && M.overSay(17490, 17490, true) === '', 'paid more than it comes to: a deposit, or handed back to a walk-in');
+  const uses = ['src/apps/sales/orders/view.ts', 'src/apps/manager/decide/kinds/short.tsx'].every((f) => /overSay\(/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  t.check(uses && /then it can go/.test(fs.readFileSync(path.join(ROOT, 'src/apps/store/pack/Packed.tsx'), 'utf8')), 'Sales and the Manager say it; the yard is not told to wait for money already paid');
 }
 
 /* A1-9: "Not paid yet · Take payment" on Placed opens the payment */

@@ -5,7 +5,7 @@
  * core/manager/words.ts, the answer through c.tap / c.slide.
  */
 import { unitA, unitsOf } from '../../../../core/names.ts';
-import { money } from '../../../../core/money.ts';
+import { money, overSay } from '../../../../core/money.ts';
 import type { ShortAsk } from '../../../../core/manager/types.ts';
 import { wentTotal } from '../../../../core/manager/orders.ts';
 import { ANSWER } from '../../../../core/manager/words.ts';
@@ -32,6 +32,7 @@ export const kind: Kind<ShortAsk> = (c) => {
             <div class="mg-sh-row soft"><span>{ANSWER.billAll} <span class="mg-mono">{`${l.qty} × ${money(l.price || 0)}`}</span></span><b class="mg-mono">{money(Math.round(l.qty * (l.price || 0)))}</b></div>
           </div>
         ))}
+        {!none && overSay(o.paid, went, !!o.customerId) && <div class="mg-card"><div class="mg-sh-row"><span>{`Paid ${money(o.paid)}`}</span><b>{overSay(o.paid, went, !!o.customerId)}</b></div></div>}
       </>
     ),
     dock: {

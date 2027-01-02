@@ -57,12 +57,16 @@ export function billsIn(o: Pick<MOrder, 'deliveredAt'>, now: Ms): number {
   return o.deliveredAt == null ? 0 : Math.max(0, o.deliveredAt + BILL_AFTER_MS - now);
 }
 
+/** Still to ask: a copy that can be stopped. Once both were handed over the goods left twice, so both are real and nobody
+ * is asked (LINEUP C5-5). A void's evidence still reads `twins`. */
+export const takenTwice = (b: Pick<ManagerBooks, 'orders'>): ReturnType<typeof twins> => twins(b).filter((t) => t.keep.stage !== 'completed' || t.drop.stage !== 'completed');
+
 /**
  * Delivered, not yet billed, not held: they bill themselves (Orders → To bill). An order that may be
  * a twin waits on Ruth instead (Taken twice?), so it is never counted twice.
  */
 export function toBillThemselves(b: Pick<ManagerBooks, 'orders'>): MOrder[] {
-  const twin = new Set(twins(b).map((x) => x.drop.id));
+  const twin = new Set(takenTwice(b).map((x) => x.drop.id));
   return b.orders.filter((o) => o.stage === 'completed' && !o.invoiced && !o.heldCode && !twin.has(o.id)).sort((x, y) => (x.deliveredAt || 0) - (y.deliveredAt || 0));
 }
 

@@ -97,7 +97,7 @@ export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onU
   if (t) rows.push({ face: <Avatar {...personFace(t)} size={24} onNavy />, tone: 'mint', title: `${tn} sees: ${pickup ? 'Ready to collect' : 'Packed'}`, sub: `push to ${tn} · ${at}` });
   // Packed short and not settled: what it owes is the Manager's answer first, so nobody is told to take the money yet (LINEUP E-1-8).
   const shortWaits = progress(o).short > 0 && !o.pickSettle;
-  if (shortWaits) rows.push({ icon: <Icon name="hourglass" size={18} stroke={2} />, tone: 'amber', title: `${rn} settles the short`, sub: `then ${tn} takes the money` });
+  if (shortWaits) rows.push({ icon: <Icon name="hourglass" size={18} stroke={2} />, tone: 'amber', title: `${rn} settles the short`, sub: notPaid ? `then ${tn} takes the money` : 'then it can go' });
   else if (notPaid) rows.push({ icon: <Icon name="clock" size={18} stroke={2} />, tone: 'amber', title: `Not paid yet · ${tn} takes the money`, sub: `push to ${tn} · ${rn} may let it go on credit, when asked` });
   if (pickup) {
     rows.push({ icon: <Icon name="store" size={18} stroke={2} />, tone: 'glass', title: 'At the gate · they collect',

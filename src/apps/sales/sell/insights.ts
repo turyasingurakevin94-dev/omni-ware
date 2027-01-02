@@ -8,7 +8,7 @@
  *
  * Pure functions over the books: no screen, no clock of its own.
  */
-import { outOwed } from '../../../core/owing.ts';
+import { depositLeft, outOwed } from '../../../core/owing.ts';
 import { short } from '../../../core/money.ts';
 import { dueCustomers, lastOrderOf, rhythm, type Rhythm } from '../../../core/customers.ts';
 import { oftenWith as often } from '../../../core/often.ts';
@@ -34,12 +34,12 @@ export function whoLine(b: Books, c: Customer, now: number): { text: string; dot
   if (r.due) return { text: `Due today · ${owes || `every ${days(r.every || 0)}`}`, dot: '#0F6B43' };
   if (owes && r.every) return { text: `Every ${days(r.every)} · ${owes}`, dot: '#0F6B43' };
   // Money of theirs we hold pays this order first: the seller sees it before asking for any (LINEUP Sa-24).
-  const dep = c.owes < 0 ? `deposit ${short(-c.owes)}` : '';
+  // What their goods already out will take from it is not theirs to spend again (LINEUP C5-6).
+  const held = Math.max(0, -c.owes), left = depositLeft(b, c);
   // A limit lets their goods leave unpaid (ow_money_hold), and what they owe is said whatever their rhythm (the line-up, C5-1).
   // Goods out and not billed yet are their own figure: "owes" is what is billed, everywhere (0226).
-  const out = (c.creditLimit || 0) > 0 ? outOwed(b.orders, c.id) : 0;
-  // Three figures do not fit the chip: their money and what is out say more than the limit.
-  if (dep && out) return { text: `${dep} · ${short(out)} out`, dot: '#0F6B43' };
+  const out = (c.creditLimit || 0) > 0 ? Math.max(0, outOwed(b.orders, c.id) - held) : 0;
+  const dep = left > 0 ? `deposit ${short(left)}` : held > 0 && !out ? 'deposit used' : '';
   if ((c.creditLimit || 0) > 0) return { text: `credit ${short(c.creditLimit || 0)}${owes ? ` · ${owes}` : dep ? ` · ${dep}` : ''}${out ? ` · ${short(out)} out` : ''}`, dot: '#0F6B43' };
   if (owes) return { text: owes, dot: '#9AA1AE' };
   if (dep) return { text: dep, dot: '#0F6B43' };
