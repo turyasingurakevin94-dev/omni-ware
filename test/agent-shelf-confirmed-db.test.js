@@ -19,7 +19,7 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql', '0239_a_priced_item_asks_nobody.sql', '0240_the_yard_is_theirs_from_the_slide.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql', '0239_a_priced_item_asks_nobody.sql', '0240_the_yard_is_theirs_from_the_slide.sql', '0241_the_gate_push_says_how_much.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
 t.check(!failed.length, 'every migration applied, 0234 to 0239 twice ' + failed.join('; '));
 const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
 const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
@@ -87,6 +87,11 @@ close(['530', '531']); t.check(/24 out · 2 packed for tomorrow\.$/.test(last())
 run(`set session_replication_role = origin; insert into store_asks(shop_id, kind, ref, payload, asked_by) select '${S}', 'handover', 'x', jsonb_build_object('orders', '[1]'::jsonb, 'toUserId', user_id), user_id from shop_members where shop_id = '${S}' limit 1;`);
 t.check(/1 half-done job moves to you\.$/.test(last('store.handover')), `passed: no tap is asked for (${last('store.handover')})`);
 t.check(run("select count(*) from pg_proc where prosrc ~ 'gate · (your )?code'") === '0', 'no push names a code for a collection');
+// 0241: packed with 20,000 of 52,470 paid: the push says what is left to take.
+run(`set session_replication_role = replica; insert into saved_quotes(id, shop_id, client_name, date, status, amount_paid, payload) overriding system value values (980, '${S}', 'Walk-in', current_date, 'preparing', 20000,
+  '{"takenBy":"${U('a')}","pickingStatus":"in_progress","fulfilment":"pickup","items":[{"productId":"P8","productName":"Bolts","qty":3,"price":16500,"sellPrice":17490,"supplierId":"__stock__"}]}')`);
+run(`set session_replication_role = origin; set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; update saved_quotes set payload = payload || '{"pickingStatus":"done","pickingDoneAt":"2027-01-02T13:00:00Z"}' where id = 980`);
+t.check(last('order.unpaid_at_gate') === '32,470 to take · leaves when paid', `a part-paid order at the gate: what is left (${last('order.unpaid_at_gate')})`);
 // 0238: a loss, with 12 of 100 packed for an order at the gate: 88 stand on the shelf.
 run(`set session_replication_role = replica; insert into products(id, shop_id, name) values ('P9', '${S}', 'Nuts') on conflict do nothing; insert into stock(shop_id, key, qty) values ('${S}', 'P9', 100) on conflict (shop_id, key) do update set qty = 100; insert into stock_lots(shop_id, key, qty, cost) values ('${S}', 'P9', 100, 1000);
   insert into saved_quotes(id, shop_id, client_name, date, status, payload) overriding system value values (990, '${S}', 'Walk-in', current_date, 'pending_delivery', '{"pickingStatus":"done","items":[{"productId":"P9","qty":12,"pickStatus":"done","pickedQty":12,"supplierId":"__stock__"}]}')`);

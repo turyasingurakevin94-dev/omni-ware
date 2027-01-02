@@ -831,8 +831,12 @@ Second batch, #119, is in the table. Sales and Sourcing were searched and hold o
   - **Sa-38, "Read as · claw"** under a search for "claw" said nothing. It shows only when a count was read out of the words, as at the counter.
   - **Sa-39, a big green "Paid" on a part payment** (#0774: 20,000 of 52,470). With anything still owed it reads "Part paid", and "Owes now" is amber, not green.
   - **A1 and part payment, live, 2 Jan, 15:57 to 16:06 (#0774, 3 dozen off the shelf, 52,470):** 20,000 then 32,470, packed in between, the gate opened by itself 3 s after the second. Handed over with the answer lost: sent twice, booked once, and the page turned to "Handed over" by itself (**St-41 holds**). Cash 1,011,777 to 1,044,247: exact. Five pushes, one each.
-  - **Sa-40, open:** the push "packed · take the money" says "Not paid yet" when part is paid; it should say what is left (needs a migration).
+  - **Sa-40, fixed (0241, live):** the push "packed · take the money" said "Not paid yet" when part was paid. It says what is left: "32,470 to take · leaves when paid".
+  - **E3-1, the app closed half-way through an order lost the order** (live, 16:20: customer and item picked, app closed, nothing on the + nor under "Still open"). It was kept only on her own close button. It is kept as it changes, as the counter's sale is.
   - **Waiting for Sam's sign-in:** #0772 (94,000, got it all, not handed in).
+  - **Sa-41, Take payment opened at 0** when tapped within a second or two of placing (#0776, 34,980): the phone had not read the order back yet. The sheet starts again from the order the moment it is here.
+  - **Live, 16:30 (#0776):** "Part paid", 24,980 still owed in amber (Sa-39 holds).
+  - **E3 on a payment, clean (live, 16:31, #0776):** the rest by Mobile, the app closed 0.1 s after the slide. Booked once; the reopened app no longer asks for it; handed over. 10,000 + 24,980 = 34,980.
   - **E1-2, a slide left half-way:** when the phone takes the finger away in the middle, the red knob stayed where it was. It springs back now, in every app, and a finger taken away never commits (past 85% it used to).
   - **A5-9, a no read as a yes:** Charlie kept 15,370 and Scovia's page said "Charlie said yes · 15,370 → 15,370", in green; his own list said "Price approved". The books had it right. It says "Charlie keeps the shop's price · 15,000 → 15,370", without the green; another figure says "set another price"; his list says "Price set".
   - **A5-8** from the day's first sale the counter offered one item where it had offered four. One list now, "Sold most this month", the counter's own first. The flame and the gold medal went with it.
