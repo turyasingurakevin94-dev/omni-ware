@@ -108,7 +108,7 @@ export function Goals(): JSX.Element | null {
             <span class="mg-tg-who">
               <b class="ok">{`${next} · set`}</b>
               <span class="mg-tg-sees"><Icon name="bell" size={14} stroke={2} />
-                <span class="faces" aria-label={sales.map((p) => firstWord(p.name)).join(', ')}>{sales.map((p) => <i key={p.id} style={{ background: TINTS[p.tint].bg, boxShadow: `0 0 0 2px #fff, inset 0 0 0 2px ${TINTS[p.tint].fg}` }} />)}</span>
+                <span role="img" class="faces" aria-label={sales.map((p) => firstWord(p.name)).join(', ')}>{sales.map((p) => <i key={p.id} style={{ background: TINTS[p.tint].bg, boxShadow: `0 0 0 2px #fff, inset 0 0 0 2px ${TINTS[p.tint].fg}` }} />)}</span>
                 {sales.length === 1 ? 'sees it' : 'see it'}</span>
             </span>
           ) : (

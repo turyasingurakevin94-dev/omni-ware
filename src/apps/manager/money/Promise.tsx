@@ -81,12 +81,14 @@ export function PromiseSheet(p: { params: Params }): JSX.Element | null {
           : <button type="button" key={d} class={cx('mg-mo-day', d === on && 'on')} aria-pressed={d === on} aria-label={`Promised ${dayLabel(d)}`} onClick={() => setDay(d)}>
             <span>{weekday(d)}</span><b class="mono">{Number(d.slice(8))}</b></button>)}
       </div>
-      <button type="button" class="mg-mo-later" aria-label={`Pick a day later than ${dayChip(week[6])}`}
-        onClick={() => { const el = later.current; if (el) { try { el.showPicker(); } catch (_e) { el.focus(); } } }}>
-        <Icon name="calendar" size={16} stroke={2} />{on > week[6] ? `Pick a day later · ${dayChip(on)}` : 'Pick a day later'}
-        <input ref={later} type="date" class="mg-mo-later-in" min={addDays(week[6], 1)} tabIndex={-1} aria-hidden="true"
-          onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) setDay(v); }} />
-      </button>
+      <span class="mg-mo-later-w">
+        <button type="button" class="mg-mo-later" aria-label={`Pick a day later than ${dayChip(week[6])}`}
+          onClick={() => { const el = later.current; if (el) { try { el.showPicker(); } catch (_e) { el.focus(); } } }}>
+          <Icon name="calendar" size={16} stroke={2} />{on > week[6] ? `Pick a day later · ${dayChip(on)}` : 'Pick a day later'}
+        </button>
+          <input ref={later} type="date" class="mg-mo-later-in" min={addDays(week[6], 1)} tabIndex={-1} aria-hidden="true"
+            onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) setDay(v); }} />
+      </span>
       {c.promises.length > 0 && (
         <>
           <SectionHead title="Their promises" meta={[tally.kept && `${tally.kept} kept`, tally.broken && `${tally.broken} broken`].filter(Boolean).join(' · ')} />

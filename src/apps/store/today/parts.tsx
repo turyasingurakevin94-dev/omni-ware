@@ -22,24 +22,10 @@ import { IconTile, MiniRow } from '../../../ui/ActRow.tsx';
 import { avatarStyle, FaceStack, type Face } from '../../../ui/Avatar.tsx';
 import { AisleIcon, Icon } from '../../../ui/icons.tsx';
 import { StageTiles } from '../../../ui/StageTiles.tsx';
-import { Tap, cx } from '../../../ui/util.tsx';
+import { Tap } from '../../../ui/util.tsx';
 import { rowOf } from './cards.tsx';
 
-/** Past this many jobs the bar is solid: one piece each would be a string of beads (canvas "Done today (Store app)"). */
-const PIECES = 12;
-/** The bar: done white, ready mint, later empty. One piece per job up to PIECES, then one solid stretch per state. */
-export function YardBar(p: { done: number; ready: number; later: number; thin?: boolean }): JSX.Element {
-  const parts = ([['d', p.done], ['r', p.ready], ['l', p.later]] as const).filter(([, n]) => n > 0);
-  const solid = p.done + p.ready + p.later > PIECES;
-  const cells = solid ? parts : parts.flatMap(([c, n]) => Array.from({ length: n }, () => [c, 1] as const));
-  return (
-    <span aria-hidden="true" class={cx('st-ybar', p.thin && 'thin')}>
-      {(cells.length ? cells : [['l', 1] as const]).map(([c, n], i) => <span key={i} class={c} style={n > 1 ? { flexGrow: n } : undefined} />)}
-    </span>
-  );
-}
-
-/** The hero's yard (TD01): "The yard · today", "7 jobs left · 5 done", the bar and its legend, "on since 7:30". */
+/** The hero's yard (TD01): "The yard · today", "7 jobs left · 5 done" and what they are (no box per job: Kevin, 31 Dec), "on since 7:30". */
 export function YardHead(p: { jobs: Job[]; done: number; onSince: number | null; on: () => void; first?: boolean }): JSX.Element {
   const r = readyJobs(p.jobs).filter((j) => j.kind !== 'close').length, l = laterJobs(p.jobs).length, left = r + l;
   const clear = left === 0 && !p.first;
@@ -51,7 +37,6 @@ export function YardHead(p: { jobs: Job[]; done: number; onSince: number | null;
           {p.first ? <span class="m">the first one lands here</span> : clear ? <span class="m">· the yard is clear</span> : <span class="mono d">{`· ${p.done} done`}</span>}</span>
       </Tap>
       <Tap on={p.on} label={p.first ? 'Day 1' : `${p.done} done, ${r} ready now, ${l} later`} class="st-ybarwrap">
-        {p.first ? <span aria-hidden="true" class="st-ybar first"><span /></span> : <YardBar done={p.done} ready={r} later={l} />}
         <span class="st-yleg">
           <span class="st-yleg-l">
             <span><span aria-hidden="true" class="dt d" /><b class="mono">{p.done}</b>done</span>
@@ -70,7 +55,7 @@ export function CompactHead(p: { done: number; ready: number; later: number; on:
   return (
     <Tap on={p.on} label="Back to the top of Today" class="st-chead">
       <span class="st-chead-t">Today</span>
-      <span class="st-chead-r"><YardBar done={p.done} ready={p.ready} later={p.later} thin /><span class="mono"><b>{p.ready + p.later}</b>{` left · ${p.done} done`}</span></span>
+      <span class="st-chead-r"><span class="mono"><b>{p.ready + p.later}</b>{` left · ${p.done} done`}</span></span>
     </Tap>
   );
 }
