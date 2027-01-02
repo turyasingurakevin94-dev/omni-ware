@@ -41,9 +41,14 @@ They overrule anything older in this file or in `INVENTORY.md` (its "Drop" verdi
 1. **Tidy it, keep the details.** *"I want things put in order without removing the details. I want professionalisation."* Before a page is
    drawn, list every field it shows today; each one has a place in the new drawing, or is named to Kevin as left out, with the reason.
    Order tracking stays very close to the board he knows: five columns, cards, an order sliding in over it.
-2. **One home for each thing.** *"The overall site should not have elements repeated on multiple pages, each should have its space once."*
-   A block, figure or list is drawn on one page only. Another page may **link** to it, never draw it again. A row in Today's "What needs you"
-   is a pointer: it says what, how much is at stake, and opens the home. The same holds inside a page: an order, a total or a state is said once.
+2. **One home for each thing, and every thing opens.** *"The overall site should not have elements repeated on multiple pages, each should
+   have its space once"*, then, the same morning: *"you took the idea of not repeating too far, one should still be able to click on a client
+   and enter their account page. Avoid repetition but keep things meaningful."* So: the same block is not drawn on two pages, **but**
+   - a client, an order, an item, a supplier and a staff member each have **their own full page** (an order slides in over the board), and
+     their name opens it from anywhere it appears;
+   - a list row and the page it opens may show the same figure: the row is how you find it, the page is the whole story;
+   - Today may show a headline figure (in hand, owed to us) whose detail lives elsewhere.
+   The test: would someone miss it here? If yes, it stays.
 3. **Compact.** *"Free spaces should be minimised by consolidating related tabs and sections."* Related tabs become one page; a short section
    shares its column with the work that belongs to it. Draw it at 1440 wide and close any gap larger than a row or two.
 4. **Professional software, not a poster and not a wall of words.** He turned down a table-only set ("text based") and a picture-first set
@@ -70,7 +75,7 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 | | Assets | What the shop owns |
 | **Stock** | Items | Products and the stock register as one list; an item opens with its prices, what it keeps, movements, photos and what goes with it |
 | | Purchases | Spend by item and supplier, price changes, commission |
-| **People** | Customers | The list with health, **who owes and how old (today's Debtors)**, who has gone quiet, one customer with the statement |
+| **People** | Customers | The list with health, **who owes and how old (today's Debtors)**, who has gone quiet; **each client's account page** (statement, orders and payments, what they buy, rhythm, notes) |
 | | Messages | Who to write to, chats, templates |
 | | Sales agents | What they bring and hold, their feed, pins and sponsored items |
 | | Staff | The team, days missed, sign-ins |
@@ -112,7 +117,7 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 ## Done
 
 - Every page uses the one frame; side by side with the apps it reads as one family.
-- Nothing is drawn on two pages (the table of homes), and no detail of today's page is missing without Kevin knowing.
+- No block is drawn on two pages without a reason (the table of homes), every name opens its page, and no detail of today's page is missing without Kevin knowing.
 - Text sizes, colours and corners are the tokens only (a test counts them).
 - For each page, a person new to it says within ten seconds what it is for and what stands out.
 - Every figure agrees with the phone apps and the database.
@@ -124,6 +129,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Step | State |
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
-| Three drawings for Kevin | fifth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
+| Three drawings for Kevin | sixth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
