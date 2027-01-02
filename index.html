@@ -69617,7 +69617,7 @@ function postMsg(o, prices, sources) {
     keys.sort(function (a, b) { return (a.indexOf('Our shelf') >= 0) - (b.indexOf('Our shelf') >= 0); });
     keys.forEach(function (k, i) { if (i) body.push(''); body.push('*' + k + '*'); groups[k].forEach(function (l) { body.push(line(l)); }); });
   }
-  return ['*' + o.id + ' \u2014 ' + o.customer + '*', 'Deliver to ' + o.area, ''].concat(body).concat(prices ? ['', '*Total UGX ' + o.value.toLocaleString('en-US') + '*'] : []).join('\n');
+  return ['*' + o.id + ' \u2014 ' + o.customer + '*', o.pickup ? 'Collects at the gate' : 'Deliver to ' + o.area, ''].concat(body).concat(prices ? ['', '*Total UGX ' + o.value.toLocaleString('en-US') + '*'] : []).join('\n');
 }
 // What has been paid on an order, and what is still owed on it.
 function paidOf(o) { return o.due != null ? Math.max(0, o.value - o.due) : o.paid ? o.value : 0; }
@@ -70094,6 +70094,7 @@ class Component extends DCLogic {
         if (st.id === 'draft') {
           if (o.editing) autoText = 'Being edited — paused';
           else if (showAsk || showNo) autoText = '';
+          else if (o.noSup) { autoText = o.noSup + (o.noSup > 1 ? ' items need' : ' item needs') + ' a supplier'; autoTone = 'warn'; }
           else if (nAsked) { autoText = 'Waiting on ' + nAsked + ' supplier repl' + (nAsked > 1 ? 'ies' : 'y'); autoTone = 'soon'; }
           else { autoText = bl.length ? 'All confirmed — moving' : 'All in stock — moving'; autoTone = 'go'; }
         }
@@ -70113,7 +70114,8 @@ class Component extends DCLogic {
           else { autoText = 'Packed by ' + pn + ' — moving'; autoTone = 'go'; }
         }
         else if (st.id === 'pending_delivery') {
-          if (!o.driver) { autoText = 'No driver yet — pick one'; autoTone = 'warn'; }
+          if (!o.driver && o.pickup) { autoText = 'Ready to collect'; autoTone = 'soon'; }
+          else if (!o.driver) { autoText = 'No driver yet — pick one'; autoTone = 'warn'; }
           else if (o.done) { autoText = (o.driver === 'collect' ? 'Collected' : 'Signed for') + ' — closing'; autoTone = 'go'; }
           else { autoText = o.driver === 'collect' ? 'Customer collecting' : o.driver === 'hired' ? 'Hired transport en route' : carrierName(o.driver) + ' en route'; autoTone = 'soon'; }
         }
@@ -70324,6 +70326,7 @@ class Component extends DCLogic {
     // going to — one run per area, one stop per customer in it.
     var byArea = {};
     orders.filter(function (o) { return o.stage === 'preparing' || o.stage === 'pending_delivery'; }).forEach(function (o) {
+      if (o.pickup) return; // collected at the gate: no truck goes
       (byArea[o.area] || (byArea[o.area] = [])).push(o);
     });
     var dropCount = 0, collectTotal = 0;
@@ -70394,11 +70397,12 @@ class Component extends DCLogic {
       if (oo.stage === 'draft') {
         if (nos) autoNote = nos + ' item' + (nos > 1 ? 's' : '') + ' unavailable — fix above to move on';
         else if (asked) autoNote = 'Waiting on ' + asked + ' supplier repl' + (asked > 1 ? 'ies' : 'y') + ' — moves when all say yes';
+        else if (oo.noSup) autoNote = oo.noSup + (oo.noSup > 1 ? ' items need' : ' item needs') + ' a supplier — the Buyer finds one';
         else if (!unasked) autoNote = (oo.buy.length ? 'All confirmed' : 'All in stock') + ' — moving to Buying next';
       }
       else if (oo.stage === 'awaiting_goods') autoNote = !oo.buy.length || allReceived(oo) ? 'All received — moving to Packing' : shortLines(oo).length ? 'Short delivery — accept it or receive the rest above' : oo.bought ? 'Receive each line above as it lands (✓ = as ordered)' : '';
       else if (oo.stage === 'preparing') autoNote = !oo.worker ? 'Waiting for a free packer — or pick one above' : oo.pickSt === 'packed' ? (pickUndecided(oo) ? 'Packed short — decide below' : 'Packed by ' + staffName(oo.worker) + ' — moving') : staffName(oo.worker) + (oo.pickSt === 'awaiting' ? ' has it · accepting' : ' is packing · ' + pickedCount(oo) + ' of ' + oo.lines.length);
-      else if (oo.stage === 'pending_delivery') autoNote = !oo.driver ? 'Choose who takes it above' : oo.done ? 'Delivered — closing' : ((typeof agentDeliveryHandover === 'function' && agentDeliveryHandover(ofLiveQ(oo.id))) ? agentDeliveryHandover(ofLiveQ(oo.id)) + ' — tap Move to Delivered when it arrives' : 'Tap Move to Delivered when it arrives');
+      else if (oo.stage === 'pending_delivery') autoNote = !oo.driver ? (oo.pickup ? 'Ready to collect at the gate' : 'Choose who takes it above') : oo.done ? 'Delivered — closing' : ((typeof agentDeliveryHandover === 'function' && agentDeliveryHandover(ofLiveQ(oo.id))) ? agentDeliveryHandover(ofLiveQ(oo.id)) + ' — tap Move to Delivered when it arrives' : 'Tap Move to Delivered when it arrives');
       if (!s.auto && / — (moving|closing)/.test(autoNote)) autoNote = autoNote.replace(/ — (moving|closing).*$/, ' — autopilot is off, move it yourself');
       var sups = {}; oo.buy.forEach(function (b) { sups[SUPPLIERS[b.from].short] = 1; });
       dw = {
@@ -70500,9 +70504,9 @@ class Component extends DCLogic {
         custValue: m(orders.filter(function (o) { return o.customer === oo.customer && o.stage !== 'completed'; }).reduce(function (t, o) { return t + o.value; }, 0)),
         custDone: orders.filter(function (o) { return o.customer === oo.customer && o.stage === 'completed'; }).length,
         custOthers: orders.filter(function (o) { return o.customer === oo.customer && o.id !== oo.id; }).map(function (o) { return ref(o, false); }),
-        sameArea: orders.filter(function (o) { return o.area === oo.area && o.id !== oo.id && o.stage !== 'completed'; }).map(function (o) { return ref(o, true); }),
-        noSameArea: !orders.some(function (o) { return o.area === oo.area && o.id !== oo.id && o.stage !== 'completed'; }),
-        oneTrip: orders.some(function (o) { return o.area === oo.area && o.id !== oo.id && (o.stage === 'preparing' || o.stage === 'pending_delivery'); }) && (oo.stage === 'preparing' || oo.stage === 'pending_delivery' || oo.stage === 'awaiting_goods'),
+        sameArea: orders.filter(function (o) { return !oo.pickup && o.area === oo.area && o.id !== oo.id && o.stage !== 'completed'; }).map(function (o) { return ref(o, true); }),
+        noSameArea: !orders.some(function (o) { return !oo.pickup && o.area === oo.area && o.id !== oo.id && o.stage !== 'completed'; }),
+        oneTrip: orders.some(function (o) { return !oo.pickup && o.area === oo.area && o.id !== oo.id && (o.stage === 'preparing' || o.stage === 'pending_delivery'); }) && (oo.stage === 'preparing' || oo.stage === 'pending_delivery' || oo.stage === 'awaiting_goods'),
         split: (function () {
           // Derived only from what the order knows: supplier costs (paid if received),
           // consignor shares, and what stays with the shop for its own stock + margin.
@@ -71144,7 +71148,13 @@ function ofLiveQ(id) { return ofQ[id] || null; }
 function ofDays(ms) { return Math.max(0, Math.floor((Date.now() - (Number(ms) || Date.now())) / 864e5)); }
 function ofFirst(n) { return String(n || '').trim().split(/\s+/)[0] || 'Staff'; }
 function ofShortName(n) { n = String(n || '').trim(); var w = n.split(/\s+/)[0] || n; return w.length > 12 ? w.slice(0, 11) + '…' : w; }
+/* Sales writes where an order goes on the order itself (deliverTo): '' is a pickup at the gate, else
+   "place · day · phone · who". The board read only the customer's address, so a pickup asked for a
+   driver the phones never offered (LINEUP Co-3). */
+function ofPickup(q) { return q.deliverTo === ''; }
 function ofArea(q) {
+  if (ofPickup(q)) return 'At the gate';
+  if (q.deliverTo) return String(q.deliverTo).split(' · ')[0].split(',')[0].trim();
   var loc = (typeof orderCustomerLocation === 'function' ? orderCustomerLocation(q) : '') || '';
   loc = String(loc).split(',')[0].trim();
   return loc || 'No place yet';
@@ -71339,7 +71349,7 @@ function ofOrder(q) {
     payDays: isFinite(terms) && terms > 0 ? terms : (repeat ? 0 : 7),
     bought: !!q.boughtAt || (q.items || []).some(function (it) { return ofSupplierOf(it) && Number(it.receivedQty) > 0; }),
     worker: q.assignedWorkerId ? String(q.assignedWorkerId) : null, pickSt: ofPickSt(q), shortAck: !!q.pickShortfallAckAt,
-    driver: ofDriver(q), done: false,
+    driver: ofDriver(q), pickup: ofPickup(q), noSup: (q.items || []).filter(function (it) { return !it.supplierId && !it.removed; }).length, done: false,
     invoiced: !!q.invoiced, paid: !!q.invoiced && paid,
     lines: (q.items || []).map(function (it) { return ofLine(q, it); }),
     dropped: (ofDropped[q.id] || []).map(function (d) { return { line: ofLine(q, d.it), at: d.at }; }),
@@ -132087,6 +132097,13 @@ function renderStatements(){
   body.insertAdjacentHTML('beforeend', `<div class="st-foot-m">
     <button type="button" class="btn btn-ghost ow-sm" id="st_print_all_m">Prepare the set for the bank</button></div>`);
 }
+/* A check not made yet is not one that failed: "0 of 2 checks agree" stood over
+   healthy books because nobody had counted the cash today. */
+function stTrustWords(checks){
+  const bad = checks.filter(c=> c.ok === false).length, good = checks.filter(c=> c.ok === true).length;
+  if(bad) return `${bad} ${bad === 1 ? 'check does' : 'checks do'} not agree`;
+  return good ? `${good} ${good === 1 ? 'check agrees' : 'checks agree'}` : 'Not checked yet';
+}
 function stTabHeadlines(ctx){
   const {is, bs, cf, checks} = ctx;
   const M = shModel(ctx);
@@ -132119,7 +132136,7 @@ function stTabHeadlines(ctx){
   const agree = checks.filter(c=> c.ok === true).length;
   document.getElementById('st_trust_dots').innerHTML = checks.map(c=>
     `<i style="background:${c.ok === true ? '#0F6B43' : c.ok === false ? '#8E2A22' : '#C77B2E'}"></i>`).join('');
-  document.getElementById('st_trust_t').textContent = `${agree} of ${checks.length} checks agree`;
+  document.getElementById('st_trust_t').textContent = stTrustWords(checks);
 }
 
 /* ---- OVERVIEW: how the business is performing, and what needs you ----
@@ -132307,7 +132324,7 @@ function stOverview(ctx){
   /* CAN THESE BE BELIEVED? */
   const agree = checks.filter(c=> c.ok === true).length;
   const trust = `<section class="sh-card" id="st_trust" aria-label="Can these be believed">
-    ${shHead('Can these be believed?', 'checks run on the books behind every figure', shChip(`${agree} of ${checks.length} agree`, agree === checks.length ? 'good' : checks.some(c=> c.ok === false) ? 'bad' : 'warn', 'sh-right'))}
+    ${shHead('Can these be believed?', 'checks run on the books behind every figure', shChip(stTrustWords(checks), agree === checks.length ? 'good' : checks.some(c=> c.ok === false) ? 'bad' : 'warn', 'sh-right'))}
     <div class="sh-pad sh-stack">
       ${shTable('minmax(0,1fr) 104px', [{t:'Check'},{t:'Result'}], checks.map(c=> ({ kind: c.ok === true ? '' : c.ok === false ? 'badrow' : 'warnrow', cells: [
         { h:`<b class="sh-b6">${esc(c.label)}</b><span class="sh-acct-h">${esc(c.detail)}</span>`, cls:'sh-acct' },
@@ -160378,7 +160395,10 @@ function renderDashboard(){
       tone2: consignOwed > 0 ? 'warn' : null
     },
     {
-      label:'Owed to you by customers', value: fmtUGX(Math.round(totalDebtors)),
+      label:'Owed to you by customers',
+      /* What customers owe, as Debtors and the phones say it. The plain sum took one
+         customer's deposit off another's debt and read -869 beside 49,131. */
+      value: fmtUGX(collectableDebts().reduce((n,c)=> n + c.debt, 0)),
       /* NOT green for being large. The old card showed the debtors and
          creditors GAP and called any positive gap good -- so 15,556,600
          of the shop's money sitting in other people's pockets rendered
