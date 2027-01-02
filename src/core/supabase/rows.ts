@@ -241,22 +241,27 @@ export function orderOf(q: Row, pb: PriceBook): Order {
   return o;
 }
 
-/** One Item per product, or per variant (the shelf price first, else the cheapest supplier's). */
+/**
+ * One Item per product, or per variant: the shelf's price while the shelf has any free, else the cheapest supplier's.
+ * Free is less what open orders already have from it (spec 02 §10, Kevin 1 Jan 2027). With all 31 hoses promised, a new
+ * order is bought in at 47,000, yet it was priced from the shelf's 45,000 and sold at 47,700 (LINEUP A2-10).
+ */
 export function itemsOf(pb: PriceBook, held: Map<string, number>): Item[] {
   const out: Item[] = [];
   pb.products.forEach((p) => {
     const vis: (number | null)[] = p.variantsRaw.length ? p.variantsRaw.map((_v, i) => i) : [null];
     vis.forEach((vi) => {
       const k = stockKey(p.id, vi), rows = pb.rows.get(k) || [], onHand = pb.stock.get(k) || 0;
+      const free = Math.max(0, onHand - (held.get(k) || 0));
       const best = cheapestRow(rows, 1), lotCost = fifoUnitCost(pb.lots.get(k) || [], 1);
-      const fromShelf = onHand > 0 && lotCost != null;
+      const fromShelf = (free > 0 || (!best && onHand > 0)) && lotCost != null;
       const cost = fromShelf ? lotCost : best ? (best.retail ?? best.wholesale ?? 0) : 0;
       const price = shopPrice({ product: p, variantIdx: vi, supplierId: fromShelf ? '__stock__' : best ? best.supplierId : '', qty: 1, packQty: best ? best.packQty : 0, cost: cost || 0, row: fromShelf ? null : best, shopDefault: pb.shopDefault });
       out.push({
         id: p.id, variantIdx: vi, name: itemName(pb, p.id, vi, p.name), aisle: p.category,
         unit: best ? best.unit : '', packUnit: best ? best.packUnit : '', packQty: best ? best.packQty : 0,
         price, cost: cost && cost > 0 ? whole(cost) : null,
-        onShelf: Math.max(0, onHand - (held.get(k) || 0)), orderIn: !!best, listedAt: null,
+        onShelf: free, orderIn: !!best, listedAt: null,
         image: (vi != null && p.variantsRaw[vi] && typeof (p.variantsRaw[vi] as Row).image === 'string' && (p.variantsRaw[vi] as Row).image) || p.image,
       });
     });

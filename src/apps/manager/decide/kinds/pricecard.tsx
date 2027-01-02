@@ -131,7 +131,7 @@ function TypedPrice(p: TypedProps): JSX.Element {
       <div class={under ? 'mg-pc-under' : ''}>
         <PriceField label={word} value={v == null ? '—' : v} diff={diff} type={{ value: d, onChange: setD, max: 8, auto: true }} />
       </div>
-      {p.what === 'price' && v != null && <Outcome words={`${p.l.qty} ${unitsOf(p.l.qty, p.l.unit)} come to`} was={p.was ?? undefined} now={Math.round(v * p.l.qty)} />}
+      {p.what === 'price' && v != null && <Outcome words={`${p.l.qty} ${unitsOf(p.l.qty, p.l.unit)} ${p.l.qty === 1 ? 'comes' : 'come'} to`} was={p.was ?? undefined} now={Math.round(v * p.l.qty)} />}
     </LightSheet>
   );
 }

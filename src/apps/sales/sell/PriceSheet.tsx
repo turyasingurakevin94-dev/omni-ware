@@ -65,7 +65,7 @@ export function PriceSheet(p: { lineId: number }): JSX.Element | null {
         {under && <span class="mono sl-pfield-d"><Icon name="tag" size={12} stroke={2.4} />{fig(v - shop)}</span>}
         <TypeOver label={per > 1 ? `Their price, a ${l.packUnit}` : 'Their price, each'} value={typed ?? ''} onChange={setTyped} auto />
       </div>
-      <div class="sl-outcome"><span>{`${countWord(s.n, l.name, s.unit)} come to`}</span>{low ? <span class="mono faint">—</span> : <span class="mono">{v !== now && <><s>{fig(was)}</s>{' → '}</>}{fig(will)}</span>}</div>
+      <div class="sl-outcome"><span>{`${countWord(s.n, l.name, s.unit)} ${s.n === 1 ? 'comes' : 'come'} to`}</span>{low ? <span class="mono faint">—</span> : <span class="mono">{v !== now && <><s>{fig(was)}</s>{' → '}</>}{fig(will)}</span>}</div>
       {/* SAL-5 (board SalesPriceKeypad): one slot, always there, so a warning never moves the buttons under the finger. */}
       <div class="sl-slot" aria-live="polite">
         {under ? <div class="sl-callout warn"><span aria-hidden="true" class="ow-av" style={avatarStyle({ initials: m.initials, tint: m.tint, size: 28, font: 11 })}>{m.initials}</span><span>{`Under the shop’s price. ${m.first} says yes before it is packed.`}</span></div>
