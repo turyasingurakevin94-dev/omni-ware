@@ -700,6 +700,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0241 | The push "packed · take the money" says how much is left (`0241_the_gate_push_says_how_much.sql`; LINEUP Sa-40): "32,470 to take · leaves when paid", not "Not paid yet" on a part-paid order. Words only; no rights moved. Live 2 Jan 2027 |
 | 0242 | A return sent again is the same return, answered or not (`0242_a_return_sent_again_is_the_same.sql`; LINEUP E-4-10): the phone names the ask at the tap (`p_id`); before, one re-sent after the Manager's yes came back as a second credit to give. His push on the yard's check reads "Jeff has it back". No rights moved. Live 2 Jan 2027 |
 | 0243 | The push for a return says "owes" only when the client owes (`0243_owes_only_when_they_owe.sql`; LINEUP E-4, walk 6): a client with a deposit read "owes -17,490 → 0". Words only |
+| 0244 | What a customer paid over goes to their deposit when the bill is made (`0244_paid_over_is_their_deposit.sql`; LINEUP E-1-9): #0782 was paid 34,980, packed short and billed 17,490, and the rest was in no deposit. Accounts still settles it by hand when Sales has asked; a walk-in's is given back by Accounts. Nobody's rights moved. **Not live: waits for Kevin's yes** |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.
