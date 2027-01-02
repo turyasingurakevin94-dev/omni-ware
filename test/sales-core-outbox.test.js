@@ -97,7 +97,7 @@ const { dataError } = require(path.join(ROOT, 'src/core/datasource.ts'));
     await box2.flush();
     const items2 = await box2.items();
     const bad = items2.find((x) => x.id === 'old-1');
-    t.check(bad && bad.state === 'refused' && /Not sent · tried 8 times/.test(bad.reason), `SAL-3: still "no signal" after ${STUCK_TRIES} tries while the books read fine → Not sent, kept to Remove (${bad && bad.reason})`);
+    t.check(bad && bad.state === 'refused' && /No answer · tried 8 times/.test(bad.reason), `SAL-3: still "no signal" after ${STUCK_TRIES} tries while the books read fine → Not sent, kept to Remove (${bad && bad.reason})`);
     await box2.discard('old-1');
     t.check(!(await box2.items()).some((x) => x.id === 'old-1'), 'SAL-3: Remove takes a Not-sent write off this phone');
 
@@ -134,6 +134,15 @@ const { dataError } = require(path.join(ROOT, 'src/core/datasource.ts'));
     // A write left "sending" by a closed app waits again when the app opens.
     const box7 = new Outbox(memoryStore([{ id: 's', kind: 'send', args: [1, 'hi'], at: 1, tries: 1, state: 'sending', reason: '' }]), async () => ({}), () => 1, { scopeOf: salesScope });
     t.check((await box7.items())[0].state === 'kept', 'a write left "sending" when the app closed is kept again');
+
+    // LINEUP E1-3: what went out with no answer may be in the books, so a screen may not offer to take it back.
+    let way = 'lost';
+    const box8 = new Outbox(memoryStore(), async () => { if (way === 'lost') throw new TypeError('Failed to fetch'); throw Object.assign(new Error('That bill is paid'), {}); }, () => 1, { scopeOf: salesScope });
+    await box8.run('receivePayment', [{ amount: 5 }]);
+    t.check((await box8.items())[0].out === true, 'a payment whose answer was lost is marked as gone out');
+    way = 'no'; await box8.flush();
+    const no8 = (await box8.items())[0];
+    t.check(no8.state === 'refused' && no8.out === false, 'the shop said no: it is not in the books, and it can be dropped');
   }
 
   process.exit(t.done() ? 1 : 0);

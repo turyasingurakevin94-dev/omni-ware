@@ -54,7 +54,7 @@ function JobRow(p: JobProps): JSX.Element {
           <span class="c">{by}{no ? <b class="bad">Not saved</b> : p.change}</span>
           {no ? <span class="c"><b>Nothing changed</b></span> : waits ? <NotSent /> : busy ? <span class="c">Sending</span> : p.told}
         </div>
-        {no ? <Pill tight on={() => { void retry(k.id); }}>Try again</Pill> : waits ? <Pill tone="line" icon="revert" tight on={() => { void discard(k.id); }}>Undo</Pill> : busy ? <Pill busy /> : <div class="ow-a-today-acts">{p.acts}</div>}
+        {no ? <Pill tight on={() => { void retry(k.id); }}>Try again</Pill> : waits && k.out ? null : waits ? <Pill tone="line" icon="revert" tight on={() => { void discard(k.id); }}>Undo</Pill> : busy ? <Pill busy /> : <div class="ow-a-today-acts">{p.acts}</div>}
       </div>
       {!k && p.foot}
     </section>

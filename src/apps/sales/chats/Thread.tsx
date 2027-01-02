@@ -13,7 +13,7 @@ import { Pic } from './parts.tsx';
 
 export type Entry =
   | { k: 'msg'; at: Ms; m: Message }
-  | { k: 'kept'; at: Ms; id: string; text: string }
+  | { k: 'kept'; at: Ms; id: string; text: string; /** It went out with no answer: it may be in their chat. */ out: boolean }
   | { k: 'event'; at: Ms; e: ChatEvent }
   | { k: 'note'; at: Ms; n: ChatNote };
 
@@ -22,7 +22,7 @@ export function entries(messages: Message[], notes: ChatNote[], events: ChatEven
   const out: Entry[] = [
     ...messages.map((m) => ({ k: 'msg' as const, at: m.at, m })),
     ...kept.filter((x) => x.kind === 'send' && Array.isArray(x.args) && x.args[0] === chatId)
-      .map((x) => ({ k: 'kept' as const, at: x.at, id: x.id, text: String((x.args as unknown[])[1] || '') })),
+      .map((x) => ({ k: 'kept' as const, at: x.at, id: x.id, text: String((x.args as unknown[])[1] || ''), out: !!x.out })),
     ...events.map((e) => ({ k: 'event' as const, at: e.at, e })),
     ...notes.map((n) => ({ k: 'note' as const, at: n.at, n })),
   ];
@@ -105,7 +105,7 @@ export function Thread(p: ThreadProps): JSX.Element {
         <div key={x.id + 'a'} class="ch-cv-ns">
           <span><Icon name="clock" size={13} stroke={2.4} />Not sent yet</span>
           <button type="button" onClick={p.onRetry}><span>Try again</span></button>
-          <button type="button" onClick={() => p.onChange(x.id, x.text)}><span>Change</span></button>
+          {!x.out && <button type="button" onClick={() => p.onChange(x.id, x.text)}><span>Change</span></button>}
         </div>,
       );
     } else if (x.k === 'event') {

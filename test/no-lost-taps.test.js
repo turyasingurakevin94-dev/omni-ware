@@ -92,7 +92,7 @@ const old = [{ id: 'k-old', kind: 'pick', args: [701, [], 0], at: 500, tries: 1,
     await box.run('pick', [701, [], 0]);
     for (let i = 0; i < 6; i++) await box.flush();
     const k = (await box.items())[0];
-    t.check(k.state === 'refused' && /Not sent · tried/.test(k.reason), 'a write still not sent after 5 tries while the books read fine is marked "Not sent · tried N times"');
+    t.check(k.state === 'refused' && /No answer · tried/.test(k.reason), 'a write still not sent after 5 tries while the books read fine is marked "Not sent · tried N times"');
   }
 
   /* ---- the two shells are wired as Sales is ---- */

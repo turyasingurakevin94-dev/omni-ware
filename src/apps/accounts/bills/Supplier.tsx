@@ -19,7 +19,7 @@ import { openQuestion, fixKind } from '../../../core/accounts/question.ts';
 import { Loading } from '../shell/Gate.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, discard, held, now, tap, waitingFor } from '../shell/store.ts';
-import { Say, useHere } from '../parts/say.tsx';
+import { KeptSay, Say, useHere } from '../parts/say.tsx';
 import { pad } from '../parts/when.ts';
 import { NotRight } from './NotRight.tsx';
 import { Amount, Clear, Foot, Line, Rows, SupplierHead } from './parts.tsx';
@@ -100,7 +100,7 @@ function Page(p: { b: AccountsBooks; id: string; delivery: string }): JSX.Elemen
           <>
             <Rows><Line icon="offline" tone="warn" title={goodsWord(d.lines)} sub={[fromWho(b, d) ? `From ${firstWord((fromWho(b, d) as { name: string }).name)}` : '', pad(d.at)].filter(Boolean).join(' · ')}
               right={<Amount v={fig((wait.args as [{ total: number }])[0].total)} under="Not sent yet" tone="warn" />} /></Rows>
-            {wait.state !== 'refused' && <Say title="Not sent yet" sub="Kept on this phone" undo={() => { setSent(null); void discard(wait.id); }} />}
+            {wait.state !== 'refused' && <KeptSay k={wait} undo={() => { setSent(null); void discard(wait.id); }} />}
           </>
         )}
         {done.length > 0 && (

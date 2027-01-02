@@ -15,7 +15,7 @@ import { act, discard, hold, kept, notDone } from '../shell/store.ts';
 
 export type Phase = 'idle' | 'held' | 'sent' | 'kept' | 'failed' | 'clash';
 
-export interface Send { phase: Phase; code: string; go: (label: string, kind: WriteName, args: unknown[]) => void; retry: () => void; remove: () => void; reset: () => void }
+export interface Send { phase: Phase; /** Kept, and it never left the phone: it can still be removed. */ mine: boolean; code: string; go: (label: string, kind: WriteName, args: unknown[]) => void; retry: () => void; remove: () => void; reset: () => void }
 
 export function useSend(): Send {
   const [phase, setPhase] = useState<Phase>('idle'), [code, setCode] = useState(''), [last, setLast] = useState<{ kind: WriteName; args: unknown[] } | null>(null);
@@ -26,8 +26,9 @@ export function useSend(): Send {
     setPhase(n && n.tone === 'someone' ? 'clash' : 'failed');
     if (n && n.tone !== 'failed') notDone.value = null;
   };
+  const k = [...kept.value].reverse().find((x) => last && x.kind === last.kind);
   return {
-    phase, code,
+    phase, code, mine: !!k && !k.out,
     go(label, kind, args) {
       setLast({ kind, args });
       setPhase('held');
@@ -40,7 +41,6 @@ export function useSend(): Send {
       act(last.kind, ...last.args).then(ended, () => ended(null));
     },
     remove() {
-      const k = [...kept.peek()].reverse().find((x) => last && x.kind === last.kind);
       if (k) void discard(k.id);
       setPhase('idle');
     },

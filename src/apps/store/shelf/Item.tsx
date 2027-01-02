@@ -67,7 +67,7 @@ function One(p: { b: YardBooks; it: ShelfItem; act: Act | null }): JSX.Element {
   const note = (): JSX.Element | null => {
     if (s.phase === 'held') return <Note tone="info" icon="check" title={told}><Undo /></Note>;
     if (s.phase === 'sent') return <Note tone="info" icon="check" title={told}><button type="button" class="x" aria-label="Close" onClick={done}><Icon name="close" size={16} stroke={2.4} /></button></Note>;
-    if (s.phase === 'kept') return <Note tone="warn" icon="offline" title="Not sent yet" sub="kept on this phone · goes by itself"><button type="button" onClick={s.remove}>Remove</button></Note>;
+    if (s.phase === 'kept') return <Note tone="warn" icon="offline" title="Not sent yet" sub="kept on this phone · goes by itself">{s.mine ? <button type="button" onClick={s.remove}>Remove</button> : null}</Note>;
     if (s.phase === 'failed') return <Note tone="bad" icon="warning" title="That did not save" sub={`kept on this phone · tell Kevin${s.code ? ` · ${s.code}` : ''}`}><button type="button" onClick={s.retry}>Try again</button></Note>;
     if (s.phase === 'clash') return <Note tone="warn" icon="undo" title={`${alone ? firstWord(alone.countedByName) : 'Someone else'} just counted this`} sub={alone ? `${clock(alone.createdAt)} · with ${managerName()}` : undefined}>{act === 'count' && alone ? <button type="button" onClick={again}>Send mine</button> : null}</Note>;
     if (panel) return null;

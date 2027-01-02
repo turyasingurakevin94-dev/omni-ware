@@ -17,7 +17,7 @@ import { Mark } from '../parts/glyph.tsx';
 import { Loading } from '../shell/Gate.tsx';
 import { nav } from '../shell/nav.ts';
 import { books, discard, held, now, tap, waitingFor } from '../shell/store.ts';
-import { Say, useHere } from '../parts/say.tsx';
+import { KeptSay, Say, useHere } from '../parts/say.tsx';
 import { Clear, Foot } from './parts.tsx';
 import { monthShort, offDays, offWord } from './rules.ts';
 
@@ -81,7 +81,7 @@ function Page(p: { b: AccountsBooks; month: string; person: string }): JSX.Eleme
                 );
               })}
             </div>
-            {wait && wait.state !== 'refused' && <Say title="Not sent yet" sub="Kept on this phone" undo={() => { setSent(null); void discard(wait.id); }} />}
+            {wait && wait.state !== 'refused' && <KeptSay k={wait} undo={() => { setSent(null); void discard(wait.id); }} />}
           </>
         )}
       </div>
