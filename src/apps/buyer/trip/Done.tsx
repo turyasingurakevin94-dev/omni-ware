@@ -5,6 +5,7 @@
  * hand-in waits on this phone: "Saved on this phone · Sends when online".
  */
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { checkDiffers, handedInTrip, handIn } from '../../../core/buyer/rules.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import { hm } from '../orders/rules.ts';
@@ -25,8 +26,10 @@ import './handin.css';
 const shelf = (o: { id: number }): boolean => o.id === 0;
 
 export function Done(p: { params: Params }): JSX.Element {
-  // Kept until it goes: then this page is Handed in by itself (it said "Sends when online" long after Jeff had the trip, LINEUP Bu-35).
-  const kept = !!p.params.kept && keptW.value.some((k) => k.kind === 'handIn');
+  // Kept until it goes and the books are read with it in: then this page is Handed in by itself. It said "Sends when online"
+  // long after Jeff had the trip (LINEUP Bu-35), and between the two it showed the trip before this one.
+  const inNow = books.value ? handedInTrip(books.value) : null, [before] = useState(inNow ? inNow.handedInAt : null);
+  const kept = !!p.params.kept && (keptW.value.some((k) => k.kind === 'handIn') || !inNow || inNow.handedInAt === before);
   // Handed in: this trip, or (once a plan of what is left is up) today's round before it, with its check-in.
   const b = books.value ? tripBooks(books.value, keptW.value) : null, t = b ? (kept ? b.trip : handedInTrip(b) || b.trip) : null;
   if (!b || !t) return <main class="ow-b-trip" aria-busy="true" />;

@@ -10,6 +10,8 @@
  *
  *   takeWhole()    the first tap on a figure takes it whole (every app; watchKeyboard starts it)
  */
+import { oneTap } from './onetap.ts';
+
 /** Shorter than this by more than a keyboard's worth (a phone's smallest keyboard is about 180 px). */
 const KEYBOARD = 150;
 
@@ -35,6 +37,7 @@ export function takeWhole(doc: Document = document): void {
 
 export function watchKeyboard(): void {
   takeWhole();
+  oneTap();
   const vv = window.visualViewport;
   let width = window.innerWidth, tallest = 0;
   const check = () => {

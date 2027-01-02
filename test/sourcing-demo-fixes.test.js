@@ -72,7 +72,8 @@ const heard = (words, x = {}) => ({ words, qty: null, unit: '', how: 'client', c
     t.check(await isOpen() === 'false,true', 'a line opens its own card on the stage page, the rest folded', await isOpen());
     await p.locator('.ow-s-stage-ask-h').first().click(); await p.locator('.ow-s-stage-ask-h').last().click(); await p.waitForTimeout(200);
     t.check(await isOpen() === 'true,false', 'a card folds and opens at its head', await isOpen());
-    await p.locator('.ow-s-stage-ask-h').last().click();
+    await p.waitForTimeout(450); // a finger's pace (src/ui/onetap.ts)
+    await p.locator('.ow-s-stage-ask-h').last().click(); await p.waitForTimeout(450);
     // Two old prices of the same supplier: one line, their own popup, never confirmed unseen.
     await tap(/^Price: type what Kiseka/); await tap(/^Confirm today’s prices: 2/);
     await p.getByRole('radio', { name: 'New price' }).last().click(); await p.waitForTimeout(200);
