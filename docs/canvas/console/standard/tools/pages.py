@@ -81,7 +81,7 @@ def order_open(W):
     page('OrderOpen' if W==1440 else 'OrderOpen1280','Orders','One order',W,800,orders_head(),orders_body(W,'#0552'),over=pn)
 # ======== CUSTOMERS
 CU=[('KS','Kyaligonza &amp; Sons','Kireka','C103','17 days late','bad',1450000,38,'26 days','today',14,25680000,42,'17.8%'),
-('GS','Ggaba Stores','Ggaba','C107','Core','good',1615000,16,'15 days','yesterday',10,16950000,22,'18.9%'),
+('GS','Ggaba Stores','Ggaba','C107','Core','good',1615000,16,'15 days','today',10,16950000,22,'18.9%'),
 ('MR','Mukono Roofing','Mukono','C104','Core','good',614000,12,'14 days','today',7,30250000,22,'19.4%'),
 ('LB','Lubowa Builders','Lubowa','C109','Buying less','warn',329750,11,'12 days','today',5,13297500,-20,'16.2%'),
 ('KC','Kato Construction','Ntinda','C101','Core','good',1188000,4,'9 days','today',10,45320000,48,'20.1%'),
