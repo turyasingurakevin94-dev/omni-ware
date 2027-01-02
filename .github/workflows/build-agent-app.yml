@@ -16,6 +16,9 @@ on:
       - '.github/workflows/build-agent-app.yml'
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -83,3 +86,9 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
+      - name: Publish to the staff-apps release
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/publish-app
+        with:
+          app: agent
+          token: ${{ github.token }}

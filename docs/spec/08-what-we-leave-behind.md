@@ -148,6 +148,9 @@ are still drawn; taking them off the screens is a drawing for Kevin first.
 Kevin, 29 Dec 2026: K1, K2 and K3 are **not now**, so Payroll & rent, Assets & loans and Staff keep saving as
 they did. That is what is left of whole-row saving in the console.
 
+**Paying left those two screens on 2 Jan 2027** (LINEUP Co-7): Accounts pays wages, rent and loans. What they still save is set-up: a rent
+agreement, days missed, an asset bought or gone, a loan's terms, and a month or repayment from before the shop used the app.
+
 Still in the console, on purpose: Payroll & rent (K2), Assets & loans (K1), Staff (K3), connecting MTN MoMo,
 backup, restore and clear all data, and every report, forecast and the AI manager. The jobs the review's Asks
 1 to 9 name (un-invoice, a customer's portal account, follow-ups and broadcasts, agents' invites and terms,

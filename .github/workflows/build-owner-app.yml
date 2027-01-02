@@ -17,6 +17,9 @@ on:
       - '.github/workflows/build-owner-app.yml'
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -63,3 +66,9 @@ jobs:
           name: omniware-owner-debug-apk
           path: apps/owner/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish to the staff-apps release
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/publish-app
+        with:
+          app: owner
+          token: ${{ github.token }}

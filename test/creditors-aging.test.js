@@ -54,6 +54,7 @@ const scope = compileScope([
   extractFunction(src, 'credRowAmount', 'index.html'),
   extractFunction(src, 'credRowProgress', 'index.html'),
   extractFunction(src, 'credCashOnHand', 'index.html'),
+  extractFunction(src, 'credCashByAccount', 'index.html'),
   extractFunction(src, 'credPayCompare', 'index.html'),
   extractFunction(src, 'credReach', 'index.html'),
   extractFunction(src, 'credRowTone', 'index.html'),
@@ -68,7 +69,7 @@ const scope = compileScope([
   purchaseInvoiceTotal: (pi) => Number(pi.total) || 0,
   purchaseInvoiceBalanceDue: (pi) => Math.max(0, pi.total - (Number(pi.amountPaid) || 0)),
   supplierName: (id) => (data.suppliers.find((s) => s.id === id) || {}).name || '',
-  cbDayPosition: (d) => ({ closing: data.__closing[d] }),
+  cashOnHandByAccount: () => ({ byAccount: [{ key: 'cash', label: 'Cash', amount: data.__closing[TODAY] }] }),
 }, ['credOpenInvoices', 'credAgingProfile', 'credAllRows', 'credRowAmount', 'credRowProgress', 'credCashOnHand',
   'credReach', 'credRowTone',
   'creditorLastPaymentDate', 'agingBandFor', 'sortState', 'sortFirstDir', 'sortChoices', 'setBandFilter']);
@@ -268,27 +269,14 @@ const reset = (suppliers, invoices) => {
 {
   reset([{ id: 'S1', name: 'S' }], [inv('S1', 10, 1000000)]);
 
-  /* READ-ONLY. cbDayPosition -> getDayRecord CREATES a day record when
-     one is missing, and a page merely being LOOKED at must not write a
-     day into the cash book as a side effect of rendering. */
-  t.check(scope.credCashOnHand() === null,
-    'with today not opened in the cash book, what is in hand is unknown');
-  eq(Object.keys(data.cashDays).length, 0,
-    'and asking did not create a cash day — reading a page must not write to the book');
-
-  data.cashDays[TODAY] = { opening: {}, actual: {}, openingSet: true };
+  /* The Dashboard's rule for cash in hand (cashOnHandByAccount), whether or not today was opened in the cash book (LINEUP Co-6). */
+  t.check(scope.credCashOnHand() === null, 'with no cash ever recorded, what is in hand is unknown');
+  data.cashTxns = [{ date: TODAY, amount: 1 }];
   data.__closing[TODAY] = 1900000;
-  eq(scope.credCashOnHand(), 1900000, 'once the day is open it reads the cash book');
-
-  const fn = (/function credCashOnHand[\s\S]*?\n\}/.exec(code) || [''])[0];
-  t.check(/cbDayPosition\(date\)\.closing/.test(fn),
-    'and reads the cash book\'s own arithmetic rather than adding cash up a second way');
-  t.check(/if\(!data\.cashDays \|\| !data\.cashDays\[date\]\) return null;/.test(fn),
-    'guarded on the record already existing, which is what keeps it read-only');
-
-  // Zero in the drawer is a real figure and is not "unknown".
+  eq(scope.credCashOnHand(), 1900000, 'a day not opened still has cash in hand');
+  eq(Object.keys(data.cashDays).length, 0, 'and asking did not create a cash day — reading a page must not write to the book');
   data.__closing[TODAY] = 0;
-  eq(scope.credCashOnHand(), 0, 'an empty drawer on an opened day reads as zero, not as unknown');
+  eq(scope.credCashOnHand(), 0, 'an empty drawer reads as zero, not as unknown');
 }
 
 /* ---------- 8. the position is the whole book ------------------------ */
@@ -365,14 +353,15 @@ const reset = (suppliers, invoices) => {
       Object.assign(inv('S3', 40, 600000), { dueDate: ago(5) }),
     ],
   );
+  data.cashTxns = [];
   const r0 = scope.credReach();
   t.check(r0.cash === null && r0.order.every((o) => o.covered === null) && r0.short === null,
-    'with today not opened, nothing is measured -- covered is unknown, not zero');
+    'with no cash ever recorded, nothing is measured -- covered is unknown, not zero');
   eq(r0.order.map((o) => o.row.name).join(' > '), 'Word broken > Day coming > No day',
     'the walk runs in pay order: a broken word, then a day given, then the rest');
   eq(r0.total, 1600000, 'and over the whole book');
 
-  data.cashDays[TODAY] = { opening: {}, actual: {}, openingSet: true };
+  data.cashTxns = [{ date: TODAY, amount: 1 }];
   data.__closing[TODAY] = 1000000;
   const r = scope.credReach();
   eq(r.order.map((o) => o.covered).join(','), '600000,400000,0',

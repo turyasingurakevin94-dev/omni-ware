@@ -290,8 +290,8 @@ if (fns) {
      the pay panel -- a bookkeeping act rather than a fourth account
      button beside cash, mobile money and bank. What it has to explain is
      the same, and the confirm before it says it a second time. */
-  t.check(/Settling a month from before you started using this system\?/.test(code)
-    && /the month is closed and the Cash Book is left exactly as it stands/.test(code),
+  t.check(/It was paid before we used this app/.test(code)
+    && /The month is closed and the Cash Book is left exactly as it stands/.test(code),
     'the payroll screen explains what choosing it means');
   t.check(/no Cash Book entry to remove — the month simply goes back to being owed/.test(code),
     'and reversing one does not threaten to delete a cash entry that never existed');
