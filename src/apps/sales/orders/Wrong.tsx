@@ -3,7 +3,6 @@
  * who decides; OR21 items coming back (Ruth gives the credit note); OR26 something else, in a few
  * words; OR24 which payment, OR25 what it should be (Esther corrects it). Sales asks, never fixes.
  */
-import { rowId } from '../../../core/key.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { creditBack, orderOwes, orderTotal } from '../../../core/money.ts';
@@ -100,7 +99,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
     try {
       const note = lines.filter((l) => qty[l.lineId]).map((l) => `${l.name} ×${qty[l.lineId]}`).join(', ');
       const back = lines.filter((l) => qty[l.lineId]).map((l) => ({ idx: o.lines.indexOf(l), qty: qty[l.lineId] }));
-      const r = await act('askBill', { orderId: o.id, kind: 'credit', amount, reason: WHY_BACK[why], note, lines: back, id: rowId() });
+      const r = await act('askBill', { orderId: o.id, kind: 'credit', amount, reason: WHY_BACK[why], note, lines: back });
       done();
       toast.show(r.kept ? 'Kept on this phone' : `Asked ${rn} for the credit note`, { kind: r.kept ? 'warn' : 'ok' });
     } catch (e) { toast.show((e as Error).message, { kind: 'error' }); } finally { setBusy(false); }

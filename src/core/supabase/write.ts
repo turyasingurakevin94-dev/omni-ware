@@ -154,6 +154,11 @@ export async function assignOrder(sb: Sb, s: Session, orderId: number, c: { id: 
 }
 
 /** sales.html:6283: an ask to the Manager about a bill (invoice_asks, 0123). */
+async function addOnce(sb: Sb, table: string, id: string | undefined, row: Row): Promise<Row> {
+  return ok<Row>(sb.from(table).insert(id ? { id, ...row } : row).select().maybeSingle())
+    .catch((e: unknown) => { if (id && isDataError(e) && e.code === '23505') return { ...row, id, created_at: new Date().toISOString() } as Row; throw e; });
+}
+
 export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[]; id?: string }): Promise<BillAsk> {
   /*
    * A return with its lines goes through the Store's function (store_return_ask, 0164; the whole-project review,
@@ -177,9 +182,7 @@ export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 
     reason: a.kind === 'void' && !a.reason ? 'Raised twice' : a.reason || null, note: a.note.trim() || null,
     asked_by: s.userId, asked_by_name: s.name, asked_role: s.role, status: 'sent',
   };
-  // Its own id, named at the tap: sent again after a lost answer, it is there already (0242).
-  const r = await ok<Row>(sb.from('invoice_asks').insert(a.id ? { id: a.id, ...row } : row).select().maybeSingle())
-    .catch((e: unknown) => { if (a.id && isDataError(e) && e.code === '23505') return { ...row, id: a.id, created_at: new Date().toISOString() } as Row; throw e; });
+  const r = await addOnce(sb, 'invoice_asks', a.id, row);
   return billAskOf(r || { ...row, id: 'local-' + Date.now(), created_at: new Date().toISOString() });
 }
 
@@ -201,6 +204,10 @@ export async function withdrawCancelAsk(sb: Sb, id: string): Promise<void> {
 
 /** sales.html:7213: a promise to pay (payment_promises, 0089; promise.record 0121). */
 export async function recordPromise(sb: Sb, s: Session, a: { customerId: string; on: Day; amount: UGX | null }, maxId: number, today: Day): Promise<PayPromise> {
+  // The same promise, made today already: sent again after a lost answer, not a second one.
+  const same = await ok<Row[]>(sb.from('payment_promises').select('*').eq('shop_id', s.shopId).eq('customer_id', a.customerId).eq('promised_on', a.on).eq('made_on', today).limit(5));
+  const had = (same || []).find((x) => (x.amount == null ? null : Number(x.amount)) === a.amount);
+  if (had) return promiseOf(had);
   const id = await rowId(sb, s, 'row:payment_promise', maxId);
   const row = { shop_id: s.shopId, id, customer_id: a.customerId, promised_on: a.on, made_on: today, amount: a.amount, note: '' };
   await ok(sb.from('payment_promises').insert(row));
@@ -208,12 +215,12 @@ export async function recordPromise(sb: Sb, s: Session, a: { customerId: string;
 }
 
 /** sales.html:11218: an ask to Accounts to correct a payment (payment_asks, 0130); amount is the payment as recorded. */
-export async function askPaymentFix(sb: Sb, s: Session, a: { paymentId: number; what: string; want: Row; note: string; amount: UGX; customerId: string | null; orderId: number | null }): Promise<PaymentAsk> {
+export async function askPaymentFix(sb: Sb, s: Session, a: { paymentId: number; what: string; want: Row; note: string; amount: UGX; customerId: string | null; orderId: number | null; id?: string }): Promise<PaymentAsk> {
   const row = {
     shop_id: s.shopId, cash_txn_id: a.paymentId, customer_id: a.customerId, quote_id: a.orderId, amount: Math.round(a.amount), what: a.what, want: a.want,
     note: a.note || null, asked_by: s.userId, asked_by_name: s.name, asked_role: s.role, status: 'sent',
   };
-  const r = await ok<Row>(sb.from('payment_asks').insert(row).select().maybeSingle());
+  const r = await addOnce(sb, 'payment_asks', a.id, row);
   return paymentAskOf(r || { ...row, id: 'local-' + Date.now(), created_at: new Date().toISOString() });
 }
 
@@ -231,7 +238,7 @@ export async function addCustomer(sb: Sb, s: Session, a: { name: string; phone: 
 }
 
 /** sales.html:10618 srcWrite: one lead per item; asked again adds a request to it, as the server has it now. */
-export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string }, existingId: string | null, now: number): Promise<SourcingAsk> {
+export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string; id?: string }, existingId: string | null, now: number): Promise<SourcingAsk> {
   // The sizes they want go on the ask itself, as Sourcing's own asks keep them (variant_attrs; sourcing/sizes.ts): new ones after those it has.
   const sizes = (a.sizes || []).map(cleanSize).filter(Boolean);
   const attrsWith = (cur: Row | null): Row[] | null => {
@@ -240,10 +247,12 @@ export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: nu
     const all = withSizes(had[0] && Array.isArray(had[0].values) ? had[0].values.map(String) : [], sizes);
     return [{ name: had[0] ? had[0].name : kindOf(all), values: all }];
   };
-  const ask = { at: new Date(now).toISOString(), source: 'sourcing.ask', customerId: a.customerId, customerName: '', phone: '', variant: sizes.length === 1 ? sizes[0] : '', ...(sizes.length ? { sizes } : {}), ...(a.unit && a.unit.trim() ? { unit: a.unit.trim() } : {}), qty: a.qty || 1, orderId: null, conversationId: a.chatId, note: '', by: s.userId, salesName: s.name };
+  const ask = { at: new Date(now).toISOString(), source: 'sourcing.ask', customerId: a.customerId, customerName: '', phone: '', variant: sizes.length === 1 ? sizes[0] : '', ...(sizes.length ? { sizes } : {}), ...(a.unit && a.unit.trim() ? { unit: a.unit.trim() } : {}), qty: a.qty || 1, orderId: null, conversationId: a.chatId, note: '', by: s.userId, salesName: s.name, ...(a.id ? { key: a.id } : {}) };
   const image = a.photo ? await uploadLeadPhoto(sb, s, a.photo, now) : null;
   if (existingId) {
     const cur = await ok<Row>(sb.from('sourcing_leads').select('*').eq('shop_id', s.shopId).eq('id', existingId).maybeSingle());
+    // Sent again after a lost answer: this ask is on it already, never counted twice (LINEUP E1-4).
+    if (cur && a.id && (cur.requests || []).some((x: Row) => x && x.key === a.id)) return askOf(cur);
     const requests = ((cur && cur.requests) || []).concat([ask]), patch: Row = { requests };
     if (image && !(cur && cur.image)) patch.image = image;
     const attrs = attrsWith(cur);
@@ -251,11 +260,11 @@ export async function askSourcing(sb: Sb, s: Session, a: { name: string; qty: nu
     await ok(sb.from('sourcing_leads').update(patch).eq('shop_id', s.shopId).eq('id', existingId));
     return askOf({ ...(cur || {}), ...patch });
   }
-  const row: Row = { id: 'SRC-' + now.toString(36).toUpperCase(), shop_id: s.shopId, name: a.name, notes: '', status: 'asked', created_at: new Date(now).toISOString(), stage_entered_at: now, requests: [ask], candidates: [] };
+  const row: Row = { id: 'SRC-' + (a.id ? a.id.replace(/-/g, '').slice(0, 12) : now.toString(36)).toUpperCase(), shop_id: s.shopId, name: a.name, notes: '', status: 'asked', created_at: new Date(now).toISOString(), stage_entered_at: now, requests: [ask], candidates: [] };
   if (image) row.image = image;
   const attrs = attrsWith(null);
   if (attrs) row.variant_attrs = attrs;
-  await ok(sb.from('sourcing_leads').insert(row));
+  await ok(sb.from('sourcing_leads').insert(row)).catch((e: unknown) => { if (!(a.id && isDataError(e) && e.code === '23505')) throw e; });
   return askOf(row);
 }
 

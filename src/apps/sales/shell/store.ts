@@ -10,6 +10,7 @@
  *   online    signal on this phone; kept: what the outbox holds
  *   drafts    orders not placed yet (the red +'s count), kept on this phone
  */
+import { named } from '../../../core/key.ts';
 import { libReady } from '../../../core/supabase/client.ts';
 import { chooseShopOnPhone, chosenShop, forgetShop } from '../../../core/shop-choice.ts';
 import { computed, signal } from '@preact/signals';
@@ -130,9 +131,11 @@ export async function refresh(): Promise<void> {
  * { kept: true } when there is no signal ("Kept on this phone"). A refusal rejects with the
  * server's reason (a DataError: kind, code, message), for the screen to word.
  */
+/** The writes that add a row the phone names, so one sent again after a lost answer is not a second (LINEUP E1-4). */
+const NEW_ROW = { askBill: 0, askPaymentFix: 0, askSourcing: 0 };
 export async function act<T = unknown>(kind: keyof DataSource, ...args: unknown[]): Promise<{ kept: false; value: T } | { kept: true; id: string }> {
   if (!outbox) throw new Error('Not signed in');
-  const r = await outbox.run<T>(kind, args);
+  const r = await outbox.run<T>(kind, named(NEW_ROW, kind, args));
   if (!r.kept) void refresh();
   return r;
 }
