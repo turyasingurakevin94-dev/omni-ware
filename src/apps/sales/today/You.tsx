@@ -30,7 +30,6 @@ const OPENS: { word: string; icon: IconName; on: () => void }[] = [
   { word: 'Chats', icon: 'chats', on: () => nav.tab('chats') },
 ];
 export const ASK_STAGES: SourcingAsk['status'][] = ['asked', 'looking', 'found', 'priced', 'listed'];
-const DOT: Record<string, string> = { asked: '#16203C', looking: '#16203C', found: '#7FA2D6', priced: '#F5B26B', listed: '#0F6B43' };
 
 export function You(): JSX.Element {
   const b = books.value, n = now.value, L = useLocal();
@@ -98,7 +97,6 @@ export function You(): JSX.Element {
       <Tap on={() => nav.push('today/asks')} class="td-you-asks">
         <span aria-hidden="true" class="td-you-askic"><Icon name="search" size={20} stroke={2} /></span>
         <span class="td-you-st"><span>Asked of Sourcing</span><span>{`${open} open · `}<span class="g">{`${listed} listed`}</span>{sourcing ? ` · ${firstWord(sourcing.name)}` : ''}</span></span>
-        <span aria-hidden="true" class="td-you-dots">{ASK_STAGES.map((s) => <i key={s} style={{ background: asks.some((a) => a.status === s) ? DOT[s] : '#E6E3DD' }} />)}</span>
         <span aria-hidden="true" class="ow-chev"><Icon name="chevron-right" size={16} stroke={2.2} /></span>
       </Tap>
       <div class="td-you-toggles">

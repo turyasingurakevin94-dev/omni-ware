@@ -16,7 +16,7 @@ import { Band, EmptyCard, NoSignal, WithWho } from '../parts/say.tsx';
 import { nav } from '../shell/nav.ts';
 import { day, online, readError } from '../shell/store.ts';
 import { openAll } from './All.tsx';
-import { Ask, Asked, BillRow, CountFoot, Days, HOW, isOpen, Ledger, LedgerRow, PaidRow, Rows, When } from './bits.tsx';
+import { Ask, Asked, BillRow, CountFoot, Since, HOW, isOpen, Ledger, LedgerRow, PaidRow, Rows, When } from './bits.tsx';
 import { billWhat, count, fits, leads, openBills, paidNow, paidToday } from './rules.ts';
 
 export function MoneyTab(): JSX.Element {
@@ -47,7 +47,7 @@ function Top(p: { d: SupplierDay; lead: ReturnType<typeof leads>; many: boolean 
       <Owes amount={d.owed.total} size={fits(money(d.owed.total), 34, 318)} />
       {due && <p class={cx('ow-u-money-day', late && 'late')}><Mark name="calendar" size={22} /><b>{dayLabel(due)}</b><When due={due} /></p>}
       {got && <p class="ow-u-money-day"><Mark name="check" size={22} stroke={2.6} /><b>Paid today</b><span class="got"><Mark name={HOW[got.how]} size={18} /><span class="mono">{money(got.amount)}</span></span></p>}
-      {b && b.due && b.due > b.day && <Days from={b.day} due={b.due} word={b.came ? 'Came' : 'Bill'} />}
+      {b && b.due && b.due > b.day && <Since from={b.day} word={b.came ? 'Came' : 'Bill'} />}
       {b && (
         <button type="button" class="ow-u-money-who" onClick={() => nav.push('money/bill', { id: b.id })}>
           <Face who={who} size={36} ring="0 0 0 2px rgba(255,255,255,.3)" /><span class="w"><b>Bill {b.no}</b><small>{who.name} · {who.job}</small></span>

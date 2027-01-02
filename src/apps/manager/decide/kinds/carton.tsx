@@ -13,7 +13,6 @@ import './stock.css';
 
 export const kind: Kind<CartonAsk> = (c) => {
   const a = c.a, k = carton(a, c.now);
-  const ticks = Math.max(k.months + 1, 12);
   const ok = `${ANSWER.shelfOk} · ${money(k.shelf)}`, only = `${ANSWER.orderOnly} · ${money(k.order)}`;
   return {
     chip: { text: `${a.forOrder} for the order · ${a.forShelf} for the shelf`, tone: 'mint' },
@@ -29,9 +28,6 @@ export const kind: Kind<CartonAsk> = (c) => {
           {/* None sold this month: no pace to say how long it lasts, so no months are drawn. */}
           {a.perMonth > 0 ? <>
             <div class="mg-card-h"><b class="mg-sk-h13">Lasts</b><b class="mg-sk-h13">~<span class="mg-mono">{k.months}</span> months of selling</b></div>
-            <span class="mg-sk-ticks" role="img" aria-label={`${a.forShelf} ${units(a.forShelf, a.unit)} last about ${k.months} months, to ${k.to}`}>
-              {Array.from({ length: ticks }, (_, i) => <i key={i} class={i < k.months ? 'on' : ''} />)}
-            </span>
             <div class="mg-sk-ends mg-mono mg-soft"><span>{k.from}</span><span>{k.to}</span></div>
           </> : <div class="mg-card-h"><b class="mg-sk-h13">Lasts</b><b class="mg-sk-h13 mg-soft">None sold this month</b></div>}
         </div>

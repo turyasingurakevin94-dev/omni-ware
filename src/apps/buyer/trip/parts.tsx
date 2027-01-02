@@ -17,7 +17,6 @@ import './trip.css';
 function Steps(p: { at: 1 | 2 | 3; navy?: boolean; text: string }): JSX.Element {
   return (
     <span class="ow-b-trip-steps" aria-label={`Step ${p.at} of 3 · ${p.text}`}>
-      {[1, 2, 3].map((i) => <i key={i} class={cx(i < p.at && 'done', i === p.at && 'now')} />)}
       <span class="mono">{p.text}</span>
     </span>
   );

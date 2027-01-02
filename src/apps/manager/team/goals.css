@@ -27,9 +27,6 @@
 .mg-tg-next.set { border: none; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .mg-tg-next.set .mg-tg-sq { background: var(--good-soft); color: var(--good); }
 .mg-tg-sees { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.mg-tg-sees .faces { display: flex; }
-.mg-tg-sees .faces i { width: 16px; height: 16px; border-radius: 999px; }
-.mg-tg-sees .faces i + i { margin-left: -4px; }
 .mg-tg-tiles { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .mg-tg-tile { position: relative; height: 52px; border-radius: 12px; background: var(--ground); border: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--ink); font-family: inherit; cursor: pointer; min-width: 0; }
 .mg-tg-tile:active { background: var(--tile); }
@@ -39,12 +36,6 @@
 .mg-tg-need { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #fff; }
 .mg-tg-hold { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px 6px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
 .mg-tg-hold-row { display: flex; align-items: center; gap: 8px; }
-.mg-tg-line { position: relative; flex: 1; height: 30px; }
-.mg-tg-line .track { position: absolute; left: 0; right: 0; top: 12px; display: flex; gap: 2px; height: 6px; }
-.mg-tg-line .track i { display: block; border-radius: 999px 0 0 999px; background: var(--line); }
-.mg-tg-line .track i.past { flex: 1; border-radius: 0 999px 999px 0; background: #E9B8B2; }
-.mg-tg-line .mark { position: absolute; top: 0; width: 3px; height: 30px; margin-left: -1px; border-radius: 2px; background: var(--navy); }
-.mg-tg-line .dot { position: absolute; top: 8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 999px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
 .mg-tg-past { font-size: 11px; color: var(--ink-faint); }
 .mg-tg-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 18; max-width: var(--frame-w, 480px); margin: 0 auto; box-sizing: border-box; background: var(--navy); border-radius: 26px 26px 0 0; padding: 12px 16px calc(16px + var(--app-bottom, 0px)); box-shadow: 0 -8px 24px rgba(22,32,60,.18); }
 
@@ -56,3 +47,4 @@
 
 .mg-tg-adds.none { color: #F5B26B; }
 .mg-tg-nogoal { padding: 0 12px; font-size: 12px; font-weight: 600; color: #5F6980; white-space: nowrap; }
+.mg-tg-say { flex: 1; font-size: 14px; font-weight: 600; }

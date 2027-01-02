@@ -91,11 +91,6 @@ a.cu-split-tile:active { background: rgba(255,255,255,.12); }
 .cu-days-pill.neutral { background: var(--tile); color: var(--ink-soft); }
 .cu-days-pill.caution { background: var(--warn-soft); color: var(--warn-ink); }
 .cu-days-pill.good { background: var(--good-soft); color: var(--good); }
-.cu-days-strip { display: flex; align-items: center; gap: 2px; }
-.cu-days-strip > span { flex: 1; height: 18px; border-radius: 4px; background: var(--day-block); }
-.cu-days-strip > span.ahead { box-sizing: border-box; background: none; border: 1.5px dashed var(--dash); }
-.cu-days-strip > span.due { width: 2px; height: 26px; margin: 0 1px; flex: none; border-radius: 999px; background: var(--ink); }
-.cu-days-strip > span.late { background: var(--warn); }
 .cu-days-l { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--ink-faint); }
 .cu-days-l .late { color: var(--warn-ink); }
 .cu-sell { margin-top: auto; flex: none; }

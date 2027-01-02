@@ -26,23 +26,14 @@ import { BillCard } from './BillCard.tsx';
 import { Big, KeptCards, Line, Nothing, Raised, TryAgain, Who } from './kit.tsx';
 import { NotSent } from '../parts/say.tsx';
 import { statementText } from '../../../core/statement.ts';
-import { answersOf, managerOf, nextDays, sellerOf, shortDay, track } from './rules.ts';
+import { answersOf, managerOf, nextDays, sellerOf, shortDay } from './rules.ts';
 import './one.css';
 import { pad } from '../parts/when.ts';
 
-/** A cell for each day since the oldest bill, a white line where the hold ends. */
-function Track(p: { first: Day; age: number; hold: number }): JSX.Element {
-  const t = track(p.age, p.hold), late = p.age > p.hold;
-  return (
-    <div class="ow-a-owed-track" role="img" aria-label={`Oldest bill ${shortDay(p.first)}, ${p.age} days`}>
-      <div>{t.cells.map((c, i) => [i === t.holdAt && <u key="hold" />, <i key={i} class={c} />])}{t.holdAt >= t.cells.length && <u />}</div>
-      <p>
-        {t.showFirst && <span>{shortDay(p.first)}</span>}
-        <span class={cx('hold', !late && 'end')} style={late ? { left: `${Math.max(8, Math.min(92, t.hold))}%` } : undefined}>{`${p.hold} days`}</span>
-        {late ? t.showToday && <span class="now end">today</span> : t.showToday && <span class="now mid" style={{ left: `${Math.max(6, t.today)}%` }}>today</span>}
-      </p>
-    </div>
-  );
+/** The oldest bill: its day, how old, and when their credit stops, in words. */
+function Oldest(p: { first: Day; age: number; hold: number }): JSX.Element {
+  const late = p.age > p.hold;
+  return <p class="ow-a-owed-oldest">{`Oldest bill ${shortDay(p.first)} · `}<b class={late ? 'late' : undefined}>{`${p.age} ${p.age === 1 ? 'day' : 'days'} old`}</b>{late ? ` · past ${p.hold}` : ` · stops at ${p.hold}`}</p>;
 }
 
 function Stats(p: { b: AccountsBooks; c: Customer; today: Day }): JSX.Element {
@@ -51,7 +42,7 @@ function Stats(p: { b: AccountsBooks; c: Customer; today: Day }): JSX.Element {
     <div class="ow-a-owed-stats">
       <span><small>Last paid</small><b class="mono mint">{last ? fig(last.amount) : '–'}</b></span>
       <span><small>Paid on</small><b class="mono">{last ? dayLabel(last.day) : '–'}</b></span>
-      <span><small>Promises</small><b class="p">{done.map((x) => <i key={x.p.id} class={x.state} />)}{done.length ? `${kept} kept` : open ? dayLabel(open.p.on).split(' ').slice(0, 2).join(' ') : '–'}</b></span>
+      <span><small>Promises</small><b class="p">{done.length ? `${kept} kept` : open ? dayLabel(open.p.on).split(' ').slice(0, 2).join(' ') : '–'}</b></span>
     </div>
   );
 }
@@ -112,7 +103,7 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
         <>
           <Who c={c} age={w.age} hold={hold} sub={seller ? `${seller} sells here` : ''} call onClose={nav.back} />
           <div class="ow-a-owed-sum"><Big v={w.owes} size={32} />{late > 0 && <span class="ow-a-owed-late">{`${late} ${late === 1 ? 'day' : 'days'} late`}</span>}{w.undated && <span class="ow-a-owed-late none">No date</span>}</div>
-          {owes && !w.undated && <Track first={w.bills[0].day} age={w.age} hold={hold} />}
+          {owes && !w.undated && <Oldest first={w.bills[0].day} age={w.age} hold={hold} />}
           <Stats b={b} c={c} today={today} />
         </>
       )}

@@ -74,7 +74,7 @@ function Theirs(p: { b: YardBooks; o: YardOrder }): JSX.Element {
         <span><b>{`${wn}’s`}</b><span>{`${who && who.role === 'store' ? 'he' : 'they'} took it at `}<span class="mono">{took != null ? clock(took) : ''}</span></span></span>
         <span class="pk-tag" style={{ height: '26px', fontSize: '12px' }}><Icon name="eye" size={14} stroke={2.4} />Look only</span>
       </div>
-      <LinesCard b={b} title={`What ${firstWord(c.name)} gets`} bar={ls.map((l) => (l.pickStatus === 'done' ? 'on' : 'amber'))} count={`${pr.done} of ${pr.of}`}
+      <LinesCard b={b} title={`What ${firstWord(c.name)} gets`} count={`${pr.done} of ${pr.of}`}
         rows={ls.map((l) => ({
           l, end: isAnswered(l)
             ? <span class="pk-list-k"><span role="img" aria-label="Packed" class="pk-tick"><Icon name="check" size={13} stroke={3} /></span></span>
