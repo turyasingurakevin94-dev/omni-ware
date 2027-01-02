@@ -26,6 +26,7 @@ import type { Ms } from '../types.ts';
 import { aislesDue } from './counts.ts';
 import { onShelf } from './shelf.ts';
 import { roundsOf } from './keys.ts';
+import { returnsAtGate, yardLogin } from './returns.ts';
 import type { StoreReturn, Trip, YardBooks, YardOrder } from './types.ts';
 import { isCancelled, isPickup, moneyHeld, onATruck, ordersAt } from './yard.ts';
 
@@ -58,7 +59,6 @@ export const CLOSE_FROM = '17:30';
 /** Later jobs show in Needs you when they land within this many minutes. */
 export const SOON_MIN = 60;
 
-const yardLogin = (b: YardBooks, userId: string | null): boolean => !!userId && b.people.some((p) => p.userId === userId && p.role === 'store');
 const isToday = (at: Ms | null | undefined, now: Ms): boolean => at != null && dayOf(at) === dayOf(now);
 const minutes = (hm: string): number => { const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
 
@@ -71,12 +71,6 @@ export function closedToday(b: YardBooks, now: Ms): boolean {
 
 function pack(kind: JobKind, o: YardOrder): Job {
   return { kind, key: 'pack:' + o.id, ready: true, route: 'pack/order', params: { id: o.id }, at: o.workerAcceptedAt ?? o.stageEnteredAt, orderId: o.id };
-}
-
-/** A return asked by the salesperson that the yard has not checked at the gate yet (§4.3). */
-function returnsAtGate(b: YardBooks): StoreReturn[] {
-  return b.returns.filter((r) => r.status === 'sent' && !yardLogin(b, r.by)
-    && !b.returns.some((y) => y.orderId === r.orderId && yardLogin(b, y.by) && y.createdAt >= r.createdAt));
 }
 
 /** Damage found and not reported since (YardFound). */
