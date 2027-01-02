@@ -59,7 +59,7 @@ export function Scan(_p: { params: Params }): JSX.Element {
   if (!b) return <main class="sh-wait" aria-busy="true" />;
   const it = key ? b.items.find((x) => x.key === key) || null : null, found = it ? foundFor(it.key) : null;
   const acts: [string, JSX.Element, () => void][] = it ? [
-    ['Report', <Icon name="warning" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key, act: 'report' })],
+    ['Problem', <Icon name="warning" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key, act: 'report' })],
     ['Open', <Icon name="list" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key })],
     ['Count', <Icon name="tally" size={18} stroke={2} />, () => nav.push('shelf/item', { key: it.key, act: 'count' })],
   ] : [];

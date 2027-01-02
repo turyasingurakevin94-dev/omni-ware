@@ -14,6 +14,7 @@ import type { Row } from '../../supabase/client.ts';
 import { stockKey } from '../../supabase/rows.ts';
 import { fifoUnitCost, purchasePriceAtQty } from '../../price.ts';
 import type { Order } from '../../types.ts';
+import { shelfOf } from '../../shelf.ts';
 import type { Ask, CheckinLine, LimitAsk, LossReport, RestockLine } from '../types.ts';
 import { agentKey, agentOpen, costWas, creditAskOpen, freeOpen, heldCodeOf, isLive, kindOf, ms, priceNow, shortWaits, waitsPrice, type Q } from './lines.ts';
 import { mOrderOf, type Ctx } from './rows.ts';
@@ -137,6 +138,10 @@ function extraAsks(x: Ctx): Ask[] {
   });
 }
 
+/** What stands on the shelf, as the Store's own Shelf says it: the books less what is packed and not billed (src/core/shelf.ts). */
+export const onShelf = (x: Ctx, key: string): number => shelfOf(x.pb.stock.get(key) || 0, x.qs.filter((q) => !q.invoiced && !q.voided && !q.cancelledAt && q.status !== 'cancelled')
+  .map((q) => ({ lines: (Array.isArray(q.items) ? q.items : []).map((it: Row) => ({ key: stockKey(String(it.productId || ''), vi(it.variantIdx)), pickStatus: it.pickStatus, pickedQty: it.pickedQty })) })), key);
+
 /** D-16: the Store's loss reports, one ask per reporter and minute (several sent at once are one decision). */
 function lossAsks(x: Ctx): Ask[] {
   const by = new Map<string, Row[]>();
@@ -148,7 +153,7 @@ function lossAsks(x: Ctx): Ask[] {
     const reports: LossReport[] = rs.map((r) => {
       const key = String(r.key || stockKey(String(r.product_id || ''), vi(r.variant_idx)));
       const why = r.why === 'lost' || r.why === 'stolen' ? r.why : 'damaged';
-      return { id: String(r.id), key, name: itemName(x, r.product_id, r.name), unit: unitOf(x, key), qty: num(r.qty), why, note: String(r.note || ''), photo: r.photo_path ? String(r.photo_path) : null, cost: shelfCost(x, key), shelf: x.pb.stock.get(key) || 0 };
+      return { id: String(r.id), key, name: itemName(x, r.product_id, r.name), unit: unitOf(x, key), qty: num(r.qty), why, note: String(r.note || ''), photo: r.photo_path ? String(r.photo_path) : null, cost: shelfCost(x, key), shelf: onShelf(x, key) };
     });
     return { ...base(`loss:${rs[0].id}`, ms(rs[0].created_at) || 0, x.staffOf(rs[0].reported_by), null), kind: 'loss', reports };
   });

@@ -79,7 +79,7 @@ function One(p: { b: YardBooks; it: ShelfItem; act: Act | null }): JSX.Element {
   // What was just sent is said before the books have read it back.
   const sub = s.phase === 'kept' ? 'goes when the signal is back' : sending && act === 'count' ? `${managerName()} is checking your count` : sending && act === 'report' ? `${rep.n} ${rep.why} · ${managerName()} decides` : sending && act === 'more' ? `${buyerName()} is asked · about ${more.n} ${unitsOf(more.n, restockUnit(it))}` : subOf(b, it, at);
   const last = lastOf(b, it, at), want = (shelf <= 0 || lookOf(b, it, at) === 'short') && !asked(b, it) && f.pill?.text !== 'On its way' && f.pill?.text !== 'Coming today' && !(sending && act === 'more');
-  const B = { count: ['Count', 'tally'], report: ['Report', 'orders'], more: ['Need more', 'plus'] } as const;
+  const B = { count: ['Count', 'tally'], report: ['Problem', 'warning'], more: ['Need more', 'plus'] } as const;
   const lead: 'count' | 'more' | null = sending ? null : due && canCount ? 'count' : want ? 'more' : null;
   const acts = (['count', 'report', 'more'] as const).filter((a) => (a === 'count' ? canCount && !(sending && act === 'count') : a === 'report' ? canLose && !(sending && act === 'report') : !asked(b, it) && !(sending && act === 'more')));
   const quiet = lead ? [acts.find((a) => a !== lead && (lead === 'more' ? a === 'count' : a === 'report')) || acts.find((a) => a !== lead)].filter((a): a is 'count' | 'report' | 'more' => !!a) : acts;
