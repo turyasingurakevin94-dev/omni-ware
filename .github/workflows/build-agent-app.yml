@@ -65,6 +65,12 @@ jobs:
           name: omniware-agent-debug-apk
           path: apps/agent/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish to the staff-apps release
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/publish-app
+        with:
+          app: agent
+          token: ${{ github.token }}
 
   ios:
     runs-on: macos-15
@@ -86,9 +92,3 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug
           -sdk iphonesimulator -destination 'generic/platform=iOS Simulator'
           CODE_SIGNING_ALLOWED=NO build
-      - name: Publish to the staff-apps release
-        if: github.ref == 'refs/heads/main'
-        uses: ./.github/actions/publish-app
-        with:
-          app: agent
-          token: ${{ github.token }}
