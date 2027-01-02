@@ -14,7 +14,6 @@ import { backLines, byRole, dropped, faceOfMember, kept, member, openAsk, shortI
 import type { CheckHead as CHead, CheckLine as CLine, CheckMark as Mark } from '../../../ui/CheckList.tsx';
 import { shown } from '../../../core/units.ts';
 
-const GREEN = '#0F6B43', AMBER = '#F5B26B';
 
 /** What the total holds besides the goods, so it is not a surprise: "incl. delivery 15,000". */
 function besides(o: Order): string {
@@ -64,6 +63,9 @@ export interface OrderView {
   bill: boolean;
 }
 
+/** Where it stands; a cancelled order, the furthest it got: its track stopped at Checking whatever had been done (LINEUP Sa-31). */
+export const stoppedAt = (o: Order): Stage => (o.cancelled ? STAGES[Math.max(0, ...o.stageLog.map((x) => STAGES.indexOf(x.stage)))] : o.stage);
+
 export function orderView(b: Books, o: Order, now: Ms): OrderView {
   const who = shortName(b, o), ruth = byRole(b, 'manager'), rn = ruthName(b);
   // The Buyer's words on a line (SAL-1 · X-2, core/lineword.ts): never a tick for a line nobody has found.
@@ -82,12 +84,13 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   const logAt = (s: Stage) => o.stageLog.find((x) => x.stage === s)?.at;
   // Skipped: an order that started past Checking (all on our shelf), or a live one that went past a stage the log lacks
   // (OR31: Checking → Packing, Buying skipped). A delivered order's missing stage takes the next one's time.
-  const missing = STAGES.slice(0, STAGES.indexOf(o.stage)).filter((s) => logAt(s) == null);
-  const skipped = o.counter ? STAGES.slice(0, -1) : o.stage === 'checking' || (logAt('checking') != null && o.stage === 'delivered') ? [] : missing;
+  const at0 = stoppedAt(o);
+  const missing = STAGES.slice(0, STAGES.indexOf(at0)).filter((s) => logAt(s) == null);
+  const skipped = o.counter ? STAGES.slice(0, -1) : at0 === 'checking' || (logAt('checking') != null && at0 === 'delivered') ? [] : missing;
   const times: Partial<Record<Stage, string>> = {};
   STAGES.forEach((s) => { const a = logAt(s); if (a != null && !skipped.includes(s)) times[s] = railTime(a, now); });
-  if (o.stage === 'delivered' && o.deliveredAt) times.delivered = railTime(o.deliveredAt, now);
-  STAGES.slice(0, STAGES.indexOf(o.stage)).reverse().forEach((s, i, l) => { if (!times[s] && !skipped.includes(s)) times[s] = i ? times[l[i - 1]] : times[o.stage]; });
+  if (at0 === 'delivered' && o.deliveredAt) times.delivered = railTime(o.deliveredAt, now);
+  STAGES.slice(0, STAGES.indexOf(at0)).reverse().forEach((s, i, l) => { if (!times[s] && !skipped.includes(s)) times[s] = i ? times[l[i - 1]] : times[at0]; });
 
   const ready = readyToCollect(o);
   let sub = '';
@@ -175,8 +178,8 @@ export function orderView(b: Books, o: Order, now: Ms): OrderView {
   const okN = live.filter((l) => l.mark.k === 'ok').length;
   const head: CHead = { title: `What ${who} ${o.cancelled ? 'asked for' : o.stage === 'delivered' ? 'got' : 'gets'}` };
   if (o.cancelled) { /* nothing to count */ }
-  else if (o.stage === 'checking') { head.bar = lines.map((l) => (l.mark.k === 'ok' ? GREEN : AMBER)); head.summary = `${lines.filter((l) => l.mark.k === 'ok').length} of ${lines.length}`; }
-  else if (o.stage === 'packing') { head.bar = live.map((l) => (l.mark.k === 'ok' ? GREEN : AMBER)); head.summary = `${okN} of ${live.length} packed`; }
+  else if (o.stage === 'checking') { head.summary = `${lines.filter((l) => l.mark.k === 'ok').length} of ${lines.length}`; }
+  else if (o.stage === 'packing') { head.summary = `${okN} of ${live.length} packed`; }
   else {
     head.pills = [{ k: 'ok', n: okN }];
     if (goneLines.length) head.pills.push({ k: 'no', n: goneLines.length });

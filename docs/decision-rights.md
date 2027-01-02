@@ -491,8 +491,8 @@ key at a time. The console still saves the whole row from its own copy, so
 - Hiring: staff records, pay rates, roles, and switching on each role's tasks
 - The policy numbers: the shop's own goal (how many prices Sourcing confirms
   per day moved to Sourcing, 0145; the owner can still change it)
-- One-time shop set-up: receipt details, MoMo merchant set-up, the words and
-  categories
+- One-time shop set-up: receipt details, MoMo merchant set-up, connecting the
+  shop's WhatsApp number (Kevin, 2 Jan 2027), the words and categories
 - Restoring a backup, clearing data, and every permanent delete (0058).
   Day-to-day corrections are voids, reversals and credit notes, which the
   roles above make.

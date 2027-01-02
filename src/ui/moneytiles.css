@@ -2,7 +2,7 @@
 .ow-mtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .ow-mtile { background: #FFFFFF; border-radius: 16px; box-shadow: var(--sh-line); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .ow-mtile-k { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
-.ow-mtile-v { display: flex; align-items: baseline; gap: 6px; }
+.ow-mtile-v { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
 .ow-mtile-v .mono { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
 .ow-mtile-v s { font-size: 11px; font-weight: 400; color: var(--ink-faint); letter-spacing: 0; }
 .ow-mtile-n { font-size: 11px; font-weight: 600; color: var(--ink-faint); }

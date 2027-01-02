@@ -47,14 +47,14 @@ export function Ring(p: { pct: number; pace?: number | null; size?: number; stro
     </span>
   );
 }
-/** The month against its goal. The ring opens this month's goal; with none yet it is empty, and the line says so. */
+/** The month against its goal. The ring opens this month's goal; with none yet there is no ring, and the line says so. */
 export function Goal(): JSX.Element | null {
   const b = books.value;
   if (!b) return null;
   const g = ring(b, now.value), behind = g.ahead < 0;
   return (
     <div class="own-goal">
-      <button type="button" aria-label={g.goal ? `${monthName(dayOf(now.value))}’s goal, ${money(g.goal)}. Change it` : 'Set a goal'} onClick={() => nav.push('team/goal', { month: monthOf(dayOf(now.value)) })}><Ring pct={g.pct} pace={g.goal ? g.pace : null}><b>{g.goal ? `${Math.round(g.pct * 100)}%` : '–'}</b><small>of goal</small></Ring></button>
+      {g.goal && <button type="button" aria-label={`${monthName(dayOf(now.value))}’s goal, ${money(g.goal)}. Change it`} onClick={() => nav.push('team/goal', { month: monthOf(dayOf(now.value)) })}><Ring pct={g.pct} pace={g.goal ? g.pace : null}><b>{g.goal ? `${Math.round(g.pct * 100)}%` : '–'}</b><small>of goal</small></Ring></button>}
       <div>
         <span class="own-eyebrow">{`Shop · ${monthName(dayOf(now.value))}`}</span>
         <Big n={g.sold} size={28} />

@@ -28,7 +28,7 @@ import { AskTimeline, CancelCard, DoorCard, GateCard, LadderUnder, MapCard, Over
 import { openChange } from './Change.tsx';
 import { openTell } from './Tell.tsx';
 import { openWrong } from './Wrong.tsx';
-import { freshPrice, orderView, pendingOf } from './view.ts';
+import { freshPrice, orderView, pendingOf, stoppedAt } from './view.ts';
 import './order.css';
 
 export function OrderScreen(p: ScreenProps): JSX.Element {
@@ -57,12 +57,12 @@ function OrderBody(p: { b: Books; o: Order }): JSX.Element {
   acts.push({ tone: 'receipt', icon: 'receipt', word: 'Receipt', sub: o.cancelled ? 'cancelled' : o.voided ? 'voided' : pending ? 'as it stands' : v.bill ? `${o.paid.toLocaleString('en-US')} paid` : total.toLocaleString('en-US'), on: () => nav.push('orders/receipt', { id: o.id }) });
   if (o.voided) { /* nothing to fix on a voided bill */ }
   else if (delivered) acts.push({ tone: 'fix', icon: 'warning', word: 'Fix it', sub: 'return, payment', label: 'Fix it: something wrong with this sale', on: () => openWrong(o.id) });
-  else acts.push({ tone: 'change', icon: 'pen', word: 'Change', sub: cancelsAlone(o, b.me.id) ? 'or cancel' : `ask ${ruth}`, label: cancelsAlone(o, b.me.id) ? 'Change or cancel this order' : `Change this order: ask ${ruth}`, on: () => openChange(o.id) });
+  else acts.push({ tone: 'change', icon: 'close', word: cx ? 'Cancel asked' : 'Cancel', sub: cx ? 'take it back' : cancelsAlone(o, b.me.id) ? 'this order' : `ask ${ruth}`, label: cx ? 'Cancel asked: take it back' : cancelsAlone(o, b.me.id) ? 'Cancel this order' : `Cancel this order: ask ${ruth}`, on: () => openChange(o.id) });
   return (
     <FullSheet onBack={nav.back} backLabel="Back to Orders" gap={v.returnAsk ? 8 : 10}
       head={(
         <SheetHead face={faceOf(b, o)} name={name} sub={`${orderNo(o.id)} · ${orderWhen(o, t)}`} subMono phone={phone9(phone) ? '+256' + phone9(phone) : undefined} callLabel={`Call ${name}`} onClose={nav.back}>
-          <Track stage={o.stage} word={v.word} ready={v.ready} sub={v.sub} waits={v.waits} times={v.times} skipped={v.skipped} nowTime={o.cancelled ? 'stopped' : undefined} nowIcon={o.cancelled ? 'close' : undefined} />
+          <Track stage={stoppedAt(o)} word={v.word} ready={v.ready} sub={v.sub} waits={v.waits} times={v.times} skipped={v.skipped} nowTime={o.cancelled ? 'stopped' : undefined} nowIcon={o.cancelled ? 'close' : undefined} />
         </SheetHead>
       )}>
       {delivered && !v.returnAsk && o.deliveredAt && o.deliverTo && dayOf(o.deliveredAt) === dayOf(t) && <DoorCard place={o.deliverTo ? o.deliverTo.split(',')[0] : 'At the gate'} by={member(b, o.holderId)?.name} at={`${dayLabel(o.deliveredAt)} · ${clock(o.deliveredAt)}`} photo={o.deliveredPhoto} />}

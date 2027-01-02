@@ -54,20 +54,6 @@
 .or-ptell-sms > span:first-child { display: flex; align-items: center; gap: 8px; }
 .or-ptell-sms > span + span { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: var(--amber-on-navy); }
 /* OR17 · the stage map: what Ruth can still cancel, and the return after. */
-.or-smap { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px 12px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); }
-.or-smap-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-.or-smap-g > span { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.or-smap-g > span > span { width: 100%; height: 40px; border-radius: 10px; background: var(--ground); color: var(--warn); display: flex; align-items: center; justify-content: center; }
-.or-smap-g > span > b { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
-.or-smap-g > span.now > span { background: var(--navy); color: #FFFFFF; box-shadow: 0 0 0 3px var(--info-soft); }
-.or-smap-g > span.now > b { font-weight: 700; color: var(--ink); }
-.or-smap-g > span.ret > span, .or-smap-g > span.past > span { color: var(--ink-soft); }
-.or-smap-g > .or-smap-c { grid-column: span 4; gap: 5px; align-items: stretch; }
-.or-smap-g > .or-smap-r { grid-column: span 1; gap: 5px; align-items: stretch; }
-.or-smap-g > span > i { height: 3px; border-radius: 999px; background: var(--warn); }
-.or-smap-r > i { background: var(--ink-faint) !important; }
-.or-smap-g > .or-smap-c > b, .or-smap-g > .or-smap-r > b { font-weight: 700; text-align: center; color: var(--warn-ink); }
-.or-smap-g > .or-smap-r > b { color: var(--ink-soft); }
 .or-rows { background: #FFFFFF; border-radius: 16px; box-shadow: var(--sh-row); overflow: hidden; display: flex; flex-direction: column; }
 .or-row { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 0 12px 0 14px; border: 0; background: transparent; margin: 0; font-family: inherit; text-align: left; color: var(--ink); width: 100%; box-sizing: border-box; }
 .or-row:not(:last-child) { border-bottom: 1px solid var(--tile); }
