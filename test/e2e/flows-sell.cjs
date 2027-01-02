@@ -116,7 +116,7 @@ async function sell(open) {
   return ph;
 }
 
-/** 2a. Counter: cash with change (60,000 for 52,000 → 8,000), Sold, the receipt. */
+/** 2a. Counter: cash, Sold, the receipt. What they gave is not asked (Kevin, 2 Jan 2027). */
 async function counterCash(open) {
   const ph = await open('');
   const { tap, slide, check, text } = ph;
@@ -127,20 +127,17 @@ async function counterCash(open) {
   const due = CEMENT + GLUE;
   let s = await text();
   check(s.includes(money(due)), `counter: 2 items come to ${money(due)}`, s);
-  await tap('60,000');
-  s = await text();
-  check(/Give change\s*8,000/.test(s), 'counter: 60,000 given shows Give change 8,000 before the slide', s.slice(-300));
+  check(!/They gave|Exact|Other amount/.test(s), 'counter: what they gave is not asked', s.slice(-300));
   check(await ph.slideSays() === 'Slide to sell · 52,000', 'counter: the slide says "Slide to sell · 52,000"', await ph.slideSays());
   await slide();
-  await ph.wait('Give change');
+  await ph.wait('Back to Today');
   s = await text();
   check(/^Sold/m.test(s) || /\bSold\b/.test(s), 'counter: Sold shows', s);
   check(/#0558 · 52,000 · cash/.test(s), 'counter: Sold says #0558 · 52,000 · cash', s);
-  check(/They gave 60,000/.test(s) && /\n8,000\n/.test(s), 'counter: the change figure is 8,000 (They gave 60,000)', s);
   await tap('Receipt');
   s = await text();
   check(/Receipt/.test(s) && /Counter sale · #0558/.test(s), 'counter: the receipt is #0558', s);
-  check(/Total\s*UGX 52,000/.test(s) && /Cash given\s*60,000/.test(s) && /Change\s*8,000/.test(s), 'counter: the receipt says Total 52,000, Cash given 60,000, Change 8,000', s);
+  check(/Total\s*UGX 52,000/.test(s), 'counter: the receipt says Total 52,000', s);
   // KC26: the counter's search finds an item the shop lists with no price yet: Price coming, and it goes as an order.
   const g = await open('');
   await g.tap({ sel: 'a.ow-plus' });

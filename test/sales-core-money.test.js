@@ -80,7 +80,6 @@ t.check(M.orderOwes(order([line(40, 38000), line(2, 145000)], { paid: 1000000 })
   t.check(o.cleared === 470000 && o.over === 90000, 'paid over: Nansana 560,000 cleared 470,000, 90,000 over (OR15)');
   t.check(M.paidOver({ customers: [], orders: [] }, { id: 1, amount: 96000, customerId: null }).over === 0, 'paid over: a walk-in payment clears all of it');
 }
-t.check(M.changeFor(52000, 60000) === 8000 && M.changeFor(52000, 50000) === -2000, 'counter change: 60,000 for 52,000 → 8,000; short is negative');
 
 /* ---- the 21-day hold (spec 02 Q8; FACTS §3.1) ---- */
 t.check(M.HOLD_DAYS === 21, 'the hold is 21 days');

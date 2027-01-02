@@ -28,12 +28,12 @@ export function Receipt(p: ScreenProps): JSX.Element {
   const id = Number(p.params.id), s = saleOf(id), b = books.value;
   const [phone, setPhone] = useState(s && s.o.client.phone ? phoneText(s.o.client.phone) : '');
   if (!s || !b) return <main aria-busy="true" />;
-  const o = s.o, total = orderTotal(o), at = o.invoicedAt || o.placedAt, change = s.method === 'cash' ? Math.max(0, s.given - total) : 0;
+  const o = s.o, total = orderTotal(o), at = o.invoicedAt || o.placedAt;
   const seller = b.members.find((m) => m.id === o.placedBy), name = o.client.name || 'Walk-in';
   const text = [
     `${b.shop.name} · Counter sale ${orderNo(id)}`, `${longDay(at)} · ${clock(at)} · For: ${name}`,
     ...o.lines.map((l) => (isPriced(l.price) ? `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} × ${fig(l.price)} = ${fig(lineTotal(l))}` : `${l.qty} ${unitsOf(l.qty, l.unit)} ${l.name} · ${PRICE_COMING}`)),
-    `Total UGX ${fig(total)}`, ...(change ? [`Cash given ${fig(s.given)} · Change ${fig(change)}`] : []),
+    `Total UGX ${fig(total)}`,
     `Paid · ${METHOD[s.method]}${s.ref ? ` · ID ${s.ref}` : ''}`, seller ? `Sold by ${seller.name}` : '',
   ].filter(Boolean).join('\n');
   const send = async () => {
@@ -57,7 +57,7 @@ export function Receipt(p: ScreenProps): JSX.Element {
     shop: b.shop.name, word: 'Counter sale', no: orderNo(id), day: longDay(at), at: clock(at), forName: name,
     lines: o.lines.map((l) => ({ key: l.lineId, qty: fig(l.qty), unit: l.unit, name: l.name, note: mixSaid(l) || undefined, rate: isPriced(l.price) ? fig(l.price) : '…', amount: isPriced(l.price) ? fig(lineTotal(l)) : PRICE_COMING })),
     extras: extraRows(o).map((r): [string, string] => [r.label, fig(r.amount)]),
-    total: fig(total), rows: s.method === 'cash' && s.given > 0 ? [['Cash given', fig(s.given)], ['Change', fig(change)]] : s.method !== 'cash' && s.ref ? [['Transaction ID', s.ref]] : [],
+    total: fig(total), rows: s.method !== 'cash' && s.ref ? [['Transaction ID', s.ref]] : [],
     pill: { text: `Paid · ${METHOD[s.method]}`, tone: 'good', tick: true }, foot: seller ? `Sold by ${seller.name}` : undefined,
   };
   const print = () => { void print80(paper, b.settings).catch(() => toast.show('Not printed', { kind: 'error', retry: print })); };

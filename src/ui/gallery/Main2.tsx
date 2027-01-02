@@ -9,14 +9,13 @@ import { Button } from '../Button.tsx';
 import { Bubble, ChatDay, ChatThread, TeamNote, Typing } from '../Chat.tsx';
 import { Composer } from '../Composer.tsx';
 import { DayBlocks } from '../DayBlocks.tsx';
-import { Dock } from '../Dock.tsx';
 import { HeadChip, SheetHead } from '../FullSheet.tsx';
 import { Icon } from '../icons.tsx';
 import { Outcome, PriceField, PriceLadder } from '../Price.tsx';
 import { MoneySplit } from '../MoneySplit.tsx';
 import { NavyCard } from '../NavyCard.tsx';
 import { Callout } from '../Notice.tsx';
-import { AmountField, MethodPicker, TheyGave } from '../PayMethod.tsx';
+import { AmountField, MethodPicker } from '../PayMethod.tsx';
 import { PersonPicker } from '../PersonPicker.tsx';
 import { ChipRow, FilterChip } from '../Pill.tsx';
 import { ReasonCard } from '../ReasonCard.tsx';
@@ -62,13 +61,6 @@ export function Main2Board(): JSX.Element {
           <Part k="S02 · Take payment" meta="amount · how they paid">
             <AmountField who="Kato pays now" value={420000} options={[{ word: 'All', amount: 420000, on: nop }]} chosen={0} onOther={nop} />
             <MethodPicker value="cash" onChange={nop} />
-          </Part>
-          <Part k="S02 · They gave / Give change" meta="inside the dock, cash only">
-            <Dock inline style={{ borderRadius: '26px', padding: '16px' }} words="Counter sale · 2 items" total={52000}
-              slide={{ label: 'Slide to sell · 52,000', onCommit: nop }}>
-              <MethodPicker navy value="cash" onChange={nop} />
-              <TheyGave total={52000} notes={[55000, 60000]} given={55000} onPick={nop} />
-            </Dock>
           </Part>
           <Part k="S06 · Being checked" meta="what to collect vs what Esther checks">
             <NavyCard><MoneySplit owes={290000} collect={165000} checked={125000} checker={{ face: { initials: 'EA', tint: 't5' }, name: 'Esther' }} onCollect={nop} onChecked={nop} /></NavyCard>

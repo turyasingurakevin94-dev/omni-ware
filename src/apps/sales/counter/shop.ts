@@ -19,34 +19,21 @@ export function counterToday(b: Books, now: number): { o: Order; amount: number;
 
 const sellable = (it: Item | undefined): it is Item => !!it && it.price != null && (it.onShelf || 0) > 0;
 
-/** Sold most today at the counter: by how many sales had it, then by what it took. Only what is on the shelf. */
-export function bestSellers(b: Books, now: number): Item[] {
-  const n = new Map<string, number>(), took = new Map<string, number>();
-  counterToday(b, now).forEach(({ o }) => o.lines.forEach((l) => {
-    n.set(l.itemId, (n.get(l.itemId) || 0) + 1);
-    took.set(l.itemId, (took.get(l.itemId) || 0) + l.qty * (l.price || 0));
-  }));
-  return [...n.keys()].sort((a, c) => (n.get(c) || 0) - (n.get(a) || 0) || (took.get(c) || 0) - (took.get(a) || 0))
-    .map((id) => b.items.find((i) => i.id === id)).filter(sellable);
-}
-
 /**
- * The shelf's best sellers: today's at the counter; before today's first sale, what the whole shop sold most in the
- * last 30 days, so the counter never opens on an empty shelf in the morning.
+ * What sold most in the last 30 days and is on the shelf: at the counter first, then in the whole shop. It was "today's" from the day's first sale on, so one sale
+ * left one tile where there had been four (LINEUP A5-8).
  */
-export function shelfBest(b: Books, now: number): { items: Item[]; month: boolean } {
-  const today = bestSellers(b, now);
-  if (today.length) return { items: today, month: false };
-  const n = new Map<string, number>();
+export function shelfBest(b: Books, now: number): Item[] {
+  const n = new Map<string, number>(), COUNTER = 1e6;
   b.orders.filter((o) => !o.voided && !o.cancelled && !o.qa && o.placedAt >= now - 30 * 864e5)
-    .forEach((o) => new Set(o.lines.map((l) => l.itemId)).forEach((id) => n.set(id, (n.get(id) || 0) + 1)));
-  return { items: [...n.keys()].sort((a, c) => (n.get(c) || 0) - (n.get(a) || 0)).map((id) => b.items.find((i) => i.id === id)).filter(sellable), month: true };
+    .forEach((o) => new Set(o.lines.map((l) => l.itemId)).forEach((id) => n.set(id, (n.get(id) || 0) + (o.counter ? COUNTER : 1))));
+  return [...n.keys()].sort((a, c) => (n.get(c) || 0) - (n.get(a) || 0)).map((id) => b.items.find((i) => i.id === id)).filter(sellable);
 }
 
-/** Under a basket: the day's four best sellers not in it, those sold most often with what is in it first. */
+/** Under a basket: the four best sellers not in it, those sold most often with what is in it first. */
 export function soldWith(b: Books, now: number, lines: Line[]): Item[] {
   const inBasket = new Set(lines.map((l) => l.itemId)), sales = counterToday(b, now).map(({ o }) => new Set(o.lines.map((l) => l.itemId)));
-  const best = shelfBest(b, now).items.slice(0, 4).filter((i) => !inBasket.has(i.id));
+  const best = shelfBest(b, now).slice(0, 4).filter((i) => !inBasket.has(i.id));
   const withIt = (id: string) => sales.filter((s) => s.has(id) && [...inBasket].some((x) => s.has(x))).length;
   return best.map((it, rank) => ({ it, rank, w: withIt(it.id) })).sort((x, y) => y.w - x.w || x.rank - y.rank).map((x) => x.it);
 }

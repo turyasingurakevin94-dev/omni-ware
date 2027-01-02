@@ -38,9 +38,10 @@ const { demoSource } = core('demo/index.ts');
 
   /* the counter */
   const demo = demoSource('?demo'), b = await demo.books(), now = demo.now();
-  t.check(S.shelfBest(b, now).month === false, 'with sales today: sold most today');
+  const at = S.shelfBest(b, now), first = S.counterToday(b, now)[0];
+  t.check(at.length >= 4 && S.shelfBest({ ...b, orders: b.orders.filter((o) => !o.counter || o.id === first.o.id) }, now).length >= 4, 'one counter sale today still leaves four to pick (LINEUP A5-8)');
   const early = { ...b, orders: b.orders.map((o) => ({ ...o, counter: false })) };
-  t.check(S.shelfBest(early, now).month === true && S.shelfBest(early, now).items.length > 0, 'before today\'s first sale: sold most this month, never an empty shelf');
+  t.check(S.shelfBest(early, now).length > 0, 'before the first counter sale: what the whole shop sells, never an empty shelf');
   const shelf = require('fs').readFileSync(path.join(ROOT, 'src/apps/sales/counter/Shelf.tsx'), 'utf8');
   t.check(!/'Doors & locks'/.test(shelf), 'the counter\'s aisles are the shop\'s own, never a fixed list');
 

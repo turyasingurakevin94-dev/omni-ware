@@ -11,12 +11,7 @@
 .kc-card { border-radius: 20px; background: rgba(255,255,255,.06); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .kc-card.paid { gap: 12px; }
 .kc-card-h { display: flex; align-items: center; justify-content: space-between; }
-.kc-chg-k { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mint); }
-.kc-gave-t { font-size: 12px; font-weight: 600; color: var(--on-navy); }
-.kc-gave-t .mono { font-size: 12px; font-weight: 600; letter-spacing: -.02em; color: #FFFFFF; white-space: nowrap; }
 .kc-big { font-size: 44px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
-.kc-give { display: grid; gap: 8px; padding-top: 4px; }
-.kc-give .mono { width: 100%; height: 52px; box-sizing: border-box; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
 .kc-meth { font-size: 12px; font-weight: 700; color: var(--on-navy); }
 .kc-paid { display: flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(111,220,176,.14); color: var(--mint); font-size: 12px; font-weight: 700; }
 .kc-id { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.06); }

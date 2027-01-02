@@ -3,7 +3,7 @@
  *   KC10  the ask, in the content: three steps (Ask · Ruth decides · They pay), the shop's price
  *         in white or a navy "Ask Ruth" (asks are navy, lead ruling)
  *   KC11  waiting: Ruth's face glowing, how long, her price against the shop's, the steps further on
- *   KC12  Ruth said yes: in how long, the shop's price struck to hers
+ *   KC12  her answer: a yes, the shop's price kept, or another price
  */
 import { unitA } from '../../../core/names.ts';
 import type { JSX } from 'preact';
@@ -66,17 +66,19 @@ export function WaitCard(p: { ruth: Face & { first: string }; waited: string; wa
   );
 }
 
-export function YesCard(p: { ruth: Face & { first: string }; took: string; was: number; now: number; unit: string }): JSX.Element {
+/** The Manager's answer: a yes, the shop's price kept, or another price. A kept price said "Charlie said yes · 15,370 → 15,370" (LINEUP A5-9). */
+export function AnswerCard(p: { ruth: Face & { first: string }; took: string; asked: number; shop: number; now: number; unit: string }): JSX.Element {
+  const yes = p.now === p.asked, kept = !yes && p.now >= p.shop;
   return (
-    <div class="kc-yes">
+    <div class={yes ? 'kc-yes' : 'kc-yes no'}>
       <div class="kc-yes-h">
         <span aria-hidden="true" class="kc-yes-f">
           <Avatar initials={p.ruth.initials} tint={p.ruth.tint} size={48} font={16} />
-          <span class="kc-yes-t"><Icon name="check" size={12} stroke={3.2} /></span>
+          {yes && <span class="kc-yes-t"><Icon name="check" size={12} stroke={3.2} /></span>}
         </span>
-        <span class="kc-yes-w"><b>{`${p.ruth.first} said yes`}</b><span>{p.took === 'just now' ? p.took : <>{'in '}<span class="mono">{p.took}</span></>}</span></span>
+        <span class="kc-yes-w"><b>{yes ? `${p.ruth.first} said yes` : kept ? `${p.ruth.first} keeps the shop’s price` : `${p.ruth.first} set another price`}</b><span>{p.took === 'just now' ? p.took : <>{'in '}<span class="mono">{p.took}</span></>}</span></span>
       </div>
-      <div class="kc-yes-p"><Struck was={p.was} now={p.now} unit={p.unit} good /></div>
+      <div class="kc-yes-p"><Struck was={yes ? p.shop : p.asked} now={p.now} unit={p.unit} good={yes} /></div>
     </div>
   );
 }

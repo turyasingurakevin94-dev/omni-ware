@@ -11,7 +11,7 @@ const str = (v: unknown): string => (v == null ? '' : String(v));
 export function kindOf(l: Row): [number, string] {
   const w = str(l.what), t: Row = l.ref || {};
   switch (l.task) {
-    case 'price.approve': return [1, /not approved|kept/i.test(w) ? 'Price kept' : 'Price approved'];
+    case 'price.approve': { const a: Row = l.after || {}; return [1, /not approved|kept/i.test(w) ? 'Price kept' : a.state === 'changed' ? 'Price set' : 'Price approved']; }
     case 'markup.set': return t.table === 'app_settings' ? [3, 'Shop’s markup'] : [2, 'Markup'];
     case 'credit.set': return t.table === 'app_settings' ? [5, 'Hold credit after'] : [4, 'Limit'];
     case 'team.limits': return [5, 'Stage limits'];

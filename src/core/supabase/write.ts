@@ -93,7 +93,7 @@ export async function counterSale(sb: Sb, s: Session, d: OrderDraft, pay: Counte
   const payload = orderPayload(d, 'checking', s.userId, now);
   const row = { client_name: d.client.name || 'Walk-in', client_phone: d.client.phone || null, payload: { client: payload.client, items: payload.items, charges: payload.charges, credit: payload.credit, customerId: d.customerId } };
   const ref = pay.method === 'cash' ? '' : String(pay.ref || '').trim().slice(0, 40), quote = pay.quote != null ? Number(pay.quote) : null;
-  const r = await rpcWithRef(sb, 'counter_sale', { p_shop_id: s.shopId, p_quote_id: quote, p_row: quote != null ? null : row, p_method: pay.method, p_given: Number(pay.given) || 0 }, ref, pay.key);
+  const r = await rpcWithRef(sb, 'counter_sale', { p_shop_id: s.shopId, p_quote_id: quote, p_row: quote != null ? null : row, p_method: pay.method, p_given: 0 }, ref, pay.key);
   if (!r || !r.ok) throw dataError('refused', 'the sale did not go through');
   return { id: Number(r.id), invoice: r.invoice || invoiceNo(Number(r.id)), paid: Number(r.pay) || 0, change: Number(r.change) || 0, waiting: r.waiting === 'price' ? 'price' : null };
 }
