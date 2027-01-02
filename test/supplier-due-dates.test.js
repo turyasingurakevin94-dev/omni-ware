@@ -41,7 +41,6 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('when you said you would pay');
 const src = read('index.html');
-const api = read('api/assistant.js');
 const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`);
 
 const TODAY = '2026-08-28';
@@ -253,15 +252,6 @@ const build = (data) => compileScope(
     'and points at the door that dates them, and at the control that does it');
   t.check(!/There is no such record on the supplier side/.test(src),
     'the screen no longer says the supplier side has no such record — it has one now');
-
-  /* The Manager reads it, with the id a settle move needs. */
-  t.check(/who_you_owe: \(\(\)=>\{/.test(src), 'shop_pulse carries the supplier side');
-  t.check(/supplierId: b\.supplierId/.test(src), 'and every row of it names its supplier by id');
-  t.check(/who_you_owe/.test(api), 'the tool description says the supplier side travels with the reading');
-  t.check(/put it in a settle move/.test(api),
-    'and tells the mind what the supplierId is for — the fourth subject type, unusable until now');
-  t.check(/NOT in safe_to_spend/.test(api),
-    'and that the undated pile is owed for certain and outside what is safe to spend');
 }
 
 process.exit(t.done() ? 1 : 0);

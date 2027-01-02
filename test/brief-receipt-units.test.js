@@ -82,8 +82,8 @@ const env = {
   pairLastsDays: ()=> null,
 };
 const NAMES = ['stockUnitFor', 'stockMoveOnRowUnit', 'habitLineOnRowUnit', 'customerProductHabits', 'briefVariantForLine', 'briefSameSizeAs',
-  'packFigurePerUnit', 'briefPaidFigure', 'updateProductLink', 'productLinkLabel', 'pairSizeIdx', 'pairFault',
-  'pairDuplicateOf', 'pairSideLabel'];
+  'packFigurePerUnit', 'briefPaidFigure', 'updateProductLink', 'pairSizeIdx', 'pairFault',
+  'pairDuplicateOf'];
 const fns = compileScope([
   extractDeclaration(src, 'TELL_MIN_ORDERS', 'index.html'),
   extractDeclaration(src, 'TELL_PRICE_FALL_CEILING_PCT', 'index.html'),
@@ -254,17 +254,14 @@ const fns = compileScope([
 /* ---- 5. the pairing carries the size, and drops it with the product -- */
 {
   data.productLinks = [{ id: 1, fromId: 'P-RUN', verb: 'with', toId: 'P-SOFT', qty: 1, per: '', note: '', active: true }];
-  eq(fns.productLinkLabel(data.productLinks[0]), 'Soft Close Mulper', 'a pairing with no size names the product');
   eq(fns.updateProductLink(1, { toVariantIdx: 2 }).ok, true, 'a size can be chosen');
   eq(data.productLinks[0].toVariantIdx, 2, 'and is kept as a number');
-  eq(fns.productLinkLabel(data.productLinks[0]), 'Soft Close Mulper — 16"', 'and read back with the product');
   fns.updateProductLink(1, { toVariantIdx: '' });
   eq(data.productLinks[0].toVariantIdx, null, 'the blank entry is "the size that follows"');
   fns.updateProductLink(1, { toVariantIdx: '1' });
   eq(data.productLinks[0].toVariantIdx, 1, 'a select\'s string value is a number on the row');
   fns.updateProductLink(1, { toId: 'P-CEM' });
   eq(data.productLinks[0].toVariantIdx, null, 'a new second product starts with no size: size 2 of the old is nobody\'s size of the new');
-  eq(fns.productLinkLabel(data.productLinks[0]), 'Cement', 'and reads as the plain product');
   t.check(saved >= 4, 'every change is saved');
 }
 

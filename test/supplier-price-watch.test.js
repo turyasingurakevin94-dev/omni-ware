@@ -350,8 +350,6 @@ if (scope) {
   t.check(/if\(tab==='prices'\) showPriceLens\(prLens\);/.test(go)
     && /if\(prLens === 'paid'\) renderPriceWatch\(\);/.test(extractFunction(src, 'showPriceLens', 'index.html')),
     'and redraws on entry');
-  t.check(/'prices-watch': \{ tab: 'prices-watch'/.test(src),
-    'the Manager\'s door keeps the key, which is what the alias is for');
   const panel = extractFunction(src, 'renderPriceWatch', 'index.html');
   /* Redrawn on the owner's canvas as ONE table, paged, rather than four
      card sections each with its own "show all". The rule is the same:

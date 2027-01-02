@@ -109,7 +109,7 @@ const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ');
      WhatsApp into Messages as its Chats view, 34 -> 33, floor -> 31. What
      the check still means is that every destination is ON the rail
      rather than behind a menu, which is the claim that matters. */
-  t.check((sidebar.match(/data-tab=/g) || []).length > 31,
+  t.check((sidebar.match(/data-tab=/g) || []).length > 30,
     `with every destination still on it (${(sidebar.match(/data-tab=/g) || []).length}) — none of them behind a menu`);
 }
 

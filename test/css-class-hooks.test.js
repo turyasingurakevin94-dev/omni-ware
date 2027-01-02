@@ -217,7 +217,7 @@ eq(unexpected.length, 0,
   /* The companion has to come AFTER the rule it beats: equal specificity
      means the later one wins, so written above it does nothing at all. */
   const idx = read('index.html');
-  ['mp-empty', 'ap-photo-chip'].forEach((c) => {
+  ['mp-empty'].forEach((c) => {
     const base = idx.indexOf(`.${c}{`);
     const comp = idx.indexOf(`.${c}[hidden]{`);
     t.check(base > -1 && comp > base,

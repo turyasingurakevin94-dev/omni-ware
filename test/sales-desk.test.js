@@ -249,11 +249,11 @@ const invite = read('supabase/functions/invite-worker/index.ts');
 
   /* The desk's hiding rules: every selector from the first to the grid
      override that follows them, each list closed by display:none. */
-  const cssFrom = src.indexOf('body.sales-desk-mode .assistant-panel,');
+  const cssFrom = src.indexOf('body.sales-desk-mode #c_owe_block,');
   const css = cssFrom < 0 ? '' : src.slice(cssFrom, src.indexOf('body.sales-desk-mode .q-doc .ow-tbl{', cssFrom));
   t.check(/^[^{]*\{display:none !important;\}[^{]*\{display:none !important;\}\s*@media/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')),
     'the hiding rules are two plain selector lists, each closed by display:none');
-  ['#assistantOpenBtn', '#exportBtn', '#importBtn', '#clearBtn', '#c_owe_block', '#c_owes_charge',
+  ['#exportBtn', '#importBtn', '#clearBtn', '#c_owe_block', '#c_owes_charge',
     '.q-doc .q-foot-cost', '.q-doc .q-foot-keep', '.qp-keep', '#itemPickerModal .q-sup-file', '#itemPickerModal .q-ip-gauges',
     '.of-cashplan', '.of-auto', '#iv_side [data-side="buys"]'].forEach((sel) =>
     t.check(css.includes('body.sales-desk-mode ' + sel), `${sel} is not drawn on the desk`));
@@ -265,8 +265,7 @@ const invite = read('supabase/functions/invite-worker/index.ts');
   t.check(/\.\.\.\(salesDesk \? \{\} : cfReadTerms\(\)\),/.test(src), 'and a desk save leaves them as the owner set them');
   t.check(/if\(salesDesk\) return val;/.test(extractFunction(src, 'rememberLocation', 'index.html')),
     'a new customer keeps their place without writing the owner\'s list of places');
-  t.check(/const asks = salesDesk \? \[\] :/.test(src) && /const asking = q\.length >= NAV_ASK_MIN && !salesDesk;/.test(src),
-    'the search box finds screens and never offers the owner\'s Manager');
+  t.check(!/Ask the Manager|NAV_ASK|apSend\(/.test(src), 'the search box finds screens, for everyone: the AI manager is gone');
 }
 
 /* ---------- 5. the staff screen ------------------------------------- */

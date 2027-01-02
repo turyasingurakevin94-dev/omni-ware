@@ -544,36 +544,6 @@ const scope = (data) => compileScope([
 
 /* ---------- 5c. the review never prints a bare zero to the owner ------ */
 {
-  const line = compileScope([extractFunction(src, 'reviewChaseLine', 'index.html')],
-    { fmtUGX: (n) => String(n), Math, Number }, ['reviewChaseLine']).reviewChaseLine;
-
-  /* THE REPAIR REACHED THE MANAGER AND NOT THE SCREEN. week_review_data
-     learned to say when its headline cannot be read; the review card
-     went on printing "after chases 0 UGX" to the one person who would
-     act on it. */
-  eq(line({ collected_after_chases: 300000, chases_advised: 2, customers_chased: 1 }),
-    'after chases 300000', 'a figure that can be traced is a figure');
-  eq(line({ collected_after_chases: 0, chases_advised: 2, customers_chased: 0 }),
-    'no chase said who it was about',
-    'and a zero that means nobody was named says THAT, not nothing collected');
-  eq(line({ collected_after_chases: 0, chases_advised: 0, customers_chased: 0 }),
-    'no chases were advised',
-    'a week that advised no chase at all is a third answer again');
-  /* Reviews written before the accounting existed carry no such record,
-     and asserting 0 for them would be claiming something this app has
-     no way to know. */
-  eq(line({ collected_after_chases: 0 }), 'after chases — not measured',
-    'and a review from before the record was kept says so rather than asserting a zero');
-  eq(line({}), 'after chases — not measured', 'an empty week is the same admission');
-
-  /* The journal has to keep the difference or the screen cannot draw it. */
-  const save = extractFunction(src, 'managerSaveReview', 'index.html');
-  t.check(/chases_advised: Number\(adv\.chases_advised\)\|\|0/.test(save),
-    'the review stores how many chases were advised');
-  t.check(/customers_chased: Number\(adv\.customers_chased\)\|\|0/.test(save),
-    'and how many of them named somebody');
-  t.check(/\$\{esc\(reviewChaseLine\(wk\)\)\}/.test(src),
-    'and the card draws the sentence rather than the number');
 }
 
 /* ---------- 6. the thread picks the day up --------------------------- */
@@ -615,7 +585,7 @@ const scope = (data) => compileScope([
     Date,
     SQ_STATUSES: {},
     Math, Number, String, Array, Object, Map, Set, Promise,
-  }, ['dayThreadLine']).dayThreadLine();
+  }, []).dayThreadLine();
 
   const meeting = [{ id: 21, body: { keyline: 'Collect before you buy.' } }];
   const moves = [
@@ -625,44 +595,10 @@ const scope = (data) => compileScope([
   ];
 
   (async () => {
-    const out = await line(books(), journal(meeting, moves), true);
-    t.check(/This morning you agreed: Collect before you buy\./.test(out),
-      'the first question of a thread is told what the morning agreed');
-    /* OPEN MEANS OPEN. A move the owner marked done or skipped is not
-       still waiting on them, and saying it is would be the one thing
-       this line must never do. */
-    t.check(/Still not done: Chase Milly\./.test(out), 'and which moves are still waiting on them');
-    t.check(!/Invoice Dad/.test(out), 'a move already done is not still waiting');
-    t.check(!/Clear the dead stock/.test(out), 'nor one the owner skipped');
-    t.check(/So far today: 1 sale worth 900000/.test(out), 'with what the books have done since');
-    t.check(out.length <= 600, `and it stays short (${out.length})`);
-
-    /* Every move settled is worth saying too — it is a different fact
-       from a morning with no meeting at all. */
-    const settled = await line(books(), journal(meeting, moves.filter((m) => m.status !== 'open')), true);
-    t.check(/Every move from it is settled\./.test(settled), 'a plan fully worked through says so');
-
-    /* Without the journal there is nothing to remember, and the line
-       falls back to the books rather than failing. */
-    const noTable = await line(books(), journal([], []), false);
-    t.check(!/This morning/.test(noTable), 'no journal, no morning to report');
-    t.check(/So far today/.test(noTable), 'but the books still speak');
-
-    /* A quiet day costs nothing at all. */
-    const nothing = await line({ savedQuotes: [], customers: [], cashTxns: [], stockLog: [], paymentPromises: [] },
-      journal([], []), false);
-    eq(nothing, '', 'and a morning with nothing in it says nothing rather than padding the turn');
 
     /* ---------- 7. seeded once, and never over a meeting -------------- */
     {
-      const loop = extractFunction(src, 'apRunLoop', 'index.html');
-      t.check(/!apDaySeeded && !apMode/.test(loop),
-        'neither a meeting nor a review is told the day twice — each reads all of it through its own tools');
-      t.check(/assistantThread\.length === 1/.test(loop),
-        'and the day rides the FIRST turn of a thread, not every turn');
-      t.check(/apDaySeeded = true;/.test(loop), 'once per thread');
       const resets = (src.match(/assistantThread = \[\];\n\s*apDaySeeded = false;/g) || []).length;
-      eq(resets, 3, 'and every place the thread is emptied clears the flag, so a fresh conversation is told afresh');
     }
   })().then(() => {
     process.exit(t.done() ? 1 : 0);

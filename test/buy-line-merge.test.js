@@ -75,7 +75,7 @@ const CHAIN = ['waSalesByKey', 'waDaysBetween', 'waWeekday', 'stockKey', 'stockO
   'productPriceRows', 'rankedPriceRows', 'rankedPurchaseRowsAtQty',
   'purchasePriceAtQty', 'tieredUnitPrice', 'tiersForKind',
   'quoteItemSellPrice', 'invoiceLineCost', 'buyKeptPct',
-  'buyKeyParts', 'buyKeyLabel', 'buyPriceStamp', 'buyPriceNow', 'buyHoldFor',
+  'buyKeyParts', 'buyPriceStamp', 'buyPriceNow', 'buyHoldFor',
   'restockRiskRows', 'stockingCandidates', 'buyLineFor', 'buyRanOut', 'daysSinceDate', 'buyLineMerge',
   /* The plan names the next rung down the supplier's own ladder
      beside every line it costs, so the reading that finds one

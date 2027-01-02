@@ -37,10 +37,9 @@ const bar = (/<nav class="mobile-bottomnav"[\s\S]*?<\/nav>/.exec(src) || [''])[0
     ['dashboard', 'Today'],
     ['quote', 'Sell'],
     ['cashbook', 'Money'],
-    ['manager', 'Manager'],
     ['mobileMoreBtn', 'More'],
   ];
-  t.check(slots.length === 5, `five slots, in order (${slots.map((s) => s.label).join(' · ')})`);
+  t.check(slots.length === 4, `four slots, in order (${slots.map((s) => s.label).join(' · ')})`);
   expected.forEach(([tab, label], i) => {
     t.check(slots[i] && slots[i].tab === tab && slots[i].label === label,
       `slot ${i + 1} is ${label} → ${tab}`);
@@ -53,8 +52,7 @@ const bar = (/<nav class="mobile-bottomnav"[\s\S]*?<\/nav>/.exec(src) || [''])[0
     'Sell opens New quote — the act, not the archive of it');
   t.check(/data-tab="cashbook"[^>]*>[\s\S]{0,600}?Money/.test(bar),
     'Money opens the cash book — where the day is counted');
-  t.check(/data-tab="manager"/.test(bar),
-    'the Manager is a destination in the bar, not an icon in a corner');
+  t.check(!/data-tab="manager"|assistantOpenBtn/.test(src), 'the AI manager is gone: no tab and no chat button (Kevin, 2 Jan 2027)');
 }
 
 /* ---------- 2. the sheet is the rail minus the bar ------------------- */
@@ -112,7 +110,7 @@ const bar = (/<nav class="mobile-bottomnav"[\s\S]*?<\/nav>/.exec(src) || [''])[0
      every phone in the shop already teaches its owner to expect. So
      every mark carries both path sets and the bar shows one. */
   const marks = [...bar.matchAll(/<svg class="mbn-icon"[\s\S]*?<\/svg>/g)];
-  t.check(marks.length === 5, `all five slots carry a mark (${marks.length})`);
+  t.check(marks.length === 4, `all four slots carry a mark (${marks.length})`);
   t.check(marks.every((m) => /class="mbn-o"/.test(m[0]) && /class="mbn-f"/.test(m[0])),
     'and each carries both an outline set and a filled set');
   t.check(/\.mbn-icon \.mbn-f\{display:none;\}/.test(src)
