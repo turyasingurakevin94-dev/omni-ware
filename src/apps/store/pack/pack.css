@@ -34,13 +34,13 @@
 .pk-row-t > b { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-row-t.soft > b { color: var(--ink-soft); }
 .pk-row-s { font-size: 11px; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-row-s.wrap { white-space: normal; }
 .pk-notpaid { font-family: Figtree, sans-serif; font-weight: 700; color: var(--warn-ink); }
 .pk-row-m { display: flex; align-items: center; gap: 6px; }
 .pk-row-ms { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 .pk-row-ms b { font-size: 11px; font-weight: 600; color: var(--good); }
 .pk-row-w { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
 .pk-wait { padding: 6px 12px; }
-.pk-wait-n { font-size: 12px !important; font-weight: 600 !important; }
 .pk-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--tile); color: var(--ink-soft); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .pk-pill.bad { height: 24px; background: var(--bad-soft); color: var(--bad); }
 .pk-act { flex: none; height: 44px; display: flex; align-items: center; }

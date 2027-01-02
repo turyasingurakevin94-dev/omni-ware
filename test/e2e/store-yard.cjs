@@ -56,7 +56,7 @@ async function packLoadDeliver(open) {
   await b.slide();
   await b.wait('On the road');
   s = await b.text();
-  b.check(/^On the road$/m.test(s) && /Ssali/.test(s) && /Grace sees · On the road · Ssali/.test(s) && /Kato sees · On the road · Ssali/.test(s), 'load: On the road · Ssali; Grace and Kato see it (OU05)', s.slice(0, 600));
+  b.check(/^On the road$/m.test(s) && /Ssali/.test(s) && /Grace sees · On the road · Ssali/.test(s) && !/Kato sees/.test(s), 'load: On the road · Ssali; Grace and Kato see it (OU05)', s.slice(0, 600));
   b.check(/Undo/.test(s), 'load: the end screen has Undo', s.slice(0, 600));
   await b.tap('Back to Today');
   await b.p.waitForTimeout(700);

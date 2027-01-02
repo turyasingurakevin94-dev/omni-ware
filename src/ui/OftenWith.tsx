@@ -1,16 +1,15 @@
 /*
  * P13 · "Often with" (LANGUAGE.md §3 P13): what this customer usually
  * takes with the item just added. A header naming the item and whose
- * orders, then one card per suggestion: the aisle square, the name, a bar
- * in the aisle's ink with how many of their orders had it, the price, a
- * navy round +.
+ * orders, then one card per suggestion: the aisle square, the name, in how
+ * many of their orders it was (a number, never a bar: Kevin, 31 Dec 2026),
+ * the price, a navy round +.
  *
  *   <OftenWithHead item="Iron sheet G28" whose="in Kato's orders" />
  *   <OftenWith aisle="Roofing" name="Ridge cap G28" had={7} of={14} price={18000} unit="pc" onAdd={…} />
  */
 import type { JSX } from 'preact';
-import { Meter } from './Bar.tsx';
-import { AISLE, Duo, Icon, aisleKey, phLink } from './icons.tsx';
+import { Duo, Icon, phLink } from './icons.tsx';
 import { ItemSquare } from './ItemSquare.tsx';
 import { fig, PRICE_COMING } from './Money.tsx';
 import type { Fig } from './util.tsx';
@@ -45,7 +44,7 @@ export function OftenWith(p: OftenWithProps): JSX.Element {
       <ItemSquare aisle={p.aisle} size={44} />
       <span class="ow-often-t">
         <span class="ow-often-n">{p.name}</span>
-        <span class="ow-often-bar"><Meter pct={(100 * p.had) / Math.max(1, p.of)} fill={AISLE[aisleKey(p.aisle)].ink} /><b class="mono">{`${p.had}/${p.of}`}</b></span>
+        <span class="ow-often-in"><b class="mono">{p.had}</b> of <b class="mono">{p.of}</b> orders</span>
       </span>
       {p.price == null
         ? <span class="ow-often-p"><small>{PRICE_COMING}</small></span>

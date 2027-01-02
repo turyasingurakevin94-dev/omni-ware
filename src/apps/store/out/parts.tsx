@@ -5,8 +5,9 @@
  * Everything here is composed from src/ui; the words come in as props.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { callName } from '../../../core/names.ts';
-import { whoIs, yardFace } from '../../../core/store/faces.ts';
+import { callName, firstWord } from '../../../core/names.ts';
+import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
+import { isAgent } from '../../../core/store/gate.ts';
 import type { YardBooks, YardOrder, YardPerson } from '../../../core/store/types.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
@@ -86,10 +87,17 @@ export function AfterSlide(p: { faces: Face[]; who: string; what: string; ground
       <span aria-hidden="true" class="ou-after-f">
         {p.faces.map((f, i) => <Avatar key={i} {...f} size={24} font={11} class="ou-face" style={{ letterSpacing: '-.02em', marginLeft: i ? '-6px' : undefined, borderColor: p.ground }} />)}
       </span>
-      <span class="ou-after-t">{p.who} see:<br />{p.what}</span>
+      <span class="ou-after-t">{p.who} {/ and /.test(p.who) ? 'see' : 'sees'}:<br />{p.what}</span>
     </div>
   );
 }
+
+/**
+ * Who is told when a run leaves: the seller, and an agent whose order it is. A customer has no app and gets no push, so
+ * "Kato sees" was not true (LINEUP St-53).
+ */
+export const toldOf = (b: YardBooks, from: YardPerson | null | undefined, orders: YardOrder[]): { face: Face; who: string }[] =>
+  [...(from ? [{ face: yardFace(b, from), who: firstWord(from.name) }] : []), ...orders.filter(isAgent).map((o) => ({ face: orderFace(o, b), who: firstWord(o.client.name) }))];
 
 export type HintIcon = IconName | 'store-gate';
 

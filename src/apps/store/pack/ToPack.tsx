@@ -7,9 +7,9 @@
  */
 import type { JSX } from 'preact';
 import { firstWord, orderNo } from '../../../core/names.ts';
-import type { YardOrder } from '../../../core/store/types.ts';
+import { customerFace } from '../../../core/store/faces.ts';
+import type { YardBooks, YardOrder } from '../../../core/store/types.ts';
 import { clock } from '../../../core/time.ts';
-import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { StatusPill } from '../../../ui/Pill.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
@@ -29,8 +29,8 @@ function Sub(p: { r: Row }): JSX.Element {
   if (r.kind === 'packed' || r.kind === 'cancelled') {
     return <span class="mono pk-row-s">{`${no}${o.bay != null ? ` · bay ${o.bay}` : ''}${r.notPaid && r.kind === 'packed' ? ' · ' : ''}`}{r.notPaid && r.kind === 'packed' && <b class="pk-notpaid">Not paid yet</b>}</span>;
   }
-  if (r.pickup && r.kind === 'pack') return <span class="mono pk-row-s">{`${no} · `}<Icon name="store" size={12} stroke={2.2} />collect</span>;
-  return <span class="mono pk-row-s">{`${no} · ${o.deliverWhen || r.to}`}</span>;
+  if (r.pickup && r.kind === 'pack') return <span class="mono pk-row-s">{`${no} · `}<Icon name="store" size={12} stroke={2.2} />{' collect'}</span>;
+  return <span class="mono pk-row-s wrap">{`${no} · ${o.deliverWhen || r.to}`}</span>;
 }
 
 export function PackRow(p: { r: Row; first?: boolean }): JSX.Element {
@@ -84,12 +84,13 @@ function Rows(p: { rows: Row[]; lit?: boolean; foot?: JSX.Element | null }): JSX
 
 function Waiting(p: { s: Sheet }): JSX.Element {
   const s = p.s, b = s.buyer;
-  const names = s.waiting.map((o) => `${orderNo(o.id)} ${firstWord(o.client.name)}`).join(' · ');
+  const first = s.waiting[0], rest = s.waiting.slice(1).map((o) => orderNo(o.id)), nos = [orderNo(first.id), ...rest].join(' · ');
   return (
     <Tap on={() => open(s.waiting[0])} class="pk-card pk-row pk-wait">
-      {b ? <Avatar {...b.face} size={32} /> : <span class="pk-face" />}
-      <span class="pk-row-t"><b class="mono pk-wait-n">{names}</b>
-        {b && <span class="pk-row-w"><Icon name="cart" size={12} stroke={2.2} />{`${b.name} is buying${b.due != null ? ` · back ~${clock(b.due)}` : ''}`}</span>}
+      <FaceBadge face={b ? b.face : customerFace(first, books.value as YardBooks)} badge={null} />
+      <span class="pk-row-t"><b>{rest.length ? `${s.waiting.length} orders` : first.client.name}</b>
+        <span class="mono pk-row-s">{nos}</span>
+        <span class="pk-row-w"><Icon name="cart" size={12} stroke={2.2} />{b ? `${b.name} is buying${b.due != null ? ` · back ~${clock(b.due)}` : ''}` : 'Goods not here yet'}</span>
       </span>
       <span class="pk-chev"><Icon name="chevron-right" size={14} stroke={2.4} /></span>
     </Tap>

@@ -14,11 +14,8 @@
 .rd-dr-t > span:first-child { display: flex; align-items: baseline; gap: 8px; }
 .rd-dr-t b { font-size: 15px; font-weight: 700; }
 .rd-dr-t > span:first-child .mono { font-size: 11px; color: var(--ink-faint); }
-.rd-dr-b { display: flex; align-items: center; gap: 6px; }
-.rd-dr-b > span:first-child { display: flex; gap: 3px; }
-.rd-dr-b > span:first-child > span { width: 26px; height: 6px; border-radius: 999px; background: var(--line); }
-.rd-dr-b > span:first-child > span.wait { background: var(--warn); }
-.rd-dr-b .mono, .rd-dr-l { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+.rd-dr-l { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+.rd-home { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; font-size: 13px; font-weight: 700; color: var(--good, #0F6B43); }
 .rd-call { width: 44px; height: 44px; flex: none; border-radius: 999px; background: #E4E6FA; color: #3A3F9B; display: flex; align-items: center; justify-content: center; }
 .rd-stop { display: flex; align-items: center; gap: 10px; min-height: 60px; }
 .rd-stop + .rd-stop { border-top: 1px solid var(--tile); }

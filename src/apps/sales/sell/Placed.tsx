@@ -32,7 +32,7 @@ import { shown } from '../../../core/units.ts';
 
 const BACK_MS = 8000;
 
-interface Step { icon: IconName; title: string; sub: string; now?: boolean; skipped?: boolean; pay?: boolean }
+interface Step { icon: IconName; title: string; sub: string; now?: boolean; pay?: boolean }
 
 /** What the Buyer buys, as said: "the hinge" (its price still coming), "8 Iron sheet G26" (a count of it, SL40). */
 const bought = (l: Order['lines'][number]) => (l.price == null ? `the ${l.name.split(' · ')[0].split(' ').slice(-1)[0].toLowerCase()}` : `${l.qty} ${l.name.split(' · ')[0]}`);
@@ -59,7 +59,6 @@ function steps(b: Books, o: Order, who: string | null): Step[] {
     : { icon: 'cash', title: 'On credit', sub: `${who ? `${who} pays` : 'They pay'} later · the goods can go` };
   if (o.stage === 'packing') {
     return [
-      { icon: 'checking', title: 'Checking', sub: 'skipped · all on our shelf', skipped: true },
       { icon: 'orders', title: 'Packing', sub: `now · ${st.first} packs it`, now: true },
       ...(o.paid >= orderTotal(o) ? [] : onCredit(b, o) ? [later] : depositCovers(b, o) ? [{ icon: 'cash' as IconName, title: 'Deposit covers it', sub: 'nothing to take' }]
         : [{ icon: 'cash' as IconName, title: 'Not paid yet', sub: `${who ? `${who} leaves` : 'They leave'} when paid · Take payment`, pay: true }]),
@@ -177,8 +176,8 @@ function PlacedOrder(p: ScreenProps): JSX.Element | null {
                   <span class="sl-step2-t"><span>{s.title}</span><span>{s.sub}</span></span>
                   <span aria-hidden="true" class="sl-step2-go"><Icon name="chevron-right" size={18} stroke={2.2} /></span>
                 </button>
-              : <div class={'sl-step2' + (s.now ? ' now' : '') + (s.skipped ? ' skip' : '')}>
-                  <span aria-hidden="true" class="sl-step2-sq"><Icon name={s.icon} size={s.skipped ? 18 : 20} stroke={s.now ? 2 : s.skipped ? 1.8 : 1.9} /></span>
+              : <div class={'sl-step2' + (s.now ? ' now' : '')}>
+                  <span aria-hidden="true" class="sl-step2-sq"><Icon name={s.icon} size={20} stroke={s.now ? 2 : 1.9} /></span>
                   <span class="sl-step2-t"><span>{s.title}</span><span>{s.sub}</span></span>
                 </div>}
           </>
