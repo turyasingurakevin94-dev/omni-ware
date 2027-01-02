@@ -72,9 +72,9 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 | | Invoices | Each sale beside the supplier bills it raised, what it left, bills missing |
 | **Money** | Statements | Profit and loss, balance sheet, cash flow, break-even, ratios and the bank set: one page with a switch |
 | | To pay | Creditors, wages, rent and loans in one list by day; rent agreements |
-| | Assets | What the shop owns |
+| | Assets and loans | What the shop owns; the loan, its payments left, paying early |
 | **Stock** | Items | Products and the stock register as one list; an item opens with its prices, what it keeps, movements, photos and what goes with it |
-| | Purchases | Spend by item and supplier, price changes, commission |
+| | Purchases | Spend by item and supplier, price changes, commission; **each supplier's page** |
 | **People** | Customers | The list with health, **who owes and how old (today's Debtors)**, who has gone quiet; **each client's account page** (statement, orders and payments, what they buy, rhythm, notes) |
 | | Messages | Who to write to, chats, templates |
 | | Sales agents | What they bring and hold, their feed, pins and sponsored items |
@@ -130,5 +130,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | sixth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
+| Drawings of every other page | drawn 2 Jan 2027 at Kevin's ask, same canvas: 20 boards in all. Waiting for his yes. Not drawn yet: one staff member, one agent, the windows behind buttons, 1280 wide, and the empty, loading, no signal and error states |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
