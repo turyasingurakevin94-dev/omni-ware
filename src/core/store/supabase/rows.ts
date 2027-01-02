@@ -139,6 +139,9 @@ function itemsOf(d: Snap, counts: StockCount[]): ShelfItem[] {
   const counted: Record<string, number> = {};
   Object.entries((d.counted || {}) as Row).forEach(([k, v]) => { const t = msOf(v); if (t) counted[k] = t; });
   counts.filter((c) => c.status === 'accepted').forEach((c) => c.lines.forEach((l) => { const t = c.decidedAt || c.createdAt; if (l && l.key && t > (counted[l.key] || 0)) counted[l.key] = t; }));
+  // What came onto an empty shelf was counted as it came in: the 21 days start there. A paint roller checked in a minute
+  // ago asked the yard to "Count · aisle P" (LINEUP St-58). A top-up starts nothing: what stood there was not counted.
+  ((d.log || []) as Row[]).forEach((l) => { const t = msOf(l.at) || 0, k = str(l.key); if (num(l.delta) > 0 && l.qty_after != null && num(l.qty_after) === num(l.delta) && t > (counted[k] || 0)) counted[k] = t; });
   const units = (d.units || []) as Row[], stock = (d.stock || {}) as Row, out: ShelfItem[] = [];
   ((d.products || []) as Row[]).forEach((p) => {
     const vars: Row[] = Array.isArray(p.variants) && p.variants.length ? p.variants : [null];

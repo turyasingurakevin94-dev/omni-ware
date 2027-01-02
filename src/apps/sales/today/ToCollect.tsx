@@ -38,6 +38,8 @@ export function ToCollect(): JSX.Element {
       <TitleHead title="To collect" sub={all.length || !gate.length ? `${counted(all.length, 'customer')} ${all.length === 1 ? 'owes' : 'owe'} the shop` : `${counted(gate.length, 'order')} at the gate`} onClose={() => nav.back()}>
         {(all.length > 0 || !gate.length) && <div class="td-col-pic">
           <span class="td-col-fig"><span>UGX</span><span class="mono">{money(sum)}</span></span>
+          {/* One age only: the figure says it all, a bar of one colour says nothing. */}
+          {[pastNotChecked, underSum, checked].filter((x) => x > 0).length > 1 && <>
           <span role="img" aria-label={`${money(pastNotChecked)} past 21 days, ${money(underSum)} under 21 days, ${money(checked)} being checked`} class="td-col-bar">
             {pastNotChecked > 0 && <span class="take" style={{ flex: pastNotChecked }} />}{underSum > 0 && <span class="under" style={{ flex: underSum }} />}{checked > 0 && <span class="chk" style={{ flex: checked }} />}
           </span>
@@ -46,6 +48,7 @@ export function ToCollect(): JSX.Element {
             {underSum > 0 && <span class="under"><span aria-hidden="true" />Under 21 days</span>}
             {checked > 0 && <span class="chk"><span aria-hidden="true" />Being checked</span>}
           </span>
+          </>}
         </div>}
       </TitleHead>
     }>
