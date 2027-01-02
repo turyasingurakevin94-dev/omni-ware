@@ -1,4 +1,4 @@
-"""Parts that sums.py uses, and a first try at the other pages. Those pages follow another session's layouts: set aside, not for building."""
+"""The other pages: Orders, Money, Stock, People, Settings."""
 import desk
 from pages import *
 from pages import th as _th

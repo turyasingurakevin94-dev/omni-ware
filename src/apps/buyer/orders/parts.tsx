@@ -3,7 +3,7 @@
  * (docs/canvas/buyer/Orders.dc.html):
  *
  *   <FromChip who={grace} no={553} />         "From Grace · #0553": where the work came from in Sales
- *   <Strip states={['found', 'asked']} />     one segment per line, in the line's colour
+ *   <Tally states={['found', 'asked']} />     "1 Asked · 1 Found": how the lines stand, in words
  *   <Sees who="Grace">Switched</Sees>         what Sales gets back: "{Seller} sees: {word}", the one label
  *   <SeesCard who={grace} word="Buying" />    the same on a card with the seller's face (the order's word, Replies' foot)
  *   <StateWord state="found" at="09:31" />    a line's state word as a soft pill
@@ -17,7 +17,7 @@ import type { Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { cx } from '../../../ui/util.tsx';
-import { PILL, STRIP, STRIP_NAVY, wordInk } from './rules.ts';
+import { INK, INK_NAVY, PILL, tally, wordInk } from './rules.ts';
 import './orders.css';
 
 /** "From Grace · #0553": the seller's face, first name and the order number. */
@@ -32,13 +32,14 @@ export function FromChip(p: { who: Member | null; no: number; navy?: boolean }):
   );
 }
 
-/** One segment per line, its state's colour; a screen reader hears the words. */
-export function Strip(p: { states: LineState[]; navy?: boolean; gap?: number }): JSX.Element {
-  const label = p.states.map((s) => WORD[s]).join(', ');
+/** How an order's lines stand, in words, what needs someone first: "2 Not found · 4 Found". Never a piece per line (Kevin, 31 Dec 2026). */
+export function Tally(p: { states: LineState[]; navy?: boolean }): JSX.Element {
   return (
-    <div class="ow-b-orders-strip" role="img" aria-label={label} style={{ gap: `${p.gap ?? 3}px` }}>
-      {p.states.map((s, i) => <span key={i} class={s === 'toask' ? 'dash' : undefined} style={s === 'toask' ? undefined : { background: (p.navy ? STRIP_NAVY : STRIP)[s] }} />)}
-    </div>
+    <span class="ow-b-orders-tally">
+      {tally(p.states).map(([s, n], i) => (
+        <span key={s}>{i > 0 && <i aria-hidden="true">·</i>}<span style={{ color: (p.navy ? INK_NAVY : INK)[s] }}><span class="mono">{n}</span> {WORD[s]}</span></span>
+      ))}
+    </span>
   );
 }
 

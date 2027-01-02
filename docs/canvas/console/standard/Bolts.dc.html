@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Console · Fastener guide</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#F7F5F2;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}a:hover{color:inherit}button,input{font-family:inherit;color:inherit}button{cursor:pointer}h1,h2,p{margin:0}
+:focus-visible{outline:2px solid #1A5A8A;outline-offset:2px}.nv :focus-visible{outline-color:#fff}
+.m{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.find::placeholder{color:#B3BCD2;opacity:1}
+.ra{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:56px;border-radius:9px;font-size:12px;font-weight:600;color:#B3BCD2;transition:background .12s}.ra:hover{background:rgba(255,255,255,.08);color:#fff}.ra[aria-current]{background:#fff;color:#16203C}
+.tb{font-size:14px;font-weight:600;color:#B3BCD2;transition:color .12s}.tb:hover{color:#fff}
+.nb{height:36px;box-sizing:border-box;padding:0 12px;border:0;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s}.nb:hover,.nb.hov{background:rgba(255,255,255,.16)}.nb[aria-pressed="true"]:hover{background:#fff}
+.st{border:0;background:none;padding:8px 12px;margin:-8px -12px;border-radius:9px;text-align:left;color:#fff;transition:background .12s}button.st:hover,.st.hov{background:rgba(255,255,255,.08)}.st[aria-pressed="true"]{background:rgba(255,255,255,.14)}
+.c{background:#fff;border-radius:12px;box-sizing:border-box;border:1px solid #E6E3DD;min-width:0;overflow:hidden}
+.b{height:36px;box-sizing:border-box;padding:0 12px;border:0;box-shadow:inset 0 0 0 1px #E6E3DD;border-radius:9px;background:#fff;color:#1C2233;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s}.b:hover,.b.hov{background:#F7F5F2}
+.go{background:#C93A30;color:#fff;box-shadow:none;font-weight:700;padding:0 16px}.go:hover,.go.hov{background:#A82D24}.b:disabled,.nb:disabled{background:#F1EEE8;color:#66707C;box-shadow:none;cursor:default}.nv .nb:disabled{background:rgba(255,255,255,.06);color:#8D99B5}
+.f{height:32px;padding:0 12px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #E6E3DD;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s}.f:hover,.f.hov{background:#F1EEE8}.f[aria-pressed="true"]{background:#16203C;box-shadow:none;color:#fff}
+.t.rest{position:relative}.t.rest thead.v{position:static;width:auto;height:auto;clip-path:none}.t.rest th[scope="col"]{height:0;line-height:0;font-size:0;padding-top:0;padding-bottom:0}.t.rest tbody tr:first-child>*{border-top:0}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#5F6980}.fl input,.fl textarea{height:36px;box-sizing:border-box;width:100%;padding:0 12px;border:0;box-shadow:inset 0 0 0 1px #E6E3DD;border-radius:9px;background:#fff;font:500 13px Figtree,sans-serif;color:#1C2233}.fl textarea{height:80px;padding:8px 12px;line-height:20px;resize:none}
+.win{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(22,32,60,.05),0 10px 28px rgba(22,32,60,.25);overflow:hidden;width:100%;box-sizing:border-box}
+.uw{font-family:Figtree,sans-serif;letter-spacing:0}
+.end{padding-bottom:8px}.tint td,.tint th{background:#FDF8F2}
+.h{display:flex;align-items:center;gap:12px;height:48px;padding:0 16px}.h h2{font-size:14px;font-weight:700}
+.r{font-size:13px;line-height:18px;width:100%;box-sizing:border-box;border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;transition:background .12s}button.r:hover,a.r:hover,.r.hov{background:#FCFBF9}
+.ln>*+*{box-shadow:inset 0 1px 0 #EFECE6}
+.k{display:flex;flex-direction:column;gap:8px;width:100%;box-sizing:border-box;border:0;background:#fff;border-radius:12px;box-shadow:inset 0 0 0 1px #E6E3DD;padding:12px;text-align:left;transition:box-shadow .12s}.k:hover,.k.hov{box-shadow:inset 0 0 0 1px #9AA1AE}.k.on{box-shadow:inset 0 0 0 2px #16203C}
+.t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}.t th[scope="col"]{height:36px;padding:0 8px;font-size:12px;font-weight:600;color:#5F6980;text-align:left;white-space:nowrap}
+.t td,.t th[scope="row"]{height:48px;padding:0 8px;font-size:13px;font-weight:500;text-align:left;border-top:1px solid #EFECE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .12s}.t.s td,.t.s th[scope="row"]{height:40px}
+.t th:first-child{padding-left:16px!important}.t td:last-child,.t th:last-child{padding-right:16px!important}.t tbody tr:hover td,.t tbody tr:hover th,.t .hov td,.t .hov th{background:#FCFBF9}.t .sel td,.t .sel th{background:#EEF1F7}
+.cut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.w th:first-child{padding-left:24px!important}.t.w td:last-child,.t.w th:last-child{padding-right:24px!important}
+.lane{font-size:12px;line-height:18px;min-width:0;display:flex;flex-direction:column;gap:8px;background:#F1EEE8;border-radius:12px;padding:8px}
+.sk{display:block;border-radius:9px;background:#E6E3DD}.k.am{box-shadow:inset 0 0 0 1px #F5B26B}.t.x td,.t.x th[scope="row"]{height:56px}tr.tot>*{box-shadow:inset 0 2px 0 #1C2233}.nv .sk{background:rgba(255,255,255,.1)}
+.hd{display:flex;align-items:last baseline;gap:32px}
+.v{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.ow-fs *{box-sizing:border-box}
+.ow-fs button{font-family:inherit;cursor:pointer}
+.ow-fs button:focus-visible,.ow-fs input:focus-visible,.ow-fs a:focus-visible{outline:2px solid #1A5A8A;outline-offset:2px}
+.ow-fs-mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ow-fs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ow-fs-pill:hover,.ow-fs-kc:hover{border-color:#5F6980 !important}
+.ow-fs-vb:hover{border-color:#8D99B5 !important}
+.ow-fs-lad:hover .ow-fs-lad-h{stroke:#1C2233}
+.ow-fs-plg:hover .ow-fs-plg-o{stroke:#1C2233}
+.ow-fs-ox:hover{background:#A82D24 !important}
+.ow-fs-tab:hover{color:#16203C !important}
+.ow-fs-rng{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+.ow-fs-rng::-webkit-slider-runnable-track{height:22px;background:transparent;border:0}
+.ow-fs-rng::-moz-range-track{height:22px;background:transparent;border:0}
+.ow-fs-rng::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;margin-top:2px;border-radius:50%;background:#16203C;border:3px solid #FFFFFF;box-shadow:0 0 0 1px #16203C,0 1px 3px rgba(27,36,56,.25)}
+.ow-fs-rng::-moz-range-thumb{box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:#16203C;border:3px solid #FFFFFF;box-shadow:0 0 0 1px #16203C,0 1px 3px rgba(27,36,56,.25)}
+.ow-fs-rng:focus-visible{outline:none}
+.ow-fs-rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 1px #16203C,0 0 0 5px #DCEAF8}
+.ow-fs-rng:focus-visible::-moz-range-thumb{box-shadow:0 0 0 1px #16203C,0 0 0 5px #DCEAF8}
+.ow-fs-stb:hover{background:#EFECE6 !important}
+.ow-fs-sgb:hover{background:#F7F5F2}
+.ow-fs-sgb:first-child{border-left:0 !important}
+.ow-fs-sgb[aria-pressed="true"]:hover{background:#16203C}
+.ow-fs-stp:focus-within{border-color:#16203C !important}
+.ow-fs-stp input:focus-visible{outline:none}
+.ow-fs-thr{background:repeating-linear-gradient(90deg,#5F6980 0 1.5px,#E0DCD4 1.5px 4px)}
+.ow-fs input::placeholder{color:#767F91}
+.ow-fs-hs{scrollbar-width:none}
+</style>
+</helmet>
+<div style="min-height: 1313px; display: flex; flex-direction: column; font-family: Figtree, system-ui, sans-serif; color: #1C2233; background: radial-gradient(1100px 340px at 100% 0, #243A6B 0%, #16203C 100%) no-repeat #16203C; position: relative">
+<div class="nv" style="height: 56px; box-sizing: border-box; padding: 0 24px 0 20px; display: flex; align-items: center; gap: 12px">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 9px; background: #C93A30; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">MH</span><span style="margin-left: 8px; font-size: 14px; font-weight: 700; color: #fff; white-space: nowrap">Mukasa Hardware</span>
+<label style="margin-left: 24px; flex: 0 1 400px; height: 36px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 9px; background: rgba(255,255,255,.08)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3BCD2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="find" aria-label="Search" placeholder="Order, customer, item, supplier" style="flex: 1; min-width: 0; border: 0; background: none; font-size: 13px; font-weight: 500; color: #fff"></label>
+<span style="margin-left: auto; margin-right: 8px"><span style="font-size: 13px; font-weight: 600; color: #6FDCB0; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #6FDCB0"></span>Live</span></span><button type="button" class="nb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sat 17 October</button><button type="button" class="nb" aria-label="Print" style="width: 36px; padding: 0; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 9V3h10v6M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></button><button type="button" class="nb" style="background: none; padding: 0 0 0 8px"><span aria-hidden="true" style="width: 32px; height: 32px; flex: none; border-radius: 999px; background: #E8EBF0; color: #3D4A5C; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span>Joseph<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div style="flex: 1; display: flex; min-width: 0">
+<aside class="nv" style="flex: none; width: 76px; box-sizing: border-box; padding: 4px 8px 16px"><nav aria-label="Places" style="display: flex; flex-direction: column; gap: 4px"><a class="ra" href="Main.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3v3M5 7l2 2M19 7l-2 2M3 15h2M19 15h2"/><path d="M7 15a5 5 0 0 1 10 0z"/><path d="M4 19h16"/></svg>Today</a><a class="ra" href="Orders.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</a><a class="ra" href="Statements.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Money</a><a class="ra" href="Items.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stock</a><a class="ra" href="Customers.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>People</a><a class="ra" href="Settings.dc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a></nav></aside>
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div class="nv" style="padding: 8px 24px 16px; display: flex; flex-direction: column; gap: 12px; color: #fff"><div style="display: flex; align-items: baseline; gap: 24px; height: 36px; line-height: 36px"><a class="tb" href="Items.dc.html">Items</a><a class="tb" href="Purchases.dc.html">Purchases</a><h1 style="font-size: 20px; font-weight: 700; letter-spacing: -.01em; color: #fff">Fastener guide</h1><span style="margin-left: auto; display: flex; align-items: center; gap: 8px; line-height: normal; align-self: center"><label style="width: 260px; height: 36px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 9px; background: rgba(255,255,255,.08)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B3BCD2" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="find m" aria-label="Look up a size" value="{{ q }}" onInput="{{ onQ }}" placeholder="17 · M10 · 3/8″ · 1 1/2 in" style="flex: 1; min-width: 0; border: 0; background: none; font-size: 13px; color: #fff"></label><button type="button" class="b go">Find {{ kitTitle }} in stock</button></span></div><div style="display: flex; gap: 8px"><button type="button" class="nb" aria-pressed="true" style="background: #fff; color: #16203C">Bolts and nuts</button><button type="button" class="nb" aria-pressed="false">Screws and plugs</button><button type="button" class="nb" aria-pressed="false">Anchors</button></div></div>
+<div style="flex: 1; box-sizing: border-box; padding: 16px 24px 24px; background: #F7F5F2; border-radius: 12px 0 0 0"><div class="ow-fs" style="display: flex; flex-direction: column; gap: 16px; font-size: 13px; line-height: 1.5"><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+
+<div style="flex: 1 1 320px; max-width: 360px; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="Convert a size" style="background: #FFFFFF; border: 1px solid #E6E3DD; border-radius: 8px; overflow: hidden">
+<div role="group" aria-label="Start from" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid #E6E3DD">
+<sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ tb.pressed }}" onClick="{{ tb.pick }}" style="height: 62px; border: 0; border-bottom: 2px solid {{ tb.line }}; background: {{ tb.bg }}; color: {{ tb.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0 4px">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ tb.ico }}"></path></svg>{{ tb.label }}</span>
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ tb.val }}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ isSp }}" hint-placeholder-val="{{ true }}">
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 8px">
+<div style="display: flex; align-items: center; gap: 4px">
+<button type="button" aria-label="Smaller spanner" onClick="{{ afPrev }}" class="ow-fs-pill" style="width: 32px; height: 44px; border: 1px solid #E6E3DD; border-radius: 9px; background: #FFFFFF; color: #1C2233; display: grid; place-items: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+<div style="flex: 1; min-width: 0; text-align: center">
+<div class="ow-fs-mono" style="font-size: 30px; font-weight: 600; line-height: 1.1">{{ afTxt }}</div>
+<div style="font-size: 11px; color: #5F6980; font-weight: 600">mm spanner</div>
+</div>
+<button type="button" aria-label="Bigger spanner" onClick="{{ afNext }}" class="ow-fs-pill" style="width: 32px; height: 44px; border: 1px solid #E6E3DD; border-radius: 9px; background: #FFFFFF; color: #1C2233; display: grid; place-items: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></button>
+</div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+<button type="button" onClick="{{ spBack }}" aria-pressed="{{ spOutPressed }}" style="border: 1.5px solid {{ spOutBd }}; background: #F7F5F2; border-radius: 8px; padding: 8px 6px; text-align: center; color: #16203C">
+<div class="ow-fs-mono" style="font-size: 30px; font-weight: 600; line-height: 1.1">{{ spOut }}</div>
+<div style="font-size: 11px; color: #5F6980; font-weight: 600">{{ spOutSub }}</div>
+</button>
+</div>
+
+<svg viewBox="0 0 312 164" role="img" aria-label="{{ ev.aria }}" style="display: block; width: 100%; height: auto">
+<path d="M84 34 L160 34 Q172 34 172 46 L172 114 Q172 126 160 126 L84 126 C78 128 78 142 90 144 C140 156 196 150 214 118 C222 104 232 98 248 97 L312 95 L312 65 L248 63 C232 62 222 56 214 42 C196 10 140 4 90 16 C78 18 78 32 84 34 Z" fill="#EFECE6" stroke="#767F91" stroke-width="1.25" stroke-linejoin="round"></path>
+<path d="M50.9 80 L77.45 34 L130.55 34 L157.1 80 L130.55 126 L77.45 126 Z" fill="#FFFFFF" stroke="#1C2233" stroke-width="1.5" stroke-linejoin="round"></path>
+<path d="M85 34 H130 M85 126 H130" stroke="#16203C" stroke-width="3" stroke-linecap="round"></path>
+<circle cx="104" cy="80" r="46" fill="none" stroke="#767F91" stroke-width="0.75"></circle>
+<circle cx="104" cy="80" r="{{ ev.r }}" fill="#F7F5F2" stroke="#1C2233" stroke-width="1.5"></circle>
+<path d="{{ ev.arc }}" fill="none" stroke="#1C2233" stroke-width="0.9"></path>
+<path d="M46 80 H168 M104 22 V138" stroke="#767F91" stroke-width="0.75" stroke-dasharray="10 3 2 3"></path>
+<path d="M74 34 H22 M74 126 H22" stroke="#767F91" stroke-width="0.75"></path>
+<path d="M30 40 V120" stroke="#1C2233" stroke-width="1"></path>
+<path d="M30 34 L26.5 42 H33.5 Z M30 126 L26.5 118 H33.5 Z" fill="#1C2233"></path>
+<rect x="13" y="62" width="34" height="36" rx="4" fill="#FFFFFF"></rect>
+<text x="30" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="600" fill="#1C2233">{{ ev.afTxt }}</text>
+<text x="30" y="94" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="#5F6980">AF</text>
+<path d="{{ ev.lead }}" fill="none" stroke="#1C2233" stroke-width="1"></path>
+<circle cx="{{ ev.px }}" cy="{{ ev.py }}" r="2" fill="#1C2233"></circle>
+<text x="66" y="151" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1C2233">{{ ev.dTxt }}</text>
+</svg>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: #5F6980">
+<span style="flex: 1">Every spanner</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid #E6E3DD; border-radius: 6px; line-height: 1.2"><span class="ow-fs-mono" style="font-size: 12px; color: #1C2233">mm</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg><span class="ow-fs-mono">bolt</span></span>
+</div>
+<div role="group" aria-label="Spanner sizes" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{ rack }}" as="r" hint-placeholder-count="22">
+<button type="button" class="ow-fs-pill" aria-pressed="{{ r.pressed }}" aria-label="{{ r.aria }}" onClick="{{ r.pick }}" style="height: 50px; border: 1px solid {{ r.bd }}; border-radius: 9px; background: {{ r.bg }}; color: {{ r.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0; min-width: 0">
+<span class="ow-fs-mono" style="font-size: 16px; font-weight: 600; line-height: 1.15">{{ r.t }}</span>
+<span class="ow-fs-mono" style="font-size: 11px; color: {{ r.fg2 }}; white-space: nowrap">{{ r.sub }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ hasAlts }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid #EFECE6">
+<span style="font-size: 12px; color: #5F6980; font-weight: 600">Also turns</span>
+<sc-for list="{{ spAlts }}" as="a" hint-placeholder-count="1">
+<button type="button" class="ow-fs-pill" aria-pressed="{{ a.pressed }}" onClick="{{ a.pick }}" style="height: 32px; padding: 0 6px 0 10px; border: 1.5px solid {{ a.bd }}; border-radius: 9px; background: #FFFFFF; color: #1C2233; display: inline-flex; align-items: center; gap: 8px">
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ a.t }}</span>
+<span style="font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: {{ a.bg }}; color: {{ a.fg }}">{{ a.fit }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isBolt }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1.25fr); align-items: center; gap: 8px">
+<div style="text-align: center">
+<div class="ow-fs-mono" style="font-size: 30px; font-weight: 600; line-height: 1.1">{{ sizeTxt }}</div>
+<div style="font-size: 11px; color: #5F6980; font-weight: 600">{{ pitchTxt }}</div>
+</div>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+<div role="group" aria-label="Head standard" style="display: flex; justify-content: center; gap: 10px; background: #F7F5F2; border-radius: 8px; padding: 8px 6px">
+<sc-for list="{{ stdSocks }}" as="ss" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{ ss.pressed }}" aria-label="{{ ss.aria }}" onClick="{{ ss.pick }}" style="border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; min-width: 48px; color: #1C2233">
+<span class="ow-fs-mono" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid {{ ss.bd }}; background: {{ ss.bg }}; color: {{ ss.fg }}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">{{ ss.af }}</span>
+<span style="font-size: 11px; font-weight: 600; color: #5F6980">{{ ss.std }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<svg viewBox="0 0 312 164" role="img" aria-label="{{ ev.aria }}" style="display: block; width: 100%; height: auto">
+<path d="M84 34 L160 34 Q172 34 172 46 L172 114 Q172 126 160 126 L84 126 C78 128 78 142 90 144 C140 156 196 150 214 118 C222 104 232 98 248 97 L312 95 L312 65 L248 63 C232 62 222 56 214 42 C196 10 140 4 90 16 C78 18 78 32 84 34 Z" fill="#EFECE6" stroke="#767F91" stroke-width="1.25" stroke-linejoin="round"></path>
+<path d="M50.9 80 L77.45 34 L130.55 34 L157.1 80 L130.55 126 L77.45 126 Z" fill="#FFFFFF" stroke="#1C2233" stroke-width="1.5" stroke-linejoin="round"></path>
+<path d="M85 34 H130 M85 126 H130" stroke="#16203C" stroke-width="3" stroke-linecap="round"></path>
+<circle cx="104" cy="80" r="46" fill="none" stroke="#767F91" stroke-width="0.75"></circle>
+<circle cx="104" cy="80" r="{{ ev.r }}" fill="#F7F5F2" stroke="#1C2233" stroke-width="1.5"></circle>
+<path d="{{ ev.arc }}" fill="none" stroke="#1C2233" stroke-width="0.9"></path>
+<path d="M46 80 H168 M104 22 V138" stroke="#767F91" stroke-width="0.75" stroke-dasharray="10 3 2 3"></path>
+<path d="M74 34 H22 M74 126 H22" stroke="#767F91" stroke-width="0.75"></path>
+<path d="M30 40 V120" stroke="#1C2233" stroke-width="1"></path>
+<path d="M30 34 L26.5 42 H33.5 Z M30 126 L26.5 118 H33.5 Z" fill="#1C2233"></path>
+<rect x="13" y="62" width="34" height="36" rx="4" fill="#FFFFFF"></rect>
+<text x="30" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="600" fill="#1C2233">{{ ev.afTxt }}</text>
+<text x="30" y="94" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="#5F6980">AF</text>
+<path d="{{ ev.lead }}" fill="none" stroke="#1C2233" stroke-width="1"></path>
+<circle cx="{{ ev.px }}" cy="{{ ev.py }}" r="2" fill="#1C2233"></circle>
+<text x="66" y="151" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" fill="#1C2233">{{ ev.dTxt }}</text>
+</svg>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; color: #5F6980">Bolt size</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ sizes }}" as="z" hint-placeholder-count="15">
+<button type="button" class="ow-fs-pill" aria-pressed="{{ z.pressed }}" onClick="{{ z.pick }}" style="height: 52px; border: 1px solid {{ z.bd }}; border-radius: 9px; background: {{ z.bg }}; color: {{ z.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0">
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ z.t }}</span>
+<span class="ow-fs-mono" style="font-size: 11px; color: {{ z.fg2 }}">{{ z.af }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 11px; font-weight: 600; color: #5F6980">Thread pitch</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ pitches }}" as="pc" hint-placeholder-count="2">
+<button type="button" class="ow-fs-pill" aria-pressed="{{ pc.pressed }}" onClick="{{ pc.pick }}" style="height: 36px; padding: 0 12px; border: 1px solid {{ pc.bd }}; border-radius: 9px; background: {{ pc.bg }}; color: {{ pc.fg }}; display: inline-flex; align-items: center; gap: 6px">
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ pc.t }}</span><span style="font-size: 11px; font-weight: 600; color: {{ pc.fg2 }}">{{ pc.sub }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isInch }}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: end; gap: 8px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: #5F6980">Inches
+<input class="ow-fs-mono" type="text" inputmode="decimal" value="{{ inTxt }}" onInput="{{ onIn }}" style="height: 50px; width: 100%; border: 1px solid #E6E3DD; border-radius: 9px; padding: 0 10px; font-size: 22px; font-weight: 600; color: #1C2233; background: #FFFFFF">
+</label>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom: 13px"><path d="M4 8h15l-4-4M20 16H5l4 4"></path></svg>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; color: #5F6980">Millimetres
+<input class="ow-fs-mono" type="text" inputmode="decimal" value="{{ mmTxt }}" onInput="{{ onMm }}" style="height: 50px; width: 100%; border: 1px solid #E6E3DD; border-radius: 9px; padding: 0 10px; font-size: 22px; font-weight: 600; color: #1C2233; background: #F7F5F2">
+</label>
+</div>
+
+<svg viewBox="0 0 312 88" width="100%" height="88" role="img" aria-label="{{ ru.aria }}" style="display: block; overflow: visible">
+<rect x="8" y="22" width="296" height="44" rx="3" fill="#FFFFFF" stroke="#E0DCD4"></rect>
+<rect x="8" y="22" width="{{ ru.span }}" height="44" fill="#EFECE6"></rect>
+<path d="{{ ru.ip }}" stroke="#1C2233" stroke-width="1"></path>
+<path d="{{ ru.mp }}" stroke="#5F6980" stroke-width="1"></path>
+<sc-for list="{{ ru.inL }}" as="t" hint-placeholder-count="3"><text x="{{ t.x }}" y="14" text-anchor="{{ t.a }}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1C2233">{{ t.t }}</text></sc-for>
+<sc-for list="{{ ru.mmL }}" as="t" hint-placeholder-count="5"><text x="{{ t.x }}" y="82" text-anchor="{{ t.a }}" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5F6980">{{ t.t }}</text></sc-for>
+<path d="{{ ru.ml }}" stroke="#16203C" stroke-width="2"></path>
+<path d="{{ ru.mk }}" fill="#16203C"></path>
+</svg>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ fracs }}" as="fr" hint-placeholder-count="12">
+<button type="button" class="ow-fs-pill ow-fs-mono" aria-pressed="{{ fr.pressed }}" onClick="{{ fr.pick }}" style="height: 32px; padding: 0 9px; border: 1px solid {{ fr.bd }}; border-radius: 9px; background: {{ fr.bg }}; color: {{ fr.fg }}; font-size: 12px; font-weight: 600">{{ fr.t }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ shelfShow }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #E4F4EA; border-radius: 8px; color: #0F6B43">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18M3 15h18M6 9v12M18 9v12M6 3v6M18 3v6"></path></svg>
+<span style="font-size: 12px; font-weight: 600; flex: 1">The shelf calls it</span>
+<span class="ow-fs-mono" style="font-size: 16px; font-weight: 600">{{ shelf }}</span>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #EFECE6">
+<div style="font-size: 11px; font-weight: 600; color: #5F6980">Inch bolt (UNC)</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ imps }}" as="ip" hint-placeholder-count="7">
+<button type="button" class="ow-fs-pill" aria-pressed="{{ ip.pressed }}" onClick="{{ ip.pick }}" style="height: 44px; border: 1px solid {{ ip.bd }}; border-radius: 9px; background: {{ ip.bg }}; color: {{ ip.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0">
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ ip.t }}</span>
+<span style="font-size: 11px; color: {{ ip.fg2 }}">{{ ip.sub }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; border: 1px solid #EFECE6; border-radius: 8px">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-bottom: 1px solid #EFECE6">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zM5.6 18.4L18.4 5.6"></path></svg>
+<span style="flex: 1; color: #5F6980">{{ impF.thread }}</span>
+<span class="ow-fs-mono" style="font-weight: 600">{{ impF.dia }}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-bottom: 1px solid #EFECE6">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L3.6 17.3a1.9 1.9 0 0 0 2.7 2.7l6.7-6.7a4.5 4.5 0 0 0 6.1-4.2l-2.8 2.1-2.6-.6-.6-2.6z"></path></svg>
+<span class="ow-fs-mono" style="flex: 1; font-weight: 600">{{ impF.span }}</span>
+<span style="font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: {{ impF.fitBg }}; color: {{ impF.fitFg }}">{{ impF.fit }}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#95530C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.5"></path></svg>
+<span style="flex: 1">nearest metric <b class="ow-fs-mono">{{ impF.near }}</b></span>
+<span style="font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: #FDEEE1; color: #7A4A02">nuts won’t swap</span>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+</section>
+<section aria-label="On our shelf" style="background: #FFFFFF; border: 1px solid #E6E3DD; border-radius: 8px; overflow: hidden"><div style="display: flex; align-items: center; height: 44px; padding: 0 16px"><span style="font-weight: 600">On our shelf</span><span style="margin-left: auto; font-size: 12px; color: #5F6980">M10 × 50</span></div><div style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-top: 1px solid #EFECE6"><span>Bolt</span><span style="margin-left: 8px; font-size: 12px; color: #5F6980">DIN 933</span><span class="ow-fs-mono" style="margin-left: auto; font-weight: 600; color: #1C2233">142</span></div><div style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-top: 1px solid #EFECE6"><span>Nut</span><span style="margin-left: 8px; font-size: 12px; color: #5F6980">DIN 934</span><span class="ow-fs-mono" style="margin-left: auto; font-weight: 600; color: #1C2233">380</span></div><div style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-top: 1px solid #EFECE6"><span>Flat washer</span><span style="margin-left: 8px; font-size: 12px; color: #5F6980">ISO 7089</span><span class="ow-fs-mono" style="margin-left: auto; font-weight: 600; color: #1C2233">600</span></div><div style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-top: 1px solid #EFECE6"><span>Spring washer</span><span style="margin-left: 8px; font-size: 12px; color: #5F6980">DIN 127 B</span><span class="ow-fs-mono" style="margin-left: auto; font-weight: 600; color: #8E2A22">0</span></div></section>
+</div>
+
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-label="3D view" style="background: #FFFFFF; border: 1px solid #E6E3DD; border-radius: 8px; overflow: hidden">
+<div style="position: relative; height: 450px; background: #151A22">
+<img src="/_blob/4a813e703909376487d7f6e8b2657152" alt="" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block">
+<canvas ref="{{ glRef }}" role="img" aria-label="{{ glLabel }}" onPointerDown="{{ pDown }}" onPointerMove="{{ pMove }}" onPointerUp="{{ pUp }}" onPointerCancel="{{ pUp }}" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab"></canvas>
+<canvas ref="{{ ovRef }}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none"></canvas>
+<sc-if value="{{ life }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="ow-fs-vb" onClick="{{ openCal }}" style="position: absolute; right: 12px; top: 60px; height: 32px; padding: 0 10px; border-radius: 8px; background: #1D2430; color: #C9D1DC; border: 1px solid #2E3846; font-size: 12px; font-weight: 600">Calibrate · {{ calPct }}</button>
+</sc-if>
+<sc-if value="{{ calib }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: {{ calW }}px; height: {{ calH }}px; border: 2px dashed #FFFFFF; border-radius: {{ calR }}px; background: rgba(21,26,34,0.88); display: grid; place-items: center; color: #E8ECF1; font-size: 13px; text-align: center; padding: 12px">Hold a bank card here. Use − and + until the box matches it exactly.</div>
+<div style="display: flex; gap: 8px">
+<button type="button" aria-label="Smaller" onClick="{{ calDown }}" style="width: 44px; height: 44px; border-radius: 9px; border: 1px solid #2E3846; background: #1D2430; color: #E8ECF1; font-size: 20px; font-weight: 600">−</button>
+<button type="button" onClick="{{ calDone }}" style="height: 44px; padding: 0 18px; border-radius: 9px; border: 0; background: #C9D1DC; color: #151A22; font-size: 13px; font-weight: 600">Done</button>
+<button type="button" aria-label="Bigger" onClick="{{ calUp }}" style="width: 44px; height: 44px; border-radius: 9px; border: 1px solid #2E3846; background: #1D2430; color: #E8ECF1; font-size: 20px; font-weight: 600">+</button>
+</div>
+</div>
+</sc-if>
+<div style="position: absolute; left: 16px; top: 14px; pointer-events: none; display: flex; flex-direction: column; gap: 2px">
+<div class="ow-fs-mono" style="font-size: 18px; font-weight: 600; color: #FFFFFF; line-height: 1.25">{{ kitTitle }}</div>
+<div style="font-size: 12px; color: #A9B4C4">{{ kitMeta }}</div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 11px; color: #A9B4C4; margin-top: 4px">
+<span style="display: inline-flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"></path></svg>10 mm grid</span>
+<span style="display: inline-flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v3.7h-3.7M6 21v-3.7h3.7"></path></svg>drag to turn</span>
+</div>
+</div>
+<div style="position: absolute; right: 12px; top: 12px; display: flex; gap: 8px">
+<div role="group" aria-label="View" style="display: flex; background: #1D2430; border: 1px solid #2E3846; border-radius: 9px; padding: 3px">
+<sc-for list="{{ views }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{ v.pressed }}" onClick="{{ v.pick }}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 7px; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 12px; font-weight: 600">{{ v.t }}</button>
+</sc-for>
+</div>
+<button type="button" class="ow-fs-vb" aria-pressed="{{ lifePressed }}" onClick="{{ toggleLife }}" title="Life size: hold the real part against the screen" style="height: 40px; padding: 0 12px; border-radius: 9px; display: inline-flex; align-items: center; gap: 6px; background: {{ lifeBg }}; color: {{ lifeFg }}; border: 1px solid #2E3846; font-size: 12px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"></path></svg>1:1</button>
+<button type="button" aria-label="Reset the view" title="Reset the view" onClick="{{ resetView }}" class="ow-fs-vb" style="width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; padding: 0; background: #1D2430; color: #C9D1DC; border: 1px solid #2E3846"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"></path></svg></button>
+</div>
+<div role="group" aria-label="Show parts" style="position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 62%">
+<sc-for list="{{ parts }}" as="pt" hint-placeholder-count="4">
+<button type="button" class="ow-fs-vb" aria-pressed="{{ pt.pressed }}" onClick="{{ pt.pick }}" style="height: 32px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: #1D2430; color: {{ pt.fg }}; border: 1px solid #2E3846">
+<span style="width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid {{ pt.fg }}; background: {{ pt.box }}"></span>{{ pt.t }}</button>
+</sc-for>
+</div>
+<div style="position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12px; color: #A9B4C4">{{ finishName }}</span>
+<div role="group" aria-label="Finish" style="display: flex; gap: 6px">
+<sc-for list="{{ finishes }}" as="f" hint-placeholder-count="5">
+<button type="button" aria-label="{{ f.name }}" title="{{ f.name }}" aria-pressed="{{ f.pressed }}" onClick="{{ f.pick }}" style="width: 28px; height: 28px; border-radius: 999px; border: 2px solid {{ f.ring }}; background: {{ f.hex }}; padding: 0"></button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 14px; border-top: 1px solid #E6E3DD; background: #FCFBF9">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: none">
+<span style="font-size: 11px; font-weight: 600; color: #5F6980">Length</span>
+<div class="ow-fs-stp" style="display: flex; align-items: stretch; height: 40px; border: 1px solid {{ lenBd }}; border-radius: 9px; background: #FFFFFF; overflow: hidden">
+<button type="button" class="ow-fs-stb" aria-label="Shorter" onClick="{{ lenDown }}" style="width: 38px; border: 0; border-right: 1px solid #E6E3DD; background: #F7F5F2; color: #1C2233; display: grid; place-items: center; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button>
+<label style="display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px">
+<span class="ow-fs-sr">Length in {{ lenUnitWord }}</span>
+<input class="ow-fs-mono" type="text" inputmode="decimal" value="{{ lenTxt }}" onInput="{{ onLenTxt }}" style="width: 56px; height: 38px; border: 0; padding: 0; font-size: 17px; font-weight: 600; text-align: right; color: #1C2233; background: transparent">
+<span style="font-size: 12px; font-weight: 600; color: #5F6980">{{ lenUnit }}</span>
+<span class="ow-fs-mono" style="font-size: 12px; color: {{ lenAltFg }}; padding-left: 10px; margin-left: 4px; border-left: 1px solid #EFECE6; min-width: 64px; white-space: nowrap; line-height: 22px">{{ lenAlt }}</span>
+</label>
+<button type="button" class="ow-fs-stb" aria-label="Longer" onClick="{{ lenUp }}" style="width: 38px; border: 0; border-left: 1px solid #E6E3DD; background: #F7F5F2; color: #1C2233; display: grid; place-items: center; padding: 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"></path></svg></button>
+</div>
+</div>
+<div style="flex: 1 1 300px; min-width: 220px; position: relative; height: 40px">
+<div aria-hidden="true" style="position: absolute; left: 9px; right: 9px; top: 0; bottom: 0">
+<svg width="100%" height="40" style="display: block; overflow: visible">
+<sc-for list="{{ lenTicks }}" as="tk" hint-placeholder-count="6"><text x="{{ tk.x }}" y="10" text-anchor="{{ tk.a }}" font-family="IBM Plex Mono, monospace" font-size="11" fill="#5F6980">{{ tk.t }}</text></sc-for>
+<rect x="0" y="18" width="100%" height="4" rx="2" fill="#E0DCD4"></rect>
+<rect x="0" y="18" width="{{ lenFill }}" height="4" rx="2" fill="#16203C"></rect>
+<sc-for list="{{ lenMarks }}" as="m" hint-placeholder-count="30"><line x1="{{ m.x }}" x2="{{ m.x }}" y1="25" y2="{{ m.y2 }}" stroke="#767F91" stroke-width="1"></line></sc-for>
+</svg>
+</div>
+<input type="range" class="ow-fs-rng" min="0" max="1000" step="1" value="{{ lenPos }}" onInput="{{ onLenSlide }}" aria-label="{{ lenAria }}" style="position: absolute; left: 0; top: 9px; width: 100%; height: 22px; margin: 0">
+</div>
+</div>
+<div role="group" aria-label="Common lengths" style="display: flex; border: 1px solid #E6E3DD; border-radius: 9px; background: #FFFFFF; overflow-x: auto">
+<sc-for list="{{ lens }}" as="l" hint-placeholder-count="12">
+<button type="button" class="ow-fs-sgb" aria-pressed="{{ l.pressed }}" onClick="{{ l.pick }}" style="flex: 1 0 auto; min-width: 52px; height: 44px; padding: 0 6px; border: 0; border-left: 1px solid #EFECE6; background: {{ l.bg }}; color: {{ l.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15">
+<span class="ow-fs-mono" style="font-size: 13px; font-weight: 600">{{ l.big }}</span>
+<span class="ow-fs-mono" style="font-size: 11px; color: {{ l.fg2 }}">{{ l.small }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section aria-label="Goes with it" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px">
+<div class="ow-fs-kc" onMouseEnter="{{ fBolt }}" onMouseLeave="{{ fNone }}" style="background: #FFFFFF; border: 1px solid {{ kc.bdBolt }}; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C2233" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l2 3.5-2 3.5H7L5 6.5zM10 10v11M14 10v11M10 13.5l4-1.5M10 17l4-1.5"></path></svg>
+<span style="font-weight: 600">{{ kc.boltName }}</span>
+<span style="margin-left: auto; font-size: 11px; font-weight: 600; color: #5F6980; background: #EFECE6; padding: 1px 8px; border-radius: 999px; white-space: nowrap">{{ kc.boltStd }}</span>
+</div>
+<div class="ow-fs-mono" style="font-size: 22px; font-weight: 600; line-height: 1.2">{{ kc.boltT }}</div>
+<div style="font-size: 12px; color: #5F6980">{{ kc.boltM }}</div>
+<div aria-hidden="true" style="display: flex; height: 10px; border-radius: 2px; overflow: hidden; margin-top: 2px">
+<span style="width: {{ kc.headPct }}%; background: #1C2233"></span>
+<span style="width: {{ kc.plainPct }}%; background: #B9BFC9"></span>
+<span class="ow-fs-thr" style="width: {{ kc.thrPct }}%"></span>
+</div>
+<div style="font-size: 11px; color: #5F6980">{{ kc.thrTxt }}</div>
+</div>
+
+<div class="ow-fs-kc" onMouseEnter="{{ fNut }}" onMouseLeave="{{ fNone }}" style="background: #FFFFFF; border: 1px solid {{ kc.bdNut }}; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C2233" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9zM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0z"></path></svg>
+<span style="font-weight: 600">{{ kc.nutName }}</span>
+<div role="group" aria-label="Nut type" style="margin-left: auto; display: flex; background: #F7F5F2; border-radius: 8px; padding: 2px">
+<sc-for list="{{ nutTypes }}" as="nt" hint-placeholder-count="2">
+<button type="button" aria-pressed="{{ nt.pressed }}" onClick="{{ nt.pick }}" style="height: 28px; padding: 0 10px; border: 0; border-radius: 6px; background: {{ nt.bg }}; color: {{ nt.fg }}; font-size: 11px; font-weight: 600">{{ nt.t }}</button>
+</sc-for>
+</div>
+</div>
+<div class="ow-fs-mono" style="font-size: 22px; font-weight: 600; line-height: 1.2">{{ kc.nutT }}</div>
+<div style="font-size: 12px; color: #5F6980">{{ kc.nutM }}</div>
+<div style="display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ kc.sameBg }}; color: {{ kc.sameFg }}">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ kc.sameIco }}"></path></svg>{{ kc.sameTxt }}</div>
+</div>
+
+<div class="ow-fs-kc" onMouseEnter="{{ fWasher }}" onMouseLeave="{{ fNone }}" style="background: #FFFFFF; border: 1px solid {{ kc.bdWasher }}; border-radius: 8px; padding: 12px 14px; display: flex; gap: 12px; min-width: 0">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" style="flex: none"><circle cx="22" cy="22" r="20" fill="#E0DCD4" stroke="#5F6980" stroke-width="1.5"></circle><circle cx="22" cy="22" r="{{ kc.ringR }}" fill="#FFFFFF" stroke="#5F6980" stroke-width="1.5"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">Flat washer</span><span style="margin-left: auto; font-size: 11px; font-weight: 600; color: #5F6980; background: #EFECE6; padding: 1px 8px; border-radius: 999px">ISO 7089</span></div>
+<div class="ow-fs-mono" style="font-size: 20px; font-weight: 600; line-height: 1.2">{{ kc.wT }}</div>
+<div style="font-size: 11px; color: #5F6980">bore × outside × thick</div>
+<div style="font-size: 12px; color: #5F6980">{{ kc.wM }}</div>
+</div>
+</div>
+
+<div class="ow-fs-kc" onMouseEnter="{{ fSpring }}" onMouseLeave="{{ fNone }}" style="background: #FFFFFF; border: 1px solid {{ kc.bdSpring }}; border-radius: 8px; padding: 12px 14px; display: flex; gap: 12px; min-width: 0">
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#5F6980" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M25 3.2A19 19 0 1 1 19 3.2" stroke-width="7" stroke="#E0DCD4"></path><path d="M25.6 0.8A21.5 21.5 0 1 1 18.4 0.8M24.2 6.6A15.5 15.5 0 1 1 19.8 6.6M18.4 0.8L19.8 6.6M25.6 0.8L24.2 6.6"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1">
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">Spring washer</span><span style="margin-left: auto; font-size: 11px; font-weight: 600; color: #5F6980; background: #EFECE6; padding: 1px 8px; border-radius: 999px">{{ kc.sStd }}</span></div>
+<div class="ow-fs-mono" style="font-size: 20px; font-weight: 600; line-height: 1.2">{{ kc.sT }}</div>
+<div style="font-size: 12px; color: #5F6980">{{ kc.sM }}</div>
+</div>
+</div>
+
+<div class="ow-fs-kc" onMouseEnter="{{ fSpan }}" onMouseLeave="{{ fNone }}" style="background: #FFFFFF; border: 1px solid {{ kc.bdSpan }}; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C2233" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L3.6 17.3a1.9 1.9 0 0 0 2.7 2.7l6.7-6.7a4.5 4.5 0 0 0 6.1-4.2l-2.8 2.1-2.6-.6-.6-2.6z"></path></svg>
+<span style="font-weight: 600">Spanner · socket</span>
+<span style="margin-left: auto; font-size: 11px; font-weight: 600; color: #5F6980">head and nut</span>
+</div>
+<div style="display: flex; align-items: baseline; gap: 6px"><span class="ow-fs-mono" style="font-size: 30px; font-weight: 600; line-height: 1.1">{{ kc.spT }}</span><span style="font-size: 13px; color: #5F6980; font-weight: 600">{{ kc.spU }}</span></div>
+<div style="font-size: 12px; color: #5F6980">{{ kc.spOther }}</div>
+</div>
+
+<div class="ow-fs-kc" style="background: #FFFFFF; border: 1px solid #E6E3DD; border-radius: 8px; padding: 12px 14px; display: flex; gap: 12px; min-width: 0">
+<svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="22" fill="#FFFFFF" stroke="#1C2233" stroke-width="1.5"></circle><circle cx="24" cy="24" r="{{ kc.rB }}" fill="none" stroke="#767F91" stroke-width="1.2" stroke-dasharray="3 2"></circle><circle cx="24" cy="24" r="{{ kc.rT }}" fill="#5F6980"></circle></svg>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1">
+<span style="font-weight: 600">Drill bits</span>
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid #1C2233; flex: none"></span><span class="ow-fs-mono" style="font-size: 16px; font-weight: 600">Ø {{ kc.clear }}</span><span style="font-size: 12px; color: #5F6980">passes the bolt</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 999px; background: #5F6980; flex: none"></span><span class="ow-fs-mono" style="font-size: 16px; font-weight: 600">Ø {{ kc.tap }}</span><span style="font-size: 12px; color: #5F6980">{{ kc.tapNote }}</span></div>
+</div>
+</div>
+</section>
+</div>
+</div>
+
+<section aria-label="Metric sizes to scale" style="background: #FFFFFF; border: 1px solid #E6E3DD; border-radius: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 40px; padding: 6px 14px; border-bottom: 1px solid #EFECE6">
+<span style="font-weight: 600">To scale</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5F6980"><svg width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M4 1h8l3.5 6-3.5 6H4L.5 7z" fill="#F7F5F2" stroke="#767F91" stroke-width="1.2"></path></svg>spanner</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5F6980"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="#FFFFFF" stroke="#767F91" stroke-width="1.2"></circle></svg>bolt</span>
+<span style="margin-left: auto; font-size: 12px; color: #5F6980">{{ ladderStd }}</span>
+</div>
+<div role="group" aria-label="Metric sizes" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 16px 14px 12px; overflow-x: auto">
+<sc-for list="{{ ladder }}" as="h" hint-placeholder-count="15">
+<button type="button" class="ow-fs-lad" aria-pressed="{{ h.pressed }}" aria-label="{{ h.aria }}" onClick="{{ h.pick }}" style="flex: none; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 36px; color: #1C2233">
+<span class="ow-fs-mono" style="font-size: 11px; color: #5F6980">{{ h.afTxt }}</span>
+<svg width="{{ h.w }}" height="{{ h.h }}" viewBox="{{ h.vb }}" aria-hidden="true"><path class="ow-fs-lad-h" d="{{ h.path }}" fill="{{ h.fill }}" stroke="{{ h.stroke }}" stroke-width="1.5" stroke-dasharray="{{ h.dash }}" stroke-linejoin="round"></path><circle cx="{{ h.cx }}" cy="{{ h.cy }}" r="{{ h.r }}" fill="#FFFFFF" stroke="{{ h.cs }}" stroke-width="1.2"></circle></svg>
+<span class="ow-fs-mono" style="font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 6px; color: {{ h.lc }}; background: {{ h.lbg }}">{{ h.size }}</span>
+</button>
+</sc-for>
+</div>
+</section></div></div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1313}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const start = props.startMode || 'spanner';
+    this.state = {
+      mode: start, kind: start === 'inch' ? 'imp' : 'met',
+      af: 17, size: 'M10', std: 'DIN', pitchIdx: 0, len: 50,
+      imp: 4, impLen: 2,
+      inch: 1.5, inTxt: '1 1/2', mmTxt: '38.10',
+      exploded: true, finish: 'zinc', nut: 'hex',
+      show: { bolt: true, washer: true, spring: true, nut: true },
+      focus: null, noGL: false, life: false, calib: false, q: ''
+    };
+    this._yaw = -0.55; this._pitch = 0.42; this._ex = 1; this._sway = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); this._swayOff = 0;
+    this._glRef = (el) => { this._cv = el; };
+    this._cal = 1;
+    try { const v = parseFloat(window.localStorage.getItem('fs-life-cal')); if (v > 0.5 && v < 2) this._cal = v; } catch (err) {}
+    this._ovRef = (el) => { this._ov = el; };
+    this._pDown = (e) => {
+      if (this._sway) { this._yaw += this._swayOff; this._sway = false; this._swayOff = 0; }
+      this._drag = { x: e.clientX, y: e.clientY, yaw: this._yaw, pitch: this._pitch, lx: this._lifeX };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    };
+    this._pMove = (e) => {
+      const d = this._drag; if (!d) return;
+      if (this._life) { this._lifeX = d.lx - (e.clientX - d.x) / this._life.ppm; return; }
+      this._yaw = d.yaw + (e.clientX - d.x) * 0.009;
+      this._pitch = Math.max(-0.1, Math.min(1.35, d.pitch + (e.clientY - d.y) * 0.007));
+    };
+    this._pUp = () => { this._drag = null; };
+  }
+  query(v) {
+    const D = this.D(), s = String(v).trim().toLowerCase();
+    if (!s) return;
+    const m = s.match(/^m\s*(\d+)/);
+    if (m) { const r = D.M.find((x) => x.dia === +m[1]); if (r) this.pickSize(r.size); return; }
+    if (/\/|"|″|in/.test(s)) {
+      const n = this.parseIn(s);
+      if (n != null && n > 0) {
+        const ix = D.IMP.findIndex((r) => Math.abs(r.inch - n) < 0.001);
+        this.setState({ inch: n, inTxt: this.frac(n), mmTxt: (n * 25.4).toFixed(2), mode: 'inch', kind: 'imp' });
+        if (ix >= 0) this.pickImp(ix);
+      }
+      return;
+    }
+    const n = parseFloat(s);
+    if (!isNaN(n) && D.RACK.indexOf(n) >= 0) this.pickAf(n);
+  }
+  // ---- the kit: one bolt, and what goes with it
+  kit() {
+    const s = this.state, D = this.D(), n2 = (v) => this.n2(v);
+    const ny = s.nut === 'nyloc';
+    let k;
+    if (s.kind === 'imp') {
+      const r = D.IMP[s.imp], d = r.inch * 25.4, p = 25.4 / r.tpi, L = s.impLen * 25.4;
+      const w = D.M.find((m) => m.wId >= d + 0.05) || D.M[D.M.length - 1];
+      const near = D.M.reduce((a, m) => (Math.abs(m.dia - d) < Math.abs(a.dia - d) ? m : a), D.M[0]);
+      const b = L;
+      k = { imp: true, r, d, p, L, b, full: true, k: r.k, af: r.af, nutAf: r.nutAf, m: ny ? Math.max(4, d) : r.m,
+        wId: w.wId, wOd: w.wOd, wT: w.wT, wRow: w, spId: d + 0.3, spB: w.spB, spS: w.spS, near, clear: w.clear, tap: r.tap,
+        title: r.label + ' × ' + this.frac(s.impLen) + '″', thread: r.label + '-' + r.tpi + ' UNC',
+        meta: r.tpi + ' TPI · UNC · spanner ' + r.afLabel,
+        lblHead: 'AF ' + r.afLabel, lblThread: r.label + '-' + r.tpi, lblNut: (ny ? 'nyloc ' : '') + 'AF ' + r.nutAfLabel,
+        lblLen: this.frac(s.impLen) + '″ = ' + n2(L) + ' mm' };
+    } else {
+      const r = D.M.find((m) => m.size === s.size), ps = [r.pitch].concat(r.fine), p = ps[Math.min(s.pitchIdx, ps.length - 1)];
+      const L = s.len, b = L, af = s.std === 'ISO' ? r.afIso : r.afDin;
+      k = { imp: false, r, d: r.dia, p, L, b, full: true, k: r.k, af, nutAf: af, m: ny ? Math.max(4, r.dia) : r.m,
+        wId: r.wId, wOd: r.wOd, wT: r.wT, spId: r.spId, spB: r.spB, spS: r.spS, clear: r.clear, tap: s.pitchIdx ? Math.round((r.dia - p) * 10) / 10 : r.tap,
+        title: r.size + ' × ' + L, thread: r.size + (s.pitchIdx ? ' × ' + p : ''),
+        meta: 'pitch ' + p + (s.pitchIdx ? ' fine' : '') + ' · ' + s.std + ' · spanner ' + af,
+        lblHead: 'AF ' + af, lblThread: r.size + ' × ' + p, lblNut: (ny ? 'nyloc ' : '') + 'AF ' + af, lblLen: L + ' mm' };
+    }
+    k.ny = ny;
+    k.lblWasher = 'Ø' + n2(k.wOd) + ' × ' + n2(k.wT);
+    k.lblSpring = 'spring ' + (k.imp ? k.r.label : k.r.size);
+    k.key = [k.imp ? 'i' : 'm', k.d, k.p, k.L, k.k, k.af, k.m, s.nut, k.wOd, k.spB].join('|');
+    return k;
+  }
+  renderVals() {
+    const s = this.state, D = this.D(), k = this.kit(), n2 = (v) => this.n2(v);
+    this._k = k;
+    const on = (c) => (c ? { bg: '#16203C', fg: '#FFFFFF', bd: '#16203C', fg2: '#C5CDDF', pressed: 'true' } : { bg: '#FFFFFF', fg: '#1C2233', bd: '#E6E3DD', fg2: '#5F6980', pressed: 'false' });
+    const r = D.M.find((m) => m.size === s.size);
+    const ICO = {
+      spanner: 'M14.5 4.5a4.5 4.5 0 0 0-4.2 6.1L3.6 17.3a1.9 1.9 0 0 0 2.7 2.7l6.7-6.7a4.5 4.5 0 0 0 6.1-4.2l-2.8 2.1-2.6-.6-.6-2.6z',
+      bolt: 'M7 3h10l2 3.5-2 3.5H7L5 6.5zM10 10v11M14 10v11M10 13.5l4-1.5M10 17l4-1.5',
+      inch: 'M3 7h18v10H3zM7 7v3M11 7v5M15 7v3M19 7v5'
+    };
+    const tabs = [['spanner', 'Spanner', s.af + ' mm'], ['bolt', 'Bolt', s.size], ['inch', 'Inches', s.inTxt + '″']].map((t) => {
+      const sel = s.mode === t[0];
+      return { label: t[1], val: t[2], ico: ICO[t[0]], pressed: sel ? 'true' : 'false', bg: sel ? '#FFFFFF' : '#F7F5F2', fg: sel ? '#16203C' : '#5F6980', line: sel ? '#16203C' : 'transparent', pick: () => this.setMode(t[0]) };
+    });
+
+    // spanner → bolt
+    const afM = D.M.find((m) => m.afDin === s.af) || D.M.find((m) => m.afIso === s.af);
+    const impIx = this.impForAf(s.af);
+    const fit = (note) => (/snug/.test(note) ? { fit: 'snug', bg: '#E4F4EA', fg: '#0F6B43' } : /loose/.test(note) ? { fit: 'loose', bg: '#FDEEE1', fg: '#7A4A02' } : { fit: 'close', bg: '#FDEEE1', fg: '#7A4A02' });
+    let spOut = '—', spOutSub = 'no hex bolt on the chart';
+    const spAlts = [];
+    if (afM) {
+      const iso = afM.afIso === s.af, din = afM.afDin === s.af;
+      spOut = afM.size;
+      spOutSub = iso && din ? 'ISO & DIN head' : din ? 'DIN head' : 'ISO head';
+      if (impIx >= 0) {
+        const ir = D.IMP[impIx], sel = s.kind === 'imp' && s.imp === impIx;
+        spAlts.push(Object.assign({ t: ir.label + ' UNC', pressed: sel ? 'true' : 'false', bd: sel ? '#16203C' : '#E6E3DD', pick: () => this.pickImp(impIx, true) }, fit(ir.note)));
+      }
+    } else if (impIx >= 0) {
+      spOut = D.IMP[impIx].label;
+      spOutSub = D.IMP[impIx].tpi + ' TPI · UNC';
+    }
+    const spSel = s.mode === 'spanner' && ((afM && s.kind === 'met') || (!afM && s.kind === 'imp'));
+    const ri = D.RACK.indexOf(s.af);
+    const rack = D.RACK.map((af) => {
+      const mm = D.M.find((m) => m.afDin === af) || D.M.find((m) => m.afIso === af), ix = this.impForAf(af);
+      const sub = mm ? mm.size + (mm.afIso === mm.afDin ? '' : mm.afDin === af ? ' DIN' : ' ISO') : ix >= 0 ? D.IMP[ix].label : '—';
+      return Object.assign({ t: String(af), sub, aria: af + ' mm spanner turns ' + (mm ? mm.size : ix >= 0 ? 'a ' + D.IMP[ix].label + ' inch bolt' : 'no bolt on the chart'), pick: () => this.pickAf(af) }, on(s.af === af));
+    });
+    const evAf = s.mode === 'spanner' ? s.af : k.af;
+    const ev = {
+      afTxt: String(Math.round(evAf * 10) / 10),
+      r: (Math.round((50 * k.d / evAf) * 10) / 10).toFixed(1),
+      dTxt: k.imp ? k.r.label : 'M' + k.d,
+      aria: 'End view: a ' + evAf + ' mm spanner across the flats of a ' + (k.imp ? k.r.label : 'M' + k.d) + ' bolt head'
+    };
+
+    // bolt → spanner
+    const evR = (46 * k.d) / evAf, evRm = evR * Math.max(0.6, 1 - (1.2269 * k.p) / k.d), evPx = 104 - evR * 0.7071, evPy = 80 + evR * 0.7071;
+    ev.r = evR.toFixed(1);
+    ev.arc = 'M104 ' + (80 - evRm).toFixed(1) + 'A' + evRm.toFixed(1) + ' ' + evRm.toFixed(1) + ' 0 1 0 ' + (104 + evRm).toFixed(1) + ' 80';
+    ev.lead = 'M' + evPx.toFixed(1) + ' ' + evPy.toFixed(1) + 'L76 146H70';
+    ev.px = evPx.toFixed(1); ev.py = evPy.toFixed(1);
+
+    const sizes = D.M.map((m) => Object.assign({ t: m.size, af: m.afIso === m.afDin ? String(m.afDin) : m.afIso + '·' + m.afDin, pick: () => this.pickSize(m.size) }, on(s.kind === 'met' && s.size === m.size)));
+    const stdSocks = r.afIso === r.afDin
+      ? [{ af: String(r.afDin), std: 'ISO & DIN', pressed: 'true', bg: '#16203C', fg: '#FFFFFF', bd: '#16203C', aria: r.afDin + ' mm spanner, ISO and DIN heads', pick: () => {} }]
+      : ['DIN', 'ISO'].map((st) => {
+          const sel = s.std === st, af = st === 'ISO' ? r.afIso : r.afDin;
+          return { af: String(af), std: st, pressed: sel ? 'true' : 'false', bg: sel ? '#16203C' : '#FFFFFF', fg: sel ? '#FFFFFF' : '#1C2233', bd: sel ? '#16203C' : '#5F6980', aria: af + ' mm spanner, ' + st + ' head', pick: () => this.pickStd(st) };
+        });
+    const pitches = [r.pitch].concat(r.fine).map((p, i) => Object.assign({ t: String(p), sub: i ? 'fine' : 'coarse', pick: () => this.setState({ pitchIdx: i }) }, on(s.pitchIdx === i)));
+
+    // inch ⇄ mm
+    const ru = this.ruler(s.inch, 312);
+    const fracs = ['1/4', '3/8', '1/2', '5/8', '3/4', '1', '1 1/4', '1 1/2', '2', '2 1/2', '3', '4'].map((t) => {
+      const v = this.parseIn(t);
+      return Object.assign({ t: t + '″', pick: () => this.setInch(v) }, on(Math.abs(v - s.inch) < 1e-6));
+    });
+    const tr = D.TRADE.find((x) => Math.abs(x[0] - s.inch) < 0.001);
+    const imps = D.IMP.map((ir, i) => Object.assign({ t: ir.label, sub: ir.tpi + ' TPI', pick: () => this.pickImp(i) }, on(s.kind === 'imp' && s.imp === i)));
+    const irF = D.IMP[s.imp], fF = fit(irF.note);
+    const dF = irF.inch * 25.4, nearF = D.M.reduce((a, m) => (Math.abs(m.dia - dF) < Math.abs(a.dia - dF) ? m : a), D.M[0]);
+    const impF = { thread: irF.label + '-' + irF.tpi + ' UNC', dia: n2(dF) + ' mm', span: irF.afLabel + ' → ' + parseFloat(irF.note) + ' mm', fit: fF.fit, fitBg: fF.bg, fitFg: fF.fg, near: nearF.size };
+
+    // 3D controls
+    const views = [['Assembled', false], ['Exploded', true]].map((v) => {
+      const sel = s.exploded === v[1];
+      return { t: v[0], pressed: sel ? 'true' : 'false', bg: sel ? '#C9D1DC' : 'transparent', fg: sel ? '#151A22' : '#C9D1DC', pick: () => this.setState({ exploded: v[1] }) };
+    });
+    const parts = [['bolt', 'Bolt'], ['washer', 'Washer'], ['spring', 'Spring washer'], ['nut', k.ny ? 'Nyloc' : 'Nut']].map((p) => {
+      const v = s.show[p[0]];
+      return { t: p[1], pressed: v ? 'true' : 'false', fg: v ? '#E8ECF1' : '#97A3B6', box: v ? '#C9D1DC' : 'transparent', pick: () => { const sh = Object.assign({}, this.state.show); sh[p[0]] = !sh[p[0]]; this.setState({ show: sh }); } };
+    });
+    const fins = this.finishes().map((f) => ({ name: f.name, hex: f.hex, pressed: s.finish === f.key ? 'true' : 'false', ring: s.finish === f.key ? '#FFFFFF' : 'rgba(255,255,255,0.18)', pick: () => this.setState({ finish: f.key }) }));
+    const finishName = (this.finishes().find((f) => f.key === s.finish) || {}).name;
+    const lens = k.imp
+      ? this.lensI(k.r.inch).map((v) => Object.assign({ big: this.frac(v) + '″', small: n2(v * 25.4), pick: () => this.setLen(v, true) }, on(Math.abs(v - s.impLen) < 1e-6)))
+      : this.lensM(k.d).map((v) => {
+          const t = D.TRADE.find((x) => x[2] === v);
+          return Object.assign({ big: String(v), small: t ? t[1] : '≈' + this.frac(Math.round((v / 25.4) * 16) / 16) + '″', pick: () => this.setLen(v, false) }, on(v === s.len));
+        });
+
+    // length: any value, not only the chips
+    const li = k.imp, lr = this.lenRange(li), lcur = li ? s.impLen : s.len;
+    const lenTxt = s.lenTxt != null && s.lenTxtImp === li ? s.lenTxt : li ? this.frac(lcur) : String(lcur);
+    const lenBad = !!(s.lenBad && s.lenTxtImp === li && s.lenTxt != null);
+    const lenTicks = (li ? [[0.5, '1/2'], [1, '1'], [2, '2'], [4, '4'], [8, '8'], [16, '16 in']] : [[10, '10'], [25, '25'], [50, '50'], [100, '100'], [200, '200'], [400, '400 mm']]).map((t, i, a) => ({ t: t[1], x: this.lenToPos(t[0], li) / 10 + '%', a: i === a.length - 1 ? 'end' : 'middle' }));
+    const lenMajor = li ? [0.5, 1, 2, 4, 8, 16] : [10, 25, 50, 100, 200, 400];
+    const lenMarks = (li ? [0.25, 0.375, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16] : [6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120, 140, 160, 180, 200, 250, 300, 350, 400]).map((v) => ({ x: this.lenToPos(v, li) / 10 + '%', y2: lenMajor.indexOf(v) >= 0 ? 33 : 29 }));
+    const lenVals = {
+      lenPos: this.lenToPos(lcur, li), lenFill: this.lenToPos(lcur, li) / 10 + '%', lenTicks, lenMarks, lenTxt,
+      onLenSlide: (e) => this.setLen(this.posToLen(+e.target.value, li), li),
+      onLenTxt: (e) => {
+        const v = e.target.value, n = li ? this.parseIn(v) : parseFloat(String(v).replace(',', '.'));
+        const ok = n != null && !isNaN(n) && n >= lr[0] && n <= lr[1], st = { lenTxt: v, lenTxtImp: li, lenBad: !ok };
+        if (ok) st[li ? 'impLen' : 'len'] = n;
+        this.setState(st);
+      },
+      lenBd: lenBad ? '#95530C' : '#E6E3DD', lenUnit: li ? 'in' : 'mm', lenUnitWord: li ? 'inches' : 'millimetres',
+      lenAlt: lenBad ? (li ? '1/4–16 in' : '6–400 mm') : li ? '= ' + n2(lcur * 25.4) + ' mm' : '≈ ' + this.frac(Math.round((lcur / 25.4) * 16) / 16) + '″',
+      lenAltFg: lenBad ? '#7A4A02' : '#5F6980',
+      lenDown: () => this.stepLen(-1, li), lenUp: () => this.stepLen(1, li),
+      lenAria: 'Length, ' + (li ? this.frac(lcur) + ' inches' : lcur + ' millimetres')
+    };
+
+    // the kit cards
+    const tot = k.k + k.L, kc = {};
+    kc.headPct = n2((k.k / tot) * 100); kc.plainPct = n2(((k.L - k.b) / tot) * 100); kc.thrPct = n2((k.b / tot) * 100);
+    kc.thrTxt = k.full ? 'threaded head to tip' : n2(k.b) + ' of ' + n2(k.L) + ' mm threaded';
+    kc.boltName = 'Hex bolt · full thread';
+    kc.nutName = k.ny ? 'Nyloc nut' : 'Hex nut';
+    kc.wT = n2(k.wId) + ' × ' + n2(k.wOd) + ' × ' + n2(k.wT);
+    kc.ringR = n2((20 * k.wId) / k.wOd);
+    kc.clear = n2(k.clear); kc.tap = n2(k.tap);
+    kc.rB = n2((22 * k.d) / k.clear); kc.rT = n2((22 * k.tap) / k.clear);
+    const ok = { sameBg: '#E4F4EA', sameFg: '#0F6B43', sameIco: 'M5 12.5l4.5 4.5L19 7.5' };
+    if (k.imp) {
+      const ir = k.r, same = ir.nutAf === ir.af;
+      kc.boltStd = 'UNC'; kc.boltT = k.title; kc.boltM = ir.tpi + ' TPI · ' + n2(k.d) + ' × ' + n2(k.L) + ' mm';
+      kc.nutT = 'AF ' + ir.nutAfLabel; kc.nutM = n2(ir.nutAf) + ' mm across flats · ' + k.thread;
+      Object.assign(kc, same ? Object.assign({ sameTxt: 'same spanner as the head' }, ok) : { sameTxt: 'head takes ' + ir.afLabel, sameBg: '#FDEEE1', sameFg: '#7A4A02', sameIco: 'M12 5v9M12 18v.5' });
+      kc.wM = k.wRow.size + ' washer · bore clears by ' + n2(k.wId - k.d);
+      kc.sStd = 'inch'; kc.sT = ir.label; kc.sM = 'not on the metric chart';
+      kc.spT = ir.afLabel; kc.spU = ''; kc.spOther = ir.note;
+      kc.tapNote = 'tap ' + ir.tapLabel + ' bit';
+    } else {
+      kc.boltStd = s.std === 'ISO' ? (k.full ? 'ISO 4017' : 'ISO 4014') : (k.full ? 'DIN 933' : 'DIN 931');
+      kc.boltT = k.title; kc.boltM = 'pitch ' + k.p + (s.pitchIdx ? ' fine' : ' coarse') + ' · head ' + r.k + ' high';
+      kc.nutT = 'AF ' + k.af;
+      kc.nutM = (k.ny ? (s.std === 'ISO' ? 'ISO 7040' : 'DIN 985') : (s.std === 'ISO' ? 'ISO 4032' : 'DIN 934')) + ' · ' + n2(k.m) + ' thick · pitch ' + k.p;
+      Object.assign(kc, { sameTxt: 'same spanner as the head' }, ok);
+      kc.wM = 'bore clears ' + r.size + ' by ' + n2(r.wId - r.dia);
+      kc.sStd = 'DIN 127 B'; kc.sT = r.size; kc.sM = r.spB + ' × ' + r.spS + ' section · split ring';
+      kc.spT = String(k.af); kc.spU = 'mm';
+      kc.spOther = r.afIso !== r.afDin ? (s.std === 'ISO' ? 'DIN head takes ' + r.afDin : 'ISO head takes ' + r.afIso) : 'ISO and DIN agree at this size';
+      kc.tapNote = 'tap for ' + k.thread;
+    }
+    const hot = (p) => (s.focus === p || (s.focus === 'span' && (p === 'bolt' || p === 'nut')) ? '#16203C' : '#E6E3DD');
+    kc.bdBolt = hot('bolt'); kc.bdNut = hot('nut'); kc.bdWasher = hot('washer'); kc.bdSpring = hot('spring'); kc.bdSpan = s.focus === 'span' ? '#16203C' : '#E6E3DD';
+    const nutTypes = [['hex', 'Hex'], ['nyloc', 'Nyloc']].map((t) => ({ t: t[1], pressed: s.nut === t[0] ? 'true' : 'false', bg: s.nut === t[0] ? '#16203C' : 'transparent', fg: s.nut === t[0] ? '#FFFFFF' : '#5F6980', pick: () => this.setState({ nut: t[0] }) }));
+    const focus = (p) => () => { if (this.state.focus !== p) this.setState({ focus: p }); };
+
+    // metric sizes, to scale
+    const near = k.imp ? k.near.size : null;
+    const ladder = D.M.map((m) => {
+      const af = s.std === 'ISO' ? m.afIso : m.afDin, sc = 2.2, h = af * sc, w = af * 1.1547 * sc, pd = 1;
+      const sel = !k.imp && m.size === s.size, nr = near === m.size;
+      const pts = [[w / 4, 0], [(w * 3) / 4, 0], [w, h / 2], [(w * 3) / 4, h], [w / 4, h], [0, h / 2]].map((p) => (p[0] + pd).toFixed(1) + ' ' + (p[1] + pd).toFixed(1));
+      return {
+        size: m.size, afTxt: m.afIso === m.afDin ? String(af) : m.afIso + '·' + m.afDin,
+        w: (w + 2 * pd).toFixed(1), h: (h + 2 * pd).toFixed(1), vb: '0 0 ' + (w + 2 * pd).toFixed(1) + ' ' + (h + 2 * pd).toFixed(1),
+        path: 'M' + pts.join('L') + 'Z', cx: (w / 2 + pd).toFixed(1), cy: (h / 2 + pd).toFixed(1), r: ((m.dia / 2) * sc).toFixed(1),
+        fill: sel ? '#16203C' : '#F7F5F2', stroke: sel ? '#16203C' : nr ? '#95530C' : '#767F91', dash: nr ? '4 3' : 'none', cs: sel ? '#FFFFFF' : '#767F91',
+        lc: sel ? '#FFFFFF' : nr ? '#7A4A02' : '#1C2233', lbg: sel ? '#16203C' : nr ? '#FDEEE1' : 'transparent',
+        pressed: sel ? 'true' : 'false', aria: m.size + ' bolt, ' + af + ' mm spanner', pick: () => this.pickSize(m.size)
+      };
+    });
+
+    return {
+      ...this.lifeVals(),
+      q: s.q, onQ: (e) => { const v = e.target.value; this.setState({ q: v }); this.query(v); },
+      tabs, isSp: s.mode === 'spanner', isBolt: s.mode === 'bolt', isInch: s.mode === 'inch',
+      afTxt: String(s.af), afPrev: () => this.pickAf(D.RACK[Math.max(0, ri - 1)]), afNext: () => this.pickAf(D.RACK[Math.min(D.RACK.length - 1, ri + 1)]),
+      spOut, spOutSub, spOutPressed: spSel ? 'true' : 'false', spOutBd: spSel ? '#16203C' : '#E6E3DD', spBack: () => this.pickAf(s.af),
+      spAlts, hasAlts: spAlts.length > 0, rack, ev,
+      sizeTxt: s.size, pitchTxt: 'pitch ' + k.p, stdSocks, sizes, pitches,
+      inTxt: s.inTxt, mmTxt: s.mmTxt,
+      onIn: (e) => { const v = e.target.value, n = this.parseIn(v), st = { inTxt: v }; if (n != null && n < 1000) { st.inch = n; st.mmTxt = (n * 25.4).toFixed(2); } this.setState(st); },
+      onMm: (e) => { const v = e.target.value, n = parseFloat(String(v).replace(',', '.')), st = { mmTxt: v }; if (!isNaN(n) && n >= 0 && n < 25400) { st.inch = n / 25.4; st.inTxt = this.frac(n / 25.4); } this.setState(st); },
+      ru, fracs, shelfShow: !!tr, shelf: tr ? tr[2] + ' mm' : '', imps, impF,
+      glRef: this._glRef, ovRef: this._ovRef, pDown: this._pDown, pMove: this._pMove, pUp: this._pUp,
+      glLabel: '3D view of the ' + k.title + ' bolt with its washers and nut. Drag to turn it.',
+      noGL: s.noGL, kitTitle: k.title, kitMeta: k.meta, views, parts, finishes: fins, finishName,
+      resetView: () => { this._yaw = -0.55; this._pitch = 0.42; this._sway = true; },
+      lens, kc, ...lenVals, nutTypes,
+      fBolt: focus('bolt'), fNut: focus('nut'), fWasher: focus('washer'), fSpring: focus('spring'), fSpan: focus('span'), fNone: focus(null),
+      ladder, ladderStd: (s.std === 'ISO' ? 'ISO' : 'DIN') + ' heads' + (k.imp ? ' · dashed = nearest to ' + k.r.label : '')
+    };
+  }
+  _labels(VP, W, H, dpr, k, pos, fy, e, lit) {
+    const ov = this._ov;
+    if (!ov) return;
+    const c = ov.getContext('2d');
+    if (!c) return;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    if (this._life) this._ruler(c, VP, W, H);
+    const s = this.state;
+    const P = (x, y, z) => {
+      const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15];
+      return [((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w) * 0.5 * W + W / 2, H / 2 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w) * 0.5 * H];
+    };
+    c.font = '600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace';
+    c.textBaseline = 'middle';
+    const box = (txt, x, y, hot) => {
+      const w = c.measureText(txt).width + 14, h = 22, bx = Math.max(6, Math.min(W - w - 6, x - w / 2));
+      c.fillStyle = 'rgba(21,26,34,0.92)'; c.strokeStyle = hot ? '#E8ECF1' : '#3A4555'; c.lineWidth = 1;
+      this._rr(c, bx, y - h / 2, w, h, 5); c.fill(); c.stroke();
+      c.fillStyle = '#E8ECF1'; c.fillText(txt, bx + 7, y + 0.5);
+      return { x: bx, w };
+    };
+    if (s.show.bolt) {
+      const zf = this._rm * 1.35, a = P(0, fy, zf), b = P(k.L, fy, zf);
+      c.globalAlpha = lit('bolt') ? 1 : 0.35;
+      c.strokeStyle = 'rgba(201,209,220,0.7)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]);
+      [0, k.L].forEach((x) => { const p1 = P(x, fy, zf - this._rm * 0.25), p2 = P(x, fy, zf + this._rm * 0.25); c.moveTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]); });
+      c.stroke();
+      box(k.lblLen, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, false);
+      c.globalAlpha = 1;
+    }
+    const L = [];
+    const add = (part, x, y, txt) => { if (s.show[part]) L.push({ part, p: P(x, y, 0), txt }); };
+    add('bolt', pos.bolt - k.k / 2, k.af / 1.732, k.lblHead);
+    add('bolt', pos.bolt + k.L - k.b / 2, k.d / 2, k.lblThread);
+    if (e > 0.5) {
+      add('washer', pos.washer + k.wT / 2, k.wOd / 2, k.lblWasher);
+      add('spring', pos.spring + k.spS, k.spId / 2 + k.spB, k.lblSpring);
+    }
+    add('nut', pos.nut + k.m / 2, k.nutAf / 1.732, k.lblNut);
+    L.sort((a, b) => a.p[0] - b.p[0]);
+    const placed = [];
+    L.forEach((l) => {
+      const w = c.measureText(l.txt).width + 14;
+      let lvl = 0, by;
+      for (;;) {
+        by = l.p[1] - 36 - lvl * 28;
+        const bx = l.p[0] - w / 2;
+        if (lvl > 3 || !placed.some((q) => bx < q.x + q.w + 6 && bx + w + 6 > q.x && Math.abs(by - q.y) < 24)) break;
+        lvl++;
+      }
+      by = Math.max(14, by);
+      const hot = s.focus && lit(l.part);
+      c.globalAlpha = lit(l.part) ? 1 : 0.3;
+      c.strokeStyle = hot ? '#E8ECF1' : 'rgba(201,209,220,0.6)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(l.p[0], l.p[1]); c.lineTo(l.p[0], by + 11); c.stroke();
+      c.fillStyle = '#C9D1DC'; c.beginPath(); c.arc(l.p[0], l.p[1], 2.5, 0, Math.PI * 2); c.fill();
+      const b = box(l.txt, l.p[0], by, hot);
+      placed.push({ x: b.x, w: b.w, y: by });
+      c.globalAlpha = 1;
+    });
+  }
+  // ---- number words
+  n2(v) { return String(Math.round(v * 100) / 100); }
+  frac(x) {
+    const w = Math.floor(x + 1e-9), r = x - w, n = Math.round(r * 64);
+    if (Math.abs(r - n / 64) > 0.0021) return String(Math.round(x * 1000) / 1000);
+    if (n === 0) return String(w);
+    if (n === 64) return String(w + 1);
+    let a = n, b = 64;
+    while (a % 2 === 0) { a /= 2; b /= 2; }
+    return (w ? w + ' ' : '') + a + '/' + b;
+  }
+  lifeVals() {
+    const s = this.state, ppm = 3.7795 * this._cal;
+    return {
+      life: !!s.life, lifePressed: s.life ? 'true' : 'false', lifeBg: s.life ? '#C9D1DC' : '#1D2430', lifeFg: s.life ? '#151A22' : '#C9D1DC',
+      toggleLife: () => { this._lifeX = null; this.setState({ life: !this.state.life, calib: false }); },
+      calib: !!s.calib, openCal: () => this.setState({ calib: !this.state.calib }), calDone: () => this.setState({ calib: false }),
+      calW: Math.round(85.6 * ppm), calH: Math.round(53.98 * ppm), calR: Math.round(3.18 * ppm), calPct: Math.round(this._cal * 100) + '%',
+      calDown: () => this.setCal(this._cal / 1.01), calUp: () => this.setCal(this._cal * 1.01)
+    };
+  }
+  // 96 css px to the inch is only nominal; the card calibration makes 1 mm on screen 1 mm in the hand
+  setCal(v) {
+    this._cal = Math.max(0.5, Math.min(2, v));
+    try { window.localStorage.setItem('fs-life-cal', String(this._cal)); } catch (err) {}
+    this.setState({ calTick: Date.now() });
+  }
+  // ================= 3D =================
+  componentDidMount() { this._init(); }
+  componentWillUnmount() { this._dead = true; cancelAnimationFrame(this._raf); }
+  _buf(arr) {
+    const gl = this._gl, b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, arr instanceof Float32Array ? arr : new Float32Array(arr), gl.STATIC_DRAW);
+    return b;
+  }
+  _lin(hex) { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.pow(v / 255, 2.2)); }
+  _ortho(l, r, b, t, n, f) { return [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1]; }
+  // a millimetre rule along the bottom of the view; 0 is the part's own datum
+  _ruler(c, VP, W, H) {
+    const ppm = this._life.ppm, x0 = (VP[12] * 0.5 + 0.5) * W, top = H - 92, step = ppm >= 2.5 ? 1 : 2;
+    c.save();
+    c.fillStyle = 'rgba(247,245,242,0.95)'; c.fillRect(0, top, W, 32);
+    c.strokeStyle = '#1C2233'; c.lineWidth = 1;
+    const m0 = Math.ceil(-x0 / ppm), m1 = Math.floor((W - x0) / ppm);
+    c.beginPath();
+    for (let m = m0; m <= m1; m++) {
+      if (m % step) continue;
+      const x = Math.round(x0 + m * ppm) + 0.5, h = m % 10 === 0 ? 14 : m % 5 === 0 ? 9 : 5;
+      c.moveTo(x, top); c.lineTo(x, top + h);
+    }
+    c.stroke();
+    c.fillStyle = '#1C2233'; c.font = '600 11px "IBM Plex Mono", ui-monospace, monospace'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    for (let m = Math.max(0, Math.ceil(m0 / 10) * 10); m <= m1; m += 10) c.fillText(m === 0 ? '0 mm' : String(m), x0 + m * ppm + (m === 0 ? 14 : 0), top + 27);
+    c.restore();
+  }
+  _persp(fy, a, n, f) { const t = 1 / Math.tan(fy / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]; }
+  _look(e, c, u) {
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz);
+    zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx;
+    l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return [xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1];
+  }
+  _mul(a, b) {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  }
+  // ---- geometry, in millimetres, axis along +x
+  _tri(B, a, b, c, na, nb, nc) {
+    B.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    B.n.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+  }
+  _quad(B, a, b, c, d, na, nb, nc, nd) { this._tri(B, a, b, c, na, nb, nc); this._tri(B, a, c, d, na, nc, nd); }
+  _surf(B, xs, nT, rf, inward) {
+    const nx = xs.length, P = [], Nn = [], T = Math.PI * 2;
+    for (let i = 0; i < nx; i++) {
+      const row = [];
+      for (let j = 0; j < nT; j++) { const t = (j / nT) * T, r = rf(t, xs[i]); row.push([xs[i], r * Math.cos(t), r * Math.sin(t)]); }
+      P.push(row);
+    }
+    for (let i = 0; i < nx; i++) {
+      const row = [];
+      for (let j = 0; j < nT; j++) {
+        const a = P[i][(j + 1) % nT], b = P[i][(j - 1 + nT) % nT], c = P[Math.min(i + 1, nx - 1)][j], d = P[Math.max(i - 1, 0)][j];
+        const tx = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], ux = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+        const n = [tx[1] * ux[2] - tx[2] * ux[1], tx[2] * ux[0] - tx[0] * ux[2], tx[0] * ux[1] - tx[1] * ux[0]];
+        const l = Math.hypot(n[0], n[1], n[2]) || 1, s = inward ? -1 / l : 1 / l;
+        row.push([n[0] * s, n[1] * s, n[2] * s]);
+      }
+      Nn.push(row);
+    }
+    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < nT; j++) {
+      const j2 = (j + 1) % nT;
+      this._quad(B, P[i][j], P[i + 1][j], P[i + 1][j2], P[i][j2], Nn[i][j], Nn[i + 1][j], Nn[i + 1][j2], Nn[i][j2]);
+    }
+  }
+  _cap(B, x, nT, rIn, ro, dir) {
+    const n = [dir, 0, 0], f = typeof ro === 'function' ? ro : () => ro, T = Math.PI * 2;
+    for (let j = 0; j < nT; j++) {
+      const a0 = (j / nT) * T, a1 = ((j + 1) / nT) * T, r0 = f(a0), r1 = f(a1);
+      const A = [x, r0 * Math.cos(a0), r0 * Math.sin(a0)], Q = [x, r1 * Math.cos(a1), r1 * Math.sin(a1)];
+      if (rIn > 0) this._quad(B, A, Q, [x, rIn * Math.cos(a1), rIn * Math.sin(a1)], [x, rIn * Math.cos(a0), rIn * Math.sin(a0)], n, n, n, n);
+      else this._tri(B, [x, 0, 0], A, Q, n, n, n);
+    }
+  }
+  _lathe(B, prof, nT) {
+    const T = Math.PI * 2;
+    for (let s = 0; s < prof.length - 1; s++) {
+      const r0 = prof[s][0], x0 = prof[s][1], r1 = prof[s + 1][0], x1 = prof[s + 1][1];
+      let nr = x1 - x0, nx = -(r1 - r0);
+      const l = Math.hypot(nr, nx) || 1; nr /= l; nx /= l;
+      for (let j = 0; j < nT; j++) {
+        const t0 = (j / nT) * T, t1 = ((j + 1) / nT) * T, c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+        const na = [nx, nr * c0, nr * s0], nb = [nx, nr * c1, nr * s1];
+        this._quad(B, [x0, r0 * c0, r0 * s0], [x0, r0 * c1, r0 * s1], [x1, r1 * c1, r1 * s1], [x1, r1 * c0, r1 * s0], na, nb, nb, na);
+      }
+    }
+  }
+  _hexR(af, t) { const S = Math.PI / 3; let a = t % S; if (a < 0) a += S; return af / 2 / Math.cos(a - S / 2); }
+  _hex(B, af, x0, x1, h0, h1, c0, c1) {
+    const rc = (af / 2) * 0.95, K = 1.732, rk = af / 1.732, dz = Math.min((rk - rc) / K, (x1 - x0) / 2.5);
+    const rf = (t, x) => { let r = this._hexR(af, t); if (c0) r = Math.min(r, rc + (x - x0) * K); if (c1) r = Math.min(r, rc + (x1 - x) * K); return r; };
+    const xs = [];
+    if (c0) for (let i = 0; i <= 6; i++) xs.push(x0 + (dz * i) / 6); else xs.push(x0);
+    if (c1) for (let i = 6; i >= 0; i--) xs.push(x1 - (dz * i) / 6); else xs.push(x1);
+    this._surf(B, xs, 96, rf, false);
+    this._cap(B, x0, 96, h0, (t) => rf(t, x0), -1);
+    this._cap(B, x1, 96, h1, (t) => rf(t, x1), 1);
+  }
+  _prof(u) { const v = 1 - Math.abs(2 * u - 1); return Math.min(1, Math.max(0, (v - 0.12) / 0.7)); }
+  _rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  // ---- the shop's tables (index.html: METRIC_BOLTS, IMPERIAL_HEX, TRADE_LENGTHS) plus head/nut heights for drawing
+  D() {
+    if (this._D) return this._D;
+    const M = [
+      ['M3', 3, 0.5, [], 5.5, 5.5, 3.2, 7, 0.5, 2.5, 3.4, 2, 2.4, 1.3, 0.8, 3.1],
+      ['M4', 4, 0.7, [], 7, 7, 4.3, 9, 0.8, 3.3, 4.5, 2.8, 3.2, 1.5, 0.9, 4.1],
+      ['M5', 5, 0.8, [], 8, 8, 5.3, 10, 1, 4.2, 5.5, 3.5, 4.7, 1.8, 1.2, 5.1],
+      ['M6', 6, 1, [0.75], 10, 10, 6.4, 12, 1.6, 5, 6.6, 4, 5.2, 2.5, 1.6, 6.1],
+      ['M8', 8, 1.25, [1], 13, 13, 8.4, 16, 1.6, 6.8, 9, 5.3, 6.8, 3, 2, 8.2],
+      ['M10', 10, 1.5, [1.25, 1], 16, 17, 10.5, 20, 2, 8.5, 11, 6.4, 8.4, 3.5, 2.2, 10.2],
+      ['M12', 12, 1.75, [1.5, 1.25], 18, 19, 13, 24, 2.5, 10.2, 13.5, 7.5, 10.8, 4, 2.5, 12.2],
+      ['M14', 14, 2, [1.5], 21, 22, 15, 28, 2.5, 12, 15.5, 8.8, 12.8, 4.5, 3, 14.2],
+      ['M16', 16, 2, [1.5], 24, 24, 17, 30, 3, 14, 17.5, 10, 14.8, 5, 3.5, 16.2],
+      ['M18', 18, 2.5, [2, 1.5], 27, 27, 19, 34, 3, 15.5, 20, 11.5, 15.8, 5, 3.5, 18.2],
+      ['M20', 20, 2.5, [2, 1.5], 30, 30, 21, 37, 3, 17.5, 22, 12.5, 18, 6, 4, 20.2],
+      ['M22', 22, 2.5, [1.5], 34, 32, 23, 39, 3, 19.5, 24, 14, 19.4, 6, 4, 22.5],
+      ['M24', 24, 3, [2], 36, 36, 25, 44, 4, 21, 26, 15, 21.5, 7, 5, 24.5],
+      ['M27', 27, 3, [2], 41, 41, 28, 50, 4, 24, 30, 17, 23.8, 7, 5, 27.5],
+      ['M30', 30, 3.5, [2], 46, 46, 31, 56, 4, 26.5, 33, 18.7, 25.6, 8, 6, 30.5]
+    ].map((r) => ({ size: r[0], dia: r[1], pitch: r[2], fine: r[3], afIso: r[4], afDin: r[5], wId: r[6], wOd: r[7], wT: r[8], tap: r[9], clear: r[10], k: r[11], m: r[12], spB: r[13], spS: r[14], spId: r[15] }));
+    const IMP = [
+      ['1/4″', 0.25, 20, '7/16″', 11.11, '7/16″', 11.11, 3.97, 5.56, '#7', 5.11, '11 mm — snug fit'],
+      ['5/16″', 0.3125, 18, '1/2″', 12.7, '1/2″', 12.7, 5.16, 6.75, 'F', 6.53, '13 mm — slightly loose; 1/2″ is exact'],
+      ['3/8″', 0.375, 16, '9/16″', 14.29, '9/16″', 14.29, 5.95, 8.33, '5/16″', 7.94, '14 mm — snug fit'],
+      ['7/16″', 0.4375, 14, '5/8″', 15.88, '11/16″', 17.46, 7.14, 9.53, 'U', 9.35, '16 mm — slightly loose'],
+      ['1/2″', 0.5, 13, '3/4″', 19.05, '3/4″', 19.05, 7.94, 11.11, '27/64″', 10.72, '19 mm — snug fit'],
+      ['5/8″', 0.625, 11, '15/16″', 23.81, '15/16″', 23.81, 9.92, 13.89, '17/32″', 13.49, '24 mm — slightly loose'],
+      ['3/4″', 0.75, 10, '1 1/8″', 28.58, '1 1/8″', 28.58, 11.91, 16.27, '21/32″', 16.67, '29 mm if you have it, else an adjustable']
+    ].map((r) => ({ label: r[0], inch: r[1], tpi: r[2], afLabel: r[3], af: r[4], nutAfLabel: r[5], nutAf: r[6], k: r[7], m: r[8], tapLabel: r[9], tap: r[10], note: r[11] }));
+    const TRADE = [[0.25, '1/4″', 6], [0.375, '3/8″', 10], [0.5, '1/2″', 13], [0.625, '5/8″', 16], [0.75, '3/4″', 19], [0.875, '7/8″', 22], [1, '1″', 25], [1.25, '1 1/4″', 32], [1.5, '1 1/2″', 38], [1.75, '1 3/4″', 45], [2, '2″', 50], [2.5, '2 1/2″', 65], [3, '3″', 75], [3.5, '3 1/2″', 90], [4, '4″', 100], [5, '5″', 125], [6, '6″', 150]];
+    const RACK = [5.5, 7, 8, 10, 11, 13, 14, 16, 17, 18, 19, 21, 22, 24, 27, 29, 30, 32, 34, 36, 41, 46];
+    const LEN_M = [16, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200, 250, 300];
+    const LEN_I = [0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12];
+    this._D = { M, IMP, TRADE, RACK, LEN_M, LEN_I };
+    return this._D;
+  }
+  finishes() {
+    return [
+      { key: 'zinc', name: 'Bright zinc', hex: '#C4CCD6', metal: 1, rough: 0.22 },
+      { key: 'black', name: 'Black', hex: '#43464C', metal: 0.7, rough: 0.42 },
+      { key: 'galv', name: 'Galvanised', hex: '#A4A9AC', metal: 1, rough: 0.58 },
+      { key: 'ss', name: 'Stainless', hex: '#CFCBC3', metal: 1, rough: 0.14 },
+      { key: 'yellow', name: 'Yellow zinc', hex: '#D4B04E', metal: 1, rough: 0.3 }
+    ];
+  }
+  parseIn(t) {
+    const s = String(t).replace(/["”″]|inches|inch|in/gi, ' ').replace(/-/g, ' ').trim();
+    if (!s) return null;
+    let m = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+    if (m && +m[3]) return +m[1] + m[2] / m[3];
+    m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+    if (m && +m[2]) return m[1] / m[2];
+    if (/^\d*\.?\d+$/.test(s)) return parseFloat(s);
+    return null;
+  }
+  impForAf(af) { return this.D().IMP.findIndex((r) => parseFloat(r.note) === af); }
+  lensM(d) { return this.D().LEN_M.filter((L) => L >= Math.max(10, 1.5 * d)); }
+  lensI(inch) { return this.D().LEN_I.filter((v) => v >= 1.5 * inch); }
+  snap(list, v) { return list.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a), list[0]); }
+  lenRange(imp) { return imp ? [0.25, 16] : [6, 400]; }
+  lenToPos(v, imp) { const r = this.lenRange(imp); return Math.round((Math.log(Math.min(r[1], Math.max(r[0], v)) / r[0]) / Math.log(r[1] / r[0])) * 1000); }
+  posToLen(p, imp) {
+    const r = this.lenRange(imp), v = r[0] * Math.pow(r[1] / r[0], p / 1000);
+    if (imp) { const q = v > 4 ? 4 : 8; return Math.max(r[0], Math.round(v * q) / q); }
+    return v >= 100 ? Math.round(v / 5) * 5 : Math.round(v);
+  }
+  setLen(v, imp) { const r = this.lenRange(imp); v = Math.min(r[1], Math.max(r[0], v)); this.setState(imp ? { impLen: v, lenTxt: null, lenBad: false } : { len: v, lenTxt: null, lenBad: false }); }
+  stepLen(dir, imp) {
+    const cur = imp ? this.state.impLen : this.state.len, q = imp ? 0.25 : 5;
+    this.setLen(dir > 0 ? Math.floor(cur / q + 1e-9) * q + q : Math.ceil(cur / q - 1e-9) * q - q, imp);
+  }
+  // ---- what the person did
+  setMode(m) {
+    if (m === 'spanner') return this.pickAf(this.state.af);
+    if (m === 'bolt') return this.setState({ mode: 'bolt', kind: 'met' });
+    this.setState({ mode: 'inch', kind: 'imp' });
+  }
+  pickAf(af) {
+    const D = this.D(), s = this.state;
+    const r = D.M.find((m) => m.afDin === af) || D.M.find((m) => m.afIso === af);
+    if (r) return this.setState({ mode: 'spanner', af, kind: 'met', size: r.size, std: r.afDin === af ? 'DIN' : 'ISO', pitchIdx: 0 });
+    const ix = this.impForAf(af);
+    if (ix >= 0) return this.setState({ mode: 'spanner', af, kind: 'imp', imp: ix });
+    this.setState({ mode: 'spanner', af });
+  }
+  pickSize(size) {
+    const s = this.state, m = this.D().M.find((x) => x.size === size);
+    this.setState({ mode: s.mode === 'inch' ? 'bolt' : s.mode, kind: 'met', size, af: s.std === 'ISO' ? m.afIso : m.afDin, pitchIdx: 0 });
+  }
+  pickStd(st) {
+    const m = this.D().M.find((x) => x.size === this.state.size);
+    this.setState({ std: st, af: st === 'ISO' ? m.afIso : m.afDin });
+  }
+  pickImp(i, keepMode) {
+    const ir = this.D().IMP[i], st = { kind: 'imp', imp: i };
+    if (!keepMode) { st.mode = 'inch'; st.af = parseFloat(ir.note); }
+    this.setState(st);
+  }
+  setInch(v) { this.setState({ inch: v, inTxt: this.frac(v), mmTxt: (v * 25.4).toFixed(2) }); }
+  // ---- ruler: inches on top, millimetres underneath, one marker through both
+  ruler(inch, W) {
+    const R = [1, 2, 4, 6, 12].find((r) => r >= inch * 1.04) || 12, x0 = 8, U = W - 16, s = U / R;
+    const step = R <= 2 ? 16 : R <= 4 ? 8 : 4;
+    let ip = '';
+    for (let i = 0; i <= R * step; i++) {
+      const x = x0 + (i / step) * s, f = i % step === 0 ? 14 : i % (step / 2) === 0 ? 10 : i % (step / 4) === 0 ? 7 : 4;
+      ip += 'M' + x.toFixed(1) + ' 22v' + f;
+    }
+    const inL = [], ls = R <= 6 ? 1 : 2;
+    for (let i = 0; i <= R; i += ls) inL.push({ x: (x0 + i * s).toFixed(1), t: i === R ? i + ' in' : String(i), a: i === 0 ? 'start' : i === R ? 'end' : 'middle' });
+    const mmR = R * 25.4, pm = s / 25.4, ms = pm >= 3 ? 1 : pm >= 1.2 ? 2 : 5;
+    let mp = '';
+    for (let m = 0; m <= mmR; m += ms) {
+      const x = x0 + m * pm, f = m % 10 === 0 ? 14 : m % 5 === 0 ? 9 : 5;
+      mp += 'M' + x.toFixed(1) + ' 66v-' + f;
+    }
+    const lab = pm * 10 >= 26 ? 10 : pm * 20 >= 26 ? 20 : 50, mmL = [];
+    for (let m = 0; m <= mmR; m += lab) mmL.push({ x: (x0 + m * pm).toFixed(1), t: String(m), a: m === 0 ? 'start' : 'middle' });
+    if (mmL.length > 1) { const last = mmL[mmL.length - 1]; last.t += ' mm'; last.a = 'end'; }
+    const mx = x0 + Math.min(inch, R) * s, X = mx.toFixed(1);
+    return {
+      ip, mp, inL, mmL, span: (mx - x0).toFixed(1),
+      ml: 'M' + X + ' 18V70',
+      mk: 'M' + (mx - 5).toFixed(1) + ' 14L' + (mx + 5).toFixed(1) + ' 14L' + X + ' 21ZM' + (mx - 5).toFixed(1) + ' 74L' + (mx + 5).toFixed(1) + ' 74L' + X + ' 67Z',
+      aria: this.frac(inch) + ' inches is ' + (inch * 25.4).toFixed(2) + ' millimetres'
+    };
+  }
+  _init() {
+    const cv = this._cv;
+    if (!cv || this._gl) return;
+    let gl = null;
+    try { gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+    if (!gl) { this.setState({ noGL: true }); return; }
+    const VS = '#version 300 es\nin vec3 aP; in vec3 aN; uniform mat4 uVP; uniform vec3 uO; out vec3 vW; out vec3 vN;\nvoid main(){ vW = aP + uO; vN = aN; gl_Position = uVP * vec4(vW, 1.0); }';
+    const FS = [
+      '#version 300 es',
+      'precision highp float;',
+      'in vec3 vW; in vec3 vN;',
+      'uniform vec3 uCam; uniform vec3 uBase; uniform float uMetal; uniform float uRough; uniform float uDim; uniform int uMode; uniform vec3 uBg; uniform vec4 uSh;',
+      'out vec4 o;',
+      'vec3 env(vec3 r, float ro){',
+      '  vec3 c = mix(vec3(0.03,0.035,0.045), vec3(0.17,0.19,0.22), smoothstep(-0.35, 0.3, r.y));',
+      '  c += vec3(1.0) * smoothstep(0.42 - ro * 0.3, 0.82, r.y) * (1.25 - ro * 0.6);',
+      '  c += vec3(0.85,0.9,1.0) * pow(max(dot(r, normalize(vec3(-0.9,0.25,0.45))), 0.0), mix(26.0, 3.0, ro)) * 1.1;',
+      '  c += vec3(1.0,0.93,0.85) * pow(max(dot(r, normalize(vec3(0.85,0.15,0.6))), 0.0), mix(14.0, 2.5, ro)) * 0.6;',
+      '  return c;',
+      '}',
+      'void main(){',
+      '  if (uMode == 1) {',
+      '    vec2 g = vW.xz / 10.0;',
+      '    vec2 w = max(fwidth(g), vec2(1e-4));',
+      '    vec2 l = abs(fract(g - 0.5) - 0.5) / w;',
+      '    float line = 1.0 - min(min(l.x, l.y), 1.0);',
+      '    float rr = length(vec2(vW.x - (uSh.x + uSh.y) * 0.5, vW.z));',
+      '    float fade = 1.0 - smoothstep(uSh.w * 0.45, uSh.w, rr);',
+      '    float dx = max(max(uSh.x - vW.x, vW.x - uSh.y), 0.0);',
+      '    float sh = exp(-(dx * dx + vW.z * vW.z) / (2.0 * uSh.z * uSh.z));',
+      '    vec3 c = uBg + vec3(0.07, 0.08, 0.095) * line * fade;',
+      '    o = vec4(c * (1.0 - 0.55 * sh), 1.0);',
+      '    return;',
+      '  }',
+      '  vec3 N = normalize(vN);',
+      '  vec3 V = normalize(uCam - vW);',
+      '  vec3 R = reflect(-V, N);',
+      '  float ndv = max(dot(N, V), 0.0);',
+      '  vec3 L1 = normalize(vec3(-0.45, 0.85, 0.55));',
+      '  vec3 L2 = normalize(vec3(0.75, 0.25, -0.5));',
+      '  float dif = max(dot(N, L1), 0.0) * 0.75 + max(dot(N, L2), 0.0) * 0.25 + 0.14 + 0.06 * N.y;',
+      '  vec3 H = normalize(L1 + V);',
+      '  float sp = pow(max(dot(N, H), 0.0), mix(90.0, 10.0, uRough)) * mix(1.3, 0.2, uRough);',
+      '  float fr = pow(1.0 - ndv, 5.0);',
+      '  vec3 F0 = mix(vec3(0.04), uBase, uMetal);',
+      '  vec3 F = F0 + (1.0 - F0) * fr * (1.0 - uRough * 0.7);',
+      '  vec3 col = uBase * dif * (1.0 - uMetal * 0.78) + env(R, uRough) * F * (1.0 - uRough * 0.4) + sp * mix(vec3(1.0), uBase, uMetal * 0.5);',
+      '  col *= 0.72 + 0.28 * smoothstep(-1.0, 0.25, N.y);',
+      '  col = col / (1.0 + col * 0.3);',
+      '  col = pow(col, vec3(1.0 / 2.2));',
+      '  float lum = dot(col, vec3(0.299, 0.587, 0.114));',
+      '  col = mix(col, vec3(lum) * 0.35 + uBg * 0.5, uDim);',
+      '  o = vec4(col, 1.0);',
+      '}'
+    ].join('\n');
+    const sh = (type, src) => {
+      const x = gl.createShader(type);
+      gl.shaderSource(x, src); gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x));
+      return x;
+    };
+    const pr = gl.createProgram();
+    try {
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    } catch (e) { console.error(e); this.setState({ noGL: true }); return; }
+    this._gl = gl; this._pr = pr; this._u = {};
+    ['uVP', 'uO', 'uCam', 'uBase', 'uMetal', 'uRough', 'uDim', 'uMode', 'uBg', 'uSh'].forEach((n) => { this._u[n] = gl.getUniformLocation(pr, n); });
+    this._aP = gl.getAttribLocation(pr, 'aP'); this._aN = gl.getAttribLocation(pr, 'aN');
+    const S = 4000;
+    this._floor = this._buf([-S, 0, -S, S, 0, -S, S, 0, S, -S, 0, -S, S, 0, S, -S, 0, S]);
+    this._floorN = this._buf([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]);
+    const loop = (t) => {
+      if (this._dead) return;
+      try { this._frame(t); } catch (e) { console.error(e); }
+      this._raf = requestAnimationFrame(loop);
+    };
+    this._raf = requestAnimationFrame(loop);
+  }
+  _bolt(B, k) {
+    const p = k.p, L = k.L, rMaj = k.d / 2, h = 0.6134 * p, rMin = rMaj - h, t0 = k.full ? 0 : L - k.b, tipR = rMin * 0.94, T = Math.PI * 2;
+    this._hex(B, k.af, -k.k, 0, 0, 0, true, false);
+    const rf = (t, x) => {
+      if (x <= t0) return rMaj * 0.985;
+      let ph = (x - (p * t) / T) / p; ph -= Math.floor(ph);
+      let r = rMin + h * this._prof(ph);
+      const run = (x - t0) / (p * 1.5);
+      if (run < 1) r = rMaj * 0.985 - (rMaj * 0.985 - r) * run;
+      return Math.min(r, tipR + (L - x));
+    };
+    const xs = [0];
+    if (t0 > 0) xs.push(t0);
+    const tl = L - t0;
+    let n = Math.ceil(tl / (p / 8));
+    if (n > 1200) n = 1200;
+    for (let i = 1; i <= n; i++) xs.push(t0 + (tl * i) / n);
+    const nT = n > 800 ? 32 : n > 400 ? 40 : n > 250 ? 48 : 64;
+    this._surf(B, xs, nT, rf, false);
+    this._cap(B, L, nT, 0, tipR, 1);
+  }
+  _nd(k) {
+    const H = k.m, h1 = k.ny ? H * 0.72 : H, rColl = (k.nutAf / 2) * 0.92, rMaj = k.d / 2;
+    return { H, h1, rColl, rMaj, rNy: Math.min(rColl * 0.8, rMaj * 1.35), rNyIn: rMaj - 0.6134 * k.p * 0.9 };
+  }
+  _nut(B, k) {
+    const D = this._nd(k), p = k.p, h = 0.6134 * p, rMaj = D.rMaj, rCs = rMaj * 1.08, top = D.h1, T = Math.PI * 2;
+    this._hex(B, k.nutAf, 0, D.h1, rCs, k.ny ? D.rColl : rCs, true, !k.ny);
+    const rf = (t, x) => {
+      let ph = (x - (p * t) / T) / p; ph -= Math.floor(ph);
+      const r = rMaj - h + h * this._prof(ph) + 0.04 * p;
+      return Math.max(r, rCs - Math.min(x, k.ny ? 99 : top - x));
+    };
+    const n = Math.max(8, Math.ceil(top / (p / 8))), xs = [];
+    for (let i = 0; i <= n; i++) xs.push((top * i) / n);
+    this._surf(B, xs, 64, rf, true);
+    if (k.ny) this._lathe(B, [[D.rColl, D.h1], [D.rColl, D.H - D.H * 0.16], [D.rColl * 0.86, D.H], [D.rNy, D.H]], 96);
+  }
+  _nylon(B, k) {
+    const D = this._nd(k);
+    this._lathe(B, [[D.rNy, D.H - 0.05], [D.rNyIn, D.H - 0.05], [D.rNyIn, D.h1], [D.rMaj * 1.02, D.h1]], 96);
+  }
+  _spring(B, ri, b, s) {
+    const ro = ri + b, g = 0.18, a0 = g / 2, a1 = Math.PI * 2 - g / 2, n = 90;
+    const P = (r, a, x) => [x, r * Math.cos(a), r * Math.sin(a)], nb = [-1, 0, 0], nt = [1, 0, 0];
+    for (let i = 0; i < n; i++) {
+      const u0 = a0 + ((a1 - a0) * i) / n, u1 = a0 + ((a1 - a0) * (i + 1)) / n, x0 = (s * i) / n, x1 = (s * (i + 1)) / n;
+      const o0 = [0, Math.cos(u0), Math.sin(u0)], o1 = [0, Math.cos(u1), Math.sin(u1)], m0 = [0, -o0[1], -o0[2]], m1 = [0, -o1[1], -o1[2]];
+      this._quad(B, P(ro, u0, x0), P(ro, u1, x1), P(ro, u1, x1 + s), P(ro, u0, x0 + s), o0, o1, o1, o0);
+      this._quad(B, P(ri, u0, x0), P(ri, u0, x0 + s), P(ri, u1, x1 + s), P(ri, u1, x1), m0, m0, m1, m1);
+      this._quad(B, P(ri, u0, x0), P(ri, u1, x1), P(ro, u1, x1), P(ro, u0, x0), nb, nb, nb, nb);
+      this._quad(B, P(ri, u0, x0 + s), P(ro, u0, x0 + s), P(ro, u1, x1 + s), P(ri, u1, x1 + s), nt, nt, nt, nt);
+    }
+    const e0 = [0, Math.sin(a0), -Math.cos(a0)], e1 = [0, -Math.sin(a1), Math.cos(a1)];
+    this._quad(B, P(ri, a0, 0), P(ro, a0, 0), P(ro, a0, s), P(ri, a0, s), e0, e0, e0, e0);
+    this._quad(B, P(ri, a1, s), P(ro, a1, s), P(ro, a1, 2 * s), P(ri, a1, 2 * s), e1, e1, e1, e1);
+  }
+  _build(k) {
+    const gl = this._gl;
+    (this._meshes || []).forEach((m) => { gl.deleteBuffer(m.pb); gl.deleteBuffer(m.nb); });
+    const list = [];
+    const mk = (part, mat, fn) => {
+      const B = { p: [], n: [] };
+      fn(B);
+      list.push({ part, mat, pb: this._buf(B.p), nb: this._buf(B.n), count: B.p.length / 3 });
+    };
+    mk('bolt', 'metal', (B) => this._bolt(B, k));
+    mk('washer', 'metal', (B) => this._lathe(B, [[k.wOd / 2, 0], [k.wOd / 2, k.wT], [k.wId / 2, k.wT], [k.wId / 2, 0], [k.wOd / 2, 0]], 96));
+    mk('spring', 'metal', (B) => this._spring(B, k.spId / 2, k.spB, k.spS));
+    mk('nut', 'metal', (B) => this._nut(B, k));
+    if (k.ny) mk('nut', 'nylon', (B) => this._nylon(B, k));
+    this._meshes = list;
+  }
+  _frame(t) {
+    const gl = this._gl, cv = this._cv, k = this._k;
+    if (!gl || !cv || !k) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    if (!W || !H) return;
+    if (W !== this._W || H !== this._H || dpr !== this._dpr) {
+      this._W = W; this._H = H; this._dpr = dpr;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      if (this._ov) { this._ov.width = cv.width; this._ov.height = cv.height; }
+    }
+    const s = this.state;
+    if (k.key !== this._key) { this._build(k); this._key = k.key; }
+    const tg = s.exploded ? 1 : 0;
+    this._ex += (tg - this._ex) * 0.09;
+    if (Math.abs(tg - this._ex) < 0.002) this._ex = tg;
+    const e = this._ex * this._ex * (3 - 2 * this._ex);
+    const sT2 = k.spS * 2, gap = Math.max(3, k.d * 0.8);
+    const aN = Math.max(k.wT + sT2 + 1, k.L - k.m - 2 * k.p), aS = aN - sT2, aW = aS - k.wT;
+    const eW = k.L + gap * 1.4, eS = eW + k.wT + gap, eN = eS + sT2 + gap;
+    const pos = { bolt: 0, washer: aW + (eW - aW) * e, spring: aS + (eS - aS) * e, nut: aN + (eN - aN) * e };
+    const rMax = Math.max(Math.max(k.af, k.nutAf) / 1.732, k.wOd / 2);
+    const xmin = -k.k, xmax = Math.max(k.L, pos.nut + k.m), half = (xmax - xmin) / 2, cxT = (xmin + xmax) / 2;
+    if (this._cx == null) { this._cx = cxT; this._half = half; this._rm = rMax; }
+    this._cx += (cxT - this._cx) * 0.12; this._half += (half - this._half) * 0.12; this._rm += (rMax - this._rm) * 0.12;
+    const sway = this._sway && !this.state.life ? Math.sin(t / 2600) * 0.25 : 0;
+    this._swayOff = sway;
+    const yaw = this._yaw + sway, pitch = this._pitch, asp = W / H, fov = 0.52, tf = Math.tan(fov / 2);
+    const dist = Math.max(this._half / (tf * asp), (this._rm * 2.2) / tf) * 1.2;
+    const tgt = [this._cx, this._rm * 0.15, 0];
+    const eye = [tgt[0] + dist * Math.cos(pitch) * Math.sin(yaw), tgt[1] + dist * Math.sin(pitch), tgt[2] + dist * Math.cos(pitch) * Math.cos(yaw)];
+    const life = !!this.state.life, ppm = 3.7795 * (this._cal || 1);
+    if (life && this._lifeX == null) this._lifeX = tgt[0];
+    const eyeL = [life ? this._lifeX : 0, 0, dist + 600];
+    const VP = life
+      ? this._mul(this._ortho(-W / 2 / ppm, W / 2 / ppm, -H / 2 / ppm, H / 2 / ppm, 1, dist + 4000), this._look(eyeL, [eyeL[0], 0, 0], [0, 1, 0]))
+      : this._mul(this._persp(fov, asp, dist * 0.05, dist * 30), this._look(eye, tgt, [0, 1, 0]));
+    this._life = life ? { ppm } : null;
+    const fy = -this._rm * 1.12;
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.clearColor(0.082, 0.102, 0.133, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+    gl.useProgram(this._pr);
+    const u = this._u;
+    const draw = (pb, nb, count) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.enableVertexAttribArray(this._aP); gl.vertexAttribPointer(this._aP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.enableVertexAttribArray(this._aN); gl.vertexAttribPointer(this._aN, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, count);
+    };
+    gl.uniformMatrix4fv(u.uVP, false, new Float32Array(VP));
+    gl.uniform3fv(u.uCam, new Float32Array(life ? eyeL : eye));
+    gl.uniform3f(u.uBg, 0.082, 0.102, 0.133);
+    gl.uniform1i(u.uMode, 1);
+    gl.uniform3f(u.uO, 0, fy, 0);
+    gl.uniform4f(u.uSh, xmin, xmax, this._rm * 0.8, this._half * 1.7 + this._rm * 3);
+    draw(this._floor, this._floorN, 6);
+    gl.uniform1i(u.uMode, 0);
+    const fin = this.finishes().find((f) => f.key === s.finish) || this.finishes()[0];
+    const lit = (p) => !s.focus || s.focus === p || (s.focus === 'span' && (p === 'bolt' || p === 'nut'));
+    this._meshes.forEach((m) => {
+      if (!s.show[m.part]) return;
+      const mat = m.mat === 'nylon' ? { hex: '#3E7CC4', metal: 0, rough: 0.5 } : fin;
+      gl.uniform3fv(u.uBase, new Float32Array(this._lin(mat.hex)));
+      gl.uniform1f(u.uMetal, mat.metal); gl.uniform1f(u.uRough, mat.rough);
+      gl.uniform1f(u.uDim, lit(m.part) ? 0 : 0.78);
+      gl.uniform3f(u.uO, pos[m.part], 0, 0);
+      draw(m.pb, m.nb, m.count);
+    });
+    this._labels(VP, W, H, dpr, k, pos, fy, e, lit);
+  }
+}
+</script>
+</body>
+</html>
