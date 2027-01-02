@@ -8,7 +8,6 @@ import { BillMatch } from '../BillMatch.tsx';
 import { Button } from '../Button.tsx';
 import { Bubble, ChatDay, ChatThread, TeamNote, Typing } from '../Chat.tsx';
 import { Composer } from '../Composer.tsx';
-import { DayBlocks } from '../DayBlocks.tsx';
 import { HeadChip, SheetHead } from '../FullSheet.tsx';
 import { Icon } from '../icons.tsx';
 import { Outcome, PriceField, PriceLadder } from '../Price.tsx';
@@ -48,11 +47,11 @@ export function Main2Board(): JSX.Element {
               <Composer to="Kato" toName="Kato Construction" value="" onInput={nop} onSend={nop} note={false} onNote={nop} shut={false} onAdd={nop} sending={false} />
             </div>
           </Part>
-          <Part k="S04 · Hand over" meta="who is free, as a load bar">
+          <Part k="S04 · Hand over" meta="who is free">
             <PersonPicker value="BO" onChange={nop} people={[
-              { id: 'GA', face: { initials: 'GA', tint: 'me' }, name: 'Grace Akello', line: 'You · 6 chats · 2 waiting', load: 33, heavy: true, presence: 'on', self: true },
-              { id: 'BO', face: { initials: 'BO', tint: 't3' }, name: 'Brian Ouma', line: '9 chats · none waiting', load: 30, presence: 'on' },
-              { id: 'FN', face: { initials: 'FN', tint: 't1' }, name: 'Faith Nambi', line: '4 chats · 1 waiting · away', load: 30, presence: 'away' },
+              { id: 'GA', face: { initials: 'GA', tint: 'me' }, name: 'Grace Akello', line: 'You · 6 chats · 2 waiting', presence: 'on', self: true },
+              { id: 'BO', face: { initials: 'BO', tint: 't3' }, name: 'Brian Ouma', line: '9 chats · none waiting', presence: 'on' },
+              { id: 'FN', face: { initials: 'FN', tint: 't1' }, name: 'Faith Nambi', line: '4 chats · 1 waiting · away', presence: 'away' },
             ]} />
             <Button h={52} icon="hand-over" onClick={nop}>Give to Brian</Button>
           </Part>
@@ -97,9 +96,6 @@ export function Main2Board(): JSX.Element {
               <FilterChip dot={STAGE_DOT.road} count={3} onClick={nop}>On the road</FilterChip>
               <FilterChip dot={STAGE_DOT.delivered} count={8} onClick={nop}>Delivered</FilterChip>
             </ChipRow>
-          </Part>
-          <Part k="S08 · Day blocks" meta="one customer's rhythm">
-            <DayBlocks title="Kyaligonza · every 14 days" pill="4 days late" rhythm={14} late={4} labels={['29 Sep', 'due 13 Oct', 'today']} label="Last order Tue 29 Sep, due Tue 13 Oct, 4 days late" />
           </Part>
           <Part k="S09 · A stage group in Orders" meta="header · sum · rows · OR01">
             <StageGroup stage="checking" count={3} sum={542000}>

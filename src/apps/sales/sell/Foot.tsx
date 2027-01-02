@@ -78,12 +78,11 @@ function Hold(p: { b: Books; c: Customer }): JSX.Element | null {
       </div>
     );
   }
-  const bill = openCharges(c)[0], hold = b.settings.holdDays, weeks = Math.max(1, Math.ceil(h.age / 7)), okW = Math.floor(hold / 7);
+  const bill = openCharges(c)[0], hold = b.settings.holdDays;
   return (
     <div class="sl-hold">
       <RuthHead m={m} title={`A bill ${counted(h.age, 'day')} old · ${m.first} decides`} />
       <div role="img" aria-label={`Bill ${bill && bill.orderId ? orderNo(bill.orderId) : ''} is ${counted(h.age, 'day')} old; credit stops after ${counted(hold, 'day')}`} class="sl-hold-bar">
-        <div class="sl-hold-wk">{Array.from({ length: weeks }, (_, i) => <span key={i} class={i < okW ? '' : 'bad'} />)}<i aria-hidden="true" style={{ left: `calc(${Math.round((1000 * hold) / h.age) / 10}% - 1px)` }} /></div>
         <div class="sl-hold-l"><span>bill <span class="mono">{bill && bill.orderId ? orderNo(bill.orderId) : ''}</span>{bill ? ` · ${DAY_MONTH(bill.day)}` : ''}</span><span class="bad"><span class="mono">{h.age}</span> days · stop at <span class="mono">{hold}</span></span></div>
       </div>
     </div>

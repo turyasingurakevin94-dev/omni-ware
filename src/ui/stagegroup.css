@@ -21,9 +21,6 @@
 .ow-orow-chip.warn { background: var(--warn-soft); color: var(--warn-ink); }
 .ow-orow-chip.bad { background: var(--bad-soft); color: var(--bad); }
 .ow-orow-st.bar { gap: 5px; min-width: auto; }
-.ow-orow-bar { display: flex; gap: 2px; }
-.ow-orow-bar > span { width: 12px; height: 5px; border-radius: 999px; background: var(--line); }
-.ow-orow-bar > span.on { background: var(--good); }
 .ow-orow-st.tick { gap: 3px; color: var(--good); }
 /* The foot of a folded group */
 .ow-more { height: 44px; border: none; border-top: 1px solid var(--tile); background: transparent; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink); width: 100%; padding: 0; }

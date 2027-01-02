@@ -36,7 +36,6 @@ function held(c: Ctx<CreditAsk>, cu: Cust, today: string): JSX.Element {
             {old > hold && <i class="past" style={{ left: `${t.hold}%`, width: `${end - t.hold}%` }} />}
           </div>
           <i class="line" style={{ left: `${t.hold}%` }} />
-          {t.dots.map((d, i) => <i key={i} class="dot" style={{ left: `${d}%` }} />)}
           <span class="lb mid" style={{ left: `${t.hold}%` }}>{`held from ${hold} d`}</span>
           {open[0] && !open[0].undated && <span class="lb end">{dayLabel(open[0].day).split(' ').slice(1).join(' ')}</span>}
         </div>

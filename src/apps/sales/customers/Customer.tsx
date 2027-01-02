@@ -15,7 +15,7 @@ import { lastMessages } from '../../../core/chats.ts';
 import { orderOwes, orderTotal, paidOver } from '../../../core/money.ts';
 import { daysInStage, isCopy, LATE_DAYS } from '../../../core/orders.ts';
 import { callTab } from '../shell/tabs.ts';
-import { clock, dayLabel, dayOf, daysApart, howLong, when } from '../../../core/time.ts';
+import { clock, dayLabel, dayOf, howLong, when } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { isDataError } from '../../../core/datasource.ts';
 import type { Books, ChatBooks, Customer, Member } from '../../../core/types.ts';
@@ -99,12 +99,11 @@ function Sheet(p: { b: Books; c: Customer; cb: ChatBooks | null }): JSX.Element 
       : { icon: 'plus' as const, word: 'New order', on: () => nav.push('sell/order', { customer: c.id }) };
 
   const rh = r.every && r.lastDay && r.due ? (() => {
-    const gone = daysApart(r.lastDay, today), late = Math.max(0, -r.toDue);
+    const late = Math.max(0, -r.toDue);
     const pill = late ? `${counted(late, 'day')} late` : r.toDue === 0 ? 'Due today' : `in ${counted(r.toDue, 'day')}`;
     const lastWords = r.lastDay === today && r.last ? `today ${when(r.last.placedAt, t)}` : dayLabel(r.lastDay);
-    // Two bills and the move fill the sheet (CU10); with fewer, the dates fit under the blocks.
-    const labels = showMove && m.bills.length > 1 ? null : late ? [dayLabel(r.lastDay), `due ${dayLabel(r.due)}`, 'today'] : [`last order ${lastWords}`, `due ${dayLabel(r.due)}`];
-    return <Rhythm every={r.every} gone={gone} late={late} pill={pill} tone={late ? 'caution' : r.toDue === 0 ? 'good' : 'neutral'}
+    const labels = [`last order ${lastWords}`, `due ${dayLabel(r.due)}`];
+    return <Rhythm every={r.every} late={late} pill={pill} tone={late ? 'caution' : r.toDue === 0 ? 'good' : 'neutral'}
       label={`Last order ${lastWords}, due ${dayLabel(r.due)}, ${late ? `${counted(late, 'day')} late` : r.toDue === 0 ? 'due today' : `due in ${counted(r.toDue, 'day')}`}`} labels={labels} />;
   })() : null;
 

@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { money } from '../../../core/money.ts';
-import { restockPlan, restockValue, weeksTone, WEEKS_OF } from '../../../core/manager/decide-stock.ts';
+import { restockPlan, restockValue, weeksTone } from '../../../core/manager/decide-stock.ts';
 import type { RestockLine } from '../../../core/manager/types.ts';
 import { ANSWER, hm } from '../../../core/manager/words.ts';
 import { firstWord, unitsOf } from '../../../core/names.ts';
@@ -24,27 +24,17 @@ import './stock.css';
 /** A tap made here and not yet in the books: the line drawn as answered (Undo puts it back). */
 type Mine = Record<string, { hold: boolean; at: number }>;
 
-function Weeks(p: { n: number | null }): JSX.Element | null {
-  if (p.n == null) return null;
-  return (
-    <span class={'mg-stk-weeks ' + weeksTone(p.n)} role="img" aria-label={`${p.n} weeks left on the shelf`}>
-      {Array.from({ length: WEEKS_OF }, (_, i) => <i key={i} class={i < p.n! ? 'on' : ''} />)}
-    </span>
-  );
-}
-
 function Row(p: { r: RestockLine; held: boolean; at: number | null; me: string; waits: boolean; buyer: string; on: () => void }): JSX.Element {
-  const r = p.r;
-  const sub = [money(restockValue(r)), r.weeksLeft != null ? `${r.weeksLeft} weeks left` : ''].filter(Boolean).join(' · ');
+  const r = p.r, weeks = r.weeksLeft != null ? `${r.weeksLeft} ${r.weeksLeft === 1 ? 'week' : 'weeks'} left` : '';
   return (
     <div class="mg-stk-row">
       <ItemArt name={r.name} size={40} />
       <span class="mg-stk-t">
         <b>{r.name} · <span class="mono">{`${r.qty} ${unitsOf(r.qty, r.unit)}`}</span></b>
-        <span class="mono s">{sub}</span>
+        <span class="mono s">{[money(restockValue(r)), p.held && weeks].filter(Boolean).join(' · ')}</span>
         {p.held
           ? <span class="mg-stk-tag"><span class="mg-stk-pill warn">{p.at != null ? `${ANSWER.notYet} · ${p.me}` : ANSWER.notYet}</span>{p.at != null && <span class="mono">{hm(p.at)}</span>}</span>
-          : <Weeks n={r.weeksLeft} />}
+          : weeks && <span class={'mg-stk-weeks ' + weeksTone(r.weeksLeft)}>{weeks}</span>}
       </span>
       {p.waits ? <span class="mg-stk-waits"><Icon name="clock" size={14} stroke={2} />Waits</span>
         : p.at != null ? null

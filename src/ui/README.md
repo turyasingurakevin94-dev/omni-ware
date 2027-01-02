@@ -73,7 +73,6 @@ Every part on the canvas's two parts boards (`docs/canvas/sales-agent/boards/Mai
 | S06 | `MoneySplit.tsx` | `MoneySplit` owes, collect, checked, checker `{face, name}`, onCollect, onChecked (on navy: a head or `NavyCard`) | |
 | — | `NavyCard.tsx` | `NavyCard` ground flat/head/dark: a navy card on light for a navy picture | `<NavyCard><MoneySplit … /></NavyCard>` |
 | S07 | `ReasonCard.tsx` | `ReasonCard` kind return/void/payment, title, sub, on, off | `<ReasonCard kind="void" off="Delivered · use a return" />` |
-| S08 | `DayBlocks.tsx` | `DayBlocks` title, pill, rhythm, late, ahead, labels, label, onNavy | |
 | S09 | `StageGroup.tsx` | `StageGroup` stage, count, sum, children. `OrderRow` face, name, no, status `{text, face, tone}`, amount, time, act `{word, amount, label, on, tone}`, on. `STAGE_DOT` | |
 | S10 | `BillMatch.tsx` | `BillMatch` bill `{k, v, sub}`, paid, label, eyebrow, sign | |
 | SL34 | `Listen.tsx` | `ListenSheet` act, onDone(words): the phone listening (stop, waveform, what it heard, Say it again, one action). `hasSpeech()`: false where the phone cannot listen (focus the field instead) | `sheet.open(() => <ListenSheet act="Find" onDone={setQ} />, { label: 'Say it' })` |

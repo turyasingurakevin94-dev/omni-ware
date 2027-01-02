@@ -45,9 +45,6 @@ export function NoMatch(p: { b: BuyerBooks; q: string; onClear: () => void }): J
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2M9 9l4 4M13 9l-4 4" /></svg>
         </span>
         <span class="ow-b-suppliers-none-t">Nobody sells it</span>
-        <span class="ow-b-suppliers-none-bars" role="img" aria-label={`0 of ${n} suppliers`}>
-          {Array.from({ length: n }, (_, i) => <i key={i} />)}
-        </span>
         <span class="mono ow-b-suppliers-none-n">{`0 of ${n} suppliers`}</span>
       </div>
       {close.length > 0 && (

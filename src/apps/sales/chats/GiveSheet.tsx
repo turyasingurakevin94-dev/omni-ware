@@ -11,7 +11,6 @@ import { money } from '../../../core/money.ts';
 import { counted, firstWord } from '../../../core/names.ts';
 import type { Member } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
-import { Meter } from '../../../ui/Bar.tsx';
 import { Button } from '../../../ui/Button.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
@@ -83,7 +82,6 @@ export function GiveSheet(p: { chatId: number; onDone?: () => void }): JSX.Eleme
             <label key={m.id} class="ch-gv-p">
               <span class={away ? 'dim' : undefined}><Avatar {...faceOf(m)} size={40} /><i class={away ? 'away' : undefined} /></span>
               <span><span>{m.name}</span><span>{line}</span></span>
-              <Meter pct={Math.min(100, Math.round(4 + 4 * n + 2.5 * w + (away ? 10 : 0)))} w={48} h={6} fill={w >= 2 ? '#95530C' : '#0F6B43'} />
               <input type="radio" name="to" checked={on} disabled={self} aria-label={m.name} onChange={() => setTo(m.id)} />
               {self ? <span class="ch-gv-has">has it</span> : <span aria-hidden="true" class={'ch-gv-mark' + (on ? ' on' : '')}>{on && <Icon name="check" size={13} stroke={3} />}</span>}
             </label>

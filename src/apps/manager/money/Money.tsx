@@ -21,7 +21,7 @@ import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { nav } from '../shell/nav.ts';
 import type { InPlace } from '../orders/useAnswer.ts';
 import { answer, answered, books, kept, now, online } from '../shell/store.ts';
-import { BAND_INK, Dot, Tile, Track, Waits, waitsRows } from './parts.tsx';
+import { BAND_INK, Dot, ROW_INK, Tile, Waits, waitsRows } from './parts.tsx';
 import './money.css';
 import './jobs.css';
 
@@ -100,11 +100,10 @@ export function Money(): JSX.Element | null {
               <div class="mg-mo-lead">
                 <button type="button" class="mg-mo-lead-top" aria-label={`${lead.c.name}, owes ${money(lead.c.owes)}`} onClick={() => nav.push('money/customer', { customer: lead.c.id })}>
                   <Tile c={lead.c} size={38} navy />
-                  <span class="n"><b>{lead.c.name}</b><span class="mono">{`oldest ${oldestDay(lead.c)} · ${lead.days} d`}</span></span>
+                  <span class="n"><b>{lead.c.name}</b><span class="mono">{`oldest ${oldestDay(lead.c)} · ${lead.days} days`}</span></span>
                   <b class="mono f">{money(lead.c.owes)}</b>
                 </button>
                 <div class="mg-mo-lead-r">
-                  <Track days={lead.days} hold={hold} band={lead.band} w={84} navy />
                   {isHeld(lead.days, hold) && <span class="mg-mo-chip held">Held</span>}
                   <span class="sp" />
                   {seller && (
@@ -125,8 +124,7 @@ export function Money(): JSX.Element | null {
                       <span class="n">
                         <b>{d.c.name}</b>
                         <span class="s">
-                          {!d.undated && <Track days={d.days} hold={hold} band={d.band} w={48} />}
-                          <span class="mono d">{d.undated ? 'no date' : `${d.days} d`}</span>
+                          <span class="mono d" style={d.undated ? undefined : { color: ROW_INK[d.band] }}>{d.undated ? 'no date' : `${d.days} ${d.days === 1 ? 'day' : 'days'}`}</span>
                           {pr && <span class="pr"><Icon name="calendar" size={12} stroke={2.2} />Promised <b class="mono">{dayChip(pr.on)}</b></span>}
                         </span>
                       </span>

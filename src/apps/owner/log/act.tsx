@@ -23,7 +23,7 @@ import { books, now, saidOn, useClaim, wentOn } from '../shell/store.ts';
 import { CallDock, useKept } from './bits.tsx';
 import { amountBeside, amountWord, billOr, callFor, choiceOf, figureHead, goneOf, limitUse, plainName, priced, priceWith, trail, whoOf, type Gone, type Priced, type Use } from './rules.ts';
 
-const SHORT = 10, CHIP = 26, CELLS = 31, SAME = 5;
+const SHORT = 10, CHIP = 26, SAME = 5;
 const mono = (s: string): string | undefined => (/^[−-]?[\d#]/.test(s) ? 'mono' : undefined);
 
 /** Was and Now side by side; a long word (a stage, a name) one over the other. */
@@ -43,7 +43,7 @@ export function UseCard(p: { u: Use }): JSX.Element {
     <div class="ow-u-log-use">
       <div class="two"><p><span>On credit now</span><b class="mono">{money(u.used)}</b></p><p><span>{over ? 'Over' : 'Left'}</span><b class={cx('mono', over && 'over')}>{money(Math.abs(u.left))}</b></p></div>
       <Bar h={12} parts={over ? [[u.limit / u.used, 'navy'], [-u.left / u.used, 'amber']] : [[u.used / u.limit, 'navy']]} />
-      {u.days != null && u.due && <div class="days">{u.days <= CELLS && <div aria-hidden="true">{Array.from({ length: u.days }, (_, i) => <i key={i} />)}</div>}<p><span>{`From ${dayLabel(u.from)}`}</span><b>{`${u.days} day${u.days === 1 ? '' : 's'} · ${dayLabel(u.due)}`}</b></p></div>}
+      {u.days != null && u.due && <div class="days"><p><span>{`From ${dayLabel(u.from)}`}</span><b>{`${u.days} day${u.days === 1 ? '' : 's'} · ${dayLabel(u.due)}`}</b></p></div>}
     </div>
   );
 }

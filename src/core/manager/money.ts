@@ -14,12 +14,6 @@ export function inTodayTotal(t: ManagerBooks['inToday']): UGX {
   return t.cash + t.momo + t.bank;
 }
 
-/** The hold track (Money p1 rows, the lead card, p2's hero): 40 days end to end, the hold line on it. */
-export const TRACK_DAYS = 40;
-export function trackFrac(days: number): number {
-  return Math.max(0, Math.min(1, days / TRACK_DAYS));
-}
-
 /** Held: their oldest unpaid bill is past the hold line, so new orders on credit wait (credit.ts creditWhy 'age'). */
 export function isHeld(days: number, holdDays: number): boolean {
   return days > holdDays;

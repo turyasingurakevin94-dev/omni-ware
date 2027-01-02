@@ -117,8 +117,7 @@ function TellSheet(p: { i: number }): JSX.Element {
     } catch (e) { toast.show('Not sent', { kind: 'error', sub: (e as Error).message, retry: () => { void send(); } }); }
   };
   return (
-    <LightSheet ground titleSize={21} pad="12px 16px 16px" eyebrow={`Order ${orderNo(o.id)} · ${p.i + 1} of ${all}`} title={`Tell ${who}`} onClose={() => sheet.close()}
-      extra={<span aria-hidden="true" class="td-dots">{Array.from({ length: all }, (_x, k) => <span key={k} class={k === p.i ? 'on' : undefined} />)}</span>}>
+    <LightSheet ground titleSize={21} pad="12px 16px 16px" eyebrow={`Order ${orderNo(o.id)} · ${p.i + 1} of ${all}`} title={`Tell ${who}`} onClose={() => sheet.close()}>
         {gone.map((x) => (
           <div key={x.name} class="td-tell-line">
             <ItemSquare aisle={(b.items.find((y) => y.name === x.name) || { aisle: '' }).aisle} size={40} />

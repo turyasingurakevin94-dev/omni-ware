@@ -52,7 +52,6 @@ export interface RowStatus {
   face?: Face;
   tone?: RowTone;
   chip?: { text: string; tone: 'warn' | 'bad' };
-  bar?: { done: number; of: number };
   tick?: boolean;
 }
 
@@ -76,9 +75,7 @@ function Status(p: { s: RowStatus }): JSX.Element {
   return (
     <>
       {s.chip && <span class={cx('mono ow-orow-chip', s.chip.tone)}>{s.chip.text}</span>}
-      {s.bar
-        ? <span class="ow-orow-st bar"><span aria-hidden="true" class="ow-orow-bar">{Array.from({ length: s.bar.of }, (_, i) => <span key={i} class={i < (s.bar as { done: number }).done ? 'on' : ''} />)}</span>{words}</span>
-        : s.face || s.tick
+      {s.face || s.tick
           ? <span class={cx('ow-orow-st', s.tick && 'tick')}>{s.face && <Avatar {...s.face} size={18} />}{s.tick && <Icon name="check" size={11} stroke={3.2} />}{words}</span>
           : words}
     </>

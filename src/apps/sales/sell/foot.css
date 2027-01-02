@@ -41,11 +41,7 @@
 .sl-hold-ov > span:nth-child(1) { background: #1C2233; border-radius: 999px 0 0 999px; }
 .sl-hold-ov > span:nth-child(2) { background: #F5B26B; }
 .sl-hold-ov > span:nth-child(3) { flex: 1; background: repeating-linear-gradient(135deg, #C93A30 0 4px, #FBE5E2 4px 8px); border-radius: 0 999px 999px 0; }
-.sl-hold-ov i, .sl-hold-wk i { position: absolute; top: -4px; width: 2px; height: 20px; border-radius: 2px; background: #1C2233; }
-.sl-hold-wk { position: relative; display: flex; gap: 3px; }
-.sl-hold-wk > span { flex: 1; height: 14px; border-radius: 3px; background: #E6D2BC; }
-.sl-hold-wk > span.bad { background: #8E2A22; }
-.sl-hold-wk i { height: 22px; }
+.sl-hold-ov i { position: absolute; top: -4px; width: 2px; height: 20px; border-radius: 2px; background: #1C2233; }
 .sl-hold-l { position: relative; height: 15px; font-size: 11px; font-weight: 700; color: #7A4A02; }
 .sl-hold-l > span { position: absolute; left: 0; white-space: nowrap; }
 .sl-hold-l > span.bad { left: auto; right: 0; color: #8E2A22; }

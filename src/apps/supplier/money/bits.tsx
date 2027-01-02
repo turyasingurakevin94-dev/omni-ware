@@ -1,7 +1,7 @@
 /*
  * The parts only Money has (docs/canvas/supplier-agent/tools/money.py), value for value.
  *
- *   <Days from="2026-10-10" due="2026-10-24" />     day cells to pay day, the money on its day
+ *   <Since from="2026-10-10" word="Came" />          "Came Sat 10 Oct", under the pay day
  *   <PaidRow p={payment} open />                    how it was paid, by whom, when and for what
  *   <Count of={70} done={70} by={MUSA} />           one cell a piece, and who counted
  *   <Ledger b={bill} />                             the bill, what came off it, what is left
@@ -21,7 +21,7 @@ import { Band, WithWho } from '../parts/say.tsx';
 import { Chain, Steps, type Step } from '../parts/steps.tsx';
 import { nav } from '../shell/nav.ts';
 import { day, saidOn } from '../shell/store.ts';
-import { askedAt, billWhat, changed, dayCells, ledgerOf } from './rules.ts';
+import { askedAt, billWhat, changed, ledgerOf } from './rules.ts';
 import './money.css';
 
 export const HOW: Record<How, MarkName> = { Cash: 'cash', Mobile: 'mobile', Bank: 'bank' };
@@ -37,15 +37,8 @@ export function When(p: { due: string }): JSX.Element {
   return <span class={cx('ow-u-money-when', w.late && 'late')}>{w.words}</span>;
 }
 
-export function Days(p: { from: string; due: string; word: string }): JSX.Element {
-  const c = dayCells(p.from, p.due, today()), late = c.late > 0;
-  return (
-    <div class={cx('ow-u-money-days', late && 'late')} aria-hidden="true">
-      <div>{c.cells.map((x, i) => <i key={i} class={x} />)}<span><Mark name="coins" size={18} /></span>{Array.from({ length: c.late }, (_x, i) => <i key={`l${i}`} class="over" />)}</div>
-      <p>{(c.at == null || c.at > 0.28) && <span>{p.word} {shortDay(dayLabel(p.from))}</span>}{c.at != null && <b style={{ left: `max(16px, calc((100% - 36px) * ${c.at.toFixed(4)}))` }}>today</b>}{late && <em>today</em>}</p>
-    </div>
-  );
-}
+/** When the goods or the bill came; the pay day is said above it. */
+export const Since = (p: { from: string; word: string }): JSX.Element => <p class="ow-u-money-since">{`${p.word} ${dayLabel(p.from)}`}</p>;
 
 /** Opens the payment; `open` false on its own sheet. */
 export function PaidRow(p: { p: Payment; open?: boolean }): JSX.Element {
