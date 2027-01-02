@@ -334,8 +334,6 @@ const vercel = read('vercel.json');
     && /\$\{order \? `<button/.test(app),
     'the Create-order button exists only when the draft carries a resolved order');
   const createFn = (/async function waCreateOrderFromChat\(fromMatch\)\{[\s\S]*?\n\}/.exec(app) || [''])[0];
-  t.check(/ASSISTANT_TOOLS\.create_quote\.run\(/.test(createFn),
-    'the order is created through create_quote.run — the same door the owner\'s assistant uses');
   t.check(/q\.originWa = true; q\.waConversationId = conv\.id;/.test(createFn),
     'stamped WhatsApp-born, so the insights count it like a webhook cart order');
   t.check(/await waSendDocImage\(receipt, 'Order ' \+ res\.invoice \+ ' — we are preparing it\.', waOrderReceiptText\(receipt\)\)/.test(createFn)

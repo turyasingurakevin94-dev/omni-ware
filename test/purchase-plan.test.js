@@ -122,8 +122,8 @@ try {
     'restockRiskRows', 'stockingCandidates', 'buyLineFor', 'buyRanOut', 'daysSinceDate', 'buyLineMerge',
     'buyLineReason', 'buyLineAlsoReason',
     'buyLineFacts', 'buyLineWhy', 'buyKeptPct',
-    'buyKeyParts', 'buyKeyLabel', 'buyPriceStamp', 'buyPriceNow',
-    'buyHoldFor', 'setBuyHold', 'liftBuyHold', 'buyHoldsStanding', 'buyHoldsSweep',
+    'buyKeyParts', 'buyPriceStamp', 'buyPriceNow',
+    'buyHoldFor', 'liftBuyHold', 'buyHoldsSweep',
     'effectiveMarkupRule', 'effectiveStockMarkupRule', 'suggestedStockSellingPrice',
     'reorderRuleFor', 'supplierLeadTimes', 'supplierLeadDays',
     /* The plan reads what is already on order before it costs a line,
@@ -318,14 +318,6 @@ if (scope) {
   t.check(/restockCoverDays:d\.presetRestockCoverDays/.test(src)
     && /presetRestockCoverDays: presets\.restockCoverDays != null \? Number\(presets\.restockCoverDays\) : 14/.test(src),
     'the cover preset loads and persists like every other preset');
-  t.check(/purchase_plan: \{ confirm: false, run\(input\)\{/.test(src)
-    && /plan\.lines\.slice\(0, 8\)/.test(src) && /why: l\.reason/.test(src),
-    'the assistant tool is a read over the SAME plan, capped for speech, carrying the same reasons');
-  const api = read('api/assistant.js');
-  t.check(/name: 'purchase_plan',/.test(api) && /Omit to use cash on hand\./.test(api),
-    'the server offers it, budget optional');
-  t.check(/worth stocking/.test(api),
-    'and tells the model there are two kinds of line');
 }
 
 /* ---------- 6. the screen is a decision, not a paragraph ------------- */

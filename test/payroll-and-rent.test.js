@@ -46,8 +46,7 @@ const store = {};
 
 const NAMES = ['periodOf', 'currentPeriod', 'periodShift', 'periodEndDate', 'staffOnPayroll',
   'staffWithoutPayRate', 'rentAgreementsFor', 'findDue', 'generateDuesForPeriod', 'setDueDays',
-  'dueBalance', 'dueIsSettled', 'dueIsOverdue', 'dueName', 'payrollPosition', 'duesOutstanding',
-  'duesOverdue', 'duesNeedingPayment', 'payDue', 'reverseDuePayment',
+  'dueBalance', 'dueIsSettled', 'dueIsOverdue', 'dueName', 'payrollPosition', 'payDue', 'reverseDuePayment',
   // Days missed.
   'dueAbsences', 'dueBasis', 'dueDayRate', 'dueUnpaidAbsenceDays', 'dueDeduction',
   'dueCostOf', 'recostDue', 'addDueAbsence', 'removeDueAbsence', 'setDueAbsencePaid',
@@ -293,12 +292,10 @@ const wageFor = (name) => data.dues.find((d) => d.kind === 'wage' && scope.dueNa
   // Today is the 4th; the rent fell due on the 1st and the wage on the 31st.
   t.check(scope.dueIsOverdue(r), 'rent past its day is late');
   t.check(!scope.dueIsOverdue(w), 'while a wage not yet due is not');
-  eq(scope.duesOverdue().length, 1, 'so one thing is late');
   eq(scope.payrollPosition('2026-08').overdueAmount, 800000, 'and it is the rent');
 
   scope.payDue(r.id, 800000, 'cash');
   t.check(!scope.dueIsOverdue(r), 'paying it stops it being late');
-  eq(scope.duesOverdue().length, 0, 'and nothing is late any more');
 
   /* An uncosted month cannot be late: there is no amount for it to be
      late BY, and calling it overdue would put a figure of nothing on the
@@ -355,36 +352,7 @@ const wageFor = (name) => data.dues.find((d) => d.kind === 'wage' && scope.dueNa
   reset([staff('S1', 'Musa', 'monthly', 450000), staff('S2', 'Okello', 'daily', 15000)],
     [rent(1, 'Main shop', 800000, 1, '2026-07')]);
   scope.generateDuesForPeriod('2026-07');   // rent due 1 Jul, wages 31 Jul
-  scope.generateDuesForPeriod('2026-08');   // rent due 1 Aug, wages 31 Aug
-
-  const asked = scope.duesNeedingPayment().map((d) => `${scope.dueName(d)} ${d.period}`);
-
-  /* A day wider than overdue: rent due TODAY is not late, but a reminder
-     that only speaks once you are already late was too slow to be
-     useful. */
-  eq(asked.length, 3, 'everything whose date has arrived and is still unpaid');
-  t.check(asked.includes('Main shop 2026-07') && asked.includes('Musa 2026-07')
-    && asked.includes('Main shop 2026-08'), 'the two late rents and last month\'s wage');
-  t.check(!asked.includes('Musa 2026-08'),
-    'but not this month\'s wage, which is not due until the month is worked');
-
-  /* An uncosted month cannot be asked about: there is no figure to pay,
-     and a reminder that cannot say how much is noise. The payroll screen
-     counts them separately instead. */
-  t.check(!asked.some((a) => /Okello/.test(a)),
-    'and never an uncosted month, which has no amount to ask for');
-
-  // Due today counts, so the last of the month raises the whole payroll.
-  eq(scope.duesNeedingPayment('2026-08-31')
-    .filter((d) => scope.dueName(d) === 'Musa' && d.period === '2026-08').length, 1,
-    'on the day wages fall due they are asked about, not the day after');
-
-  // Paying settles it and it stops being asked about.
-  const rentJul = scope.duesNeedingPayment()[0];
-  scope.payDue(rentJul.id, 800000, 'momo');
-  eq(scope.duesNeedingPayment().length, 2, 'a settled month drops off the list');
-  eq(cashAdded[cashAdded.length - 1].account, 'momo',
-    'and the account it was paid from is carried through, not assumed to be cash');
+  scope.generateDuesForPeriod('2026-08');
 }
 
 /* ---------- 11. nothing pops up over the console (LINEUP Co-5) ------ *

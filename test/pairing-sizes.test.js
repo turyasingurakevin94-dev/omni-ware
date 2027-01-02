@@ -58,7 +58,7 @@ const env = {
   productLinkName: (id)=> (env.productById(id) || {}).name || `${id} — gone from the catalogue`,
 };
 const NAMES = ['pairVerb', 'pairReversed', 'productLinksAll', 'pairSizeIdx', 'pairDuplicateOf', 'pairFault', 'addProductLink',
-  'updateProductLink', 'pairSideLabel', 'productLinkLabel', 'productLinkFromLabel', 'pairingsFor',
+  'updateProductLink', 'pairingsFor',
   'pairRuleKey', 'pairRulesOf', 'pairRuleById', 'pairGrid', 'pairSetCell', 'pairMatchBySize', 'pairClearCells',
   'pairRuleDelete', 'briefVariantForLine', 'briefSameSizeAs', 'invoicedOrders', 'pairEvidence', 'pairStanding'];
 const fns = compileScope([extractDeclaration(src, 'PAIR_VERBS', 'index.html'),
@@ -85,9 +85,6 @@ const fns = compileScope([extractDeclaration(src, 'PAIR_VERBS', 'index.html'),
   eq(pinned.link.toVariantIdx, 2, 'at both ends, whatever a select handed over');
   const twice = fns.addProductLink('P-RUN', 'with', 'P-SOFT', 1, 'Pair', '', { fromVariantIdx: 2, toVariantIdx: 2 });
   eq(twice.ok, false, 'and it too is written once');
-  eq(fns.productLinkFromLabel(pinned.link), 'Runners — 16"', 'a pinned sentence reads with its size');
-  eq(fns.productLinkLabel(pinned.link), 'Soft Close Mulper — 18"', 'at both ends');
-  eq(fns.productLinkLabel(r.link), 'Soft Close Mulper', 'a general one reads as the product');
 }
 
 /* ---- 2. changing one, and what the rules keep from changing ---------- */

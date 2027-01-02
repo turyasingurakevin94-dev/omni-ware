@@ -44,7 +44,6 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('which side of the counter');
 const src = read('index.html');
-const api = read('api/assistant.js');
 const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`);
 
 const TODAY = '2026-08-29';
@@ -378,40 +377,6 @@ const build = (data, extraSrc, names, over) => compileScope(
 {
   const data = makeData();
   const calls = [];
-  const tools = compileScope(
-    CHAIN.map((n) => extractFunction(src, n, 'index.html'))
-      .concat([extractDeclaration(src, 'ASSISTANT_TOOLS', 'index.html'),
-        extractDeclaration(src, 'RIVAL_STALE_DAYS', 'index.html'),
-        extractDeclaration(src, 'RIVAL_SIDES', 'index.html'),
-        extractDeclaration(src, 'THIN_MARGIN_PCT', 'index.html'),
-      extractFunction(src, 'targetMarginPct', 'index.html'),
-        extractFunction(src, 'productVariantLabel', 'index.html'),
-        extractFunction(src, 'variantLabel', 'index.html'),
-        'function names(){ return { ASSISTANT_TOOLS }; }']),
-    env(data, { fmtShortDate: (d) => String(d), renderMarket: () => {},
-      addRivalPrice: (input) => { calls.push(input); return Promise.resolve({ ok: true, id: 1 }); } }),
-    ['names']).names().ASSISTANT_TOOLS;
-
-  await tools.record_rival_prices.run({ rival: 'Haidery', items: [
-    { product_id: 'P1', price: 106000, side: 'retail' },
-    { product_id: 'P1', price: 97000 },
-  ] });
-  eq(calls[0].side, 'retail', 'a side on a spoken line reaches the writer');
-  eq(calls[1].side, undefined, 'and a line without one carries none rather than a guess');
-
-  const card = tools.record_rival_prices.summary({ rival: 'Haidery', items: [
-    { product_id: 'P1', price: 106000, side: 'retail' }] });
-  t.check(/below your retail 110,000/.test(card),
-    'and the confirm card compares it against the right price of ours, named — against the wholesale one it would read as 8,000 and the owner would approve a comparison of two different things');
-
-  const schema = api.slice(api.indexOf("name: 'record_rival_prices'"), api.indexOf('additionalProperties: false,\n    },\n  },\n];', api.indexOf("name: 'record_rival_prices'")));
-  t.check(/side: \{ type: 'string', enum: \['wholesale', 'retail'\]/.test(schema), 'the tool can be told a side');
-  t.check(/A shelf ticket in another shop is usually retail/.test(schema), 'with the case that decides it');
-  t.check(/SAY WHICH SIDE each price is/.test(schema), 'and is told to ask rather than guess');
-  t.check(/each sighting says which side it is, and a retail figure argues about the retail price only/.test(api),
-    'and the mind reading a dossier is told the same');
-  t.check(/side_not_said/.test(api) && /side_not_said/.test(src),
-    'including what an unsaid side means, in the prompt and in the reading it names');
 }
 
 /* ---------- 9. the migration ---------------------------------------- */

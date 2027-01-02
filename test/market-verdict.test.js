@@ -39,7 +39,6 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('where the market is costing you');
 const src = read('index.html');
-const api = read('api/assistant.js');
 const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`);
 
 const TODAY = '2026-08-29';
@@ -406,31 +405,6 @@ const build = (data, extraSrc, names, over) => compileScope(
     Date, JSON, Math, Number, String, Array, Object, Promise,
     ...over,
   }, ['names']).names().ASSISTANT_TOOLS;
-
-  const out = await tools({}).manager_history.run({ limit: 3 });
-  const hurt = out.where_the_market_hurts;
-  t.check(Array.isArray(hurt), 'the morning is told where the market is already hurting, not only where to walk');
-  eq(hurt.length, 3, 'the worst three, because a meeting is three or four sentences and not a list');
-  eq(hurt[0].product_id, 'P2', 'worst first');
-  eq(hurt[0].variant_index, null, 'with the ids an argument or an ask needs');
-  eq(hurt[0].at_stake_30d, 50000, 'and what a month of this shop’s own sales is worth at their price');
-  eq(hurt[0].their_price, 1000, 'their price');
-  eq(hurt[0].ours, 1100, 'beside ours');
-  eq(hurt[0].shop, 'Haidery', 'and whose it is, so the Manager can name them');
-  eq(hurt[0].seen_days_ago, 2, 'with how old the sighting is, because a stale one is weak evidence');
-
-  const bare = await tools({ rivalPricesTable: false,
-    marketVerdict: () => { throw new Error('read the market with no market table'); } }).manager_history.run({ limit: 3 });
-  t.check(!('where_the_market_hurts' in bare),
-    'a shop without the market table is told nothing about it — and does not walk the catalogue to find out');
-
-  const hist = api.slice(api.indexOf("name: 'manager_history'"), api.indexOf('input_schema', api.indexOf("name: 'manager_history'")));
-  t.check(/where_the_market_hurts/.test(hist), 'the tool that returns it says what it is');
-  t.check(/at_stake_30d/.test(hist) && /worst first/.test(hist), 'including the figure and its order');
-  t.check(/AT STAKE, not a loss the books recorded/.test(hist),
-    'and what the figure does NOT claim — being dearer risks the sale, it does not take money out of the till');
-  t.check(/Forty-one tools in FIXED order/.test(api),
-    'and the tool count in the comment beside them is the number of tools there actually are');
 }
 
 })().then(() => { process.exit(t.done() ? 1 : 0); })

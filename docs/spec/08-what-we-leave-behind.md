@@ -152,7 +152,7 @@ they did. That is what is left of whole-row saving in the console.
 agreement, days missed, an asset bought or gone, a loan's terms, and a month or repayment from before the shop used the app.
 
 Still in the console, on purpose: Payroll & rent (K2), Assets & loans (K1), Staff (K3), connecting MTN MoMo,
-backup, restore and clear all data, and every report, forecast and the AI manager. The jobs the review's Asks
+backup, restore and clear all data, and every report and forecast. **The AI manager and the chat assistant are gone** (Kevin, 2 Jan 2027: "i want to remove the ai manager"). The jobs the review's Asks
 1 to 9 name (un-invoice, a customer's portal account, follow-ups and broadcasts, agents' invites and terms,
 "what goes with what", the photo library, clearance prices, buy orders) also stay where they are: moving
 any of them to a phone app is a new screen there, which waits for Kevin.

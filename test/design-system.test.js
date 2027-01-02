@@ -66,7 +66,7 @@ const layer = layerRaw.replace(/\/\*[\s\S]*?\*\//g, ' ');
        27, not 28 before that: the WhatsApp desk's bespoke radii went
        with the screen they clothed -- 11px stat cards, 12px picks and
        bubbles, 14px on the inbox shell and 21px on the round composer. */
-    'radii': [26, /border-radius:\s*([^;}]+)/g],
+    'radii': [25, /border-radius:\s*([^;}]+)/g],
     /* 56, not 62, and this number is MEASURED rather than argued from
        one side: two screens lost their bespoke depth in the same week
        and the merge had to be counted, not reasoned about.
@@ -189,7 +189,7 @@ const layer = layerRaw.replace(/\/\*[\s\S]*?\*\//g, ' ');
        when the slider has keyboard focus. The second is a focus ring,
        not depth. Both are on one pseudo-element of one input, and
        nothing else may spend them. */
-    'shadows': [62, /box-shadow:\s*([^;}]+)/g],
+    'shadows': [61, /box-shadow:\s*([^;}]+)/g],
     /* 103, not 104: the product form's type cards carried #FFF9EF -- a
        cream that existed only to tint the selected option, and that made
        the selection one of four things on that form wearing a warm colour
@@ -1242,7 +1242,7 @@ const layer = layerRaw.replace(/\/\*[\s\S]*?\*\//g, ' ');
          the lens still emits -- .ow-pan, .ow-ck, .ow-tbl on Who paid,
          .ow-cp, .ow-mini, .ow-empty -- stays pinned. */
       renders: ['fcRenderRoof', 'renderAhead', 'renderPurchasePlanPanel',
-                'renderDay', 'renderDayMeeting'],
+                'renderDay'],
       rendersUses: ['ow-strip', 'ow-mt', 'ow-mt-v', 'ow-grid', 'ow-pan', 'ow-pan-h', 'ow-pan-t',
                     'ow-side', 'ow-stack', 'ow-tbl', 'ow-tbl-r', 'ow-tbl-n', 'ow-tbl-note',
                     'ow-ck', 'ow-cp', 'ow-mini', 'ow-empty', 'ow-bk'],

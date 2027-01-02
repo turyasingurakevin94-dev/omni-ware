@@ -226,45 +226,6 @@ const build = (data, over) => compileScope(
  * never reach the tool's return; the only proof is calling it.
  */
 {
-  const scope = compileScope(
-    NAMES.map((n) => extractFunction(src, n, 'index.html'))
-      .concat([extractDeclaration(src, 'ASSISTANT_TOOLS', 'index.html'),
-        'function tools(){ return ASSISTANT_TOOLS; }']),
-    {
-      data: makeData(),
-      todayISO: () => TODAY,
-      daysSinceDate: (d) => (d ? Math.round((Date.parse(TODAY) - Date.parse(String(d))) / 86400000) : -1),
-      customerOldestOpenChargeDate: (c) => ({ 1: '2026-07-01', 2: '2026-07-29', 3: '2026-01-01' })[c.id] || null,
-      fmtUGX: (n) => Number(n || 0).toLocaleString('en-US'),
-      fmtShortDate: (d) => String(d),
-      agingDaysLabel: (n) => `${n} days`,
-      esc: (x) => String(x),
-      apRound: (n) => Math.round(Number(n) || 0),
-      /* The plan is handed in: how it is built is purchase-plan's claim,
-         and what this file is proving is that the JOIN reaches the mind. */
-      purchasePlan: () => PLAN(),
-      cashAhead: () => ({ safeToSpend: 0 }),
-      cashOnHandByAccount: () => ({ total: 0, byAccount: [] }),
-      buyOrdersOpenRows: () => [],
-      CASH_AHEAD_DAYS: 30,
-      Date, Math, Number, String, Array, Object, Boolean, JSON,
-    }, ['tools']);
-
-  const out = scope.tools().purchase_plan.run({});
-  const c = out.what_collecting_would_buy;
-  t.check(!!c, 'the spoken buy plan carries what collecting would pay for');
-  eq(c.the_next_line, 'Runners', 'naming the line that is next in reach');
-  eq(c.it_needs, 800000, 'and what it is short by');
-  eq(c.cheapest_line_needs, 90000, 'and what the cheapest one is short by');
-  eq(c.if_collected_today[0].name, 'Mulongo', 'with the debtor whose money buys most');
-  eq(c.if_collected_today[0].customerId, 1,
-    'CARRYING THEIR ID — without it the Manager can name them in prose and never point at them, which is how a chase stops being measurable');
-  eq(c.if_collected_today[0].would_buy_lines, 3, 'and what their money would buy');
-  eq(c.if_collected_today[0].namely.join(','), 'Runners,Wall Angle,Gypsum', 'namely which');
-  t.check(/IN THE DRAWER TODAY/.test(c.the_condition || ''),
-    'and the condition travels WITH the figures, so a mind cannot quote them as a forecast');
-  eq(c.everything_collected.covers_the_whole_plan, false,
-    'while saying plainly that the whole debt book still does not reach the whole plan');
 }
 
 /* ---------- 8. and it is DRAWN, not merely computed ------------------ *

@@ -499,7 +499,7 @@ key at a time. The console still saves the whole row from its own copy, so
 
 Where it lives: the **Owner phone app** holds these and the log of every
 decision made on the owner's behalf. The **desktop console** is the
-intelligence centre for analytics, the AI manager and reports (section 1).
+intelligence centre for analytics and reports (section 1).
 
 Built in 0127 and `owner.html`:
 

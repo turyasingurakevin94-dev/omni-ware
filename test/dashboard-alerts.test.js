@@ -490,10 +490,6 @@ if (scope) {
  * screenshot until you have two rows to compare.
  */
 {
-  const move = extractFunction(src, 'mgrQueueRowHTML', 'index.html')
-    .replace(/\/\*[\s\S]*?\*\//g, ' ');
-  t.check(!/ow-bad/.test(move),
-    'a Manager move never reddens — what it is worth is how big it is, and usually good news');
 
   const alert = (/const alertCardHTML = \(a\)=>\{[\s\S]*?\n  \};/.exec(src) || [''])[0]
     .replace(/\/\*[\s\S]*?\*\//g, ' ');
