@@ -192,7 +192,7 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Fastener guide, Photos | As today's pages, in the new frame. The live 3D Fastener guide is on the canvas only |
 | People: Customers, Messages, Sales agents, Staff; Settings; Today; Order tracking | Drawn, on the canvas, waiting (`TodayC`, `OrdersC`, `CustomersC` replace the earlier ones if he says yes). Left out: Messages' odds, window and 14-day strips, the staff dots, the "15 of 16 set" ring, health scores |
 | List tools | Drawn on every list, 2 Jan 2027: search, dates, sort, filter, columns, print a range, export, picked rows (`UseSearch`, `UsePrint`; made by `tools/intools.py`). Waiting for his yes |
-| Scores | 2 Jan 2027, a separate judge on pictures only: Today 7.5, Order tracking 6, Customers 6.5. Its main faults were then fixed; not scored again |
+| Scores | 2 Jan 2027, a separate judge on pictures only: Today 7.5, Order tracking 6, Customers 6.5. After fixing its main faults: 7.8, 7.6 and 7.0. Target 9 |
 | Still to draw | Nothing but the pop-ups and the states (loading, empty, error, no signal) in the newest look, once he says yes |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
