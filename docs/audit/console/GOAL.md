@@ -62,6 +62,8 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 
 - **Full, rich, professional pages** (Kevin, 2 Jan 2027, on the canvas: "redesign all these, better", "the design is still poor", "still basic and lacking the professional touch"). A page of one plain table and empty paper is turned down. What he let stand: a wide table with tinted group bands and a navy total row, the chart that answers the page above it, and the pressed line's detail beside it, with little empty space. Waiting for his yes: small bars and charts for **money** (the goal said none); a count of goods is still never a shape.
 
+- **Keep what is already good** (Kevin, 2 Jan 2027, on the canvas): the Fastener guide keeps "the same 3d illustration like that on the current omniware site", and Photos "should look like the media page on omniware". Before redrawing a page, ask whether today's is already better; then only its frame changes, and the build reuses its code.
+
 ## The design standard (Kevin, 2 Jan 2027, later the same day)
 
 *Beautiful, calm and obvious.* On any page the owner feels "this is beautifully made" and "I know exactly what is going on", within ten
@@ -180,6 +182,8 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Money: Statements, To pay, Assets and loans, Day check | Redrawn on the canvas itself in answer to his comments. **The canvas holds the newest copy; this folder has none of them.** Waiting for his yes |
 | Stock: Items, Purchases, Fastener guide | Drawn, on the canvas, waiting. Left out: A-class marks, GMROI, set-up bars and ring, commission tab, the notes on what figures rest on |
 | Orders: Invoices, What sells | Drawn, on the canvas, waiting. Left out: "Bills to review" and "To act on" (Accounts pays bills), the margin dots |
-| Still to draw | Messages, Sales agents, Staff, Settings; lift Today, Order tracking and Customers to the same level |
+| Fastener guide, Photos | As today's pages, in the new frame. The live 3D Fastener guide is on the canvas only |
+| People: Customers, Messages, Sales agents, Staff; Settings; Today; Order tracking | Drawn, on the canvas, waiting (`TodayC`, `OrdersC`, `CustomersC` replace the earlier ones if he says yes). Left out: Messages' odds, window and 14-day strips, the staff dots, the "15 of 16 set" ring, health scores |
+| Still to draw | Nothing but the pop-ups and the states (loading, empty, error, no signal) in the newest look, once he says yes |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
