@@ -36,6 +36,13 @@ const { demoSource } = core('demo/index.ts');
   /* a return on a bill with a credit charge */
   t.check(M.creditBack({ credit: { pct: 2, days: 21 } }, 47500) === 48450 && M.creditBack({ credit: null }, 47500) === 47500, 'a return gives back its share of the credit charge: 48,450, the Manager\'s and the server\'s figure');
 
+  /* LINEUP A2-10: the shelf prices an item only while some of it is free */
+  const pbh = R.priceBookOf([{ id: 'H', name: 'Garden hose', category: 'Garden' }], [{ id: 1, product_id: 'H', supplier_id: 'S1', retail: 47000, unit: 'Roll' }],
+    [{ key: R.stockKey('H', null), qty: 31 }], [{ key: R.stockKey('H', null), qty: 31, cost: 45000 }], { retailValue: 6, wholesaleValue: 6 });
+  const hose = (n) => R.itemsOf(pbh, new Map([...pbh.stock.keys()].map((k) => [k, n])))[0];
+  t.check(hose(0).cost === 45000 && hose(0).price === 47700 && hose(30).price === 47700, `some free: the shelf's price, 47,700 (got ${hose(0).cost}, ${hose(0).price})`);
+  t.check(hose(31).onShelf === 0 && hose(31).cost === 47000 && hose(31).price === 49820, `all 31 promised: it is bought in, so the supplier's 47,000 and 49,820 (got ${hose(31).cost}, ${hose(31).price})`);
+
   /* the counter */
   const demo = demoSource('?demo'), b = await demo.books(), now = demo.now();
   const at = S.shelfBest(b, now), first = S.counterToday(b, now)[0];

@@ -88,10 +88,10 @@ export function rowTitle(a: Ask, b: Pick<ManagerBooks, 'orders'> & Partial<Pick<
 
 /** A row's mono line after the asker: the order (or the item), the evidence where the board draws one, then the age is added by the screen. */
 export function rowEvidence(a: Ask, b: Pick<ManagerBooks, 'orders'> = { orders: [] }): string[] {
-  // Under the shop's price: the price it goes under, beside the one the pill approves (LINEUP A5-6).
+  // Under the shop's price: the price it goes under, beside the one the pill approves (LINEUP A5-6); alone, so it is never cut ("#0766 · sho…").
   if (a.kind === 'counter' || (a.kind === 'price' && a.mode === 'under')) {
     const o = orderOf(b, a), l = o && o.lines.find((x) => x.idx === a.idx);
-    if (l && l.shopPrice) return [orderNo(a.orderId || 0), `shop ${money(l.shopPrice)}`];
+    if (l && l.shopPrice) return [`shop ${money(l.shopPrice)}`];
   }
   if (a.kind === 'return') return [orderNo(a.orderId || 0), `−${money(a.amount)}`];
   if (a.kind === 'loss') {
