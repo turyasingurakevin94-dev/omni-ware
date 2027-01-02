@@ -34,33 +34,53 @@ moves an order and never repeats a phone app's action; it says which app does it
 (`docs/spec/08-what-we-leave-behind.md`): rent agreements, an asset gone, signed-in devices, connecting MTN MoMo, backup,
 restore, clearing data, bulk loading products, the AI manager.
 
-## One layout, every page
+## The rules Kevin set on the drawings (2 Jan 2027)
 
-1. **Side bar**: seven places, icon and word. Nothing nested.
-2. **Page head**: the title, the dates it covers, search, at most one main button.
-3. **Three or four figures** that answer the page's question, each with what it was before. A figure opens its list.
-4. **One table.** Columns line up; numbers right-aligned in the mono face; sort by a column head; filters as plain chips
-   above; 40 px rows; the head stays on scroll.
-5. **Details on the right.** A row opens a panel beside the table, with the record whole. No pop-ups over pop-ups.
-6. Empty, loading, no signal and error drawn for each, as in the apps.
+They overrule anything older in this file or in `INVENTORY.md` (its "Drop" verdicts on details no longer hold).
 
-**A chart earns its place** only if it answers the page's question faster than the number and the table do: a trend over
-time, mostly. One per page at most. No rings, dials, dot grids, runways, mascots or bars sized by a quantity (Kevin, 31
-Dec 2026). If removing something loses nobody a fact or an action, it goes.
+1. **Tidy it, keep the details.** *"I want things put in order without removing the details. I want professionalisation."* Before a page is
+   drawn, list every field it shows today; each one has a place in the new drawing, or is named to Kevin as left out, with the reason.
+   Order tracking stays very close to the board he knows: five columns, cards, an order sliding in over it.
+2. **One home for each thing.** *"The overall site should not have elements repeated on multiple pages, each should have its space once."*
+   A block, figure or list is drawn on one page only. Another page may **link** to it, never draw it again. A row in Today's "What needs you"
+   is a pointer: it says what, how much is at stake, and opens the home. The same holds inside a page: an order, a total or a state is said once.
+3. **Compact.** *"Free spaces should be minimised by consolidating related tabs and sections."* Related tabs become one page; a short section
+   shares its column with the work that belongs to it. Draw it at 1440 wide and close any gap larger than a row or two.
+4. **Professional software, not a poster and not a wall of words.** He turned down a table-only set ("text based") and a picture-first set
+   ("excessive"). Small charts where a trend matters, chips for states, plain lists and tables for the rest.
 
-## Seven places (to confirm with Kevin on the first drawing)
+His older rules stand: no bar or shape for a quantity of **goods**; no dots for days; buttons that change the books stay in the phone apps.
 
-| Place | Takes in today's pages |
-|---|---|
-| **Today** | Dashboard, the morning meeting |
-| **Orders** | Order tracking, Invoices |
-| **Money** | Statements, Debtors, Creditors, Payroll & rent, Assets & loans |
-| **Stock** | Products, Inventory, Pricing, Media, What goes with what, Fastener guide |
-| **People** | Customers, Messages and follow-ups, Sales agents, Staff |
-| **Manager** | the AI manager, Forecasts, Analysis, Sales and Purchase analytics, Map |
-| **Settings** | Presets, connections, backup and restore |
+## The frame, once
 
-Pages already retired (New quote, Cash book, Sourcing, Suppliers, Price registry, Consignment, Worker view) do not return.
+- **Top bar** (navy): shop, the one search box, the day, print, who is signed in. No page repeats any of these.
+- **Side bar**: seven places, icon and word, 76 px. Nothing nested.
+- **One row** on the page: its tabs (the open one is the title) and its filters.
+- Empty, loading, no signal and error are drawn for each, as in the apps.
+
+## One home for each thing
+
+| Place | Tab | Home of |
+|---|---|---|
+| **Today** | (one page) | The day against yesterday (cash in, invoiced, gross profit, debt collected), What needs you with the morning meeting, sold against the goal, who is selling, who paid today |
+| **Orders** | Order tracking | The board, one order, packers, delivery runs, what happens on its own, **the cash plan with what to buy** |
+| | Invoices | Each sale beside the supplier bills it raised, what it left, bills missing |
+| **Money** | Statements | Profit and loss, balance sheet, cash flow, break-even, ratios and the bank set: one page with a switch |
+| | To pay | Creditors, wages, rent and loans in one list by day; rent agreements |
+| | Assets | What the shop owns |
+| **Stock** | Items | Products and the stock register as one list; an item opens with its prices, what it keeps, movements, photos and what goes with it |
+| | Purchases | Spend by item and supplier, price changes, commission |
+| **People** | Customers | The list with health, **who owes and how old (today's Debtors)**, who has gone quiet, one customer with the statement |
+| | Messages | Who to write to, chats, templates |
+| | Sales agents | What they bring and hold, their feed, pins and sponsored items |
+| | Staff | The team, days missed, sign-ins |
+| **Manager** | Advice | The meeting's moves, findings, targets, plays and the record, in one list |
+| | What if | The simulator and Statements' What if, as one tool |
+| | Sales | What sells, to whom, bought together, by day |
+| **Settings** | (one page) | Shop on paper, rules, words, mobile money, backup and restore |
+
+Waiting for Kevin: the Map, the Fastener guide and the day check against the WhatsApp group (keep or drop, and where).
+A figure two places need (what customers owe, cash in hand) is worked out by one function and drawn in its home.
 
 ## How
 
@@ -91,7 +111,8 @@ Pages already retired (New quote, Cash book, Sourcing, Suppliers, Price registry
 
 ## Done
 
-- Every page uses the one layout; side by side with the apps it reads as one family.
+- Every page uses the one frame; side by side with the apps it reads as one family.
+- Nothing is drawn on two pages (the table of homes), and no detail of today's page is missing without Kevin knowing.
 - Text sizes, colours and corners are the tokens only (a test counts them).
 - For each page, a person new to it says within ten seconds what it is for and what stands out.
 - Every figure agrees with the phone apps and the database.
@@ -103,6 +124,6 @@ Pages already retired (New quote, Cash book, Sourcing, Suppliers, Price registry
 | Step | State |
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
-| Three drawings for Kevin | drawn 2 Jan 2027, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
+| Three drawings for Kevin | fifth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
