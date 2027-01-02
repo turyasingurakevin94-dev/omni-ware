@@ -78,17 +78,21 @@ export function openReturn(id: number): void {
   sheet.open(() => <ReturnSheet id={id} />, { label: 'Items coming back', top: 230, onClose: backTo(() => openWrong(id)) });
 }
 
+/** What of a line is still with the customer: what it had, less what came back on a credit note. */
+const stillOut = (o: Order, l: Line): number => l.qty - ((o.backQty || {})[o.lines.indexOf(l)] || 0);
+const canComeBack = (o: Order): Line[] => o.lines.filter((l) => l.state !== 'dropped' && l.price != null && stillOut(o, l) > 0);
+
 const WHY_BACK = ['Wrong size', 'Damaged', 'Not needed'];
 
 function ReturnSheet(p: { id: number }): JSX.Element | null {
   const b = books.value, o = b && orderOf(b, p.id);
   // One item on the order: it is the one coming back, so it is ticked already (LINEUP E-4-9).
-  const [qty, setQty] = useState<Record<number, number>>(() => { const ls = o ? o.lines.filter((l) => l.state !== 'dropped' && l.qty > 0 && l.price != null) : []; return ls.length === 1 ? { [ls[0].lineId]: 1 } : {}; });
+  const [qty, setQty] = useState<Record<number, number>>(() => { const ls = o ? canComeBack(o) : []; return ls.length === 1 ? { [ls[0].lineId]: 1 } : {}; });
   const [why, setWhy] = useState(-1);
   const [busy, setBusy] = useState(false);
   if (!b || !o) return null;
   const ruth = byRole(b, 'manager'), rn = firstWord(ruth?.name || 'Manager'), total = orderTotal(o);
-  const lines = o.lines.filter((l) => l.state !== 'dropped' && l.qty > 0 && l.price != null);
+  const lines = canComeBack(o), left = (l: Line): number => stillOut(o, l);
   const amount = lines.reduce((a, l) => a + (qty[l.lineId] || 0) * (l.price as number), 0);
   // What Ruth's credit note will take off: on a bill with a credit charge, the goods and their share of it.
   const gives = creditBack(o, amount);
@@ -113,7 +117,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
             <button type="button" aria-pressed={n > 0} class="or-back-r" onClick={() => pick(l)}>
               <span aria-hidden="true" class={'or-box' + (n ? ' on' : '')}>{n > 0 && <Icon name="check" size={14} stroke={3} />}</span>
               <ItemSquare aisle={aisle} size={34} radius={9} icon={20} />
-              <span class="ow-chk-t"><span class="ow-chk-n">{l.name}</span><span class="mono ow-chk-s or-chk-s">{`${l.qty} `}<span class="ow-word or-unit">{unitsOf(l.qty, l.unit)}</span>{` · ${(l.price as number).toLocaleString('en-US')}${l.qty > 1 ? ' each' : ''}`}</span></span>
+              <span class="ow-chk-t"><span class="ow-chk-n">{l.name}</span><span class="mono ow-chk-s or-chk-s">{`${left(l)} `}<span class="ow-word or-unit">{unitsOf(left(l), l.unit)}</span>{` · ${(l.price as number).toLocaleString('en-US')}${l.qty > 1 ? ' each' : ''}`}</span></span>
             </button>
           );
           if (!n) return <div key={l.lineId} class="or-back-i">{row}</div>;
@@ -121,7 +125,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
             <div key={l.lineId} class="or-back-i on">
               {row}
               <div class="or-back-s">
-                <Stepper value={n} unit={`of ${l.qty} ${unitsOf(l.qty, l.unit)}`} min={1} max={l.qty} what={`${l.name} back`} onChange={(v) => setQty({ ...qty, [l.lineId]: v })} />
+                <Stepper value={n} unit={`of ${left(l)} ${unitsOf(left(l), l.unit)}`} min={1} max={left(l)} what={`${l.name} back`} onChange={(v) => setQty({ ...qty, [l.lineId]: v })} />
                 <span class="mono">{(n * (l.price as number)).toLocaleString('en-US')}</span>
               </div>
             </div>

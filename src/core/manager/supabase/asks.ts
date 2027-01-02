@@ -170,6 +170,9 @@ function countAsks(x: Ctx): Ask[] {
   }));
 }
 
+/** The yard says what it saw; before it has looked, the salesperson's reason is all there is. */
+const isDamaged = (a: Row): boolean => (['store', 'staff'].includes(String(a.asked_role || '')) ? (Array.isArray(a.lines) ? a.lines : []).some((l: Row) => l.condition === 'damaged') : a.reason === 'Damaged');
+
 /** D-18, D-19: a return or a void asked on an invoice (invoice_asks status 'sent', its order in the books). */
 function invoiceAsks(x: Ctx): Ask[] {
   return x.raw.invoiceAsks.filter((a) => a.status === 'sent' && x.q.has(Number(a.quote_id))).map((a): Ask => {
@@ -179,7 +182,7 @@ function invoiceAsks(x: Ctx): Ask[] {
     const lines = (Array.isArray(a.lines) ? a.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) }));
     // A return's amount is what the books will take off (returnAmount: the goods and their share of the
     // credit charge, 0184 §15), not the asker's goods figure; the Today row and the push draw the same.
-    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines, damaged: (Array.isArray(a.lines) ? a.lines : []).some((l: Row) => l.condition === 'damaged') };
+    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines, damaged: isDamaged(a) };
   });
 }
 

@@ -15,6 +15,15 @@ import { unitsOf } from '../names.ts';
 import type { ReturnAsk } from './source.ts';
 import type { StoreReturn, YardBooks, YardLine, YardOrder } from './types.ts';
 
+/** A login that works in the yard. */
+export const yardLogin = (b: YardBooks, userId: string | null): boolean => !!userId && b.people.some((p) => p.userId === userId && p.role === 'store');
+
+/** A return asked by the salesperson that the yard has not checked at the gate yet (§4.3). One rule for Today's job and for Coming in: an ask newer than the yard's last check is another return (LINEUP E-4-16). */
+export function returnsAtGate(b: YardBooks): StoreReturn[] {
+  return b.returns.filter((r) => r.status === 'sent' && !yardLogin(b, r.by)
+    && !b.returns.some((y) => y.orderId === r.orderId && yardLogin(b, y.by) && y.status !== 'withdrawn' && y.createdAt >= r.createdAt));
+}
+
 export type Condition = 'good' | 'damaged';
 
 export interface ReturnLine {
@@ -47,12 +56,13 @@ export function returnAt(b: Pick<YardBooks, 'orders' | 'returns' | 'me'>, orderI
   const o = b.orders.find((x) => x.id === orderId);
   if (!o) return null;
   const rs = b.returns.filter((r) => r.orderId === orderId);
-  const mine = rs.filter((r) => r.by === b.me.userId && r.status !== 'withdrawn').sort((x, y) => y.createdAt - x.createdAt)[0] || null;
   const asked = rs.filter((r) => r.by !== b.me.userId && r.status === 'sent').sort((x, y) => y.createdAt - x.createdAt)[0] || null;
+  // The last one this phone sent, unless something newer is asked back: that one is still to check.
+  const mine = rs.filter((r) => !asked || r.createdAt >= asked.createdAt).filter((r) => r.by === b.me.userId && r.status !== 'withdrawn').sort((x, y) => y.createdAt - x.createdAt)[0] || null;
   const lines = o.lines.filter((l) => !l.dropped).map((l) => {
     const a = asked ? asked.lines.find((x) => x.idx === l.idx) : null;
     const done = returnedBefore(o, rs, l.idx, mine ? mine.id : null);
-    return { line: l, asked: a ? a.qty : 0, askedCondition: (a ? a.condition : 'good') as Condition, left: Math.max(0, (l.pickedQty ?? l.qty) - done) };
+    return { line: l, asked: a ? a.qty : 0, askedCondition: (a && asked ? (asked.reason === 'Damaged' ? 'damaged' : a.condition) : 'good') as Condition, left: Math.max(0, (l.pickedQty ?? l.qty) - done) };
   });
   return { order: o, asked, mine, lines };
 }

@@ -189,6 +189,13 @@ export function lineOf(it: Row, pb: PriceBook, p: Row = {}): Line {
 }
 
 /** saved_quotes row → Order (sales.html:4011 rowToQuote: the payload over the columns). */
+/** How many of each line came back on credit notes that stand. */
+function backOf(notes: unknown): Record<number, number> {
+  const out: Record<number, number> = {};
+  (Array.isArray(notes) ? notes as Row[] : []).filter((n) => n && n.voided !== true && n.voided !== 'true').forEach((n) => (Array.isArray(n.lines) ? n.lines as Row[] : []).forEach((l) => { const i = Number(l.idx); if (Number.isInteger(i)) out[i] = (out[i] || 0) + (Number(l.qty) || 0); }));
+  return out;
+}
+
 /**
  * What the customer was told the order comes to, while a new price waits to be told: each such line at what it was
  * (one with no price before is in no total, as it was then). Null: nothing waits to be told.
@@ -218,6 +225,7 @@ export function orderOf(q: Row, pb: PriceBook): Order {
     charges: (Array.isArray(p.charges) ? p.charges : []).map((c: Row, i: number) => ({ id: num(c.id) || i + 1, label: String(c.label || c.service || 'Charge'), type: c.type === 'percent' ? 'percent' : 'fixed', value: num(c.value) })),
     credit: p.credit && Number(p.credit.pct) > 0 ? { pct: Number(p.credit.pct), days: num(p.credit.days) } : null,
     discount: whole(p.discount),
+    backQty: backOf(p.creditNotes),
     credited: (Array.isArray(p.creditNotes) ? p.creditNotes : []).reduce((s: number, n: Row) => s + (n && typeof n === 'object' && n.voided !== true && n.voided !== 'true' ? whole(n.amount) : 0), 0),
     payments, paid: whole(q.amount_paid),
     shortWaits: p.pickingStatus === 'done' && !p.pickSettle && !p.pickShortfallAckAt && (Array.isArray(p.items) ? p.items : []).some((it: Row) => it && it.pickStatus === 'short'),

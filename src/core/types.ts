@@ -188,6 +188,8 @@ export interface Order {
   discount: UGX;
   /** Credit notes on the bill, not voided, added up (payload.creditNotes[].amount): they come off its total (spec 02 §2). */
   credited?: UGX;
+  /** What came back on them already, by the line's place on the order: no more than the rest can come back (LINEUP E-4-15). */
+  backQty?: Record<number, number>;
   payments: OrderPayment[];
   /** saved_quotes.amount_paid = the sum of payments. */
   paid: UGX;

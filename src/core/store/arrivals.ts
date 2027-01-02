@@ -13,6 +13,7 @@ import type { Ms } from '../types.ts';
 import { dayOf } from '../time.ts';
 import { tripOf, type CheckTrip } from './checkin.ts';
 import { roundsOf } from './keys.ts';
+import { returnsAtGate } from './returns.ts';
 import type { StoreReturn, Trip, YardBooks } from './types.ts';
 
 export type StopState = 'done' | 'now' | 'next';
@@ -55,8 +56,7 @@ export function arrivals(b: YardBooks, now: Ms): Arrival[] {
     if (t.delivery) out.push({ kind: 'delivery', trip: t, ret: null, due });
     else out.push({ kind: t.back ? 'back' : 'buying', trip: t, ret: null, due });
   });
-  b.returns.filter((x) => x.status === 'sent' && x.by !== b.me.userId && !b.returns.some((m) => m.orderId === x.orderId && m.by === b.me.userId && m.status !== 'withdrawn'))
-    .forEach((x) => out.push({ kind: 'return', trip: null, ret: x, due: x.dueAt ?? null }));
+  returnsAtGate(b).forEach((x) => out.push({ kind: 'return', trip: null, ret: x, due: x.dueAt ?? null }));
   return out;
 }
 
