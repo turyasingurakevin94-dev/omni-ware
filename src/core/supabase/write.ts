@@ -154,6 +154,16 @@ export async function assignOrder(sb: Sb, s: Session, orderId: number, c: { id: 
 }
 
 /** sales.html:6283: an ask to the Manager about a bill (invoice_asks, 0123). */
+/**
+ * store_return_ask, one return with its own id (0242). A database that does not know the id yet is asked the old way, so the
+ * apps and the migration may go live in either order.
+ */
+export async function returnAsk(sb: Sb, args: Row, id: string | undefined): Promise<{ data: Row; error: any }> {
+  const call = (a: Row): Promise<{ data: Row; error: any }> => Promise.resolve(sb.rpc('store_return_ask', a)).then((x: any) => x, (e: unknown) => ({ data: null as unknown as Row, error: e }));
+  const r = await call(id ? { ...args, p_id: id } : args);
+  return id && r.error && isMissing(r.error) ? call(args) : r;
+}
+
 async function addOnce(sb: Sb, table: string, id: string | undefined, row: Row): Promise<Row> {
   return ok<Row>(sb.from(table).insert(id ? { id, ...row } : row).select().maybeSingle())
     .catch((e: unknown) => { if (id && isDataError(e) && e.code === '23505') return { ...row, id, created_at: new Date().toISOString() } as Row; throw e; });
@@ -167,8 +177,8 @@ export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 
    * A database without the function, a void, and a credit with no lines keep the row as before.
    */
   if (a.kind === 'credit' && a.lines && a.lines.length) {
-    const args = { p_shop: s.shopId, p_order: o.id, p_lines: a.lines.map((l) => ({ idx: l.idx, qty: l.qty })), p_reason: a.reason || null, p_note: a.note.trim() || null, ...(a.id ? { p_id: a.id } : {}) };
-    const r = await sb.rpc('store_return_ask', args).then((x: Row) => x, (e: unknown) => ({ data: null, error: e }));
+    const args = { p_shop: s.shopId, p_order: o.id, p_lines: a.lines.map((l) => ({ idx: l.idx, qty: l.qty })), p_reason: a.reason || null, p_note: a.note.trim() || null };
+    const r = await returnAsk(sb, args, a.id);
     const gone = r.error && /PGRST202|Could not find the function|function .* does not exist/i.test(String(r.error.message || '') + ' ' + String(r.error.code || ''));
     if (r.error && !gone) fail(r.error);
     if (!r.error) {

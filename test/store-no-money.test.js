@@ -43,7 +43,7 @@ t.check(/\| 0159 \| /.test(read('docs/decision-rights.md')), 'docs/decision-righ
 t.check(/\| 0160 \| /.test(read('docs/decision-rights.md')) && /function ow_store_payload/.test(read('supabase/migrations/0160_store_allow_list.sql')), 'docs/decision-rights.md reserves 0160, the allow-list');
 
 /* ---------------- 2. the app ---------------- */
-t.check(/sb\.rpc\('store_snapshot'/.test(store) && /sb\.rpc\('store_patch_order'/.test(store) && /sb\.rpc\('store_patch_trip'/.test(store) && /sb\.rpc\('store_return_ask'/.test(store), 'the Store app reads the snapshot and writes through the functions');
+t.check(/sb\.rpc\('store_snapshot'/.test(store) && /sb\.rpc\('store_patch_order'/.test(store) && /sb\.rpc\('store_patch_trip'/.test(store) && /askReturn\(sb, \{ p_shop/.test(store) && /sb\.rpc\('store_return_ask'/.test(read('src/core/supabase/write.ts')), 'the Store app reads the snapshot and writes through the functions');
 t.check(!/sellPrice/.test(store), `the Store app never reads a sell price (${storeFiles.length} files)`);
 
 /* ---------------- 3. on a real database ---------------- */

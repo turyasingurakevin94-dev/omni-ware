@@ -44,5 +44,8 @@ function books(t = {}) {
   const raw = { storeAsks: [{ id: 'ask-1', payload: { productId: 'P1', variantIdx: null, unit: 'pc' } }], prices: [{ id: 1, product_id: 'P1', variant_idx: null, supplier_id: 'S1', wholesale: 100, retail: 120, unit: 'pc' }] };
   await B.shelfBuy(b, s, raw, 'ask-1', 20); await B.shelfBuy(b, s, raw, 'ask-1', 20); await B.shelfBuy(b, s, { ...raw, storeAsks: [] }, 'ask-1', 20);
   t.check(b.t.restock_buys.length === 1, '"We need more", yes sent three times: 20 are bought, not 60');
+  const sent = [], db = (knows) => ({ rpc: async (_f, x) => { sent.push(x); return 'p_id' in x && !knows ? { data: null, error: { code: 'PGRST202', message: 'Could not find the function' } } : { data: { id: x.p_id || 'old' }, error: null }; } });
+  t.check((await W.returnAsk(db(true), { p_order: 1 }, 'me')).data.id === 'me' && sent.length === 1, 'a return goes under its own id');
+  t.check((await W.returnAsk(db(false), { p_order: 1 }, 'me')).data.id === 'old' && sent.length === 3, 'a database without 0242 takes it the old way');
   process.exit(t.done() ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
