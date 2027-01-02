@@ -2,9 +2,9 @@
  * Today's own small parts: the row's pill, the sheet over the dimmed page with its dock, and a slide's answers
  * (done, not done, kept on this phone, nothing there).
  */
+import { intlPhone } from '../../../core/names.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { intlPhone } from '../../../core/buyer/rules.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { LightSheet, useDragClose } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';

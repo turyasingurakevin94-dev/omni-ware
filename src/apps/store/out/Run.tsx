@@ -11,13 +11,13 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
-import { droveLast, driverOf, driversOf, etaMins, packWords, runHeld, runOf, trackTimes, type Direction } from '../../../core/store/load.ts';
+import { firstWord, orderNo, plural, unitsOf, waLink } from '../../../core/names.ts';
+import { driverText, droveLast, driverOf, driversOf, etaMins, packWords, runHeld, runOf, trackTimes, type Direction } from '../../../core/store/load.ts';
 import type { CarrierPick } from '../../../core/store/source.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { destinationOf, moneyHeld, goWord } from '../../../core/store/yard.ts';
 import { clock } from '../../../core/time.ts';
-import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
+import { supplierFace, orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { FullSheet, SheetHead } from '../../../ui/FullSheet.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -51,7 +51,7 @@ function Lines(p: { b: YardBooks; d: Direction; off: Set<string>; dim: boolean; 
       <div class="rn-truck-h">
         <span class="rn-truck-ht">
           <span>What goes on the truck</span>
-          <span><span aria-hidden="true" class="rn-bars">{lines.map((x) => <span key={x.k} class={p.off.has(x.k) ? 'off' : ''} />)}</span><span class="mono">{on} of {lines.length} on</span></span>
+          <span><span class="mono">{on} of {lines.length} on</span></span>
         </span>
         <button type="button" aria-pressed={all} disabled={p.dim} class={'rn-all' + (p.dim ? ' dim' : '')} onClick={p.onAll}><Icon name="check" size={14} stroke={3} />All on</button>
       </div>
@@ -105,14 +105,18 @@ export function Run(p: { params: Params }): JSX.Element {
     const at = clock(Math.max(leave, n));
     const bays = d.drops.map((x) => x.o.bay).filter((x) => x != null);
     return (
-      <Done mark="check" title="On the road" chip={{ face: yardFace(b, carrier && carrier.staffId ? whoIs(b, carrier.staffId) : null), name: who, sub: `${ids.map(orderNo).join(' ')} · ${d.name}` }}
+      <Done mark="check" title="On the road" chip={{ face: carrier && carrier.kind === 'hired' ? supplierFace(carrier.name) : yardFace(b, carrier && carrier.staffId ? whoIs(b, carrier.staffId) : null), name: who, sub: `${ids.map(orderNo).join(' ')} · ${d.name}` }}
         sees={told.map((x) => ({ ...x, what: `On the road · ${who}`, at }))}
         next={[
           { icon: 'truck', title: 'On the road', sub: `${firstWord(who)}${eta != null ? ` · arrives ~${clock(Math.max(leave, n) + eta * 60000)}` : ''}` },
-          { icon: 'camera', title: 'At the door', sub: 'a photo = Delivered' },
+          carrier && carrier.kind === 'hired' ? { icon: 'phone', title: 'He calls when it is there', sub: 'then you tap Delivered' } : { icon: 'camera', title: 'At the door', sub: 'a photo = Delivered' },
           { icon: 'receipt', title: 'The bill', sub: 'goes by itself 24 h after' },
         ]}
-        undo={`Left ${at}${bays.length ? ` · bay ${bays.join(', ')} ${bays.length === 1 ? 'is' : 'are'} free` : ''}`} />
+        undo={`Left ${at}${bays.length ? ` · bay ${bays.join(', ')} ${bays.length === 1 ? 'is' : 'are'} free` : ''}`}>
+        {carrier && carrier.kind === 'hired' && carrier.phone && (
+          <a class="dn-wa" href={waLink(carrier.phone, driverText(d.drops.map((x) => x.o), b))} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} stroke={2} />{`Send ${firstWord(carrier.name)} where to go`}</a>
+        )}
+      </Done>
     );
   }
 

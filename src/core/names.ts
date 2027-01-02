@@ -187,3 +187,14 @@ export function unitsOf(count: unknown, unit: string): string {
   if (!UNIT_MANY.test(one)) return u;
   return n === 1 ? one : `${one}s`;
 }
+
+/** A Ugandan number for wa.me and tel: links (256 and the last 9 digits). */
+export function intlPhone(p: string): string {
+  const n = phone9(p);
+  return n ? '256' + n : String(p || '').replace(/[^0-9]/g, '');
+}
+
+/** The wa.me link, with the message written when there is one. */
+export function waLink(phone: string, text?: string): string {
+  return `https://wa.me/${intlPhone(phone)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}

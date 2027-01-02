@@ -7,7 +7,8 @@
  *   - one without WhatsApp: the Ask sheet opens (call them, then say what they said), nothing is booked yet;
  *   - an ask for that supplier already kept on this phone (no signal): nothing is sent twice.
  */
-import { askGroups, askMessage, replyRows, waLink, type SupplierGroup } from '../../../core/buyer/rules.ts';
+import { waLink } from '../../../core/names.ts';
+import { askGroups, askMessage, replyRows, type SupplierGroup } from '../../../core/buyer/rules.ts';
 import { sizesOf } from '../../../core/buyer/noprice.ts';
 import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { openAskSheet } from '../today/AskSheet.tsx';

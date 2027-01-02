@@ -2,8 +2,7 @@
  * Someone new: a hired driver we have never used (store-agent AD01 empty, AD03 filled, AD04 a landline;
  * opened from OU03's "Someone new · name, plate, phone"; a sheet over the run, not a route). Name, plate,
  * phone, each a 64 px row with its 40 px icon tile; the phone checked as a Ugandan mobile as it is typed
- * (load.ts hiredPhoneOk, spec §4.4 "The driver is remembered"); "Robert gets the drop on WhatsApp" (W8a,
- * nothing written). Navy "Robert drives" puts him on the run; the run's slide still commits (W8).
+ * (load.ts hiredPhoneOk, spec §4.4 "The driver is remembered"). Navy "Robert drives" puts him on the run; the run's slide still commits (W8).
  * The sheet writes nothing, so it has no sending or not-saved state (AD manifest states_note).
  */
 import type { JSX } from 'preact';
@@ -64,10 +63,6 @@ function SomeoneNewSheet(p: { d: Direction; b: YardBooks; onBack: () => void; on
           <Field id="sn-phone" icon="phone" tone={landline ? 'bad' : 'good'} label={ok ? 'Phone checked' : landline ? 'Not a mobile number' : 'Phone'}
             value={phone} ph="07__ ___ ___" mono tel mark={ok ? 'ok' : landline ? 'bad' : undefined}
             onInput={(v) => setPhone(digits(v).length >= 10 ? phoneText(v) : v)} />
-        </div>
-        <div class={cx('sn-wa', ok && first ? 'good' : landline ? 'bad' : '')}>
-          <Icon name="whatsapp" size={18} stroke={1.9} />
-          <span>{landline ? 'No drop on WhatsApp to a landline' : ok && first ? `${first} gets the drop on WhatsApp` : 'The driver gets the drop on WhatsApp'}</span>
         </div>
         <AfterSlide ground="#FFFFFF" faces={told.map((x) => x.face)}
           who={told.map((x) => x.who).join(' and ')} what={`On the road · ${first || 'name'} (hired)`} />

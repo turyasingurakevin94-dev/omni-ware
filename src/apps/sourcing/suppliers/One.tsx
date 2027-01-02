@@ -6,9 +6,9 @@
  * the white Ask on WhatsApp (Ask with a bell, for one in their own app: AppCard.tsx says who is), which opens WhatsApp with their one message (2 taps: the button, then send).
  * Once asked, the dock says "Asked · 09:12" and Ask again opens 30 minutes after.
  */
+import { intlPhone, waLink } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { intlPhone, waLink } from '../../../core/buyer/rules.ts';
 import { ageDays, dueFor } from '../../../core/sourcing/prices.ts';
 import { takesAsks } from '../../../core/sourcing/said.ts';
 import { stageOf, waitingOn, WORD } from '../../../core/sourcing/rules.ts';

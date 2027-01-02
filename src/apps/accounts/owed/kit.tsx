@@ -8,10 +8,9 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
-import { intlPhone } from '../../../core/buyer/rules.ts';
 import type { AskBillIn, TakeIn } from '../../../core/accounts/source.ts';
 import { ACCOUNT_WORD, type AccountsBooks } from '../../../core/accounts/types.ts';
-import { orderNo } from '../../../core/names.ts';
+import { orderNo, intlPhone } from '../../../core/names.ts';
 import type { Customer, UGX } from '../../../core/types.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import { FullSheet } from '../../../ui/FullSheet.tsx';

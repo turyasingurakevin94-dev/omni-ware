@@ -1,12 +1,12 @@
 /*
  * A hired driver (OU03, a sheet over the run): the last hired drivers by their phone, one tap each
  * (the newest picked), each with his plate and where he drove last; his phone checked as a Ugandan
- * mobile; "gets the drop on WhatsApp" (W8a, nothing written); who sees it after the slide; navy
+ * mobile; who sees it after the slide; navy
  * "Abudu drives" puts him on the run (the slide on the run still commits). "Someone new" opens AD01 (SomeoneNew.tsx).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo, phoneText } from '../../../core/names.ts';
+import { firstWord, initials, orderNo, phoneText } from '../../../core/names.ts';
 import { hiredPhoneOk, pastHired, type Direction, type Hired } from '../../../core/store/load.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { dayLabel, daysApart, dayOf, weekday } from '../../../core/time.ts';
@@ -24,11 +24,6 @@ function whenDrove(at: number | null): string {
   if (at == null) return '';
   const d = daysApart(dayOf(at), dayOf(now.value));
   return d > 0 && d < 7 ? weekday(at) : dayLabel(at);
-}
-
-function initialsOf(name: string): string {
-  const w = name.trim().split(/\s+/);
-  return (w.length > 1 ? w[0][0] + w[1][0] : name.slice(0, 2)).toUpperCase();
 }
 
 function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; onPick: (h: HiredPick) => void }): JSX.Element {
@@ -50,7 +45,7 @@ function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; o
           const on = sel === h;
           return (
             <button key={h.phone || h.name} type="button" role="radio" aria-checked={on} class={'hd-row' + (on ? ' on' : '')} onClick={() => setSel(h)}>
-              <span aria-hidden="true" class="hd-av">{initialsOf(h.name)}</span>
+              <span aria-hidden="true" class="hd-av">{initials(h.name)}</span>
               <span class="hd-t">
                 <span>{h.name}</span>
                 <span class="mono">{[h.what, h.place ? `drove ${h.place} ${whenDrove(h.at)}` : ''].filter(Boolean).join(' · ')}</span>
@@ -62,7 +57,6 @@ function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; o
         })}
       </div>
       <button type="button" class="hd-new" onClick={() => openSomeoneNew(p.d, p.b, () => openHired(p.d, p.b, p.chosen, p.onPick), p.onPick)}><Icon name="plus" size={16} stroke={2.4} />Someone new · name, plate, phone</button>
-      {sel && <div class="hd-wa"><Icon name="whatsapp" size={18} stroke={1.9} /><span>{firstWord(sel.name)} gets the drop on WhatsApp</span></div>}
       <AfterSlide ground="#FFFFFF" faces={told.map((x) => x.face)}
         who={told.map((x) => x.who).join(' and ')} what={`On the road · ${sel ? firstWord(sel.name) : 'him'} (hired)`} />
     </LightSheet>

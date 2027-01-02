@@ -77,6 +77,7 @@ export function Done(p: DoneProps & { children?: ComponentChildren }): JSX.Eleme
           </div>
         ))}
       </div>
+      {p.children}
       <div class="dn-next">
         <span class="dn-next-h">What happens next</span>
         {p.next.map((s, i) => (
@@ -94,7 +95,8 @@ export function Done(p: DoneProps & { children?: ComponentChildren }): JSX.Eleme
             <button type="button" onClick={undoHeld}><Icon name="undo" size={15} stroke={2.2} />Undo <span class="mono">{left} s</span></button>
           </div>
         )}
-        <EndOfFlow on={() => nav.home()} ms={12000} />
+        {/* Something to do here: it waits for the tap, and does not leave by itself. */}
+        <EndOfFlow on={() => nav.home()} ms={p.children ? undefined : 12000} />
       </div>
     </main>
   );

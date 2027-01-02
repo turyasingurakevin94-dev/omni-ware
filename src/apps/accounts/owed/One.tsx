@@ -5,9 +5,9 @@
  *
  * While money of theirs is being checked the balance is not right yet: no promise and no statement until it is.
  */
+import { waLink } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { waLink } from '../../../core/buyer/rules.ts';
 import { daysLate, lastPaid, owerOf, promisesOf, type Ower } from '../../../core/accounts/owed.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { HOLD_DAYS } from '../../../core/money.ts';

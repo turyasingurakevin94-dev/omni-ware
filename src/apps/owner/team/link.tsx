@@ -8,8 +8,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { waLink } from '../../../core/buyer/rules.ts';
-import { phone9 } from '../../../core/names.ts';
+import { phone9, waLink } from '../../../core/names.ts';
 import { ROLE_WORD } from '../../../core/owner/tasks.ts';
 import type { Person } from '../../../core/owner/types.ts';
 import { inPhoneApp } from '../../../native/start.ts';

@@ -3,10 +3,10 @@
  * sheet over the dimmed page, a card of rows, and a write made
  * once the sheet under it has closed.
  */
+import { intlPhone } from '../../../core/names.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Supplier } from '../../../core/accounts/types.ts';
-import { intlPhone } from '../../../core/buyer/rules.ts';
 import { useDockHeight } from '../../../ui/Dock.tsx';
 import '../../../ui/dock.css';
 import { LightSheet, useDragClose } from '../../../ui/sheet.tsx';
