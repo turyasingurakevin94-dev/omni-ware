@@ -56,6 +56,46 @@ They overrule anything older in this file or in `INVENTORY.md` (its "Drop" verdi
 
 His older rules stand: no bar or shape for a quantity of **goods**; no dots for days; buttons that change the books stay in the phone apps.
 
+## The design standard (Kevin, 2 Jan 2027, later the same day)
+
+*Beautiful, calm and obvious.* On any page the owner feels "this is beautifully made" and "I know exactly what is going on", within ten
+seconds, without reading a sentence or decoding a picture. Clear but dull is not done; attractive but makes me search is not done.
+**For the console this overrules** "every figure is a shape before it is a number" and "if a sentence describes a quantity, draw it"
+(`docs/phone-design-language.md`) and CLAUDE.md's push towards charts.
+
+**Between two failures he has turned down:** the wall (grey tables edge to edge) and the poster (rings, bars, maps, illustrations).
+
+- **One focal point**: the page's answer is clearly the strongest thing, the rest quieter in steps. One eye path: answer, support, detail.
+- **Composition**: block sizes follow importance, never a grid of identical cards. Tight inside a group, wider between groups.
+- **Contrast**: navy against warm paper and white, big figures against small quiet labels. Mostly neutral, so one red action or amber
+  state is seen at once. Tints identify people and categories. Faces and product photos, never illustrations.
+- **Form**: how much = a figure with a short label; what state = a chip of one or two words; which ones = a table or list, most important
+  on top; who = a face and a name; where in the journey = its column or step; which way over time = one small chart with its question
+  written down, at most one a view. Never a ring, gauge, score, map or bar for what a figure says faster.
+- **Words**: labels of one to three words. A short line only where a person must decide or something went wrong.
+- **Every element has a job** (informs, takes me somewhere, does something, groups). No job, remove it. A field that goes is named to Kevin.
+- **Pixels** (change only in the tokens): space 4 8 12 16 24 32 · type 12 labels, 13 tables, 14 section titles, 16 emphasis, 20 page title,
+  28 to 32 focal · weights 500 600 700 · rows 48 with a face, 40 without · controls 36 · corners 12 blocks, 9 controls, round for faces and
+  filters · space before a line, a line before a box, no box in a box, shadow only on what floats · figures right-aligned · contrast 4.5:1.
+
+**The loop for each page:** look at today's page beside the Agent app and list every field; decide its question, focal point and eye path;
+compose in grey; draw with /design at 1440 and 1280 with every state; judge as a stranger and have a separate agent that sees only the picture
+score it (the lower score counts) until each is 9; take away; show Kevin both side by side; after his yes build it, compare, check the
+figures, delete the old page. Build nothing until he says yes to Today, Orders and Customers.
+
+**How the standard is drawn** (`docs/canvas/console/standard/`): the top bar, the side bar and the page's head are one navy ground, and the
+head carries the page's answer, as in the phone apps; the work sits on warm paper below it.
+
+| Page | Its question | Focal point | Its one chart |
+|---|---|---|---|
+| Today | How does the shop stand, where do I look next? | Sold this month, against the even pace | Are we on course for the goal? |
+| Order tracking | Is anything stuck, and who has it? | How many orders wait, with the person and the reason | Will the cash last to the month's end? |
+| One order | Where is it? | Its stage and the time left | none |
+| Customers | Who owes us, who is slipping? | Owed to us, split by age; oldest debt first | none |
+| One customer | What do they owe? | What they owe and how late | Are they buying more? |
+
+Money rules the drawings fixed: even pace is days gone over days in the month (17/31), and the sellers' paces add up to the shop's.
+
 ## The frame, once
 
 - **Top bar** (navy): shop, the one search box, the day, print, who is signed in. No page repeats any of these.
@@ -129,6 +169,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Step | State |
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
-| Three drawings for Kevin | sixth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
+| Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
