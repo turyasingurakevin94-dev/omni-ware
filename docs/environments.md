@@ -161,17 +161,6 @@ Vercel dashboard.
    stable and can be named in the switch. A generated preview hash changes
    per deployment and cannot be. (An unnamed host still falls to staging
    by design — it just shows the strip.)
-4. Settings → **Environment Variables**, for that project only:
-
-   ```
-   SUPABASE_URL=https://<staging-ref>.supabase.co
-   SUPABASE_PUBLISHABLE_KEY=<staging publishable key>
-   ANTHROPIC_API_KEY=<a key you are willing to spend on tests>
-   ```
-
-   The two functions in `api/` run on the server, where there is no
-   hostname to read, so they switch on these. Unset means production — the
-   live project needs no configuration to go on working.
 
 Leave the existing project exactly as it is. If you find yourself editing
 it, something has gone wrong.

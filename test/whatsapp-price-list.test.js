@@ -198,8 +198,6 @@ const item = (o) => Object.assign({
      anyway; the words are still the whole answer if the image misses. */
   t.check(/const pl = waInbox\.priceDoc\[convId\];\s*\n\s*if\(pl\)\{ waSendPriceList\(\); return; \}/.test(src),
     'EVERY priced answer goes as the shop\'s paper, one row or twenty');
-  t.check(/if\(d && d\.order && \(d\.order\.lines\|\|\[\]\)\.length\)\{ waSendQuoteFromChat\(\); return; \}/.test(src),
-    'behind the quotation, which still wins when a quantity was resolved');
 
   const send = (/async function waSendPriceList\(\)\{[\s\S]*?\n\}/.exec(src) || [''])[0];
   t.check(/const words = String\(\(ta && ta\.value\) \|\| waInbox\.drafts\[convId\] \|\| ''\)\.trim\(\);/.test(send),
@@ -213,7 +211,7 @@ const item = (o) => Object.assign({
   t.check(/await waSendDocImage\(held\.doc, words, held\.twin\);/.test(send),
     'while the twin — every price, in words — goes only INSTEAD of the picture, never beside it');
   t.check(/const WA_PRICE_CALL = 'Reply here to order, or ask about anything else\.';/.test(src)
-    && /: waInbox\.priceDoc\[convId\] \? WA_PRICE_CALL/.test(src),
+    && /const suggested = waInbox\.priceDoc\[convId\] \? WA_PRICE_CALL/.test(src),
     'so the composer holds a call to action, which is the one thing the document does not say');
   t.check(/if\(!words\) return;/.test(send),
     'an empty composer sends nothing — a picture with no words is the half that cannot be copied');

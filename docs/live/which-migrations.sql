@@ -864,7 +864,8 @@ with m(no, migration, kind, name, col) as (values
   ('0239', '0239_a_priced_item_asks_nobody', 'none', '', ''),
   ('0240', '0240_the_yard_is_theirs_from_the_slide', 'none', '', ''),
   ('0241', '0241_the_gate_push_says_how_much', 'none', '', ''),
-  ('0242', '0242_a_return_sent_again_is_the_same', 'none', '', '')
+  ('0242', '0242_a_return_sent_again_is_the_same', 'none', '', ''),
+  ('0243', '0243_owes_only_when_they_owe', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

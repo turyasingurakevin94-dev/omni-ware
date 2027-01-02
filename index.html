@@ -47248,24 +47248,10 @@ let waInbox = { configured: null, convs: [], msgs: [], active: null, timer: null
                       // republished on entry whenever its contents change
   drafts: {},         // conversation id -> half-typed reply, surviving re-renders
   dismissed: {},      // wamid -> true; suggestion cards waved away this session
-  aiDrafts: {},       // conversation id -> {wamid, text|error} — survives the 12s poll
   suggested: {},      // conversation id -> the last reply THIS screen wrote, so a
                       // newer question replaces a stale pre-fill and words the
                       // owner typed are never overwritten
-  aiBusy: null,       // conversation id currently drafting, else null
   creating: false };  // an order mid-creation — a double-tap must not make two
-
-/* ---- the assistant draft: the counter's brain, fenced ----------------
-   The token-match card above is instant and free; this is the slower,
-   smarter sibling — one deliberate tap calls /api/wa-draft (the same
-   auth-before-spend skeleton as /api/assistant) and the model works the
-   thread with TWO read-only tools executed here, against local data.
-   The fence is structural: these executors return name, retail price,
-   breaks and a yes/to-order availability — no cost, no supplier, no
-   stock count, no customer, no ledger. What the model cannot reach, a
-   draft cannot leak. Nothing sends itself: the draft lands beside the
-   composer and leaves through waSendReply like any hand-typed reply. */
-const WA_DRAFT_STEPS = 5;
 
 /* The customer price, the shop's own way round. This shop wholesales
    first and retail is the small side, so half the catalogue carries a
@@ -47289,113 +47275,6 @@ function waCustomerPriceAt(p, idx, qty){
   const pick = bulk ? (wholesale || retail) : (retail || wholesale);
   if(!pick) return null;
   return { at: pick, basisKey: pick === wholesale ? 'wholesale' : 'retail' };
-}
-
-/* The matcher hands entries back in raw catalogue order, and its token
-   matching is substring — "c" is inside every "Channel". Two live
-   misses came from that: "C Channels" drafted the Wall Angle variant,
-   and "black screws 1 fine" landed on a card with no cost on file
-   while its costed sibling sat one row later. So the two customer-
-   facing tools re-rank the strict matches before picking:
-     1. whole-word hits — tokens matching a full word of the entry's
-        name/variant/category, not merely a substring of one;
-     2. sellable first — an entry the price book can price at this
-        quantity beats one it cannot;
-     3. catalogue order, as the stable tail.
-   The global inventory search keeps its own behavior untouched. */
-function waPickEntries(entries, tokens, qty){
-  const scored = (entries||[]).map((e, i)=>{
-    const words = (productVariantLabel(e.p, e.variantIdx) + ' ' + (e.p.category||''))
-      .toLowerCase().split(/[^a-z0-9"]+/).filter(Boolean);
-    return { e, i,
-      hits: (tokens||[]).filter(t=> words.includes(t)).length,
-      priced: waCustomerPriceAt(e.p, e.variantIdx, Math.max(1, Number(qty)||1)) ? 1 : 0 };
-  });
-  scored.sort((a,b)=> (b.hits - a.hits) || (b.priced - a.priced) || (a.i - b.i));
-  return scored.map(s=> s.e);
-}
-
-const WA_DRAFT_TOOLS = {
-  wa_catalogue_names: { run(){
-    const all = data.products||[];
-    return { names: all.slice(0, 300).map(p=> p.name), truncated: all.length > 300 };
-  }},
-  wa_product_price: { run(input){
-    const tokens = searchTokens(String(input.query||''));
-    const entries = waPickEntries(allProductVariantEntries(tokens), tokens, 1);
-    const out = [];
-    for(const {p, variantIdx} of entries){
-      /* Existence and price are SEPARATE facts. A matched product with
-         no rule on either side is still returned, flagged — the first
-         version skipped it, and a customer was told we did not sell a
-         product that sat in the catalogue with a supplier price. */
-      /* No availability field, deliberately: "in stock" / "to order" is
-         the shop's operations, and a draft that says "to order" reads as
-         a middleman restocking. What the model cannot see, it cannot
-         say — the shop confirms availability itself, after. */
-      const r = waCustomerPriceAt(p, variantIdx, 1);
-      const row = { name: productVariantLabel(p, variantIdx) };
-      if(r){
-        row.price = Math.round(r.at.price);
-        row.unit = r.at.unit || '';
-        if(r.at.packQty > 1){ row.pack_qty = r.at.packQty; row.pack_unit = r.at.packUnit || 'pack'; }
-        row.breaks = (catalogueBreaks(p, variantIdx, r.basisKey)||[]).slice(0, 2);
-        /* What the shop wrote down about it, priced the same way. Still
-           no availability -- "usually taken with" is a fact about the
-           shop's own orders, which is a different claim from "we have
-           it", and only the shop can make the second one. */
-        const goes = pairCompanionsFor(p.id, variantIdx, 1)
-          .filter(c=> c.verbId !== 'instead' && c.price != null && !c.why)
-          .slice(0, 2)
-          .map(c=> ({ name: c.label, price: c.price, unit: c.unit || '' }));
-        if(goes.length) row.goes_with = goes;
-      } else {
-        row.price = null;
-        row.price_not_set = true;
-      }
-      out.push(row);
-      if(out.length >= 4) break;
-    }
-    if(!out.length){
-      const all = data.products||[];
-      return { matches: [], product_names: all.slice(0, 200).map(p=> p.name),
-        truncated: all.length > 200 };
-    }
-    return { matches: out };
-  }},
-  /* Resolves a commitment into priced lines — and CREATES NOTHING. The
-     order only comes to exist when the owner taps "Create order & send",
-     which walks it through waDraftOrder. Priced at the order's quantity, so volume tiers
-     apply the way they would at the counter. */
-  wa_take_order: { run(input){
-    const lines = []; const unmatched = []; const unpriced = [];
-    (Array.isArray(input.items) ? input.items : []).slice(0, 10).forEach(it=>{
-      const qty = Number(it.qty)||0;
-      const tokens = searchTokens(String(it.query||''));
-      const first = waPickEntries(allProductVariantEntries(tokens), tokens, qty)[0] || null;
-      if(!first || !(qty > 0)){ unmatched.push(String(it.query||'')); return; }
-      /* Priced at the ORDER's quantity through the shared resolver, so
-         a pack-sized order earns the wholesale side by arithmetic. A
-         match with no rule on either side is an UNPRICED line -- we do
-         sell it; the owner quotes it by hand -- never an unmatched one.
-         The qty rides along so the receipt can NAME the line instead of
-         dropping it without a word. */
-      const r = waCustomerPriceAt(first.p, first.variantIdx, Math.max(1, qty));
-      if(!r){ unpriced.push({ name: productVariantLabel(first.p, first.variantIdx), qty }); return; }
-      lines.push({ productId: first.p.id,
-        variantIdx: first.variantIdx==null ? null : first.variantIdx,
-        name: productVariantLabel(first.p, first.variantIdx), qty,
-        price: Math.round(r.at.price), unit: r.at.unit || '' });
-    });
-    return { lines, total: Math.round(lines.reduce((s,l)=> s + l.qty*l.price, 0)),
-      unmatched, unpriced };
-  }},
-};
-
-/* What the customer will SEE: WhatsApp renders *pairs* as bold, so the
-   preview does too — the owner reads the message as it will land. */
-function waWaMarkupHTML(text){
-  return esc(String(text||'')).replace(/\*([^*\n]+)\*/g, '<b>$1</b>');
 }
 
 /* ---- the order receipt: composed by code, never by the model --------
@@ -47895,27 +47774,6 @@ async function waSendPriceList(){
   await waSendDocImage(held.doc, words, held.twin);
 }
 
-/* "Send quote": the same document road, headed QUOTATION — no order is
-   created, nothing is promised beyond prices, and the availability
-   line replaces the preparing one. The aiDraft survives the send, so
-   the owner can still turn the same proposal into an order after. */
-async function waSendQuoteFromChat(){
-  const d = waInbox.aiDrafts[String(waInbox.active)];
-  if(!d || !d.order || !(d.order.lines||[]).length || waInbox.sending || waInbox.creating) return;
-  const ident = shopIdentity();
-  const quote = {
-    kind: 'quote',
-    shopName: ident.name, phone: ident.phone || data.presetWaPhone || '',
-    dateLabel: new Date().toLocaleDateString('en-UG', { day: 'numeric', month: 'short', year: 'numeric' }),
-    lines: d.order.lines.map(l=> ({ qty: l.qty, unit: l.unit, name: l.name,
-      price: l.price, amount: Math.round(l.qty * l.price) })),
-    total: d.order.total,
-    toConfirm: (d.order.unpriced||[]).map(u=> ({ name: u.name, qty: u.qty })),
-    notFound: (d.order.unmatched||[]).slice(),
-  };
-  await waSendDocImage(quote, 'Your quotation — we will confirm availability and get back to you.', waQuoteText(quote));
-}
-
 let waOrderSaving = false; // one number per tap, ever
 /* The one writer of an order made from a chat: a DRAFT, priced as the picker prices it, off the shelf when the shelf covers it. */
 async function waDraftOrder(input){
@@ -47962,10 +47820,10 @@ async function waDraftOrder(input){
    Order tracking through waDraftOrder (one arithmetic), stamped as
    WhatsApp-born so the insights count it — and then the receipt above
    goes out, composed from the order that now exists. */
-async function waCreateOrderFromChat(fromMatch){
+async function waCreateOrderFromChat(order){
   const conv = (waInbox.convs||[]).find(c=> c.id === waInbox.active);
-  const d = fromMatch ? { order: fromMatch } : waInbox.aiDrafts[String(waInbox.active)];
-  if(!conv || !d || !d.order || !(d.order.lines||[]).length || waInbox.sending || waInbox.creating) return;
+  const d = { order };
+  if(!conv || !order || !(order.lines||[]).length || waInbox.sending || waInbox.creating) return;
   waInbox.creating = true;
   try{
     let res;
@@ -47984,7 +47842,6 @@ async function waCreateOrderFromChat(fromMatch){
     const q = (data.savedQuotes||[]).find(x=> invoiceNumberLabel(x) === res.invoice);
     if(q){ q.originWa = true; q.waConversationId = conv.id; saveData(); }
     refreshNavBadges();
-    if(!fromMatch) delete waInbox.aiDrafts[String(waInbox.active)];
     waRenderInbox();
     /* The card that reminded the owner about unpriced items dies with
        the draft, so the reminder moves to a toast — and the leftovers
@@ -48006,79 +47863,6 @@ async function waCreateOrderFromChat(fromMatch){
     await waSendDocImage(receipt, 'Order ' + res.invoice + ' — we are preparing it.', waOrderReceiptText(receipt));
   } finally {
     waInbox.creating = false;
-  }
-}
-
-/* The thread as the model reads it: inbound is the customer (user),
-   outbound is the shop (assistant), last twelve bodies, text and order
-   summaries only — never payloads, never other conversations. The date
-   rides inside the last customer turn so the server prompt stays
-   byte-stable. */
-function waDraftThreadMessages(){
-  const usable = (waInbox.msgs||[]).filter(m=> m.body
-    && (m.msg_type === 'text' || m.msg_type === 'order' || m.msg_type === 'interactive'));
-  const out = [];
-  usable.slice(-12).forEach(m=>{
-    const role = m.direction === 'in' ? 'user' : 'assistant';
-    const body = String(m.body||'');
-    if(out.length && out[out.length-1].role === role) out[out.length-1].content += '\n' + body;
-    else out.push({ role, content: body });
-  });
-  while(out.length && out[0].role !== 'user') out.shift();
-  if(out.length && out[out.length-1].role === 'user'){
-    out[out.length-1].content = '[Today is ' + todayISO() + ']\n' + out[out.length-1].content;
-  }
-  return out;
-}
-
-async function waDraftReply(){
-  const convId = String(waInbox.active);
-  const lastIn = [...waInbox.msgs].reverse().find(x=> x.direction==='in' && x.msg_type==='text');
-  if(!lastIn || waInbox.aiBusy) return;
-  const thread = waDraftThreadMessages();
-  if(!thread.length || thread[thread.length-1].role !== 'user') return;
-  waInbox.aiBusy = convId;
-  waRenderInbox();
-  try{
-    let msgs = thread;
-    let orderProposal = null;
-    for(let step = 0; step < WA_DRAFT_STEPS; step++){
-      const sess = await sb.auth.getSession();
-      const token = sess && sess.data && sess.data.session && sess.data.session.access_token;
-      if(!token) throw new Error('Your login has expired — reload the page and sign in again.');
-      const r = await fetch('/api/wa-draft', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
-        body: JSON.stringify({ messages: msgs }) });
-      let body = null;
-      try{ body = await r.json(); }catch(_e){}
-      if(body && body.not_configured) throw new Error('Writing replies is not set up on the server yet.');
-      if(!r.ok || (body && body.error)) throw new Error((body && body.error && body.error.message) || 'Something went wrong — try again.');
-      const content = body.content || [];
-      const toolBlocks = content.filter(b=> b && b.type === 'tool_use');
-      const text = content.filter(b=> b && b.type === 'text' && b.text).map(b=> b.text).join(' ').trim();
-      if(!toolBlocks.length){
-        if(!text) throw new Error('The draft came back empty — try again.');
-        waInbox.aiDrafts[convId] = { wamid: lastIn.wamid, text,
-          order: (orderProposal && orderProposal.lines.length) ? orderProposal : null };
-        return;
-      }
-      msgs = msgs.concat([{ role: 'assistant', content }]);
-      const results = toolBlocks.map(b=>{
-        let result;
-        const tool = WA_DRAFT_TOOLS[b.name];
-        try{ result = tool ? tool.run(b.input || {}) : { error: 'Unknown tool.' }; }
-        catch(e){ result = { error: e.message }; }
-        if(b.name === 'wa_take_order' && result && Array.isArray(result.lines)) orderProposal = result;
-        return { type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(result) };
-      });
-      msgs = msgs.concat([{ role: 'user', content: results }]);
-    }
-    throw new Error('The draft took too many steps — reply by hand this time.');
-  }catch(e){
-    waInbox.aiDrafts[convId] = { wamid: lastIn.wamid, error: e.message };
-  }finally{
-    waInbox.aiBusy = null;
-    waRenderInbox();
   }
 }
 
@@ -49924,8 +49708,6 @@ function waOpenRowHTML(c, nowMs){
   const lastMsg = waInbox.msgs[waInbox.msgs.length - 1];
   const lastIn = [...waInbox.msgs].reverse().find(x=> x.direction === 'in' && x.msg_type === 'text');
   const unanswered = !!(lastIn && lastMsg === lastIn);
-  const ai = waInbox.aiDrafts[convId];
-  const aiLive = ai && lastIn && ai.wamid === lastIn.wamid ? ai : null;
   /* The thread, with the shop's own notes laid in at the time they were
      written, and under their last question what it reads as -- a day
      named, or a payment claimed -- with the door that records it. */
@@ -50037,7 +49819,7 @@ function waOpenRowHTML(c, nowMs){
     if(doc.rows && !asText) waInbox.priceDoc[convId] = { wamid: lastIn.wamid, doc, twin };
   }
   /* AN ORDER STRAIGHT FROM THE MATCH, when every line is priced and has
-     a quantity -- the same road the assistant's order takes. */
+     a quantity */
   const mkLines = !lastIn ? null
     : match && askedQty && match.priced !== false ? [{ m: match, qty: Number(askedQty) }]
     : multi && multi.settled && multi.slots.every((m, i)=> m.priced !== false && Number(multi.qtys[i]) > 0)
@@ -50055,8 +49837,7 @@ function waOpenRowHTML(c, nowMs){
      prices twice, once as a table and once as prose, in a bubble the
      customer reads on a phone. The picture carries the answer; the
      words carry what to do about it. */
-  const suggested = aiLive && aiLive.text ? aiLive.text
-    : waInbox.priceDoc[convId] ? WA_PRICE_CALL
+  const suggested = waInbox.priceDoc[convId] ? WA_PRICE_CALL
     : asText && waInbox.priceTwin && waInbox.priceTwin[convId] ? waInbox.priceTwin[convId]
     : null;
   if(suggested != null){
@@ -50080,7 +49861,6 @@ function waOpenRowHTML(c, nowMs){
     }
   }
 
-  const order = aiLive && aiLive.order && (aiLive.order.lines||[]).length ? aiLive.order : null;
   const asked = lastIn ? String(lastIn.body||'').replace(/\s+/g, ' ').trim().slice(0, 80) : '';
   const known = asked ? findSourcingLeadByText(asked) : null;
 
@@ -50130,7 +49910,7 @@ function waOpenRowHTML(c, nowMs){
         <button type="button" class="btn btn-ghost ow-sm ow-mi-astext" data-wamid="${esc(lastIn.wamid)}"${asText ? ' disabled' : ''}>${asText ? 'In the reply as words' : 'Put it in the reply'}</button>
         ${mkOrder && w.open ? `<button type="button" class="btn btn-ghost ow-sm ow-mi-mkord" data-conv="${c.id}">Make it an order &middot; <span class="ow-fig">${esc(Number(mkOrder.total).toLocaleString('en-UG'))}</span></button>` : ''}
       </div>` : ''}
-      ${(order || options || match || multi) ? `<table class="wa-mtbl">
+      ${(options || match || multi) ? `<table class="wa-mtbl">
         <tr><th class="wa-l">Item</th><th>Each</th><th${kinds ? ' class="wa-kd-h"' : ''}>${askedQty ? esc(askedQty) + ' comes to' : multi ? 'Comes to' : kinds ? 'Sizes' : 'Buy more'}</th><th>Yard</th><th></th></tr>
         ${multi ? multi.slots.map((m, i)=> m.ambiguous
             /* An unsettled slot: its options, each a tap that fills it. */
@@ -50139,9 +49919,6 @@ function waOpenRowHTML(c, nowMs){
             : `<tr><td class="wa-nm" title="${esc(m.name)}">${multi.qtys[i] ? esc(String(multi.qtys[i])) + ' × ' : ''}${esc(m.name)}</td><td>${m.priced === false ? '<span class="wa-none">no price</span>' : esc(String(Number(m.price||0).toLocaleString('en-UG')))}</td><td class="wa-w">${m.priced === false ? '—' : multi.qtys[i]
                 ? esc(String(Math.round(multi.qtys[i] * waQuoteEach(m, multi.qtys[i]).each).toLocaleString('en-UG')))
                 : '—'}</td><td>${waYardHTML(m)}</td><td></td></tr>`).join('')
-        : order ? order.lines.map(l=> `<tr><td class="wa-nm" title="${esc(l.name)}">${esc(String(l.qty))} × ${esc(l.name)}</td><td>${esc(String(Number(l.price).toLocaleString('en-UG')))}</td><td class="wa-w">${esc(String(Math.round(l.qty*l.price).toLocaleString('en-UG')))}</td><td>${waYardHTML(l)}</td><td></td></tr>`).join('')
-          + (order.unpriced||[]).map(u=> `<tr><td class="wa-nm">${esc(String(u.qty))} × ${esc(u.name)}</td><td class="wa-none" colspan="4">no price on file — quote this one by hand</td></tr>`).join('')
-          + (order.unmatched||[]).map(u=> `<tr><td class="wa-nm">${esc(u)}</td><td class="wa-none" colspan="4">not in the catalogue</td></tr>`).join('')
         : kinds ? kinds.map(k=> `<tr><td class="wa-nm wa-kd" title="${esc(k.name)}">${esc(k.name)}</td><td>${
             k.from == null ? '<span class="wa-none">no price</span>'
             : esc(Number(k.from).toLocaleString('en-UG')) + (k.to !== k.from ? '–' + esc(Number(k.to).toLocaleString('en-UG')) : '')}</td><td class="wa-kd-n">${
@@ -50193,14 +49970,11 @@ function waOpenRowHTML(c, nowMs){
           ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
           : '<svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'}${esc(waWindowLabel(w))}</span>
         <span class="wa-cmp-sp"></span>
-        ${w.open && unanswered && !waInbox.aiBusy && !aiLive ? '<button type="button" class="btn btn-ghost ow-sm" id="wa_ai_btn">Draft with the assistant</button>' : ''}
-        ${waInbox.aiBusy === convId ? '<span class="wa-mh-n">Drafting…</span>' : ''}
         ${w.open ? '<button type="button" class="btn btn-ghost ow-sm" id="wa_send_catalog">Send the catalogue</button>' : ''}
-        ${order ? `<button type="button" class="btn btn-ghost ow-sm" id="wa_ai_order">Make it an order · ${esc(String(Number(order.total||0).toLocaleString('en-UG')))}</button>` : ''}
-        <button type="button" class="btn btn-accent ow-sm" id="wa_reply_send" ${w.open && !waInbox.sending ? '' : 'disabled'}><svg class="ow-mi-sendi" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg>${order ? 'Send the quotation' : 'Send'}</button>
+        <button type="button" class="btn btn-accent ow-sm" id="wa_reply_send" ${w.open && !waInbox.sending ? '' : 'disabled'}><svg class="ow-mi-sendi" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z"/></svg>Send</button>
       </div>
     </div>
-    <p class="wa-cmp-n">${aiLive && aiLive.error ? `The assistant could not draft this one: ${esc(aiLive.error)} ` : ''}${aiLive && aiLive.text ? 'Written by the assistant from this chat and your catalogue — <b>read it before it goes</b>. ' : (match ? (match.priced === false ? 'Written from your catalogue — it has no price on file yet, so none is promised. ' : 'Written from your catalogue at today’s price. ') : '')}Nothing is sent until you press <b>Send</b> &middot; Enter sends, Shift+Enter makes a new line.</p>`;
+    <p class="wa-cmp-n">${(match ? (match.priced === false ? 'Written from your catalogue — it has no price on file yet, so none is promised. ' : 'Written from your catalogue at today’s price. ') : '')}Nothing is sent until you press <b>Send</b> &middot; Enter sends, Shift+Enter makes a new line.</p>`;
 }
 
 /* The first bulk break, which is the second thing every builder asks
@@ -50219,12 +49993,6 @@ function waBindOpenRow(wrap){
 
   const sendBtn = document.getElementById('wa_reply_send');
   if(sendBtn) sendBtn.addEventListener('click', ()=>{
-    const d = waInbox.aiDrafts[convId];
-    /* A draft that carries a resolved order sends the drawn QUOTATION,
-       not the model's prose — code composes documents, the model
-       composes conversation. The draft is KEPT on this road, so "Make
-       it an order" still works right after the quote. */
-    if(d && d.order && (d.order.lines||[]).length){ waSendQuoteFromChat(); return; }
     /* A PRICED ANSWER GOES AS THE SHOP'S PAPER. This once held out for
        more than one row -- a single price is one short line, and a
        picture of it costs the customer data to be told less. That was
@@ -50245,12 +50013,6 @@ function waBindOpenRow(wrap){
   if(ta) ta.addEventListener('keydown', e=>{
     if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('wa_reply_send').click(); }
   });
-
-  const aiBtn = document.getElementById('wa_ai_btn');
-  if(aiBtn) aiBtn.addEventListener('click', ()=> waDraftReply());
-
-  const aiOrder = document.getElementById('wa_ai_order');
-  if(aiOrder) aiOrder.addEventListener('click', ()=> waCreateOrderFromChat());
 
   /* "Not this" is the dismiss the old suggestion card carried. It does
      not silence the row -- it drops the wrong match and opens the
@@ -154528,12 +154290,6 @@ async function pollForUpdatesNow(opts){
   // standalone worker app does; this one was looking only for its own
   // modals and refreshed straight through the decision it was asking about.
   if(document.querySelector('.wv-assign-overlay')) return;
-  /* The assistant's pending confirmation card, for the same reason as
-     the two above: it is a decision being asked about, and this refresh
-     replaces `data` wholesale. The card's executors re-read by id at
-     Confirm anyway -- this guard just keeps the ground still while the
-     owner reads the question. */
-  if(document.querySelector('.ap-confirm-pending')) return;
   if(Date.now() - lastUserInputAt < 5000) return;
   /* Same idea as the line above, for every control in the app rather than
      one form on one screen. A redraw replaces whatever is being used: a
@@ -154591,7 +154347,6 @@ async function pollForUpdatesNow(opts){
        either way, and a screen that is one render stale until the next
        one costs nothing next to a form redrawn under somebody's hands. */
     if(document.querySelector('.modal-overlay.show') || document.querySelector('.wv-assign-overlay')
-       || document.querySelector('.ap-confirm-pending')
        || (owControlInUse() && Date.now() - lastUserInputAt < 60000)) return;
     /* The redraw, with the page kept where it was. A refresh nobody
        asked for must not move the ground: the window's own position and

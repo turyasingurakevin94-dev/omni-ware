@@ -179,10 +179,10 @@ const c = fs.readFileSync(path.join(ROOT, 'src/apps/sales/today/ToCollect.tsx'),
   t.check(/now=\{Math\.max\(0, m\.owesAfter\)\}/.test(v) && /Deposit held/.test(v), 'no minus debt on the return card');
 }
 
-/* St-10: the gate's return says why its button is grey ("Take a photo first"), and a damaged hose is not "torn bags" */
+/* St-10: the gate's return: with no photo yet, its one button takes it, and a damaged hose is not "torn bags" */
 {
   const v = fs.readFileSync(path.join(ROOT, 'src/apps/store/in/Return.tsx'), 'utf8');
-  t.check(/Take a photo first/.test(v) && !/'torn bags'/.test(v), 'the return at the gate names the missing photo');
+  t.check(/wantsPhoto \? shoot\(\) : send\(\)/.test(v) && !/'torn bags'/.test(v), 'with no photo yet, the button at the gate takes it');
 }
 
 /* E-4-7: the Store's Coming in tile counts a return at the gate */

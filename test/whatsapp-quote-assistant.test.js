@@ -625,7 +625,7 @@ let SECTION2_PRODUCTS = null;
      asking) have not moved. */
   t.check(/const all = waQuoteMatchAll\(lastIn\.body \|\| '', waQuoteCandidates\(\),\s*\n\s*\{ customerKeys: waCustomerKeys\(cust && cust\.id, data\.savedQuotes\) \}\);/.test(src),
     'the last inbound text is what gets matched, for everything it names, and who asked breaks a tie');
-  t.check(/const lastIn = \[\.\.\.waInbox\.msgs\]\.reverse\(\)\.find\(x=> x\.direction==='in' && x\.msg_type==='text'\);/.test(src),
+  t.check(/const lastIn = \[\.\.\.waInbox\.msgs\]\.reverse\(\)\.find\(x=> x\.direction === 'in' && x\.msg_type === 'text'\);/.test(src),
     'and "last" means LAST — the newest inbound, not the first ever');
   // (dismissal is asserted with the unanswered-question gate in section 6)
   /* THE SUGGESTION CARD IS GONE, AND THIS IS WHY.

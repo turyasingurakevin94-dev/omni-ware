@@ -155,4 +155,4 @@ Still in the console, on purpose: Payroll & rent (K2), Assets & loans (K1), Staf
 backup, restore and clear all data, and every report and forecast. **The AI manager and the chat assistant are gone** (Kevin, 2 Jan 2027: "i want to remove the ai manager"). The jobs the review's Asks
 1 to 9 name (un-invoice, a customer's portal account, follow-ups and broadcasts, agents' invites and terms,
 "what goes with what", the photo library, clearance prices, buy orders) also stay where they are: moving
-any of them to a phone app is a new screen there, which waits for Kevin.
+any of them to a phone app is a new screen there, which waits for Kevin. The last AI button, the reply drafts on Messages, went the same day ("remove"), with its server function and its library: the app calls no AI at all.

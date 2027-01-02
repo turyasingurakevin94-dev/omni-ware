@@ -698,7 +698,8 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0239 | A new item the shop's markup already prices asks nobody (`0239_a_priced_item_asks_nobody.sql`; LINEUP A3-4): the Manager is pushed "New item to price" only when no markup covers it, or Sourcing sends an idea. Less is pushed, nothing else. No rights moved. Live 2 Jan 2027 |
 | 0240 | Passing the yard has no second tap (`0240_the_yard_is_theirs_from_the_slide.sql`; LINEUP St-44): the colleague's push stops asking for "I've got it", which changed nothing. Words only; no rights moved. Live 2 Jan 2027 |
 | 0241 | The push "packed · take the money" says how much is left (`0241_the_gate_push_says_how_much.sql`; LINEUP Sa-40): "32,470 to take · leaves when paid", not "Not paid yet" on a part-paid order. Words only; no rights moved. Live 2 Jan 2027 |
-| 0242 | A return sent again is the same return, answered or not (`0242_a_return_sent_again_is_the_same.sql`; LINEUP E-4-10): the phone names the ask at the tap (`p_id`); before, one re-sent after the Manager's yes came back as a second credit to give. His push on the yard's check reads "Jeff has it back". No rights moved |
+| 0242 | A return sent again is the same return, answered or not (`0242_a_return_sent_again_is_the_same.sql`; LINEUP E-4-10): the phone names the ask at the tap (`p_id`); before, one re-sent after the Manager's yes came back as a second credit to give. His push on the yard's check reads "Jeff has it back". No rights moved. Live 2 Jan 2027 |
+| 0243 | The push for a return says "owes" only when the client owes (`0243_owes_only_when_they_owe.sql`; LINEUP E-4, walk 6): a client with a deposit read "owes -17,490 → 0". Words only |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.
