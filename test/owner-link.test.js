@@ -54,14 +54,14 @@ function serve({ role = 'owner', staff, members = [], users = {}, raced = false 
 }
 
 /** staff-link.html at this address: its own script, with a stand-in for the page and the network. */
-function page(hash, answer) {
+function page(hash, answer, phone = '') {
   const html = read('staff-link.html'), js = /<script>([\s\S]*)<\/script>/.exec(html)[1];
   const el = () => ({ textContent: '', className: '', hidden: true, disabled: false, on: {}, addEventListener(k, f) { this.on[k] = f; } });
-  const els = { go: el(), say: el(), role: el(), yours: el() }, sent = [], went = [];
+  const els = { go: el(), say: el(), role: el(), yours: el(), app: el(), hint: el() }, sent = [], went = [];
   const location = { hostname: 'omni-ware.vercel.app', hash, replace: (u) => went.push(u), reload: () => {} };
   const fetch = async (url, o) => { sent.push([url, o.method, JSON.parse(o.body)]); if (!answer) throw new Error('offline'); return { ok: answer.status === 200, status: answer.status, json: async () => answer.body }; };
-  new Function('document', 'location', 'window', 'fetch', js)({ getElementById: (id) => els[id] }, location, { addEventListener() {} }, fetch);
-  return { ...els, sent, went, tap: () => els.go.on.click && els.go.on.click() };
+  new Function('document', 'location', 'window', 'fetch', 'navigator', js)({ getElementById: (id) => els[id] }, location, { addEventListener() {} }, fetch, { userAgent: phone });
+  return { ...els, sent, went, location, open: () => els.app.on.click && els.app.on.click(), tap: () => els.go.on.click && els.go.on.click() };
 }
 
 (async () => {
@@ -124,6 +124,24 @@ function page(hash, answer) {
   for (const bad of [hash.replace('a=sales', 'a=https://evil.test'), hash.replace('a=sales', 'a=constructor'), hash.replace('k=invite', 'k=recovery'), hash.replace(TOKEN, 'x'), '']) {
     p = page(bad, inside); await p.tap();
     same([p.say.textContent, p.go.hidden, p.sent, p.went], ['Part of this link is missing. Ask for a new one.', true, [], []], `it leads nowhere else: ${bad.slice(0, 40) || 'nothing after the #'}`);
+  }
+
+  /* ---- on an Android phone: their own app, or its download (LINEUP SL-2) ---- */
+  p = page(hash, inside);
+  same([p.app.hidden, p.go.textContent], [true, ''], 'a desk or an iPhone signs in on the page, as before');
+  p = page(hash, inside, 'Mozilla/5.0 (Linux; Android 14)'); p.open();
+  same([p.app.hidden, p.app.textContent, p.go.textContent, p.sent], [false, 'Open the Sales app', 'Sign in here instead', []], 'Android: the app first, and opening it spends nothing');
+  same(p.location.href, `intent://in?k=invite&t=${TOKEN}#Intent;scheme=omniware;package=com.omniware.sales;S.browser_fallback_url=${encodeURIComponent('https://github.com/turyasingurakevin94-dev/omni-ware/releases/download/staff-apps/omniware-sales.apk')};end`, 'named by its package, so no other app is handed the token; no app there: its download');
+  p = page(hash.replace('a=sales', 'a=staff'), inside, 'Android'); p.open();
+  t.check(/package=com\.omniware\.store;/.test(p.location.href), 'a yard login opens the Store app');
+  p = page('', inside, 'Android');
+  same([p.app.hidden, p.go.hidden], [true, true], 'a broken link offers neither');
+  const L = {};
+  { const m = { exports: {} }; new Function('module', 'exports', 'require', esbuild.transformSync(read('src/native/link.ts'), { loader: 'ts', format: 'cjs' }).code)(m, m.exports, () => ({})); Object.assign(L, { openedBy: m.exports.openedBy }); }
+  same(L.openedBy(`omniware://in?k=invite&t=${TOKEN}`), { kind: 'invite', token: TOKEN }, 'the app reads the same link');
+  for (const bad of [null, '', 'https://x.test/?k=invite&t=' + TOKEN, `omniware://in?k=recovery&t=${TOKEN}`, 'omniware://in?k=invite&t=x', `omniware://out?k=invite&t=${TOKEN}`]) same(L.openedBy(bad), null, `and nothing else: ${bad}`);
+  for (const a of ['store', 'sales', 'buyer', 'manager', 'accounts', 'sourcing']) {
+    t.check(/android:scheme="omniware" android:host="in"/.test(read(`apps/${a}/android/app/src/main/AndroidManifest.xml`)) && /startLink\(/.test(read(`src/apps/${a}/main.tsx`)), `${a}: the app takes the link`);
   }
 
   process.exit(t.done() ? 1 : 0);

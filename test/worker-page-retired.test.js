@@ -18,7 +18,7 @@ for (const gone of ['worker-www', 'android', 'capacitor.config.json', 'manifest-
 t.check(/export const STORE_ROLES = \[[^\]]*'staff'/.test(read('src/core/store/supabase/read.ts')), 'a staff login opens the Store app');
 const invite = read('supabase/functions/invite-worker/index.ts');
 t.check(/const WORKER_APP_URL = Deno\.env\.get\("WORKER_APP_URL"\) \|\| "https:\/\/omni-ware\.vercel\.app\/store\.html";/.test(invite), 'a new yard worker\'s invite lands on the Store app');
-t.check(/staff: \['Yard', '\/store\.html'\]/.test(read('staff-link.html')), 'and so does a yard worker\'s sign-in link');
+t.check(/staff: \['Store', '\/store\.html'\]/.test(read('staff-link.html')), 'and so does a yard worker\'s sign-in link');
 t.check(!/\[functions\.notify-worker\]/.test(read('supabase/config.toml')), 'the old alert function is out of the functions list');
 // The shared file stays: the console is built on it (esc, toast, the sign-in, the order rules).
 t.check(/<script src="shared-worker\.js"><\/script>/.test(read('index.html')) && fs.existsSync(path.join(ROOT, 'shared-worker.js')), 'shared-worker.js stays, for the console');

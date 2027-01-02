@@ -19,6 +19,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- The hire link (staff-link.html) opens this app signed in: omniware://in?k=…&t=… (src/native/link.ts). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="omniware" android:host="in" />
+            </intent-filter>
         </activity>
 
         <!-- Notifications from agent-nudge (FCM): the app's mark, its red,

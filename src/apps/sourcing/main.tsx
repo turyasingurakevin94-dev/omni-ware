@@ -7,6 +7,7 @@
 import '../../ui/doubletap.ts';
 import '../../ui/autofocus.ts';
 import { render } from 'preact';
+import { startLink } from '../../native/link.ts';
 import { mountFirstPassword } from '../../ui/FirstPassword.tsx';
 import { SOURCING_AUTH_KEY } from '../../core/sourcing/supabase/index.ts';
 import '../../ui/tokens.css';
@@ -26,6 +27,8 @@ render(<App />, document.getElementById('app') as HTMLElement);
 // An email link opened the app: the person chooses a password before anything else (src/ui/FirstPassword.tsx).
 
 mountFirstPassword(SOURCING_AUTH_KEY, 'Sourcing');
+// The hire link, opened in the phone app: signed in (src/native/link.ts).
+startLink(SOURCING_AUTH_KEY);
 // Inside the phone app: Back, the bars, the live update and the pushes (shell/native.ts). Nothing in a browser.
 startNative();
 watchKeyboard();
