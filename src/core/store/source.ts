@@ -40,6 +40,8 @@ export interface DoorProof {
   note?: string;
   /** What stays on the truck, in the order line's unit: a return the Manager answers (spec §4.4, LINEUP E-3). */
   stays?: ReturnAsk['lines'];
+  /** The id of the return those lines make (keys.ts withId). */
+  id?: string;
 }
 
 /** W14: one line of a check-in, in the shelf's unit. */
@@ -75,6 +77,8 @@ export interface ReturnAsk {
   reason: string;
   note: string;
   photo: Blob | null;
+  /** The ask's own id (keys.ts withId): sent again, it is this return, answered or not (0242). */
+  id?: string;
   /**
    * When the yard looked at it at the gate (IN20's head, IN22's "At the gate 11:02"). The demo keeps it; the real
    * store_return_ask has no field for it (p_lines, p_reason, p_note only), so the books' answer shows the sent time.

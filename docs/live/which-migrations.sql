@@ -429,7 +429,6 @@ with m(no, migration, kind, name, col) as (values
   ('0159', '0159_store_no_money', 'function', 'store_snapshot', ''),
   ('0159', '0159_store_no_money', 'function', 'store_order', ''),
   ('0159', '0159_store_no_money', 'function', 'store_patch_trip', ''),
-  ('0159', '0159_store_no_money', 'function', 'store_return_ask', ''),
   ('0159', '0159_store_no_money', 'column', 'stock_counts', 'missing'),
   ('0160', '0160_store_allow_list', 'function', 'ow_store_payload', ''),
   ('0161', '0161_store_one_count_per_place', 'function', 'ow_count_place', ''),
@@ -864,7 +863,8 @@ with m(no, migration, kind, name, col) as (values
   ('0238', '0238_a_loss_reads_plainly', 'none', '', ''),
   ('0239', '0239_a_priced_item_asks_nobody', 'none', '', ''),
   ('0240', '0240_the_yard_is_theirs_from_the_slide', 'none', '', ''),
-  ('0241', '0241_the_gate_push_says_how_much', 'none', '', '')
+  ('0241', '0241_the_gate_push_says_how_much', 'none', '', ''),
+  ('0242', '0242_a_return_sent_again_is_the_same', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

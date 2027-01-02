@@ -21,10 +21,10 @@ async function wrongReturn(open) {
   await tap('Fix it');
   await tap('Items coming back');
   await tap('Cement · Hima 50kg');
-  await tap({ label: 'More back' });
+  await tap({ label: 'More Cement · Hima 50kg back' });
   await tap('Damaged');
   const sheet = await ph.all();
-  check(/2\s*of 3 bag/.test(sheet) && /Credit to give back\s*67,000/.test(sheet), 'OR21: 2 of 3 bags back, credit 67,000', sheet.slice(-600));
+  check(/2\s*of 3 bag/.test(sheet) && /Credit to give back\s*of 119,000\s*67,000/.test(sheet), 'OR21: 2 of 3 bags back, credit 67,000', sheet.slice(-600));
   check(/of 119,000/.test(sheet), 'OR21: of 119,000', sheet.slice(-600));
   await tap('Ask Ruth for the credit note', 900);
   check(/Asked Ruth for the credit note/.test(await ph.all()), 'OR21: "Asked Ruth for the credit note" shows');

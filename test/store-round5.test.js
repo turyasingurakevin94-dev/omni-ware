@@ -52,6 +52,7 @@ const migDir = path.join(__dirname, '..', 'supabase', 'migrations');
 const failed = fs.readdirSync(migDir).filter(f => f.endsWith('.sql')).sort().filter(f => onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, f)]).status !== 0);
 t.check(!failed.length, `every migration applied, in order (${failed.join(', ')})`);
 t.check(onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0164_store_roles_and_privacy.sql')]).status === 0, '0164 is safe to run twice');
+t.check(onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(migDir, '0242_a_return_sent_again_is_the_same.sql')]).status === 0, 'and 0242 after it: one store_return_ask, not two');
 const r = onDb(['-At', '-F', '|'], read('test/fixtures/store-round5-scenario.sql'));
 const out = (r.stdout || '') + (r.stderr || '');
 for (const role of ['owner', 'admin', 'manager', 'sales', 'store', 'staff', 'buyer', 'accounts', 'sourcing'])

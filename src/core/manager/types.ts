@@ -181,7 +181,7 @@ export interface LossReport { id: string; key: string; name: string; unit: strin
 export interface LossAsk extends AskBase { kind: 'loss'; reports: LossReport[] }
 export interface CountLine { key: string; name: string; system: number; counted: number; cost: UGX }
 export interface CountAsk extends AskBase { kind: 'count'; countId: string; aisle: string; lines: CountLine[] }
-export interface ReturnAsk extends AskBase { kind: 'return'; askId: string; lines: { idx: number; qty: number }[]; amount: UGX; reason: string; note: string }
+export interface ReturnAsk extends AskBase { kind: 'return'; askId: string; lines: { idx: number; qty: number }[]; amount: UGX; reason: string; note: string; /** The yard counted it damaged. */ damaged?: boolean }
 export interface VoidAsk extends AskBase { kind: 'void'; askId: string; amount: UGX; reason: string; note: string }
 export interface CancelAsk extends AskBase { kind: 'cancel'; askId: string; why: string; note: string }
 export interface TwinsAsk extends AskBase { kind: 'twins'; keep: number; drop: number; same: boolean }

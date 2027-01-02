@@ -12,6 +12,7 @@ import type { Books, Line, Method, Order } from '../../../core/types.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Chevron } from '../../../ui/ActRow.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
+import { Stepper } from '../../../ui/Stepper.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -81,7 +82,8 @@ const WHY_BACK = ['Wrong size', 'Damaged', 'Not needed'];
 
 function ReturnSheet(p: { id: number }): JSX.Element | null {
   const b = books.value, o = b && orderOf(b, p.id);
-  const [qty, setQty] = useState<Record<number, number>>({});
+  // One item on the order: it is the one coming back, so it is ticked already (LINEUP E-4-9).
+  const [qty, setQty] = useState<Record<number, number>>(() => { const ls = o ? o.lines.filter((l) => l.state !== 'dropped' && l.qty > 0 && l.price != null) : []; return ls.length === 1 ? { [ls[0].lineId]: 1 } : {}; });
   const [why, setWhy] = useState(-1);
   const [busy, setBusy] = useState(false);
   if (!b || !o) return null;
@@ -91,7 +93,6 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
   // What Ruth's credit note will take off: on a bill with a credit charge, the goods and their share of it.
   const gives = creditBack(o, amount);
   const pick = (l: Line) => setQty({ ...qty, [l.lineId]: qty[l.lineId] ? 0 : 1 });
-  const step = (l: Line, d: number) => setQty({ ...qty, [l.lineId]: Math.max(1, Math.min(l.qty, (qty[l.lineId] || 1) + d)) });
   const send = async () => {
     if (!(amount > 0) || why < 0) { toast.show(!(amount > 0) ? 'Tick what comes back' : 'Tap why they come back', { kind: 'warn' }); return; }
     setBusy(true);
@@ -120,11 +121,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
             <div key={l.lineId} class="or-back-i on">
               {row}
               <div class="or-back-s">
-                <div class="or-stp">
-                  <button type="button" aria-label="Fewer back" onClick={() => step(l, -1)}><Icon name="minus" size={18} stroke={2.2} /></button>
-                  <span class="mono">{n}<span>{`of ${l.qty} ${unitsOf(l.qty, l.unit)}`}</span></span>
-                  <button type="button" aria-label="More back" onClick={() => step(l, 1)}><Icon name="plus" size={18} stroke={2.2} /></button>
-                </div>
+                <Stepper value={n} unit={`of ${l.qty} ${unitsOf(l.qty, l.unit)}`} min={1} max={l.qty} what={`${l.name} back`} onChange={(v) => setQty({ ...qty, [l.lineId]: v })} />
                 <span class="mono">{(n * (l.price as number)).toLocaleString('en-US')}</span>
               </div>
             </div>
@@ -134,11 +131,7 @@ function ReturnSheet(p: { id: number }): JSX.Element | null {
       <span class="or-label">Why</span>
       <div role="group" aria-label="Why" class="or-pick">{WHY_BACK.map((w, i) => <button key={w} type="button" aria-pressed={i === why} class={i === why ? 'on' : ''} onClick={() => setWhy(i)}>{w}</button>)}</div>
       <div class="or-credit">
-        <div><span>Credit to give back</span><span class="mono">{gives.toLocaleString('en-US')}</span></div>
-        <span role="img" aria-label={`${gives.toLocaleString('en-US')} of the ${total.toLocaleString('en-US')} bill`} class="or-credit-bar">
-          <span><i style={{ flex: gives }} /><i style={{ flex: Math.max(0, total - gives) }} /></span>
-          <span><span>credit</span><span>{'of '}<b class="mono">{total.toLocaleString('en-US')}</b></span></span>
-        </span>
+        <div><span>Credit to give back<small class="mono">{`of ${total.toLocaleString('en-US')}`}</small></span><span class="mono">{gives.toLocaleString('en-US')}</span></div>
         <span class="or-credit-who">{ruth && <Avatar {...faceOfMember(ruth)} size={20} />}{o.invoiced ? `${rn} gives it` : `${rn} gives it once the bill is out`}</span>
       </div>
       <SendBtn busy={busy} on={send}>{!(amount > 0) ? 'Tick what comes back' : why < 0 ? 'Tap why they come back' : `Ask ${rn} for the credit note`}</SendBtn>

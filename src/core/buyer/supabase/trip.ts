@@ -305,6 +305,9 @@ export async function askCarton(sb: Sb, s: Session, raw: Raw, orderId: number, l
   if (!hit || !c) throw dataError('refused', 'That line has changed');
   if (c.state !== 'ask') throw dataError('refused', 'Asked already', 'asked');
   const it = hit.l.it;
+  // Asked a moment ago and the answer was lost: the same ask, not a second carton.
+  const had = await ok<Row[]>(sb.from('restock_buys').select('id').eq('shop_id', s.shopId).eq('for_line', `${orderId}:${lineId}`).in('status', ['held', 'planned', 'on_trip']).limit(1));
+  if (had && had.length) return;
   await ok(sb.from('restock_buys').insert({
     id: crypto.randomUUID(), shop_id: s.shopId, product_id: it.productId, variant_idx: it.variantIdx == null ? null : it.variantIdx,
     qty: c.shelf, unit: String(it.unit || ''), supplier_id: hit.r.supplierId, price: Math.round(c.rate), status: 'held',

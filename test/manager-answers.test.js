@@ -28,6 +28,8 @@ same([
   line('b', 'credit_note.raise', "Accepted Musa Kiggundu's ask to raise a credit note on order #548", { table: 'invoice_asks', quote_id: 548 }, { amount: 46000 }),
   line('b', 'credit_note.raise', 'Credit note CN-0005 · 46,000 on INV-0548 for Kato Construction · 24,000 to refund', { table: 'saved_quotes', id: 548, creditNote: 5 }, { amount: 46000 }),
 ], [['#0548', 'Kato Construction', 'Credit note', 'Musa asked', 46000]], 'a return is one row, at the credit note\'s figure, not the shelf\'s');
+same([line('bb', 'credit_note.raise', "Declined Musa Kiggundu's ask to raise a credit note on order #548", { table: 'invoice_asks', quote_id: 548 }, { amount: 46000 })],
+  [['#0548', 'Kato Construction', 'Kept as sold', 'Musa asked', null]], 'a refused return never reads as a credit given (E-4-14)');
 same([line('c', 'credit.set', 'Credit for Ggaba Stores: limit 1000000, terms 14 days', { table: 'customers', id: 'C1' }, { amount: 1000000, after: { credit_limit: 1000000, terms_days: 14 } })],
   [['', 'Ggaba Stores', 'Credit limit', '14 days', 1000000]], 'a limit reads as money, not 1000000');
 same([line('d', 'stock.correct', 'Count taken: Aisle R · Hand tools · Hacksaw frame 12 in 0 → 10, Claw hammer 16 oz 0 → 10', { table: 'stock_counts', id: 'x' }, { amount: 665000, after: [{}, {}] })],

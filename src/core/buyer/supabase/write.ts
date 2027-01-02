@@ -6,7 +6,7 @@
  * The pushes are the server's (triggers on saved_quotes, buyer_handoffs, prices).
  */
 import { bookOrderId } from './shelf.ts';
-import { dataError } from '../../datasource.ts';
+import { dataError, isDataError } from '../../datasource.ts';
 import type { Session, UGX } from '../../types.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
 import { ok, patchOrder, rowId } from '../../supabase/write.ts';
@@ -400,16 +400,20 @@ export async function yardNote(sb: Sb, s: Session, raw: Raw, tripId: string, why
  */
 export async function shelfBuy(sb: Sb, s: Session, raw: Raw, askId: string, qty: number): Promise<void> {
   const a = (raw.storeAsks || []).find((x) => String(x.id) === String(askId));
-  if (!a) throw dataError('refused', 'That ask has been answered');
+  // The buy carries the ask's own id, so one ask is one buy: sent again after a lost answer it finds itself (LINEUP E1-4).
+  if (!a) {
+    if (await ok<Row>(sb.from('restock_buys').select('id').eq('shop_id', s.shopId).eq('id', askId).maybeSingle())) return;
+    throw dataError('refused', 'That ask has been answered');
+  }
   const p: Row = a.payload || {}, n = Math.round(Number(qty));
   if (!(n > 0)) throw dataError('refused', 'Say how many');
   const vi = p.variantIdx == null || p.variantIdx === '' ? null : Number(p.variantIdx);
   const best = cheapestFor(raw.prices.map(priceRowOf), p.productId, vi, n);
   if (!best) throw dataError('refused', 'Nobody on the list sells it');
   await ok(sb.from('restock_buys').insert({
-    id: crypto.randomUUID(), shop_id: s.shopId, product_id: p.productId, variant_idx: vi, qty: n, unit: best.unit || String(p.unit || ''),
+    id: askId, shop_id: s.shopId, product_id: p.productId, variant_idx: vi, qty: n, unit: best.unit || String(p.unit || ''),
     supplier_id: best.supplierId, price: best.each, status: 'planned', created_by: s.userId,
-  }));
+  })).catch((e: unknown) => { if (!(isDataError(e) && e.code === '23505')) throw e; });
   await ok(sb.rpc('answer_store_ask', { p_id: askId, p_status: 'accepted', p_note: `${n} on the next trip` }));
 }
 

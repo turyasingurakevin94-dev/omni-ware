@@ -179,7 +179,7 @@ function invoiceAsks(x: Ctx): Ask[] {
     const lines = (Array.isArray(a.lines) ? a.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) }));
     // A return's amount is what the books will take off (returnAmount: the goods and their share of the
     // credit charge, 0184 §15), not the asker's goods figure; the Today row and the push draw the same.
-    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines };
+    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines, damaged: (Array.isArray(a.lines) ? a.lines : []).some((l: Row) => l.condition === 'damaged') };
   });
 }
 

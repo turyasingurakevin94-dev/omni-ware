@@ -40,6 +40,7 @@ function one(ls: Row[], n: Names, at: (r: Row) => number): Done {
     case 2: out.name = part(/^Markup changed on ([^:]+)/) || out.name; out.sub = part(/: (.+→.+)$/); break;
     case 3: out.name = 'The shop'; out.sub = part(/: (.+→.+)$/); break;
     case 4: out.word = 'Credit limit'; out.fig = after.credit_limit == null ? null : whole(after.credit_limit); out.sub = out.fig ? (after.terms_days ? counted(Number(after.terms_days), 'day') : '') : 'cash only'; break;
+    case 9: case 11: if (/^declined/i.test(what)) out.fig = null; break;
     case 12: out.sub = /full/i.test(what) ? 'billed in full' : 'billed what went'; break;
     case 13:
       if (auto) out.word = /^not billed/i.test(what) ? 'Can’t bill itself' : 'Billed itself';

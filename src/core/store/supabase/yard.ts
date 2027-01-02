@@ -6,7 +6,7 @@
  * store_asks and answer_store_ask. Photos go to the one bucket, delivery-photos.
  */
 import { dataError, isDataError } from '../../datasource.ts';
-import { ok } from '../../supabase/write.ts';
+import { ok, returnAsk as askReturn } from '../../supabase/write.ts';
 import type { Row, Sb } from '../../supabase/client.ts';
 import { countPlace } from '../keys.ts';
 import type { CheckInLine, CloseYard, CountSend, Extra, Loss, PassYard, Restock, ReturnAsk } from '../source.ts';
@@ -107,7 +107,7 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     returnAsk: async (r: ReturnAsk) => {
       const photo = r.photo ? await upload(r.photo, 'returns') : null;
       const note = [r.note.trim() || 'Brought back at the gate', photo ? 'photo: ' + photo : ''].filter(Boolean).join(' · ');
-      await ok(sb.rpc('store_return_ask', { p_shop: s.shopId, p_order: r.orderId, p_lines: r.lines, p_reason: r.reason, p_note: note }));
+      await ok(askReturn(sb, { p_shop: s.shopId, p_order: r.orderId, p_lines: r.lines, p_reason: r.reason, p_note: note }, r.id));
     },
     /** W18a. */
     withdrawReturn: (id: string) => ok(sb.rpc('withdraw_invoice_ask', { p_id: id })).then(() => undefined),

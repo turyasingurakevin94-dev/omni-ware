@@ -160,7 +160,7 @@ export interface DataSource {
    */
   assignOrder(orderId: number, customerId: string): Promise<void>;
   /** Ask the Manager to void a bill or credit a return (invoice_asks). */
-  askBill(a: { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[] }): Promise<BillAsk>;
+  askBill(a: { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[]; /** The ask's own id (key.ts rowId). */ id?: string }): Promise<BillAsk>;
   /** Take back any ask of yours that still waits: a void, a credit or a cancel. */
   withdrawBillAsk(id: string): Promise<void>;
   /**
@@ -173,7 +173,7 @@ export interface DataSource {
   receivePayment(a: PayArgs): Promise<PayResult>;
   recordPromise(a: { customerId: string; on: Day; amount: UGX | null }): Promise<PayPromise>;
   /** Ask Accounts to correct a payment (payment_asks). */
-  askPaymentFix(a: { paymentId: number; what: 'method' | 'amount' | 'bill' | 'day' | 'over'; want: Record<string, unknown>; note: string }): Promise<PaymentAsk>;
+  askPaymentFix(a: { paymentId: number; what: 'method' | 'amount' | 'bill' | 'day' | 'over'; want: Record<string, unknown>; note: string; id?: string }): Promise<PaymentAsk>;
   withdrawPaymentAsk(id: string): Promise<void>;
 
   /* customers */
@@ -181,7 +181,7 @@ export interface DataSource {
 
   /* sourcing */
   /** `sizes`: the sizes or colours they want (they join the ask, sourcing/sizes.ts); `unit`: what the number counts, when said. */
-  askSourcing(a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string }): Promise<SourcingAsk>;
+  askSourcing(a: { name: string; qty: number; customerId: string | null; chatId: number | null; photo?: Blob | null; sizes?: string[]; unit?: string; id?: string }): Promise<SourcingAsk>;
   /** A search that found nothing, for Sourcing (log_search_miss). Fire and forget. */
   logSearchMiss(words: string, client: string | null): void;
 

@@ -2,6 +2,7 @@
  * A customer's bill (Owed p2), and opened in place: ask Ruth to void it (entered twice) or for a return. The reason
  * is the button, with Undo; asked once until Ruth answers. The opening balance is no order, so it does not open.
  */
+import { rowId } from '../../../core/key.ts';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { billName } from '../../../core/accounts/owed.ts';
@@ -25,7 +26,7 @@ export function BillCard(p: { b: AccountsBooks; bill: OpenBill; hold: number; ma
   const ask = p.b.billAsks.find((a) => a.orderId === x.orderId && a.status === 'sent' && a.kind !== 'cancel');
   const waits = waitingFor('askBill', (a) => (a[0] as AskBillIn).orderId === x.orderId);
   const kind = ask ? ask.kind : waits ? (waits.args as [AskBillIn])[0].kind : null, word = kind === 'void' ? 'Void asked' : 'Return asked';
-  const send = (a: AskBillIn, label: string) => tap(`${label} · ${orderNo(a.orderId)}`, 'askBill', [a]);
+  const send = (a: AskBillIn, label: string) => tap(`${label} · ${orderNo(a.orderId)}`, 'askBill', [{ ...a, id: rowId() }]);
   const face = (
     <>
       <Tile what="receipt" size={36} />
