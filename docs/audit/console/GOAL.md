@@ -56,6 +56,9 @@ They overrule anything older in this file or in `INVENTORY.md` (its "Drop" verdi
 
 His older rules stand: no bar or shape for a quantity of **goods**; no dots for days; buttons that change the books stay in the phone apps.
 
+- **Every list can be used, not only read** (Kevin, 2 Jan 2027: "if i want to search or sort or print a range where do i do that from"). Above every
+  long list, in one row and always in this order: find, dates, sort, filter, columns, print, export. Rows are picked with a tick, and the picked ones
+  get their own actions. Print asks which rows, which dates, which columns and which paper, and shows the page first. The reference is `UseSearch` and `UsePrint`.
 - **Design each page again from its question, never from another drawing** (Kevin, 2 Jan 2027: "why are you just copying the designs of the other session"). Open today's real page first, write down the one question it answers, and compose around that answer. An older drawing is only a checklist at the end, so no detail is lost.
 
 - **Statements look like professional financial statements** (Kevin, 2 Jan 2027, turning down "one sum across the head": "thats not how professional statements look"). Standard names and order, a title block with the period and currency, note numbers, a comparison column, brackets for negatives, a line above a subtotal and a double line under the result. Pressing a line opens its note beside the statement.
@@ -184,6 +187,7 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Orders: Invoices, What sells | Drawn, on the canvas, waiting. Left out: "Bills to review" and "To act on" (Accounts pays bills), the margin dots |
 | Fastener guide, Photos | As today's pages, in the new frame. The live 3D Fastener guide is on the canvas only |
 | People: Customers, Messages, Sales agents, Staff; Settings; Today; Order tracking | Drawn, on the canvas, waiting (`TodayC`, `OrdersC`, `CustomersC` replace the earlier ones if he says yes). Left out: Messages' odds, window and 14-day strips, the staff dots, the "15 of 16 set" ring, health scores |
+| List tools | Drawn on every list, 2 Jan 2027: search, dates, sort, filter, columns, print a range, export, picked rows (`UseSearch`, `UsePrint`; made by `tools/intools.py`). Waiting for his yes |
 | Still to draw | Nothing but the pop-ups and the states (loading, empty, error, no signal) in the newest look, once he says yes |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |

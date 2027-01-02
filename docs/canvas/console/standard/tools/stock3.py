@@ -12,7 +12,7 @@ def strip(W):
     assert sum(b[3] for b in B)==15820000
     b=block('To fill two weeks',head3('To fill two weeks','at the speed each one sells',M('15,820,000',INK,600,16))+'<div class="ln">'+''.join(f'<div class="r" style="height: 36px">{x_(n,INK,600)}{t_(q)}<span style="margin-left: auto">{bar(v,9234000,w=96)}</span><span style="width: 88px; {R}">{M(v)}</span></div>' for _,n,q,v in B)+'</div><div style="height: 8px"></div>')
     return g('minmax(0, 1.3fr) minmax(0, 1fr)',a,b).replace('align-items: start','align-items: stretch',1)
-def reg3(W,sel):
+def reg3(W,sel,picked=(),q=''):
     sm=W==1280
     cols=[('Item','minmax(0, 1fr)','l'),('On shelf','76px','r'),('Lasts','56px','r'),('Sold, 30 d','64px','r'),('Cost','60px','r'),('Price','64px','r'),('Profit','52px','r'),('Value','132px' if not sm else '84px','r')]
     mx=8024302;R_=[]
@@ -25,7 +25,7 @@ def reg3(W,sel):
             R_.append(('l',[f'<span style="display: flex; align-items: center; gap: 12px; margin-left: -16px">{art(a) if a else tile("box")}<span class="cut" style="font-weight: 600">{n}</span></span>',M(sh,BAD if sh[:2]=='0 ' else INK),chip('Out','bad') if la=='out' else M(la,WARN if w else SOFT,600 if w else 500),Q(str(so)) if so else DASH,Q(co),M(pr),M(f'{p:.1f}%',BAD if p<15 else SOFT,600 if p<15 else 500),'<span style="display: flex; align-items: center; justify-content: space-between">'+(bar(v,mx,DEAD if g_=='Not selling' else (OUT if g_=='Running out' else '#8FA2CC'),48) if v and not sm else '<span></span>')+val+'</span>'],n==sel))
         if mo: R_.append(('l',[x_(mo[0],SOFT)]+['']*6+[Q(mo[1])]))
     R_.append(('T',['<span style="font-weight: 700">Stock at cost</span>','','','','','','',M(23222000,'#fff',600,14 if sm else 16)]))
-    return block('Stock register',head3('Stock register','46 items, 17 October 2026',t_('Uganda shillings'))+table(cols,R_,48))
+    return block('Stock register',head3('Stock register','46 items, 17 October 2026',t_('Uganda shillings'))+tools('Find an item, code or supplier','18 Sep to 17 Oct','Value',W=W)+table(cols,R_,48,pick=picked,srt='Value'))
 def soldchart(W): return months('Cement sold each month',[('May',9.8),('Jun',11.2),('Jul',12.9),('Aug',13.4),('Sep',14.1),('17 Oct',11.5)],'Cement sold each month in millions, rising from 9.8 in May to 14.1 in September',h=96,w=336)
 import stock2
 def items3(W):
@@ -59,7 +59,7 @@ def byitem(W):
     for n,s,q,a,b,c,v in BU:
         R_.append(('l',[f'<span style="display: block; margin-left: -16px">{two(n,s)}</span>',M(q,INK,500),Q(a),M(b),M(pct(b,a),WARN if c>0 else (GOOD if c else SOFT),600 if c else 500),M(par(c),WARN if c>0 else (GOOD if c else SOFT)),'<span style="display: flex; align-items: center; justify-content: space-between">'+(bar(v,19760000,w=56) if W==1440 else '<span></span>')+M(v)+'</span>']))
     R_.append(('T',['<span style="font-weight: 700">Total</span>','','','','',M(542000,'#FFC58A'),M(50896000,'#fff',600,14 if W==1280 else 16)]))
-    t=block('Purchases by item',head3('Purchases by item','18 September to 17 October 2026',t_('Uganda shillings'))+table(cols,R_,48))
+    t=block('Purchases by item',head3('Purchases by item','18 September to 17 October 2026',t_('Uganda shillings'))+tools('Find an item or supplier','18 Sep to 17 Oct','Spent',W=W)+table(cols,R_,48,pick=(),srt='Spent'))
     n=lst('New price today',[li(tile('box'),'Y12 rebar 12 m','Kiseka, Moses 10:06',M(43500,INK,600,14),t_('was 42,000')),li('','If we buy the same','220 bars',M('+330,000',WARN,600,14),t_('a month'))])
     b=lst('Supplier book',[li('',a,'',M(c,d),h=40) for a,c,d in (('Cheapest on something','5',INK),('Gave a price, never cheapest','3',INK),('No price yet','51',INK),('Prices older than 30 days','3',WARN))],t_('59'))
     P('Buy','Stock','Purchases by item',W,860,CSS2+phead(),pp('By item')+topb(W)+g('minmax(0, 1fr) 368px',t,col(n,b)))
@@ -71,7 +71,7 @@ def bysup(W):
     cols=[('Supplier','minmax(0, 1fr)','l'),('Bills','40px','r'),('Brings it','72px','r'),('Gives back','72px','r'),('Spent','160px' if W==1440 else '96px','r'),('We owe','88px','r')]
     R_=[('l',[f'<span style="display: flex; align-items: center; gap: 12px; margin-left: -16px">{face(k)}{two(n,w_)}</span>',Q(str(b)),x_(d,SOFT),Q(gb) if gb else DASH,'<span style="display: flex; align-items: center; justify-content: space-between">'+(bar(v,21380000,w=56) if W==1440 else '<span></span>')+M(v)+'</span>',M(o) if o else DASH],k=='NS') for k,n,v,w_,d,b,gb,o in more.SUP]
     R_.append(('T',['<span style="font-weight: 700">Total</span>',M('30','#fff'),'','',M(50896000,'#fff',600,14 if W==1280 else 16),M(4168000,'#fff')]))
-    t=block('Purchases by supplier',head3('Purchases by supplier','18 September to 17 October 2026',t_('Uganda shillings'))+table(cols,R_,48))
+    t=block('Purchases by supplier',head3('Purchases by supplier','18 September to 17 October 2026',t_('Uganda shillings'))+tools('Find a supplier','18 Sep to 17 Oct','Spent',W=W)+table(cols,R_,48,pick=(),srt='Spent'))
     m_=months('Spent with Namanve each month',[('May',15.1),('Jun',16.4),('Jul',17.8),('Aug',18.2),('Sep',19.9),('17 Oct',13.7)],'Spent with Namanve each month in millions, rising from 15.1 in May to 19.9 in September',h=120,w=890 if W==1440 else 740)
     P('BuySup','Stock','Purchases by supplier',W,860,CSS2+phead(),pp('By supplier')+g('minmax(0, 1fr) 368px',col(t,m_),pane))
 if __name__=='__main__':

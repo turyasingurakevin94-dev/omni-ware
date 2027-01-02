@@ -13,15 +13,27 @@ def spark(v,neg=False,dark=False):
     return f'<svg aria-hidden="true" viewBox="0 0 142 {H_}" width="142" height="{H_}" style="display: block; margin-left: auto">'+''.join(f'<rect x="{i*12}" y="{(z-x*sc) if x>=0 else z:.1f}" width="8" height="{max(abs(x)*sc,1):.1f}" rx="1.500" fill="{c2 if i==11 else ("#E3B4AC" if x<0 and not dark else c1)}"/>' for i,x in enumerate(v))+'</svg>'
 CSS2=CSS+'<style>.fr{display:grid;column-gap:16px;align-items:center;padding:0 16px;width:100%;box-sizing:border-box;border:0;background:none;font-family:inherit;color:inherit;font-size:13px;text-align:left}.fr>span{white-space:nowrap}button.fr{cursor:pointer}button.fr:hover{background:#FCFBF9}button.fr[aria-pressed=true]{background:#EEF1F7}button.fr:focus-visible{outline:2px solid #1A5A8A;outline-offset:-2px}</style>'
 def pct(a,b): return '—' if not b or a==b else f'{(a-b)/abs(b)*100:+.1f}%'.replace('-','−')
-def table(cols,rows,h=36):
+PICK=set()
+def tick(on=0): return f'<span role="checkbox" aria-checked="{"true" if on else "false"}" aria-label="Pick" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #fff; background: {NAVY if on else "#fff"}; border: 1px solid {NAVY if on else "#8A92A3"}">{ic("check",12) if on else ""}</span>'
+def tools(ph,rng,srt,found='',q='',W=1440):
+    b=lambda i,x,d=1,cls='b':f'<button type="button" class="{cls}">{ic(i)}{x}{ic("down") if d else ""}</button>'
+    sep='<span style="width: 1px; height: 20px; background: #E6E3DD"></span>'
+    return f'<div style="display: flex; align-items: center; gap: 8px; padding: 0 16px 12px"><label style="display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 9px; box-shadow: inset 0 0 0 {"2px #1A5A8A" if q else "1px #E6E3DD"}">{ic("search",16,SOFT)}<input aria-label="{ph}" placeholder="{ph}" value="{q}" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 13px; font-weight: {600 if q else 500}">{t_(found) if found else ""}{f"<span style=\"color: {SOFT}; display: flex\">{ic("x")}</span>" if q else ""}</label>{b("calendar",rng) if rng else ""}{b("updown",srt)}'+(b('gear','Filter',0) if W==1440 else f'<button type="button" class="b" aria-label="Filter" title="Filter" style="width: 36px; padding: 0; justify-content: center">{ic("gear")}</button>')+(b('book','Columns',0) if W==1440 else f'<button type="button" class="b" aria-label="Columns" title="Columns" style="width: 36px; padding: 0; justify-content: center">{ic("book")}</button>')+f'{sep}<button type="button" class="b"{"" if W==1440 else " aria-label=\"Print\" style=\"width: 36px; padding: 0; justify-content: center\""}>{ic("print")}{"Print" if W==1440 else ""}</button><button type="button" class="b" aria-label="Export to Excel" title="Export to Excel" style="width: 36px; padding: 0; justify-content: center">{ic("out")}</button></div>'
+def table(cols,rows,h=36,pick=None,srt=None):
+    if pick is not None:
+        cols=[('#','16px','l')]+list(cols);n=-1;out=[]
+        for r in rows:
+            if r[0]=='l': n+=1
+            out.append((r[0],[tick(n in pick) if r[0]=='l' and not re.search(r'>\s*\d+ more',str(r[1][0])) else '']+list(r[1]),*r[2:]))
+        rows=out
     """cols (label,width css,align). rows (kind,cells,selected) kind h band head, l line, t subtotal band, T final navy"""
     gt='grid-template-columns: '+' '.join(c[1] for c in cols)
-    o=f'<div class="fr" style="{gt}; min-height: 40px; box-shadow: inset 0 -1px 0 {INK}">'+''.join(f'<span style="{R if a=="r" else ""}">{t_(l,12,SOFT,600)}</span>' for l,_,a in cols)+'</div>'
+    o=f'<div class="fr" style="{gt}; min-height: 40px; box-shadow: inset 0 -1px 0 {INK}">'+''.join(f'<span style="{R if a=="r" else ""}">{(tick() if l=="#" else (t_(l,12,INK,700)+f"<span style=\"display: inline-flex; vertical-align: -2px; margin-left: 4px\">{ic('down',12)}</span>" if l==srt else t_(l,12,SOFT,600)))}</span>' for l,_,a in cols)+'</div>'
     last=''
     for k,c,*s in rows:
         st={'h':f'background: #FBFAF7; min-height: 32px','l':f'min-height: {h}px'+('; box-shadow: inset 0 1px 0 #EFECE6' if last=='l' else ''),'t':f'background: #F1EEE8; min-height: 40px','T':f'background: {NAVY}; color: #fff; min-height: 48px'}[k]
         tg='button type="button"' if k=='l' else 'div';pr=f' aria-pressed="{"true" if s and s[0] else "false"}"' if k=='l' else ''
-        o+=f'<{tg} class="fr"{pr} style="{gt}; {st}">'+''.join(f'<span style="{(R if a=="r" else "")}{("; padding-left: 16px" if i==0 and k=="l" else "")}" class="{"cut" if i==0 else ""}">{x}</span>' for i,(x,(_,_w,a)) in enumerate(zip(c,cols)))+f'</{tg.split()[0]}>';last=k
+        o+=f'<{tg} class="fr"{pr} style="{gt}; {st}">'+''.join(f'<span style="{(R if a=="r" else "")}{("; padding-left: 16px" if i==(1 if pick is not None else 0) and k=="l" else "")}" class="{"cut" if i==(1 if pick is not None else 0) else ""}">{x}</span>' for i,(x,(_,_w,a)) in enumerate(zip(c,cols)))+f'</{tg.split()[0]}>';last=k
     return o
 def top(name,sub,right=''): return f'<div style="display: flex; align-items: flex-end; padding: 16px 16px 8px"><div><h2 style="font-size: 20px; font-weight: 700; letter-spacing: -.01em">{name}</h2><span style="display: block; margin-top: 4px">{t_(sub,13)}</span></div><span style="margin-left: auto; display: flex; align-items: center; gap: 16px">{right}{t_("Uganda shillings")}</span></div>'
 def box(t,sub,body,right='',foot=''): return block(t,f'<div style="display: flex; align-items: flex-start; padding: 16px 16px 8px"><div><h2 style="font-size: 14px; font-weight: 700">{t}</h2><span style="display: block; margin-top: 4px">{t_(sub)}</span></div><span style="margin-left: auto">{right}</span></div>{body}{foot}','display: flex; flex-direction: column')
