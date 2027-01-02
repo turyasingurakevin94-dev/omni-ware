@@ -10,6 +10,7 @@
  */
 import { dataError, isDataError } from '../../datasource.ts';
 import { client, signOutHere, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
+import { deliveryPhoto } from '../../supabase/write.ts';
 import { pushOn as pushOnShared } from '../../supabase/push.ts';
 import type { ManagerSource } from '../source.ts';
 import type { ManagerBooks, ManagerSession } from '../types.ts';
@@ -96,6 +97,7 @@ export function managerSupabase(): ManagerSource {
     merge: w('merge'), notSame: w('notSame'), opening: w('opening'), promise: w('promise'), goals: w('goals'),
     stageLimits: w('stageLimits'), holdDays: w('holdDays'), nudge: w('nudge'), giveTo: w('giveTo'), moveOn: w('moveOn'), giveTrip: w('giveTrip'),
 
+    photo: (path) => deliveryPhoto(sb(), path),
     async pushOn() { try { await pushOnShared(sb(), me()); } catch (e) { classify(e); } },
 
     onTokens(fn) {

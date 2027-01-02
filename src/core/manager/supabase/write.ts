@@ -77,7 +77,7 @@ export interface WriteDeps {
 }
 
 // The five kept jobs' writes are jobs.ts (jobWrites).
-type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'pushOn' | 'onTokens' | 'useTokens'
+type Writes = Omit<ManagerSource, 'kind' | 'now' | 'online' | 'session' | 'signIn' | 'signOut' | 'snapshot' | 'live' | 'savedCopy' | 'photo' | 'pushOn' | 'onTokens' | 'useTokens'
   | 'defaultMarkup' | 'editCustomer' | 'moveOn' | 'giveTrip'>;
 
 export function managerWrites({ sb, s, ctx }: WriteDeps): Writes {

@@ -14,27 +14,9 @@ import { Icon } from '../../../../ui/icons.tsx';
 import { ItemArt } from '../../../../ui/ItemArt.tsx';
 import { online } from '../../shell/store.ts';
 import type { Kind } from '../kit.ts';
+import { Photo } from './Photo.tsx';
 import './stock.css';
 
-
-/** The photo, or (no picture yet, as in the demo) the board's stand-in: two bags and the time it was taken. */
-function Photo(p: { r: LossReport; who: string }): JSX.Element {
-  const url = p.r.photo && /^(https?:|data:|blob:)/.test(p.r.photo) ? p.r.photo : null;
-  const at = url ? null : p.r.photo;
-  // No picture was taken: said, never a drawing that looks like one.
-  if (!url && !at) return <span class="mg-sk-photo none" role="img" aria-label="No photo"><ItemArt name={p.r.name} size={64} /><span>No photo</span></span>;
-  return (
-    <span class="mg-sk-photo" role="img" aria-label={`${p.who}'s photo of the ${p.r.qty} ${askWord('loss', undefined, p.r.why).toLowerCase()} ${units(p.r.qty, p.r.unit)}`}>
-      {url ? <img src={url} alt="" /> : (
-        <>
-          <i class="b1" /><i class="b2" />
-          <svg width="132" height="150" viewBox="0 0 132 150" aria-hidden="true"><path d="M30 60l12 10-6 12 14 8" fill="none" stroke="#8A7F6C" stroke-width="2" stroke-linecap="round" /><path d="M78 70l10 8-8 10 10 10" fill="none" stroke="#8A7F6C" stroke-width="2" stroke-linecap="round" /><ellipse cx="66" cy="130" rx="44" ry="7" fill="#A89C88" /></svg>
-        </>
-      )}
-      {at && <span class="mg-sk-photo-t"><Icon name="camera" size={12} stroke={2} /><span class="mg-mono">{at}</span></span>}
-    </span>
-  );
-}
 
 function Shelf(p: { r: LossReport; on: boolean }): JSX.Element {
   const s = shelfAfter(p.r, p.on);
@@ -66,7 +48,7 @@ export const kind: Kind<LossAsk> = (c) => {
       <>
         {rs.map((r) => (
           <div key={r.id} class="mg-sk-stack">
-            <div class="mg-card mg-sk-pc"><Photo r={r} who={who} /><Shelf r={r} on={on.includes(r.id)} /></div>
+            <div class="mg-card mg-sk-pc"><Photo path={r.photo} says={`${who}'s photo of the ${r.qty} ${askWord('loss', undefined, r.why).toLowerCase()} ${units(r.qty, r.unit)}`} /><Shelf r={r} on={on.includes(r.id)} /></div>
             <div class="mg-sk-rep">
               <ItemArt name={r.name} size={38} />
               <span class="mg-sk-rep-t"><b>{r.name} · <span class="mg-mono">{r.qty}</span></b><span class="mg-mono">{`${askWord('loss', undefined, r.why)} · ${r.qty} × ${money(r.cost)}`}</span></span>

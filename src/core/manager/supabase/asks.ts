@@ -9,6 +9,7 @@
  *   markup (D-33)  no ask exists until 0184's markup.wanted (data §3 P-11)
  *   twins  (D-21)  the app spots them from the orders (src/core/manager/watch.ts twins): not built twice
  */
+import { notePhoto } from '../../note-photo.ts';
 import { orderTotal, whole } from '../../money.ts';
 import type { Row } from '../../supabase/client.ts';
 import { stockKey } from '../../supabase/rows.ts';
@@ -182,7 +183,8 @@ function invoiceAsks(x: Ctx): Ask[] {
     const lines = (Array.isArray(a.lines) ? a.lines : []).map((l: Row) => ({ idx: num(l.idx), qty: num(l.qty) }));
     // A return's amount is what the books will take off (returnAmount: the goods and their share of the
     // credit charge, 0184 §15), not the asker's goods figure; the Today row and the push draw the same.
-    return { ...b, kind: 'return', ...common, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines, damaged: isDamaged(a) };
+    const [note, photo] = notePhoto(common.note);
+    return { ...b, kind: 'return', ...common, note, photo, amount: returnAmount(mOrderOf(x, x.q.get(Number(a.quote_id)) as Q), lines), lines, damaged: isDamaged(a) };
   });
 }
 

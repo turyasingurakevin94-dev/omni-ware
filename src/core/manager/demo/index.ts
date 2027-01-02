@@ -153,6 +153,8 @@ export function managerDemo(search: string = '?demo', opts: { instant?: boolean 
       return session();
     },
     signOut: async () => { signedIn = false; },
+    // The sample shop has no camera: a plain grey picture, so the page is drawn as it is with a real one.
+    photo: async () => "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'%3E%3Crect width='4' height='3' fill='%23A7A298'/%3E%3C/svg%3E",
     snapshot: read,
     live: read,
     savedCopy: async () => (f.state === 'no-reach' || f.offline ? { ...copy(b), at: t('09:38') } : null),

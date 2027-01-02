@@ -68,6 +68,8 @@ function src(): ManagerSource {
   if (!source) throw new Error('The app has not started');
   return source;
 }
+/** A photo the yard took (decide/kinds/Photo.tsx). */
+export const photoOf = (path: string): Promise<string> => src().photo(path);
 
 /** The real books: loaded on first use, so the demo page never pulls the Supabase layer in. */
 export function useSource(s: ManagerSource): void { source = s; }
