@@ -70,7 +70,7 @@ export const USUAL_OF = 7;
  * Their usual, counted from their orders (one rule; sales.html:4659 usualLinesNow, with FACTS' window): over their
  * last USUAL_OF invoiced orders (not voided, not a test record), each item in at least a third of them and at least
  * twice (one order is not a usual), the most often first; its count is the one they take most often (a tie, the
- * larger). Kato: Cement every order, Iron sheet G28 5 of 7, Wire nails 3 of 7; 40 bag, 30 pc, 2 ctn (SL03, SL33).
+ * smaller: too many is money, too few is one more tap). Kato: Cement every order, Iron sheet G28 5 of 7, Wire nails 3 of 7; 40 bag, 30 pc, 2 ctn (SL03, SL33).
  * Open for Kevin (spec 04 Q14): sales.html counts every order, needs half of them (one order's items when there is
  * one) and takes the middle count.
  */
@@ -92,7 +92,7 @@ export function usualOf(customerId: string, orders: Order[]): UsualLine[] {
   });
   const mode = (qs: number[]) => {
     const c = new Map<number, number>(); qs.filter((q) => q > 0).forEach((q) => c.set(q, (c.get(q) || 0) + 1));
-    return [...c].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] || 1;
+    return [...c].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] || 1;
   };
   return [...seen.values()].filter((e) => e.orders >= need).sort((a, b) => b.orders - a.orders || a.first - b.first)
     .map((e) => ({ itemId: e.itemId, variantIdx: e.variantIdx, qty: mode(e.qtys), seen: e.orders, of: n }));

@@ -1,0 +1,34 @@
+'use strict';
+/* LINEUP X-17: a lost login is never an empty shop. */
+const path = require('path');
+const { createReporter } = require('./_extract');
+(async () => {
+  const t = createReporter('a lost login');
+  const S = '../src/core/supabase/', C = { ...await import('file://' + path.resolve(__dirname, S + 'client.ts')), ...await import('file://' + path.resolve(__dirname, S + 'login-guard.ts')) };
+  t.check(require('../tools/build-guard.js').stale().length === 0, 'agent.html and index.html carry the rule as it is now (node tools/build-guard.js)');
+  let as = null; const sent = [];
+  const f = C.onlySignedIn('ANON', () => as, async (u) => { sent.push(u); return 'ok'; });
+  const go = (u, key) => f(u, { headers: new Headers({ Authorization: 'Bearer ' + key }) }).then(() => 'went', (e) => e.message);
+  const R = 'https://x.supabase.co/rest/v1/saved_quotes';
+  t.check(await go(R, 'ANON') === 'went', 'nobody signed in yet: as before');
+  as = 'sam';
+  t.check(await go(R, 'JWT') === 'went', 'signed in: it goes as him');
+  const e = await go(R, 'ANON');
+  t.check(C.isNetwork(new Error(e)) && sent.length === 2, 'his login is gone: nothing is asked as nobody; it reads as no signal (books stay, writes are kept)');
+  t.check(await go('https://x.supabase.co/auth/v1/token', 'ANON') === 'went', 'signing in and renewing the login still go');
+  let fn = null, again = 0;
+  const auth = { onAuthStateChange: (x) => { fn = x; }, signOut: async () => { fn('SIGNED_OUT', null); } }, s = (id) => ({ user: { id } });
+  C.watchLogin({ auth }, () => { again++; });
+  fn('INITIAL_SESSION', null); fn('SIGNED_OUT', null);
+  t.check(again === 0, 'at the login: nothing to start again');
+  fn('SIGNED_IN', s('sam')); fn('TOKEN_REFRESHED', s('sam'));
+  t.check(again === 0, 'signed in, renewed: nothing');
+  global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, length: 0, key: () => null };
+  await C.signOutHere({ auth }, 'ow-buyer-auth');
+  t.check(again === 0, 'his own Sign out goes to the login by itself');
+  fn('SIGNED_IN', s('sam')); fn('SIGNED_OUT', null);
+  t.check(again === 1, 'signed out from another window: the page starts again, at the login');
+  fn('SIGNED_IN', s('sam')); fn('SIGNED_IN', s('jeff'));
+  t.check(again === 2, 'another person signed in beside it: the page starts again as them');
+  process.exit(t.done() ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

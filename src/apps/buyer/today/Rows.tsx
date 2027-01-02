@@ -103,9 +103,9 @@ const Spin = () => <span aria-hidden="true" class="ow-spin ow-b-today-spin" />;
 export function Pill(p: { quiet?: boolean; st: RowState; word: ComponentChildren; sending?: string; label: string; on: () => void; icon?: IconName }): JSX.Element {
   const busy = p.st === 'sending';
   return (
-    <button type="button" class={cx('ow-b-today-pill', p.quiet && 'quiet', busy && 'busy')} disabled={!busy && !!rowSending.value} aria-label={p.st === 'error' ? `Try again: ${p.label}` : p.label}
+    <button type="button" class={cx('ow-b-today-pill', p.quiet && 'quiet', busy && 'busy')} disabled={!busy && !!rowSending.value} aria-label={busy ? p.sending || 'Sending…' : p.st === 'error' ? `Try again: ${p.label}` : p.label}
       aria-busy={busy || undefined} onClick={busy ? undefined : p.on}>
-      {busy ? <><Spin />{p.sending || 'Sending…'}</> : p.st === 'error' ? <><Icon name="undo" size={14} stroke={2.4} />Try again</>
+      {busy ? <><span aria-hidden="true" class="ow-b-today-ghost">{p.icon && <Icon name={p.icon} size={14} stroke={2.4} />}{p.word}</span><Spin /></> : p.st === 'error' ? <><Icon name="undo" size={14} stroke={2.4} />Try again</>
         : <>{p.icon && <Icon name={p.icon} size={14} stroke={2.4} />}{p.word}</>}
     </button>
   );

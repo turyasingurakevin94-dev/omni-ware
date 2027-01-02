@@ -11,6 +11,7 @@
  */
 import { AUTH_KEY, envFor, type Env } from '../env.ts';
 import { noteLink } from '../first-password.ts';
+import { onlySignedIn, signingOut, watchLogin } from './login-guard.ts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export type Sb = any;
@@ -49,7 +50,8 @@ export function client(storageKey: string = AUTH_KEY): { sb: Sb; env: Env } | nu
   carryLogin(env, storageKey);
   // An email link's '#' is noted before supabase-js spends it (first-password.ts): a password is owed.
   noteLink(storageKey, location.hash);
-  made = { sb: window.supabase.createClient(env.url, env.anon, { auth: { storageKey } }), env };
+  made = { sb: window.supabase.createClient(env.url, env.anon, { auth: { storageKey }, global: { fetch: onlySignedIn(env.anon) } }), env };
+  watchLogin(made.sb, () => location.reload());
   return made;
 }
 
@@ -85,8 +87,10 @@ export function heldElsewhere(key: string): boolean {
 export async function signOutHere(sb: Sb, key: string = AUTH_KEY): Promise<void> {
   let held = false;
   try { held = heldElsewhere(key); localStorage.setItem(ownKey(key), '1'); } catch (_e) { /* private mode: nothing is shared */ }
-  if (held) { localStorage.removeItem(key); return; }
-  await sb.auth.signOut({ scope: 'local' });
+  // Held: no word comes from supabase-js, so this page forgets them itself.
+  const done = signingOut();
+  if (held) { localStorage.removeItem(key); done(); return; }
+  try { await sb.auth.signOut({ scope: 'local' }); } finally { done(); }
 }
 
 /**

@@ -79,7 +79,7 @@ function change([kind, how]) {
 
     s = await open('?demo&state=answers', ['takePrice', 'slow']);
     await s.tap(/^Take Namanve/, 300);
-    await s.has(/Saving/, 'Take it: Saving');
+    t.check(await s.p.locator('.ow-b-today-pill[aria-busy=true][aria-label="Saving"]').count() === 1, 'Take it: the ring turns on the button, Saving');
     t.check(await s.p.getByRole('button', { name: /^Find 20/ }).isDisabled(), 'the other rows wait meanwhile');
     await s.p.waitForTimeout(2200);
     await s.has(/Took it · Ridge cap 3 m.*Ruth decides/, 'taken: over the selling price, Ruth decides');
