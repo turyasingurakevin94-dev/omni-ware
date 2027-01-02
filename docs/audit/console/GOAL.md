@@ -59,6 +59,10 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 - **Every list can be used, not only read** (Kevin, 2 Jan 2027: "if i want to search or sort or print a range where do i do that from"). Above every
   long list, in one row and always in this order: find, dates, sort, filter, columns, print, export. Rows are picked with a tick, and the picked ones
   get their own actions. Print asks which rows, which dates, which columns and which paper, and shows the page first. The reference is `UseSearch` and `UsePrint`.
+- **Order tracking keeps the layout of today's page** (Kevin, 2 Jan 2027): one slim row with search and the counts, five tall columns, and Cash plan, Pickup run,
+  Delivery runs and Happening on its own standing at the right.
+- **No summary cards above the Items list** (Kevin, 2 Jan 2027: "these are useless", of Where the stock money sits and To fill two weeks). The list comes first.
+  The side panel shows a larger product picture, and its parts must not look alike ("someone might think all these are the same things").
 - **Design each page again from its question, never from another drawing** (Kevin, 2 Jan 2027: "why are you just copying the designs of the other session"). Open today's real page first, write down the one question it answers, and compose around that answer. An older drawing is only a checklist at the end, so no detail is lost.
 
 - **Statements look like professional financial statements** (Kevin, 2 Jan 2027, turning down "one sum across the head": "thats not how professional statements look"). Standard names and order, a title block with the period and currency, note numbers, a comparison column, brackets for negatives, a line above a subtotal and a double line under the result. Pressing a line opens its note beside the statement.
@@ -182,12 +186,13 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). Scored by separate judges who saw only the pictures: 4.8 to 6.6 before, 8 to 9 on nearly every line now, not yet 9 on all. The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
 | Statements, as professional statements | On the same canvas, top rows, waiting for Kevin: profit and loss (two periods, or 12 months), balance sheet, cash flow, ratios (the same 13 and limits as today). Left out, to name to him: "Where more would come from", the What if and break-even sliders, "Of every 100 sold", and the "can these figures be believed" check |
-| Money: Statements, To pay, Assets and loans, Day check | Redrawn on the canvas itself in answer to his comments. **The canvas holds the newest copy; this folder has none of them.** Waiting for his yes |
+| Money: Statements, To pay, Assets and loans, Day check | Redrawn on the canvas itself in answer to his comments. Copied here at 1440 on 2 Jan 2027; the canvas is the newest. Waiting for his yes |
 | Stock: Items, Purchases, Fastener guide | Drawn, on the canvas, waiting. Left out: A-class marks, GMROI, set-up bars and ring, commission tab, the notes on what figures rest on |
 | Orders: Invoices, What sells | Drawn, on the canvas, waiting. Left out: "Bills to review" and "To act on" (Accounts pays bills), the margin dots |
 | Fastener guide, Photos | As today's pages, in the new frame. The live 3D Fastener guide is on the canvas only |
 | People: Customers, Messages, Sales agents, Staff; Settings; Today; Order tracking | Drawn, on the canvas, waiting (`TodayC`, `OrdersC`, `CustomersC` replace the earlier ones if he says yes). Left out: Messages' odds, window and 14-day strips, the staff dots, the "15 of 16 set" ring, health scores |
 | List tools | Drawn on every list, 2 Jan 2027: search, dates, sort, filter, columns, print a range, export, picked rows (`UseSearch`, `UsePrint`; made by `tools/intools.py`). Waiting for his yes |
+| Scores | 2 Jan 2027, a separate judge on pictures only: Today 7.5, Order tracking 6, Customers 6.5. Its main faults were then fixed; not scored again |
 | Still to draw | Nothing but the pop-ups and the states (loading, empty, error, no signal) in the newest look, once he says yes |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
