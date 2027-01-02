@@ -14,11 +14,9 @@
  * ("Grace sees  Found · 09:25") are on the screen.
  */
 import type { JSX } from 'preact';
-import { UNIT, answeredRows, askGroups, checking, jobs, lineRefs, replyRows, toExplain } from '../../../core/buyer/rules.ts';
+import { UNIT, askGroups, checking, jobs, lineRefs, replyRows, toExplain } from '../../../core/buyer/rules.ts';
 import { priceJobs, shortOf } from '../../../core/buyer/said.ts';
 import { counted } from '../../../core/names.ts';
-import { whenShort } from '../../../core/time.ts';
-import type { BuyerBooks } from '../../../core/buyer/types.ts';
 import { Icon } from '../../../ui/icons.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
@@ -26,9 +24,9 @@ import { nav } from '../shell/nav.ts';
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { AllClear, NextTrip, WaitingOn, RunningTrip } from './Cards.tsx';
 import { Head } from './Head.tsx';
-import { AskRow, Chip, DiffersRow, NeedsGroupRow, needsRows, NeedsSupplierRow, NotFoundRow, ReplyRow, Sees, ShelfAskRow } from './Rows.tsx';
+import { AskRow, DiffersRow, NeedsGroupRow, needsRows, NeedsSupplierRow, NotFoundRow, ReplyRow, ShelfAskRow } from './Rows.tsx';
 import { PriceRow, QuestionRow, ShortRow } from './Said.tsx';
-import { calm, sellersOf, tripReady, waitingOn, tripRunning } from './rules.ts';
+import { calm, tripReady, waitingOn, tripRunning } from './rules.ts';
 import { MoveTiles } from './Tiles.tsx';
 import './today.css';
 
@@ -43,24 +41,6 @@ function Sec(p: { title: string; dot?: 'on' | 'off'; meta?: string; go?: { n: nu
       {p.go ? <Tap on={p.go.on} label={p.go.label} class="mono ow-b-today-sec-go">{`${p.go.n} ›`}</Tap>
         : p.meta != null && <span class="mono">{p.meta}</span>}
     </div>
-  );
-}
-
-/**
- * "Grace · Faith see  Found · 09:25  Asked · 09:05": the newest answer and the oldest ask Sales sees,
- * named for the sellers whose orders they are about (an order still to ask is not named: nothing went yet).
- */
-function SalesSees(p: { b: BuyerBooks; now: number }): JSX.Element | null {
-  const { b, now: n } = p, reps = replyRows(b, n);
-  const found = answeredRows(b, n).find((g) => g.state === 'found');
-  const who = sellersOf(b, [...new Set([...(found ? [found] : []), ...reps].flatMap((g) => g.orders))]);
-  const asked = reps.reduce<number | null>((m, g) => (g.askedAt != null && (m == null || g.askedAt < m) ? g.askedAt : m), null);
-  if (!who.length || (!found && asked == null)) return null;
-  return (
-    <Sees who={who}>
-      {found && found.answeredAt != null && <Chip tone="good">Found · <span class="mono">{whenShort(found.answeredAt, n)}</span></Chip>}
-      {asked != null && <Chip tone="warn">Asked · <span class="mono">{whenShort(asked, n)}</span></Chip>}
-    </Sees>
   );
 }
 
@@ -126,7 +106,6 @@ export function Today(): JSX.Element {
                 {reps.slice(0, REPLY_ROWS).map((g) => <ReplyRow key={g.supplier.id} b={b} g={g} />)}
               </>
             )}
-            {!ready && <SalesSees b={b} now={n} />}
           </>
         )}
       </main>

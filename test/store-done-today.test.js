@@ -34,6 +34,6 @@ const { storeDemo } = require(path.join(ROOT, 'src/core/store/demo/index.ts'));
   const today = read('src/apps/store/today/Today.tsx'), card = read('src/apps/store/today/Done.tsx');
   t.check(/<DoneCard /.test(today) && !/done\.map\(/.test(today), 'Today draws the short card, never the whole list');
   t.check(/const LAST = 3;/.test(card) && /rows\.slice\(0, LAST\)/.test(card) && /rows\.length > LAST &&/.test(card), 'the last three, See all only when there are more');
-  t.check(/solid = p\.done \+ p\.ready \+ p\.later > PIECES/.test(read('src/apps/store/today/parts.tsx')), 'past 12 jobs the bar is solid');
+  t.check(!/YardBar|st-ybar"/.test(read('src/apps/store/today/parts.tsx')), 'no box per job on the yard\'s head: the numbers say it (Kevin, 31 Dec)');
   process.exit(t.done() ? 1 : 0);
 })();

@@ -74,7 +74,7 @@
 .in-open-s.warn { font-size: 13px; color: var(--warn-ink); }
 .in-of { font-size: 11px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
 .in-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.in-tiles.stack { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.in-tiles.stack { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 4px; }
 .in-tile { border: none; padding: 0; font-family: inherit; min-width: 0; height: 54px; border-radius: 12px; background: var(--ground); color: var(--ink); box-shadow: inset 0 0 0 1px #EFECE6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .in-tile > .mono { font-size: 18px; font-weight: 600; letter-spacing: -.02em; line-height: 1; }
 .in-tile > span + span { font-size: 11px; font-weight: 600; color: var(--ink-soft); line-height: 1; }
