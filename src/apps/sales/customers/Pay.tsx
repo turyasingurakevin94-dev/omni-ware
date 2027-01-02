@@ -47,7 +47,9 @@ export function PayScreen(p: ScreenProps): JSX.Element {
   // From an order (the Orders tab's Take payment): that order's amount, and the write goes for that order: its
   // bill once invoiced, else the order itself. The customer's other bills stay on the list, not ticked.
   const bills = readBills(p.params.bills) || (c && o ? [o.id] : null);
-  return <Pay b={b} c={c} o={o} bills={bills} fix={fix} pre={pre} />;
+  // Opened the moment it was placed, before this phone read the order back: it opened at 0 (LINEUP Sa-41). It starts again when the order is here.
+  const here = !bills || bills.every((id) => b.orders.some((x) => x.id === id));
+  return <Pay key={here ? 'here' : 'coming'} b={b} c={c} o={o} bills={bills} fix={fix} pre={pre} />;
 }
 
 /** What she was handed already: how much, how, and its ID or reference. */

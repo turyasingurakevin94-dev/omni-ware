@@ -79,6 +79,8 @@ export function OrderScreen(p: ScreenProps): JSX.Element {
   useEffect(() => () => toast.hide('order'), []);
   if (b && !ready && !cur.value) init(b, p.params);
   const x = cur.value;
+  // Kept as she goes, not only when she closes it: the phone shuts an app behind a call, and a long order went with it (LINEUP E3-1).
+  useEffect(() => { if (x && !sending) keep(x); }, [x]);
   if (!b || !x) return <main class="sl-order" aria-busy="true" />;
   const who = whoOf(b, x), c = who ? who.known : null, mine = me.value ? me.value.id : '';
   const line = c ? whoLine(b, c, now.value) : null;

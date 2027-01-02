@@ -17,6 +17,7 @@ import { fig } from '../../../ui/Money.tsx';
 import { useDragClose } from '../../../ui/sheet.tsx';
 import { nav, resumeOrder, screen, stack } from '../shell/nav.ts';
 import { books, chats, drafts, now } from '../shell/store.ts';
+import { cur } from './model.ts';
 import type { Params, ScreenProps } from '../shell/types.ts';
 import { dueWords } from '../../../core/customers.ts';
 import { dayWord, first, lastOrder, ordersOf, rhythmOf, whosDue } from './insights.ts';
@@ -94,7 +95,7 @@ export function Who(p: ScreenProps): JSX.Element {
 }
 
 function Lists(p: { b: Books; pick: (x: Pick) => void }): JSX.Element {
-  const b = p.b, t = now.value, due = whosDue(b, t), open = drafts.value.slice().sort((x, y) => x.at - y.at);
+  const b = p.b, t = now.value, due = whosDue(b, t), open = drafts.value.filter((d) => !cur.value || d.key !== cur.value.key).sort((x, y) => x.at - y.at);
   // Nobody due: the last six who bought, so a customer is a tap and not a word to type.
   const last = new Map<string, number>();
   b.orders.forEach((o) => { if (o.customerId && !o.qa) last.set(o.customerId, Math.max(last.get(o.customerId) || 0, o.placedAt)); });
