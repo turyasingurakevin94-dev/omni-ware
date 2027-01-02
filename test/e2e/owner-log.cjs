@@ -124,7 +124,7 @@ async function typing(open) {
   await put('900');
   k.check(/Up to 500%/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), '900%: no', await dock(k));
   await put('20');
-  k.check(/Same as now/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), '20%: the same as now');
+  k.check(/Same as now/.test(await dock(k)) && await k.p.locator(WHITE.sel).isDisabled(), '20%: the same as now', await dock(k) + ' | field ' + await k.p.locator('.own-dock .typed input').inputValue());
   await put('25');
   await k.tap(WHITE);
   k.check(/25% again/.test(await dock(k)), '25% is a put back', await dock(k));

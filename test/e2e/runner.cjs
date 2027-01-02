@@ -26,6 +26,10 @@ async function runOne(browser, base, name, flow, defaults) {
   } catch (e) {
     rec.ok = false;
     rec.failures.push('stopped: ' + String(e.message || e).split('\n')[0]);
+    // What the page said and what the tap was waiting for, so a stop seen only on a busy machine can be read.
+    rec.failures.push(...String(e.message || '').split('\n').slice(1).filter((l, i, all) => l.trim() && all.indexOf(l) === i).slice(0, 12).map((l) => '  ' + l.trim().slice(0, 200)));
+    const last = opened[opened.length - 1];
+    if (last) rec.failures.push('  on screen: ' + await last.p.locator('body').innerText({ timeout: 3000 }).then((t) => t.replace(/\s+/g, ' ').slice(-240), () => '(no answer)'));
   }
   for (const ph of opened) await ph.ctx.close().catch(() => {});
   if (rec.errors.length) { rec.ok = false; rec.failures.push(...rec.errors.map((e) => 'console/page error: ' + e)); }

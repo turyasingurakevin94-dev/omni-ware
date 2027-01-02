@@ -270,8 +270,8 @@ const NOW = Date.parse('2026-08-27T06:30:00.000Z');
     'under the ow* local-preference key convention — per-device courtesy, not shop data');
   const rem = extractFunction(src, 'runStartupReminders', 'index.html');
   t.check(/maybeShowMorningBrief\(\);/.test(rem)
-    && rem.indexOf('maybeShowMorningBrief') < rem.indexOf('maybeRemindLoanDue'),
-    'the brief runs FIRST at boot and does not eat the reminder queue — it navigates, not modals');
+    && !/openModal/.test(rem),
+    'the brief is all that runs at boot, and it navigates: no popup asks for anything (LINEUP Co-5)');
 }
 
 process.exit(t.done() ? 1 : 0);
