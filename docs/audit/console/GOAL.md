@@ -56,6 +56,10 @@ They overrule anything older in this file or in `INVENTORY.md` (its "Drop" verdi
 
 His older rules stand: no bar or shape for a quantity of **goods**; no dots for days; buttons that change the books stay in the phone apps.
 
+- **Design each page again from its question, never from another drawing** (Kevin, 2 Jan 2027: "why are you just copying the designs of the other session"). Open today's real page first, write down the one question it answers, and compose around that answer. An older drawing is only a checklist at the end, so no detail is lost.
+
+- **Statements look like professional financial statements** (Kevin, 2 Jan 2027, turning down "one sum across the head": "thats not how professional statements look"). Standard names and order, a title block with the period and currency, note numbers, a comparison column, brackets for negatives, a line above a subtotal and a double line under the result. Pressing a line opens its note beside the statement.
+
 ## The design standard (Kevin, 2 Jan 2027, later the same day)
 
 *Beautiful, calm and obvious.* On any page the owner feels "this is beautifully made" and "I know exactly what is going on", within ten
@@ -170,5 +174,8 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). Scored by separate judges who saw only the pictures: 4.8 to 6.6 before, 8 to 9 on nearly every line now, not yet 9 on all. The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
+| Statements, as professional statements | On the same canvas, top rows, waiting for Kevin: profit and loss (two periods, or 12 months), balance sheet, cash flow, ratios (the same 13 and limits as today). Left out, to name to him: "Where more would come from", the What if and break-even sliders, "Of every 100 sold", and the "can these figures be believed" check |
+| To pay, designed again | On the same canvas, top row, waiting for Kevin. In hand − to pay = short; the list stops at "Cash ends here"; beside it, who can close the gap. Replaces Creditors, Payroll & rent and the cash forecast. Left out, to name to him: cover bars, the month chart, the payout board, the 30-day line |
+| Assets and loans; Day check, designed again | On the same canvas, top row, waiting for Kevin. Worth − owed = ours; the books against the WhatsApp group, with the message itself shown. Left out, to name to him: the six-month loan bars, the pay-early field (one worked example stays) |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
