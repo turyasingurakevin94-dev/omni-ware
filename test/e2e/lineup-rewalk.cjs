@@ -39,6 +39,25 @@ const FLOWS = {
     await shot(p, 'F1-1-on-the-trip-plan');
     await ctx.close();
   },
+  /* A5-3, A5-4: at the counter a tap on a line's price opens the price, and the first digit replaces it (15,000 over 15,370 read 115,000). */
+  async 'A5 their price'(br, base, check) {
+    const ctx = await br.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 1, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.route((u) => !u.href.startsWith(base), (r) => r.fulfill({ status: 204, body: '' }));
+    const p = await ctx.newPage();
+    await p.goto(`${base}/sales.html?demo`, { waitUntil: 'load' }); await p.waitForTimeout(2000);
+    await p.locator('a.ow-plus').tap(); await p.waitForTimeout(700);
+    await p.getByText('Counter sale').first().tap(); await p.waitForTimeout(1500);
+    await p.getByLabel('Add one Cement · Hima 50kg').tap(); await p.getByLabel('Add one Wood glue · 1L').tap(); await p.waitForTimeout(700);
+    await p.locator('.ow-line .ow-pchip').first().tap(); await p.waitForTimeout(500);
+    const f = p.locator('.kc-pfield input');
+    check(await f.count() === 1, 'one tap on the price opens the price');
+    const was = await f.inputValue(), box = await f.boundingBox();
+    await p.touchscreen.tap(box.x + 22, box.y + box.height / 2); await p.waitForTimeout(250);
+    await p.keyboard.type('15000'); await p.waitForTimeout(250);
+    check((await f.inputValue()) === '15,000', `typed 15000 over ${was}, tapped in its middle: ${await f.inputValue()}`);
+    await shot(p, 'A5-their-price');
+    await ctx.close();
+  },
   /* X-5: "UGX" comes before the big figure in Buyer and Manager, as in the Agent app and the other apps. */
   async 'X-5 UGX first'(br, base, check) {
     for (const [app, cls] of [['buyer', '.ow-b-today-fig'], ['manager', '.mg-today-fig']]) {

@@ -137,7 +137,6 @@ async function counterCash(open) {
   check(/^Sold/m.test(s) || /\bSold\b/.test(s), 'counter: Sold shows', s);
   check(/#0558 · 52,000 · cash/.test(s), 'counter: Sold says #0558 · 52,000 · cash', s);
   check(/They gave 60,000/.test(s) && /\n8,000\n/.test(s), 'counter: the change figure is 8,000 (They gave 60,000)', s);
-  check(/7 sales · 464,000/.test(s), 'counter: Today at the counter becomes 7 sales · 464,000 (FACTS §5)', s);
   await tap('Receipt');
   s = await text();
   check(/Receipt/.test(s) && /Counter sale · #0558/.test(s), 'counter: the receipt is #0558', s);

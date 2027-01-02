@@ -1,7 +1,6 @@
 /*
  * KC14 / KC15 · Sold: the change to give, big, as the notes to hand back (cash), or paid in full
- * with the ID kept (mobile); the day at the counter as bars, this sale in mint. It does not go back
- * by itself (a cashier giving change must not lose the screen): Receipt, New sale, Back to Today.
+ * with the ID kept (mobile). It does not go back by itself (a cashier giving change must not lose the screen): Receipt, New sale, Back to Today.
  */
 import type { JSX } from 'preact';
 import { Avatar } from '../../../ui/Avatar.tsx';
@@ -10,12 +9,10 @@ import { fig } from '../../../ui/Money.tsx';
 import { EndOfFlow } from '../../../ui/Moment.tsx';
 import { notesFor, orderTotal } from '../../../core/money.ts';
 import { orderNo } from '../../../core/names.ts';
-import { clock } from '../../../core/time.ts';
 import type { Method, Order } from '../../../core/types.ts';
 import { nav } from '../shell/nav.ts';
-import { books, now } from '../shell/store.ts';
+import { books } from '../shell/store.ts';
 import type { ScreenProps } from '../shell/types.ts';
-import { counterToday } from './shop.ts';
 import { reset, sold } from './state.ts';
 import './sold.css';
 
@@ -32,30 +29,6 @@ export function saleOf(id: number): { o: Order; method: Method; given: number; r
   const pay = b ? b.payments.find((p) => p.orderId === id) : undefined;
   const method = o.payments.length ? o.payments[0].method : pay ? pay.method : 'cash';
   return { o, method, given: fresh ? fresh.given : 0, ref: fresh ? fresh.ref : pay ? pay.ref : '' };
-}
-
-function Day(p: { id: number }): JSX.Element | null {
-  const b = books.value;
-  if (!b) return null;
-  const sales = counterToday(b, now.value);
-  if (!sales.length) return null;
-  const top = Math.max(...sales.map((x) => x.amount)), sum = sales.reduce((a, x) => a + x.amount, 0);
-  const first = sales[0].o, last = sales[sales.length - 1].o;
-  return (
-    <div class="kc-day">
-      <div class="kc-day-h"><span>Today at the counter</span><span><span class="mono">{fig(sales.length)}</span>{sales.length === 1 ? ' sale · ' : ' sales · '}<span class="mono w">{fig(sum)}</span></span></div>
-      <span role="img" aria-label={`${sales.length === 1 ? '1 sale' : `${sales.length} sales`} today from ${clock(first.invoicedAt || first.placedAt)}, this one at ${clock(last.invoicedAt || last.placedAt)}`} class="kc-bars">
-        {sales.map((x) => (
-          <span key={x.o.id} title={fig(x.amount)} style={{ height: `${Math.round((x.amount / top) * 100)}%`, background: x.o.id === p.id ? '#6FDCB0' : x.method === 'cash' ? '#DDE3F0' : '#8D99B5' }} />
-        ))}
-      </span>
-      <div class="kc-day-f">
-        <span class="mono">{clock(first.invoicedAt || first.placedAt)}</span>
-        <span class="kc-legend"><span><i style={{ background: '#DDE3F0' }} />cash</span><span><i style={{ background: '#8D99B5' }} />mobile</span><span class="me"><i style={{ background: '#6FDCB0' }} />this one</span></span>
-        <span class="mono">{clock(last.invoicedAt || last.placedAt)}</span>
-      </div>
-    </div>
-  );
 }
 
 export function Sold(p: ScreenProps): JSX.Element {
@@ -99,7 +72,6 @@ export function Sold(p: ScreenProps): JSX.Element {
           )}
         </div>
       )}
-      <Day id={id} />
       <EndOfFlow on={() => { reset(); nav.home(); }} moves={[
         { label: 'Receipt', icon: 'receipt', on: () => nav.push('counter/receipt', { id }) },
         { label: 'New sale', icon: 'plus', stroke: 2.4, on: again },

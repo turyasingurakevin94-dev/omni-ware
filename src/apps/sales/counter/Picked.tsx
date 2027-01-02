@@ -79,7 +79,7 @@ export function Picked(p: PickedProps): JSX.Element {
     <div class="kc-lines">
       {p.lines.map((l) => {
         const it = p.items.find((i) => i.id === l.itemId), aisle = it ? it.aisle : '';
-        if (p.open !== l.lineId) return <LineLink key={l.lineId} {...words(l)} aisle={aisle} chip={chipOf(l)} on={() => p.onOpen(l.lineId)} />;
+        if (p.open !== l.lineId) return <LineLink key={l.lineId} {...words(l)} aisle={aisle} chip={chipOf(l)} on={() => p.onOpen(l.lineId)} onChip={() => { p.onOpen(l.lineId); p.onPricing(l.lineId); }} />;
         const pricing = p.pricing === l.lineId, shelf = it && it.onShelf != null ? it.onShelf : null;
         return (
           <OpenLine key={l.lineId} {...words(l)} aisle={aisle} chip={chipOf(l)} shelf={pricing ? null : shelf}

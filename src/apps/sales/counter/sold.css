@@ -24,16 +24,3 @@
 .kc-id > span:last-child { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .kc-id > span:last-child > span:first-child { font-size: 12px; font-weight: 600; color: var(--on-navy); }
 .kc-id .mono { font-size: 15px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
-.kc-day { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.06); }
-.kc-day-h { display: flex; align-items: baseline; justify-content: space-between; }
-.kc-day-h > span:first-child { font-size: 14px; font-weight: 700; }
-.kc-day-h > span:last-child { font-size: 12px; font-weight: 600; color: var(--on-navy); }
-.kc-day-h .mono { font-size: 12px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
-.kc-day-h .mono.w { color: #FFFFFF; }
-.kc-bars { height: 64px; display: flex; align-items: flex-end; gap: 6px; }
-.kc-bars span { flex: 1; border-radius: 4px 4px 2px 2px; }
-.kc-day-f { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: var(--on-navy-2); }
-.kc-legend { display: flex; align-items: center; gap: 6px; }
-.kc-legend > span { display: flex; align-items: center; gap: 4px; }
-.kc-legend .me { color: var(--mint); }
-.kc-legend i { width: 8px; height: 8px; border-radius: 2px; }

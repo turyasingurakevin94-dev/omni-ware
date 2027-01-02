@@ -23,7 +23,6 @@ export function PayHero(p: { who: string; value: number; line: string; tone: 'go
       <label class="cu-hero-v">
         <span>UGX</span>
         <input ref={el} type="text" inputMode="numeric" class={cx('mono', t.length > 9 && 'long')} style={{ width: `${Math.max(1, t.length)}ch` }} aria-label={`Amount ${p.who} pays now`} placeholder="0" value={t}
-          onFocus={(e) => (e.target as HTMLInputElement).select()}
           onInput={(e) => { const x = e.target as HTMLInputElement, v = digits(x.value); x.value = v ? money(v) : ''; p.onInput(v); }} />
         <span aria-hidden="true" class="cu-hero-pen"><Icon name="pen" size={16} stroke={2.2} /></span>
       </label>

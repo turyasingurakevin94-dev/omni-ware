@@ -37,7 +37,6 @@ export function Step(p: { label: string; unit: string; value: number | null; min
       <button type="button" aria-label={`Fewer ${p.label}`} disabled={(p.value || 0) <= lo} onClick={() => set((p.value || 0) - 1)}><Icon name="minus" size={24} stroke={2.6} /></button>
       <label class="si-n">
         <input class="mono" type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off" maxLength={7} placeholder="–" aria-label={`How many ${p.label}`} value={typed}
-          onFocus={(e) => (e.target as HTMLInputElement).select()}
           onInput={(e) => { const v = (e.target as HTMLInputElement).value.replace(',', '.').replace(/[^\d.]/g, ''); setTyped(v); if (v === '') p.onChange(null); else set(Number(v) || 0); }}
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} onBlur={() => setTyped(p.value == null ? '' : String(p.value))} />
         <span>{p.unit}</span>

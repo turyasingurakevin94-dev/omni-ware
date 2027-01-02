@@ -106,7 +106,7 @@ export function ChangeLine(p: {
           <div class="f"><span>I have</span>
             <div class="count">
               <button type="button" aria-label="One fewer" disabled={p.off || n <= 1} onClick={() => p.onHave(n - 1)}><Mark name="minus" size={20} stroke={2.4} /></button>
-              <input class="mono" inputMode="numeric" aria-label={`How many ${name}`} disabled={p.off} value={p.have == null ? '' : String(n)} onFocus={(e) => e.currentTarget.select()} onInput={(e) => { const t = digits(e, 6); p.onHave(t ? Math.min(p.of, Number(t)) : null); }} />
+              <input class="mono" inputMode="numeric" aria-label={`How many ${name}`} disabled={p.off} value={p.have == null ? '' : String(n)} onInput={(e) => { const t = digits(e, 6); p.onHave(t ? Math.min(p.of, Number(t)) : null); }} />
               <button type="button" aria-label="One more" disabled={p.off || n >= p.of} onClick={() => p.onHave(n + 1)}><Mark name="plus" size={20} stroke={2.4} /></button>
             </div>
           </div>

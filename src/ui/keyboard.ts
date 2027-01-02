@@ -7,6 +7,8 @@
  *
  * The keyboard is up when the screen is shorter than it has been at this width by more than a
  * keyboard's worth, while a field has the focus. A field inside the dock keeps the dock where it is.
+ *
+ *   takeWhole()    the first tap on a figure takes it whole (every app; watchKeyboard starts it)
  */
 /** Shorter than this by more than a keyboard's worth (a phone's smallest keyboard is about 180 px). */
 const KEYBOARD = 150;
@@ -15,7 +17,24 @@ export function keyboardUp(o: { height: number; tallest: number; field: boolean;
   return o.field && !o.inDock && o.tallest - o.height > KEYBOARD;
 }
 
+/** A field that holds a figure. TypeOver's keeps its caret at the end by itself; a phone number is mended digit by digit. */
+const figure = (t: EventTarget | null): HTMLInputElement | null =>
+  (t instanceof HTMLInputElement && /^(numeric|decimal)$/.test(t.inputMode) && t.type !== 'tel' && !t.classList.contains('ow-typeover') ? t : null);
+
+/**
+ * The first tap on a figure takes it whole, so the first digit typed replaces it. The tap put the caret inside the old
+ * figure: 15,000 typed over 15,370 read 115,000, on a slide that sells (LINEUP A5-3). A second tap places the caret.
+ */
+export function takeWhole(doc: Document = document): void {
+  let fresh: HTMLInputElement | null = null;
+  doc.addEventListener('focusin', (e) => { fresh = figure(e.target); if (fresh && fresh.value) fresh.select(); });
+  // The browser places the caret after the focus, at the tap: taken whole again once it has.
+  doc.addEventListener('click', (e) => { const f = figure(e.target); if (f && f === fresh && f.value) f.select(); fresh = null; });
+  doc.addEventListener('input', () => { fresh = null; });
+}
+
 export function watchKeyboard(): void {
+  takeWhole();
   const vv = window.visualViewport;
   let width = window.innerWidth, tallest = 0;
   const check = () => {

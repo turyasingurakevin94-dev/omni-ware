@@ -11,9 +11,10 @@ import { noDate, oldestDays } from './credit.ts';
 /** One rule with the Owner's app: src/core/stuck.ts, src/core/pace.ts. */
 export { limitsOf, onPace, pace, stageMins, SUGGESTED_LIMITS };
 
-/** Live: not delivered, not cancelled. */
+/** Live: not delivered, not cancelled. A counter sale with its price said yes to waits on the customer's money, not on a
+ * packer: nobody packs it, as the Store has it (core/store/yard.ts; LINEUP A5-7). */
 export function onTheMove(b: Pick<ManagerBooks, 'orders'>): MOrder[] {
-  return b.orders.filter((o) => o.stage !== 'completed' && o.stage !== 'cancelled');
+  return b.orders.filter((o) => o.stage !== 'completed' && o.stage !== 'cancelled' && !(o.counter && o.stage === 'preparing'));
 }
 
 /** Stuck: longer in its stage than the stage's limit. Oldest first. */
