@@ -12,6 +12,7 @@
  *   pushed   one job on screen; Back walks the stack
  *   full     full screen, no bar (sign-in and boot)
  */
+import { STAGE_WORD } from '../../../core/names.ts';
 export type Area = 'shell' | 'today' | 'pack' | 'in' | 'shelf' | 'out';
 export type Kind = 'tab' | 'stage' | 'pushed' | 'full';
 
@@ -76,7 +77,7 @@ export const RAIL: { word: string; id: string | null; icon: 'arrive' | 'orders' 
   { word: 'Coming in', id: 'in', icon: 'arrive' },
   { word: 'To pack', id: 'pack', icon: 'orders' },
   { word: 'To load', id: 'out/load', icon: 'layers' },
-  { word: 'On the road', id: 'out/road', icon: 'truck' },
+  { word: STAGE_WORD.road, id: 'out/road', icon: 'truck' },
   // Delivered has no sheet of its own: On the road's "Done today" lists it (OU20).
   { word: 'Delivered', id: null, icon: 'delivered' },
 ];

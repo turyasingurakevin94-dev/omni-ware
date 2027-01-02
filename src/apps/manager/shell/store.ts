@@ -11,7 +11,7 @@
  *   notDone   the bar: amber no signal · red "Not sent · tell Kevin · code" · blue someone else
  *   held      the answer waiting its 10 s (Undo), or null
  */
-import { EVERY } from '../../../core/fresh.ts';
+import { keepFresh } from '../../../core/fresh.ts';
 import { managerScope } from '../../../core/manager/scope.ts';
 import { computed, effect, signal } from '@preact/signals';
 import { dataError, isDataError } from '../../../core/datasource.ts';
@@ -155,7 +155,7 @@ async function ready(s: ManagerSession): Promise<void> {
   if (isDemo) return;
   // What this phone kept goes every 30 s while something waits, not only when the phone says it is back online (spec 06 §7a).
   setInterval(() => { now.value = src().now(); if (kept.value.some((k) => k.state === 'kept')) void flush(); }, 30000);
-  setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, EVERY);
+  keepFresh(() => refresh());
   let hidden = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { hidden = Date.now(); void holder.flush(); } else {

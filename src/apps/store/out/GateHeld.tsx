@@ -3,6 +3,7 @@
  * the gate: the Store taps nothing, the pushes went when it reached the gate (Grace takes the money, Ruth
  * may let it go). Call Grace · Call them · Ask Ruth (her face's teal, spec §2a; W11). The slide is locked: "Stays until paid".
  */
+import { useWaits } from '../../../core/fresh.ts';
 import type { JSX } from 'preact';
 import { firstWord, orderNo, phoneText } from '../../../core/names.ts';
 import { trackTimes } from '../../../core/store/load.ts';
@@ -56,6 +57,8 @@ export function Calls(p: { b: YardBooks; o: YardOrder }): JSX.Element {
 }
 
 export function NotPaidGate(p: { b: YardBooks; o: YardOrder }): JSX.Element {
+  // The collector stands here while Scovia takes the money: the slide unlocked up to 45 s after she had it (2 Jan, #0764).
+  useWaits(true);
   const { b, o } = p, n = now.value, t = trackTimes(o);
   const head = (
     <SheetHead face={orderFace(o, b)} name={o.client.name} sub={`${orderNo(o.id)} · today ${clock(o.createdAt ?? n)}`} subMono phone={o.client.phone}

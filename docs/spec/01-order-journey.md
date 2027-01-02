@@ -21,7 +21,7 @@ An order is one row in `saved_quotes` (`0001:152`). The row has a few real colum
 | `draft` | Taken. Suppliers are being asked; a price or credit may wait for the Manager. | **Checking** | `sales.html:4605`, `store.html:1746`, `buyer.html:1013`; GLOSSARY "Checking · Buying · Packing · On the road · Delivered" |
 | `awaiting_goods` | Some lines are bought in and not here yet. | **Buying** ("Waiting on goods" in the yard) | same; GLOSSARY "Waiting on goods" |
 | `preparing` | Everything is here or on our shelf. The yard packs it. | **Packing** ("To pack", then "Packed") | same; GLOSSARY "To pack", "Packed" |
-| `pending_delivery` | Packed and on a truck (or a carrier). | **On the road** | same. `manager.html:1606` still has short label "On road" — GLOSSARY says never "On road" |
+| `pending_delivery` | Packed and out of the yard's hands: on a truck, or at the gate for its collector. | **Going out** (Claude for Kevin, 2 Jan 2027; one on a truck still reads "On the road · who drives") | same. `manager.html:1606` still has short label "On road" — GLOSSARY says never "On road" |
 | `completed` | Left the yard for good: at the door, or collected at the gate. | **Delivered** | same; GLOSSARY "Delivered" |
 
 The apps treat the five as one ordered list (`SQ_STATUS_ORDER`, `manager.html:1609`; `buyer.html:1021` refuses any other value).

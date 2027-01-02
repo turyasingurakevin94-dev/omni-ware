@@ -7,6 +7,7 @@
  * (W9): Delivered · collected, 10 s with Undo on the end screen. An order Not paid yet opens as its
  * own sheet (OU13): it stays; Grace takes the money, Ruth may let it go; the slide is locked.
  */
+import { useWaits } from '../../../core/fresh.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { firstWord, orderNo, plural, unitsOf } from '../../../core/names.ts';
@@ -89,6 +90,7 @@ export function Gate(p: { params: Params }): JSX.Element {
   const [name, setName] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const c = useCommit('handOver', o ? o.id : 0);
+  useWaits(want == null && !!o && moneyHeld(o));
   if (!b) return <main class="st-ph" />;
   if (o && want != null && moneyHeld(o) && c.phase === 'ready') return <NotPaidGate b={b} o={o} />;
   const held = !!o && moneyHeld(o);

@@ -4,6 +4,7 @@
  * blank screen. A stage sheet keeps its head and rail; a pushed screen a navy head. With no
  * signal and the file not on the phone yet: say so, and Try again.
  */
+import { STAGE_WORD } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { Button } from '../../../ui/Button.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
@@ -14,7 +15,7 @@ import type { ScreenDef } from './nav.ts';
 import { route } from './routes.ts';
 import { StageSheet } from './StageSheet.tsx';
 
-export const STAGE_TITLE: Record<string, string> = { pack: 'To pack', in: 'Coming in', 'out/load': 'To load', 'out/road': 'On the road' };
+export const STAGE_TITLE: Record<string, string> = { pack: 'To pack', in: 'Coming in', 'out/load': 'To load', 'out/road': STAGE_WORD.road };
 const WORD: Record<LazyArea, string> = { pack: 'Getting the orders', in: 'Getting what is coming', shelf: 'Getting the shelves', out: 'Getting the runs' };
 
 function Body(p: { a: LazyArea }): JSX.Element {

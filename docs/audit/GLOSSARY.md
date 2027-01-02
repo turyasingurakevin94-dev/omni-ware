@@ -29,14 +29,14 @@ Most rows come from the Store audit rounds (`docs/audit/store/`, mainly round 6,
 |---|---|---|---|
 | Order | Anything a customer buys, written down. Shown as `#0548`. | quote (on screen); "Quote for …" in stock history ("Order #0548 · Walk-in") | Store R6 · WORD-09 |
 | Line | One item on an order | — | Round skill |
-| Checking · Buying · Packing · On the road · Delivered | The order's stages, in that order | On road | Sales UX audit |
+| Checking · Buying · Packing · Going out · Delivered | The order's stages, in that order. Going out holds both the orders on a truck ("On the road · Ssali") and the pickups at the gate ("Ready to collect") | On the road as the stage's name; On road | Sales UX audit |
 | To pack | Ready to pack now | counting "waiting on goods" in it | Store R6 · WORD-04 |
 | Waiting on goods | Bought in for the order, not here yet ("+1 waiting" beside To pack) | to pack | Store R6 · WORD-04 |
 | Delivered | Left the yard for good: at the door, or collected at the gate. "3 delivered today · 1 of them collected". | delivered and gone out counted differently | Store R6 · WORD-04 |
 | Delivered (the button) | On the road, beside each stop: the camera, then "Delivered". It opens the photo proof. | Mark delivered | Store R10 |
 | Coming in | Goods coming **into** the yard from suppliers: trips still buying ("Buying · 1 of 2") and trips heading back ("Coming"). A section of the In page. | On the way; on the road (that is orders going out) | Store R10 |
 | On the road | Orders going **out** to customers on a truck. Its pills: "out now · delivered · collected" (collected is part of delivered). | coming in | Store R10 |
-| Ready to collect | A packed pickup waiting at the gate for its collector (the order is On the road · at the gate). Sales: "Ready to collect · at the gate"; agent: "Ready to collect"; client: "Ready to collect at the shop" | It has left the shop; Packing for a packed pickup; "at the gate" for a trip | Store redesign, 11 Nov 2026 |
+| Ready to collect | A packed pickup waiting at the gate for its collector (the order's stage is Going out). Sales: "Ready to collect · at the gate"; agent: "Ready to collect"; client: "Ready to collect at the shop" | It has left the shop; Packing for a packed pickup; "at the gate" for a trip | Store redesign, 11 Nov 2026 |
 | Back at the yard | A buying trip that has come back and waits for its check-in ("Denis's trip is back at the yard · 3 lines"). "At the gate" is only for orders waiting to be collected and returns at the gate | At the gate (for a trip); a round is back | Store redesign, 11 Nov 2026 |
 | Coming back | Goods on their way back to the yard: a delivery that could not be delivered ("Coming back · Ggaba closed"), or a return asked by Sales ("Coming back · #0548 · 2 bag") | On road; On the way | Store redesign, 11 Nov 2026 |
 | Cancelled · put it back / Cancelled · bring it back | A cancelled order the yard still holds: on the bay or To pack, "put it back" (to the shelf); on a truck, "bring it back". The Manager's button stays "Cancel" | called off | Store redesign, 11 Nov 2026 |

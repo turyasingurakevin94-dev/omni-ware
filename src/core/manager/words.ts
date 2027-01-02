@@ -9,7 +9,7 @@ export const STAGE: Record<Stage, string> = {
   draft: 'Checking',
   awaiting_goods: 'Buying',
   preparing: 'Packing',
-  pending_delivery: 'On the road',
+  pending_delivery: 'Going out',
   completed: 'Delivered',
   cancelled: 'Cancelled',
 };

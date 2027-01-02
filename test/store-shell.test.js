@@ -39,7 +39,7 @@ const gone = ['TD10', 'TD29', 'OU09', 'OU11']; // the Alerts page (St-33) and th
 t.check(screens.every((b) => drawn.includes(b) || gone.includes(b)), `every screen board has a route (${screens.length} boards)${screens.filter((b) => !drawn.includes(b)).map((x) => ' · ' + x).join('')}`);
 t.check(ROUTES.filter((r) => r.kind === 'stage').map((r) => r.id).join() === 'pack,in,out/load,out/road', 'the stage sheets: pack, in, out/load, out/road');
 t.check(ROUTES.filter((r) => r.kind === 'tab').map((r) => r.id).join() === 'today,shelf', 'the tabs: today and shelf');
-t.check(RAIL.map((r) => r.word).join(' · ') === 'Coming in · To pack · To load · On the road · Delivered', 'the rail: Coming in · To pack · To load · On the road · Delivered');
+t.check(RAIL.map((r) => r.word).join(' · ') === 'Coming in · To pack · To load · Going out · Delivered', 'the rail: Coming in · To pack · To load · Going out · Delivered');
 for (const area of ['today', 'pack', 'in', 'shelf', 'out']) t.check(fs.existsSync(path.join(ROOT, 'src/apps/store', area, 'index.tsx')), `src/apps/store/${area}/index.tsx is where the ${area} area's screens go`);
 
 /* ---- a tapped push opens a route of the table ---- */
