@@ -257,10 +257,6 @@
 .in-truck.sm { width: 30px; height: 30px; }
 .in-pill.in-cnt.dk { border: 7px solid transparent; margin: -7px; background-clip: padding-box; height: 44px; box-sizing: border-box; font-family: var(--mono); color: var(--ink); }
 .in-torn { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #FDF6EE; }
-.in-torn-bar { display: flex; gap: 3px; height: 10px; }
-.in-torn-bar > i { border-radius: 999px; background: var(--good); }
-.in-torn-bar > i.r { background: var(--bad); }
-.in-torn-bar > i.g { background: var(--dash); }
 .in-torn-w { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--good); }
 .in-torn-w b { font-weight: 600; }
 .in-torn-w .r { color: var(--bad); }

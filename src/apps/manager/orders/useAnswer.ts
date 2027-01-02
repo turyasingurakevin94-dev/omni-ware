@@ -14,7 +14,8 @@
 import { isDataError } from '../../../core/datasource.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { WriteName } from '../../../core/manager/source.ts';
-import { answer, held } from '../shell/store.ts';
+import { useLands } from '../../../ui/lands.ts';
+import { answer, held, kept } from '../shell/store.ts';
 
 export type Spot = 'idle' | 'held' | 'sending' | 'done' | 'kept' | 'error';
 
@@ -42,6 +43,9 @@ export function useInPlace(quiet = true): InPlace {
   // signal the answer is back before this runs, and "Waits" turned into a spinner that never ended (LINEUP Ma-26).
   const h = held.value;
   useEffect(() => { if (st === 'held' && !h && alive.current) setSt((s) => (s === 'held' ? 'sending' : s)); }, [h, st]);
+
+  useLands(st === 'kept', kept.value, (k) => { const l = last.current; return !!l && k.kind === l.kind && JSON.stringify(k.args) === JSON.stringify(l.args); },
+    (no) => { setWhy(no == null ? null : new Error(no)); set(no == null ? 'done' : 'error'); });
 
   const go = (label: string, kind: WriteName, args: unknown[], key: string | null = null) => {
     last.current = { label, kind, args, key };

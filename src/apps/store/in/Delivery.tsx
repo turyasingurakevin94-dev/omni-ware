@@ -23,7 +23,8 @@ import { Icon } from '../../../ui/icons.tsx';
 import { BagArt, ItemArt } from '../../../ui/ItemArt.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, held, hold, notDone, now, undoHeld } from '../shell/store.ts';
+import { useLands } from '../../../ui/lands.ts';
+import { act, books, held, hold, kept, notDone, now, undoHeld } from '../shell/store.ts';
 import { LineRow, OpenLine } from './CheckLines.tsx';
 import { openNotOnList } from './NotOnList.tsx';
 import { byRole, Card, Done, DoneWho, FlowCard, forStops, GroupHead, HeadPill, InBar, InDock, keptAt, NavyChip, Screen, Sees, Steps, TripHead, Updating } from './parts.tsx';
@@ -45,7 +46,11 @@ export function Delivery(p: { trip: string }): JSX.Element {
   const b = books.value as YardBooks, t = b ? tripOf(b, p.trip) : null;
   const [draft, setDraft] = useState<Draft>({ counts: {}, whys: {} });
   const [torn, setTorn] = useState<number | null>(null), [photo, setPhoto] = useState<Photo | null>(null);
-  const [phase, setPhase] = useState<Phase>('count'), [sentAt, setSentAt] = useState(0);
+  const [phase, setPhase] = useState<Phase>(() => (t && keptAt('checkIn', forStops(t.stops.map((s) => s.id))) != null ? 'kept' : 'count')), [sentAt, setSentAt] = useState(0);
+  const mine = forStops(t ? t.stops.map((s) => s.id) : []);
+  useLands(phase === 'kept', kept.value, (k) => k.kind === 'checkIn' && mine(k.args as unknown[]), (no) => {
+    if (no != null) setPhase('failed'); else if (sentAt) setPhase('done'); else nav.to('in');
+  });
   if (!b || !t) return <Screen head={<TripHead lead={null} name="Delivery" sub="" onClose={() => nav.home()} />}><p class="in-gone-p">That delivery is gone.</p></Screen>;
   const moses = byRole(b, 'sourcing'), esther = byRole(b, 'accounts'), ruth = byRole(b, 'manager');
   const supplier = t.stops[0].supplierName, short = supplier.split(' ')[0], lines = toCount(t), l = lines[0] as CheckLine | undefined;
@@ -142,7 +147,6 @@ export function Delivery(p: { trip: string }): JSX.Element {
             <button type="button" class="in-pill t-plain mono in-cnt dk" aria-label="Count again" onClick={() => setTorn(null)}>{`${n} ${unitsOf(n, l.unit)}`}</button>
           </div>
           <div class="in-torn" role="img" aria-label={`${good} good ${unitsOf(2, l.unit)}, ${tornN} torn`}>
-            <span class="in-torn-bar"><i style={{ flex: good }} />{tornN > 0 && <i class="r" style={{ flex: Math.max(tornN, n / 12) }} />}</span>
             <span class="in-torn-w"><span><b class="mono">{good}</b>{` good · aisle ${letter}`}</span><span class="r"><b class="mono">{tornN}</b> torn · set aside</span></span>
           </div>
           <div class="in-torn-row">
@@ -168,7 +172,6 @@ export function Delivery(p: { trip: string }): JSX.Element {
             <span aria-hidden="true" class="in-letter s">{letter}</span><span class="t">{`Aisle ${letter} · ${aisle}`}</span>
             <span class="mono was">{was}</span><Icon name="arrow-right" size={14} stroke={2.2} /><span class="mono now">{was + good}</span><span class="u">{l.unit}</span>
           </div>
-          <span class="in-torn-bar"><i class="g" style={{ flex: was }} /><i style={{ flex: good }} /></span>
           <span class="in-shelfbar-w"><span>on the shelf</span><span>{`+${good} from ${short}`}</span></span>
         </div>
       )}

@@ -39,7 +39,7 @@ async function offline(open) {
   await sendKept(ph, checked);
   ph.check(await checked(), 'offline: back online, the check-in reaches the books (both stops checked in)');
   const after = await ph.text();
-  ph.check(/You checked it in/.test(after) && !/Not sent yet/.test(after), 'offline: the trip now reads You checked it in, nothing Not sent yet', after.slice(0, 600));
+  ph.check(/Checked in/.test(after) && /pack it now|Where it went/i.test(after) && !/Not sent yet/.test(after), 'offline: the page turns to Checked in by itself, with what happens next (LINEUP St-41)', after.slice(0, 600));
 }
 
 /**

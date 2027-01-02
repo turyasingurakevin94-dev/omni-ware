@@ -17,7 +17,8 @@ import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { SizeChips, withDraft } from '../../../ui/SizeChips.tsx';
 import { Stepper } from '../../../ui/Stepper.tsx';
 import { toast } from '../../../ui/toast.tsx';
-import { act, books, chats, flush } from '../shell/store.ts';
+import { firstArg, useLands } from '../../../ui/lands.ts';
+import { act, books, chats, flush, kept } from '../shell/store.ts';
 import { go } from './go.ts';
 import './asknew.css';
 
@@ -88,6 +89,9 @@ function AskSheet(p: { pre: AskPrefill & { photo?: { file: File; url: string } |
       toast.show('Not sent', { kind: 'error', sub: isDataError(e) ? e.message : String(e), retry: () => { void send(); } });
     }
   };
+  useLands(state === 'kept', kept.value, (k) => k.kind === 'askSourcing' && (firstArg(k) as { name?: string } | undefined)?.name === name.trim(), (no) => {
+    if (no == null) { sheet.close(); toast.show(`Asked ${mlName}`); } else { setState('idle'); toast.show('Not sent', { kind: 'error', sub: no }); }
+  });
   return (
     <LightSheet ground titleSize={21} pad="12px 16px 16px" gap={14} class={'td-asknew' + (state === 'kept' ? ' kept' : '')} eyebrow="Something we don’t sell" title={`Ask ${mlName}`} onClose={() => sheet.close()}>
         {p.pre.quote && c && (

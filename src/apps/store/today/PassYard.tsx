@@ -20,7 +20,8 @@ import { Slide } from '../../../ui/Slide.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, books, hold as holdWrite, me, notDone, now, online, undoHeld } from '../shell/store.ts';
+import { useLands } from '../../../ui/lands.ts';
+import { act, books, hold as holdWrite, kept, me, notDone, now, online, undoHeld } from '../shell/store.ts';
 import { rowOf } from './cards.tsx';
 import { AfterSlide, YardSheet } from './frame.tsx';
 
@@ -49,6 +50,7 @@ export function PassYard(p: { to: string | null }): JSX.Element {
   const went = useRef('');
   const stop = () => { if (timer.current != null) clearInterval(timer.current); timer.current = null; };
   useEffect(() => stop, []);
+  useLands(phase === 'kept', kept.value, (k) => k.kind === 'passYard', (no) => { setSentAt(now.value); setPhase(no == null ? 'sent' : 'failed'); });
   if (!b) return <main class="st-ph" />;
   const list = mates(b, me.value), can = list.filter((m) => m.can), to = list.find((m) => m.p.id === (pick ?? (can[0] && can[0].p.id)) && m.can)?.p || null;
   const plan = passPlan(b, me.value, n), tn = to ? firstWord(to.name) : '', mn = firstWord(b.me.name);
