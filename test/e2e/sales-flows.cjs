@@ -38,6 +38,7 @@ const Z = require('./flows-resume.cjs');
 const FLOWS = {
   sell: S.sell,
   'counter-cash': S.counterCash,
+  'counter-no-answer': S.counterNoAnswer,
   'counter-mobile': S.counterMobile,
   pay: M.takePayment,
   'pay-offline': M.takePaymentOffline,

@@ -28,7 +28,7 @@ import { FindNone } from './FindNone.tsx';
 import { Picked } from './Picked.tsx';
 import { OtherAisles, SoldHead, SoldRows, Tiles } from './Shelf.tsx';
 import { shelfBest, soldWith } from './shop.ts';
-import { add, aisle, busy, failed, q, reset, restore, sale, sell, set, setPrice, setQty, toggle, totalOf, waitingLines } from './state.ts';
+import { add, aisle, busy, failed, q, reset, restore, sale, sell, set, setPrice, setQty, toggle, totalOf, unanswered, waitingLines } from './state.ts';
 import { startWatch } from './watch.ts';
 import { openWho } from './Who.tsx';
 import './counter.css';
@@ -44,6 +44,7 @@ export function manager(b: Books): { initials: string; tint: Customer['tint']; f
  * sell/order { customer, items } with items as JSON [{ itemId, qty, price }].
  */
 export function orderIn(items: { itemId: string; qty: number; price: number | null }[], customerId: string | null): void {
+  if (unanswered()) return;
   nav.replace('sell/order', { customer: customerId, items: JSON.stringify(items) });
   // The goods are the order's now: off the counter, so they cannot be sold twice.
   reset();
@@ -188,7 +189,8 @@ function CounterDock(p: { lines: Line[]; total: number; short: { line: Line; she
   const onRef = (v: string) => set({ ref: v });
   return (
     <Dock words={`Counter sale · ${counted(p.lines.length, 'item')}`} total={p.total} tight={tight}
-      above={off ? <Notice kind="offline" under>No signal · your lines are kept on this phone</Notice>
+      above={s.sent && !sending ? <Notice kind="offline" under>No answer · it may be sold. Slide again, it sells once</Notice>
+        : off ? <Notice kind="offline" under>No signal · your lines are kept on this phone</Notice>
         : failed.value ? <FailCard title="Not sold · nothing taken" sub="Slide again to sell" onClose={() => { failed.value = false; }} /> : null}
       slide={{ label: `Slide to sell · ${p.total.toLocaleString('en-US')}`, state: sending ? 'sending' : 'ready', lock: !sending && locked ? locked : undefined,
         onCommit: () => doSell(), onHint: () => toast.show('Slide the red button across', { kind: 'warn' }) }}>

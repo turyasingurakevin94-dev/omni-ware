@@ -8,7 +8,8 @@
  *              waited for the Manager's price: KC11, KC12)
  *   q          the search ("2 paint": KC02)
  *   busy       the slide went: "Sending…" until the server answers (KC13)
- *   failed     the last slide did not sell: nothing taken (KC19)
+ *   failed     the shop said no to the last slide: nothing taken (KC19)
+ *   sale.sent  it went and no answer came: it may be sold (LINEUP E1-1)
  *   sold       the last sale's answer, for the Sold screen before the books are read again (KC14, KC15)
  */
 import { signal } from '@preact/signals';
@@ -17,6 +18,7 @@ import { newKey, sigOf } from '../../../core/key.ts';
 import { cashTotal } from '../../../core/money.ts';
 import { priceNote } from '../../../core/orders.ts';
 import type { Item, Line, Method, Order } from '../../../core/types.ts';
+import { toast } from '../../../ui/toast.tsx';
 import { act, books, discardKept, isDemo, session } from '../shell/store.ts';
 
 export interface Sale {
@@ -34,6 +36,8 @@ export interface Sale {
   asked: string[];
   /** This sale's key (0197): with what it sells, the key its slide carries, so the same slide sent again is one sale. */
   key: string;
+  /** Sent, and no answer came: it may be in the books. Until the same slide is answered nothing on it changes (a changed sale is a new key, so a second sale). */
+  sent?: boolean;
 }
 
 const fresh = (): Sale => ({ lines: [], open: null, pricing: null, customerId: null, method: 'cash', ref: '', quote: null, asked: [], key: newKey() });
@@ -70,7 +74,14 @@ export function restore(): void {
   if (k && k.lines && k.lines.length) sale.value = { ...fresh(), ...k, open: null, pricing: null };
 }
 
+/** It went and no answer came: said, and true, so nothing on it changes or leaves the counter until the slide is answered. */
+export function unanswered(): boolean {
+  if (sale.value.sent) toast.show('Finish this sale first', { kind: 'warn', sub: 'It may be sold already · slide again' });
+  return !!sale.value.sent;
+}
+
 export function set(patch: Partial<Sale>): void {
+  if (unanswered()) return;
   sale.value = { ...sale.value, ...patch };
   failed.value = false;
   keep(sale.value);
@@ -145,9 +156,28 @@ export const slideKey = (s: Sale): string =>
 
 const sameLines = (a: Line[], b: Line[]) => a.length === b.length && a.every((l, i) => l.itemId === b[i].itemId && l.qty === b[i].qty && l.price === b[i].price);
 
+/** No answer: the same slide is sent again by itself after these waits. Its key (0197) makes it one sale however often it goes. */
+export const AGAIN = [1500, 4000];
+const rest = (ms: number) => new Promise((done) => { setTimeout(done, ms); });
+
+/** The sale, asked until the shop answers. Never kept to send later: money changes hands now (KC13 "nothing can double-sell"). */
+async function answered(s: Sale): Promise<CounterResult> {
+  for (let i = 0; ; i += 1) {
+    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote, key: slideKey(s) });
+    if (!r.kept) return r.value;
+    await discardKept(r.id);
+    if (i >= AGAIN.length) break;
+    await rest(AGAIN[i]);
+  }
+  // It may have reached the books with only the answer lost (LINEUP E1-1: "Not sold · nothing taken" over a sale that was booked).
+  sale.value = { ...sale.value, sent: true };
+  keep(sale.value);
+  throw dataError('offline', 'No answer');
+}
+
 /**
  * Slide to sell (or Ask Ruth: the same write places it and asks, KC10). Resolves with the answer;
- * the screen goes to Sold, or to the wait when a price waits. Nothing is taken when it fails (KC19).
+ * the screen goes to Sold, or to the wait when a price waits. `failed` is the shop's own no: nothing taken (KC19).
  */
 export async function sell(): Promise<CounterResult | null> {
   const s = sale.value, b = books.value;
@@ -158,10 +188,7 @@ export async function sell(): Promise<CounterResult | null> {
       const held = b.orders.find((o) => o.id === s.quote);
       if (held && !sameLines(held.lines, s.lines)) await act('counterLines', s.quote, s.lines);
     }
-    const r = await act<CounterResult>('counterSale', draftOf(s), { method: s.method, ref: s.method === 'cash' ? '' : s.ref.trim(), quote: s.quote, key: slideKey(s) });
-    // A sale is never kept to send later: money changes hands now (KC13 "nothing can double-sell").
-    if (r.kept) { await discardKept(r.id); throw dataError('offline', 'No signal'); }
-    const res = r.value;
+    const res = await answered(s);
     if (res.waiting) {
       askedAt.set(res.order.id, Date.now());
       reset();
@@ -172,6 +199,9 @@ export async function sell(): Promise<CounterResult | null> {
     return res;
   } catch (e) {
     busy.value = false;
+    if (isDataError(e) && e.kind === 'offline') return null;
+    // The shop said no: it is not in the books, and it can be changed again.
+    if (sale.value.sent) { sale.value = { ...sale.value, sent: false }; keep(sale.value); }
     failed.value = true;
     if (!isDataError(e)) throw e;
     return null;
