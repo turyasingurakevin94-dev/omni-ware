@@ -11,6 +11,7 @@
  *   notDone   the bar: amber no signal · red "That did not save · tell Kevin · code" · blue someone else
  *   held      the write waiting its 10 s (Undo), or null
  */
+import { EVERY } from '../../../core/fresh.ts';
 import { storeScope } from '../../../core/store/scope.ts';
 import { libReady } from '../../../core/supabase/client.ts';
 import { computed, effect, signal } from '@preact/signals';
@@ -170,7 +171,7 @@ async function ready(s: StoreSession): Promise<void> {
   // What this phone kept goes every 30 s while something waits, not only when the phone says it is back online (spec 06 §7a).
   setInterval(() => { now.value = src().now(); if (kept.value.some((k) => k.state === 'kept')) void flush(); }, 30000);
   // The 45 s store_live refresh while visible (data §1d); the whole snapshot after 30 s away.
-  setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 45000);
+  setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, EVERY);
   let hidden = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { hidden = Date.now(); void holder.flush(); } else {

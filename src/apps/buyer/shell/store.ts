@@ -133,7 +133,7 @@ async function ready(s: Session): Promise<void> {
   timers = true;
   const waiting = () => kept.value.some((k) => k.state === 'kept');
   setInterval(() => { now.value = src().now(); if (waiting()) void flush(); }, 30000);
-  keepFresh(refresh, 60000);
+  keepFresh(refresh);
   window.addEventListener('online', () => { void flush(); void refresh(); });
   // Back in the app: send what waits (SAL-3).
   const back = () => { if (document.visibilityState === 'visible' && waiting()) void flush(); };

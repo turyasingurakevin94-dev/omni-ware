@@ -11,6 +11,7 @@
  *   drafts   what they have set on an ask but not sent: the Today card and the opened ask show the same figures,
  *            and a reload brings them back (drafts.ts)
  */
+import { EVERY } from '../../../core/fresh.ts';
 import { computed, signal } from '@preact/signals';
 import { HeldLeft } from '../../../core/held.ts';
 import { idbStore, isOffline, memoryStore, type OutboxStore } from '../../../core/outbox.ts';
@@ -126,7 +127,7 @@ async function ready(s: SupplierSession): Promise<void> {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') away(); else void back(); });
   window.addEventListener('pagehide', away);
   if (isDemo) return;
-  setInterval(() => { if (document.visibilityState === 'visible') void back(); }, 90000);
+  setInterval(() => { if (document.visibilityState === 'visible') void back(); }, EVERY);
   window.addEventListener('online', () => { void back(); });
   window.addEventListener('offline', () => { online.value = false; });
 }

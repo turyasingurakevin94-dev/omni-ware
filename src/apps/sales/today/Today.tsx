@@ -118,7 +118,7 @@ export function Today(): JSX.Element {
       )}
       {hero}
       {busy && goal && <GoalStrip pct={goal.pct} movePct={goal.movePct} target={short(goal.target)} daysLeft={goal.daysLeft} on={() => nav.push('today/goal')} />}
-      {off && <Notice kind="offline" class="td-notice" action={{ label: 'Try again', on: () => { void flush(); } }}>No signal · <b class="mono">{kept_}</b> not sent yet</Notice>}
+      {off && <Notice kind="offline" class="td-notice" action={{ label: 'Try again', on: () => { void flush(); } }}>No signal{kept_ > 0 && <> · <b class="mono">{kept_}</b> not sent yet</>}</Notice>}
       <main class={'td-main' + (busy ? ' busy' : '')}>
         {passed && (
           <Tap on={scrollToNext} class="td-passed">

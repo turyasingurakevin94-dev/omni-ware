@@ -58,5 +58,6 @@ export function Tile(p: { what?: MarkName; letters?: string; tone?: TileTone; si
 
 /** Who hears it: a bell is a real push, an eye is what another app or the owner's log only shows (Main.dc.html). */
 export function Told(p: { who: string; words: string; eye?: boolean; navy?: boolean; done?: boolean }): JSX.Element {
-  return <span class={cx('ax-told', p.navy && 'navy', p.done && 'done')}><Mark name={p.eye ? 'eye' : 'bell'} size={13} />{p.who} · <b>{p.words}</b></span>;
+  // Before it is done it says what the button will do: "Sam · Gave" read as done already (LINEUP Ac-15).
+  return <span class={cx('ax-told', p.navy && 'navy', p.done && 'done')}><Mark name={p.eye ? 'eye' : 'bell'} size={13} />{p.done ? <>{p.who} · <b>{p.words}</b></> : <>{p.eye ? `${p.who} sees it` : `Tells ${p.who}`}</>}</span>;
 }
