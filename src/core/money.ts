@@ -161,9 +161,9 @@ export function extraRows(o: Pick<Order, 'lines' | 'charges' | 'discount' | 'cre
   return out;
 }
 
-/** Paid more than the order now comes to (packed short after they paid): a known customer's goes on their next bill as a
- * deposit, by the books' own sum; a walk-in's is handed back. One wording for every app (LINEUP E-1-9). */
-export const overSay = (paid: UGX, total: UGX, known: boolean): string => (paid > total ? `${money(paid - total)} ${known ? 'is a deposit' : 'to give back'}` : '');
+/** Paid more than the order now comes to (packed short after they paid): a known customer's is theirs: a deposit or change, settled
+ * by Accounts, or by the bill itself once 0244 is live (then say "goes to deposit"); a walk-in's is handed back. One wording for every app (LINEUP E-1-9). */
+export const overSay = (paid: UGX, total: UGX, known: boolean): string => (paid > total ? `${money(paid - total)} ${known ? 'paid over' : 'to give back'}` : '');
 
 /* ---------------- what is owed, paid over, change, deposit ---------------- */
 

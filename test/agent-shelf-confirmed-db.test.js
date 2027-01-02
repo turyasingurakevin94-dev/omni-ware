@@ -19,7 +19,7 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql', '0239_a_priced_item_asks_nobody.sql', '0240_the_yard_is_theirs_from_the_slide.sql', '0241_the_gate_push_says_how_much.sql', '0242_a_return_sent_again_is_the_same.sql', '0243_owes_only_when_they_owe.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql', '0239_a_priced_item_asks_nobody.sql', '0240_the_yard_is_theirs_from_the_slide.sql', '0241_the_gate_push_says_how_much.sql', '0242_a_return_sent_again_is_the_same.sql', '0243_owes_only_when_they_owe.sql', '0244_paid_over_is_their_deposit.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
 t.check(!failed.length, 'every migration applied, 0234 to 0239 twice ' + failed.join('; '));
 const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
 const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
@@ -108,6 +108,23 @@ t.check(run("select string_agg(has_function_privilege(r, 'public.store_return_as
 run(`set session_replication_role = replica; insert into customers(id, shop_id, name, debt) values ('CD1', '${S}', 'Lineup D', -17490) on conflict do nothing; update invoice_asks set customer_id = 'CD1' where id = '${ID}'`);
 const words = (debt) => { run(`set session_replication_role = replica; update customers set debt = ${debt} where id = 'CD1' and shop_id = '${S}'`); return run(`select ow_invoice_ask_words(a) ->> 'body' from invoice_asks a where id = '${ID}'`); };
 t.check(!/owes/.test(words(-17490)) && !/owes/.test(words(0)) && /owes 50,000 → /.test(words(50000)), `"owes" only when they owe (${words(-17490)} | ${words(50000)})`);
+// 0244: paid 34,980 in two receipts on a day since closed, packed short, billed 17,490: the rest is their deposit, and no day's total moves.
+run(`set session_replication_role = replica; insert into customers(id, shop_id, name, debt) values ('CO1', '${S}', 'Lineup Over', 0);
+  insert into cash_txns(id, shop_id, date, account, type, category, amount, description, time, quote_id) values (77001, '${S}', current_date - 1, 'cash', 'receipt', 'Invoice Payment', 24980, 'x', '10:00', 985), (77002, '${S}', current_date - 1, 'momo', 'receipt', 'Invoice Payment', 10000, 'x', '10:01', 985);
+  insert into saved_quotes(id, shop_id, client_name, date, status, amount_paid, payload) overriding system value select n, '${S}', 'Lineup Over', current_date, 'completed', 34980, jsonb_build_object('takenBy', '${U('a')}', 'pickSettle', '{"pick":"went"}'::jsonb,
+    'payments', jsonb_build_array(jsonb_build_object('id', 1, 'amount', 24980, 'cashTxnId', 77001, 'method', 'cash'), jsonb_build_object('id', 2, 'amount', 10000, 'cashTxnId', 77002, 'method', 'momo')),
+    'items', '[{"productId":"P8","productName":"Bolts","unit":"Dozen","qty":1,"price":16500,"sellPrice":17490,"supplierId":"__stock__"}]'::jsonb) || case when n = 985 then '{"customerId":"CO1"}'::jsonb else '{}'::jsonb end from unnest(array[985, 986]) n`);
+const closedDef = run("select pg_get_functiondef('cash_day_is_closed(uuid, date)'::regprocedure)");
+run(`create or replace function cash_day_is_closed(p_shop_id uuid, p_date date) returns boolean language sql stable security definer set search_path = public as $x$ select p_date < current_date $x$`);
+const dayOf = () => run("select string_agg(account || ' ' || s::int, ', ' order by account) from (select account, sum(case when type = 'receipt' then amount else -amount end) s from cash_txns where date = current_date - 1 group by 1) x"), before = dayOf();
+const bill = (id) => run(`set session_replication_role = origin; set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; select ow_invoice_core('${S}', ${id}, 'auto', null, 'The books') ->> 'ok'`);
+bill(985);
+t.check(run("select debt::int from customers where id = 'CO1'") === '-17490' && run('select amount_paid::int from saved_quotes where id = 985') === '17490', `billed: 17,490 paid, 17,490 on deposit (${run("select debt from customers where id = 'CO1'")})`);
+t.check(dayOf() === before && run("select string_agg(amount::int::text, ',' order by id) from cash_txns where id in (77001, 77002)") === '17490,0', `the closed day's totals stand (${before} | ${dayOf()})`);
+t.check(run("select count(*) from decision_log where what = 'Kept 17,490 paid over on #0985 as a deposit'") === '1', 'the log says it once');
+bill(986);
+t.check(run('select amount_paid::int from saved_quotes where id = 986') === '34980', 'a walk-in\'s is left for Accounts to give back: there is nobody to keep it for');
+run(closedDef);
 // 0238: a loss, with 12 of 100 packed for an order at the gate: 88 stand on the shelf.
 run(`set session_replication_role = replica; insert into products(id, shop_id, name) values ('P9', '${S}', 'Nuts') on conflict do nothing; insert into stock(shop_id, key, qty) values ('${S}', 'P9', 100) on conflict (shop_id, key) do update set qty = 100; insert into stock_lots(shop_id, key, qty, cost) values ('${S}', 'P9', 100, 1000);
   insert into saved_quotes(id, shop_id, client_name, date, status, payload) overriding system value values (990, '${S}', 'Walk-in', current_date, 'pending_delivery', '{"pickingStatus":"done","items":[{"productId":"P9","qty":12,"pickStatus":"done","pickedQty":12,"supplierId":"__stock__"}]}')`);
