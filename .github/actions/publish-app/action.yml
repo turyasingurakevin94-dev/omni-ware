@@ -1,0 +1,25 @@
+name: Publish a phone app
+description: >
+  Puts a built APK on the rolling "staff-apps" release, so each app has one download link that never changes:
+  https://github.com/<owner>/<repo>/releases/download/staff-apps/omniware-<app>.apk
+inputs:
+  app:
+    description: store, sales, buyer, manager, accounts, sourcing, owner or agent
+    required: true
+  token:
+    description: the workflow's own token (contents write)
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        APP: ${{ inputs.app }}
+      run: |
+        cp "apps/$APP/android/app/build/outputs/apk/debug/app-debug.apk" "omniware-$APP.apk"
+        # Eight builds may start at once: whichever is first makes the release, the others find it there.
+        gh release view staff-apps >/dev/null 2>&1 || gh release create staff-apps --title "Omni-Ware staff apps" \
+          --notes "The latest Android app for each role, rebuilt on every change. Download yours, open it on the phone and allow the install." \
+          --latest=false || gh release view staff-apps >/dev/null
+        gh release upload staff-apps "omniware-$APP.apk" --clobber

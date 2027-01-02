@@ -75,7 +75,6 @@ const env = {
   cashOnHandFor: (account, asOf) => store.cashTxns
     .filter(t => t.account === account && String(t.date || '') <= asOf)
     .reduce((s, x) => s + (x.type === 'receipt' || x.type === 'in' ? 1 : -1) * (Number(x.amount) || 0), 0),
-  dashTotalDebtors: () => store.customers.reduce((s, c) => s + (Number(c.debt) || 0), 0),
   // The today path of payablesAsAt short-circuits to this, so it has to
   // agree with the fixtures the way the real one agrees with the app.
   dashTotalCreditors: () => store.purchaseInvoices
@@ -96,7 +95,7 @@ const NAMES = [
   // and the settled-payment filter come along.
   'dueSettledCashIds', 'dueCostBetween', 'monthChargeFraction', 'dueName', 'periodLabel',
   'cashIsSpreadCost', 'spreadCostTxns', 'spreadDays', 'spreadCostBetween', 'spreadPrepaidOf', 'spreadAccruedOf',
-  'dashCashTxnsInRange', 'purchaseInvoiceTotal', 'payablesAsAt', 'receivablesAsAt',
+  'dashCashTxnsInRange', 'purchaseInvoiceTotal', 'payablesAsAt', 'customerBalancesAsAt', 'receivablesAsAt', 'depositsAsAt',
   'cashFlowStatement', 'stDrillData', 'stDrillPanelHTML',
   // The drill labels read through the same who-paid resolver the cash
   // book screen uses, so a txn preview names the client too.

@@ -18,6 +18,9 @@ on:
       - '.github/workflows/build-store-app.yml'
   workflow_dispatch: {}
 
+permissions:
+  contents: write
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -64,3 +67,9 @@ jobs:
           name: omniware-store-debug-apk
           path: apps/store/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish to the staff-apps release
+        if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/publish-app
+        with:
+          app: store
+          token: ${{ github.token }}

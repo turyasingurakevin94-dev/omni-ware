@@ -32,7 +32,7 @@ const code = src.split(/\r?\n/).map((l) => l.replace(/(?<!:)\/\/.*$/, '')).join(
 const TODAY = '2026-08-05';
 const data = { customers: [], suppliers: [], purchaseInvoices: [], dues: [], stockLots: {}, stockLog: [] };
 
-const NAMES = ['stockValueAsAt', 'receivablesAsAt', 'payablesAsAt', 'duesOwedAsAt'];
+const NAMES = ['stockValueAsAt', 'customerBalancesAsAt', 'receivablesAsAt', 'depositsAsAt', 'payablesAsAt', 'duesOwedAsAt'];
 const scope = compileScope([
   /* Payables now include consignment that has sold and not been
      settled -- money owed with no bill yet. The chain comes along so
@@ -61,7 +61,6 @@ const scope = compileScope([
   data,
   todayISO: () => TODAY,
   inventoryValue: () => ({ value: 1500000, uncostedQty: 0 }),
-  dashTotalDebtors: () => 1000000,
   dashTotalCreditors: () => 400000,
   duesOwed: () => ({ wages: 0, rent: 0, total: 0, count: 0, uncostedCount: 0 }),
 }, NAMES);
@@ -74,7 +73,9 @@ const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringi
  * answer that could differ.
  */
 {
-  eq(scope.receivablesAsAt(TODAY), 1000000, 'debtors today come from the live total');
+  data.customers = [{ id: 'A', debt: 1000000, debtLog: [] }, { id: 'B', debt: -50000, debtLog: [] }];
+  eq(scope.receivablesAsAt(TODAY), 1000000, 'debtors today come from the live balances, and a deposit is not taken off them');
+  eq(scope.depositsAsAt(TODAY), 50000, 'the deposit is owed to the customer who left it (Kevin, 2 Jan 2027)');
   eq(scope.payablesAsAt(TODAY), 400000, 'and so do creditors');
   eq(scope.stockValueAsAt(TODAY).value, 1500000, 'and stock from the live valuation');
   t.check(!scope.stockValueAsAt(TODAY).estimated, 'which is not an estimate');
@@ -103,6 +104,7 @@ const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringi
     { id: 2, date: '2026-07-02', type: 'payment', amount: 250000 },
   ]}];
   eq(scope.receivablesAsAt('2026-07-31'), 0, 'an overpaid customer floors at nothing');
+  eq(scope.depositsAsAt('2026-07-31'), 150000, 'and what they overpaid is owed to them, on any day');
 }
 
 /* ---------- 3. creditors, from invoice and payment dates ------------- */

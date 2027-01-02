@@ -395,22 +395,12 @@ const wageFor = (name) => data.dues.find((d) => d.kind === 'wage' && scope.dueNa
   t.check(/function runStartupReminders\(\)\{ maybeShowMorningBrief\(\); \}/.test(code) && /runStartupReminders\(\);/.test(code), 'boot shows the morning brief and asks for nothing');
 }
 
-/* ---------- 13. paying on the payroll screen ---------------------------- */
+/* ---------- 13. Accounts pays; this screen shows ---------------------------- */
 {
-  /* The payroll screen asks the same question rather than defaulting --
-     but it no longer asks it in a dialog. openDuePayment was a prompt()
-     for the amount followed by promptCashAccount() for the account: two
-     browser dialogs to write a Cash Book entry. Both are now one panel
-     inside the month's own row, and the account is offered by the same
-     cashAccountChoices() that fills the dialog -- with each account's
-     balance on the choice, and what is short marked, which the dialog
-     could only do after the amount had already been typed and accepted.
-     What is pinned is unchanged: the account is ASKED, never assumed. */
-  const screen = (/const payPanel = \(prPayId === r\.id\)[\s\S]*?\n    \}\)\(\) : '';/.exec(code) || [''])[0];
-  t.check(/cashAccountChoices\(\{amount, outgoing:true\}\)/.test(screen) && /Out of which account/.test(screen),
-    'and the payroll screen asks it too rather than hard-coding the cash drawer');
-  t.check(/const account = prPayAccount \|\| \(accounts\.find\(a=> !a\.short\) \|\| accounts\[0\] \|\| \{\}\)\.key;/.test(code),
-    'and what it pays out of is what was chosen, never the drawer by default');
+  /* Accounts pays wages and rent, through the database function. The payroll screen paid them a second way (LINEUP Co-6). */
+  const sheet = extractFunction(code, 'prPayHTML', 'index.html');
+  t.check(/Accounts pays it, in the Accounts app/.test(sheet) && !/pr-pay-go|cashAccountChoices/.test(code.slice(code.indexOf('function wirePayrollList'), code.indexOf('function ordinalDay'))), 'the payroll screen says who pays, and has no button that does');
+  t.check(!/ow-pc-go-cash/.test(code), 'and no button on it opens the retired cash book');
 }
 
 /* ---------- 14. reaching the cash book and the statements ----------- *
@@ -431,12 +421,12 @@ const wageFor = (name) => data.dues.find((d) => d.kind === 'wage' && scope.dueNa
   const bs = (/function balanceSheetAsAt[\s\S]*?\n\}/.exec(code) || [''])[0];
   t.check(/const staffAndRent = duesOwedAsAt\(asOf\);/.test(bs),
     'the balance sheet asks what is owed to staff and the landlord');
-  t.check(/const liabilities = payables \+ loans \+ staffAndRent\.total \+ accruedCosts\.total;/.test(bs),
+  t.check(/const liabilities = payables \+ deposits \+ loans \+ staffAndRent\.total \+ accruedCosts\.total;/.test(bs),
     'and it is inside total liabilities, not merely reported beside them');
   t.check(/staffAndRent: staffAndRent\.total/.test(bs),
     'on its own line, since a supplier, a member of staff and a landlord are three different creditors');
 
-  t.check(/const currentLiabilities = bs\.payables \+ bs\.staffAndRent \+ shortTermLoans \+ \(bs\.loanCharges\|\|0\) \+ \(bs\.accruedCosts\|\|0\);/.test(code),
+  t.check(/const currentLiabilities = bs\.payables \+ \(bs\.deposits\|\|0\) \+ bs\.staffAndRent \+ shortTermLoans \+ \(bs\.loanCharges\|\|0\) \+ \(bs\.accruedCosts\|\|0\);/.test(code),
     'and in current liabilities, because wages are due within the month rather than the year');
 
   /* The dashboard's working-capital gap is what somebody glances at

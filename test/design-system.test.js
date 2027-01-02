@@ -1044,8 +1044,7 @@ const layer = layerRaw.replace(/\/\*[\s\S]*?\*\//g, ' ');
       rendersUses: ['ow-pc-pan', 'ow-pc-ph', 'ow-pc-pt', 'ow-pc-pn', 'ow-pc-fig', 'ow-pc-chip', 'ow-pc-empty',
                     'ow-pc-desk', 'ow-pc-ph-only', 'ow-pc-hero', 'ow-pc-ok', 'ow-pc-rw', 'ow-pc-pv', 'ow-pc-gg',
                     'ow-pc-tl-g', 'ow-pc-tl-sg', 'ow-pc-tip', 'ow-pc-bd', 'ow-pc-col', 'ow-pc-card', 'ow-pc-dots',
-                    'ow-pc-m-c', 'ow-pc-rv', 'ow-pc-sum', 'ow-pc-dy', 'ow-pc-seg', 'ow-pc-hs', 'ow-pc-st',
-                    'ow-pc-am', 'ow-pc-qp', 'ow-pc-ac', 'ow-pc-slip', 'ow-pc-band', 'ow-pc-dial', 'ow-pc-nx',
+                    'ow-pc-m-c', 'ow-pc-rv', 'ow-pc-sum', 'ow-pc-dy', 'ow-pc-seg', 'ow-pc-hs', 'ow-pc-band', 'ow-pc-dial', 'ow-pc-nx',
                     'ow-pc-pc', 'ow-pc-rec', 'ow-pc-add', 'ow-pc-sched', 'ow-pc-dd', 'ow-pc-dg'],
     },
     /* Order tracking is NOT in this list, and that is the entry.

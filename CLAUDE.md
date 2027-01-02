@@ -124,6 +124,10 @@ Before any work on the Supplier app (`supplier.html`), read **`docs/audit/suppli
 
 Before any work on the Owner app (`owner.html`), read **`docs/audit/owner/GOAL.md`**: the standing goal is to redesign it in the Agent app's design language, the owner's part rethought from first principles (watching, not working: a log, never a queue), in step with every role app whose decisions it shows and whose settings it changes (Sales, the Manager, Accounts, Sourcing, the Buyer and the Store). Update its Progress table as steps are done.
 
+## Console goal
+
+Before any design work on the desktop console (`index.html`, `console.html`), read **`docs/audit/console/GOAL.md`**: the console is rebuilt page by page to the standard of the phone apps, never repainted in place. Update its Progress table as steps are done.
+
 ## Audit loop (Store app)
 
 The Store app (`store.html`) is improved in rounds, one aspect per round:
