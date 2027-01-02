@@ -22,7 +22,7 @@ export const WRITE_CODE: Record<string, string> = {
   load: 'LD', handOver: 'GT', deliver: 'DR', cantDeliver: 'DR', cameBack: 'DR', askLetGo: 'LD', withdrawLetGo: 'LD', nameDirection: 'LD', lockRoute: 'LD',
   checkIn: 'CI', notOnList: 'CI', returnAsk: 'RT', withdrawReturn: 'RT', rideTick: 'TR', rideHandIn: 'TR',
   restock: 'SR', reportLoss: 'SR', sendCount: 'SC', replaceCount: 'SC',
-  passYard: 'ST', gotYard: 'ST', closeYard: 'ST', setMyName: 'ST', pushOn: 'ST',
+  passYard: 'ST', closeYard: 'ST', setMyName: 'ST', pushOn: 'ST',
 };
 
 /** What went wrong with a write (or 'snapshot', the read), in the yard's words. `write` is the StoreSource method's name. */

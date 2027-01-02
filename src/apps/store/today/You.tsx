@@ -3,19 +3,19 @@
  * and Big text, the shop, Sign out. Opened from the avatar on Today.
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
 import { personFace } from '../../../core/store/faces.ts';
 import { doneToday } from '../../../core/store/jobs.ts';
-import { mates, passPlan } from '../../../core/store/shift.ts';
+import { mates, passPlan, yardPass } from '../../../core/store/shift.ts';
 import { onATruck } from '../../../core/store/yard.ts';
 import { clock, howLong } from '../../../core/time.ts';
+import { inPhoneApp } from '../../../native/start.ts';
 import { avatarStyle } from '../../../ui/Avatar.tsx';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { bigText, setBig } from '../shell/prefs.ts';
-import { books, me, now, registerPush, signOut } from '../shell/store.ts';
+import { bigText, setBig, setQuiet } from '../shell/prefs.ts';
+import { books, isDemo, me, now, pushes, registerPush, signOut, unregisterPush } from '../shell/store.ts';
 import { YardSheet } from './frame.tsx';
 import './you.css';
 
@@ -33,7 +33,7 @@ function Toggle(p: { icon: IconName; label: string; title: string; sub: string; 
 
 export function You(): JSX.Element {
   const b = books.value, n = now.value;
-  const [alerts, setAlerts] = useState(true);
+  const alerts = pushes.value, app = isDemo || !!inPhoneApp();
   if (!b) return <main class="st-ph" />;
   const d = doneToday(b, n), mine = (x: { orders: { assignedWorkerId: string | null }[] }) => x.orders.some((o) => o.assignedWorkerId === me.value);
   const checked = d.filter((x) => x.kind === 'checked-in'), packed = d.filter((x) => x.kind === 'packed' && mine(x));
@@ -43,7 +43,8 @@ export function You(): JSX.Element {
   // Only who the app can vouch for: a colleague with a yard login, a driver on a truck now. A name on the staff list is not "in the yard".
   const truck = (id: string) => b.orders.some((o) => onATruck(o) && o.carrier && o.carrier.staffId === id);
   const yard = b.people.filter((p) => p.id !== b.me.id && !p.away && ((p.role === 'store' && p.userId) || truck(p.id)));
-  const pass = mates(b, me.value).some((m) => m.can);
+  // Passed on already: it is the colleague's to pass now.
+  const gone = yardPass(b, n), pass = mates(b, me.value).some((m) => m.can) && !(gone && gone.ask.by === b.me.userId && gone.to !== b.me.id);
   const where = (id: string) => (truck(id) ? 'on the road' : 'in the yard');
   const fill = since ? Math.min(1, (n - since) / (10 * 3600e3)) : 0, C = 2 * Math.PI * 37;
   const runner = checked[0] && checked[0].trips ? b.people.find((p) => p.id === checked[0].trips![0].runnerId) : null;
@@ -86,11 +87,11 @@ export function You(): JSX.Element {
       </div>}
       {pass && <Tap on={() => nav.push('today/pass-yard')} class="st-pass" label={`Pass the yard: end my shift, ${counted(plan.jobs, 'job')} move`}>
         <span aria-hidden="true" class="st-pass-ic"><Icon name="hand-over" size={22} stroke={2} /></span>
-        <span class="st-pass-t"><b>Pass the yard</b><span>End my shift · <span class="mono">{plan.jobs}</span> jobs move</span></span>
+        <span class="st-pass-t"><b>Pass the yard</b><span>End my shift · {counted(plan.jobs, 'job')} {plan.jobs === 1 ? 'moves' : 'move'}</span></span>
         <Icon name="arrow-right" size={20} stroke={2.2} />
       </Tap>}
       <div class="st-togs">
-        <Toggle icon="bell" label="Alerts on" title={alerts ? 'Alerts on' : 'Alerts off'} sub="a buzz for each new job" on={alerts} set={(v) => { setAlerts(v); if (v) void registerPush(); }} />
+        <Toggle icon="bell" label="Alerts on" title={alerts ? 'Alerts on' : 'Alerts off'} sub={app ? 'a buzz for each new job' : 'only in the phone app'} on={alerts} set={(v) => { if (!app) return; setQuiet(!v); void (v ? registerPush() : unregisterPush()); }} />
         <Toggle icon="text-size" label="Big text" title="Big text" sub="every size a step up" on={bigText.value} set={setBig} />
       </div>
       <div class="st-shop">

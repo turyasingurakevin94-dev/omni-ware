@@ -29,7 +29,6 @@ export function pushRoute(kind: string, data: Data, b: YardBooks | null, me: str
       const k = str(data.askKind ?? data.kind_of ?? data.ask_kind);
       if (k === 'extra' && trip) return { id: 'in/checkin', params: { trip } };
       if (k === 'restock' && key) return { id: 'shelf/item', params: { key } };
-      if (k === 'handover') return { id: 'today/pass-yard', params: {} };
       return key ? { id: 'shelf/item', params: { key } } : { id: 'today/with-ruth', params: {} };
     }
     case 'store.handover': return { id: 'today', params: {} };

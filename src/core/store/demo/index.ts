@@ -160,7 +160,6 @@ export function storeDemo(search: string = '?demo', opts: { instant?: boolean } 
     sendCount: (c) => { clashArgs = [c]; const p = later('sendCount', () => W.sendCount(c)); clashArgs = null; return p; },
     replaceCount: (id, c) => { clashArgs = [id, c]; const p = later('replaceCount', () => W.replaceCount(id, c)); clashArgs = null; return p; },
     passYard: (p) => later('passYard', () => W.passYard(p)),
-    gotYard: (id) => later('gotYard', () => W.gotYard(id)),
     closeYard: (c) => later('closeYard', () => W.closeYard(c)),
     setMyName: (n) => later('setMyName', () => W.setMyName(n)),
   };

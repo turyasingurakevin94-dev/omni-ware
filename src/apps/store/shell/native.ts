@@ -12,6 +12,7 @@ import { sheet } from '../../../ui/sheet.tsx';
 import { areaOf, loadArea } from './areas.ts';
 import { nav, stack } from './nav.ts';
 import { pushRoute } from './pushes.ts';
+import { quiet } from './prefs.ts';
 import { books, isDemo, me, phase, refresh, registerPush } from './store.ts';
 
 export { inPhoneApp };
@@ -68,5 +69,5 @@ export function startNative(): void {
   P.addListener('pushNotificationReceived', () => { void refresh(); });
   P.addListener('pushNotificationActionPerformed', (a: Tap) => openPush((a && a.notification && a.notification.data) || {}));
   // Signed in (now or later): this phone gets the pushes.
-  const stop = phase.subscribe((ph) => { if (ph === 'ready') { queueMicrotask(() => stop()); void registerPush(); } });
+  const stop = phase.subscribe((ph) => { if (ph === 'ready') { queueMicrotask(() => stop()); if (!quiet()) void registerPush(); } });
 }

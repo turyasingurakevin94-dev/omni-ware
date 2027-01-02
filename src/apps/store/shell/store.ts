@@ -42,6 +42,8 @@ export const session = signal<StoreSession | null>(null);
 export const books = signal<YardBooks | null>(null);
 export const status = signal<'live' | 'updating'>('updating');
 export const online = signal(true);
+/** This phone gets the yard's pushes: what registerPush found, never assumed (LINEUP St-45). The demo's phone does. */
+export const pushes = signal(isDemo);
 export const kept = signal<Kept[]>([]);
 export const now = signal<number>(Date.now());
 export const notDone = signal<(NotDone & { retry: (() => void) | null }) | null>(null);
@@ -269,6 +271,13 @@ export async function discard(id: string): Promise<void> {
 /** This phone gets the yard's pushes (the real books in the phone app; nothing in the demo). Quiet on failure. */
 export async function registerPush(): Promise<void> {
   const s = source;
+  if (isDemo) pushes.value = true;
   if (!s || !s.pushOn) return;
-  try { await s.pushOn(); } catch (_e) { /* no Play services, permission off, no signal */ }
+  try { pushes.value = (await s.pushOn()).on; } catch (_e) { pushes.value = false; /* no Play services, permission off, no signal */ }
+}
+
+/** Alerts off on this phone: its row goes, so nothing is sent to it. With no signal it stays on, and says so. */
+export async function unregisterPush(): Promise<void> {
+  if (isDemo) { pushes.value = false; return; }
+  if (source && source.pushOff) try { pushes.value = (await source.pushOff()).on; } catch (_e) { /* still on */ }
 }

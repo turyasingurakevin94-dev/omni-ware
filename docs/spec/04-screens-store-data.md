@@ -172,7 +172,6 @@ Every key is the server's (`store_snapshot`, 0164 / 0166 / 0168); `store_live` i
 | W20a | Count it again (replace the waiting one) | `rpc('store_count_replace', {p_shop, p_old, p_aisle, p_lines, p_missing, p_name})` → `{replaced, old_status}`; anyone who counts may replace | as W20 | 2595–2603 |
 | W21 | Accept / ask a recount (manager logins only) | held 10 s for accept; `rpc('accept_stock_count' \| 'ask_recount', {p_id})`; accept returns the stock after it (0142) | the answer to the counter | 2605–2612, 5911–5917 |
 | W22 | **Pass the yard** | `store_asks` insert `kind: 'handover', ref: to.userId \|\| to.id, payload {toStaffId, toUserId, toName, orders: [ids], waiting, bays: [ids]}`; then per half-packed order a patch `assignedWorkerId: to.id`. **Not held** (Q17) | `store.handover` to that colleague (0157) | 6223–6235 |
-| W22a | **I've got it** (the colleague) | `rpc('answer_store_ask', {p_id, p_status: 'accepted', p_note: null})` | `store.ask.decided` to the asker | 6245–6248 |
 | W23 | **Close the yard** | held 10 s; `store_asks` insert `kind: 'close', ref: today (ISO), payload {out, trips, carries, shelved: [returnIds]}` | `store.closed` to the Manager (a log line) | 6282–6285 |
 | W24 | My name | `rpc('set_my_name', {p_shop, p_name})` | none | 3184 |
 | W25 | Alerts on | Capacitor `PushNotifications.register()`; `push_subscriptions` upsert `{shop_id, staff_id, user_id, fcm_token}` on conflict `fcm_token`. Needs a staff row and an install from build 2 | none | 2647–2664 |
@@ -235,7 +234,7 @@ The screen rules are in `04-screens-store.md` §4, each with its line. The data 
 | `trip.taken`, `trip.cancelled` | Today | 2678 |
 | `credit.ask.decided` | the gate slip (a pickup), else Load | 2680 |
 | `job.given` | Deliver once on the road with this person, else Load | 2682–2683 |
-| `store.handover` | Today (the "I've got it" card) | 2685 |
+| `store.handover` | Today (who has the yard) | 2685 |
 | `store.ask.decided` | the item (a restock), else With Ruth | 2686–2687 |
 | `stock.report.decided` | the item | 2689–2693 |
 | `stock_count` | `decide` (the manager logins' count page) | 2670 |
@@ -313,7 +312,7 @@ A packed pickup moves **Packing → On the road** (`pending_delivery`) with no c
 | `stock.report` / `stock.report.decided` | a loss; Ruth decides | Ruth; then the reporter | "Iron sheet G28 · 3 pc bent · photo" → "Ruth wrote off 3 pc · bent" | SH20–SH22 | kept |
 | `return.coming` | Sales asks a return | the yard | "#0548 coming back · 2 bag" | IN01, TD11 (IM-15) | new |
 | `invoice.ask` / `invoice.ask.decided` | the return at the gate; Ruth decides | Ruth; then the yard and the salesperson | "#0548 · 2 bag damaged · photo"; "Ruth took it back · 2 bag" | IN20–IN22 (IM-12–IM-14) | words; widened |
-| `store.handover` / `store.ask.decided` | pass the yard; "I've got it" | the colleague; then the asker | "Musa passed you the yard" → "Okello has it" | TD13–TD15 (IM-34) | words |
+| `store.handover` | pass the yard | the colleague | "Musa passed you the yard" | TD13–TD15 (IM-34) | words |
 | `store.closed` | close the yard | Ruth (a log line, nothing to answer) | "The yard is closed" | TD16, TD17 (IM-18) | kept |
 
 No push, on purpose (nobody waits): a counter sale (read live, "Counter sale · out") and the shelf figure (both apps read "412 on shelf").

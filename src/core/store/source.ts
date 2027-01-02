@@ -182,14 +182,13 @@ export interface StoreSource {
   /* ---- The shift ---- */
   /** W22 pass the yard to a colleague (held 10 s, Q17). */
   passYard(p: PassYard): Promise<void>;
-  /** W22a "I've got it" (the colleague). */
-  gotYard(askId: string): Promise<void>;
   /** W23 close the yard: a line in Ruth's log. */
   closeYard(c: CloseYard): Promise<void>;
   /** W24 my name. */
   setMyName(name: string): Promise<void>;
   /** W25 this phone gets the yard's pushes (the real books in the phone app; the demo has none). */
-  pushOn?(): Promise<void>;
+  pushOn?(): Promise<{ on: boolean }>;
+  pushOff?(): Promise<{ on: boolean }>;
   /** The yard as this phone last saved it (its `at` the saved time), or null: what "Open the copy" opens when the shop cannot be reached (TD22). */
   savedCopy?(): Promise<YardBooks | null>;
 }
@@ -200,6 +199,6 @@ export const WRITES = [
   'load', 'handOver', 'deliver', 'cantDeliver', 'cameBack', 'askLetGo', 'withdrawLetGo', 'nameDirection', 'lockRoute',
   'checkIn', 'notOnList', 'returnAsk', 'withdrawReturn', 'rideTick', 'rideHandIn',
   'restock', 'reportLoss', 'sendCount', 'replaceCount',
-  'passYard', 'gotYard', 'closeYard', 'setMyName',
+  'passYard', 'closeYard', 'setMyName',
 ] as const;
 export type WriteName = (typeof WRITES)[number];
