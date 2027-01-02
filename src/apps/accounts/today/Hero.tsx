@@ -4,7 +4,7 @@
  */
 import { DayLine } from '../../../ui/DayLine.tsx';
 import type { JSX } from 'preact';
-import { dayMoney, handOn, sumOf } from '../../../core/accounts/hand.ts';
+import { allIn, dayMoney, handOn, sumOf } from '../../../core/accounts/hand.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf, greeting } from '../../../core/time.ts';
@@ -13,7 +13,7 @@ import { InHand } from '../parts/hand.tsx';
 import { nav } from '../shell/nav.ts';
 
 export function Hero(p: { b: AccountsBooks; now: number; offline: boolean; waiting: number; moves: boolean }): JSX.Element {
-  const { b, now } = p, today = dayOf(now), h = handOn(b, today), m = dayMoney(b, today), i = sumOf(m.in), o = sumOf(m.out);
+  const { b, now } = p, today = dayOf(now), h = handOn(b, today), m = dayMoney(b, today), i = sumOf(allIn(m)), o = sumOf(m.out);
   return (
     <header class="ow-a-today-hero">
       <div class="ow-a-today-hi">

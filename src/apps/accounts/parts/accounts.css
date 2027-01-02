@@ -16,13 +16,10 @@ button[class^='ax-'] { margin: 0; border: 0; text-align: left; }
 
 /* In hand */
 .ax-hand { display: flex; flex-direction: column; gap: 8px; }
-.ax-handbar { height: 8px; border-radius: 999px; overflow: hidden; display: flex; gap: 1px; background: rgba(255,255,255,.12); }
-.ax-handbar i { flex: 0 1 0; min-width: 2px; }
-i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { background: #4F5F8E; } .ax-handbar .out { background: var(--amber-on-navy); }
+i.cash { background: #FFFFFF; } i.momo { background: #8FA0CC; } i.bank { background: #4F5F8E; }
 .ax-hand-t, .ax-accts, .ax-days { display: flex; gap: 6px; }
 .ax-hand-a { flex: 1; min-width: 0; height: 54px; box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,.08); padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
 .ax-hand-a span { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--on-navy); }
-.ax-hand-a span i { width: 8px; height: 8px; border-radius: 3px; }
 .ax-hand-a b, .ax-acct b { font-size: 15px; font-weight: 600; color: #FFFFFF; white-space: nowrap; }
 .ax-with { width: 100%; min-height: 48px; box-sizing: border-box; border-radius: 12px; background: none; padding: 0 10px; display: flex; align-items: center; gap: 10px; color: #FFFFFF; }
 .ax-with, button.ax-with { border: 1.5px dashed var(--amber-on-navy); }
