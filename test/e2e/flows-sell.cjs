@@ -167,4 +167,22 @@ async function counterMobile(open) {
   return ph;
 }
 
-module.exports = { sell, counterCash, counterMobile };
+/** 2c. Counter: the sale goes and no answer comes back (LINEUP E1-1): three tries by itself, then the truth; the same slide sells it once. */
+async function counterNoAnswer(open) {
+  const ph = await open('&fail=sale');
+  const { tap, slide, check, text } = ph;
+  await tap({ sel: 'a.ow-plus' });
+  await tap('Counter sale');
+  await tap('Add one Cement · Hima 50kg');
+  await slide();
+  await ph.p.getByText('No answer · it may be sold').waitFor({ timeout: 15000 });
+  check(!/nothing taken/.test(await text()), 'counter, no answer: it never says nothing was taken', await text());
+  await tap('Add one Wood glue · 1L');
+  check(await ph.slideSays() === 'Slide to sell · 33,500', 'counter, no answer: the sale cannot change until it is answered (a changed one would sell twice)', await ph.slideSays());
+  await slide();
+  await ph.wait('Back to Today');
+  check(/#0558 · 33,500 · cash/.test(await text()), 'counter, no answer: the same slide sells #0558, once', await text());
+  return ph;
+}
+
+module.exports = { sell, counterCash, counterMobile, counterNoAnswer };

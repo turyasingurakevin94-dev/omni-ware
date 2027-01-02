@@ -133,6 +133,9 @@ export function Slide(p: SlideProps): JSX.Element {
     else { place(0, true); if (!d.moved && p.onHint) p.onHint(); }
   };
 
+  /** The phone took the finger away (a call, the page changing under it): back home, never a commit. It used to stay half-way. */
+  const lost = () => { const d = drag.current; if (!d.on) return; d.dx = 0; d.moved = true; up(); };
+
   // The slide is one control named by its words (P15): the knob carries them, the drawn words are not read twice.
   const words = state === 'sending' || done ? 'Sending…' : state === 'offline' ? (p.offlineLabel || 'Back online to sell') : p.label;
   const shown = pressed && p.pressWord ? p.pressWord : words;
@@ -142,7 +145,7 @@ export function Slide(p: SlideProps): JSX.Element {
     <div ref={track} class={cx('ow-slide', 's-' + state)}>
       <span ref={fill} aria-hidden="true" class="ow-slide-fill" />
       <button ref={knob} type="button" class="ow-knob" aria-label={words} disabled={!live}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={lost} onLostPointerCapture={lost}
         onClick={(e) => { if ((e as MouseEvent).detail === 0 && live) commit(); }}>
         {state === 'empty' ? <Duo i={phBasket} size={22} color="#5C6788" /> : <Icon name="slide" size={22} stroke={2.4} />}
       </button>

@@ -103,12 +103,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   t.check(/aisleItems\(b, aisle\.value\)/.test(ctr) && !/onAisle=\{\(a\) => \{ q\.value = a; \}\}/.test(ctr), 'the counter\'s tiles and chips open the aisle with core/aisles.ts aisleItems');
   t.check(!/aisleItems\(b, aisle\.value\)\.filter/.test(ctr) && A.aisleItems(ba, 'Roofing').length === 86, 'an open aisle lists every item, priced or not: Roofing 86, as its tile says');
 
-  /* ---- &fail=sale: the first sale is lost on its way, nothing taken (KC19) ---- */
+  /* ---- &fail=sale: one slide's three tries go unanswered, the next slide sells (KC19, LINEUP E1-1) ---- */
   const d4 = demoSource('?demo&fail=sale');
   const b4 = await d4.books();
   let kind = '';
-  try { await d4.counterSale(draft([line(item(b4, 'cement-hima-50'), 1, 1)]), { method: 'cash', ref: '' }); } catch (e) { kind = e.kind; }
-  t.check(kind === 'offline' && !d4.state.books.orders.some((o) => o.id === 558), '&fail=sale: the sale did not reach the books');
+  for (let i = 0; i < 3; i += 1) { try { await d4.counterSale(draft([line(item(b4, 'cement-hima-50'), 1, 1)]), { method: 'cash', ref: '' }); } catch (e) { kind += e.kind + ' '; } }
+  t.check(kind === 'offline offline offline ' && !d4.state.books.orders.some((o) => o.id === 558), '&fail=sale: the sale did not reach the books');
   const ok = await d4.counterSale(draft([line(item(b4, 'cement-hima-50'), 1, 1)]), { method: 'cash', ref: '' });
   t.check(ok.order.id === 558 && ok.paid === 33500, 'slide again: it sells');
 

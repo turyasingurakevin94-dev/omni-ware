@@ -36,7 +36,7 @@ export function demoSource(search: string | DemoFlags = '?demo'): DemoSource {
   const flags = typeof search === 'string' ? readFlags(search) : search;
   const s = seed(flags);
   const me = s.books.me;
-  let signedIn = true, failed = false, payKept = false, brianTook = false;
+  let signedIn = true, lost = 0, payKept = false, brianTook = false;
 
   // &offline=1: the browser's own 'online' event brings the signal back, as in Manager's demo.
   if (flags.offline && typeof window !== 'undefined') window.addEventListener('online', () => { flags.offline = false; });
@@ -103,8 +103,8 @@ export function demoSource(search: string | DemoFlags = '?demo'): DemoSource {
 
     placeOrder: (d) => write(() => copy(W.placeOrder(s, d))),
     counterSale: (d, pay) => {
-      // &fail=sale: the first sale is lost on its way (KC19), the next goes through.
-      if (flags.fail === 'sale' && !failed) { failed = true; return later(() => { throw dataError('offline', 'No signal'); }); }
+      // &fail=sale: one slide's tries all go unanswered (the app tries three times by itself), the next slide goes through.
+      if (flags.fail === 'sale' && lost < 3) { lost += 1; return later(() => { throw dataError('offline', 'No signal'); }); }
       return write(() => copy(W.counterSale(s, d, pay)));
     },
     counterLines: (orderId, lines) => write(() => W.counterLines(s, orderId, lines)),

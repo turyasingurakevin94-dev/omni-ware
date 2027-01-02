@@ -19,7 +19,7 @@
  *   &wa=slow                 the shop's WhatsApp answers slowly: a picture takes 10 s to go (SL35)
  *   &as=ruth                 someone else of the team is signed in (CH32: Ruth, the Manager, moves a chat)
  *   &wa=off                  the shop's WhatsApp is not connected: nothing reaches a customer (CU43: the receipt waits)
- *   &fail=sale               the next counter sale is lost on its way, as when the signal drops mid-send (KC19)
+ *   &fail=sale               one counter slide goes unanswered, all its tries; the next goes through (KC19)
  *   &fail=pay                the next payment is kept (no signal); meanwhile Brian takes 120,000 of Kato's at 10:50, so when it
  *                            goes again the shop refuses it as more than they owe (CU46)
  *   &listen=1                the phone can listen: "Say it" hears HEARD until Stop (CH16; no tap can cause speech)
