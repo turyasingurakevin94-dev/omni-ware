@@ -15,6 +15,7 @@
 import type { Ms } from '../types.ts';
 import { aisleLetter, countDue, daysSince } from './counts.ts';
 import type { ShelfItem, StockReport, StoreAsk, YardBooks, YardOrder } from './types.ts';
+import { packedOff, shelfOf } from '../shelf.ts';
 import { isCancelled } from './yard.ts';
 
 const DAY_MS = 864e5;
@@ -40,9 +41,7 @@ function leftFor(o: YardOrder): boolean {
 export function onShelf(b: Pick<YardBooks, 'items' | 'orders'>, key: string): number {
   const it = b.items.find((x) => x.key === key);
   if (!it) return 0;
-  const gone = b.orders.filter(leftFor).reduce((n, o) => n + o.lines.filter((l) => l.key === key && (l.pickStatus === 'done' || l.pickStatus === 'short'))
-    .reduce((m, l) => m + (l.pickedQty || 0), 0), 0);
-  return Math.max(0, it.books - gone);
+  return shelfOf(it.books, b.orders.filter(leftFor), key);
 }
 
 export interface Packed { order: YardOrder; qty: number; bay: number | null }
@@ -50,7 +49,7 @@ export interface Packed { order: YardOrder; qty: number; bay: number | null }
 /** Packed for an order still in the yard (on a bay, or being packed): shown apart from the shelf. */
 export function packedFor(b: Pick<YardBooks, 'orders'>, key: string): Packed[] {
   return b.orders.filter((o) => leftFor(o) && o.status === 'preparing')
-    .map((o) => ({ order: o, qty: o.lines.filter((l) => l.key === key && (l.pickStatus === 'done' || l.pickStatus === 'short')).reduce((m, l) => m + (l.pickedQty || 0), 0), bay: o.bay }))
+    .map((o) => ({ order: o, qty: packedOff(o.lines, key), bay: o.bay }))
     .filter((p) => p.qty > 0);
 }
 
