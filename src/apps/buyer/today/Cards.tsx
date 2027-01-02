@@ -28,15 +28,17 @@ import './cards.css';
 export function RunningTrip(p: { b: BuyerBooks }): JSX.Element | null {
   const t = p.b.trip;
   if (!t || (t.state !== 'cash' && t.state !== 'on')) return null;
-  const n = t.stops.length, on = t.state === 'on';
+  const stops = t.stops.filter((s) => !s.off), n = stops.length, on = t.state === 'on', back = on && stops.every((s) => s.done);
+  // What is still in his hand: a supplier paid is money gone (it said 94,000 after all of it was paid, LINEUP Bu-37).
+  const cash = on ? Math.max(0, t.cash.amount - handIn(t, p.b).paid) : t.cash.amount;
   const acc = p.b.team.find((m) => m.role === 'accounts');
-  const word = on ? `On the trip · ${n} stop${n === 1 ? '' : 's'}` : `Cash asked · ${acc ? firstName(acc) : 'Accounts'} gives it`;
+  const word = back ? 'Hand in the trip' : on ? `On the trip · ${n} stop${n === 1 ? '' : 's'}` : `Cash asked · ${acc ? firstName(acc) : 'Accounts'} gives it`;
   return (
-    <div class="ow-b-today-next" role="group" aria-label={`${word}, cash ${fig(t.cash.amount)}`} onClick={() => nav.push('trip')}>
+    <div class="ow-b-today-next" role="group" aria-label={`${word}, cash ${fig(cash)}`} onClick={() => nav.push('trip')}>
       <button type="button" class="ow-b-today-next-h" aria-label={on ? 'Open the trip' : 'Open the cash ask'}>
         <span aria-hidden="true" class="ow-b-today-next-ic"><Icon name="truck" size={22} stroke={2} /></span>
         <div class="ow-b-today-next-t"><span>{on ? 'NEXT MOVE' : 'WAITING'}</span><span>{word}</span></div>
-        <div class="ow-b-today-next-cash"><span>{on ? 'In hand' : 'Cash'}</span><span class="mono">{fig(t.cash.amount)}</span></div>
+        <div class="ow-b-today-next-cash"><span>{on ? 'In hand' : 'Cash'}</span><span class="mono">{fig(cash)}</span></div>
         <Icon name="chevron-right" size={18} stroke={2} />
       </button>
     </div>

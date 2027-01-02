@@ -119,11 +119,13 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
   // the count of suppliers never drops because one said no.
   const inPlay = new Set<string>(refs.filter((r) => r.line.supplierId && r.state !== 'removed').map((r) => r.line.supplierId as string));
   liveOrders(b).forEach((o) => Object.entries(o.confirms).forEach(([sid, c]) => { if (c && c.askedAt && o.lines.some((l) => !l.removed)) inPlay.add(sid); }));
+  // A trip is on the road until it is handed in, its last stop done too (LINEUP Bu-37: "0" with him still out).
+  const out = b.trip && b.trip.state === 'on' ? b.trip.stops.filter((s) => !s.off).length : 0;
   return {
     // To ask counts the suppliers one Ask goes to, and each item still without a supplier: the rows Today lists with work to
     // do. "To ask 0" over an Ask button was wrong (Kevin, 2 Jan 2027; before, BUY-2, suppliers only).
     // Every tile counts suppliers (BUY-03): On the trip too, the suppliers with a line on the road.
-    toask: askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier').length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
+    toask: askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier').length, asked: sup('asked'), found: sup('found'), ontrip: Math.max(out, sup('ontrip')),
     suppliers: inPlay.size, foundSuppliers: sup('found', 'ontrip', 'in', 'short'), // on the road, or back, is still found
   };
 }
