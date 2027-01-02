@@ -1,5 +1,5 @@
 /*
- * What is in hand, split (Today p1–p4, Cash p1): one bar, a tile for each account, and shop cash with the Buyer as a
+ * What is in hand, split (Today p1–p4, Cash p1): a tile for each account, and shop cash with the Buyer as a
  * place of its own, dashed and amber, never "Cash". The figures are core/accounts/hand.ts handOn.
  *
  *   <InHand hand={handOn(b, today)} members={b.members} today={today} onTrip={(id) => nav.push('today/trip', { trip: id })} />
@@ -22,12 +22,6 @@ import { pad } from './when.ts';
 
 export type People = Pick<Member, 'id' | 'name' | 'initials' | 'tint'>[];
 
-/** The bar: Cash, with the Buyer, Mobile, Bank. Parts under nothing draw nothing. */
-export function HandBar(p: { split: Split; out: number }): JSX.Element {
-  const parts: [string, number][] = [['cash', p.split.cash], ['out', p.out], ['momo', p.split.momo], ['bank', p.split.bank]];
-  return <span aria-hidden="true" class="ax-handbar">{parts.filter(([, v]) => v > 0).map(([k, v]) => <i key={k} class={k} style={{ flexGrow: v }} />)}</span>;
-}
-
 /** Who has shop cash, since when (or on how many trips), how much: one row a person. Not known by name is "the Buyer". */
 export function WithBuyer(p: { held: Held; members: People; today: Day; onTap?: () => void }): JSX.Element {
   const m = p.members.find((x) => x.id === p.held.who), n = p.held.trips.length, at = p.held.open.givenAt ?? p.held.open.askedAt;
@@ -45,9 +39,8 @@ export function WithBuyer(p: { held: Held; members: People; today: Day; onTap?: 
 export function InHand(p: { hand: Hand; members: People; today: Day; onTrip?: (id: string) => void }): JSX.Element {
   return (
     <div class="ax-hand">
-      <HandBar split={p.hand.split} out={p.hand.out} />
       <div class="ax-hand-t">
-        {ACCOUNTS.map((a) => <div key={a} class="ax-hand-a"><span><i class={a} />{ACCOUNT_WORD[a]}</span><b class="mono">{fig(p.hand.split[a])}</b></div>)}
+        {ACCOUNTS.map((a) => <div key={a} class="ax-hand-a"><span>{ACCOUNT_WORD[a]}</span><b class="mono">{fig(p.hand.split[a])}</b></div>)}
       </div>
       {heldBy(p.hand.trips).map((h) => <WithBuyer key={h.who} held={h} members={p.members} today={p.today} onTap={p.onTrip && (() => (p.onTrip as (id: string) => void)(h.open.id))} />)}
     </div>

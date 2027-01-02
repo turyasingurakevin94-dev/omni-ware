@@ -41,12 +41,9 @@
 /* A move */
 .ow-a-plus-acc > div:first-child { display: flex; align-items: center; gap: 12px; } .ow-a-plus-acc > div > span:not(.ax-tile) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ow-a-plus-acc b { font-size: 15px; font-weight: 700; } .ow-a-plus-acc s { font-size: 13px; font-weight: 500; color: var(--ink-faint); } .ow-a-plus-acc strong { font-size: 24px; font-weight: 600; white-space: nowrap; }
-.ow-a-plus-bar { height: 12px; border-radius: 999px; background: var(--tile); overflow: hidden; display: flex; gap: 1px; } .ow-a-plus-bar i { height: 100%; }
 .ow-a-plus i.cash { background: var(--navy); } .ow-a-plus-dock .ax-pick-a > i.cash { background: #FFFFFF; } .ow-a-plus i.with { background: var(--amber-on-navy); } .ow-a-plus i.landed { background: repeating-linear-gradient(135deg, #4F5F8E 0 3px, #C9D0E4 3px 7px); }
 .ow-a-plus-drop { position: relative; z-index: 1; height: 0; margin: -9px 0; display: flex; justify-content: center; align-items: center; }
 .ow-a-plus-drop > span { flex: none; height: 32px; padding: 0 14px; border-radius: 999px; box-shadow: 0 0 0 3px var(--ground); background: var(--navy); color: #FFFFFF; display: flex; align-items: center; gap: 7px; } .ow-a-plus-drop b { font-size: 15px; font-weight: 600; }
-.ow-a-plus-hand > div:first-child { display: flex; align-items: center; justify-content: space-between; } .ow-a-plus-hand > div:first-child b { font-size: 14px; font-weight: 700; } .ow-a-plus-hand strong { font-size: 17px; font-weight: 600; }
-.ow-a-plus-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; } .ow-a-plus-legend > span { display: flex; flex-direction: column; gap: 1px; } .ow-a-plus-legend small { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--ink-soft); } .ow-a-plus-legend small i { width: 9px; height: 9px; border-radius: 3px; } .ow-a-plus-legend b { font-size: 13px; font-weight: 600; } .ow-a-plus-legend.four { gap: 6px 8px; } .ow-a-plus-legend.four b { font-size: 12px; }
 
 /* An asset, a loan */
 .ow-a-plus-field { min-height: 64px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 16px; background: #FFFFFF; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; gap: 1px; } .ow-a-plus-field:focus-within, .asset .ow-a-plus-field { border: 2px solid var(--navy); padding: 7px 13px; }

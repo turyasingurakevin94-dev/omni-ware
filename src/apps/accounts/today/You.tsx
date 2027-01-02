@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { gapWord } from '../../../core/accounts/count.ts';
-import { dayMoney, lastDays, notClosed, sumOf, type DayMark } from '../../../core/accounts/hand.ts';
+import { allIn, dayMoney, lastDays, notClosed, sumOf, type DayMark } from '../../../core/accounts/hand.ts';
 import { doneToday } from '../../../core/accounts/needs.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
@@ -94,7 +94,7 @@ export function You(): JSX.Element | null {
   useDragClose(box, close, scrim);
   if (!b) return null;
   const t = now.value, today = dayOf(t), days = lastDays(b, today), shut = days.filter((d) => d.mark === 'closed').length, left = notClosed(b, today);
-  const behind = Math.max(left.length, days.filter((d) => d.mark === 'open').length), done = doneToday(b, t), m = dayMoney(b, today), into = sumOf(m.in), out = sumOf(m.out);
+  const behind = Math.max(left.length, days.filter((d) => d.mark === 'open').length), done = doneToday(b, t), m = dayMoney(b, today), into = sumOf(allIn(m)), out = sumOf(m.out);
   const waits = kept.value.length, on = pushes.value;
   return (
     <div class="ow-sheet-layer">

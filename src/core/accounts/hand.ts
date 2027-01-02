@@ -123,6 +123,9 @@ export function dayMoney(b: Lines & Trips, day: Day): DayMoney {
   return m;
 }
 
+/** All money in: customers' and the rest. What a screen says beside "out" and In hand, so the three agree (LINEUP G2-1). */
+export const allIn = (m: Pick<DayMoney, 'in' | 'other'>): Split => each((a) => m.in[a] + m.other[a]);
+
 export interface HourBar { hour: number; in: UGX; out: UGX }
 
 /** Money in and out by hour, 8 to 18 and wider when a line falls outside. Moves and gaps draw no bar. */

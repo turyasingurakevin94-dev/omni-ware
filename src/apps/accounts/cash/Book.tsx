@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { bookRows, rowsSum } from '../../../core/accounts/book.ts';
-import { backNow, dayMoney, handOn, heldBy, hours, isClosed, linesOn, openingOf, notClosed, sumOf } from '../../../core/accounts/hand.ts';
+import { allIn, backNow, dayMoney, handOn, heldBy, hours, isClosed, linesOn, openingOf, notClosed, sumOf } from '../../../core/accounts/hand.ts';
 import { ACCOUNTS, type Account, type AccountsBooks } from '../../../core/accounts/types.ts';
 import { firstWord } from '../../../core/names.ts';
 import { dayLabel, dayOf } from '../../../core/time.ts';
@@ -42,7 +42,7 @@ function Day(p: { b: AccountsBooks; params: Params }): JSX.Element {
   const [all, setAll] = useState(at >= SHOW);
   const hand = handOn(b, day), m = dayMoney(b, day), rest = rows.length > SHOW + 1 && !all ? rows.slice(SHOW) : [], sum = rowsSum(rest);
   const mine = account ? { lines: linesOn(b, day).filter((l) => l.account === account) } : b;
-  const inOf = account ? m.in[account] : sumOf(m.in), outOf = account ? m.out[account] : sumOf(m.out);
+  const inOf = account ? allIn(m)[account] : sumOf(allIn(m)), outOf = account ? m.out[account] : sumOf(m.out);
   return (
     <main class="ow-a-cash">
       <header class="ow-a-cash-hero">
