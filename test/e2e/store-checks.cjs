@@ -32,7 +32,7 @@ async function offline(open) {
   ph.check(/Not sent yet/.test(s) && /No signal · kept on this phone/.test(s), 'offline: the check-in says Not sent yet · No signal · kept on this phone (IN07)', s.slice(0, 1200));
   const tone = await barTone(ph, /^No signal/);
   ph.check(tone === 'amber', 'offline: the No signal bar is amber', tone);
-  ph.check(/saved 11:30/.test(s), 'offline: it says when it was kept: saved 11:30 (the outbox entry, not the copy\'s 7:52)', s.slice(-400));
+  ph.check(/Saved 11:30 · not sent yet/.test(s), 'offline: it says when it was kept: saved 11:30 (the outbox entry, not the copy\'s 7:52)', s.slice(-400));
   const checked = async () => (await trips(ph)).filter((x) => /^TRIP-1017B/.test(x.id)).every((x) => x.yardCheckedAt);
   ph.check(!(await checked()), 'offline: nothing reached the books while there was no signal');
   await signalBack(ph);
