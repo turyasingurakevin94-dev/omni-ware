@@ -74,7 +74,7 @@ export function YesCard(p: { ruth: Face & { first: string }; took: string; was: 
           <Avatar initials={p.ruth.initials} tint={p.ruth.tint} size={48} font={16} />
           <span class="kc-yes-t"><Icon name="check" size={12} stroke={3.2} /></span>
         </span>
-        <span class="kc-yes-w"><b>{`${p.ruth.first} said yes`}</b><span>{'in '}<span class="mono">{p.took}</span></span></span>
+        <span class="kc-yes-w"><b>{`${p.ruth.first} said yes`}</b><span>{p.took === 'just now' ? p.took : <>{'in '}<span class="mono">{p.took}</span></>}</span></span>
       </div>
       <div class="kc-yes-p"><Struck was={p.was} now={p.now} unit={p.unit} good /></div>
     </div>

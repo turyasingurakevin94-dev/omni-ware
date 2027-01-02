@@ -57,7 +57,6 @@ function Short(p: FullLineProps & { n: number }): JSX.Element {
       <div class="fl-count" role="group" aria-label={`How many ${unitWord(l.unit)}`}>
         <button type="button" aria-label="One less" disabled={sending || n <= 0} onClick={() => set(n - 1)}><Icon name="minus" size={26} stroke={2.6} /></button>
         <input class="mono" type="text" inputMode="decimal" enterKeyHint="done" autoComplete="off" maxLength={7} aria-label="How many are here" value={typed} disabled={sending}
-          onFocus={(e) => (e.target as HTMLInputElement).select()}
           onInput={(e) => { const v = (e.target as HTMLInputElement).value.replace(',', '.').replace(/[^\d.]/g, ''); setTyped(v); set(Number(v) || 0); }}
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} onBlur={() => setTyped(String(n))} />
         <button type="button" aria-label="One more" disabled={sending || all} onClick={() => set(n + 1)}><Icon name="plus" size={26} stroke={2.6} /></button>

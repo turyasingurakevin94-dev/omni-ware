@@ -83,7 +83,7 @@ export function LineNote(p: { children: ComponentChildren }): JSX.Element {
  *
  *   <PriceChip chip={{ kind: 'yes', v: 33500 }} on={price} label="Change the price of each tin" />
  *   <LineHead name={l.name} qty={l.qty} unit={l.unit} price={l.price} aisle="Adhesives" chip={chip} />
- *   <LineLink … on={open} />                                              closed: the whole row opens it
+ *   <LineLink … on={open} onChip={price} />                               closed: the row opens it, its price opens the price
  *   <OpenLine … onHead={close} onChip={price} onQty={setQty} shelf={120}>…</OpenLine>
  */
 export type PriceChipKind = 'amount' | 'under' | 'yes';
@@ -121,7 +121,7 @@ export function LineHead(p: LineHeadProps): JSX.Element {
 /** Closed: the whole row is a link that opens it. */
 export function LineLink(p: LineHeadProps & { on: () => void }): JSX.Element {
   return (
-    <a href="#" class="ow-line" aria-label={`${p.name}, ${p.qty} ${unitsOf(p.qty, p.unit)}. Change it`} onClick={(e) => { e.preventDefault(); p.on(); }}>
+    <a href="#" class="ow-line" aria-label={`${p.name}, ${p.qty} ${unitsOf(p.qty, p.unit)}. Change it`} onClick={(e) => { e.preventDefault(); if (p.onChip && (e.target as HTMLElement).closest('.ow-pchip')) p.onChip(); else p.on(); }}>
       <LineHead {...p} onChip={undefined} />
     </a>
   );

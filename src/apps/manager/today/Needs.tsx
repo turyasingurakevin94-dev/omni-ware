@@ -108,7 +108,7 @@ function Row(p: { a: Ask; b: ManagerBooks; at: number; pos: number; m: Mine | nu
   const asker = askerOf(b, a);
   const s = safeAnswer(a, b);
   // Two facts fill the line at 360px: the face beside it already says who, so no name is left cut to "…".
-  const facts = rowEvidence(a), about = [...facts, asker && facts.length < 2 ? firstWord(asker.name) : ''].filter(Boolean).join(' · '), age = waited(a.at, p.at);
+  const facts = rowEvidence(a, b), about = [...facts, asker && facts.length < 2 ? firstWord(asker.name) : ''].filter(Boolean).join(' · '), age = waited(a.at, p.at);
   const sub = [about, age].filter(Boolean).join(' · ');
   const title = rowTitle(a, b);
   const open = () => nav.push('decide', { id: a.key });
