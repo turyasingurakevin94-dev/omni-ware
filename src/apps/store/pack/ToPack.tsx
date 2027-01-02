@@ -30,7 +30,7 @@ function Sub(p: { r: Row }): JSX.Element {
     return <span class="mono pk-row-s">{`${no}${o.bay != null ? ` · bay ${o.bay}` : ''}${r.notPaid && r.kind === 'packed' ? ' · ' : ''}`}{r.notPaid && r.kind === 'packed' && <b class="pk-notpaid">Not paid yet</b>}</span>;
   }
   if (r.pickup && r.kind === 'pack') return <span class="mono pk-row-s">{`${no} · `}<Icon name="store" size={12} stroke={2.2} />{' collect'}</span>;
-  return <span class="mono pk-row-s wrap">{`${no} · ${o.deliverWhen || r.to}`}</span>;
+  return <span class="mono pk-row-s">{`${no} · ${o.deliverWhen || r.to}`}</span>;
 }
 
 export function PackRow(p: { r: Row; first?: boolean }): JSX.Element {

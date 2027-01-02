@@ -2,6 +2,10 @@
 .ow-s-capture-for { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 14px; font-weight: 600; color: #5F6980; white-space: nowrap; }
 .ow-s-capture-for > input { height: 44px; min-width: 0; box-sizing: border-box; border: 1px solid #E6E3DD; border-radius: 12px; background: #FFFFFF; color: #1C2233; padding: 0 10px; font: inherit; font-size: 16px; outline: none; }
 .ow-s-capture-for > .w { flex: 1 1 0; }
+.ow-s-capture-for.ask { flex-wrap: wrap; }
+.ow-s-capture-for.ask > .w { flex: 1 1 calc(100% - 60px); }
+.ow-s-capture-for > button { flex: 1 1 auto; min-width: 48px; height: 44px; padding: 0 12px; border: none; border-radius: 999px; background: #ECEAE5; color: #1C2233; font: inherit; font-size: 14px; font-weight: 700; }
+.ow-s-capture-for > button:active { background: #16203C; color: #FFFFFF; }
 .ow-s-capture-for > .n { flex: none; width: 60px; text-align: center; }
 .ow-s-capture-for > input:focus { border: 1.5px solid #16203C; }
 .ow-s-capture-for > input::placeholder { color: #8C93A3; font-weight: 500; }

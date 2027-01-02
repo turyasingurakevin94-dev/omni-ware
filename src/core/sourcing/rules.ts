@@ -25,7 +25,7 @@ export const WORD = {
   tell: 'Tell', told: 'Told', markup: 'sets the markup', foundNothing: 'Found nothing', confirm: 'Confirm today’s prices',
   todaysPrices: 'Today’s prices', allSame: 'All same', someChanged: 'Some changed', newPrice: 'New price', same: 'Same',
   priceUp: 'Price up', priceDown: 'Price down', sameItem: 'Same item', different: 'Different', merge: 'Merge', apply: 'Apply',
-  moveTo: 'Move to', sendToSales: 'Send to Sales', askFor: 'Ask for it', notOurs: 'Not ours', stock: 'Stock it', client: 'Per client',
+  moveTo: 'Move to', sendToSales: 'Send to Sales', askFor: 'Ask for it', notOurs: 'Not ours', stock: 'Keep stock', client: 'When sold',
   list: 'List it', drop: 'Drop', price: 'Price', needsYou: 'Needs you', cleanUp: 'Clean-up', waiting: 'Waiting on others',
   noReply: 'No reply', newAsk: 'new ask', onMove: 'On the move', listedWeek: 'listed this week', doneToday: 'Done for today',
   back: 'Back to Today', sending: 'Sending…', kept: 'Not sent yet · Kept on this phone', retry: 'Try again', supplierPrices: 'Supplier prices',

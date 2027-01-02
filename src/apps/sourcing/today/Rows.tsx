@@ -4,7 +4,7 @@
  *   CardNeed      on an item's card: the supplier to ask · nobody sells it · its decision (DecideRow)
  *   NeedView      off the cards: a supplier's prices to ask for, a search that found nothing (Same / Ask for it),
  *                 a supplier's new price, an item they offer (Said.tsx)
- *   DecideRow     the Decide card: who asked, the bell of List it, each supplier's bar, Per client / Stock it
+ *   DecideRow     the Decide card: who asked, the price of each supplier, List it
  *   WaitView      Waiting on others: "Asked · 09:12", what was asked, Price · All same + Some changed · No reply
  *   CleanView     Clean-up: Merge (the slide sheet) · Same item · Apply · Move to {aisle} (10 s Undo)
  *
@@ -19,7 +19,7 @@ import { cx } from '../../../ui/util.tsx';
 import { Icon } from '../../../ui/icons.tsx';
 import { nav } from '../shell/nav.ts';
 import { askSupplier, held, onRow } from './actions.ts';
-import { EyeLine, FromChip, Sees } from '../parts/marks.tsx';
+import { EyeLine, FromChip } from '../parts/marks.tsx';
 import { Lead, Mono, Pill, Row, type PillDef } from './Row.tsx';
 import { askWords, priceLine, quoteBars } from './rules.ts';
 import { act, now } from '../shell/store.ts';
@@ -29,12 +29,6 @@ import { how } from '../suppliers/ask.ts';
 const supName = (b: SourcingBooks, id: string): string => b.suppliers.find((s) => s.id === id)?.name || 'A supplier';
 const memberName = (b: SourcingBooks, id: string | null): string => (id && (b.team.find((m) => m.id === id) || b.agents.find((a) => a.id === id))?.name) || '';
 const supLead = (b: SourcingBooks, id: string): JSX.Element => <Lead text={initials(supName(b, id))} />;
-
-/** The bell of List it: the asker is pushed "Listed" (request.listed). */
-function listedBell(a: Ask): JSX.Element | null {
-  const x = a.askers.find((y) => y.kind === 'sales' || y.kind === 'agent' || y.kind === 'buyer');
-  return x ? <Sees bell who={firstWord(x.name)} word={WORD.listed} /> : null;
-}
 
 /** A supplier to ask for the item whose card this is: the card has named the item and who wants it, so the row is the supplier. */
 export function CardAsk(p: { b: SourcingBooks; a: Ask; sid: string | null; k: string; ids: string[] }): JSX.Element {
@@ -108,7 +102,7 @@ export function AddSupplier(p: { a: Ask }): JSX.Element {
   );
 }
 
-/** The Decide rows, inside the item's card (its name and who asked are the card's head): a line per supplier, Per client (navy) and Stock it; with 0 clients, Drop, and List it once it has a price (first, when it was seen at a shop). */
+/** The Decide rows, inside the item's card (its name and who asked are the card's head): a line per supplier and List it; with 0 clients, Drop, and List it once it has a price (first, when it was seen at a shop). */
 export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: string }): JSX.Element {
   const { b, ask: a } = p;
   const bars = quoteBars(a);
@@ -126,7 +120,6 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
       <div class="ow-s-today-decide-top">
         <Lead icon="scales" tone="decide" />
         <div class="ow-s-today-decide-t">
-          {!p.drop && listedBell(a) && <span class="ow-s-today-decide-chips">{listedBell(a)}</span>}
           <span class="ow-s-today-bars">
             {/* Each supplier a line that ends in a pen: a tap types or changes that supplier's price and packing for this item
                 (board "A pen on each supplier line"; Kevin, 30 Dec 2026: "just add an edit icon on the card"). */}
@@ -146,8 +139,8 @@ export function DecideRow(p: { b: SourcingBooks; ask: Ask; drop: boolean; k: str
       <div class="ow-s-today-decide-pills">
         <AddSupplier a={a} />
         {p.drop ? (a.seen ? <><Pill {...listIt} /><Pill {...dropIt} outline /></> : <><Pill {...dropIt} /><Pill {...listIt} outline /></>) : <>
-        <Pill word={WORD.client} label="Per client: open the List sheet" on={() => nav.push('decide/list', { ask: a.id, hold: 'client' })} />
-        <Pill word={WORD.stock} label="Stock it: open the List sheet" outline on={() => nav.push('decide/list', { ask: a.id, hold: 'stock' })} /></>}
+        {/* One way in: how we hold it is asked once, on the sheet (LINEUP So-14). */}
+        <Pill {...listIt} on={() => nav.push('decide/list', { ask: a.id, hold: 'client' })} /></>}
       </div>
     </div>
   );

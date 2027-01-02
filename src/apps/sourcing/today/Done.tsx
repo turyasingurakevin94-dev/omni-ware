@@ -56,7 +56,7 @@ export function DoneCard(p: { b: SourcingBooks; now: number; head?: string }): J
             ) : (
               <Line ok name={a.name} right={`${WORD.listed} · ${t}`}>
                 {asker && <Sees bell who={firstWord(asker.name)} word={WORD.listed} />}
-                {ruth && <Sees bell who={firstWord(ruth.name)} word="New item to price" />}
+                {ruth && a.idea != null && <Sees bell who={firstWord(ruth.name)} word="Your markup idea" />}
               </Line>
             )}
           </div>

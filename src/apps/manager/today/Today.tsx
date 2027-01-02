@@ -44,7 +44,7 @@ function Hero(p: { b: ManagerBooks; at: number }): JSX.Element {
       </button>
       <button type="button" class="mg-today-goal" onClick={() => nav.push('team/goals', {})}
         aria-label={none ? `No goal set for ${monthName(p.at)}. Set a goal` : `${pct}% of the ${money(g.goal)} goal; ${money(Math.abs(g.ahead))} ${ahead ? 'ahead of' : 'behind'} the pace. Open goals`}>
-        <span class="mg-today-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, pct)}%` }} />{!none && <b style={{ left: `${Math.min(100, g.pacePct * 100).toFixed(1)}%` }} />}</span>
+        {!none && <span class="mg-today-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, pct)}%` }} /><b style={{ left: `${Math.min(100, g.pacePct * 100).toFixed(1)}%` }} /></span>}
         <span class="mg-today-gl">
           {none ? <><span>No goal set · <b>{g.daysLeft}</b> days left</span><span class="mg-today-set">Set a goal ›</span></> : <>
             <span><b>{`${pct}%`}</b> of <b>{short(g.goal)}</b> · <b>{g.daysLeft}</b> days left ›</span>

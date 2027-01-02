@@ -11,9 +11,9 @@
  * The link lives in this card alone and goes when the page is left. The button is not drawn while the supplier page that is
  * live cannot open a link (shell/store.ts linksOpen); the card is not drawn while the books cannot say (before 0199).
  */
+import { waLink } from '../../../core/names.ts';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { waLink } from '../../../core/buyer/rules.ts';
 import { appState, linkText, linkUrl } from '../../../core/sourcing/said.ts';
 import type { SourcingBooks, Supplier } from '../../../core/sourcing/types.ts';
 import { dayLabel } from '../../../core/time.ts';

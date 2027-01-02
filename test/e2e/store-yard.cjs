@@ -58,6 +58,19 @@ async function packLoadDeliver(open) {
   s = await b.text();
   b.check(/^On the road$/m.test(s) && /Ssali/.test(s) && /Grace sees · On the road · Ssali/.test(s) && !/Kato sees/.test(s), 'load: On the road · Ssali; Grace and Kato see it (OU05)', s.slice(0, 600));
   b.check(/Undo/.test(s), 'load: the end screen has Undo', s.slice(0, 600));
+  b.check(await b.p.locator('.dn-wa').count() === 0, 'load: our own driver has his phone app or the yard: nothing to send');
+
+  // A hired driver has no app: once he is on the road one button writes him where to go, in WhatsApp (LINEUP St-56).
+  const h = await open('&at=1315');
+  await h.tap({ sel: "[aria-label*='to load' i]" });
+  await h.tap('Hired');
+  await h.p.waitForTimeout(500);
+  await h.p.locator('button:has-text("drives")').last().click();
+  await h.p.waitForTimeout(500);
+  await h.slide();
+  await h.wait('On the road');
+  const href = decodeURIComponent(await h.p.locator('.dn-wa').getAttribute('href').catch(() => '') || '');
+  h.check(/^https:\/\/wa\.me\/256\d{9}\?text=/.test(href) && /#0552/.test(href) && /Ntinda/.test(href) && !/UGX/.test(href), 'load: a hired driver is sent where to go, no money in it', href);
   await b.tap('Back to Today');
   await b.p.waitForTimeout(700);
   const o2 = await order(b, 552);

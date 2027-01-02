@@ -14,6 +14,8 @@
  */
 import type { Ms } from '../types.ts';
 import type { Carrier, YardBooks, YardOrder, YardPerson, YardSide } from './types.ts';
+import { orderNo, phoneText, unitsOf } from '../names.ts';
+import { lineQty } from './door.ts';
 import { destinationOf, isPickup, moneyHeld, ordersAt } from './yard.ts';
 
 type Place = YardSide['places'][number];
@@ -169,6 +171,18 @@ export function packWords(qty: number, unit: string, packQty: number, packUnit: 
   if (!packUnit || packQty <= 1 || qty % packQty) return unit;
   const n = qty / packQty;
   return `${unit} · ${n} ${packUnit}${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * What a hired driver is sent on WhatsApp: each order's number and who it is for, where, the phone, what comes off.
+ * He has no app; the yard said he "gets the drop on WhatsApp" and nothing went (LINEUP St-56).
+ */
+export function driverText(orders: YardOrder[], b: Pick<YardBooks, 'customers' | 'shopName'>): string {
+  const one = (o: YardOrder): string => [
+    `${orderNo(o.id)} · ${o.deliverWho || o.client.name}`, destinationOf(o, b.customers), phoneText(o.deliverPhone || o.client.phone || ''),
+    ...o.lines.filter((l) => !l.dropped && lineQty(l) > 0).map((l) => `- ${lineQty(l)} ${unitsOf(lineQty(l), l.unit)} ${l.name}`),
+  ].filter(Boolean).join('\n');
+  return [b.shopName, ...orders.map(one)].filter(Boolean).join('\n\n');
 }
 
 /** The roads that way, for naming a direction (OU31): the places in its sector, the farthest first. */

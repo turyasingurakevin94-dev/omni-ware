@@ -13,9 +13,6 @@
 .rn-truck-ht > span:first-child { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .rn-truck-ht > span + span { display: flex; align-items: center; gap: 6px; }
 .rn-truck-ht .mono { font-size: 12px; font-weight: 600; color: var(--good); }
-.rn-bars { display: flex; gap: 3px; }
-.rn-bars > span { width: 18px; height: 6px; border-radius: 999px; background: var(--good); }
-.rn-bars > span.off { background: var(--line); }
 .rn-all { height: 44px; padding: 0 14px; border: none; border-radius: 999px; background: var(--good-soft); color: var(--good); font: inherit; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .rn-all.dim { opacity: .5; }
 .rn-line { width: 100%; border: none; background: transparent; font: inherit; color: inherit; text-align: left; padding: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; }
@@ -44,6 +41,4 @@
 .hd-tick { width: 24px; height: 24px; flex: none; box-sizing: border-box; border-radius: 999px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .hd-tick.off { background: transparent; border: 2px solid var(--dash); }
 .hd-new { min-height: 48px; border-radius: 14px; border: 1.5px dashed var(--dash); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.hd-wa { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 14px; background: var(--good-soft); color: var(--good); font-size: 13px; font-weight: 600; }
-.hd-wa > span { flex: 1; }
 .hd-go { height: 56px; border: none; border-radius: 14px; background: var(--navy); color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }

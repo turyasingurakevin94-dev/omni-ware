@@ -18,8 +18,8 @@
  *   sending   on its way (the outbox has it)
  *   error     WhatsApp did not open, or the books refused it: Try again (nothing marked)
  */
+import { waLink } from '../../../core/names.ts';
 import { signal } from '@preact/signals';
-import { waLink } from '../../../core/buyer/rules.ts';
 import { dueFor, message } from '../../../core/sourcing/prices.ts';
 import { takesAsks } from '../../../core/sourcing/said.ts';
 import type { SourcingBooks } from '../../../core/sourcing/types.ts';

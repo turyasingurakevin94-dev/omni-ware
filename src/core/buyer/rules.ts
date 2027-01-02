@@ -14,11 +14,10 @@
  *   cartonOf(need, out, ask) a carton far bigger than the order: ask Ruth for its shelf part (B-3)
  *   readyForBuying(o)       every line found or off the bill: the order moves to Buying by itself
  *   askMessage(s, lines, shop) the WhatsApp message one Ask sends: every line of that supplier, all orders
- *   waLink(phone, text)     the wa.me link; intlPhone(p) a Ugandan number for wa.me and tel:
  */
 import { LINE_WORD, lineWord } from '../lineword.ts';
 import { paidShares } from '../money.ts';
-import { phone9, unitsOf } from '../names.ts';
+import { unitsOf } from '../names.ts';
 import type { Ms, UGX } from '../types.ts';
 import { priceJobs } from './said.ts';
 import type { BLine, BOrder, BuyerBooks, Carton, LineState, Stop, StopCheck, Supplier, Trip, YardWhy } from './types.ts';
@@ -333,12 +332,6 @@ export function shortWord(got: number, qty: number): string {
   return `Short · got ${got} of ${qty}`;
 }
 
-/** A Ugandan number for wa.me and tel: links (256 and the last 9 digits). */
-export function intlPhone(p: string): string {
-  const n = phone9(p);
-  return n ? '256' + n : String(p || '').replace(/[^0-9]/g, '');
-}
-
 /** The WhatsApp message one Ask sends: every line of that supplier, all orders together. */
 export function askMessage(supplier: Supplier, lines: BLine[], shop: string): string {
   const row = (l: BLine): string => `- ${l.name}: ${l.qty} ${unitsOf(l.qty, l.unit)}`.trim();
@@ -348,11 +341,6 @@ export function askMessage(supplier: Supplier, lines: BLine[], shop: string): st
   if (!fresh.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row)].join('\n');
   if (!known.length) return [`Hello ${supplier.name}, ${shop} here. Do you have these today? ${ask}`, ...fresh.map(row)].join('\n');
   return [`Hello ${supplier.name}, ${shop} here. Do you have these today, at the same price?`, ...known.map(row), `And these? ${ask}`, ...fresh.map(row)].join('\n');
-}
-
-/** The wa.me link, with the message written when there is one. */
-export function waLink(phone: string, text?: string): string {
-  return `https://wa.me/${intlPhone(phone)}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
 /** A typed cost more than this share above or below the list price is "Far from the list" (BUY-07, GLOSSARY). */

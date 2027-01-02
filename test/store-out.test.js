@@ -46,6 +46,10 @@ const o = (b, id) => b.orders.find((x) => x.id === id);
   t.check(T.clock(tt.checking) === '9:14' && T.clock(tt.buying) === '9:31' && T.clock(tt.packing) === '10:05', '#0552 track: Checking 9:14 · Buying 9:31 · Packing 10:05');
   const h = L.pastHired(b, side);
   t.check(h.map((x) => x.name).join() === 'Abudu,Juma Ssekitto' && h[0].what === 'UAX 318K' && h[0].place === 'Ntinda', 'hired before: Abudu (UAX 318K, Ntinda), then Juma');
+  {
+    const o = b.orders.find((x) => x.id === 552), m = L.driverText([o], b);
+    t.check(m.startsWith(b.shopName + '\n\n#0552 · ') && m.includes('Ntinda site') && m.includes('0772 418 220') && /\n- \d+ \S+ /.test(m) && !/null|undefined|UGX/.test(m), 'a hired driver is sent where, who and what, and no money (LINEUP St-56)', m);
+  }
   t.check(L.hiredPhoneOk('0701 552 310') && L.hiredPhoneOk('+256 772 418 220') && !L.hiredPhoneOk('0412 345 678') && !L.hiredPhoneOk('0772 41'), 'a hired phone must be a Ugandan mobile');
   await d.load([552], { kind: 'staff', name: 'Ssali', what: '', phone: '', staffId: 'st-ss' });
   b = await d.snapshot();

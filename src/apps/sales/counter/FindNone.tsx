@@ -30,12 +30,12 @@ const STEPS: { status: SourcingAsk['status']; word: string; icon: IconName }[] =
   { status: 'found', word: 'Found', icon: 'search' }, { status: 'priced', word: 'Priced', icon: 'tag' }, { status: 'listed', word: 'Listed', icon: 'store' },
 ];
 
-/** Where the ask stands, in words: "Moses found it · Ruth prices it". */
-function standing(a: SourcingAsk, moses: string, ruth: string): string {
+/** Where the ask stands, in words: "Moses found it · the price comes next". */
+function standing(a: SourcingAsk, moses: string): string {
   if (a.status === 'asked') return `Asked · ${moses} looks for it`;
   if (a.status === 'looking') return `${moses} is looking`;
-  if (a.status === 'found') return `${moses} found it · ${ruth} prices it`;
-  return `${ruth} priced it · ${moses} lists it`;
+  if (a.status === 'found') return `${moses} found it · the price comes next`;
+  return `${moses} has the price · lists it next`;
 }
 
 /** Found: the magnifier with a tick (TD21). */
@@ -78,7 +78,7 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
   // Which size or colour they want: optional, never assumed (Kevin, 30 Dec 2026).
   const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
   const moses = p.b.members.find((m) => m.role === 'sourcing'), first = moses ? firstWord(moses.name) : 'Sourcing';
-  const ruth = p.b.members.find((m) => m.role === 'manager'), ruthFirst = ruth ? firstWord(ruth.name) : 'the Manager';
+
   const send = async () => {
     if (busy || sent) return;
     setBusy(true);
@@ -131,7 +131,7 @@ export function FindNone(p: { b: Books; words: string; qty: number; customer: st
           <>
             <div class="kc-askm-h">
               {moses ? <Avatar initials={moses.initials} tint={moses.tint} size={40} /> : <span />}
-              <span><b>{ask.name}</b><span>{standing(ask, first, ruthFirst)}</span></span>
+              <span><b>{ask.name}</b><span>{standing(ask, first)}</span></span>
             </div>
             <Dots a={ask} />
           </>

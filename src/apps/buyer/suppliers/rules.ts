@@ -146,4 +146,4 @@ export function withThem(b: BuyerBooks, sid: string): LineRef[] {
 
 /** The ask, written for WhatsApp: every live line of theirs still asked or to ask. */
 /** A Ugandan number for wa.me / tel: links: the one rule, in src/core/buyer/rules.ts. */
-export { intlPhone } from '../../../core/buyer/rules.ts';
+export { intlPhone } from '../../../core/names.ts';

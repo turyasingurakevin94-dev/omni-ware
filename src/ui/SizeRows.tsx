@@ -72,7 +72,7 @@ export function rowsNeed(seen: Seen[]): string | null {
 const val = (e: Event): string => (e.target as HTMLInputElement).value;
 const packText = (p: Packing): string => (p.what ? (Number(p.count) ? `${p.what} of ${p.count} ${p.inside || 'Pcs'}` : p.what) : '');
 
-export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly string[]; worked?: boolean; plain?: boolean; cheaper?: boolean; on: (rows: SizeRow[], active: number) => void }): JSX.Element {
+export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly string[]; worked?: boolean; plain?: boolean; cheaper?: boolean; /** The page is for one price: its box takes the typing at once. */ first?: boolean; on: (rows: SizeRow[], active: number) => void }): JSX.Element {
   // A listed size tapped for its price: the price box takes the typing at once (one tap, not two).
   const want = useRef(-1);
   const done = (r: SizeRow) => !!r.size.trim() && Number(r.price) > 0 && !!r.packing.what.trim();
@@ -94,7 +94,7 @@ export function SizeRows(p: { rows: SizeRow[]; active: number; units: readonly s
         <div key={i} class="open">
           <div class="pair">
             {p.plain ? <b>Price</b> : r.fixed ? <b>{r.size}</b> : <input class="s" autoComplete="off" maxLength={40} placeholder="Size, colour…" aria-label="Size or colour, optional" value={r.size} onInput={(e) => set(i, { size: val(e) })} />}
-            <input class="p mono" ref={(el) => { if (el && want.current === i) { want.current = -1; el.focus(); } }} inputMode="numeric" placeholder={p.plain ? '0' : 'Price'} aria-label={p.plain ? 'Price' : r.fixed ? `Their price for ${r.size}` : 'Their price, optional'} value={r.price ? fig(Number(r.price)) : ''} onInput={(e) => set(i, { price: val(e).replace(/\D/g, '').slice(0, 10) })} />
+            <input class="p mono" autoFocus={p.first && i === 0 && !r.price} ref={(el) => { if (el && want.current === i) { want.current = -1; el.focus(); } }} inputMode="numeric" placeholder={p.plain ? '0' : 'Price'} aria-label={p.plain ? 'Price' : r.fixed ? `Their price for ${r.size}` : 'Their price, optional'} value={r.price ? fig(Number(r.price)) : ''} onInput={(e) => set(i, { price: val(e).replace(/\D/g, '').slice(0, 10) })} />
             <span class="mono">UGX</span>
           </div>
           {Number(r.price) > 0 && <PriceFor units={p.units} value={r.packing} on={(packing) => set(i, { packing })} />}

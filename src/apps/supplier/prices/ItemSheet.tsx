@@ -78,7 +78,7 @@ export function ItemSheet(p: { params: Params }): JSX.Element {
       </header>
       <div class="su-body ow-u-prices-sheet sized">
         {no && <NotSent said={no} />}
-        {!out && <SizeRows rows={shown} active={active} units={UNITS} worked on={(r, i) => { setRows(r); setActive(i); }} />}
+        {!out && <SizeRows rows={shown} active={active} units={UNITS} worked first on={(r, i) => { setRows(r); setActive(i); }} />}
         {out
           ? <div class="su-card su-empty"><b>{`Out · ${a.item.name}`}</b><Pill soft icon="revert" onClick={() => setOut(false)}>I have it</Pill></div>
           : !seen.length && <Pill soft icon="ban" class="ow-u-prices-out" onClick={() => setOut(true)}>I don’t have it</Pill>}

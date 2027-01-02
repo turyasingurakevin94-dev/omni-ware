@@ -38,7 +38,7 @@ export function PickSupplier(p: { b: SourcingBooks; a: Ask; add?: boolean }): JS
           {!p.add && <button type="button" class="ow-s-capture-glass ow-s-decide-dropit" aria-label={`Drop ${a.name}: opens the slide`} onClick={() => nav.replace('decide/drop', { ask: a.id })}>Drop</button>}
         </Foot>
       )}>
-      <Head title={p.add ? 'Who else has it?' : 'Who to ask'} count={left.length} />
+      <Head title={p.add ? 'Who else has it?' : 'Who to ask'} count={q.trim() ? list.length : left.length} />
       {left.length > SHOWN && <Search class="ow-s-capture-search" placeholder="supplier’s name" label="Find a supplier" value={q} onInput={setQ} />}
       {list.map((s) => (
         <Pick key={s.id} lead={<Tile letters={initialsOf(s.name)} />} title={s.name} sub={likeWhy(b, s.id, a.name)} label={`Ask ${s.name}`}

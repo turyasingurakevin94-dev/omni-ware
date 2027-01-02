@@ -118,7 +118,7 @@ export function ToLoad(): JSX.Element {
     <SheetDock hint={held ? { icon: 'bell', text: 'Opens when paid', iconTone: 'mint' } : null}>
       {held
         ? <Slide label="Nothing can leave yet" onCommit={() => undefined} lock={{ icon: 'lock', label: 'Nothing can leave yet' }} />
-        : <Slide label={`Slide to send ${driver ? firstWord(driver.name) : 'the truck'} · ${first.drops.length} ${plural(first.drops.length, 'drop')}`}
+        : <Slide label={`Slide to send ${driver ? firstWord(driver.name) : 'the truck'} · ${first.drops.length} ${plural(first.drops.length, 'order')}`}
           onCommit={() => { nav.push('out/run', { dir: first.key, go: true, ...(driver ? { driver: driver.id } : {}) }); }} />}
     </SheetDock>
   );

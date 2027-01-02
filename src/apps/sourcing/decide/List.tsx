@@ -1,7 +1,7 @@
 /*
  * The List sheet (route `decide/list`, { ask, hold } or { offer }; boards Decide p2 = Pipeline p3): the name, aisle and photo
  * already filled in, the cost from each supplier against a rival shop's price, a markup idea for Ruth, and the
- * dock: Per client · Stock it, the cost, and the one slide "List it" (the markup line above it names Ruth).
+ * dock: When sold · Keep stock, the cost, and the one slide "List it" (the markup line above it names Ruth).
  *
  * The aisle (Kevin, 30 Dec 2026): one line, never a wall of buttons. With none picked the line is open: type a
  * few letters and the aisles that match sit in one row that slides sideways. The slide waits for an aisle.
@@ -95,7 +95,10 @@ export function ListSheet(p: { params: Params }): JSX.Element | null {
   const max = Math.max(...priced.map((q) => q.price as number), rivalBar(a) || 0, 1);
   const picking = field === 'aisle' || (!ai && field == null && aisles.length > 0);
   const f = find.trim().toLowerCase();
-  const shown = f ? [...aisles.filter((x) => x.toLowerCase().startsWith(f)), ...aisles.filter((x) => !x.toLowerCase().startsWith(f) && x.toLowerCase().includes(f))] : aisles;
+  // The aisle its name speaks of comes first: a paint roller, Painting (LINEUP So-15). The same four letters are enough.
+  const stems = (x: string) => x.toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4).map((w) => w.slice(0, 4)), said = new Set(stems(a.name));
+  const speaks = (x: string) => stems(x).some((w) => said.has(w)), near = [...aisles.filter(speaks), ...aisles.filter((x) => !speaks(x))];
+  const shown = f ? [...aisles.filter((x) => x.toLowerCase().startsWith(f)), ...aisles.filter((x) => !x.toLowerCase().startsWith(f) && x.toLowerCase().includes(f))] : near;
   const lock = !best ? { icon: 'lock' as const, label: 'Price first' } : !nm.trim() ? { icon: 'lock' as const, label: 'Name it to list' }
     : !ai && aisles.length ? { icon: 'lock' as const, label: 'Pick an aisle' } : undefined;
 
@@ -214,7 +217,7 @@ function CostCard(p: { a: Ask; max: number; now: number; b: NonNullable<typeof b
   );
 }
 
-/** The List sheet's dock: how we hold it, the cost a unit, the slide (P15's dock, with Per client · Stock it). */
+/** The List sheet's dock: how we hold it, the cost a unit, the slide (P15's dock, with When sold · Keep stock). */
 function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | null; unit: string; from?: boolean; children: JSX.Element }): JSX.Element {
   const seg = (h: Hold, word: string, icon: IconName) => (
     <button type="button" role="radio" aria-checked={p.hold === h} class={cx('ow-s-decide-hold', p.hold === h && 'on')} onClick={() => p.onHold(h)}>
@@ -224,7 +227,7 @@ function ListDock(p: { hold: Hold; onHold: (h: Hold) => void; cost: number | nul
   return (
     <div class="ow-s-decide-navy dock">
       <div class="ow-s-decide-dtop">
-        <div role="radiogroup" aria-label="How we hold it" class="ow-s-decide-holds">{seg('client', 'Per client', 'person')}{seg('stock', 'Stock it', 'box')}</div>
+        <div role="radiogroup" aria-label="When we buy it" class="ow-s-decide-holds">{seg('client', 'When sold', 'person')}{seg('stock', 'Keep stock', 'box')}</div>
         <span class="ow-s-decide-dsum">
           {p.cost != null ? <span class="mono">{fig(p.cost)}</span> : <span class="ow-s-decide-none" aria-label="No price yet"><i /><i /><i /><b>—</b></span>}
           <span>{p.from ? 'lowest cost' : `cost a ${unitA(p.unit)}`}</span>

@@ -2,9 +2,9 @@
  * Today's moves on the store: a pill's tap (Undo 10 s), a send (WhatsApp opens inside the tap), and the write of a
  * row still on this phone.
  */
+import { waLink } from '../../../core/names.ts';
 import type { Need, ToSend } from '../../../core/accounts/needs.ts';
 import type { AccountsBooks } from '../../../core/accounts/types.ts';
-import { waLink } from '../../../core/buyer/rules.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { dayOf } from '../../../core/time.ts';
 import { toast } from '../../../ui/toast.tsx';
