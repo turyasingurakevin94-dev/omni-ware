@@ -160,7 +160,7 @@ export interface DataSource {
    */
   assignOrder(orderId: number, customerId: string): Promise<void>;
   /** Ask the Manager to void a bill or credit a return (invoice_asks). */
-  askBill(a: { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[] }): Promise<BillAsk>;
+  askBill(a: { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[]; /** The ask's own id (key.ts rowId). */ id?: string }): Promise<BillAsk>;
   /** Take back any ask of yours that still waits: a void, a credit or a cancel. */
   withdrawBillAsk(id: string): Promise<void>;
   /**

@@ -107,7 +107,7 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
     returnAsk: async (r: ReturnAsk) => {
       const photo = r.photo ? await upload(r.photo, 'returns') : null;
       const note = [r.note.trim() || 'Brought back at the gate', photo ? 'photo: ' + photo : ''].filter(Boolean).join(' · ');
-      await ok(sb.rpc('store_return_ask', { p_shop: s.shopId, p_order: r.orderId, p_lines: r.lines, p_reason: r.reason, p_note: note }));
+      await ok(sb.rpc('store_return_ask', { p_shop: s.shopId, p_order: r.orderId, p_lines: r.lines, p_reason: r.reason, p_note: note, ...(r.id ? { p_id: r.id } : {}) }));
     },
     /** W18a. */
     withdrawReturn: (id: string) => ok(sb.rpc('withdraw_invoice_ask', { p_id: id })).then(() => undefined),

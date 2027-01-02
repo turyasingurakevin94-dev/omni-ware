@@ -45,7 +45,7 @@ export function msOf(v: unknown): Ms | null {
 }
 
 /** The writes that add a row, and where in their args it rides. */
-const NEW_ROW: Record<string, number> = { restock: 0, reportLoss: 0, notOnList: 0, passYard: 0, sendCount: 0 };
+const NEW_ROW: Record<string, number> = { restock: 0, reportLoss: 0, notOnList: 0, passYard: 0, sendCount: 0, returnAsk: 0, deliver: 1 };
 /** The same args, the new row named once: a write sent again after a lost answer finds its own row, not a second. */
 export function withId(kind: string, args: unknown[]): unknown[] {
   const i = NEW_ROW[kind], x = args[i] as { id?: string } | undefined;

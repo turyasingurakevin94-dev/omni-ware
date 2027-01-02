@@ -69,7 +69,7 @@ export interface BookRow {
   name?: string; years?: number; assetId?: string; photo?: string;
 }
 
-export interface AskBillIn { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[] }
+export interface AskBillIn { orderId: number; kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[]; /** The ask's own id (key.ts rowId). */ id?: string }
 
 export type WriteName =
   | 'takePayment' | 'correct' | 'keepAsk' | 'settleOver' | 'billSent' | 'giveRefund' | 'giveCash' | 'countTrip'

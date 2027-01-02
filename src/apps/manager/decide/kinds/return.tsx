@@ -19,9 +19,9 @@ import { OwesBar } from './after.tsx';
 export const kind: Kind<ReturnAsk> = (c) => {
   const o = c.b.orders.find((x) => x.id === c.a.orderId)!;
   const cust = c.b.customers.find((x) => x.id === o.customerId) || null;
-  const qtys = c.a.lines.map((l) => c.pick<number>(`qty:${l.idx}`, l.qty));
+  const qtys = c.a.lines.map((l) => c.pick<number>(`qty:${l.idx}:${l.qty}`, l.qty));
   const lines = c.a.lines.map((l, i) => ({ idx: l.idx, qty: qtys[i][0] }));
-  const [back, setBack] = c.pick<boolean>('back', true);
+  const [back, setBack] = c.pick<boolean>(`back:${!!c.a.damaged}`, !c.a.damaged);
   const [cashPicked, setCash] = c.pick<boolean>('cash', false);
   // A walk-in has no account to keep a deposit on: what they paid goes back in cash, or it would be lost to them (LINEUP G8-1).
   const cashBack = cust ? cashPicked : o.paid > 0;

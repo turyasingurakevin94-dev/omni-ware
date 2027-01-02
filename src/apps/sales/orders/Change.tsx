@@ -3,6 +3,7 @@
  * cancel the copy; OR23 invoiced: ask Ruth to void it). While nothing is paid and nothing is
  * bought Sales cancels her own order herself (0218); past that she asks and the Manager decides. Asking is undone from the toast (withdraw).
  */
+import { rowId } from '../../../core/key.ts';
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { orderTotal } from '../../../core/money.ts';
@@ -159,7 +160,7 @@ function TwiceSheet(p: { id: number }): JSX.Element | null {
     ? ['Same customer, same items', `Both invoiced, ${apart}`, paidOn.length === 1 ? `Paid once, on ${orderNo(paidOn[0].id)}` : paidOn.length ? 'Both paid' : 'Nothing paid']
     : ['Same customer', 'Same items, same total', `${apart} · ${copy.paid + orig.paid > 0 ? 'paid' : 'nothing paid'}`];
   const send = () => (billed
-    ? ask(() => act('askBill', { orderId: copy.id, kind: 'void', amount: orderTotal(copy), reason: 'Raised twice', note: `Entered twice: the same as ${orderNo(orig.id)}` }), `Asked ${rn} to void ${orderNo(copy.id)}`, takeBack, setBusy)
+    ? ask(() => act('askBill', { orderId: copy.id, kind: 'void', amount: orderTotal(copy), reason: 'Raised twice', note: `Entered twice: the same as ${orderNo(orig.id)}`, id: rowId() }), `Asked ${rn} to void ${orderNo(copy.id)}`, takeBack, setBusy)
     : ask(() => act('askCancel', copy.id, 'Entered twice'), `Asked ${rn} to cancel ${orderNo(copy.id)}`, takeBack, setBusy, `${orderNo(copy.id)} cancelled`));
   return (
     <LightSheet class="or-sheet" ground eyebrow={eyebrow(b, copy)} title="Entered twice?" onClose={sheet.close} pad="12px 16px 22px">

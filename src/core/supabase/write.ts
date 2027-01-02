@@ -5,7 +5,7 @@
  * 05 Q3) and a cancel is asked through ask_cancel (0181). On a database
  * without them the write says so ('missing') and nothing is sent.
  */
-import { dataError, type CounterPay, type CounterResult, type OrderDraft, type PayArgs, type PayResult } from '../datasource.ts';
+import { dataError, isDataError, type CounterPay, type CounterResult, type OrderDraft, type PayArgs, type PayResult } from '../datasource.ts';
 import { invoiceNo } from '../names.ts';
 import { askLines, linePayload, orderPayload } from '../orders.ts';
 import type { BillAsk, ChatNote, Customer, Day, Line, Message, Order, PayPromise, PaymentAsk, Session, SourcingAsk, Stage, UGX } from '../types.ts';
@@ -154,7 +154,7 @@ export async function assignOrder(sb: Sb, s: Session, orderId: number, c: { id: 
 }
 
 /** sales.html:6283: an ask to the Manager about a bill (invoice_asks, 0123). */
-export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[] }): Promise<BillAsk> {
+export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 'credit'; amount: UGX; reason: string; note: string; lines?: { idx: number; qty: number }[]; id?: string }): Promise<BillAsk> {
   /*
    * A return with its lines goes through the Store's function (store_return_ask, 0164; the whole-project review,
    * step 9, Kevin 29 Dec 2026: one database job). The database prices each line from the order itself and refuses
@@ -162,7 +162,7 @@ export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 
    * A database without the function, a void, and a credit with no lines keep the row as before.
    */
   if (a.kind === 'credit' && a.lines && a.lines.length) {
-    const args = { p_shop: s.shopId, p_order: o.id, p_lines: a.lines.map((l) => ({ idx: l.idx, qty: l.qty })), p_reason: a.reason || null, p_note: a.note.trim() || null };
+    const args = { p_shop: s.shopId, p_order: o.id, p_lines: a.lines.map((l) => ({ idx: l.idx, qty: l.qty })), p_reason: a.reason || null, p_note: a.note.trim() || null, ...(a.id ? { p_id: a.id } : {}) };
     const r = await sb.rpc('store_return_ask', args).then((x: Row) => x, (e: unknown) => ({ data: null, error: e }));
     const gone = r.error && /PGRST202|Could not find the function|function .* does not exist/i.test(String(r.error.message || '') + ' ' + String(r.error.code || ''));
     if (r.error && !gone) fail(r.error);
@@ -177,7 +177,9 @@ export async function askBill(sb: Sb, s: Session, o: Order, a: { kind: 'void' | 
     reason: a.kind === 'void' && !a.reason ? 'Raised twice' : a.reason || null, note: a.note.trim() || null,
     asked_by: s.userId, asked_by_name: s.name, asked_role: s.role, status: 'sent',
   };
-  const r = await ok<Row>(sb.from('invoice_asks').insert(row).select().maybeSingle());
+  // Its own id, named at the tap: sent again after a lost answer, it is there already (0242).
+  const r = await ok<Row>(sb.from('invoice_asks').insert(a.id ? { id: a.id, ...row } : row).select().maybeSingle())
+    .catch((e: unknown) => { if (a.id && isDataError(e) && e.code === '23505') return { ...row, id: a.id, created_at: new Date().toISOString() } as Row; throw e; });
   return billAskOf(r || { ...row, id: 'local-' + Date.now(), created_at: new Date().toISOString() });
 }
 

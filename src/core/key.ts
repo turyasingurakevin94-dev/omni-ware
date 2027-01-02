@@ -7,6 +7,9 @@ export function newKey(): string {
   return c && c.randomUUID ? c.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 }
 
+/** A new row's own id, named at the tap: sent again after a lost answer it finds itself (0242). None on a phone that cannot make one. */
+export const rowId = (): string | undefined => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : undefined);
+
 /** A short, stable mark of what a slide says: another amount or other lines are another slide, with another key. */
 export function sigOf(v: unknown): string {
   const s = JSON.stringify(v);

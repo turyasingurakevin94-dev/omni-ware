@@ -18,8 +18,9 @@ export function kindOf(l: Row): [number, string] {
     case 'credit.release': return [6, /cash first/i.test(w) ? 'Cash first' : 'On credit'];
     case 'debt.open': return [7, 'Opening balance'];
     case 'customer.edit': return [8, 'Edited']; case 'customer.merge': return [8, 'Merged'];
-    case 'invoice.void': return [9, 'Voided']; case 'order.cancel': return [10, /^kept/i.test(w) ? 'Kept' : 'Cancelled'];
-    case 'credit_note.raise': return [11, 'Credit note']; case 'pick.settle': return [12, 'Packed short']; case 'invoice.make': return [13, 'Billed'];
+    // A no is not the thing asked for, as the Owner's log says it (0203; LINEUP E-4-14).
+    case 'invoice.void': return [9, /^declined/i.test(w) ? 'Kept as billed' : 'Voided']; case 'order.cancel': return [10, /^kept/i.test(w) ? 'Kept' : 'Cancelled'];
+    case 'credit_note.raise': return [11, /^declined/i.test(w) ? 'Kept as sold' : 'Credit note']; case 'pick.settle': return [12, 'Packed short']; case 'invoice.make': return [13, 'Billed'];
     case 'agent.change': { const a: Row = l.after || {}; return a.cancel && a.cancel.agreed ? [10, 'Cancelled'] : [14, a.change && a.change.state === 'declined' ? 'Kept' : 'Agreed']; }
     case 'stock.writeoff': return [15, 'Written off']; case 'stock.correct': return [16, 'Count taken']; case 'trip.difference': return [17, 'Took the check-in'];
     case 'restock.hold': return [18, /go ahead/i.test(w) ? 'Go ahead' : 'Not yet']; case 'goal.set': return [19, 'Goal'];

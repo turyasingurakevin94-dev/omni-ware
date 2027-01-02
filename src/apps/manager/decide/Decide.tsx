@@ -54,7 +54,10 @@ export function Decide(p: { params: Params }): JSX.Element | null {
   const tick = useTick(!!last);
 
   // The card on screen: the one asked for while it waits, else the head of the queue.
-  const a: Ask | null = (key && q.find((x) => x.key === key)) || q[0] || null;
+  // The yard's check takes the place of the Sales ask it answers (0227): the same return, so the card and what he picked on it stay (LINEUP E-4-11).
+  const shown = useRef<Ask | null>(null), was = shown.current;
+  const a: Ask | null = (key && q.find((x) => x.key === key)) || (was && was.kind === 'return' && was.key === (key || was.key) && q.find((x) => x.kind === 'return' && x.orderId === was.orderId)) || q[0] || null;
+  shown.current = a;
   // The queue is empty: All decided. A slide's result stays SLIDE_SHOWN_MS on top of it first (it has no Undo to wait on).
   useEffect(() => {
     if (a || !b || held.value || busy || sending.value.length) return undefined;
@@ -97,7 +100,7 @@ export function Decide(p: { params: Params }): JSX.Element | null {
       } finally { setBusy(false); }
     },
     pick: <T,>(name: string, first: T): [T, (v: T) => void] => {
-      const k = a.key + ':' + name;
+      const k = (a.kind === 'return' ? `return:${a.orderId}` : a.key) + ':' + name;
       const v = (k in local.current ? local.current[k] : first) as T;
       return [v, (x: T) => { local.current = { ...local.current, [k]: x }; setKey(a.key); bump((i) => i + 1); }];
     },
