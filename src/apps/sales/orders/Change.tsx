@@ -6,12 +6,11 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { orderTotal } from '../../../core/money.ts';
-import { counted, firstWord, orderNo, STAGE_WORD, STAGES } from '../../../core/names.ts';
+import { counted, firstWord, orderNo, STAGES } from '../../../core/names.ts';
 import { clock, weekday } from '../../../core/time.ts';
 import type { BillAsk, Books, Order } from '../../../core/types.ts';
 import { Avatar, type Face } from '../../../ui/Avatar.tsx';
-import { Chevron } from '../../../ui/ActRow.tsx';
-import { Icon, STAGE_ICON } from '../../../ui/icons.tsx';
+import { Icon } from '../../../ui/icons.tsx';
 import { ItemSquare } from '../../../ui/ItemSquare.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
@@ -52,47 +51,32 @@ async function ask(run: () => Promise<{ kept: boolean; value?: unknown }>, said:
 }
 const takeBack = (id: string) => { act('withdrawBillAsk', id).then(() => toast.show('Ask taken back'), (e) => toast.show((e as Error).message, { kind: 'error' })); };
 
-/** OR17 · what can still change at this stage; or, for a copy entered twice, OR19 straight away. */
+/** Cancel it: the one thing left to change before the bill, so no page asks first (LINEUP Sa-30). Asked already: take it back
+ * (OR17); a copy entered twice: OR19. */
 export function openChange(id: number): void {
   const b = books.value, o = b && orderOf(b, id);
   if (!b || !o) return;
   const tw = twinOf(b.orders, o);
   if (tw && tw.copy.id === o.id) { openTwice(id); return; }
-  sheet.open(() => <ChangeSheet id={id} />, { label: 'Change this order', top: 430 });
+  if (!openAsk(b, o, 'cancel')) { openCancel(id); return; }
+  sheet.open(() => <ChangeSheet id={id} />, { label: 'Cancel asked', top: 430 });
 }
 
 function ChangeSheet(p: { id: number }): JSX.Element | null {
   const b = books.value, o = b && orderOf(b, p.id);
   if (!b || !o) return null;
-  const ruth = ruthOf(b), rn = firstWord(ruth?.name || 'Manager'), rf = ruth ? faceOfMember(ruth) : undefined, at = STAGES.indexOf(o.stage);
+  const ruth = ruthOf(b), rn = firstWord(ruth?.name || 'Manager'), rf = ruth ? faceOfMember(ruth) : undefined;
   const asked = openAsk(b, o, 'cancel');
   return (
-    <LightSheet class="or-sheet or-full" ground eyebrow={eyebrow(b, o)} title="Change this order" onClose={sheet.close} pad="12px 16px 26px">
-      <div role="img" aria-label={`${STAGE_WORD[o.stage]} now. Until it is delivered ${cancelsAlone(o, b.me.id) ? 'you' : rn} can cancel it; after that it is a return`} class="or-smap">
-        <div class="or-smap-g">
-          {STAGES.map((s, i) => (
-            <span key={s} class={i === at ? 'now' : s === 'delivered' ? 'ret' : i < at ? 'past' : ''}>
-              <span><Icon name={STAGE_ICON[s]} size={15} stroke={2.2} /></span><b>{STAGE_WORD[s]}</b>
-            </span>
-          ))}
-        </div>
-        <div class="or-smap-g"><span class="or-smap-c"><i /><b>{cancelsAlone(o, b.me.id) ? 'Cancel' : `${rn} cancels it`}</b></span><span class="or-smap-r"><i /><b>Return</b></span></div>
-      </div>
+    <LightSheet class="or-sheet or-full" ground eyebrow={eyebrow(b, o)} title="Cancel asked" onClose={sheet.close} pad="12px 16px 26px">
       <div class="or-rows">
-        {asked ? (
+        {asked && (
           <div class="or-row">
             <span aria-hidden="true" class="or-row-ic bad"><Icon name="close" size={19} stroke={2.2} /></span>
             <span class="or-row-t"><span class="bad wt">Cancel asked<span class="or-wait">Waiting</span></span><span class="nw">{rf && <Avatar {...rf} size={18} />}{`${rn} · ${clock(asked.at)}`}</span></span>
             <button type="button" class="or-undo" aria-label="Undo the cancel ask" onClick={() => takeBack(asked.id)}><span><Icon name="undo" size={14} stroke={2.4} />Undo</span></button>
           </div>
-        ) : (
-          <button type="button" class="or-row" onClick={() => openCancel(o.id)}>
-            <span aria-hidden="true" class="or-row-ic bad"><Icon name="close" size={19} stroke={2.2} /></span>
-            <span class="or-row-t"><span class="bad">Cancel order</span><span>{rf && !cancelsAlone(o, b.me.id) && <Avatar {...rf} size={18} />}{`${cancelsAlone(o, b.me.id) ? 'You can cancel it' : `${rn} decides`} · ${o.paid > 0 ? `${o.paid.toLocaleString('en-US')} paid` : 'nothing paid yet'}`}</span></span>
-            <Chevron />
-          </button>
         )}
-        {/* No "Edit items" row: it could never be tapped (LINEUP E-6-2; Kevin, 30 Dec 2026: drop what cannot be used). */}
       </div>
     </LightSheet>
   );

@@ -83,7 +83,7 @@ const q212 = (items) => O.quoteOf({ id: 212, status: 'awaiting_goods', invoiced:
   const st = R.lineState(o609, o609.lines[0], null);
   t.check(st === 'nosupplier' && R.WORD[st] === 'Needs a supplier', `X-2: a line with no stock and no supplier reads "Needs a supplier" (${st})`);
   const tl = R.tiles(b, NOW);
-  t.check(tl.toask === 0, `X-2 / BUY-2: a line with no supplier is not counted in To ask (${tl.toask})`);
+  t.check(tl.toask === 1, `X-2 (Kevin, 2 Jan 2027): a line with no supplier is counted in To ask (${tl.toask})`);
 }
 
 // The one rule.

@@ -55085,7 +55085,7 @@ function buildNavIndex(){
   [...document.querySelectorAll('#sidebar nav .nav-section-label, #sidebar nav button[data-tab]')].forEach(el=>{
     if(el.classList.contains('nav-section-label')){ group = el.textContent.trim(); return; }
     const tab = el.dataset && el.dataset.tab;
-    if(!tab) return;
+    if(!tab || (tab === 'consignment' && el.hidden)) return;
     const label = (el.querySelector('.nav-label')||{}).textContent || tab;
     out.push({
       tab, group,
@@ -102671,8 +102671,13 @@ function wireMarkAlreadyHere(el){
 
 // On the rail: the number of suppliers waiting to be settled.
 function renderConsignBadge(){
-  setNavBadge('navBadgeConsign', consignmentRows().filter(r=> r.owed > 0.5).length,
+  const rows = consignmentRows();
+  setNavBadge('navBadgeConsign', rows.filter(r=> r.owed > 0.5).length,
     'consignor(s) to settle');
+  /* Kevin, 2 Jan 2027: the shop does not take goods on consignment. The door shows
+     only where some are still held or owed for, so what is there can be settled. */
+  const door = document.querySelector('button[data-tab="consignment"]');
+  if(door) door.hidden = !rows.some(r=> r.heldQty > 0 || r.owed > 0.5 || r.settlementDue > 0.5);
 }
 
 /* CHASE DEBTS IS A LENS ON FOLLOW-UPS, and this is where its screen was.

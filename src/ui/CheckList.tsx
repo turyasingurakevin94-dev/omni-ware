@@ -4,10 +4,10 @@
  * (a green tick, and when), checking or packing (an amber ring and the
  * word), waiting (a dashed disc), short ("32/60"), dropped (crimson ×, the
  * line struck through), Ruth decides its price (her face in an amber ring),
- * coming back ("2 back"). The header counts it as a little bar, or as
+ * coming back ("2 back"). The header counts it in words (never one dash a line: Kevin, 31 Dec 2026), or as
  * counted pills (✓ 1  × 1  ↩ 1).
  *
- *   <CheckList head={{ title: 'What Kato gets', bar: ['#0F6B43', '#F5B26B'], summary: '1 of 2 packed' }} lines={[
+ *   <CheckList head={{ title: 'What Kato gets', summary: '1 of 2 packed' }} lines={[
  *     { aisle: 'Roofing', name: 'Iron sheet G28 · 3m', qty: 40, unit: 'pc', amount: 1520000, mark: { k: 'ok', at: '10:30', label: 'Packed at 10:30' } },
  *     { aisle: 'Tools', name: 'Wheelbarrow, heavy duty', qty: 2, unit: 'pc', amount: 290000, mark: { k: 'spin', word: 'packing', label: 'Packing now' } },
  *     { aisle: 'Doors & locks', name: 'Soft close hinge · flat', qty: 10, unit: 'pair', note: 'not found', gone: true, mark: { k: 'no', label: 'Not found' } }]} />
@@ -50,7 +50,7 @@ export interface CheckLine {
   under?: ComponentChildren;
 }
 
-export interface CheckHead { title: string; bar?: string[]; summary?: string; pills?: { k: 'ok' | 'no' | 'back'; n: number }[] }
+export interface CheckHead { title: string; summary?: string; pills?: { k: 'ok' | 'no' | 'back'; n: number }[] }
 
 function Mark(p: { m: CheckMark }): JSX.Element {
   const m = p.m;
@@ -95,9 +95,8 @@ export function CheckList(p: { head: CheckHead; lines: CheckLine[]; tight?: bool
     <div class={cx('ow-chk', p.tight && 'tight')}>
       <div class="ow-chk-h">
         <span class="ow-chk-title">{h.title}</span>
-        {(h.bar || h.summary) && (
+        {h.summary && (
           <span class="ow-chk-sum">
-            {h.bar && <Dashes bar={h.bar} />}
             {h.summary && <span class={cx('mono', h.summary.startsWith('0 ') && 'none')}>{h.summary}</span>}
           </span>
         )}
@@ -117,11 +116,3 @@ export function CheckList(p: { head: CheckHead; lines: CheckLine[]; tight?: bool
   );
 }
 
-/** One dash a line, as the boards draw it; past eight lines one bar of the same colours, so 25 lines never push the count out. */
-const DASHES = 8;
-function Dashes(p: { bar: string[] }): JSX.Element {
-  if (p.bar.length <= DASHES) return <span aria-hidden="true" class="ow-chk-bar">{p.bar.map((c, i) => <span key={i} style={{ background: c }} />)}</span>;
-  const runs: { c: string; n: number }[] = [];
-  p.bar.forEach((c) => { const r = runs[runs.length - 1]; if (r && r.c === c) r.n++; else runs.push({ c, n: 1 }); });
-  return <span aria-hidden="true" class="ow-chk-bar long">{runs.map((r, i) => <span key={i} style={{ background: r.c, flexGrow: r.n }} />)}</span>;
-}

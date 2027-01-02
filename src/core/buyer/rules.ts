@@ -120,9 +120,10 @@ export function tiles(b: BuyerBooks, now: Ms): Tiles {
   const inPlay = new Set<string>(refs.filter((r) => r.line.supplierId && r.state !== 'removed').map((r) => r.line.supplierId as string));
   liveOrders(b).forEach((o) => Object.entries(o.confirms).forEach(([sid, c]) => { if (c && c.askedAt && o.lines.some((l) => !l.removed)) inPlay.add(sid); }));
   return {
-    // To ask counts the suppliers one Ask goes to (Kevin, 11 Nov: suppliers), the very rows Today lists (BUY-2).
+    // To ask counts the suppliers one Ask goes to, and each item still without a supplier: the rows Today lists with work to
+    // do. "To ask 0" over an Ask button was wrong (Kevin, 2 Jan 2027; before, BUY-2, suppliers only).
     // Every tile counts suppliers (BUY-03): On the trip too, the suppliers with a line on the road.
-    toask: askGroups(b, now).length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
+    toask: askGroups(b, now).length + refs.filter((r) => r.state === 'nosupplier').length, asked: sup('asked'), found: sup('found'), ontrip: sup('ontrip'),
     suppliers: inPlay.size, foundSuppliers: sup('found', 'ontrip', 'in', 'short'), // on the road, or back, is still found
   };
 }

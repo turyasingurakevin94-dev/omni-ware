@@ -5,10 +5,6 @@
 .ow-chk-title { flex: 1; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .ow-chk-sum { display: flex; align-items: center; gap: 8px; }
 .ow-chk-sum .mono { font-size: 12px; font-weight: 600; color: var(--good); }
-.ow-chk-bar { display: flex; gap: 3px; }
-.ow-chk-bar > span { width: 18px; height: 6px; border-radius: 999px; }
-.ow-chk-bar.long { width: 84px; }
-.ow-chk-bar.long > span { width: auto; flex-basis: 0; min-width: 6px; }
 .ow-chk-row { display: flex; align-items: center; gap: 10px; min-height: 52px; }
 .ow-chk.tight .ow-chk-h { min-height: 36px; }
 .ow-chk.tight .ow-chk-row { min-height: 48px; }
