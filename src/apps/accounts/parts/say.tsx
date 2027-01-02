@@ -3,10 +3,11 @@
  * kept on this phone (amber, on the page, with Undo when it can still be taken back). And the chip on a kept row.
  *
  *   <Say bad title="Not paid. Nothing moved" sub={reason} />
- *   <Say title="Not sent yet" sub="Kept on this phone" undo={…} />        <NotSent />
+ *   <KeptSay k={kept} amount="37,500" undo={…} />        <NotSent />
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import type { Kept } from '../../../core/outbox.ts';
 import { cx } from '../../../ui/util.tsx';
 import { Mark } from './glyph.tsx';
 
@@ -20,6 +21,11 @@ export function Say(p: { bad?: boolean; title: string; sub?: string; /** When it
     </div>
   );
 }
+
+/** A write kept on this phone. Undo only while it never left: once it went and no answer came, it may be booked already. */
+export const KeptSay = (p: { k: Kept; amount?: string; undo: () => void }): JSX.Element => (p.k.out
+  ? <Say title="No answer yet" sub={`${p.amount ? `${p.amount} · ` : ''}It may be booked. Asks by itself`} />
+  : <Say title="Not sent yet" sub={`${p.amount ? `${p.amount} · ` : ''}Kept on this phone`} undo={p.undo} />);
 
 export const NotSent = (): JSX.Element => <span class="ax-chip warn"><Mark name="offline" size={13} />Not sent yet</span>;
 

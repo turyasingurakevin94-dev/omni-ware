@@ -123,7 +123,7 @@ export function KeptRow(p: { k: Kept; b: YardBooks; onRemove: () => void }): JSX
       <span class="st-kept-t"><span>{l.title}</span>
         <span class="st-kept-s"><Icon name="clock" size={12} stroke={2.4} />{p.k.state === 'refused' ? 'Not sent' : 'Not sent yet'}<span class="mono">{`· ${clock(p.k.at)}`}</span></span></span>
       {l.who && <span aria-hidden="true" class="ow-av st-kept-who" style={avatarStyle({ ...personFace(l.who), size: 24 })}>{l.who.initials}</span>}
-      <button type="button" class="st-kept-x" aria-label="Remove it from this phone" onClick={p.onRemove}><Icon name="trash" size={18} stroke={2} /></button>
+      {!(p.k.out && p.k.state !== 'refused') && <button type="button" class="st-kept-x" aria-label="Remove it from this phone" onClick={p.onRemove}><Icon name="trash" size={18} stroke={2} /></button>}
     </div>
   );
 }

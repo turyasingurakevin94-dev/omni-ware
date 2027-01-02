@@ -69,7 +69,7 @@ function Row(p: { k: Kept; now: number }): JSX.Element {
           <span><span class="mono">{k.tries}</span>{k.tries === 1 ? ' try' : ' tries'} · since {since(k.at, p.now)}</span></span></div>
       {ask ? (
         <div class="td-ns-ask" role="alertdialog" aria-label="Remove it from this phone?">
-          <b>Remove it from this phone?</b><span>It never reached the books. Nothing else changes.</span>
+          <b>Remove it from this phone?</b><span>{k.out ? 'No answer came: it may be in the books. Look there first.' : 'It never reached the books. Nothing else changes.'}</span>
           <div class="td-ns-two"><Button kind="ghost" h={48} fs={15} onClick={() => setAsk(false)}>Keep it</Button>
             <Button kind="red" h={48} fs={15} state={busy ? 'sending' : 'idle'} onClick={() => { void remove(); }}>Remove</Button></div>
         </div>

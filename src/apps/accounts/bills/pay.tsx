@@ -16,7 +16,7 @@ import { AccountLine, AccountTiles } from '../parts/hand.tsx';
 import { BillRow } from '../parts/owe.tsx';
 import { nav } from '../shell/nav.ts';
 import { discard, kept, now, slideNow } from '../shell/store.ts';
-import { Say } from '../parts/say.tsx';
+import { KeptSay, Say } from '../parts/say.tsx';
 import { Foot } from './parts.tsx';
 import { bankFirst, onPhone } from './rules.ts';
 
@@ -60,7 +60,7 @@ export function PayRow(p: { item: PayItem; name?: string }): JSX.Element {
 export function KeptPay(p: { /** Its bills are on this page, marked: no need to say how much. */ shown?: boolean }): JSX.Element | null {
   const k = kept.value.filter((x) => x.kind === 'payBills' && x.state !== 'refused').pop();
   const total = k ? ((k.args as [PayLine[]])[0]).reduce((s, l) => s + l.amount, 0) : 0;
-  return k ? <Say title="Not sent yet" sub={p.shown ? 'Kept on this phone' : `${fig(total)} · Kept on this phone`} undo={() => { void discard(k.id); }} /> : null;
+  return k ? <KeptSay k={k} amount={p.shown ? undefined : fig(total)} undo={() => { void discard(k.id); }} /> : null;
 }
 
 export function PayDock(p: { b: AccountsBooks; items: PayItem[]; inSheet?: boolean; onPaid?: () => void }): JSX.Element {

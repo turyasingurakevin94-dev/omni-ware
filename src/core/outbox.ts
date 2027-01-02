@@ -34,6 +34,11 @@ export interface Kept {
   reason: string;
   /** What it writes to ('order:586', 'draft:d-…'); writes on one scope go in order. '*' waits for everything. */
   scope?: string;
+  /**
+   * It went out and no answer came: the shop may have it already. Its key makes sending it again safe, but it
+   * can no longer be taken back from the phone (LINEUP E1-3: Undo on a payment that was in the books).
+   */
+  out?: boolean;
 }
 
 /** The thing a write is about, for ordering (SAL-3). '*' = behind every kept write, and every later write behind it. */
@@ -145,7 +150,7 @@ export class Outbox {
       const value = (await this.sender(kind, args)) as T;
       return { kept: false, value };
     } catch (e) {
-      if (isOffline(e)) return { kept: true, id: await this.keep(kind, args, scope) };
+      if (isOffline(e)) return { kept: true, id: await this.keep(kind, args, scope, true) };
       throw e;
     }
   }
@@ -169,7 +174,7 @@ export class Outbox {
         if (k.state === 'refused') continue;
         const scope = this.scope(k);
         if (held.has('*') || held.has(scope) || (scope === '*' && held.size)) continue;
-        k.state = 'sending'; k.tries += 1;
+        k.state = 'sending'; k.tries += 1; k.out = true;
         await this.persist();
         try {
           const value = await this.sender(k.kind, k.args);
@@ -177,8 +182,8 @@ export class Outbox {
           sent += 1;
           this.sentFns.forEach((fn) => fn(k.id, value));
         } catch (e) {
-          if (!isOffline(e)) refuse(k, String((e as Error)?.message || e));
-          else if (k.tries >= STUCK_TRIES && this.readsOk()) refuse(k, `Not sent · tried ${k.tries} times`);
+          if (!isOffline(e)) { k.out = false; refuse(k, String((e as Error)?.message || e)); }
+          else if (k.tries >= STUCK_TRIES && this.readsOk()) refuse(k, `No answer · tried ${k.tries} times. It may be in the books`);
           else {
             k.state = 'kept'; held.add(scope); misses += 1;
             if (misses >= 3) { await this.persist(); break; }
@@ -210,10 +215,10 @@ export class Outbox {
     await this.persist();
   }
 
-  private async keep(kind: string, args: unknown, scope: string): Promise<string> {
+  private async keep(kind: string, args: unknown, scope: string, out = false): Promise<string> {
     const at = this.clock();
     const id = `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-    this.list.push({ id, kind, args, at, tries: 0, state: 'kept', reason: '', scope });
+    this.list.push({ id, kind, args, at, tries: 0, state: 'kept', reason: '', scope, ...(out ? { out } : {}) });
     await this.persist();
     return id;
   }

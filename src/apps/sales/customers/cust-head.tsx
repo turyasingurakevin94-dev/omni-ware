@@ -38,6 +38,12 @@ export function AgeTrack(p: { owes: number; bills: OpenBill[]; limit: number | n
   // 30 days, or out to the oldest bill when it is older (Kyaligonza's 54 days sit at '54 d', CU17).
   const SPAN = Math.max(30, ...p.bills.map((b) => b.age)), dated = p.bills.filter((b) => !b.undated), at = (d: number) => Math.min(100, (d / SPAN) * 100), holdAt = at(p.hold);
   const max = Math.max(...p.bills.map((b) => b.left));
+  // Bills too close on the road for their figures to sit side by side are one mark with their sum (48k and 49k were printed on each other).
+  const marks: { id: number; at: number; left: number; max: boolean }[] = [];
+  dated.slice().sort((a, b) => a.age - b.age).forEach((b) => {
+    const x = at(b.age), m = marks[marks.length - 1];
+    if (m && x - m.at < 12) { m.left += b.left; m.max = m.max || b.left === max; } else marks.push({ id: b.id, at: x, left: b.left, max: b.left === max });
+  });
   const used = p.limit ? Math.round((p.owes / p.limit) * 100) : 0;
   const n = p.bills.length, ages = dated.slice().sort((a, b) => a.age - b.age);
   const left = dated.length ? p.hold - dated[0].age : 0;
@@ -60,11 +66,11 @@ export function AgeTrack(p: { owes: number; bills: OpenBill[]; limit: number | n
           <span class="cu-tr-in" style={{ width: `${holdAt.toFixed(1)}%` }} />
           <span class="cu-tr-hold" style={{ left: `${holdAt.toFixed(1)}%` }} />
           <span class="cu-tr-past" style={{ left: `${holdAt.toFixed(1)}%` }} />
-          {ages.map((b) => {
-            const s = b.left === max ? 22 : 16, x = at(b.age).toFixed(1);
+          {marks.map((m) => {
+            const d = m.max ? 22 : 16, x = m.at.toFixed(1);
             return [
-              <span key={'d' + b.id} class="cu-tr-dot" style={{ left: `calc(${x}% - ${(s / 2).toFixed(1)}px)`, top: `${(30 - s / 2).toFixed(1)}px`, width: `${s}px`, height: `${s}px` }} />,
-              <span key={'l' + b.id} class="cu-tr-fig mono" style={{ left: `${x}%` }}>{shortMoney(b.left)}</span>,
+              <span key={'d' + m.id} class="cu-tr-dot" style={{ left: `calc(${x}% - ${(d / 2).toFixed(1)}px)`, top: `${(30 - d / 2).toFixed(1)}px`, width: `${d}px`, height: `${d}px` }} />,
+              <span key={'l' + m.id} class="cu-tr-fig mono" style={{ left: `${x}%` }}>{shortMoney(m.left)}</span>,
             ];
           })}
         </div>
