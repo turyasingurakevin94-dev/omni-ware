@@ -39,6 +39,8 @@ export function ShelfCard(p: { card: Card; line: Line | null; usual?: { qty: num
   // One item that sells by its pack too: Pcs | Bundle, the bundle first (agent.html findTileHTML).
   const packs = units.length === 1 && sellsByPack(it), [by, setBy] = useState<'unit' | 'pack'>(p.usual ? 'unit' : 'pack');
   const inPacks = packs && by === 'pack', word = inPacks ? it.packUnit : it.unit, n = p.usual && !inPacks ? p.usual.qty : 1;
+  // The shelf in the unit chosen: "2 ctn", not "46 left" beside a carton's price (LINEUP Sa-25). Less than one pack is said in its own unit.
+  const whole = packs && (p.line ? perShown(p.line) > 1 : inPacks) && shelf >= it.packQty, has = whole ? Math.floor(shelf / it.packQty) : shelf;
   const ln = p.line, per = ln ? perShown(ln) : 1, sh = ln ? shown(ln) : null;
   const one = units.length === 1 && !packs, price = it.price == null ? null : inPacks ? it.price * it.packQty : it.price;
   // What the + adds: a customer's usual count says itself ("+24"), one is a plain +.
@@ -48,7 +50,7 @@ export function ShelfCard(p: { card: Card; line: Line | null; usual?: { qty: num
       <div class="sl-card2-pic" style={{ background: `linear-gradient(150deg, ${a.soft} 0%, #FFFFFF 170%)` }}>
         {it.image ? <img src={it.image} alt="" loading="lazy" /> : nail ? <><Nail inches={Number(inches)} ink={a.ink} /><span class="mono" style={{ color: a.ink }}>{`${inches} in`}</span></> : <Duo i={a.i} size={40} color={a.ink} />}
         {ln && <span class="sl-card2-in"><Icon name="check" size={12} stroke={2.4} />In order</span>}
-        {shelf > 0 ? <span class="sl-card2-s"><b class="mono">{fig(shelf)}</b> left</span>
+        {shelf > 0 ? <span class="sl-card2-s"><b class="mono">{fig(has)}</b> {packs ? unitsOf(has, whole ? it.packUnit : it.unit).toLowerCase() : 'left'}</span>
           : it.orderIn ? <span class="sl-card2-s order">Order in</span> : <span class="sl-card2-s bad">Out</span>}
       </div>
       <div class="sl-card2-b">

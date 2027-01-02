@@ -17,13 +17,10 @@ button.sl-step2.pay { width: 100%; min-height: 44px; padding: 0; border: 0; back
 .sl-step2-go { margin-left: auto; flex: none; color: var(--on-navy); opacity: .7; display: flex; }
 .sl-step2-sq { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(255,255,255,.1); color: var(--on-navy); display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .sl-step2.now .sl-step2-sq { background: var(--mint); color: var(--navy); animation: owGlow 2s infinite; }
-.sl-step2.skip .sl-step2-sq { background: transparent; border: 1.5px dashed rgba(255,255,255,.22); color: var(--on-navy-2); }
 .sl-step2-t { display: flex; flex-direction: column; gap: 2px; }
 .sl-step2-t > span:first-child { font-size: 15px; font-weight: 600; color: #FFFFFF; }
 .sl-step2-t > span:last-child { font-size: 12px; font-weight: 600; color: var(--on-navy); }
 .sl-step2.now .sl-step2-t > span:last-child { color: var(--mint); }
-.sl-step2.skip .sl-step2-t > span { color: var(--on-navy-2); }
-.sl-step2.skip .sl-step2-t > span:first-child { text-decoration: line-through; }
 .sl-pic-spin { width: 14px; height: 14px; }
 /* SAL-4 · a place kept on this phone (board SalesPlaceOnce, "Waiting to send"). */
 .sl-wait-tick { background: var(--warn-soft); color: var(--warn); box-shadow: 0 0 0 10px rgba(245,178,107,.12); }

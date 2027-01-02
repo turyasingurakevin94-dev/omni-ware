@@ -113,7 +113,7 @@ export function ToLoad(): JSX.Element {
   const chosen: DriverPick | null = pick || (driverId ? { kind: 'staff', id: driverId } : null);
   const driver = chosen && chosen.kind === 'staff' ? whoIs(b, chosen.id) : chosen && chosen.kind === 'me' ? b.me : null;
   const held = first ? runHeld(first) : true;
-  const sub = n ? `${n} packed · ${ds.length} ${plural(ds.length, 'direction')}` : 'nothing packed to go out';
+  const sub = n ? `${n} packed · ${ds.length} ${plural(ds.length, 'place')}` : 'nothing packed to go out';
   const foot = first && (
     <SheetDock hint={held ? { icon: 'bell', text: 'Opens when paid', iconTone: 'mint' } : null}>
       {held

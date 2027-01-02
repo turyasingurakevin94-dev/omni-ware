@@ -7,7 +7,6 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { firstWord, orderNo, phoneText } from '../../../core/names.ts';
-import { orderFace, yardFace, shortName } from '../../../core/store/faces.ts';
 import { hiredPhoneOk, pastHired, type Direction, type Hired } from '../../../core/store/load.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { dayLabel, daysApart, dayOf, weekday } from '../../../core/time.ts';
@@ -15,7 +14,7 @@ import { Icon } from '../../../ui/icons.tsx';
 import { LightSheet, sheet } from '../../../ui/sheet.tsx';
 import { toast } from '../../../ui/toast.tsx';
 import { now, side } from '../shell/store.ts';
-import { AfterSlide, seller } from './parts.tsx';
+import { AfterSlide, seller, toldOf } from './parts.tsx';
 import { openSomeoneNew } from './SomeoneNew.tsx';
 
 export interface HiredPick { name: string; phone: string; what: string }
@@ -35,7 +34,7 @@ function initialsOf(name: string): string {
 function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; onPick: (h: HiredPick) => void }): JSX.Element {
   const list = pastHired(p.b, side.value);
   const [sel, setSel] = useState<Hired | null>(list.find((h) => p.chosen && h.phone === p.chosen.phone) || list[0] || null);
-  const o = p.d.drops[0].o, from = seller(p.b, o);
+  const told = toldOf(p.b, seller(p.b, p.d.drops[0].o), p.d.drops.map((x) => x.o));
   const go = () => {
     if (!sel) return;
     if (!hiredPhoneOk(sel.phone)) { toast.show('That phone is not a mobile number', { kind: 'warn' }); return; }
@@ -64,8 +63,8 @@ function HiredSheet(p: { d: Direction; b: YardBooks; chosen: HiredPick | null; o
       </div>
       <button type="button" class="hd-new" onClick={() => openSomeoneNew(p.d, p.b, () => openHired(p.d, p.b, p.chosen, p.onPick), p.onPick)}><Icon name="plus" size={16} stroke={2.4} />Someone new · name, plate, phone</button>
       {sel && <div class="hd-wa"><Icon name="whatsapp" size={18} stroke={1.9} /><span>{firstWord(sel.name)} gets the drop on WhatsApp</span></div>}
-      <AfterSlide ground="#FFFFFF" faces={[...(from ? [yardFace(p.b, from)] : []), ...p.d.drops.map((x) => orderFace(x.o, p.b))]}
-        who={[from ? firstWord(from.name) : null, ...p.d.drops.map((x) => shortName(x.o))].filter(Boolean).join(' and ')} what={`On the road · ${sel ? firstWord(sel.name) : 'him'} (hired)`} />
+      <AfterSlide ground="#FFFFFF" faces={told.map((x) => x.face)}
+        who={told.map((x) => x.who).join(' and ')} what={`On the road · ${sel ? firstWord(sel.name) : 'him'} (hired)`} />
     </LightSheet>
   );
 }

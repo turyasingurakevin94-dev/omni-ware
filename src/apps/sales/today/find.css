@@ -93,10 +93,8 @@ div.td-find-row { gap: 10px; cursor: default; }
 .td-often { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 0 8px 0 10px; border-radius: 16px; background: #FFFFFF; box-shadow: var(--sh-row); }
 .td-often-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .td-often-t > span:first-child { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.td-often-t > span:last-child { display: flex; align-items: center; gap: 6px; }
-.td-often-t > span:last-child > span { flex: 1; height: 4px; border-radius: 999px; background: var(--tile); overflow: hidden; }
-.td-often-t > span:last-child > span > span { display: block; height: 100%; border-radius: 999px; background: #0E6A6A; }
-.td-often-t b { font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+.td-often-t > span:last-child { font-size: 12px; color: var(--ink-soft); }
+.td-often-t b { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 .td-often-add { width: 44px; height: 44px; flex: none; border: none; padding: 0; border-radius: 999px; background: var(--navy); color: #FFFFFF; display: flex; align-items: center; justify-content: center; }
 .td-askme { display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 14px; border-radius: 18px; background: #FFF6E9; box-shadow: inset 0 0 0 1px #F5D9B0; }
 .td-askme-av { width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none; }

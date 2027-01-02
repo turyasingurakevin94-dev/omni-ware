@@ -17,7 +17,7 @@ import type { CarrierPick } from '../../../core/store/source.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { destinationOf, moneyHeld, goWord } from '../../../core/store/yard.ts';
 import { clock } from '../../../core/time.ts';
-import { orderFace, whoIs, yardFace, shortName } from '../../../core/store/faces.ts';
+import { orderFace, whoIs, yardFace } from '../../../core/store/faces.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { FullSheet, SheetHead } from '../../../ui/FullSheet.tsx';
 import { Icon } from '../../../ui/icons.tsx';
@@ -30,7 +30,7 @@ import { books, me, now, side } from '../shell/store.ts';
 import { useCommit } from './commit.ts';
 import { Done } from './Done.tsx';
 import { openHired, type HiredPick } from './Hired.tsx';
-import { AfterSlide, DriverChips, DropPlace, FlowBar, SheetDock, seller, type DriverPick } from './parts.tsx';
+import { AfterSlide, DriverChips, DropPlace, FlowBar, SheetDock, seller, toldOf, type DriverPick } from './parts.tsx';
 import './run.css';
 
 const hint = (t: string) => toast.show(t, { kind: 'warn' });
@@ -98,7 +98,7 @@ export function Run(p: { params: Params }): JSX.Element {
   useEffect(() => { if (p.params.hired) openHired(d, b, hired, (h) => { setHired(h); setPick({ kind: 'hired' }); }); }, []);
 
   if (!b || !d) return <main class="st-ph" />;
-  const o = d.drops[0].o, from = seller(b, o), cust = orderFace(o, b), n = now.value;
+  const o = d.drops[0].o, from = seller(b, o), cust = orderFace(o, b), n = now.value, told = toldOf(b, from, d.drops.map((x) => x.o));
 
   if (phase === 'done') {
     const eta = etaMins(side.value, b.shopName, d.drops[0].place), leave = o.leavesAt ?? n;
@@ -106,7 +106,7 @@ export function Run(p: { params: Params }): JSX.Element {
     const bays = d.drops.map((x) => x.o.bay).filter((x) => x != null);
     return (
       <Done mark="check" title="On the road" chip={{ face: yardFace(b, carrier && carrier.staffId ? whoIs(b, carrier.staffId) : null), name: who, sub: `${ids.map(orderNo).join(' ')} · ${d.name}` }}
-        sees={[...(from ? [{ face: yardFace(b, from), who: firstWord(from.name), what: `On the road · ${who}`, at }] : []), ...d.drops.map((x) => ({ face: orderFace(x.o, b), who: shortName(x.o), what: `On the road · ${who}`, at }))]}
+        sees={told.map((x) => ({ ...x, what: `On the road · ${who}`, at }))}
         next={[
           { icon: 'truck', title: 'On the road', sub: `${firstWord(who)}${eta != null ? ` · arrives ~${clock(Math.max(leave, n) + eta * 60000)}` : ''}` },
           { icon: 'camera', title: 'At the door', sub: 'a photo = Delivered' },
@@ -132,7 +132,7 @@ export function Run(p: { params: Params }): JSX.Element {
       {phase === 'failed' && <FlowBar kind="failed" code={code} onRetry={() => { void again(); }} />}
     </>
   );
-  const label = `Slide to send ${firstWord(who) || 'the truck'} · ${d.drops.length} ${plural(d.drops.length, 'drop')}`;
+  const label = `Slide to send ${firstWord(who) || 'the truck'} · ${d.drops.length} ${plural(d.drops.length, 'order')}`;
   const foot = (
     <SheetDock hint={busy ? { icon: 'lock', text: 'Held on this phone until the shop says yes' }
       : phase === 'kept' ? { icon: 'clock', text: 'Sends when the signal is back', tone: 'amber' }
@@ -159,8 +159,7 @@ export function Run(p: { params: Params }): JSX.Element {
       <DriverChips drivers={driversOf(b, d)} me={b.me} chosen={chosen} dim={dim || held} hiredName={hired && chosen && chosen.kind === 'hired' ? hired.name : null}
         onPick={setPick} onHired={() => openHired(d, b, hired, (h) => { setHired(h); setPick({ kind: 'hired' }); })} />
       <Lines b={b} d={d} off={off} dim={dim} onAll={() => setOff(new Set())} onTick={(k) => setOff((s) => { const x = new Set(s); if (x.has(k)) x.delete(k); else x.add(k); return x; })} />
-      <AfterSlide faces={[...(from ? [yardFace(b, from)] : []), ...d.drops.map((x) => orderFace(x.o, b))]}
-        who={[from ? firstWord(from.name) : null, ...d.drops.map((x) => shortName(x.o))].filter(Boolean).join(' and ')} what={`On the road · ${who}`} />
+      <AfterSlide faces={told.map((x) => x.face)} who={told.map((x) => x.who).join(' and ')} what={`On the road · ${who}`} />
     </FullSheet>
   );
 }

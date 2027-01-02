@@ -5,6 +5,7 @@
  * "not sent yet"; an order cancelled on the truck is "Bring back", with the lines to put back at the gate.
  */
 import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
 import { firstWord, orderNo, plural } from '../../../core/names.ts';
 import { aisleLetter, aisleOf, bringBack, lineQty, onTheRoad, offTheTruck, type Run } from '../../../core/store/door.ts';
 import { atTheGate, collectedToday } from '../../../core/store/gate.ts';
@@ -34,6 +35,10 @@ function placeName(b: YardBooks, o: YardOrder): string {
 }
 
 function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
+  // Said, and waiting out its Undo: the row answers at once, so nobody taps it again (LINEUP St-54).
+  const [said, setSaid] = useState<Set<number>>(new Set());
+  const unsay = (id: number) => setSaid((x) => { const y = new Set(x); y.delete(id); return y; });
+  const cameBack = (o: YardOrder) => { setSaid((x) => new Set(x).add(o.id)); hold(`${orderNo(o.id)} is back in the yard`, 'cameBack', [o.id], () => unsay(o.id), { then: (r) => { if (!r) unsay(o.id); } }); };
   const b = p.b, n = now.value, waiting = p.r.stops.filter((o) => keptFor('deliver', o.id)), back = p.r.stops.filter(bringBack);
   const done = waiting.length, left = p.r.stops.length - back.length;
   const dr = whoIs(b, p.r.staffId);
@@ -45,9 +50,7 @@ function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
         <Avatar initials={dr ? dr.initials : p.r.driver.slice(0, 2).toUpperCase()} tint="t4" size={40} font={13} style={{ letterSpacing: '-.02em' }} />
         <span class="rd-dr-t">
           <span><b>{p.r.hired ? `${p.r.driver} (hired)` : p.r.driver}</b>{p.r.left != null && <span class="mono">{`left ${clock(p.r.left)} · ${howLong(p.r.left, n)}`}</span>}</span>
-          {back.length ? <span class="mono rd-dr-l">{line}</span> : (
-            <span class="rd-dr-b"><span aria-hidden="true">{p.r.stops.map((o, i) => <span key={i} class={keptFor('deliver', o.id) ? 'wait' : ''} />)}</span><span class="mono">{line}</span></span>
-          )}
+          <span class="mono rd-dr-l">{line}</span>
         </span>
         <a href={tel(dr ? dr.phone : '')} aria-label={`Call ${p.r.driver}`} class="rd-call"><Icon name="phone" size={18} stroke={2} /></a>
       </div>
@@ -58,7 +61,8 @@ function Driver(p: { b: YardBooks; r: Run }): JSX.Element {
             <span aria-hidden="true" class="rd-no mono">{i + 1}</span>
             <Avatar {...orderFace(o, b)} size={32} font={12} style={{ letterSpacing: '-.02em' }} />
             <span class="rd-stop-t"><span>{o.client.name}</span><span class="mono">{`${orderNo(o.id)} · ${cancel ? 'skip ' : ''}${o.comingBack && !cancel ? o.comingBack.why.toLowerCase() : placeName(b, o)}`}</span></span>
-            {o.comingBack && !cancel ? <Tap on={() => hold(`${orderNo(o.id)} is back in the yard`, 'cameBack', [o.id])} class="rd-go" label={`${orderNo(o.id)} is back in the yard`}><span><Icon name="return" size={15} stroke={2} />It’s back</span></Tap>
+            {o.comingBack && !cancel && said.has(o.id) ? <span class="rd-home" role="status"><Icon name="check" size={14} stroke={2.6} />Back</span>
+              : o.comingBack && !cancel ? <Tap on={() => cameBack(o)} class="rd-go" label={`${orderNo(o.id)} is back in the yard`}><span><Icon name="return" size={15} stroke={2} />It’s back</span></Tap>
               : cancel ? <span class="rd-back"><Icon name="return" size={13} stroke={2.2} />Bring back</span>
               : kept ? <span class="rd-wait" role="img" aria-label="Delivered, not sent yet"><Icon name="clock" size={16} stroke={2.2} /></span>
                 : <Tap on={() => nav.push('out/door', { id: o.id })} class="rd-go" label={`Delivered: ${o.client.name}, ${orderNo(o.id)}`}><span><Icon name="camera" size={15} stroke={2} />Delivered</span></Tap>}

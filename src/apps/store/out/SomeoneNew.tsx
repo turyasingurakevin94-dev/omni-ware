@@ -9,14 +9,13 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { firstWord, orderNo, phoneText } from '../../../core/names.ts';
-import { orderFace, yardFace, shortName } from '../../../core/store/faces.ts';
 import { hiredPhoneOk, type Direction } from '../../../core/store/load.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { Icon, type IconName } from '../../../ui/icons.tsx';
 import { sheet } from '../../../ui/sheet.tsx';
 import { cx } from '../../../ui/util.tsx';
 import type { HiredPick } from './Hired.tsx';
-import { AfterSlide, seller } from './parts.tsx';
+import { AfterSlide, seller, toldOf } from './parts.tsx';
 import './someone.css';
 
 const digits = (s: string): string => s.replace(/[^0-9]/g, '');
@@ -42,7 +41,7 @@ function Field(p: { id: string; icon: IconName; tone: 'slate' | 'warm' | 'good' 
 
 function SomeoneNewSheet(p: { d: Direction; b: YardBooks; onBack: () => void; onPick: (h: HiredPick) => void }): JSX.Element {
   const [name, setName] = useState(''), [plate, setPlate] = useState(''), [phone, setPhone] = useState('');
-  const o = p.d.drops[0].o, from = seller(p.b, o), first = firstWord(name.trim());
+  const told = toldOf(p.b, seller(p.b, p.d.drops[0].o), p.d.drops.map((x) => x.o)), first = firstWord(name.trim());
   const n = digits(phone), ok = hiredPhoneOk(phone), landline = !ok && n.length >= 10;
   const missing = !first ? 'name' : !ok ? 'phone' : null;
   const go = () => {
@@ -70,8 +69,8 @@ function SomeoneNewSheet(p: { d: Direction; b: YardBooks; onBack: () => void; on
           <Icon name="whatsapp" size={18} stroke={1.9} />
           <span>{landline ? 'No drop on WhatsApp to a landline' : ok && first ? `${first} gets the drop on WhatsApp` : 'The driver gets the drop on WhatsApp'}</span>
         </div>
-        <AfterSlide ground="#FFFFFF" faces={[...(from ? [yardFace(p.b, from)] : []), ...p.d.drops.map((x) => orderFace(x.o, p.b))]}
-          who={[from ? firstWord(from.name) : null, ...p.d.drops.map((x) => shortName(x.o))].filter(Boolean).join(' and ')} what={`On the road · ${first || 'name'} (hired)`} />
+        <AfterSlide ground="#FFFFFF" faces={told.map((x) => x.face)}
+          who={told.map((x) => x.who).join(' and ')} what={`On the road · ${first || 'name'} (hired)`} />
         <button type="button" class={cx('sn-go', missing && 'off')} aria-disabled={missing ? 'true' : undefined} onClick={go}>
           <Icon name="truck" size={18} stroke={2} />{missing === 'name' ? 'Add a name first' : missing === 'phone' ? 'Fix the phone first' : `${first} drives`}
         </button>
