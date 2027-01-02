@@ -862,7 +862,8 @@ with m(no, migration, kind, name, col) as (values
   ('0236', '0236_an_agents_cancel_closes_the_order', 'function', 'ow_agent_cancel_done', ''),
   ('0237', '0237_the_gate_has_no_code', 'none', '', ''),
   ('0238', '0238_a_loss_reads_plainly', 'none', '', ''),
-  ('0239', '0239_a_priced_item_asks_nobody', 'none', '', '')
+  ('0239', '0239_a_priced_item_asks_nobody', 'none', '', ''),
+  ('0240', '0240_the_yard_is_theirs_from_the_slide', 'none', '', '')
 ), found as (
   select no, migration, kind, name, col,
          case kind

@@ -116,8 +116,8 @@ One map (`shell/pushes.ts` in the new app, as Sales'), from the push's kind and 
 | `trip.sent` | `in/ride { trip }` | IN30 |
 | `trip.taken`, `trip.cancelled` | `today` | TD01 |
 | `trip.difference.decided` | `today/with-ruth` | TD11 |
-| `store.ask.decided` | an extra: `in/checkin { trip }` (IN13); a restock: `shelf/item { key }` (SH32); a handover: `today/pass-yard` (TD14 "Okello has it") | |
-| `store.handover` | `today` (the "I've got it" card) | TD15 |
+| `store.ask.decided` | an extra: `in/checkin { trip }` (IN13); a restock: `shelf/item { key }` (SH32) | |
+| `store.handover` | `today` (who has the yard) | TD15 |
 | `pick.settled` | `today/with-ruth` (answered) — no board draws its own screen | TD11 |
 | `credit.ask.decided` | a pickup: `out/gate { id }`; else `out/load` | OU13, OU01 |
 | `job.given` | on the road with this person: `out/door { id }`; else `out/load` | OU21 |

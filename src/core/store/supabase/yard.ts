@@ -129,8 +129,6 @@ export function yardWrites(sb: Sb, s: StoreSession, snap: () => Snap | null) {
       await ask('handover', p.toUserId || p.toStaffId, { toStaffId: p.toStaffId, toUserId: p.toUserId, toName: p.toName, orders: p.orders, waiting: p.waiting, bays: p.bays }, p.id);
       for (const id of p.orders) await changeOrder(sb, s, id, null, (q) => { if (q.status !== 'preparing' || q.pickingStatus === 'done') return false; q.assignedWorkerId = p.toStaffId; return true; });
     },
-    /** W22a store.html:6245. */
-    gotYard: (id: string) => ok(sb.rpc('answer_store_ask', { p_id: id, p_status: 'accepted', p_note: null })).then(() => undefined),
     /** W23 store.html:6282: a line in Ruth's log. */
     closeYard: (c: CloseYard) => ask('close', new Date().toISOString().slice(0, 10), { out: c.out, trips: c.trips, carries: c.carries }).then(() => undefined),
     /** W24 store.html:3184. */

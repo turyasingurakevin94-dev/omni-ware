@@ -8,7 +8,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { counted, firstWord, orderNo } from '../../../core/names.ts';
-import { personFace, yardFace } from '../../../core/store/faces.ts';
+import { personFace } from '../../../core/store/faces.ts';
 import { doneToday } from '../../../core/store/jobs.ts';
 import { mates, passPayload, passPlan } from '../../../core/store/shift.ts';
 import type { YardPerson } from '../../../core/store/types.ts';
@@ -45,6 +45,8 @@ export function PassYard(p: { to: string | null }): JSX.Element {
   const [sentAt, setSentAt] = useState(n);
   // Only the seconds shown: the write waits in the shell (store.ts hold), which sends it when the screen is left or the app is put away.
   const timer = useRef<number | null>(null);
+  /** What moves, as it stood at the slide: after it, those jobs are not this person's to count. */
+  const went = useRef('');
   const stop = () => { if (timer.current != null) clearInterval(timer.current); timer.current = null; };
   useEffect(() => stop, []);
   if (!b) return <main class="st-ph" />;
@@ -60,6 +62,7 @@ export function PassYard(p: { to: string | null }): JSX.Element {
   const hold = () => {
     if (!to) return;
     notDone.value = null;
+    went.current = `${counted(plan.jobs, 'job')}${plan.asks ? ` and ${counted(plan.asks, 'ask')}` : ''} ${plan.jobs === 1 && !plan.asks ? 'moves' : 'move'}`;
     setSentAt(n); setLeft(HOLD_S); setPhase('held');
     holdWrite(`The yard to ${tn}`, 'passYard', [passPayload(plan, to)], () => { stop(); setPhase('pick'); toast.show('Kept · the yard is still yours', { kind: 'ok' }); }, {
       quiet: true,
@@ -76,21 +79,16 @@ export function PassYard(p: { to: string | null }): JSX.Element {
     const isHeld = phase === 'held', sent = phase === 'sent';
     return (
       <div class="st-moment-wrap">
-        <Moment title={isHeld ? `Passing to ${tn}…` : sent ? `Sent to ${tn}` : 'Not sent yet'} mark={sent ? undefined : 'clock'} onClose={() => nav.home()}
+        <Moment title={isHeld ? `Passing to ${tn}…` : sent ? `${tn} has the yard` : 'Not sent yet'} mark={sent ? undefined : 'clock'} onClose={() => nav.home()}
           who={{ face: personFace(to), name: to.name, ref: clock(sentAt) }}
           next={[
             isHeld ? { icon: 'clock', title: `Sends in ${left} s`, sub: 'take it back until then' }
-              : sent ? { icon: 'check', title: 'Sent', sub: `${clock(sentAt)} · their phone buzzed` } : { icon: 'clock', title: 'Kept on this phone', sub: 'it goes when there is signal' },
-            { icon: 'hand-over', title: `${tn} taps “I’ve got it”`, sub: 'on their Today now' },
-            { icon: 'shelf', title: `${tn} has the yard`, sub: `${counted(plan.jobs, 'job')} and ${counted(plan.asks, 'ask')} move` },
+              : sent ? { icon: 'check', title: 'Passed', sub: clock(sentAt) } : { icon: 'clock', title: 'Kept on this phone', sub: 'it goes when there is signal' },
+            { icon: 'shelf', title: `${tn} has the yard`, sub: went.current },
           ]}
           nowAt={sent ? 1 : 0}
           after={isHeld ? <button type="button" class="ow-end-quiet st-takeback" onClick={undoHeld}><Icon name="undo" size={16} stroke={2.2} />Take it back <span class="mono">{`${left} s`}</span></button> : null}
-          end={<>
-            <div class="st-after dark"><span aria-hidden="true" class="ow-av" style={avatarStyle({ ...yardFace(b, b.me), size: 24 })}>{b.me.initials}</span>
-              <span>After the tap · <b>you see</b>{` “${tn} has it”`}</span></div>
-            <EndOfFlow on={() => nav.home()} />
-          </>} />
+          end={<EndOfFlow on={() => nav.home()} />} />
       </div>
     );
   }

@@ -18,4 +18,9 @@ export function setBig(on: boolean): void {
   try { const p = JSON.parse(localStorage.getItem(KEY) || '{}'); p.big = on; localStorage.setItem(KEY, JSON.stringify(p)); } catch (_e) { /* private mode */ }
 }
 
+/** Alerts switched off on this phone: kept, so the next open does not switch them on again. */
+const QUIET = 'ow-store-quiet';
+export const quiet = (): boolean => { try { return localStorage.getItem(QUIET) === '1'; } catch (_e) { return false; } };
+export const setQuiet = (on: boolean): void => { try { if (on) localStorage.setItem(QUIET, '1'); else localStorage.removeItem(QUIET); } catch (_e) { /* private mode */ } };
+
 if (typeof document !== 'undefined') effect(() => { document.documentElement.classList.toggle('ow-big', bigText.value); });

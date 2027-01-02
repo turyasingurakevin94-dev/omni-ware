@@ -696,6 +696,7 @@ Several sessions build at once, so each one has its number. Use yours; never
 | 0237 | Three pushes say it plainly (`0237_the_gate_has_no_code.sql`; LINEUP St-39, St-43): no "code" for a collection, and "The yard is closed" counts what stays packed instead of printing a list. Words only. No rights moved. Live 2 Jan 2027 |
 | 0238 | A loss reads plainly (`0238_a_loss_reads_plainly.sql`; LINEUP E-7): the log says "Wrote off 1 × …", not "1.000000", and the Manager's push gives the shelf as the Store sees it (the books less what is packed, `ow_held_gone`). Words only. No rights moved. Live 2 Jan 2027 |
 | 0239 | A new item the shop's markup already prices asks nobody (`0239_a_priced_item_asks_nobody.sql`; LINEUP A3-4): the Manager is pushed "New item to price" only when no markup covers it, or Sourcing sends an idea. Less is pushed, nothing else. No rights moved. Live 2 Jan 2027 |
+| 0240 | Passing the yard has no second tap (`0240_the_yard_is_theirs_from_the_slide.sql`; LINEUP St-44): the colleague's push stops asking for "I've got it", which changed nothing. Words only; no rights moved. Written 2 Jan 2027 |
 
 A session that needs a second migration takes the next number after 0127 and
 adds it to this table in the same commit.

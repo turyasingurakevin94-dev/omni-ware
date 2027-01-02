@@ -11,7 +11,7 @@
 import { STAYED } from '../door.ts';
 import { dataError, isDataError } from '../../datasource.ts';
 import { client, signOutHere, isNetwork, type Row, type Sb } from '../../supabase/client.ts';
-import { pushOn as pushOnShared } from '../../supabase/push.ts';
+import { pushOff, pushOn as pushOnShared } from '../../supabase/push.ts';
 import type { StoreSource } from '../source.ts';
 import type { StoreSession, YardBooks } from '../types.ts';
 import { orderWrites } from './order.ts';
@@ -129,10 +129,10 @@ export function storeSupabase(): StoreSource {
     sendCount: w((c) => Y().sendCount(c)),
     replaceCount: w((id, c) => Y().replaceCount(id, c)),
     passYard: w((p) => Y().passYard(p)),
-    gotYard: w((id: string) => Y().gotYard(id)),
     closeYard: w((c) => Y().closeYard(c)),
     setMyName: w((name: string) => Y().setMyName(name)),
-    async pushOn() { await pushOnShared(sb(), me()); },
+    pushOn: () => pushOnShared(sb(), me()),
+    pushOff: () => pushOff(sb(), me()),
   };
   return src;
 }

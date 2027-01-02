@@ -1,14 +1,11 @@
 /*
- * Today's other states: Joy's first day (TD05), the yard not loaded (TD07), the yard passed to you
- * (TD15 → I've got it, TD25 sending) and taken (TD32 "The yard is yours").
+ * Today's other states: Joy's first day (TD05), the yard not loaded (TD07), who has the yard once it is passed (TD32).
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
-import { counted, firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord } from '../../../core/names.ts';
 import { personFace, whoIs } from '../../../core/store/faces.ts';
-import { jobsLeft, readyJobs, type Job } from '../../../core/store/jobs.ts';
 import type { StoreAsk, YardBooks } from '../../../core/store/types.ts';
-import { clock, dayLabel, greeting, howLong } from '../../../core/time.ts';
+import { clock, dayLabel, greeting } from '../../../core/time.ts';
 import { avatarStyle, FaceStack, type Face } from '../../../ui/Avatar.tsx';
 import { Checklist } from '../../../ui/Empty.tsx';
 import { Hero } from '../../../ui/Hero.tsx';
@@ -16,9 +13,7 @@ import { Icon } from '../../../ui/icons.tsx';
 import { SectionHead } from '../../../ui/SectionHead.tsx';
 import { Tap } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
-import { act, notDone, refresh, registerPush, session } from '../shell/store.ts';
-import { JobCard } from './JobCard.tsx';
-import { rowOf } from './cards.tsx';
+import { notDone, refresh, registerPush, session } from '../shell/store.ts';
 
 /** TD05: Joy's first day. Get going, who shows you the yard. */
 export function FirstDay(p: { b: YardBooks }): JSX.Element {
@@ -72,47 +67,17 @@ export function NotLoaded(p: { name: string; n: number }): JSX.Element {
   );
 }
 
-/** TD15: the colleague's Today, "Musa passed you the yard": what moves, and I've got it (TD25 sending). */
-export function Passed(p: { ask: StoreAsk; b: YardBooks; n: number; jobs: Job[] }): JSX.Element {
-  const [sending, setSending] = useState(false);
-  const from = whoIs(p.b, p.ask.by), fn = from ? firstWord(from.name) : 'A colleague';
-  const moves = readyJobs(p.jobs).filter((j) => j.kind !== 'pack' && j.kind !== 'report' && j.kind !== 'close').slice(0, 3);
-  const asks = Number(p.ask.payload.waiting || 0);
-  const got = async () => {
-    if (sending) return;
-    setSending(true);
-    try { await act('gotYard', p.ask.id); } catch (_e) { /* the bar says it; the card stays */ } finally { setSending(false); }
-  };
-  return (
-    <>
-      <SectionHead title="Passed to you" meta={clock(p.ask.createdAt)} />
-      <JobCard tag={{ tone: 'mint', icon: 'hand-over', text: `Passed to you · ${howLong(p.ask.createdAt, p.n)}` }}
-        from={from ? { face: personFace(from), text: `From ${fn} · ${clock(p.ask.createdAt)}` } : undefined}
-        ring={{ pair: [from ? personFace(from) : { initials: '?', tint: 't4' }, personFace(p.b.me)] }}
-        name="The yard" big={counted(jobsLeft(p.jobs), 'job')} bigTone="mint" bigSub={counted(asks, 'ask')}
-        legend={<span>{`${fn} ends the shift`}</span>}
-        tiles={moves.map((j) => {
-          const r = rowOf(j, p.b, p.n), o = j.orderId != null ? p.b.orders.find((x) => x.id === j.orderId) : null;
-          if (j.kind === 'carry-on' && o) { const ls = o.lines.filter((l) => !l.dropped), it = ls[0] && p.b.items.find((i) => i.key === ls[0].key); return { aisle: (it && it.category) || 'other', text: orderNo(o.id), sub: `${ls.filter((l) => l.pickStatus === 'done').length} of ${ls.length}` }; }
-          if (j.kind === 'return') return { icon: 'return', text: j.at ? clock(j.at) : '', sub: 'return' };
-          if (j.kind === 'count') return { aisle: j.aisle || 'other', text: r.title.replace('Count · ', ''), sub: 'count' };
-          return { icon: r.icon, text: r.title, sub: r.act.toLowerCase() };
-        })}
-        foot={{ label: `${fn} sees`, value: 'Waiting on you' }}
-        act={{ label: 'I’ve got it', icon: 'check', aria: `I’ve got it: take the yard from ${fn}`, on: () => { void got(); }, state: sending ? 'sending' : 'idle' }} />
-    </>
-  );
-}
-
-/** TD32: "The yard is yours · 10:43 · Musa sees: Okello has it". */
-export function YardIsYours(p: { ask: StoreAsk; b: YardBooks }): JSX.Element {
-  const from = whoIs(p.b, p.ask.by);
+/** TD32: who has the yard, the same on both phones: "The yard is yours · 6:57 · Jeff passed it", "Lineup has the yard · 6:57 · you passed it". */
+export function WhoHasIt(p: { pass: { ask: StoreAsk; to: string | null }; b: YardBooks }): JSX.Element | null {
+  const { ask, to } = p.pass, mine = to === p.b.me.id, sent = ask.by === p.b.me.userId;
+  const from = whoIs(p.b, ask.by), has = p.b.people.find((x) => x.id === to), other = mine ? from : has;
+  if (!mine && !sent) return null;
   return (
     <div role="status" class="st-yours">
-      <span aria-hidden="true" class="st-yours-ic"><Icon name="check" size={16} stroke={3} /></span>
-      <span class="st-yours-t"><b>The yard is yours · <span class="mono">{clock(p.ask.decidedAt ?? p.ask.createdAt)}</span></b>
-        <span>{`${from ? firstWord(from.name) : 'They'} sees: ${firstWord(p.b.me.name)} has it`}</span></span>
-      {from && <span aria-hidden="true" class="ow-av st-yours-f" style={avatarStyle({ ...personFace(from), size: 28 })}>{from.initials}</span>}
+      <span aria-hidden="true" class="st-yours-ic"><Icon name={mine ? 'check' : 'hand-over'} size={16} stroke={mine ? 3 : 2.2} /></span>
+      <span class="st-yours-t"><b>{mine ? 'The yard is yours' : `${firstWord(has ? has.name : String(ask.payload.toName || 'Your colleague'))} has the yard`} · <span class="mono">{clock(ask.createdAt)}</span></b>
+        <span>{mine ? `${from ? firstWord(from.name) : 'A colleague'} passed it to you` : 'You passed it'}</span></span>
+      {other && <span aria-hidden="true" class="ow-av st-yours-f" style={avatarStyle({ ...personFace(other), size: 28 })}>{other.initials}</span>}
     </div>
   );
 }

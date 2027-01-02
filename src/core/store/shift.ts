@@ -7,8 +7,7 @@
  *                                  the picks kept, Q19: every order they hold in Packing), the jobs
  *                                  left, the asks with Ruth (her answers follow them), the bays
  *   passPayload(plan, to)          W22's payload (data §3)
- *   handoverFor(b, me)             the ask a colleague passed to this person, still waiting on
- *                                  "I've got it" (TD15), or taken today (TD32, "The yard is yours")
+ *   yardPass(b, now)               who has the yard today, once it is passed (TD32, "The yard is yours")
  *   closeChecks(b, me, now, set)   from 17:30: nothing half done · 
  *                                  what stays on its bay tonight · what waits on Ruth carries over.
  *                                  The slide is off until every red one is sorted (TD28)
@@ -65,9 +64,11 @@ export function passPayload(plan: PassPlan, to: YardPerson): PassYard {
   return { toStaffId: to.id, toUserId: to.userId, toName: to.name, orders: plan.orders.map((o) => o.id), waiting: plan.asks, bays: plan.bays };
 }
 
-/** The yard passed to this person today: waiting on "I've got it", or taken. */
-export function handoverFor(b: YardBooks, me: YardPerson, now: Ms): StoreAsk | null {
-  return b.asks.find((a) => a.kind === 'handover' && dayOf(a.createdAt) === dayOf(now) && (a.ref === me.userId || a.payload.toStaffId === me.id)) || null;
+/** Who has the yard today: the last pass of the day, read the same on every yard phone. It is theirs from the slide:
+ * the jobs moved then, so nobody taps to take it (LINEUP St-44). Null: not passed today. */
+export function yardPass(b: YardBooks, now: Ms): { ask: StoreAsk; to: string | null } | null {
+  const ask = b.asks.filter((a) => a.kind === 'handover' && dayOf(a.createdAt) === dayOf(now)).sort((x, y) => y.createdAt - x.createdAt)[0];
+  return ask ? { ask, to: ask.payload.toStaffId != null ? String(ask.payload.toStaffId) : null } : null;
 }
 
 export type CheckTone = 'ok' | 'todo' | 'stays' | 'carries';

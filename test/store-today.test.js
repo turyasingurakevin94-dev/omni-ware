@@ -84,11 +84,11 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
 
   /* ---- Okello's phone: TD15, TD32 ---- */
   ({ d, b, now } = await day('?demo&as=okello&at=1043'));
-  const ask = S.handoverFor(b, b.me, now);
-  t.check(ask && ask.status === 'sent' && J.badge(J.yardJobs(b, b.me.id, now)) === 5, 'Okello\'s Today: Musa passed you the yard; 5 ready');
-  await d.gotYard(ask.id);
+  const pass = S.yardPass(b, now);
+  t.check(pass && pass.to === b.me.id && pass.ask.by === 'u-mk' && J.badge(J.yardJobs(b, b.me.id, now)) === 5, 'Okello\'s Today: the yard is his from Musa\'s slide, nothing to tap; 5 ready');
+  await d.passYard({ toStaffId: 'st-mk', toUserId: 'u-mk', toName: 'Musa Kiggundu', orders: [], waiting: 0, bays: [] });
   b = await d.snapshot();
-  t.check(S.handoverFor(b, b.me, now).status === 'accepted', 'I\'ve got it: the yard is his');
+  t.check(S.yardPass(b, now + 60e3).to === 'st-mk', 'passed back: the last pass of the day says who has it');
 
   /* ---- Waiting to send, faces ---- */
   ({ d, b } = await day('?demo&offline&kept=1'));
@@ -104,9 +104,6 @@ const day = async (q) => { const d = storeDemo(q, { instant: true }); const b = 
   const bells = {};
   for (const q of ['?demo', '?demo&at=1132', '?demo&at=1510', '?demo&at=1730', '?demo&as=okello&at=1043']) bells[q] = forYouNew((await day(q)).b);
   t.check(JSON.stringify(Object.values(bells)) === '[2,1,1,0,1]', `the bell per board: 2 at 10:41, 1 at 11:32 and 15:10, 0 at 17:30, 1 on Okello's phone (got ${JSON.stringify(bells)})`);
-  ({ d, b } = await day('?demo&as=okello&at=1043'));
-  await d.gotYard(b.asks.find((a) => a.kind === 'handover').id);
-  t.check(forYouNew(await d.snapshot()) === 0, 'I\'ve got it reads the pass push (TD32: no bell)');
   ({ b, now, me } = await day('?demo&at=1730'));
   const withR = S.closeChecks(b, me, now).find((c) => c.kind === 'ruth');
   t.check(withR && withR.n === 1 && withR.what === 'Aisle C count', `17:30: one thing with Ruth, aisle C's count (got ${withR && withR.n} "${withR && withR.what}")`);

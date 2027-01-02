@@ -8,15 +8,14 @@
  *   no signal    TD06 Updating · saved 7:52, the amber bar, Waiting to send with Remove
  *   not loaded   TD07 Could not load the yard · code · Try again; the ghosts; the grey play
  *   update       TD08 Update ready · Reload
- *   passed       TD15 the colleague's phone: "Musa passed you the yard" → I've got it (TD25 sending);
- *                TD32 after it: "The yard is yours · Musa sees: Okello has it"
+ *   passed       TD32 both phones: "The yard is yours · Musa passed it to you" · "Okello has the yard · You passed it"
  * The bars are drawn here, at the top of the page, not over the tab bar (bars: false in index.tsx).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { firstWord, initials, orderNo } from '../../../core/names.ts';
 import { doneToday, laterJobs, needsYou, nextJobs, readyJobs, waitingOnOthers, type Job } from '../../../core/store/jobs.ts';
-import { handoverFor } from '../../../core/store/shift.ts';
+import { yardPass } from '../../../core/store/shift.ts';
 import type { YardBooks } from '../../../core/store/types.ts';
 import { clock, dayLabel, greeting } from '../../../core/time.ts';
 import { GroupCard } from '../../../ui/ActRow.tsx';
@@ -32,7 +31,7 @@ import { cardOf } from './cards.tsx';
 import { JobCard } from './JobCard.tsx';
 import { DoneCard } from './Done.tsx';
 import { CompactHead, KeptRow, NeedRow, OnTheMove, UnpaidRow, YardHead } from './parts.tsx';
-import { FirstDay, NotLoaded, Passed, YardIsYours } from './states.tsx';
+import { FirstDay, NotLoaded, WhoHasIt } from './states.tsx';
 import './today.css';
 
 const toNeeds = (): void => { const el = document.getElementById('st-needs'); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60 }); };
@@ -59,10 +58,9 @@ export function Today(): JSX.Element {
   const done = doneToday(b, n), first = firstDay(b, j, done.length);
   const ready = readyJobs(j).filter((x) => x.kind !== 'close'), later = laterJobs(j);
   const { next, then } = nextJobs(j), needs = needsYou(j, n), waiting = waitingOnOthers(b, me.value, n);
-  const k = kept.value, passed = handoverFor(b, b.me, n);
-  const waitingPass = passed && passed.status === 'sent' ? passed : null, gotPass = passed && passed.status === 'accepted' ? passed : null;
+  const k = kept.value, passed = yardPass(b, n);
   const nd = notDone.value, someone = nd && nd.tone === 'someone' ? nd : null;
-  const plain = !off && !k.length && !updateReady.value && !waitingPass && !gotPass && !someone;
+  const plain = !off && !k.length && !updateReady.value && !passed && !someone;
   const go = (x: Job) => () => nav.push(x.route, x.params);
 
   const hero = (
@@ -91,10 +89,9 @@ export function Today(): JSX.Element {
             <button type="button" class="st-update-b" onClick={() => location.reload()}><span><Icon name="retry" size={14} stroke={2.4} />Reload</span></button>
           </div>
         )}
-        {gotPass && <YardIsYours ask={gotPass} b={b} />}
-        {waitingPass && <Passed ask={waitingPass} b={b} n={n} jobs={j} />}
+        {passed && <WhoHasIt pass={passed} b={b} />}
 
-        <SectionHead title="On the move" meta={off ? `saved ${clock(b.at)}` : `${countDelivered(done)} delivered today`} after={!compact && (off || k.length > 0 || updateReady.value || !!gotPass || !!waitingPass || !!someone)} />
+        <SectionHead title="On the move" meta={off ? `saved ${clock(b.at)}` : `${countDelivered(done)} delivered today`} after={!compact && (off || k.length > 0 || updateReady.value || !!passed || !!someone)} />
         <OnTheMove b={b} me={me.value} now={n} jobs={j} go={(id) => nav.push(id)}>
           {compact ? <UnpaidRow o={waiting[0]} b={b} now={n} on={() => nav.push('out/load')} /> : null}
         </OnTheMove>
@@ -107,21 +104,21 @@ export function Today(): JSX.Element {
           </GroupCard>
         </>}
 
-        {!waitingPass && card && <>
+        {card && <>
           <SectionHead title="Next job" meta={off ? 'works with no signal' : next && next.kind === 'close' ? 'from 17:30' : then ? `then ${thenWord(then, b)}` : undefined} after />
           <JobCard {...card} />
         </>}
 
-        {!waitingPass && needs.length > 0 && <>
+        {needs.length > 0 && <>
           <div id="st-needs" class="st-needs-h"><SectionHead title="Needs you" dot count={needs.length} after /></div>
           <div class="st-needs">{needs.map((x) => <NeedRow key={x.key} j={x} b={b} now={n} on={go(x)} />)}</div>
         </>}
-        {!waitingPass && waiting.length > 0 && <>
+        {waiting.length > 0 && <>
           <div class="ow-subhead"><span>{next && next.kind === 'close' ? 'Carries to tomorrow' : 'Waiting on others'}</span><span class="mono">{next && next.kind === 'close' ? String(carries(b, waiting.length)) : String(waiting.length)}</span></div>
           <div class="st-group10">{waiting.map((o) => <UnpaidRow key={o.id} o={o} b={b} now={n} on={() => nav.push('out/load')} />)}</div>
         </>}
-        {!waitingPass && <RuthRow b={b} n={n} />}
-        {!waitingPass && done.length > 0 && <>
+        {<RuthRow b={b} n={n} />}
+        {done.length > 0 && <>
           <SectionHead title="Done today" meta={String(done.length)} after />
           <DoneCard done={done} b={b} />
         </>}
