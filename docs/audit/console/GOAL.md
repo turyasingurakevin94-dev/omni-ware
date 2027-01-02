@@ -169,6 +169,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Step | State |
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
-| Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
+| Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). Scored by separate judges who saw only the pictures: 4.8 to 6.6 before, 8 to 9 on nearly every line now, not yet 9 on all. The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
