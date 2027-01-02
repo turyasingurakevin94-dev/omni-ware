@@ -60,6 +60,8 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 
 - **Statements look like professional financial statements** (Kevin, 2 Jan 2027, turning down "one sum across the head": "thats not how professional statements look"). Standard names and order, a title block with the period and currency, note numbers, a comparison column, brackets for negatives, a line above a subtotal and a double line under the result. Pressing a line opens its note beside the statement.
 
+- **Full, rich, professional pages** (Kevin, 2 Jan 2027, on the canvas: "redesign all these, better", "the design is still poor", "still basic and lacking the professional touch"). A page of one plain table and empty paper is turned down. What he let stand: a wide table with tinted group bands and a navy total row, the chart that answers the page above it, and the pressed line's detail beside it, with little empty space. Waiting for his yes: small bars and charts for **money** (the goal said none); a count of goods is still never a shape.
+
 ## The design standard (Kevin, 2 Jan 2027, later the same day)
 
 *Beautiful, calm and obvious.* On any page the owner feels "this is beautifully made" and "I know exactly what is going on", within ten
@@ -175,7 +177,9 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | seventh set, to the design standard, waiting for his yes: https://claude.ai/artifact/H63Avrg7L7fnbMxpCTrYim (copy and tools in `docs/canvas/console/standard/`). Scored by separate judges who saw only the pictures: 4.8 to 6.6 before, 8 to 9 on nearly every line now, not yet 9 on all. The sixth set, all 20 pages, was scored 4.8 to 6.6 and stays only as the list of fields for the other pages: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf |
 | Statements, as professional statements | On the same canvas, top rows, waiting for Kevin: profit and loss (two periods, or 12 months), balance sheet, cash flow, ratios (the same 13 and limits as today). Left out, to name to him: "Where more would come from", the What if and break-even sliders, "Of every 100 sold", and the "can these figures be believed" check |
-| To pay, designed again | On the same canvas, top row, waiting for Kevin. In hand − to pay = short; the list stops at "Cash ends here"; beside it, who can close the gap. Replaces Creditors, Payroll & rent and the cash forecast. Left out, to name to him: cover bars, the month chart, the payout board, the 30-day line |
-| Assets and loans; Day check, designed again | On the same canvas, top row, waiting for Kevin. Worth − owed = ours; the books against the WhatsApp group, with the message itself shown. Left out, to name to him: the six-month loan bars, the pay-early field (one worked example stays) |
+| Money: Statements, To pay, Assets and loans, Day check | Redrawn on the canvas itself in answer to his comments. **The canvas holds the newest copy; this folder has none of them.** Waiting for his yes |
+| Stock: Items, Purchases, Fastener guide | Drawn, on the canvas, waiting. Left out: A-class marks, GMROI, set-up bars and ring, commission tab, the notes on what figures rest on |
+| Orders: Invoices, What sells | Drawn, on the canvas, waiting. Left out: "Bills to review" and "To act on" (Accounts pays bills), the margin dots |
+| Still to draw | Messages, Sales agents, Staff, Settings; lift Today, Order tracking and Customers to the same level |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |

@@ -11,12 +11,11 @@ def lst_(sel):
         o+=f'<button type="button" class="r{" sl" if i==sel else ""}" aria-pressed="{"true" if i==sel else "false"}" style="height: 56px"><span style="width: 76px; flex: none">{x_(d,SOFT)}</span>{a}{two(n,b)}<span style="margin-left: auto">{M(v,INK,600,14)}</span><span style="width: 104px; {R}">{M(("−" if s else "")+f(abs(left)),BAD if s else SOFT,600 if s else 500)}</span></button>'
     assert left==-2906500
     return block('To pay',H('To pay',f'<button type="button" class="f" aria-pressed="true">To pay <span class="m" style="margin-left: 4px">7</span></button><button type="button" class="f" aria-pressed="false">Paid <span class="m" style="margin-left: 4px; color: {SOFT}">31</span></button>')+f'<div class="r" style="height: 32px">{t_("Day")}<span style="margin-left: auto">{t_("Amount")}</span><span style="width: 104px; {R}">{t_("Cash left")}</span></div><div class="ln">{o}</div>')
-def head(a,short):
-    s=sumhead('',[('','In hand','12,249,000','bank, mobile, drawer',0),('−','To pay by 31 October','15,155,500','7 payments',a)],('Short','2,906,500','','lasts until Sat 31 October'),nbt('To 31 October','calendar')+nbt('Export','out'),asel=short)
-    i=s.index('<div style="margin-top: 4px">');j=s.index('</div></div>',i)+12
-    s=s[:i]+s[j:]
-    return s.replace(f'font-weight: 600; color: {MINT}">2,906,500',f'font-weight: 600; color: {ROSE}">2,906,500').replace(title(first(MT,0),nbt('To 31 October','calendar')+nbt('Export','out')),title(first(MT,1),nbt('To 31 October','calendar')+nbt('Export','out')))
-def page_(fn,name,W,a,short,sel,right): P(fn,'Money',name,W,860,CSS+head(a,short),g('minmax(0, 1.25fr) minmax(0, 1fr)',lst_(sel),right))
+def head(a,short): return hero(first(MT,1),nbt('To 31 October','calendar')+nbt('Export','out'),focal('Short by 31 October','2,906,500',o_('cash ends Sat 31 October'),ROSE),[('Cash in hand','12,249,000',dict(sub='bank, mobile, drawer')),('To pay','15,155,500',dict(sub='7 payments')),('Next 7 days','4,688,000',dict(sub='4 payments'))])
+def bridge(W):
+    import fs2
+    return fs2.box('Cash after each payment','to 31 October, then if the four customers pay',fs2.fall([('Now',12249000,'s'),('Katwe',-380000,'d'),('Rent',-1200000,'d'),('Owino',-448000,'d'),('Namanve',-2660000,'d'),('Loan',-687500,'d'),('Nakawa',-680000,'d'),('Wages',-9100000,'d'),('31 Oct',-2906500,'s'),('Customers|pay',3608750,'d'),('Left',702250,'s')],1284 if W==1440 else 1124,h=170))
+def page_(fn,name,W,a,short,sel,right): P(fn,'Money',name,W,860,CSS+head(a,short),g('minmax(0, 1.25fr) minmax(0, 1fr)',lst_(sel),right)+(bridge(W) if short else ''))
 def gap(W):
     C=[('KS','Kyaligonza &amp; Sons','Grace asked Sun 11 October',1450000,chip('17 days late','bad')),('GS','Ggaba Stores','Thu 22 October',1615000,''),('MR','Mukono Roofing','Mon 26 October',214000,''),('LB','Lubowa Builders','Tue 27 October',329750,'')]
     assert sum(c[3] for c in C)==3608750 and 3608750-2906500==702250
