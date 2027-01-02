@@ -20,6 +20,7 @@ import { Duo, Icon, phPlay, AISLE, aisleKey } from '../../../ui/icons.tsx';
 import { Tap, cx } from '../../../ui/util.tsx';
 import { backTo, nav } from '../shell/nav.ts';
 import { readyJobs, yardJobs } from '../../../core/store/jobs.ts';
+import { useWaits } from '../../../core/fresh.ts';
 import { books, held, me, now } from '../shell/store.ts';
 import { StateHead } from './head.tsx';
 import { WhereCard, toSheet } from './parts.tsx';
@@ -84,6 +85,8 @@ function GoesBack(p: { rows: Back[] }): JSX.Element {
 
 export function Packed(p: { o: YardOrder; bay: number | null; held: boolean; onUndo: () => void; onBay: (n: number) => void }): JSX.Element {
   const b = books.value, left = useLeft();
+  // It says Scovia takes the money: it looks every 10 s, as the gate does (it knew after 35 s, LINEUP St-45).
+  useWaits(moneyHeld(p.o));
   if (!b) return <></>;
   const o = p.o, c = customerFace(o, b), w = whereOf(o, b), pickup = w.pickup;
   const t = whoIs(b, o.takenBy), tn = t ? firstWord(t.name) : 'Sales', ruth = b.people.find((x) => x.role === 'manager'), rn = ruth ? firstWord(ruth.name) : 'Manager';
