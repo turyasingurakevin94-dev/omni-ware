@@ -19,8 +19,8 @@ const onDb = (args, input) => spawnSync('psql', [`${conn} dbname=${db}`, ...args
 psql(['-qAt', '-c', `drop database if exists ${db}`, '-c', `create database ${db}`]);
 onDb(['-qAt'], fs.readFileSync(path.join(__dirname, 'fixtures/supabase-shim.sql'), 'utf8'));
 const dir = path.join(__dirname, '../supabase/migrations'), failed = [];
-fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
-t.check(!failed.length, 'every migration applied, 0234 to 0238 twice ' + failed.join('; '));
+fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort().concat('0234_a_shelf_order_is_confirmed.sql', '0235_a_paid_agent_order_moves.sql', '0236_an_agents_cancel_closes_the_order.sql', '0237_the_gate_has_no_code.sql', '0238_a_loss_reads_plainly.sql', '0239_a_priced_item_asks_nobody.sql').forEach((f) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1', '-f', path.join(dir, f)]); if (r.status) failed.push(f + ' ' + r.stderr.slice(0, 200)); });
+t.check(!failed.length, 'every migration applied, 0234 to 0239 twice ' + failed.join('; '));
 const run = (sql) => { const r = onDb(['-qAt', '-v', 'ON_ERROR_STOP=1'], sql); if (r.status) throw new Error(r.stderr.slice(0, 400)); return r.stdout.trim(); };
 const as = (who, sql) => { const r = onDb(['-qAt'], `set role authenticated;\nset request.jwt.claim.sub = '${U(who)}';\n${sql};`); return r.stderr.trim() || r.stdout.trim(); };
 run(`set session_replication_role = replica;
@@ -94,4 +94,15 @@ const wroteOff = as("a", `select write_off_stock('${S}', array['${rep}']::uuid[]
 const log = run("select coalesce(string_agg(what, ' ; '), '') from decision_log where what like 'Wrote off%'");
 t.check(/^Wrote off 1 × Nuts/.test(log), `the log counts plainly (${log || wroteOff.slice(0, 240)})`);
 t.check(run("select trim_scale(qty)::text from stock where key = 'P9'") === '99', 'the books go 100 to 99: only the words changed');
+// 0239: an item Sourcing lists. The shop's markup prices it: nobody is asked. No markup, or an idea to weigh: the Manager is.
+const listed = (id, presets, candidates) => {
+  run(`set session_replication_role = replica; update app_settings set presets = '${presets}' where shop_id = '${S}';
+    insert into products(id, shop_id, name) values ('${id}', '${S}', 'Roller ${id}'); insert into sourcing_leads(id, shop_id, name, status, candidates) values ('L${id}', '${S}', 'Roller ${id}', 'priced', '${candidates}')`);
+  run(`set session_replication_role = origin; set ow.system = 'on'; set request.jwt.claims = '{"role":"service_role"}'; update sourcing_leads set status = 'listed', product_id = '${id}' where id = 'L${id}'`);
+  return run(`select count(*) from push_outbox where kind = 'markup.new' and dedupe = 'markup:${id}'`);
+};
+const shopMarkup = '{"defaultMarkup":{"wholesaleType":"percent","wholesaleValue":6,"retailType":"percent","retailValue":6}}';
+t.check(listed('R1', shopMarkup, '[]') === '0', 'a new item the shop markup prices: nobody is asked to price it');
+t.check(listed('R2', '{}', '[]') === '1', 'no markup covers it: the Manager is asked');
+t.check(listed('R3', shopMarkup, '[{"kind":"meta","markupSuggestion":{"pct":12}}]') === '1', 'Sourcing sends an idea: the Manager is asked');
 process.exit(t.done() ? 1 : 0);
