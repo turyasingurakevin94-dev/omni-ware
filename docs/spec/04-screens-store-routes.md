@@ -12,7 +12,7 @@ Status: **decided with the canvas** (the ids are new; the boards are approved). 
 |---|---|---|
 | The tab bar (P16) | **Today · the red centre button · Shelf**. The red centre is not a route: it opens the first of the day's jobs (`nextJob`, aria-label "Start the next job"), with a badge of jobs waiting | every Today and Shelf board |
 | Tabs | `today` and `shelf` | TD01, SH01 |
-| Stage sheets | The agent's "Packing 7" sheet: a rail **Coming in · To pack · To load · On the road · Delivered** over Today. They are routes, so a push or a tile can open them | PK01, IN01, OU01, OU20 |
+| Stage sheets | The agent's "Packing 7" sheet: a rail **Coming in · To pack · To load · Going out · Delivered** over Today. They are routes, so a push or a tile can open them | PK01, IN01, OU01, OU20 |
 | Pushed screens | Everything else: one job on screen, Back walks the stack | — |
 | Sheets inside a screen | Not routes (as Sales' `ROUTES.md`). They open with `sheet.open(...)` in their own area's code; another area calls them through an exported function (§4) | IN04, OU31, the "Not on the list" picker, the no-photo reasons |
 

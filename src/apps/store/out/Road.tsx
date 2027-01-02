@@ -6,7 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { firstWord, orderNo, plural } from '../../../core/names.ts';
+import { firstWord, orderNo, plural, STAGE_WORD } from '../../../core/names.ts';
 import { aisleLetter, aisleOf, bringBack, lineQty, onTheRoad, offTheTruck, type Run } from '../../../core/store/door.ts';
 import { atTheGate, collectedToday } from '../../../core/store/gate.ts';
 import { packWords, placeOf, yardPin } from '../../../core/store/load.ts';
@@ -118,7 +118,7 @@ function Empty(p: { b: YardBooks }): JSX.Element {
 
 export function Road(): JSX.Element {
   const b = books.value, n = now.value;
-  if (!b) return <StageSheet flat id="out/road" mint title="On the road" />;
+  if (!b) return <StageSheet flat id="out/road" mint title={STAGE_WORD.road} />;
   const runs = onTheRoad(b), ready = atTheGate(b, me.value, n), done = collectedToday(b, n), c = counts(b, me.value, n);
   const out = runs.reduce((s, r) => s + r.stops.length, 0), back = runs.flatMap((r) => r.stops.filter(isCancelled));
   const waiting = runs.flatMap((r) => r.stops.filter((o) => keptFor('deliver', o.id)));
@@ -134,7 +134,7 @@ export function Road(): JSX.Element {
     </>
   );
   return (
-    <StageSheet flat id="out/road" mint gap={8} title="On the road" count={total} sub={sub} chips={chips} amber={offline}
+    <StageSheet flat id="out/road" mint gap={8} title={STAGE_WORD.road} count={total} sub={sub} chips={chips} amber={offline}
       bar={offline ? <FlowBar kind="offline" onRetry={() => { void flush(); }}>{waiting.length ? `No signal · ${waiting.length} not sent yet · kept on this phone` : 'No signal · kept on this phone'}</FlowBar> : null}>
       {!total ? <Empty b={b} /> : (
         <>

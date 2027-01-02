@@ -122,12 +122,13 @@ export function phoneOk(p: string): boolean {
   return /^0\d{9}$/.test(d) || /^\+?256\d{9}$/.test(d);
 }
 
-/** The words for the five stages (GLOSSARY: Checking · Buying · Packing · On the road · Delivered). */
+/** The words for the five stages (GLOSSARY: Checking · Buying · Packing · Going out · Delivered). */
 export const STAGE_WORD: Record<Stage, string> = {
   checking: 'Checking',
   buying: 'Buying',
   packing: 'Packing',
-  road: 'On the road',
+  // Both the order on a truck and the one at the gate for its collector (2 Jan 2027: "On the road" was said of goods standing in the yard).
+  road: 'Going out',
   delivered: 'Delivered',
 };
 

@@ -4,7 +4,7 @@
  * and Waiting to send (TD06). Done today is Done.tsx.
  */
 import type { JSX } from 'preact';
-import { firstWord, orderNo } from '../../../core/names.ts';
+import { firstWord, orderNo, STAGE_WORD } from '../../../core/names.ts';
 import type { Kept } from '../../../core/outbox.ts';
 import { orderFace, personFace, shortName, whoIs } from '../../../core/store/faces.ts';
 import { readyJobs, laterJobs, type Job } from '../../../core/store/jobs.ts';
@@ -81,7 +81,7 @@ export function OnTheMove(p: { b: YardBooks; me: string | null; now: number; job
         label: `${toPack.length} to pack${toPack.length ? ', ' + toPack.map((o) => orderNo(o.id)).join(', ') : ''}${packing.length ? `; plus ${packing.length} packing now, ${packing.map((o) => orderNo(o.id)).join(', ')}` : ''}`, on: () => p.go('pack') },
       { stage: 'road', word: 'To load', icon: 'trolley', count: toLoad.length, faces: of(toLoad), mark: toLoad.some((o) => o.moneyHold) ? 'money' : undefined,
         label: `${toLoad.length} to load${toLoad.length ? ': ' + toLoad.map((o) => `${orderNo(o.id)}${o.moneyHold ? ', not paid yet' : ''}${o.bay != null ? `, on bay ${o.bay}` : ''}`).join('; ') : ''}`, on: () => p.go('out/load') },
-      { stage: 'delivered', word: 'On the road', icon: 'truck', count: c.onTheRoad, faces: of(road), mark: c.onTheRoad ? 'ready' : undefined,
+      { stage: 'delivered', word: STAGE_WORD.road, icon: 'truck', count: c.onTheRoad, faces: of(road), mark: c.onTheRoad ? 'ready' : undefined,
         label: `${c.onTheRoad} on the road${c.readyToCollect ? `: ${c.onTheRoad - c.readyToCollect} with drivers, ${c.readyToCollect} ready to collect at the gate` : ''}`, on: () => p.go('out/road') },
     ]}>{p.children}</StageTiles>
   );

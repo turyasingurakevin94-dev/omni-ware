@@ -76,7 +76,7 @@ async function moveOn(t, k) {
   let before = D.snap();
   await moveOnce(k, '#0574');
   const go = await k.p.locator('.mg-mv-go').first().innerText().catch(() => '');
-  t.check(/On the road/.test(go), '#0574: Move it on · On the road', go);
+  t.check(/Going out/.test(go), '#0574: Move it on · On the road', go);
   await tap(k, '.mg-mv-go', 500);
   await k.p.waitForTimeout(K.SENT_MS);
   let q = D.rows("select status, payload->>'deliveredAt' d from saved_quotes where id = 574")[0];

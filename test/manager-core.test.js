@@ -139,7 +139,7 @@ const demo = (q = '?demo') => managerDemo(q, { instant: true });
     t.check((await d0.snapshot()).items.find((i) => i.id === 'p-timber-2-4').markup === null, 'D-33: 0 puts an item back on the shop\'s markup (Undo)');
     // D-31 move it on
     const o549 = jb.orders.find((o) => o.id === 549), o554 = jb.orders.find((o) => o.id === 554);
-    t.check(J.nextStage(o549) === 'completed' && J.movable(jb, o549) && J.holder(jb, o549).text === 'Ssali drives it' && J.notMarked(o549, 'completed') === 'On the road · not marked delivered', 'D-31: #0549 On the road → Delivered; "Ssali drives it · On the road · not marked delivered"');
+    t.check(J.nextStage(o549) === 'completed' && J.movable(jb, o549) && J.holder(jb, o549).text === 'Ssali drives it' && J.notMarked(o549, 'completed') === 'Going out · not marked delivered', 'D-31: #0549 On the road → Delivered; "Ssali drives it · On the road · not marked delivered"');
     const g = J.gateWaits(o554);
     t.check(g && g.supplier === 'Ndeeba' && WD.JOB.waitsOnYes(g.supplier) === 'Waits on Ndeeba\'s yes', 'D-31: #0554 waits on Ndeeba\'s yes (the Checking gate, 0174 suppliers)');
     t.check(!J.movable(jb, jb.orders.find((o) => o.id === 555)), 'D-31: an order waiting on the Manager is decided, not moved on');
