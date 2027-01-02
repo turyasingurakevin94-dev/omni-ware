@@ -89,7 +89,7 @@ const { buyerDemo } = require(path.join(ROOT, 'src/core/buyer/demo/index.ts'));
     // The write: one restock_buys row, as 0151 reads it.
     const TR = require(path.join(ROOT, 'src/core/buyer/supabase/trip.ts'));
     const ins = [];
-    const sb = { from: (tbl) => ({ insert: (row) => { ins.push([tbl, row]); return Promise.resolve({ data: null, error: null }); } }) };
+    const sb = { from: (tbl) => ({ select: () => { const o = { eq: () => o, in: () => o, limit: async () => ({ data: [], error: null }) }; return o; }, insert: (row) => { ins.push([tbl, row]); return Promise.resolve({ data: null, error: null }); } }) };
     await TR.askCarton(sb, raw([]).session, raw([]), 553, 'w');
     const [tbl, row] = ins[0] || [];
     t.check(tbl === 'restock_buys' && row.status === 'held' && row.for_line === '553:w' && row.qty === 199 && row.unit === 'box' && row.supplier_id === 's-ow'
