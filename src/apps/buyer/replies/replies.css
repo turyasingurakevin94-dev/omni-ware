@@ -56,8 +56,6 @@
 .ow-b-replies-answered .t { flex: 1; font-size: 15px; font-weight: 700; }
 .ow-b-replies-answered .mono { font-size: 15px; font-weight: 600; }
 .ow-b-replies-answered svg { color: var(--ink-soft); }
-.ow-b-replies-dots { display: flex; align-items: center; gap: 5px; }
-.ow-b-replies-dots > span { width: 10px; height: 10px; border-radius: 99px; }
 
 /* what Sales sees */
 /* BUY-04: one row per order, "{Seller} sees: {word}" (orders/parts SeesCard). */

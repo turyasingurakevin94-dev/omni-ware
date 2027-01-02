@@ -6,7 +6,7 @@
  * fix sheet (suppliers/fix) to put what they said on the list.
  */
 import type { JSX } from 'preact';
-import { UNIT, WORD, record, recordWord, unitOr } from '../../../core/buyer/rules.ts';
+import { UNIT, WORD, record, unitOr } from '../../../core/buyer/rules.ts';
 import type { LineState } from '../../../core/buyer/types.ts';
 import { counted, orderNo, phoneText } from '../../../core/names.ts';
 import { GroupCard, IconTile, TILE_TONE } from '../../../ui/ActRow.tsx';
@@ -57,11 +57,6 @@ export function One(p: { params: Record<string, unknown> }): JSX.Element {
             </span>
           </div>}
         </div>}
-        {rec && (
-          <div class="ow-b-suppliers-segs" role="img" aria-label={`${recordWord(rec)} in 30 days`}>
-            {Array.from({ length: rec.asks }, (_, i) => <i key={i} class={i < rec.yes ? 'on' : undefined} />)}
-          </div>
-        )}
         <div class="ow-b-suppliers-calls">
           <a class="ow-b-suppliers-call" href={`tel:+${intlPhone(s.phone)}`} aria-label={`Call ${s.name}`}><Icon name="phone" size={22} stroke={2} /></a>
           <a class="ow-b-suppliers-wa" href={wa} target="_blank" rel="noopener">

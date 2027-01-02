@@ -2,8 +2,8 @@
  * 'orders' · Checking: every order still being checked, one row each
  * (docs/canvas/buyer/Orders.dc.html phone 1). The navy head holds the count,
  * what is still checking in money, and the order that just went to Buying;
- * a strip of every line under it; filter chips in one scrolling row; then a
- * row per order with its own line strip, the word that matters most, and
+ * how every line stands, in words; filter chips in one scrolling row; then a
+ * row per order with its own count, the word that matters most, and
  * the one act in place: Ask again (late), Not found (opens the sheet), or
  * Ruth decides (nothing for the Buyer to do).
  */
@@ -20,8 +20,8 @@ import type { Params } from '../shell/nav.ts';
 import { nav } from '../shell/nav.ts';
 import { books, flush, kept, now, online } from '../shell/store.ts';
 import { openNotFound } from './NotFound.tsx';
-import { FromChip, Initials, KEPT, KEPT_TOAST, Pause, RowAct, Strip, Waiting } from './parts.tsx';
-import { buying, byNeed, byRole, byState, checking, FILTERS, holdOf, INK, matches, orderView, type Filter, type OrderView } from './rules.ts';
+import { FromChip, Initials, KEPT, KEPT_TOAST, Pause, RowAct, Tally, Waiting } from './parts.tsx';
+import { buying, byNeed, byRole, checking, FILTERS, holdOf, INK, matches, orderView, type Filter, type OrderView } from './rules.ts';
 import { WORD } from '../../../core/buyer/rules.ts';
 
 const isFilter = (x: unknown): x is Filter => FILTERS.some((f) => f.id === x);
@@ -31,6 +31,8 @@ function Row(p: { v: OrderView; decider: { name: string; initials: string } | nu
   const toAsk = !!top && top.state === 'toask' && !!top.supplier;
   const word = !top ? '' : top.state === 'priceup' ? `${WORD.priceup} · ` : toAsk ? `${WORD.toask} · ${firstWord(top.supplier ? top.supplier.name : '')}` : `${WORD[top.state]}${top.at ? ' · ' : ''}`;
   const tail = !top || toAsk ? '' : top.state === 'priceup' ? fig(top.line.cost) : top.at || '';
+  // Under the count, only what it does not say: who to ask, the price now, or since when.
+  const many = v.live.length > 1, more = !top || top.state === 'notfound' ? '' : toAsk ? firstWord(top.supplier ? top.supplier.name : '') : top.state === 'priceup' ? `now ${tail}` : tail && `since ${tail}`;
   const open = () => nav.push('orders/order', { id: o.id });
   return (
     // The whole card opens the order for a finger; for a screen reader the name is the one button (no button inside a button).
@@ -46,8 +48,8 @@ function Row(p: { v: OrderView; decider: { name: string; initials: string } | nu
       </button>
       <div class="foot">
         <div class="state">
-          <Strip states={v.live.map((x) => x.state)} />
-          {top && <span class="w" style={{ color: INK[top.state] }}>{word}<span class="mono">{tail}</span></span>}
+          {many && <Tally states={v.live.map((x) => x.state)} />}
+          {many ? more && <span class="w more">{more}</span> : top && <span class="w" style={{ color: INK[top.state] }}>{word}<span class="mono">{tail}</span></span>}
         </div>
         {top && top.state === 'priceup' && p.decider && (
           <span class="ow-b-orders-ruth"><span aria-hidden="true">{p.decider.initials}</span>{`${firstWord(p.decider.name)} decides`}</span>
@@ -122,12 +124,11 @@ export function OrdersList({ params }: { params: Params }): JSX.Element {
           )}
         </div>
         <div class="r2">
-          <span class="over">{`${lines.length} ${lines.length === 1 ? 'line' : 'lines'} · still checking`}</span>
+          {lines.length > 0 && <Tally navy states={lines.map((x) => x.state)} />}
           <span class="fig"><span class="mono">{fig(total)}</span><span class="mono ugx">UGX</span></span>
         </div>
       </header>
       {off && <Notice kind="offline" action={kept.value.length ? { label: 'Try again', on: () => { void flush(); } } : undefined}>Offline · it sends when back</Notice>}
-      {lines.length > 0 && <div class="ow-b-orders-all"><Strip states={byState(lines.map((x) => x.state))} /></div>}
       <div class="ow-b-orders-chips">
         <ChipRow label="Show">
           {FILTERS.map((f) => {

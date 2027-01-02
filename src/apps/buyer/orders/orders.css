@@ -8,10 +8,6 @@
 .ow-b-orders-from.navy { background: rgba(255,255,255,.10); }
 .ow-b-orders-from.navy .w { color: var(--on-navy); }
 .ow-b-orders-from.navy .mono { color: #FFFFFF; }
-.ow-b-orders-strip { display: flex; }
-.ow-b-orders-strip > span { flex: 1; height: 8px; border-radius: 999px; box-sizing: border-box; }
-.ow-b-orders-strip > span.dash { border: 1.5px dashed #95530C; }
-.ow-b-orders-ohead .ow-b-orders-strip > span.dash { border-color: rgba(255,255,255,.4); }
 .ow-b-orders-dashdot { width: 10px; height: 10px; border-radius: 999px; border: 1.5px dashed currentColor; box-sizing: border-box; flex: none; }
 .ow-b-orders-rest { border: none; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink-soft); min-height: 44px; align-self: center; cursor: pointer; }
 .ow-b-orders-rest b { color: var(--navy); }
@@ -54,7 +50,6 @@
 .ow-b-orders-hero .fig .mono:first-child { font-size: 32px; font-weight: 600; letter-spacing: -.02em; }
 .ow-b-orders-hero .ugx { font-size: 15px; font-weight: 600; color: var(--on-navy); }
 .ow-b-orders > .ow-notice { margin: 12px 16px 0; border-radius: 14px; }
-.ow-b-orders-all { margin: 12px 16px 0; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
 .ow-b-orders-chips { padding: 12px 0 2px; }
 .ow-b-orders-chips .ow-chiprow { margin: 0; padding: 0 16px; }
 .ow-b-orders-chips .ow-fchip { gap: 6px; }
@@ -153,3 +148,9 @@
 .ow-b-orders-off { display: flex; gap: 8px; }
 .ow-b-orders-off > span { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; box-sizing: border-box; border: 1.5px dashed var(--dash); border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .ow-b-orders-ohead .fig.stopped .big, .ow-b-orders-ohead .fig.stopped .ugx { color: var(--on-navy-2); }
+
+/* How the lines stand, in words (parts.tsx, Tally). */
+.ow-b-orders-tally { display: flex; flex-wrap: wrap; font-size: 13px; font-weight: 700; line-height: 18px; }
+.ow-b-orders-tally > span { white-space: nowrap; }
+.ow-b-orders-tally i { font-style: normal; margin: 0 5px; opacity: .6; }
+.ow-b-orders-row .state .w.more { color: var(--ink-soft); }

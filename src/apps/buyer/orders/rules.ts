@@ -22,14 +22,10 @@ import type { Member, Ms, UGX } from '../../../core/types.ts';
 /** "09:31": the shared words write times with two hour digits (BRIEF "Asked · 09:05"). */
 export const hm = (ms: Ms): string => clock(ms).padStart(5, '0');
 
-/** A line's colour in a strip, on light and on navy. */
-export const STRIP: Record<LineState, string> = {
-  toask: '#C9C4BA', asked: '#95530C', newprice: '#95530C', found: '#0F6B43', notfound: '#8E2A22', priceup: '#3A3F9B', nosupplier: '#F5B26B',
-  clientwaits: '#7A4A02', removed: '#E6E3DD', ontrip: '#16203C', short: '#95530C', in: '#0F6B43',
-};
-export const STRIP_NAVY: Record<LineState, string> = {
-  toask: 'rgba(255,255,255,.22)', asked: '#F5B26B', newprice: '#F5B26B', found: '#6FDCB0', notfound: '#F7A196', priceup: '#E4E6FA', nosupplier: '#F5B26B',
-  clientwaits: '#F5B26B', removed: 'rgba(255,255,255,.12)', ontrip: '#B3BCD2', short: '#F5B26B', in: '#6FDCB0',
+/** A state word's ink on navy (on white: INK). */
+export const INK_NAVY: Record<LineState, string> = {
+  toask: '#E4E6FA', asked: '#F5B26B', newprice: '#F5B26B', found: '#6FDCB0', notfound: '#F7A196', priceup: '#E4E6FA', nosupplier: '#F5B26B',
+  clientwaits: '#F5B26B', removed: '#B3BCD2', ontrip: '#B3BCD2', short: '#F5B26B', in: '#6FDCB0',
 };
 /** A state word's soft pill: background, ink. */
 export const PILL: Record<LineState, [string, string]> = {
@@ -155,10 +151,9 @@ export function byNeed(vs: OrderView[]): OrderView[] {
   return [...vs].sort((x, y) => r(x) - r(y) || x.order.placedAt - y.order.placedAt);
 }
 
-/** Every line, grouped by state so the strip reads as a count: Asked, Found, Not found, Ruth decides, the rest. */
-const STRIP_ORDER: LineState[] = ['toask', 'nosupplier', 'asked', 'newprice', 'found', 'notfound', 'priceup', 'clientwaits', 'ontrip', 'short', 'in', 'removed'];
-export function byState(states: LineState[]): LineState[] {
-  return [...states].sort((x, y) => STRIP_ORDER.indexOf(x) - STRIP_ORDER.indexOf(y));
+/** The lines counted by state, what needs someone most first (RANK): [['notfound', 2], ['found', 4]]. */
+export function tally(states: LineState[]): [LineState, number][] {
+  return RANK.map((r): [LineState, number] => [r, states.filter((s) => s === r).length]).filter(([, n]) => n > 0);
 }
 
 export function matches(v: OrderView, f: Filter): boolean {
