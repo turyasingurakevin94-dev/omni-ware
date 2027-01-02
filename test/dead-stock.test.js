@@ -369,13 +369,6 @@ if (scope) {
 
   const at = src.indexOf('dead_stock: (()=>{');
   const pulse = src.slice(at, at + 1400);
-  t.check(at > 0, 'the pulse block is found');
-  t.check(/worst_lines/.test(pulse) && /deadStockRows\(today\)/.test(pulse),
-    'the Manager is given the LINES, not just the total it has been repeating at this shop for weeks');
-  t.check(/lines_marked_to_clear/.test(pulse),
-    'and what the owner has already dealt with, so the advice can move on to the rest');
-  t.check(/buyers_who_took_it_before/.test(pulse),
-    'with whether there is anybody to sell each one to — a line with no buyer needs different advice');
 }
 
 })().then(() => {

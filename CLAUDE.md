@@ -5,7 +5,7 @@ Before changing any role app (sales, buyer, store, manager, accounts, the consol
 - **Accounts** is the treasurer and runs everything finance (expenses, income, transfers, payroll, loans, assets, supplier and agent payments, the daily close);
 - **Sourcing** finds items and suppliers and keeps the price list right.
 
-Actions live in the phone apps. The Owner app holds only the owner's governance and the decision log. The desktop console is the intelligence centre (analytics, the AI manager, reports). Every handoff that waits on someone sends that person a push. Each build has a reserved migration number in that file; use yours. Role canvases draw the sample shop in `docs/canvas-cast.md`.
+Actions live in the phone apps. The Owner app holds only the owner's governance and the decision log. The desktop console is the intelligence centre (analytics, reports). Every handoff that waits on someone sends that person a push. Each build has a reserved migration number in that file; use yours. Role canvases draw the sample shop in `docs/canvas-cast.md`.
 
 If a day-to-day job has no role in that file, ask the owner which role takes it; never default it to the owner. `test/decision-rights.test.js` fails if the migrations and that file disagree.
 
@@ -31,7 +31,7 @@ Vercel stops publishing after 100 publishes in a day ("Deployment rate limited")
 4. **Sign in again**: it is another address, so no login carries over. Kevin types his own PIN or password. For a test supplier with no PIN: Sourcing > Suppliers > the supplier > New link, then open `supplier.html#<code>` on the Cloudflare address. Each link opens once. Never send it on WhatsApp.
 5. **Tell Kevin which address he is looking at.** The phone apps update from the Cloudflare address since 1 Jan 2027 (`src/native/update.ts` `LIVE`), so **never rename or delete that Cloudflare project**. A phone not opened since then still asks `omni-ware.vercel.app`, which catches up on the first publish after the limit lifts.
 
-Not on the copy: the AI assistant and WhatsApp drafts (`api/` runs only on Vercel). It is the real shop's data, so every rule about real client details holds there too. Use less of the limit: put small fixes into one merge where you can.
+Not on the copy: WhatsApp drafts (`api/` runs only on Vercel). It is the real shop's data, so every rule about real client details holds there too. Use less of the limit: put small fixes into one merge where you can.
 
 # The rebuild (standing goal) — read `docs/rebuild.md`
 

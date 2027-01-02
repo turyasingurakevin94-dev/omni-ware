@@ -251,7 +251,7 @@ const UNSET = configure(SHIPPED, { staging: '', hosts: [] });
   // No hostname to read on the server, and Vercel hands each project its
   // own environment, so these take an env var -- defaulting to production
   // so the live deployment needs no configuration to go on working.
-  ['api/assistant.js', 'api/wa-draft.js'].forEach((f) => {
+  ['api/wa-draft.js'].forEach((f) => {
     const src = read(f);
     t.check(/const SUPABASE_URL = process\.env\.SUPABASE_URL\s*\n?\s*\|\|\s*'https:\/\/hgywjaifdmgrcnwxstxg\.supabase\.co';/.test(src),
       `${f} reads SUPABASE_URL from the environment and falls back to production`);

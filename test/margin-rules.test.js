@@ -289,12 +289,6 @@ if (scope) {
 
   const at = src.indexOf('margin: (()=>{');
   const pulse = src.slice(at, at + 1400);
-  t.check(at > 0 && /worst_lines/.test(pulse) && /marginRows\(today\)/.test(pulse),
-    'the Manager is given the LINES — it has called margin the binding problem for weeks and could only ever hand back a percentage');
-  t.check(/fixed_rule_gone_stale/.test(pulse),
-    'including which of them are a stale fixed mark, because that is a different diagnosis from a line simply sold too cheap');
-  t.check(/could_not_cost/.test(pulse),
-    'and what it could not read, so the meeting never mistakes a short list for a clean one');
 }
 
 })().then(() => {

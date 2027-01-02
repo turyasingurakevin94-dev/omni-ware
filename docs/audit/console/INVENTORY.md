@@ -94,7 +94,10 @@ page. **Drop** = nobody loses a fact or an action. **Asks** = who asks the quest
 | What goes with what | What sells together? | S | Keep the rules in the item's panel. Drop the map and its counters |
 | Fastener guide with a 3D bolt | Which spanner fits? | Sales at the counter | Ask Kevin: it is a counter tool, not a console page |
 
-## Manager: from the AI manager, Forecasts, Analysis, Sales and Purchase analytics, Map
+**The AI manager is removed (Kevin, 2 Jan 2027).** The rows below on the brief, the meeting, ask the Manager, targets, playbook, record
+and the simulator are void; what is left of this place is Forecasts, Analysis, Sales, Purchase and the Map.
+
+## Insight: from Forecasts, Analysis, Sales and Purchase analytics, Map
 
 | Block | Question | Asks | Verdict |
 |---|---|---|---|

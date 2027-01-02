@@ -42,7 +42,7 @@ const starts = [...src.matchAll(/<section id="tab-([a-z0-9-]+)"/g)];
    of Forecasts, so the total went 37 -> 35 and the floor 35 -> 33.
    WhatsApp then became the Chats view of Messages, 34 -> 33, which left
    the floor at the total rather than two under it -> 31. */
-t.check(starts.length > 31, `every screen is checked (${starts.length})`);
+t.check(starts.length > 30, `every screen is checked (${starts.length})`);
 
 /* The screens live under <main>; the slice for each runs to the next
    one, which is how goToTab's own sibling assumption reads too. */

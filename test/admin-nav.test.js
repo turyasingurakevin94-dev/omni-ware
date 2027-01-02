@@ -181,7 +181,7 @@ const INDEX = railIndex();
      Purchase invoices into Invoices and What's coming, What to buy and
      The day into Forecasts -- and each of those was an argument made in
      its own commit, not a rail quietly losing rows. 25 at rest now. */
-  t.check(visible >= 23,
+  t.check(visible >= 22,
     `${visible} destinations are on screen at rest, none of them behind a menu`);
   t.check(INDEX.filter((x) => !x.hidden).length > visible,
     'and folding actually removes something, or it is a control that does nothing');

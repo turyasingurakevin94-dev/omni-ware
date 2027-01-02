@@ -87,7 +87,7 @@ const CHAIN = ['waSalesByKey', 'waDaysBetween', 'waWeekday', 'stockKey', 'stockO
   'productPriceRows', 'rankedPriceRows', 'rankedPurchaseRowsAtQty',
   'purchasePriceAtQty', 'tieredUnitPrice', 'tiersForKind',
   'quoteItemSellPrice', 'invoiceLineCost', 'buyKeptPct',
-  'buyKeyParts', 'buyKeyLabel', 'buyPriceStamp', 'buyPriceNow', 'buyHoldFor',
+  'buyKeyParts', 'buyPriceStamp', 'buyPriceNow', 'buyHoldFor',
   'restockRiskRows', 'stockingCandidates', 'buyLineFor', 'buyRanOut', 'daysSinceDate', 'buyLineMerge',
   /* The plan names the next rung down the supplier's own ladder
      beside every line it costs, so the reading that finds one
@@ -103,8 +103,7 @@ const CHAIN = ['waSalesByKey', 'waDaysBetween', 'waWeekday', 'stockKey', 'stockO
   'buyOrderFor', 'buyOrdersAll', 'buyOrdersOpenRows',
   'placeBuyOrder', 'setBuyOrderExpected', 'markBuyOrderSent', 'cancelBuyOrder',
   'buyOrderMessage', 'buyOrderWaUrl', 'waComposeUrl', 'supplierWaNumber',
-  'receiveBuyOrder', 'buyOrdersSweep',
-  'buyOrderToolLines', 'purchasePlan',
+  'receiveBuyOrder', 'buyOrdersSweep', 'purchasePlan',
   // A delivery goes on the shelf in the shelf's unit.
   'stockUnitFor', 'stockMoveOnRowUnit'];
 const CONSTS = ['BUY_TIER_MIN_PCT', 'buyTierTaken',
@@ -393,52 +392,6 @@ const build = (data, extraSrc, extraNames, extraEnv) => compileScope(
   {
     const data = makeData();
     const s = build(data);
-    const good = s.buyOrderToolLines({ supplier_id: 'S2', lines: [{ key: 'P1' }] });
-    eq(good.error, undefined, 'a line on today’s plan resolves');
-    eq(good.lines[0].unitCost, 27000,
-      'AT THE PLAN’S OWN PRICE — which came from the Price Registry, so an order can never be placed at a figure a mind made up');
-    eq(good.lines[0].qty, 30, 'and the plan’s own quantity when none is given');
-    eq(good.total, 810000, 'costed by the app, never by the caller');
-
-    const withQty = s.buyOrderToolLines({ supplier_id: 'S2', lines: [{ key: 'P1', qty: 10 }] });
-    eq(withQty.lines[0].qty, 10, 'a quantity the owner asked for is honoured');
-    eq(withQty.lines[0].unitCost, 27000, 'while the price still is not the caller’s to give');
-
-    /* THE SCHEMA IS THE REAL GUARD, and it is checked here rather than
-       trusted. A resolver that happened to ignore one field name would
-       still take a price under another; what makes it impossible is
-       that the server offers the model exactly two fields and refuses
-       anything else. This is the one law of this tool: an order placed
-       at a figure a mind worked out is an order at a price nobody
-       quoted, and the supplier finds out when the lorry is loaded. */
-    const api = read('api/assistant.js');
-    /* BOUNDED BY THE NEXT TOOL. Slicing to a literal that later moved
-       ran this read straight past the end of the declaration and
-       swallowed three other tools' fields — a check that passes on
-       whatever it happens to find is not a check. */
-    const from = api.indexOf("name: 'place_buy_order'");
-    const decl = api.slice(from, api.indexOf("    name: '", from + 40));
-    t.check(decl.length > 400 && decl.length < 4000,
-      `the declaration was found and bounded, not run past its end (${decl.length} chars)`);
-    const itemProps = decl.slice(decl.indexOf('items: {'), decl.indexOf('additionalProperties: false'));
-    const fields = [...itemProps.matchAll(/^\s{14}([a-z_]+): \{/gm)].map((m) => m[1]);
-    eq(fields.join(','), 'line_id,key,qty',
-      'the tool offers the model a row id, a shelf key and a quantity, and NOTHING that could carry a price');
-    t.check((decl.match(/additionalProperties: false/g) || []).length === 2,
-      'and refuses any other field outright, on the line AND on the call — additionalProperties:false is what makes the law hold');
-    t.check(/never supply a price/.test(decl.slice(0, decl.indexOf('input_schema'))),
-      'and the description says so, so the mind is not left to infer it');
-
-    const bogus = s.buyOrderToolLines({ supplier_id: 'S2', lines: [{ key: 'NOPE' }] });
-    t.check(/NOPE/.test(bogus.error || ''),
-      'a key that is not on the plan is refused BY NAME — silently skipping it would order less than the card promised');
-    const wrongSup = s.buyOrderToolLines({ supplier_id: 'S1', lines: [{ key: 'P1' }] });
-    t.check(/Roto/.test(wrongSup.error || ''),
-      'and a line the plan costed at a different supplier is refused, naming who the price belongs to');
-    t.check(/find_supplier/.test(s.buyOrderToolLines({ supplier_id: 'ZZ', lines: [{ key: 'P1' }] }).error || ''),
-      'an unknown supplier points at the tool that would resolve it');
-    t.check(!!s.buyOrderToolLines({ supplier_id: 'S2', lines: [] }).error,
-      'and no lines is an error, not an empty order');
   }
 
   /* ---------- 11. and the screen shows what is coming ------------------- */
@@ -534,28 +487,6 @@ const build = (data, extraSrc, extraNames, extraEnv) => compileScope(
     const picked = s.buyOrderReviewLines();
     eq(picked.length, 1, 'and the review resolves to exactly one line');
     eq(picked[0].cost, 2520000, 'THE ONE THAT WAS TICKED — not its namesake at a twelfth of the money');
-
-    /* THE SAME AMBIGUITY REACHES THE MANAGER, and must fail loudly
-       there too. A tool that picked one of two rows would place an
-       order the owner approved a card for and the machine did not
-       honour — the worst thing this app could do. */
-    const tool = compileScope(
-      [extractFunction(src, 'buyOrderToolLines', 'index.html')],
-      { data, todayISO: () => TODAY, CASH_AHEAD_DAYS: 30,
-        cashAhead: () => ({ safeToSpend: 9000000 }),
-        purchasePlan: () => ({ lines: [refill, stock], didNotFit: [] }),
-        supplierName: () => 'ABC',
-        Math, Number, String, Array, Object, Boolean, JSON },
-      ['buyOrderToolLines']);
-    const byKey = tool.buyOrderToolLines({ supplier_id: 'S3', lines: [{ key: 'P9' }] });
-    t.check(/stands on the plan twice/.test(byKey.error || ''),
-      'a bare key that names TWO rows is refused, not resolved by guesswork');
-    t.check(/line_id/.test(byKey.error || ''),
-      'and the refusal names the field that would settle it');
-    eq(tool.buyOrderToolLines({ supplier_id: 'S3', lines: [{ line_id: 'P9|stock' }] }).total, 2520000,
-      'the row id resolves to the row that was named, at its own figure');
-    eq(tool.buyOrderToolLines({ supplier_id: 'S3', lines: [{ line_id: 'P9|refill' }] }).total, 210000,
-      'and its namesake to ITS figure — the two are told apart, which is the whole point');
   }
 
 })().then(() => {

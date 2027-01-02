@@ -619,12 +619,6 @@ const drawBuy = (over) => {
      page header, and the note now sits in the rail under it. */
   t.check(/type a budget above to overrule it/.test(el.innerHTML),
     'while leaving the decision the owner’s');
-
-  /* The Manager and the tool ask for the same figure. */
-  t.check(/purchasePlan\(cashAhead\(today, CASH_AHEAD_DAYS\)\.safeToSpend, null, today\)/.test(src),
-    'the Manager’s pulse budgets on the same figure, so the screen and the mind cannot disagree');
-  t.check(/input\.budget != null \? Number\(input\.budget\) : cashAhead\(todayISO\(\), CASH_AHEAD_DAYS\)\.safeToSpend/.test(src),
-    'and so does the spoken buy plan');
 }
 
 /* ---------- 7b. the shop that is over-committed ---------------------- *
@@ -800,12 +794,6 @@ const drawBuy = (over) => {
 
   /* And the Manager is handed it, not just the balance. */
   const pulse = src.slice(src.indexOf("shop_pulse: { confirm: false"), src.indexOf("shop_pulse: { confirm: false") + 3000);
-  t.check(/cash\.promised_in_30_days/.test(pulse) && /cash\.safe_to_spend/.test(pulse),
-    'shop_pulse hands the Manager what is promised as well as what is held — the balance alone reads as money to act on, and arguing to spend it is arguing to spend the rent');
-  t.check(/if\(ahead\.tightest\.balance < 0\) cash\.short_by/.test(pulse),
-    'and the shortfall only where there is one');
-  t.check(/safe_to_spend when the question is what can be bought/.test(read('api/assistant.js')),
-    'with the mind told which figure answers "what can I buy"');
 
   /* Nothing projected may reach the books. */
   const ahead = extractFunction(src, 'cashAhead', 'index.html') + extractFunction(src, 'cashCommitments', 'index.html');

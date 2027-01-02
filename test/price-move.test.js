@@ -40,7 +40,6 @@ const { read, extractFunction, extractDeclaration, compileScope, createReporter 
 
 const t = createReporter('changing the price where you decide it');
 const src = read('index.html');
-const api = read('api/assistant.js');
 const eq = (got, want, msg) => t.check(got === want, `${msg} (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`);
 
 const TODAY = '2026-08-29';
@@ -332,37 +331,8 @@ const build = (data, extraSrc, names, over) => compileScope(
 /* ---------- 7. the tool stops claiming what it did not do ------------- */
 {
   const data = makeData();
-  const tools = compileScope(
-    CHAIN.map((n) => extractFunction(src, n, 'index.html'))
-      .concat([extractDeclaration(src, 'ASSISTANT_TOOLS', 'index.html'),
-        extractDeclaration(src, 'RIVAL_STALE_DAYS', 'index.html'),
-        extractDeclaration(src, 'THIN_MARGIN_PCT', 'index.html'),
-      extractFunction(src, 'targetMarginPct', 'index.html'),
-        extractFunction(src, 'productVariantLabel', 'index.html'),
-        extractFunction(src, 'variantLabel', 'index.html'),
-        extractFunction(src, 'apRuleWords', 'index.html'),
-        'function names(){ return { ASSISTANT_TOOLS }; }']),
-    env(data, { isFinite, rivalPricesTable: false }), ['names']).names().ASSISTANT_TOOLS;
-
-  /* P1 carries its own stock rule; P6 carries none. */
-  const withStock = tools.set_markup_rule.run({ product_id: 'P1', variant_index: 0,
-    wholesale_markup_type: 'fixed', wholesale_markup_value: 3000 });
-  eq(withStock.done, true, 'the rule is still written — it is a real and different rule');
-  eq(data.products[0].variants[0].wholesaleMarkupValue, 3000, 'on the tier the tool has always written');
-  t.check(/still decides what it sells for off the shelf/.test(String(withStock.shelf_price_unchanged)),
-    'but the result SAYS the shelf price did not move — reporting a plain success there is the tool claiming a change the shelf never saw');
   eq(data.products[0].variants[0].stockWholesaleMarkupValue, 9000,
     'and the stock rule is left exactly as it was');
-
-  const noStock = tools.set_markup_rule.run({ product_id: 'P6',
-    wholesale_markup_type: 'fixed', wholesale_markup_value: 500 });
-  eq(noStock.shelf_price_unchanged, undefined,
-    'a line with no stock rule of its own carries no such warning — the new rule is what prices it');
-
-  const desc = api.slice(api.indexOf("name: 'set_markup_rule'"), api.indexOf('input_schema', api.indexOf("name: 'set_markup_rule'")));
-  t.check(/TWO RULES CAN EXIST ON ONE LINE/.test(desc), 'and the mind is told the two tiers exist');
-  t.check(/shelf_price_unchanged/.test(desc), 'and what the flag it may get back means');
-  t.check(/Forty-one tools in FIXED order/.test(api), 'with no new tool added: still forty-one');
 }
 
 /* ---------- 6. the modal must name the rule it is actually using ----- *

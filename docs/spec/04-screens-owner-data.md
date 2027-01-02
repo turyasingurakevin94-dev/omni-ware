@@ -169,4 +169,4 @@ The old functions do what they can (`owner_step_in` for a markup, the shop's mar
 
 ## 9. Not in this app
 
-Restore and Clear all data run on the desk (Kevin, 29 Dec 2026). Units, places and money words are dropped: no role app reads them. Analytics, reports and the AI manager stay in the console.
+Restore and Clear all data run on the desk (Kevin, 29 Dec 2026). Units, places and money words are dropped: no role app reads them. Analytics and reports stay in the console.
