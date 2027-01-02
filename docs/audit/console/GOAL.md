@@ -32,7 +32,7 @@ beside the old one, page by page, never a repaint.**
 Watch and understand (`docs/decision-rights.md` §1). Daily work is in the phone apps. A page here never books money, never
 moves an order and never repeats a phone app's action; it says which app does it. Kept because only the console does them
 (`docs/spec/08-what-we-leave-behind.md`): rent agreements, an asset gone, signed-in devices, connecting MTN MoMo, backup,
-restore, clearing data, bulk loading products, the AI manager.
+restore, clearing data, bulk loading products. (The AI manager was on this list; Kevin dropped it from the console on 2 Jan 2027.)
 
 ## The rules Kevin set on the drawings (2 Jan 2027)
 
@@ -59,7 +59,7 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 ## The frame, once
 
 - **Top bar** (navy): shop, the one search box, the day, print, who is signed in. No page repeats any of these.
-- **Side bar**: seven places, icon and word, 76 px. Nothing nested.
+- **Side bar**: six places, icon and word, 76 px. Nothing nested.
 - **One row** on the page: its tabs (the open one is the title) and its filters.
 - Empty, loading, no signal and error are drawn for each, as in the apps.
 
@@ -70,21 +70,23 @@ His older rules stand: no bar or shape for a quantity of **goods**; no dots for 
 | **Today** | (one page) | The day against yesterday (cash in, invoiced, gross profit, debt collected), What needs you with the morning meeting, sold against the goal, who is selling, who paid today |
 | **Orders** | Order tracking | The board, one order, packers, delivery runs, what happens on its own, **the cash plan with what to buy** |
 | | Invoices | Each sale beside the supplier bills it raised, what it left, bills missing |
+| | What sells | By item, customer, seller or order; bought together; by day of the week |
 | **Money** | Statements | Profit and loss, balance sheet, cash flow, break-even, ratios and the bank set: one page with a switch |
 | | To pay | Creditors, wages, rent and loans in one list by day; rent agreements |
 | | Assets and loans | What the shop owns; the loan, its payments left, paying early |
+| | Day check | Each order and payment of a day against the WhatsApp group |
 | **Stock** | Items | Products and the stock register as one list; an item opens with its prices, what it keeps, movements, photos and what goes with it |
 | | Purchases | Spend by item and supplier, price changes, commission; **each supplier's page** |
+| | Fastener guide | Bolt, spanner, drill and inch sizes, and what goes with a bolt |
 | **People** | Customers | The list with health, **who owes and how old (today's Debtors)**, who has gone quiet; **each client's account page** (statement, orders and payments, what they buy, rhythm, notes) |
 | | Messages | Who to write to, chats, templates |
 | | Sales agents | What they bring and hold, their feed, pins and sponsored items |
 | | Staff | The team, days missed, sign-ins |
-| **Manager** | Advice | The meeting's moves, findings, targets, plays and the record, in one list |
-| | What if | The simulator and Statements' What if, as one tool |
-| | Sales | What sells, to whom, bought together, by day |
 | **Settings** | (one page) | Shop on paper, rules, words, mobile money, backup and restore |
 
-Waiting for Kevin: the Map, the Fastener guide and the day check against the WhatsApp group (keep or drop, and where).
+Dropped by Kevin on 2 Jan 2027 ("drop manager and maps and design the rest"): the **Map**, and the **Manager** place: the morning meeting, advice,
+asking the Manager, targets, playbook, findings, its record, and both What if tools. Sales analytics was under it and is not advice, so it moved to Orders as
+"What sells". The Manager's role app on the phone is not touched.
 A figure two places need (what customers owe, cash in hand) is worked out by one function and drawn in its home.
 
 ## How
@@ -101,7 +103,7 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 4. **Figures come from one rule.** If a phone app already works a figure out, use its function. If only the old console
    does, move the rule into `src/core` with its test; never copy it. Two copies that disagree: list for Kevin, never pick.
    Check every figure against the phone apps and the database before a page replaces the old one.
-5. **One place at a time**: Today, Orders, People, Money, Stock, Manager, Settings. Each goes live when it is clearly better;
+5. **One place at a time**: Today, Orders, People, Money, Stock, Settings. Each goes live when it is clearly better;
    its old page and styles are deleted in the same step. Count the lines removed.
 6. `index.html` becomes the new console only when the last old page has gone.
 
@@ -130,6 +132,6 @@ A figure two places need (what customers owe, cash in hand) is worked out by one
 |---|---|
 | Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
 | Three drawings for Kevin | sixth set drawn 2 Jan 2027 to the rules above, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
-| Drawings of every other page | drawn 2 Jan 2027 at Kevin's ask, same canvas: 20 boards in all. Waiting for his yes. Not drawn yet: one staff member, one agent, the windows behind buttons, 1280 wide, and the empty, loading, no signal and error states |
+| Drawings of every other page | drawn 2 Jan 2027, same canvas: 32 boards with one person, one agent, 20 windows, the empty, loading, no signal and error states, and Today, Orders and Customers at 1280. Waiting for his yes to build |
 | Shell, table, details panel | not started |
-| Today · Orders · People · Money · Stock · Manager · Settings | not started |
+| Today · Orders · People · Money · Stock · Settings | not started |

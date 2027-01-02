@@ -1,15 +1,16 @@
 import os,glob,json
 exec(open('parts.py').read())          # the parts Kevin called promising
 for x in glob.glob('project/*'): os.remove(x)
-RAIL=[('Today','sun','Main.dc.html'),('Orders','bill','Orders1440.dc.html'),('Money','cash','Statements.dc.html'),('Stock','box','Items.dc.html'),('People','people','Customers1440.dc.html'),('Manager','chat','Advice.dc.html'),('Settings','gear','Settings.dc.html')]
+RAIL=[('Today','sun','Main.dc.html'),('Orders','bill','Orders1440.dc.html'),('Money','cash','Statements.dc.html'),('Stock','box','Items.dc.html'),('People','people','Customers1440.dc.html'),('Settings','gear','Settings.dc.html')]
 CSS+='''
 .r a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;border-radius:9px;font-size:11px;font-weight:600;color:#B3BCD2}.r a:hover{background:rgba(255,255,255,.08);color:#fff}.r a[aria-current]{background:#fff;color:#16203C}
 .n{height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:none;color:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.n:hover{background:rgba(255,255,255,.08)}
 .go{text-decoration:underline;text-decoration-color:#C9C4BA;text-underline-offset:3px}.go:hover{color:#1A5A8A;text-decoration-color:#1A5A8A}
 .v{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}'''
 HT={}
-def page5(fn,here,h,inner,title):
-    HT[fn]=h
+INN={}
+def page5(fn,here,h,inner,title,W=1440):
+    HT[fn]=h;INN[fn]=(here,h,inner,title)
     nav=''.join(f'<a href="{u}"{" aria-current=\"page\"" if n==here else ""}>{ic(i,19)}{n}</a>' for n,i,u in RAIL)
     s=f'''<!doctype html>
 <html lang="en">
@@ -39,7 +40,7 @@ def page5(fn,here,h,inner,title):
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":{h}}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{W},"height":{h}}}}}'>
 class Component extends DCLogic {{
   renderVals() {{ return {{}}; }}
 }}
@@ -74,7 +75,7 @@ def orders(on=None):
     dr=lambda a,b,c,d:f'<div style="display: flex; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #EFECE6"><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13px; font-weight: 600">{a}</span>{t_(b)}</span><span style="text-align: right">{c}<br>{d}</span></div>'
     deliv=P('Delivery runs',HH('Delivery runs',t_('3 trips')),dr('Kireka','1 drop · Ssali',t_('out now',12,'#1A5A8A',600),t_('nothing to collect'))+dr('Mukono','2 drops · Hassan',t_('next',12,INK,600),t_('collect ')+m('300,000',12))+dr('Ggaba','1 drop · Hassan',t_('next',12,INK,600),t_('nothing to collect'))+f'<div style="padding: 8px 12px">{t_("Mukono and Ggaba can go together")}</div>')
     f_=pbtn("All","12",True)+pbtn("Need you","2",dot="#8E2A22")+pbtn("Late","0",dot="#C77718")+pbtn("Moving","4",dot="#0F6B43")+pbtn("Not posted","1",dot="#767F91")
-    return bar([('Order tracking','Orders1440.dc.html'),('Invoices','Invoices.dc.html')],f_)+f'<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">{col(grow(chk),feed)}{col(grow(buy),cashp)}{col(grow(pkg),packers)}{col(grow(road),deliv)}{col(grow(dl))}</div>'
+    return bar([('Order tracking','Orders1440.dc.html'),('Invoices','Invoices.dc.html'),('What sells','Sales.dc.html')],f_)+f'<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">{col(grow(chk),feed)}{col(grow(buy),cashp)}{col(grow(pkg),packers)}{col(grow(road),deliv)}{col(grow(dl))}</div>'
 page5('Orders1440','Orders',760,orders(),'Order tracking')
 leg=lambda c,n,a,p_:f'<span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 3px; background: {c}"></span>{t_(n)}{m(a,13)}{m(p_,12,SOFT,500)}</span>'
 def jr(t,w,tm,s_,last=False): return js(t,w,tm,s_,last)
@@ -86,7 +87,7 @@ up=lambda a,b:f'yesterday {m(b,12,SOFT,500)}'
 assert 1160000+3536000+210000==4906000
 day='<section class="c" aria-label="How the shop stands" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr))">'+''.join(f'<div style="padding: 13px 16px; {"border-left: 1px solid #EFECE6" if i else ""}">{t_(a,12,SOFT,600)}<div style="margin: 3px 0 2px">{m(b,19)}</div>{t_(d)}</div>' for i,(a,b,d) in enumerate([('In hand','12,249,000',f'was {m("13,250,000",12,SOFT,500)} this morning'),('Owed to us','5,196,750','oldest 38 days'),('Cash in today','4,906,000',up(0,'3,460,000')),('Sales invoiced','830,000',up(0,'2,980,000')),('Gross profit','166,000',up(0,'596,000')),('Debt collected','3,536,000',up(0,'2,250,000'))]))+'</section>'
 MB='<button type="button" style="height: 32px; padding: 0 14px; border: 0; border-radius: 9px; background: #C93A30; color: #fff; font-size: 13px; font-weight: 700">Hold the morning meeting</button>'
-need5=f'<section class="c" aria-label="What needs you">{H("What needs you",t_("yesterday’s advice is checked first")+MB)}{fl("Needs you today","bad","Three weeks of cash left at this rate","16,400,000","goes out a month")}{fl("Before month end","warn","You have promised more than you hold","2,906,500","at stake","Rent, wages and the loan leave you short on 31 October. Collecting what is late covers half of it.","See the cash plan",True)}{fl("Money leaking","plain","One customer is 17 days past their limit","1,450,000","at stake")}{fl("Money leaking","plain","Stock with no sale in 60 days","4,180,000","at stake")}{fl("Watch","plain","Y12 rebar sells to almost one customer only","—","nothing at stake yet")}</section>'
+need5=f'<section class="c" aria-label="What needs you">{H("What needs you",t_("5 things, the biggest worry first"))}{fl("Needs you today","bad","Three weeks of cash left at this rate","16,400,000","goes out a month")}{fl("Before month end","warn","You have promised more than you hold","2,906,500","at stake","Rent, wages and the loan leave you short on 31 October. Collecting what is late covers half of it.","See the cash plan",True)}{fl("Money leaking","plain","One customer is 17 days past their limit","1,450,000","at stake")}{fl("Money leaking","plain","Stock with no sale in 60 days","4,180,000","at stake")}{fl("Watch","plain","Y12 rebar sells to almost one customer only","—","nothing at stake yet")}</section>'
 def sel(k,n,v_,g,p_):
     return f'<tr><th scope="row" style="height: 44px"><span style="display: flex; align-items: center; gap: 10px">{face(k,26) if k else pr("","","")[0:0]+"<span aria-hidden=\"true\" style=\"width: 26px; height: 26px; border-radius: 999px; background: #F1EEE8; display: flex; align-items: center; justify-content: center; color: "+SOFT+"\">"+ic("shop",14)+"</span>"}{n}</span></th><td style="height: 44px; {R}">{m(v_)}</td><td style="height: 44px; {R}">{m(g,13,SOFT,500)}</td><td style="height: 44px"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="position: relative; flex: 1; height: 6px; border-radius: 999px; background: #EFECE6"><span style="display: block; width: {p_}%; height: 6px; border-radius: 999px; background: {"#0F6B43" if p_>=57 else "#C77718"}"></span><span style="position: absolute; left: 57%; top: -3px; width: 2px; height: 12px; background: {INK}"></span></span>{m(f"{p_}%",13)}</span></td></tr>'
 sellers=f'<section class="c" aria-label="Who is selling"><table class="t"><thead><tr><th scope="col" style="width: 26%; padding-left: 16px">Who is selling</th><th scope="col" style="width: 19%; {R}">Sold in October</th><th scope="col" style="width: 19%; {R}">Goal</th><th scope="col" style="width: 36%">Against the goal · the line is today</th></tr></thead><tbody>{sel("GA","Grace","23,510,000","35,000,000",67)}{sel("BO","Brian","16,113,750","30,000,000",54)}{sel("FN","Faith","14,910,000","30,000,000",50)}{sel("","Counter and agents","7,030,000","10,000,000",70)}</tbody></table></section>'
@@ -127,3 +128,4 @@ page5('Customer','People',1190,back+top6+figs+f'<div style="display: grid; grid-
 
 exec(open('p1.py').read())
 exec(open('p2.py').read())
+exec(open('p3.py').read())

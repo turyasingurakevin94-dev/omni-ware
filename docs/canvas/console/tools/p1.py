@@ -1,10 +1,9 @@
 # The rest of the console's pages. Every total is worked out from its lines.
 def bar2(items,a,right=''): return f'<nav aria-label="Sections" style="display: flex; align-items: center; gap: 22px; min-height: 34px">'+''.join(f'<a href="{u}"{" aria-current=\"page\"" if i==a else ""} style="font-size: {18 if i==a else 14}px; font-weight: {700 if i==a else 600}; color: {INK if i==a else SOFT}; letter-spacing: -.01em">{n}</a>' for i,(n,u) in enumerate(items))+f'<span style="margin-left: auto; display: flex; align-items: center; gap: 6px">{right}</span></nav>'
-ORD=[('Order tracking','Orders1440.dc.html'),('Invoices','Invoices.dc.html')]
-MON=[('Statements','Statements.dc.html'),('To pay','ToPay.dc.html'),('Assets and loans','Assets.dc.html')]
-STK=[('Items','Items.dc.html'),('Purchases','Purchases.dc.html')]
+ORD=[('Order tracking','Orders1440.dc.html'),('Invoices','Invoices.dc.html'),('What sells','Sales.dc.html')]
+MON=[('Statements','Statements.dc.html'),('To pay','ToPay.dc.html'),('Assets and loans','Assets.dc.html'),('Day check','DayCheck.dc.html')]
+STK=[('Items','Items.dc.html'),('Purchases','Purchases.dc.html'),('Fastener guide','Fasteners.dc.html')]
 PPL=[('Customers','Customers1440.dc.html'),('Messages','Messages.dc.html'),('Sales agents','Agents.dc.html'),('Staff','Staff.dc.html')]
-MAN=[('Advice','Advice.dc.html'),('What if','WhatIf.dc.html'),('Sales','Sales.dc.html')]
 sb=lambda n,i=None,on=False:f'<button type="button" class="b" style="height: 32px">{ic(i,15) if i else ""}{n}</button>'
 def D(a,b,r=False,c=SOFT): return f'<span style="display: block{"; text-align: right" if r else ""}">{a}</span><span style="display: block; font-size: 12px; font-weight: 500; color: {c}{"; text-align: right" if r else ""}">{b}</span>'
 B=lambda x:f'<span style="font-weight: 600">{x}</span>'
@@ -89,10 +88,10 @@ assert sum(x[3] for x in W)==9100000
 def av(k,s=26):
     try: return face(k,s)
     except KeyError: return f'<span aria-hidden="true" style="width: {s}px; height: {s}px; flex: none; border-radius: 999px; background: #E8EBF0; color: #3D4A5C; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{k}</span>'
-who=lambda k,n,u='Staff.dc.html':f'<span style="display: flex; align-items: center; gap: 10px">{av(k)}{G(u,n)}</span>'
+who=lambda k,n,u='Person.dc.html':f'<span style="display: flex; align-items: center; gap: 10px">{av(k)}{G(u,n)}</span>'
 wg=T('Wages for October',[('Wages for October',42,0),('Missed',33,0),('To pay',25,1)],[[who(k,n),t_(ms or '—'),Kn(a)] for k,n,r_,a,ms in W],[B('11 people'),t_('due Sat 31'),Kn(9100000)],38)
 rent=P2('Rent agreement',sb('Change'),LR('Mr Kasozi, landlord','Shop and yard, Kampala',m('1,200,000'),t_('every month, on the 20th'))+LR('Agreement','1 January 2026 to 31 December 2026',chip('Ends in 75 days','warn',20))+LR('Paid so far this year','9 months, none late',m('10,800,000'),'',True))
-rec=P2('Paid in the last days',t_('from the books'),LR(G('Supplier.dc.html','Kiseka Steel'),'bill 4471 · was 3 days late',m('1,240,000'),t_('today, bank'))+LR(G('Supplier.dc.html','Nakawa Cement Depot'),'bill 0932',m('1,020,000'),t_('today, bank'))+LR(G('Agents.dc.html','Peter Sserwadda'),'September bonus',m('84,000'),t_('today, cash'),True))
+rec=P2('Paid in the last days',t_('from the books'),LR(G('Supplier.dc.html','Kiseka Steel'),'bill 4471 · was 3 days late',m('1,240,000'),t_('today, bank'))+LR(G('Supplier.dc.html','Nakawa Cement Depot'),'bill 0932',m('1,020,000'),t_('today, bank'))+LR(G('Agent.dc.html','Peter Sserwadda'),'September bonus',m('84,000'),t_('today, cash'),True))
 page5('ToPay','Money',862,bar2(MON,1,pbtn('All','7',True)+pbtn('Suppliers','4')+pbtn('Rent','1')+pbtn('Loan','1')+pbtn('Wages','1')+pbtn('Late','0',dot=bad)+sb('Export','down'))+ST([('To pay by 31 October',f(TP),INK,'7 payments, none late'),('Next 7 days','4,688,000',INK,'4 payments, all covered'),('In hand','12,249,000',INK,'cash, mobile and bank'),('Still to find','2,906,500',bad,'before wages on Sat 31'),('Suppliers paid today','5,578,000',INK,'2 bills and Denis’s trip')])+GR('minmax(0, 1fr) 440px',COL(pt_,GR('minmax(0, 1fr) minmax(0, 1fr)',rent,rec)),wg),'To pay')
 
 # ============ ASSETS AND LOANS
