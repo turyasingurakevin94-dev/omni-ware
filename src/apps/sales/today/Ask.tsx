@@ -68,21 +68,21 @@ export async function tellAsk(b: Books, a: SourcingAsk, qty: number, back: boole
 const TELL: Record<string, string> = { asked: 'looking for it', looking: 'still looking', found: 'found it', priced: 'found it' };
 
 /**
- * TD26, TD27 · who has the ask now, and who has it next: Moses looks for it (or found it), Ruth sets the price
- * (or priced it), Moses puts it on the shelf, you tell them. The step in hand is amber ("since 9:20").
+ * TD26, TD27 · who has the ask now, and what comes next: Moses looks for it, finds it, gets the suppliers' prices and lists
+ * it, then you tell them. "Priced" is a supplier's price: nobody waits on the Manager for it (LINEUP A3-6). The step in hand is amber ("since 9:20").
  */
 function WhoHasIt(p: { b: Books; a: Logged; who: string; today: string }): JSX.Element {
   const { b, a } = p, mem = (r: string) => b.members.find((m) => m.role === r);
-  const ml = mem('sourcing'), rn = mem('manager'), me = b.me, log = a.log || [];
+  const ml = mem('sourcing'), me = b.me, log = a.log || [];
   const at = (s: string) => { const e = log.find((x) => x.status === s); return e ? e.at : s === a.status ? a.stageAt : null; };
   const day = (ms: number | null) => (ms == null ? '' : dayOf(ms) === p.today ? clock(ms) : weekday(ms));
   const name = (m: typeof ml) => (m ? firstWord(m.name) : '');
   type Row = { m: typeof ml; words: string; state: 'done' | 'now' | ''; when: string };
   const rows: Row[] = a.status === 'asked' || a.status === 'looking'
-    ? [{ m: ml, words: `${name(ml)} looks for it`, state: 'now', when: 'since ' + day(at(a.status) ?? a.createdAt) }, { m: rn, words: `${name(rn)} sets the price`, state: '', when: '' }]
+    ? [{ m: ml, words: `${name(ml)} looks for it`, state: 'now', when: 'since ' + day(at(a.status) ?? a.createdAt) }, { m: ml, words: `${name(ml)} puts it on our list`, state: '', when: '' }]
     : a.status === 'found'
-      ? [{ m: ml, words: `${name(ml)} found it`, state: 'done', when: day(at('found')) }, { m: rn, words: `${name(rn)} sets the price`, state: 'now', when: 'since ' + day(at('found')) }]
-      : [{ m: rn, words: `${name(rn)} priced it`, state: 'done', when: day(at('priced')) }, { m: ml, words: `${name(ml)} puts it on the shelf`, state: 'now', when: 'since ' + day(at('priced')) }];
+      ? [{ m: ml, words: `${name(ml)} found it`, state: 'done', when: day(at('found')) }, { m: ml, words: `${name(ml)} gets the price`, state: 'now', when: 'since ' + day(at('found')) }]
+      : [{ m: ml, words: `${name(ml)} has the price`, state: 'done', when: day(at('priced')) }, { m: ml, words: `${name(ml)} puts it on our list`, state: 'now', when: 'since ' + day(at('priced')) }];
   rows.push({ m: me, words: `You tell ${p.who}`, state: '', when: '' });
   return (
     <div class="td-who">

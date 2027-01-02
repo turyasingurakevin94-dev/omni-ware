@@ -23,13 +23,9 @@
 }
 .ow-s-today-prices:active { background: var(--tile); }
 .ow-s-today-prices > .t { flex: 1; text-align: left; white-space: nowrap; }
-.ow-s-today-prices > .bar { width: 56px; height: 6px; border-radius: 999px; background: #ECEAE5; overflow: hidden; display: block; }
-.ow-s-today-prices > .bar > i { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
 .ow-s-today-prices > .n { font-size: 13px; font-weight: 600; color: var(--navy); white-space: nowrap; }
 .ow-s-today-prices > .chev { color: var(--ink-soft); }
 .ow-s-today-prices.done > svg, .ow-s-today-prices.done > .n { color: var(--good); }
-.ow-s-today-prices.done > .bar { width: auto; flex: 0 1 88px; min-width: 24px; }
-.ow-s-today-prices.done > .bar > i { background: var(--good); }
 
 .ow-s-today-tiles { background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ow-s-today-tile {
@@ -50,4 +46,5 @@
   position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px;
   background: var(--oxide); color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF;
 }
+.ow-s-today-tile .need.dot { top: 6px; right: 6px; min-width: 8px; width: 8px; height: 8px; padding: 0; box-shadow: none; }
 .ow-s-today-prices > .need { min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--oxide); color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }

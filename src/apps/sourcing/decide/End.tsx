@@ -86,7 +86,7 @@ function view(b: SourcingBooks, kind: Kind, a: Ask | null, t: number): View | nu
     title: `${WORD.listed} · ${a.name}`, sub: [[hold, best ? sup(best.supplierId) : '', best ? fig(best.price as number) : ''].filter(Boolean).join(' · ')], at: a.listedAt,
     pushed: [
       ...clients(a).filter(pushed).map((x, i) => <PushRow key={i} initials={x.initials} tint={x.tint} who={roleWord(x)} sub={forWord(x, a)} word={WORD.listed} />),
-      ...(ruth ? [<PushRow key="ruth" initials={ruth.initials} tint={ruth.tint} who={`${firstWord(ruth.name)} · Manager`} sub="Sets the markup" word="New item to price" />] : []),
+      ...(ruth && a.idea != null ? [<PushRow key="ruth" initials={ruth.initials} tint={ruth.tint} who={`${firstWord(ruth.name)} · Manager`} sub="Sets the markup" word="Your markup idea" />] : []),
     ],
     rest: week.length ? (
       <>

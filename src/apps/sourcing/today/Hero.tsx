@@ -13,7 +13,7 @@ import type { MoveStage, SourcingBooks } from '../../../core/sourcing/types.ts';
 import { dayLabel, greeting } from '../../../core/time.ts';
 import { Avatar } from '../../../ui/Avatar.tsx';
 import { Icon } from '../../../ui/icons.tsx';
-import { barW, cx } from '../../../ui/util.tsx';
+import { cx } from '../../../ui/util.tsx';
 import { nav } from '../shell/nav.ts';
 import { STAGE_MARK } from '../parts/marks.tsx';
 import { weekBars } from './rules.ts';
@@ -48,7 +48,7 @@ export function Hero(p: { b: SourcingBooks; now: number; offline: boolean; waiti
   );
 }
 
-/** "Today’s prices ▬▬ 2 of 6 ›"; at the day's share: a check, the bar green, "6 of 6 · Done". */
+/** "Today’s prices 2 of 6 ›"; at the day's share: a check, "6 of 6 · Done". A count is a number, never a bar (Kevin, 31 Dec 2026). */
 export function PricesLine(p: { b: SourcingBooks; now: number }): JSX.Element {
   const s = share(p.b, p.now);
   // Suppliers' new prices to answer: this line is the one place that says so.
@@ -60,7 +60,6 @@ export function PricesLine(p: { b: SourcingBooks; now: number }): JSX.Element {
       onClick={() => nav.push('today/prices')}>
       <Icon name={done ? 'check' : 'tag'} size={16} stroke={2.2} />
       <span class="t">{WORD.todaysPrices}</span>
-      <span aria-hidden="true" class="bar"><i style={{ width: barW(s.perDay ? (s.done / s.perDay) * 100 : 100) }} /></span>
       <span class="mono n">{s.perDay ? `${s.done} of ${s.perDay}${done ? ' · Done' : ''}` : 'None due'}</span>
       {said > 0 && <span class="mono need" aria-hidden="true">{said}</span>}
       <span class="chev" aria-hidden="true">›</span>
@@ -83,7 +82,8 @@ export function MoveTiles(p: { b: SourcingBooks; now: number; on?: string; go: (
             <span class="faces">
               {t.faces.slice(0, 3).map((f, i) => <Avatar key={`${f.kind}:${f.by}:${i}`} initials={f.initials} tint={f.tint} size={20} class="ow-s-today-face" style={i ? { marginLeft: '2px' } : undefined} />)}
             </span>
-            {t.need > 0 && <span aria-hidden="true" class="mono need">{t.need}</span>}
+            {/* All of them wait on you: a dot; the number is already there. Only some: how many. */}
+            {t.need > 0 && <span aria-hidden="true" class={cx('mono need', t.need >= t.count && 'dot')}>{t.need >= t.count ? '' : t.need}</span>}
           </button>
         );
       })}

@@ -109,7 +109,7 @@ export function Run(p: { params: Params }): JSX.Element {
         sees={told.map((x) => ({ ...x, what: `On the road · ${who}`, at }))}
         next={[
           { icon: 'truck', title: 'On the road', sub: `${firstWord(who)}${eta != null ? ` · arrives ~${clock(Math.max(leave, n) + eta * 60000)}` : ''}` },
-          carrier && carrier.kind === 'hired' ? { icon: 'phone', title: 'He calls when it is there', sub: 'then you tap Delivered' } : { icon: 'camera', title: 'At the door', sub: 'a photo = Delivered' },
+          carrier && carrier.kind === 'hired' ? { icon: 'phone', title: 'They call from the door', sub: 'then you tap Delivered' } : { icon: 'camera', title: 'At the door', sub: 'a photo = Delivered' },
           { icon: 'receipt', title: 'The bill', sub: 'goes by itself 24 h after' },
         ]}
         undo={`Left ${at}${bays.length ? ` · bay ${bays.join(', ')} ${bays.length === 1 ? 'is' : 'are'} free` : ''}`}>

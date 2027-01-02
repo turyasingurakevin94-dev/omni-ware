@@ -18,7 +18,7 @@ import { toast } from '../../../ui/toast.tsx';
 import { act, me, now } from '../shell/store.ts';
 import { first, whose } from './insights.ts';
 import { cur } from './model.ts';
-import { manager, sourcing } from './people.ts';
+import { sourcing } from './people.ts';
 
 const STAGES = [['asked', 'Asked'], ['looking', 'Looking'], ['found', 'Found'], ['priced', 'Priced'], ['listed', 'Listed']] as const;
 
@@ -74,7 +74,7 @@ function OtherAsks(p: { b: Books; c: Customer; not: string }): JSX.Element | nul
 }
 
 export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | null; name: string; qty: number }): JSX.Element {
-  const b = p.b, c = p.c, ask = p.ask, m = sourcing(b), r = manager(b);
+  const b = p.b, c = p.c, ask = p.ask, m = sourcing(b);
   const [qty, setQty] = useState(p.qty);
   // Which size or colour they want: optional, never assumed (Kevin, 30 Dec 2026).
   const [wants, setWants] = useState<{ sizes: string[]; draft: string }>({ sizes: [], draft: '' });
@@ -83,8 +83,6 @@ export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | nu
       <>
         <div class="sl-stock">
           <div class="sl-stock-h"><span aria-hidden="true"><Duo i={phPlane} size={22} color="#6FDCB0" /></span><span><span>{`Ask ${m.first} to stock it`}</span><span>{`${p.name}${c ? ` · for ${first(c.name)}` : ''}`}</span></span></div>
-          <Steps at={-1} label={`Not asked yet: ${m.first} asks, looks, finds; ${r.first} prices; then it is listed`} />
-          <div class="sl-ask-none">Nobody else has asked for it</div>
           <SizeChips navy sizes={wants.sizes} draft={wants.draft} on={(sizes, draft) => setWants({ sizes, draft })} />
           <div class="sl-stock-r">
             <span class="sl-ask-qty">
@@ -100,8 +98,8 @@ export function AskCard(p: { b: Books; c: Customer | null; ask: SourcingAsk | nu
     );
   }
   const at = STAGES.findIndex(([k]) => k === ask.status), sent = mine(ask, c);
-  const title = ask.status === 'asked' ? `Asked of ${m.first}` : ask.status === 'looking' ? `${m.first} is looking` : ask.status === 'found' ? `${m.first} found it` : `${r.first} priced it`;
-  const next = ask.status === 'found' ? `${r.first} prices it next` : ask.status === 'priced' ? `${m.first} lists it next` : `${m.first} looks for it`;
+  const title = ask.status === 'asked' ? `Asked of ${m.first}` : ask.status === 'looking' ? `${m.first} is looking` : ask.status === 'found' ? `${m.first} found it` : `${m.first} has the price`;
+  const next = ask.status === 'found' ? 'the price comes next' : ask.status === 'priced' ? `${m.first} lists it next` : `${m.first} looks for it`;
   const people = [...new Set(ask.requests.map((q) => q.customerId))].map((id) => b.customers.find((y) => y.id === id) || null);
   const names = people.map((y) => (y ? first(y.name) : 'A walk-in')), faces = people.filter((y): y is Customer => !!y).slice(0, 3);
   const asked = ask.requests.reduce((n, q) => n + q.qty, 0), ago = sent ? howLong(sent.at, now.value) : '';

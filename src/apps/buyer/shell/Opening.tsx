@@ -11,7 +11,6 @@ import { dayLabel } from '../../../core/time.ts';
 import { fig } from '../../../ui/Money.tsx';
 import { Notice } from '../../../ui/Notice.tsx';
 import { TabBar, type BarItem } from '../../../ui/TabBar.tsx';
-import { barW } from '../../../ui/util.tsx';
 import { greeting } from '../today/Head.tsx';
 import { firstName, hm } from '../today/rules.ts';
 import type { Tab } from './nav.ts';
@@ -40,7 +39,6 @@ export function Opening(p: { items: BarItem<Tab>[] }): JSX.Element {
                 <span class="ow-b-today-eyebrow">TO BUY TODAY ›</span>
                 <span class="mono ow-b-today-fig"><small>UGX</small> {fig(toBuy(b))}</span>
               </span>
-              <span class="ow-b-today-bar"><i style={{ width: barW(t.suppliers ? (t.foundSuppliers / t.suppliers) * 100 : 0) }} /></span>
               <span class="ow-b-today-line"><b class="mono">{t.foundSuppliers}</b> of <b class="mono">{t.suppliers}</b> suppliers found ›</span>
             </div>
           )}
