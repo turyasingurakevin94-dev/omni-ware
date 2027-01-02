@@ -234,6 +234,7 @@ async function flows(browser) {
   // Take it again (CU47): opens as Fix it does, with the 420,000 she still holds as what they gave.
   ({ ctx, p, errors } = await refusedKato('cash'));
   await p.getByRole('button', { name: 'Throw it away' }).click();
+  await p.waitForTimeout(450); // a finger's pace: a double tap never lands on the next button (src/ui/onetap.ts)
   await p.getByRole('button', { name: 'Take it again' }).click();
   await p.waitForTimeout(300);
   t.check((await p.getByLabel('Amount Kato pays now').inputValue()) === '420,000' && /Give back\s*120,000/.test(await p.locator('.cu-back').innerText()),

@@ -20,7 +20,7 @@ const path = require('path');
   check(await p.evaluate(() => new Set([...document.querySelectorAll('.ax-tile b')].map((e) => getComputedStyle(e).fontSize)).size) === 1 && await fits(), 'the three amounts are one size, and nothing is cut');
   await p.getByRole('button', { name: 'The sums' }).click(); await p.waitForTimeout(300);
   check(await p.locator('.ow-a-cash-sums tfoot').isVisible() && /Opening/.test(await text()), 'The sums open under the buttons');
-  await p.getByRole('button', { name: 'Open again' }).click(); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: 'Open again' }).click(); await p.waitForTimeout(450);
   check(/Open Sat 17 Oct again/.test(await text()) && await p.getByRole('button', { name: 'Keep closed' }).count() === 1, 'Open again brings the slide, and can be put away');
   await p.getByRole('button', { name: 'Keep closed' }).click(); await p.waitForTimeout(200);
   check(!/Open Sat 17 Oct again/.test(await text()), 'put away');
