@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Console · Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+body{margin:0;background:#F7F5F2}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button,input{font-family:inherit}
+:focus-visible{outline:2px solid #1A5A8A;outline-offset:2px}
+.m{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;color:#B3BCD2}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a[aria-current]{background:#fff;color:#16203C;font-weight:700}
+.fig{border:0;background:none;text-align:left;padding:16px 20px;color:#fff;cursor:pointer;box-shadow:-1px 0 0 rgba(255,255,255,.1)}
+.fig:hover{background:rgba(255,255,255,.06)}
+.chip{height:32px;padding:0 12px;border-radius:999px;border:1px solid #E6E3DD;background:#fff;font-size:13px;font-weight:600;color:#1C2233;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:#16203C;border-color:#16203C;color:#fff}
+.t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.t th[scope="col"]{height:36px;padding:0 12px;font-size:12px;font-weight:600;color:#5F6980;text-align:left;white-space:nowrap;border-bottom:1px solid #E6E3DD}
+.t td,.t th[scope="row"]{height:40px;padding:0 12px;font-size:14px;font-weight:500;color:#1C2233;text-align:left;border-bottom:1px solid #EFECE6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t th[scope="row"]{font-weight:700}
+.t tbody tr:hover td,.t tbody tr:hover th{background:#FCFBF9}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 860px; font-family: Figtree, system-ui, sans-serif; color: #1C2233; background: #F7F5F2">
+<aside style="flex: 1 0 208px; max-width: 100%; box-sizing: border-box; padding: 20px 12px; background: #16203C; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 0 8px">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: #C93A30; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">MH</span>
+<span style="font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25">Mukasa<br>Hardware</span>
+</div>
+<nav class="nav" aria-label="Places" style="display: flex; flex-direction: column; gap: 4px">
+<a href="Main.dc.html" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5 7l2 2M19 7l-2 2M3 15h2M19 15h2"/><path d="M7 15a5 5 0 0 1 10 0z"/><path d="M4 19h16"/></svg>Today</a>
+<a href="Orders1440.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Orders</a>
+<a href="#"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Money</a>
+<a href="#"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v8l-9 5-9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stock</a>
+<a href="Customers1440.dc.html"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.5A6.5 6.5 0 0 1 21.5 20"/></svg>People</a>
+<a href="#"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Manager</a>
+<a href="#"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Settings</a>
+</nav>
+<div style="margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 0 8px">
+<span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 999px; background: #243052; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">JM</span>
+<span style="font-size: 13px; font-weight: 600; color: #fff; line-height: 1.35">Joseph<br><a href="#" style="color: #B3BCD2; font-size: 12px">Sign out</a></span>
+</div>
+</aside>
+<main style="flex: 999 1 760px; min-width: 0; box-sizing: border-box; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em">Today</h1>
+<button type="button" class="chip" style="height: 40px; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sat 17 October</button>
+<span style="font-size: 13px; font-weight: 600; color: #0F6B43; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #0F6B43"></span>Live · <span class="m">19:05</span></span>
+<label style="margin-left: auto; flex: 0 1 280px; height: 40px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #E6E3DD; border-radius: 999px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5F6980" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input aria-label="Search" placeholder="Order, customer or item" style="flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 14px; color: #1C2233"></label>
+<button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #C93A30; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer">Hold the meeting</button>
+</header>
+<section aria-label="How the shop stands" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 16px; overflow: hidden; background: radial-gradient(120% 200% at 100% 0%, #243A6B 0%, #16203C 60%)">
+<button type="button" class="fig"><span style="display: block; font-size: 13px; font-weight: 600; color: #B3BCD2">Sold in October</span><span class="m" style="display: block; margin: 4px 0; font-size: 24px; font-weight: 600">61,563,750</span><span style="font-size: 12px; font-weight: 600; color: #6FDCB0"><span class="m">2,063,750</span> ahead of even pace</span></button>
+<button type="button" class="fig"><span style="display: block; font-size: 13px; font-weight: 600; color: #B3BCD2">In hand</span><span class="m" style="display: block; margin: 4px 0; font-size: 24px; font-weight: 600">12,249,000</span><span style="font-size: 12px; font-weight: 600; color: #B3BCD2">was <span class="m">13,250,000</span> this morning</span></button>
+<button type="button" class="fig"><span style="display: block; font-size: 13px; font-weight: 600; color: #B3BCD2">Owed to us</span><span class="m" style="display: block; margin: 4px 0; font-size: 24px; font-weight: 600">5,196,750</span><span style="font-size: 12px; font-weight: 600; color: #6FDCB0">was <span class="m">6,679,000</span> this morning</span></button>
+<button type="button" class="fig"><span style="display: block; font-size: 13px; font-weight: 600; color: #B3BCD2">To pay by 31 October</span><span class="m" style="display: block; margin: 4px 0; font-size: 24px; font-weight: 600">15,155,500</span><span style="font-size: 12px; font-weight: 600; color: #F5B26B"><span class="m">2,906,500</span> more than in hand</span></button>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section aria-label="Worth a look" style="flex: 999 1 560px; min-width: 0; background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px">
+<h2 style="margin: 0 8px 0 4px; font-size: 16px; font-weight: 700">Worth a look</h2>
+<button type="button" class="chip" aria-pressed="true">All <span class="m">8</span></button>
+<button type="button" class="chip" aria-pressed="false">Money <span class="m">3</span></button>
+<button type="button" class="chip" aria-pressed="false">Prices <span class="m">2</span></button>
+<button type="button" class="chip" aria-pressed="false">Credit <span class="m">2</span></button>
+<button type="button" class="chip" aria-pressed="false">Orders <span class="m">1</span></button>
+</div>
+<table class="t">
+<thead><tr><th scope="col" style="width: 29%">What</th><th scope="col" style="width: 34%">Why</th><th scope="col" style="width: 11%">Who</th><th scope="col" style="width: 10%">When</th><th scope="col" aria-sort="descending" style="width: 16%; text-align: right; color: #1C2233">UGX ↓</th></tr></thead>
+<tbody>
+<tr><th scope="row">Mukono Roofing</th><td>Largest credit limit this month</td><td>Ruth</td><td><span class="m">13:10</span></td><td style="text-align: right"><span class="m">3,000,000</span></td></tr>
+<tr><th scope="row">Cash to month end</th><td>More to pay than in hand</td><td>Esther</td><td>31 Oct</td><td style="text-align: right"><span class="m">2,906,500</span></td></tr>
+<tr><th scope="row">Nansana Hardware</th><td>First time on credit</td><td>Ruth</td><td><span class="m">09:41</span></td><td style="text-align: right"><span class="m">1,500,000</span></td></tr>
+<tr><th scope="row">Kyaligonza &amp; Sons</th><td>Owes for 38 days · limit 21</td><td>Esther</td><td>9 Sep</td><td style="text-align: right"><span class="m">1,450,000</span></td></tr>
+<tr><th scope="row">Kato · #0545 voided</th><td><span class="m">200,000</span> given back</td><td>Ruth</td><td><span class="m">14:20</span></td><td style="text-align: right"><span class="m">320,000</span></td></tr>
+<tr><th scope="row">Wall plugs, 2 packs</th><td>Given free on #0563</td><td>Ruth</td><td><span class="m">16:10</span></td><td style="text-align: right"><span class="m">6,000</span></td></tr>
+<tr><th scope="row">Saturday’s cash</th><td>Closed short</td><td>Esther</td><td><span class="m">18:12</span></td><td style="text-align: right"><span class="m">5,000</span></td></tr>
+<tr><th scope="row">Cement 50 kg</th><td>Markup 25% → 20%</td><td>Ruth</td><td><span class="m">15:20</span></td><td style="text-align: right; color: #5F6980">—</td></tr>
+</tbody>
+</table>
+</section>
+<section aria-label="Sold in October" style="flex: 1 1 320px; min-width: 0; box-sizing: border-box; background: #fff; border: 1px solid #E6E3DD; border-radius: 16px; padding: 16px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">Sold in October</h2><span style="font-size: 13px; font-weight: 600; color: #5F6980">goal <span class="m">105,000,000</span></span></div>
+<svg role="img" aria-label="Sold so far: 61.6 million on day 17, above the even pace of 59.5 million" viewBox="0 0 312 168" style="display: block; width: 100%; margin: 12px 0 4px">
+<path d="M6 140H306" stroke="#E6E3DD" fill="none"/>
+<path d="M6 135.700L166 66.300L306 10" stroke="#5F6980" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+<path d="M6 136.800L26 129.500L46 121.200L66 110.400L86 101.600L106 92.300L126 82.900L146 72.200L166 63.800V140H6z" fill="#E8EBF0"/>
+<path d="M6 136.800L26 129.500L46 121.200L66 110.400L86 101.600L106 92.300L126 82.900L146 72.200L166 63.800" stroke="#16203C" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="166" cy="63.800" r="5" fill="#16203C" stroke="#fff" stroke-width="2"/>
+<g font-family="Figtree, sans-serif" font-size="12" font-weight="600" fill="#5F6980"><text x="6" y="160">1</text><text x="166" y="160" text-anchor="middle" fill="#1C2233">Today</text><text x="306" y="160" text-anchor="end">31</text><text x="156" y="48" text-anchor="end" fill="#1C2233">Sold</text><text x="236" y="58">Even pace</text></g>
+</svg>
+<table class="t">
+<thead><tr><th scope="col" style="width: 43%; padding: 0">Seller</th><th scope="col" style="width: 36%; text-align: right; padding-left: 0">Sold</th><th scope="col" style="width: 21%; text-align: right; padding-left: 0; padding-right: 0">Of goal</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 0">Grace</th><td style="text-align: right; padding-left: 0"><span class="m">23,510,000</span></td><td style="text-align: right; padding: 0"><span class="m">67%</span></td></tr>
+<tr><th scope="row" style="padding: 0">Brian</th><td style="text-align: right; padding-left: 0"><span class="m">16,113,750</span></td><td style="text-align: right; padding: 0"><span class="m">54%</span></td></tr>
+<tr><th scope="row" style="padding: 0">Faith</th><td style="text-align: right; padding-left: 0"><span class="m">14,910,000</span></td><td style="text-align: right; padding: 0"><span class="m">50%</span></td></tr>
+<tr><th scope="row" style="padding: 0">Counter, agents</th><td style="text-align: right; padding-left: 0"><span class="m">7,030,000</span></td><td style="text-align: right; padding: 0"><span class="m">70%</span></td></tr>
+</tbody>
+</table>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

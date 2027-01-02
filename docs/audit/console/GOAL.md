@@ -102,7 +102,7 @@ Pages already retired (New quote, Cash book, Sourcing, Suppliers, Price registry
 
 | Step | State |
 |---|---|
-| Inventory of today's pages | not started |
-| Three drawings for Kevin | not started |
+| Inventory of today's pages | done 2 Jan 2027: `INVENTORY.md`. 24 pages and 31 inner tabs; 8 figures that disagree |
+| Three drawings for Kevin | drawn 2 Jan 2027, waiting for his yes: https://claude.ai/artifact/1SUXn7HurcWAoaCgDBY3pf (copy in `docs/canvas/console/`) |
 | Shell, table, details panel | not started |
 | Today · Orders · People · Money · Stock · Manager · Settings | not started |
